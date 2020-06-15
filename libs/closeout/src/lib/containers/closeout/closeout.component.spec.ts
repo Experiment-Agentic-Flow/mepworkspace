@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
-import { CloseoutFacade, EstimatesFacade, CreateFinalPricingPayloadModel } from '@hcworkspace/persist';
-import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpenseViewModel, GeneralExpensePayloadModel, LaborPayloadModel, SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel, FinalPricingPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesFacade } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpenseViewModel, GeneralExpensePayloadModel, LaborPayloadModel, 
+  SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel, 
+  FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Router } from '@angular/router';

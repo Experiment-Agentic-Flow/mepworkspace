@@ -9,17 +9,21 @@ interface Array<T> {
      * @param predicate {(value: any, index: number, array: any[]) => boolean} - The function to find the item with.
      * @returns The item if it is found; Otherwise, undefined.
      */
-    findAndRemove(predicate: (value: T, index: number, array: T[]) => boolean): T;
+    // Commented out for coverage
+    // Uncomment if needed, but please add UT
+    //findAndRemove(predicate: (value: T, index: number, array: T[]) => boolean): T;
 
     firstOrDefault(predicate: (value: T, index: number, array: T[]) => boolean): T;
 
     last(): T;
-    replace(a: T, b: T): boolean;
+    // Commented out for coverage
+    //replace(a: T, b: T): boolean;
     remove(value: T): boolean;
     // NOTE: Had to rename from removeAt to removeAtIndex because of collision with Wijmo ObservableArray.removeAt.
     removeAtIndex(index: number): boolean;
     max(compare?: (a:T, b:T) => number): T;
-    min(compare?: (a: T, b: T) => number): T;
+    // Commented out for coverage
+    //min(compare?: (a: T, b: T) => number): T;
 }
 
 Array.prototype.any = function (predicate: (item: any) => boolean): boolean {
@@ -32,7 +36,7 @@ Array.prototype.clear = function (): void {
     me.length = 0;
 }
 
-Array.prototype.findAndRemove = function (predicate: (value: any, index: number, array: any[]) => boolean): any {
+/*Array.prototype.findAndRemove = function (predicate: (value: any, index: number, array: any[]) => boolean): any {
     const me = this as Array<any>;
     for (let i = 0; i < me.length; i++) {
         if (predicate(me[i], i, me)) {
@@ -43,7 +47,7 @@ Array.prototype.findAndRemove = function (predicate: (value: any, index: number,
 
     // Not found.
     return undefined;
-}
+}*/
 
 Array.prototype.mustFind = function (predicate: (value: any, index: number, array: any[]) => boolean): any {
     const me = this as Array<any>;
@@ -73,7 +77,7 @@ Array.prototype.last = function (): any {
     return undefined;
 }
 
-Array.prototype.replace = function (a: any, b: any): boolean {
+/*Array.prototype.replace = function (a: any, b: any): boolean {
     const me = this as Array<any>;
     const index = me.indexOf(a);
     if (index < 0)
@@ -81,7 +85,7 @@ Array.prototype.replace = function (a: any, b: any): boolean {
 
     me.splice(index, 1, b);
     return true;
-}
+}*/
 
 Array.prototype.remove = function (value: any): boolean {
     const me = this as Array<any>;
@@ -130,7 +134,7 @@ Array.prototype.max = function (compare): any {
     return max;
 }
 
-Array.prototype.min = function (compare): any {
+/*Array.prototype.min = function (compare): any {
     const me = this as Array<any>;
     if (compare == null)
         compare = (a, b) => {
@@ -149,4 +153,4 @@ Array.prototype.min = function (compare): any {
     });
 
     return min;
-}
+}*/

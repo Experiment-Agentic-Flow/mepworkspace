@@ -1,9 +1,9 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborSection } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
-import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 
 @Component({

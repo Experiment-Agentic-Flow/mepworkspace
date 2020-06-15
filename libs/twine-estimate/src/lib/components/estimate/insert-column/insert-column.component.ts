@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '
 import { /*InsertEstimateItemColumn, InsertColumnCategory, KnownCategory, */ SEARCH_TEXT_MIN_LENGTH } from '../../../models/estimate-model';
 //import { ViewState } from '../view/ViewState';
 //import * as $ from "jquery";
-import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode } from '../field-list/field-list.model';
+import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode } from '@hcworkspace/twine-libraries';
 import { TextInputLogic } from '@hcworkspace/twine-libraries';
 import { DisplayCategory } from '../spreadsheet/util/displaycategory';
 import { CdkDrag } from '@angular/cdk/drag-drop';

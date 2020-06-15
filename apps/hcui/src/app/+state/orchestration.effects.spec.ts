@@ -8,8 +8,9 @@ import { hot, getTestScheduler } from "jasmine-marbles";
 import {
   EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected,
   CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate,
-  ApiErrorEstimates, ApiErrorCloseout, LicenseFacade, EstimateDuplicated
+  ApiErrorEstimates, LicenseFacade, EstimateDuplicated
 } from "@hcworkspace/persist";
+import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { EstimateViewModel, DuplicateEstimateViewModel, Customer } from "@hcworkspace/data-models/estimate-models";

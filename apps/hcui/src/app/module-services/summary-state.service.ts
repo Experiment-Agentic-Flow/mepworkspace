@@ -25,6 +25,7 @@ export class SummaryStateService extends StateService {
   isLuckinsPriceUpdatePending$: Observable<boolean>;
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
+  isCHLicense$: Observable<boolean>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
@@ -56,6 +57,7 @@ export class SummaryStateService extends StateService {
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
 
     this.isEUContent$ = licenseFacade.isEUContent$;
+    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
   }
 
   luckinsCheckForPriceUpdate() {

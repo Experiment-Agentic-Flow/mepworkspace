@@ -4,7 +4,7 @@ import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/nx';
 import { HttpClientModule } from '@angular/common/http';
-import { AuthenticateModule, StateService as CustomerStateServiceInterface } from '@hcworkspace/authenticate';
+import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -71,21 +71,26 @@ import { scheduleItemConfig } from './module-configs/schedule-items.config';
 import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
-import { CustomerStateService } from './module-services/customer-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
+import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
 import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
+import { closeoutConfig } from './module-configs/closeoutConfig';
+import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import * as wijmo from '@grapecity/wijmo';
+import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
+import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -97,13 +102,13 @@ import * as wijmo from '@grapecity/wijmo';
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: PersistStateServiceInterface, useExisting: PersistStateService },
-    { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
@@ -135,6 +140,7 @@ import * as wijmo from '@grapecity/wijmo';
     LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
+    HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
@@ -161,7 +167,8 @@ import * as wijmo from '@grapecity/wijmo';
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    DragDropModule
+    DragDropModule,
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
   ],
   bootstrap: [AppComponent]
 })

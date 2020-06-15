@@ -6,7 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from '../httpclient/luckins-http-client.service';
 import { of } from 'rxjs';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
-import { CustomerFacade } from '@hcworkspace/persist';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 describe('HttpluckinsinterceptService', () => {
   const ipAddressFacade: IpAddressFacade = <any>{
@@ -15,11 +15,11 @@ describe('HttpluckinsinterceptService', () => {
     }
   };
 
-  const customerFacadeStub: CustomerFacade = <any>{
+  const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
     get companySettings$() {
       return of(<any>{});
     }
-  };
+  }
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -35,7 +35,7 @@ describe('HttpluckinsinterceptService', () => {
           provide: IpAddressFacade,
           useFactory: () => ipAddressFacade
         },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade }
       ]
     })
   );
@@ -44,17 +44,17 @@ describe('HttpluckinsinterceptService', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should add luckins header with customerIdentifier from customerFacade', inject(
+  it('should add luckins header with customerIdentifier from ApplicationSettingsFacade', inject(
     [LuckinsHttpClientService, HttpTestingController],
     (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
       const ipFacade: IpAddressFacade = TestBed.get(IpAddressFacade);
-      const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+      const applicationSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
 
       const ip = '10.0.75.1';
       const luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
 
       const ipAddressSpy = spyOnProperty(ipFacade, 'userIpAddress$').and.returnValue(of(ip));
-      const companySettingsSpy = spyOnProperty(customerFacade, 'companySettings$').and.returnValue(
+      const companySettingsSpy = spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(
         of(<any>{ regionSettings: { luckinsIdentifier: luckinsIdentifier } })
       );
 

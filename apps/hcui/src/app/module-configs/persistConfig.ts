@@ -19,14 +19,11 @@ export const persistConfig: PersistConfig = {
     logoutUrl: environment.logoutUrl,
     licenseURI: environment.licenseURI,
     productSKU: environment.honeycombProductSKU,
-    closeoutURI: environment.closeoutURI,
     drawingsURI: environment.drawingsURI,
     productSKUs: environment.productSKUs,
     trialproductSKUs: environment.trialproductSKUs,
     licenseURIv2: environment.licenseURIv2,
     authenticationURIv2: environment.authenticationURIv2,
     featureFlagURI: environment.featureFlagURI,
-    companySettingsURI: environment.companySettingsURI,
-    applicationSettingsURI: environment.applicationSettingsURI,
     contractManagementURI: environment.contractManagementURI
   }

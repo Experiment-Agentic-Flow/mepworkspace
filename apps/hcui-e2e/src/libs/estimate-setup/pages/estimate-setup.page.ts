@@ -11,12 +11,12 @@ export class EstimateSetupPage {
 
   async clickEstimateSetUpLink(): Promise<void> {
     await this.estimateSetUpLink.click();
-    browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/scheduleitems', 12000);
+    await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/', 120000);
   }
 
   async clickDrawingsLink(): Promise<void> {
     await this.drawingsLink.click();
-    browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 12000);
+    await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 120000);
   }
 
   async isDrawingsTabPresent(): Promise<boolean> {

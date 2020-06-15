@@ -594,9 +594,9 @@ export abstract class TwineGroupRec extends TwineRec implements ViewGroupRec {
         }
     }
 
-    totalsComplete(): void {
-        // nothing to do in the general case
-    }
+    // totalsComplete(): void {
+    //     // nothing to do in the general case
+    // }
 
     zeroOutTotals(): void {
 

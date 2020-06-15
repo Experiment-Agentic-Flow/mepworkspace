@@ -1,8 +1,3 @@
-export * from './lib/+state/settings-service/settings-service.facade';
-export * from './lib/+state/settings-service/settings-service.actions';
-export * from './lib/+state/settings-service/settings-service.effects';
-export * from './lib/+state/settings-service/settings-service.reducer';
-export * from './lib/+state/settings-service/settings-service.selectors';
 export * from './lib/+state/appconfig/appconfig.facade';
 export * from './lib/+state/appconfig/appconfig.selectors';
 export * from './lib/+state/unitsystems/unitsystems.facade';
@@ -59,7 +54,6 @@ export * from './lib/+state/feature/feature.effects';
 export * from './lib/+state/feature/feature.selectors';
 export * from './lib/feature/models/FeatureToggleData';
 export * from './lib/models/model';
-export * from './lib/settings-service/models/user-app-data-model';
 export * from './lib/estimate-items/services/estimate-items.service';
 export * from './lib/estimates/services/estimate.service';
 export * from './lib/+state/estimate-items/estimate-items.facade';
@@ -83,9 +77,8 @@ export * from './lib/costlibraries/models/dto/cost';
 export * from './lib/costcenters/models/dto/costcenter';
 export * from './lib/models/model';
 export * from './lib/costlibraries/services/costlibrary.service';
-export * from './lib/costlibraries/services/costlibraryitem.service'
+export * from './lib/costlibraries/services/costlibraryitem.service';
 export * from './lib/config/services/twine-persist-config.service';
-export * from './lib/settings-service/models/user-app-data-model';
 export * from './lib/+state/costlibraries/costlibraries.actions';
 export * from './lib/CrudService';
 export * from './lib/mock.crud.service';

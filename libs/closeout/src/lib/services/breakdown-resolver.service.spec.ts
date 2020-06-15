@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade, BreakdownLoaded, BreakdownLoadError } from '@hcworkspace/persist';
+import { CloseoutFacade, BreakdownLoaded, BreakdownLoadError } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownResolverService } from './breakdown-resolver.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
