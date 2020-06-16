@@ -101,7 +101,6 @@ export class AddEstimateTakeOffItem extends ItemDto {
     let estimateItem = new EstimateItem(estimateId, Guid.createAsString());
     
     estimateItem.fromDto(this);
-    
     EstimateItem.initializeCalculationValues(estimateItem);
 
     // The cost fields column from the db are not fully populated and calculated.  Do that now  

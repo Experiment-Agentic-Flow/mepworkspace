@@ -1,4 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { RegionSelectionComponent } from './region-selection.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -46,12 +49,13 @@ describe('RegionSelectionComponent', () => {
 
   appSettingsStateServiceStub = <any>{
     selectedCustomer$: of(<any>{ accountId: 'testId123' }),
-    showSwissRegion$: of(true)
+    showSwissRegion$: of(true),
+    isIndustryRequired$: of(true)
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule, FormsModule, CommonModule, NgSelectModule],
       declarations: [RegionSelectionComponent, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -92,7 +96,7 @@ describe('RegionSelectionComponent', () => {
     expect(translationSpy).toHaveBeenCalledTimes(6);
   });
 
-  it('should populate selectBox options on init', () => {
+  it('should populate region options on init', () => {
     expect(component.regions).toBeDefined;
 
     expect(component.regions.length).toEqual(4);
@@ -100,12 +104,46 @@ describe('RegionSelectionComponent', () => {
     expect(component.regions.findIndex(option => option.region === 'UK')).not.toEqual(-1);
     expect(component.regions.findIndex(option => option.region === 'CA')).not.toEqual(-1);
     expect(component.regions.findIndex(option => option.region === 'CH')).not.toEqual(-1);
-
-    expect(component.buttonText).toBeDefined;
-    expect(component.selectBoxPlaceholder).toBeDefined;
   });
 
-  it('should set isRegionSaved true and change selectBoxPlaceholder for defined region on init', () => {
+  it('should populate industry options on init', () => {
+    expect(component.industries).toBeDefined;
+
+    expect(component.industries.length).toEqual(2);
+    expect(component.industries.findIndex(option => option.industry === 'Mechanical')).not.toEqual(-1);
+    expect(component.industries.findIndex(option => option.industry === 'Electrical')).not.toEqual(-1);
+  });
+
+  it('should set isIndustryEnabled to true if the selectedRegion is in industryRegions', () => {
+    component.companySettingsModel.region = "UK";
+    component.industryRegions = ["UK"];
+    component.isIndustryEnabled = false;
+    
+    component.onRegionChanged(null);
+
+    expect(component.isIndustryEnabled).toEqual(true);
+  });
+
+  it('should set isSubmitEnabled to true if the selectedRegion is not in industryRegions', () => {
+    component.companySettingsModel.region = "UK";
+    component.industryRegions = ["US"];
+    component.isSubmitEnabled = false;
+    
+    component.onRegionChanged(null);
+
+    expect(component.isSubmitEnabled).toEqual(true);
+  });
+
+  it('should set isSubmitEnabled to true if the industry is already set', () => {
+    component.companySettingsModel.industry = "Mechanical";
+    component.isSubmitEnabled = false;
+    
+    component.onIndustryChanged(null);
+
+    expect(component.isSubmitEnabled).toEqual(true);
+  });
+
+  it('should set isRegionSaved true on init', () => {
     const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
     appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
 
@@ -114,7 +152,26 @@ describe('RegionSelectionComponent', () => {
     fixture.detectChanges();
 
     expect(component.isRegionSaved).toBeTruthy;
-    expect(component.selectBoxPlaceholder).toBeDefined;
+  });
+
+  it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
+    let dispatchEventFunction = (event) => {};
+    let event = {target: {localName: "ng-select", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
+    let eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+    
+    component.onSelectClicked(event);
+
+    expect(eventSpy).toHaveBeenCalled();
+  });
+
+  it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
+    let dispatchEventFunction = (event) => {};
+    let event = {target: {localName: "test", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
+    let eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+    
+    component.onSelectClicked(event);
+
+    expect(eventSpy).not.toHaveBeenCalled();
   });
 
   it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
@@ -135,6 +192,7 @@ describe('RegionSelectionComponent', () => {
     const facadeSpy = spyOn(appSettingsFacade, 'addCompanySettings');
 
     component.companySettingsModel.region = 'UK';
+    component.companySettingsModel.industry = "Mechanical";
     component.onRegionSelectionFormSubmit({ preventDefault() {} });
 
     expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
