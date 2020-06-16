@@ -3,7 +3,9 @@ import { WbsDto } from './wbs';
 // See Nuget for details
 export enum WbsTypeClients
 { 
+    // System WBS
     costLibrary,
+    // TWINE's'
     estimate
 }
 
