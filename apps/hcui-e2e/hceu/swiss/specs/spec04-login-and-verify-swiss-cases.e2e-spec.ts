@@ -66,8 +66,15 @@ describe('Verify Swiss Login', () => {
     await systemsPage.clickCancelSystemButton();
   });
 
-  it('Test04 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
+  it('Test04 Ensure Size Column is not displayed when adding items to takeoff and in takeoff grid', async () => {
     await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
+    expect(await tickSheetPage.isSizeColumnDisplayedInGrid()).toBe(false);
+    await tickSheetPage.clickStartTakeoffButton();
+    expect(await tickSheetPage.isSizeColumnDisplayedWhileTakeoff()).toBe(false);
+    await tickSheetPage.clickCancelTakeoffButton();
+  });
+
+  it('Test05 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
     await openSearchWindow();
     await searchPage.hasPageLoaded();
     await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
@@ -75,11 +82,6 @@ describe('Verify Swiss Login', () => {
     expect(await createNewItemPopUpPage.isSizeTwoComboDisplayed()).toBe(false);
     expect(await createNewItemPopUpPage.isSizeThreeComboDisplayed()).toBe(false);
     await createNewItemPopUpPage.clickCancelCreateNewItemButton();
-  });
-
-  it('Test05 Ensure Size Column is not displayed when adding items to takeoff and in takeoff grid', async () => {
-    expect(await tickSheetPage.isSizeColumnDisplayedWhileTakeoff()).toBe(false);
-    expect(await tickSheetPage.isSizeColumnDisplayedInGrid()).toBe(false);
     await tickSheetPage.clickNextSummaryButton();
   });
 

@@ -70,6 +70,7 @@ export class TicksheetPage {
 
   itemGridRow = element.all(by.css('.dx-data-row'));
   sizeGridColumn = element(by.css('[aria-label="Column Size"]'));
+  sizeTakeoffSelectBox = element(by.css('.grid-takeoff-size .ng-select-container'));
 
   getSizeInputBox(rowNumber: number): ElementFinder {
     return this.getGridCell(rowNumber, TicksheetGridColumns.Size).element(by.css('ng-select[class^="ticksheetItemSelect ng-select"]')).element(by.tagName('input'));
@@ -418,7 +419,7 @@ export class TicksheetPage {
   }
 
   async isSizeColumnDisplayedWhileTakeoff(): Promise<boolean> {
-    return await this.sizeSelectCell.isDisplayed().then(() => {
+    return await this.sizeTakeoffSelectBox.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
