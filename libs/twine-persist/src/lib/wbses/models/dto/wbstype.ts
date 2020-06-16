@@ -4,7 +4,7 @@ import { WbsDto } from './wbs';
 export enum WbsTypeClients
 { 
     // System WBS
-    costLibrary,
+    system,
     // TWINE's'
     estimate
 }
@@ -16,7 +16,7 @@ export class WbsTypeDto {
     };
     
     constructor() {
-        this.wbsTypeClient = WbsTypeClients.costLibrary;
+        this.wbsTypeClient = WbsTypeClients.system;
     }
 
     id: string;
