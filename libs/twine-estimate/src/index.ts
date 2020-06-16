@@ -69,8 +69,8 @@ export * from './lib/components/estimate/spreadsheet/data/EstimateViewManager';
 export * from './lib/components/estimate/spreadsheet/data/testplace';
 export * from './lib/components/estimate/spreadsheet/data/testplace';
 
-export * from './lib/components/estimate/spreadsheet/services/UpdateToEstimate';
-export * from './lib/components/estimate/spreadsheet/services/AddItemToEstimate';
+//export * from './lib/components/estimate/spreadsheet/services/UpdateToEstimate';
+//export * from './lib/components/estimate/spreadsheet/services/AddItemToEstimate';
 export * from './lib/components/estimate/spreadsheet/services/TwineException';
 export * from './lib/components/estimate/spreadsheet/services/EstimateLoader';
 export * from './lib/components/estimate/spreadsheet/services/ViewInfoLoader';

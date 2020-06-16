@@ -9,9 +9,9 @@ import { ConditionCriteria } from '../field/ConditionInfo';
 import { ViewState } from '../view/ViewState';
 import { FieldPath } from '../field/FieldPath';
 import { EstimateDataSource } from './EstimateDataSource';
-import { UpdateToEstimate } from '../services/UpdateToEstimate';
-import { DeleteFromEstimate } from '../services/DeleteFromEstimate';
-import { AddItemToEstimate } from '../services/AddItemToEstimate';
+//import { UpdateToEstimate } from '../services/UpdateToEstimate';
+//import { DeleteFromEstimate } from '../services/DeleteFromEstimate';
+//import { AddItemToEstimate } from '../services/AddItemToEstimate';
 
 
 // import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
@@ -33,7 +33,8 @@ describe('EstimateViewManager', () => {
         estimate = new Estimate("", "");//TranslocoHelper.setup();
         EstimateDataSource.buildMockEstimate(estimate, 10);
 
-        estimateViewManager = new EstimateViewManager(new AddItemToEstimate(undefined, undefined), new DeleteFromEstimate(undefined), new UpdateToEstimate(undefined, undefined));
+        //estimateViewManager = new EstimateViewManager(new AddItemToEstimate(undefined, undefined), new DeleteFromEstimate(undefined), new UpdateToEstimate(undefined, undefined));
+        estimateViewManager = new EstimateViewManager();
         estimateViewManager.viewRecParent = estimate;
     });
 
