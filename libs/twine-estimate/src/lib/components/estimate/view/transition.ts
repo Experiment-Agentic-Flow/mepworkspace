@@ -64,6 +64,7 @@ export class Transition {
         public viewInfoLoader: ViewInfoLoader) {
 
         this.estimateViewManager = new EstimateViewManager();
+        // Or create its EDA here but w/o the DTO
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
@@ -208,20 +209,27 @@ export class Transition {
         */
         
         this._mepEstimateDto = dto;
+        // Dan, please double check
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
         this.loadEstimateFromMepEstimateDto();
     }
 
     get mepEstimate(): MEPEstimateDto {
         return this._mepEstimateDto;
     }
-    
+
+    updateMepEstimatePayload() {
+        this._estimate.toDto(this._mepEstimateDto);
+        if (this.estimateViewManager.estimateDataAccess) {
+            this.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+        }
+    }
 
     private loadEstimateFromMepEstimateDto() {
         if (this._mepEstimateDto && this._estimate) {
             this._estimate.fromDto(this._mepEstimateDto);
         }
     }
-    
 
     private totalingFieldNames(estimate: Estimate): string[] {
         let costTypes = estimate.costTypes.getAll()

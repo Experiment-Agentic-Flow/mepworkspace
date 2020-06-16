@@ -1,11 +1,14 @@
 export class CompanySettings {
   region: Region;
+  industry: Industry;
   tenant: string;
   regionSettings: RegionalSettings;
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
-export type RegionRecord = Record<Region, string>;
+export type Industry = 'Mechanical' | 'Electrical';
+export type RegionRecord =  Record<Region, string>;
+export type IndustryRecord = Record<Industry, string>;
 
 export class RegionalSettings {}
 
