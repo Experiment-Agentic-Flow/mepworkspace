@@ -1,5 +1,12 @@
 import { WbsDto } from './wbs';
 
+// See Nuget for details
+export enum WbsTypeClients
+{ 
+    costLibrary,
+    estimate
+}
+
 export class WbsTypeDto {
     static constraints = {
         code: { minLength: 0, maxLength: 35 },
@@ -20,4 +27,6 @@ export class WbsTypeDto {
     created: Date;
     createdBy: string;
     isDefault: boolean;
+    wbsTypeClient: WbsTypeClients;
+    clientId: string;
 }

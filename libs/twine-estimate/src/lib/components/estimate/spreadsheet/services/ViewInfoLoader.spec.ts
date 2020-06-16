@@ -41,6 +41,16 @@ describe('ViewInfoLoader', () => {
         subject.dataLoaded(data);
         expect(data.value.settings[subject.settingsSection]).toBeDefined();
 
+        data.value.settings[subject.settingsSection][subject.settingsKey] = undefined;
+        // No UserViews
+        subject.dataLoaded(data);
+        expect(data.value.settings[subject.settingsSection][subject.settingsKey]).toBeDefined();
+
+        data.value.settings[subject.settingsSection][subject.defaultViewKey] = undefined;
+        // No DefaultView
+        subject.dataLoaded(data);
+        expect(data.value.settings[subject.settingsSection][subject.defaultViewKey]).toBeDefined();
+
         subject.dataLoaded(data);
         expect(data.value.settings[subject.settingsSection][subject.settingsKey]).toBeDefined();
         expect(data.value.settings[subject.settingsSection][subject.defaultViewKey]).toBe(ViewInfoKeys.Takeoff);
