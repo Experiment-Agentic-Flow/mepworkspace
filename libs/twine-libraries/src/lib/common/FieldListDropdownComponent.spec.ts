@@ -58,7 +58,7 @@ describe(FieldListDropdownComponent.name, () => {
 
         component.selectedItem = "Code";
         component.onFocusOut({} as FocusEvent);
-        expect(component.dropDownErrorCode).toBeUndefined();
+        expect(component.dropDownErrorCode).toBeFalsy();
 
         component.OnFocusOutEvent = undefined;
         component.id = undefined || "1";
