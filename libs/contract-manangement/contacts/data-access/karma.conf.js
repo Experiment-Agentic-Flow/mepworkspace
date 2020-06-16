@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/contract-manangement/contacts/data-access')
+      dir: join(__dirname, '../../../../coverage/libs/contract-management/contacts/data-access')
     }
   });
 };
