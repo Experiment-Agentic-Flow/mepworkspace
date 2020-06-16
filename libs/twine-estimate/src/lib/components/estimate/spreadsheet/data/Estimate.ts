@@ -331,8 +331,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public fromDto(mepEstimateDto: MEPEstimateDto) {
         if (mepEstimateDto && mepEstimateDto.customPayload) {
             const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
-            this.info.jobSize = payload.projectSize;
-            this.info.jobUnit = payload.projectUnit;
+            this.info.projectSize = payload.projectSize;
+            this.info.projectUnit = payload.projectUnit;
+            this.info.attributeWbsTypeIds = payload.attributeWbsTypeIds;
         }
     }
 
@@ -340,8 +341,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         if (mepEstimateDto && mepEstimateDto.customPayload) {
             const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);   
 
-            payload.projectSize = this.info.jobSize;
-            payload.projectUnit = this.info.jobUnit;
+            payload.projectSize = this.info.projectSize;
+            payload.projectUnit = this.info.projectUnit;
+            payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
             mepEstimateDto.customPayload = payload.toString();
         }
     }
@@ -946,10 +948,10 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     //     return templates;
     // }
-
 }            
 
 export class EstInfo {
-    jobSize: number;
-    jobUnit: string;
+    projectSize: number;
+    projectUnit: string;
+    attributeWbsTypeIds: string[];
 }
