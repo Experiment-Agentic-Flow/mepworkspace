@@ -3,7 +3,7 @@ import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitU
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
-import { AddTakeoffPage } from '../../takeoff-ticksheet/add-takeoff.page';
+import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
