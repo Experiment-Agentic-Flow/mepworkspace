@@ -1,8 +1,8 @@
-import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../common/utils/browser-wait-helper.util";
+import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
 import { browser, by, ElementFinder, protractor } from "protractor";
 import { SearchAndCreateNewItemPopUpPage } from "./searchAndCreateNewItemPopUp.page";
-import { PricedItemsPage } from "../summary/pricedItems/pages/priced-items.page";
-import { EstimatesPage } from "../estimates/pages/estimates.page";
+import { PricedItemsPage } from "../../summary/pricedItems/pages/priced-items.page";
+import { EstimatesPage } from "../../estimates/pages/estimates.page";
 
 export class AddTakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));

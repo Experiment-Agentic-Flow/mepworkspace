@@ -8,9 +8,9 @@ import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.pag
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { setDrawingScale } from "../../takeoff/utils/set-drawing-scale-helper.util";
 import { navigateToTicksheetPage} from "../../common/utils/navigation-helper.util";
-import { TicksheetPage } from "../pages/ticksheet.page";
-import { SearchAndCreateNewItemPopUpPage } from "../../takeoff-ticksheet/searchAndCreateNewItemPopUp.page";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
+import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
+import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
 
 describe('Spec01 - Clear item search tests', () => {
   const estimateName = generateUniqueName('ClearItemSearchTests');

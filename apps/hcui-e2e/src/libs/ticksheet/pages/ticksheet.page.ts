@@ -3,9 +3,8 @@ import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable, brows
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { ManageDrawingListPage } from './manageDrawingList.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../takeoff-ticksheet/searchAndCreateNewItemPopUp.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
-import { AddTakeoffPage } from '../../takeoff-ticksheet/add-takeoff.page';
+import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
 
 export enum TicksheetGridColumns {
   Picklist,
