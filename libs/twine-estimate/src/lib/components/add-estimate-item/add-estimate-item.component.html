@@ -134,7 +134,7 @@
               </div>
             </div>
             <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
-              <div class="col">
+              <div class="col-100 attribute-container">
                 <ng-container *ngFor="let attribute of attributes" style="padding: 8px">
                   <wbs-attribute *ngIf="attribute.included" [attribute]="attribute"></wbs-attribute>
                 </ng-container>
@@ -147,7 +147,7 @@
                   (onButton)="cancelClicked.emit()" style="margin-right: 8px"></secondary-button>
                 <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
                   [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="addButtonDisabled"
-                  (onButton)="onAddTakeOffItems($event)">
+                  (onButton)="onAddTakeOffItems()">
                 </primary-button>
               </div>
             </div>

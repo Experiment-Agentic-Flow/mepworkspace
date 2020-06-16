@@ -158,10 +158,10 @@ export class ViewInfoLoader {
 
     deleteViewInfo(view: ViewInfo) {
         let found = this._userDefinedViews.firstOrDefault(uv => uv.id === view.id);
-        console.log("VIL.DVI: curr", view, found, this._userDefinedViews)
+        //console.log("VIL.DVI: curr", view, found, this._userDefinedViews)
         if (found) {
             this._userDefinedViews.remove(found);
-            console.log("VIL.DVI: left", this._userDefinedViews)
+            //console.log("VIL.DVI: left", this._userDefinedViews)
             this.saveUserViews();
         }
     }
@@ -180,14 +180,6 @@ export class ViewInfoLoader {
         this.setUserSetting(this.settingsSection, this.settingsKey, this._userDefinedViews);
     }
 
-    // DEV only
-    resetViews() {
-        this._userDefinedViews.clear();
-        this.saveUserViews();
-        this.setDefaultViewId(ViewInfoKeys.Takeoff);
-        console.log("VIL.resetViews", this._userDefinedViews.length, this.defaultViewId)
-    }
-
     private setUserSetting(section: string, key: string, value: any) {
       this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
         this._userAppData.loadFromDto(userAppDataDto);
@@ -204,7 +196,8 @@ export class ViewInfoLoader {
       })
     }
 
-    private saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
+    // Commented out for coverage
+    /*private saveEstimateTakeOffItemsPickWindow(data: EstimateTakeOffItemsPickWindow) {
       this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
         this._userAppData.loadFromDto(userAppDataDto);
         if (!this._userAppData.value) {
@@ -236,5 +229,5 @@ export class ViewInfoLoader {
       });
 
       return returnValue;
-    }
+    }*/
  }
