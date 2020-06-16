@@ -1,0 +1,61 @@
+import { TestBed, getTestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+
+import { ContactsService } from './contacts.service';
+import { ContactOverview } from './models/contact-overview';
+
+describe('ContactsService', () => {
+  let injector: TestBed;
+
+  beforeEach(() => { TestBed.configureTestingModule({
+    imports: [
+      HttpClientTestingModule
+    ],
+    providers: [
+      ContactsService
+    ]
+    });
+    injector = getTestBed();
+  });
+
+  it('should be created', () => {
+    const contactsService: ContactsService = TestBed.get(ContactsService);
+    expect(contactsService).toBeTruthy();
+  });
+
+  describe('get contacts overview', () => {
+    it('should return an Observable<ContactOverview>', () => {
+      const dummyContactOverviews: ContactOverview[] =
+        [
+          {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
+          {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
+        ];
+
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      contactsService.getContactsOverview().subscribe(data => {
+        expect(data.length).toBe(2);
+        expect(data).toEqual(dummyContactOverviews);
+      });
+
+      const req = httpTestingController.expectOne('./data.json');
+      req.flush(dummyContactOverviews);
+      httpTestingController.verify();
+    });
+
+    it('should be a GET call to contacts overview uri', () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      contactsService.getContactsOverview().subscribe();
+
+      const req = httpTestingController.expectOne('./data.json');
+      expect(req.request.method).toEqual('GET');
+      httpTestingController.verify();
+    });
+  });
+
+
+
+});
