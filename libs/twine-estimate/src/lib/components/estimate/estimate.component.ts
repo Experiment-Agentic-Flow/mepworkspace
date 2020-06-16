@@ -7,19 +7,14 @@ import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteReq
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
-//import { EstimateItemVM } from "../../models/viewmodel/estimate-item";
 import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
-//import { ViewState } from "./view/ViewState";
 import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
-
-//import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
-
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
-import { /* EstimateItem, */ /*EstimateCostType,*/ EstimateView, /* Views, */AddEstimateTakeOffItem, /*EstimateWbsType,*/ /*EstimateWbsItem */ } from "../../models/estimate-model";
+import { AddEstimateTakeOffItem } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
 import {
   BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig,
@@ -33,10 +28,7 @@ import { Estimate } from "./spreadsheet/data/Estimate";
 import { EstimateLoader } from "./spreadsheet/services/EstimateLoader";
 import { ViewState } from "./spreadsheet/view/ViewState";
 
-import { EstimateDataSource } from "./spreadsheet/data/EstimateDataSource";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
-import { DataType } from "./spreadsheet/field/DataType";
-//import { EstimateItemColumn } from "../../models/estimate-model";
 import { ViewInfoType, ViewInfoKeys, ViewInfo, ViewSortInfo, ViewOperationData } from './spreadsheet/view/ViewInfo';
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
@@ -53,7 +45,6 @@ import { WbsService } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { DevConfig } from './spreadsheet/util/dev-config';
-//import * as $ from 'jquery';
 import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
@@ -467,6 +458,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   doProcessAddedEstimateItems(estimateItems: EstimateItem[]) {
+    const estimateViewManager = this.transition.estimateViewManager;
+    const estimateDataAccess = estimateViewManager.estimateDataAccess;
+    
     // update the order field (this really should be the job of the service with the reult coming back from signalR, but we don't have that yet.)
     estimateItems.forEach(ei => {
       ei.order = this.estimate.getNextEstimateItemOrder();
@@ -477,27 +471,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.transition.addEstimateItems(this.estimate, estimateItems);
     }
 
-    if (this.transition.estimateViewManager.estimateDataAccess)
-        this.transition.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+    // persist the items *after* we have added them to the estimate
+    if (estimateDataAccess) {
+      try {
+        estimateDataAccess.batchAddBegin();
 
-    // persist the items after we have added them to the estimate
-    estimateItems.forEach(estimateItem => {
-
-      let dto = new TakeoffServiceEstimateItemDto();
-      TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-      if (!dto.groupId) {
-        dto.groupId = this.estimate.id;
+        estimateItems.forEach(estimateItem => {
+          estimateDataAccess.addItem(EstimateItem.typeId, this.estimate, estimateItem, "AddItemsBrowser");
+        });
+      } finally {
+        estimateDataAccess.batchAddEnd();
       }
-      this.estimateItemsService.add(dto).subscribe(() => {}, error => console.log("Error adding estimate item", error));
-    });
-
-    // if (estimateItems.length) {
-    //   // For now, update its modifiedDate. In the future, these need to be done:
-    //   // 1. The API needs to do the update for any CRUD'ed estimate items
-    //   // 2. The API also needs endpoints for batch CRUD operations
-    //   // 3. The client codes (like AddItemToEstimate) need consolidation for these operations
-    //   this.viewStatePreMep.mepEstimateUpdater.updateMepEstimate();
-    // }
+    }
   }
 
   showInsertColumnModal() {
