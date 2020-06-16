@@ -10,7 +10,7 @@ import { GroupMode, ViewColumnInfo, ViewConditionInfo, ViewInfo, ViewSortInfo, G
 import { ColumnInfo } from "../field/ColumnInfo";
 import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './ViewRec'
 import { ViewUtils } from "./ViewUtils";
-import { ViewRecManager } from "./ViewRecManager";
+import { ViewRecManager, BatchChangeType } from "./ViewRecManager";
 import { DefaultViewRecManager } from "./DefaultViewRecManager";
 import { ItemField, ItemFieldWithType } from '../field/FieldInfo';
 import { ViewRecParent } from "./ViewRec";
@@ -24,6 +24,7 @@ import { ViewInfoLoader } from "../services/ViewInfoLoader"
 //import { ViewGroupRow } from "../view/Row"
 import { TwineException } from "../services/TwineException";
 import { ViewRow, ViewGroupRow } from "./ViewRow"
+//import { TranslocoService } from "@ngneat/transloco";
 
 // this is TEMP
 import { GroupRow as WjGroupRow, Row as WjRow } from '@grapecity/wijmo.grid'
@@ -76,6 +77,7 @@ export class ViewState {
     constructor(
         //private _windowProvider: WindowProvider,
         //OTM private _messageService: MessageService,
+        //private _translation: TranslocoService,
         private _viewInfoLoader: ViewInfoLoader) {
 
        this.viewStateCellEdit = new ViewStateCellEdit(this);
@@ -107,7 +109,7 @@ export class ViewState {
         //DW: This brings back previous rows briefly
         //this.refreshGrid();
         // Clear previous rows
-        this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory);
+        this._viewTable.setViewRecs(this.viewRecManager.viewRecTypeId, [], this.viewRecManager.viewGroupRecFactory, this.viewRecManager.viewGroupRecFactoryParams);
     }
 
     get grid(): FlexGridUpdatableWrapper {
@@ -267,6 +269,7 @@ export class ViewState {
         this._viewTable.fieldValueSetter = this._viewRecManager.fieldValueSetter;
         this._viewTable.fieldValueCopier = this._viewRecManager.fieldValueCopier;
         this._viewTable.orderOverride = this._viewRecManager.orderOverride; 
+        this._viewTable.objectTotalsCompleteNotify = this._viewRecManager.viewGroupRecTotalsComplete;         
     }
 
     get viewRecManager(): ViewRecManager {
@@ -346,7 +349,8 @@ export class ViewState {
                 this._viewTable.setViewRecs(
                     this.viewRecManager.viewRecTypeId,
                     viewRecs,
-                    this.viewRecManager.viewGroupRecFactory);
+                    this.viewRecManager.viewGroupRecFactory,
+                    this.viewRecManager.viewGroupRecFactoryParams);
             }
         }
         catch (error) {
@@ -509,7 +513,7 @@ export class ViewState {
     private createFooterRowDataItem() {
         let template = this.viewRecManager.createBlankItem(this.viewRecManager.viewRecTypeId, true);
         if (this.viewRecManager.viewGroupRecFactory) {
-            this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(this.viewRecManager.viewRecTypeId, template);
+            this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(this.viewRecManager.viewGroupRecFactoryParams, template);
             this._viewRecTotals.groupType = ViewRecGroupType.GrandTotal;
             if (this.descriptionOrNameFieldName)
                 this._viewRecTotals[this.descriptionOrNameFieldName] = "Totals for this View"; // TODO: localization
@@ -527,7 +531,9 @@ export class ViewState {
         this._viewTable.setViewRecs(
             this.viewRecManager.viewRecTypeId,
             viewRecs,
-            this.viewRecManager.viewGroupRecFactory);
+            this.viewRecManager.viewGroupRecFactory,
+            this.viewRecManager.viewGroupRecFactoryParams 
+        );
         
         this.forceNextRowRefresh = true;
     }
@@ -671,7 +677,7 @@ export class ViewState {
     }
 
 
-    public deleteItemsByIds(ids: string[]) {
+    public removeGridRowsByIds(ids: string[]) {
         let rowIndexes = ids.map(id => this._viewTable.getRowIndexFromId(id));
         this._viewTable.removeViewRecsByIds(ids);
 
@@ -741,56 +747,74 @@ export class ViewState {
         let cells = this._grid.getSelectedCells();
 
         if (cells != undefined) {
-            this.batchUpdating = true;
-            cells.forEach(cell => {
-                const column = this.columns[cell.colIndex];
+            try {
+                //this.batchUpdating = true;
+                // deleting cells is actually updating cells to the default "empty" value
+                this.viewRecManager.batchChangeBegin(BatchChangeType.Update);
+                
+                cells.forEach(cell => {
+                    const column = this.columns[cell.colIndex];
 
-                let dataType = column.dataType;
-                let value: number | string | boolean | Date;
+                    let dataType = column.dataType;
+                    let value: number | string | boolean | Date;
 
-                if (dataType == DataType.String)
-                    value = "";
-                else if (dataType == DataType.Number)
-                    value = 0;
-                else if (dataType == DataType.Boolean)
-                    value = false;
-                else if (dataType == DataType.Date)
-                    value = new Date(0);
+                    if (dataType == DataType.String)
+                        value = "";
+                    else if (dataType == DataType.Number)
+                        value = 0;
+                    else if (dataType == DataType.Boolean)
+                        value = false;
+                    else if (dataType == DataType.Date)
+                        value = new Date(0);
 
-                if (value != undefined) {
-                    const row = this.viewTable.getRowByIndex(cell.rowIndex);
-                    if (row && !ViewRow.isDummyRow(row) && row.dataItem) {
-                        const viewRec = row.dataItem as ViewRec;
-                        const method = "CellEdit";//// TODO: need standard way to name change methods
-                        const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
-                        this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                    if (value != undefined) {
+                        const row = this.viewTable.getRowByIndex(cell.rowIndex);
+                        if (row && !ViewRow.isDummyRow(row) && row.dataItem) {
+                            const viewRec = row.dataItem as ViewRec;
+                            const method = "CellEdit";//// TODO: need standard way to name change methods
+                            const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
+                            this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                        }
                     }
-                }
-            });
-            this.batchUpdating = false;
-            this.updateMepEstimate();
+                });
+            } finally {
+                this.viewRecManager.batchChangeEnd(BatchChangeType.Update);
+            }
+            //this.batchUpdating = false;
+            //this.updateMepEstimate();
         } else {
             let rows = this._grid.getSelectedRows();
             
             if (rows != undefined) {
-                rows.forEach(row => {
-                    if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
-                        const viewRec = row.dataItem as ViewRec;
-                        this.deleteItemsByIds([viewRec.id])
-                        this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
-                    }
-                });
-                this.updateMepEstimate();
+                const ids = [];
+
+                try {
+                    this.viewRecManager.batchChangeBegin(BatchChangeType.Delete);
+                    rows.forEach(row => {
+                        if (!ViewRow.isDummyRow(row) && row.dataItem) {
+                            const viewRec = row.dataItem as ViewRec;
+                            ids.push(viewRec.id);
+
+                            //this.deleteItemsByIds([viewRec.id])
+                            this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
+                        }
+                    });
+                    //this.updateMepEstimate();
+                } finally {
+                    this.viewRecManager.batchChangeEnd(BatchChangeType.Delete);
+                }                    
+
+                this.removeGridRowsByIds(ids);
             }
         }
     }
 
-    mepEstimateUpdater: MepEstimateUpdater = new MepEstimateUpdater();
-    private batchUpdating = false;
+    // mepEstimateUpdater: MepEstimateUpdater = new MepEstimateUpdater();
+    // private batchUpdating = false;
 
-    updateMepEstimate() {
-        this.mepEstimateUpdater.updateMepEstimate();
-    }
+    // updateMepEstimate() {
+    //     this.mepEstimateUpdater.updateMepEstimate();
+    // }
     
     //=====================================================================================
     //
@@ -882,9 +906,9 @@ export class ViewState {
                     this.notifyFieldChanged(viewRec, this.viewRecTypeId, fieldName);
 
                     // Single update?
-                    if (!this.batchUpdating) {
-                        this.updateMepEstimate();
-                    }
+                    // if (!this.batchUpdating) {
+                    //     this.updateMepEstimate();
+                    //}
                 }
             }
         }
@@ -934,19 +958,25 @@ export class ViewState {
 
         return text;
     }
- 
+    
+    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo, additionalFieldNames?: (fieldName: string) => boolean) {
+        let displayText = "";
+        if (column && column.fieldName && row && row.dataItem) {
+            const fieldName = column.fieldName;
 
-  public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-    let showData = false;
-    if (column) {
-        if (this.viewRecManager.totalingFieldNames.any(fn => fn == column.fieldName)) {
-            showData = true;
-        } else if (this.descriptionOrNameFieldName == column.fieldName)
-            showData = true;            
-    }
+            let showData = false;
+            if (this.viewRecManager.totalingFieldNames.indexOf(fieldName) >= 0) {
+                showData = true;
+            } else if (additionalFieldNames && additionalFieldNames(fieldName)) {
+                showData = true;
+            }
 
-    return showData ? this.getFormattedGridText(row, column) : "";
-  }    
+            if (showData)
+                displayText = this.getFormattedGridText(row, column);
+        }
+
+    return displayText;
+    }    
 
   public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
     let text = "";
@@ -1153,17 +1183,17 @@ export class ViewState {
 }
 
 // Simple helper for VS not depending on est svc and MEP est
-export class MepEstimateUpdater {
-    estimatesService: EstimateService;
-    mepEstimate: MEPEstimateDto;
+// export class MepEstimateUpdater {
+//     estimatesService: EstimateService;
+//     mepEstimate: MEPEstimateDto;
 
-    updateMepEstimate() {
-        if (this.estimatesService && this.mepEstimate) {
-            this.mepEstimate.modifiedDate = new Date(Date.now());
-            this.estimatesService.update(this.mepEstimate).subscribe(
-                (/*data*/) => { /*console.log(`Updated estimate ${data.name}: modifiedDate=${data.modifiedDate}`)*/ }, 
-                error => console.log("Error updating estimate", error)
-            );
-        }
-    }
-}
+//     updateMepEstimate() {
+//         if (this.estimatesService && this.mepEstimate) {
+//             this.mepEstimate.modifiedDate = new Date(Date.now());
+//             this.estimatesService.update(this.mepEstimate).subscribe(
+//                 (/*data*/) => { /*console.log(`Updated estimate ${data.name}: modifiedDate=${data.modifiedDate}`)*/ }, 
+//                 error => console.log("Error updating estimate", error)
+//             );
+//         }
+//     }
+// }

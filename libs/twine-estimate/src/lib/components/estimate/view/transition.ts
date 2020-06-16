@@ -18,13 +18,12 @@ import { CostTypeDto } from "@hcworkspace/twine-persist";
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
 import { DefaultTwineViews } from "../spreadsheet/view/DefaultTwineViews";
-import { ViewInfoType, ViewInfoKeys } from "../spreadsheet/view/ViewInfo";
+import { ViewRecManager, BatchChangeType } from "../spreadsheet/view/ViewRecManager";
 import { ViewInfoLoader } from "../spreadsheet/services/ViewInfoLoader";
 import { FieldInfo } from "../spreadsheet/field/FieldInfo";
 import { FieldPath } from "../spreadsheet/field/FieldPath";
 import { TestPlace } from "../spreadsheet/data/testplace";
 import { EstimateViewManager } from "../spreadsheet/data/EstimateViewManager";
-import { CostTypeFlags } from "@hcworkspace/twine-libraries";
 import { ViewRow } from "../spreadsheet/view/ViewRow";
 import { TranslocoService } from "@ngneat/transloco";
 import { StopWatch } from '../spreadsheet/view/StopWatch';
@@ -32,9 +31,11 @@ import { takeUntil, filter } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { EstimateItemService } from "@hcworkspace/twine-persist";
 import { EstimateService } from '@hcworkspace/twine-persist';
-import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
-import { DeleteFromEstimate } from "../spreadsheet/services/DeleteFromEstimate";
-import { AddItemToEstimate } from '../spreadsheet/services/AddItemToEstimate';
+//import { UpdateToEstimate } from "../spreadsheet/services/UpdateToEstimate";
+//import { DeleteFromEstimate } from "../spreadsheet/services/DeleteFromEstimate";
+//import { AddItemToEstimate } from '../spreadsheet/services/AddItemToEstimate';
+import { EstimateDataAccess } from '../spreadsheet/services/EstimateDataAccess';
+import { MEPEstimateDto  } from "@hcworkspace/twine-persist";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed 
@@ -48,7 +49,7 @@ export class Transition {
     private _estimate: Estimate;
     private allFields: FieldInfo[] = [];
     public estimateViewManager: EstimateViewManager;
-
+    private _mepEstimateDto: MEPEstimateDto;
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
     private wbsItemDtos: WbsItemDto[];
@@ -62,18 +63,19 @@ export class Transition {
         private translation: TranslocoService,
         public viewInfoLoader: ViewInfoLoader) {
 
-        this.estimateViewManager = new EstimateViewManager(
-            new AddItemToEstimate(this.estimateService, this.estimateItemsService), new DeleteFromEstimate(this.estimateItemsService), 
-            new UpdateToEstimate(this.estimateService, this.estimateItemsService)
-        );
+        this.estimateViewManager = new EstimateViewManager();
+        // Or create its EDA here but w/o the DTO
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
         this.estimateViewManager.fieldChangeCheckerRequiresRetotal = EstimateItem.fieldChangeRequiresRecalc;
-        //this.estimateViewManager.fieldChangeRecalcer = EstimateItem.recalcOnFieldChange;
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
         this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
+        this.estimateViewManager.batchChangeBegin = (type: BatchChangeType) => { this.batchChangeBegin(type)};
+        this.estimateViewManager.batchChangeEnd = (type: BatchChangeType) => { this.batchChangeEnd(type)};
+        this.estimateViewManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
+      
         this.initialize();
         // this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
         //     this.estimatePartAdded();
@@ -103,6 +105,48 @@ export class Transition {
         this.estimateDataSourceParts.wbsItems = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
         this.estimateDataSourceParts.systemWbsTypes = undefined;
+    }
+
+    private batchChangeBegin(type: BatchChangeType): void {
+        if (this.estimateViewManager && this.estimateViewManager.estimateDataAccess) {
+            switch (type) {
+                case BatchChangeType.Update: {
+                    this.estimateViewManager.estimateDataAccess.batchUpdateBegin();
+                    break;
+                }
+                
+                case BatchChangeType.Delete: {
+                    this.estimateViewManager.estimateDataAccess.batchDeleteBegin();
+                    break;
+                }
+
+                case BatchChangeType.Add: {
+                    this.estimateViewManager.estimateDataAccess.batchAddBegin();
+                    break;
+                }
+            }
+        }
+    }
+
+    private batchChangeEnd(type: BatchChangeType): void {
+        if (this.estimateViewManager && this.estimateViewManager.estimateDataAccess) {
+            switch (type) {
+                case BatchChangeType.Update: {
+                    this.estimateViewManager.estimateDataAccess.batchUpdateEnd();
+                    break;
+                }
+                    
+                case BatchChangeType.Delete: {
+                    this.estimateViewManager.estimateDataAccess.batchDeleteEnd();
+                    break;
+                }
+
+                case BatchChangeType.Add: {
+                    this.estimateViewManager.estimateDataAccess.batchAddEnd();
+                    break;
+                }
+            }
+        }
     }
 
     public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
@@ -145,13 +189,42 @@ export class Transition {
 
     set estimate(value: Estimate) {
         this._estimate = value;
+        this.estimateViewManager.viewGroupRecFactoryParams = this._estimate;
         //DW: Double check
         //this.estimatePartAdded();
         //this.estimateDataSourceParts.estimateItems = undefined;
+
+        this.loadEstimateFromMepEstimateDto();
     }
 
     get estimate(): Estimate {
         return this._estimate;
+    }
+
+    set mepEstimate(dto: MEPEstimateDto) {
+
+        // someday we will have a patch on the estimateService, and we won't need the dto
+        this._mepEstimateDto = dto;
+
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
+        this.loadEstimateFromMepEstimateDto();
+    }
+
+    get mepEstimate(): MEPEstimateDto {
+        return this._mepEstimateDto;
+    }
+
+    updateMepEstimatePayload() {
+        this._estimate.toDto(this._mepEstimateDto);
+        if (this.estimateViewManager.estimateDataAccess) {
+            this.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+        }
+    }
+
+    private loadEstimateFromMepEstimateDto() {
+        if (this._mepEstimateDto && this._estimate) {
+            this._estimate.fromDto(this._mepEstimateDto);
+        }
     }
 
     private totalingFieldNames(estimate: Estimate): string[] {
@@ -164,15 +237,41 @@ export class Transition {
         costTypes.forEach(ct => {
             let fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("totalAdjusted")));
             fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
-            if ((ct.costTypeFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0)
+            if ( ! ct.quantityIsNotTotalizable)
                 fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
         });
 
         return fieldNames;
     }
 
+    private totalsBarAdditionalFieldNames(estimate: Estimate): string[] {
+        const costTypes = estimate.costTypes.getAll()
+        const fieldNames: string[] = [];
 
+        fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffQuantity"));
+        fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffUnit"));
+        fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCost"));
+        //fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCostAdjusted"));
+        
+        costTypes.forEach(ct => {
+            const fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversion")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjusted")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCost")));
+            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCostAdjusted")));
+            
+            if (ct.hasRate) {
+                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rate")));
+                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rateAdjusted")));
+            }
+        });
+
+        return fieldNames;
+    }
+
+    
     public estimatePartAdded() {
         try {
             // is everybody here yet?
@@ -208,6 +307,7 @@ export class Transition {
                     // now that we have an estimate, we can finalize the viewManager
                     this.estimateViewManager.viewRecParent = estimate;
                     this.estimateViewManager.totalingFieldNames = this.totalingFieldNames(estimate);
+                    this.estimateViewManager.totalsBarAdditionalFieldNames = this.totalsBarAdditionalFieldNames(estimate);
                     this.viewStatePreMep.viewRecManager = this.estimateViewManager;
 
                     this.viewStatePreMep.gridDataHasChanged();

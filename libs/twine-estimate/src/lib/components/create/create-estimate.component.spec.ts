@@ -259,7 +259,7 @@ describe('CreateEstimateComponent', () => {
 
   it('should create estimate with onOk()', () => {
     const estimateFacade = TestBed.get(EstimatesFacade);
-    let createDto = new CreateMEPEstimateDto('userName', 'name', 'size', 'sqft')
+    let createDto = new CreateMEPEstimateDto('userName', 'name', 1000, 'sqft')
     const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto)
     component.onOk();
     expect(spy).toHaveBeenCalled();

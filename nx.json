@@ -21,8 +21,7 @@
       "tags": []
     },
     "takeoff": {
-      "tags": [
-      ]
+      "tags": []
     },
     "drawings": {
       "tags": []
@@ -31,10 +30,7 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": [
-        "scope:shared",
-        "type:util"
-      ]
+      "tags": ["scope:shared", "type:util"]
     },
     "closeout": {
       "tags": []
@@ -85,8 +81,7 @@
       "tags": []
     },
     "canvas": {
-      "tags": [
-      ]
+      "tags": []
     },
     "meplicense": {
       "tags": []
@@ -122,14 +117,10 @@
       "tags": []
     },
     "symbol-points": {
-      "tags": [
-      ]
+      "tags": []
     },
     "livecountcustomelements": {
       "tags": ["custom-elements"]
-    },
-    "settings-service": {
-      "tags": []
     },
     "work-breakdown-structures": {
       "tags": []
@@ -194,9 +185,6 @@
     "elementselector-e2e": {
       "tags": []
     },
-    "shared-content-providers": {
-      "tags": []
-    },
     "shared-content-search-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
@@ -204,10 +192,7 @@
       "tags": ["scope:shared", "type:feature"]
     },
     "shared-content-search-ui": {
-      "tags": [
-        "scope:shared",
-        "type:ui"
-      ]
+      "tags": ["scope:shared", "type:ui"]
     },
     "productselector": {
       "tags": []
@@ -227,11 +212,26 @@
     "teklamep-shared-utils-pipes-mark-text": {
       "tags": []
     },
+    "application-settings": {
+      "tags": []
+    },
     "teklamep-shared-devextreme-imports": {
       "tags": []
     },
     "hcui-closeout-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "shared-content-providers-luckins-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-providers-luckins-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-content-providers-mock-content-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-providers-mock-content-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }

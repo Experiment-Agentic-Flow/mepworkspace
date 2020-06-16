@@ -18,6 +18,8 @@ export class ChipLiteDeleteComponent extends ChipLiteComponent{
 
     @Input() id: string;
     @Input() isReadOnly: boolean = true;
+    @Input() applyBgBlue: boolean = false;
+    @Input() applyLabelWhite: boolean = false;
 
     /**
      * Raised when a delete has been requested.

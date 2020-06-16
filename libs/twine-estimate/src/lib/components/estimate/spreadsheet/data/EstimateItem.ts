@@ -26,6 +26,8 @@ import { DisplayCategory } from "../util/displaycategory";
 import { environment } from "apps/twineui/src/environments/environment";
 import { JsonPatch } from "@hcworkspace/twine-persist";
 
+// tslint:disable:member-ordering
+
 export class EstimateItemBase extends EstimatingEntity {
      constructor(estimateOrEstimateId: string | Estimate, id: string) {
         super(estimateOrEstimateId, EstimateItem.typeId, id);
@@ -1047,7 +1049,7 @@ export class EstimateItem extends EstimateItemBase {
     // see, this is sufficent (and much easier).  If we discover at some point that we need to 
     // pass in an oldValue and newValue, then we will have to rework this
     public static recalcOnFieldChange(estimateItem: EstimateItem, fieldNameChanged: string, oldValueUnused: any, newValueUnused: any): object {
-        const isGroupRow = this instanceof EstimateItemGroupRow;
+        const isGroupRow = estimateItem instanceof EstimateItemGroupRow;
         let recalcGrandTotal = true;
         let changes = {};
         try {
@@ -1663,9 +1665,10 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     }
 
     static factory(params: any, template: object): EstimateItemGroupRow {
+      let estimate = params as Estimate;
       // TODO: this is temp code
       let rand = Math.random()
-      let dataItem = new EstimateItemGroupRow("dummy", "@" + rand);
+      let dataItem = new EstimateItemGroupRow(estimate, "@" + rand);
         if (template) {
             let estimateItemTemplate = template as EstimateItem;
 
@@ -1793,7 +1796,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
 
         if (this.groupType == ViewRecGroupType.GrandTotal) {
             if (this.estimate && this.estimate.info)
-                quantity = this.estimate.info.jobSize;
+                quantity = this.estimate.info.projectSize;
         } else if (this.groupType == ViewRecGroupType.HeadTotal || this.groupType == ViewRecGroupType.TailTotal) {
 
             let wbsItem = this.getSortWbsItem();
@@ -1841,7 +1844,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
 
         if (this.groupType == ViewRecGroupType.GrandTotal) {
             if (this.estimate && this.estimate.info)
-                unit = this.estimate.info.jobUnit;
+                unit = this.estimate.info.projectUnit;
         } else if (this.groupType == ViewRecGroupType.HeadTotal || this.groupType == ViewRecGroupType.TailTotal) {
 
             let wbsItem = this.getSortWbsItem();
@@ -1869,7 +1872,11 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     }
 
     totalsComplete(): void {
-        this.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, undefined);
+        EstimateItemGroupRow.totalsComplete(this);
+    }
+
+    static totalsComplete(estimateItemGroupRow: EstimateItemGroupRow): void {
+        estimateItemGroupRow.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), undefined, undefined);
     }
 
     getFieldValue(fieldName: string): any {
