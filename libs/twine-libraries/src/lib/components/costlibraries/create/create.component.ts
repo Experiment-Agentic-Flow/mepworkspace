@@ -9,8 +9,8 @@ import {
   CostCenter,
   CostLibraryDto,
   CostLibrariesFacade,
-  CostLibraryCreateDto
-  //, WbsTypeClients
+  CostLibraryCreateDto,
+  WbsTypeClients
 } from '@hcworkspace/twine-persist';
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
@@ -96,8 +96,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(res => {
-      this.systemWbses = res.filter(ow => ow.isOnline == true).sort((a, b) => a.name.localeCompare(b.name));
-      //this.systemWbses = res.filter(ow => ow.isOnline == true && ow.wbsTypeClient == WbsTypeClients.costLibrary).sort((a, b) => a.name.localeCompare(b.name));
+      this.systemWbses = res.filter(ow => ow.isOnline == true && ow.wbsTypeClient == WbsTypeClients.costLibrary).sort((a, b) => a.name.localeCompare(b.name));
     });
     this.systemWbsesFacade.loadAllSystemWbses();
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
