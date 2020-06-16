@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto, FeatureFacade } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
 import { Subject, combineLatest, Observable } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
