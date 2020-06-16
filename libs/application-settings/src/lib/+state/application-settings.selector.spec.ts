@@ -7,6 +7,7 @@ describe('ApplicationSettings Selectors', () => {
 
   const settings: CompanySettings = {
     region: 'UK',
+    industry: 'Mechanical',
     tenant: '9999',
     regionSettings: <UKSettings>{
       luckinsIdentifier: '1222312313',
