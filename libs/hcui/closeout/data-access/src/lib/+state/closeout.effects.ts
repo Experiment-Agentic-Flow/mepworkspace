@@ -152,7 +152,6 @@ export class CloseoutEffects {
       return new LaborStartedError(this.errorMessage);
     }
   });
-
   //END LABOR
 
   //BEGIN EQUIPMENT
@@ -210,7 +209,6 @@ export class CloseoutEffects {
       return new GeneralExpenseLoadError(error);
     }
   });
-
 
   @Effect()
   saveGeneralExpense$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateGeneralExpensePayloadModel, {
@@ -440,7 +438,6 @@ export class CloseoutEffects {
     }
   });
 
-
   @Effect()
   updateGeneralExpenseFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateGeneralExpensePricingModel, {
     run: (action: UpdateGeneralExpensePricingModel, state: CloseoutPartialState) => {
@@ -482,7 +479,6 @@ export class CloseoutEffects {
   //END FINAL PRICING
 
   //BEGIN BREAKDOWN FACTORING
-
   @Effect()
   loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBreakdown, {
     run: (action: LoadBreakdown, state: any) => {
@@ -562,7 +558,6 @@ export class CloseoutEffects {
     }
   });
 
-
   @Effect()
   updateDrawingBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateDrawingsBreakdownsModel, {
     run: (action: UpdateDrawingsBreakdownsModel, state: CloseoutPartialState) => {
@@ -583,7 +578,6 @@ export class CloseoutEffects {
       return new CreateBreakdownPayloadModelSaveError(error);
     }
   });
-
   //END BREAKDOWN FACTORING
 
   constructor(private closeoutFacade: CloseoutFacade,
