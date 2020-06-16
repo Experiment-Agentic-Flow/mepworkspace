@@ -1,6 +1,6 @@
 import { TicksheetPage } from "../pages/ticksheet.page";
-import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
-import { CreateNewItemPopUpPage } from "../pages/createNewItemPopUp.page";
+import { SearchAndCreateNewItemPopUpPage } from "../../takeoff-ticksheet/searchAndCreateNewItemPopUp.page";
+import { CreateNewItemPopUpPage } from "../../takeoff-ticksheet/createNewItemPopUp.page";
 
 export class TakeoffItems {
   takeoffListItem: string; 

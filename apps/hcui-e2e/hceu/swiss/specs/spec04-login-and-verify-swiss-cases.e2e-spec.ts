@@ -17,8 +17,8 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
-import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
+import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/searchAndCreateNewItemPopUp.page';
+import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/createNewItemPopUp.page';
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";

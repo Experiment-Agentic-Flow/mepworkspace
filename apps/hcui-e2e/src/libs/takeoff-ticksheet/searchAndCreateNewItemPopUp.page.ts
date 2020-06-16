@@ -1,5 +1,5 @@
 import { browser, by } from "protractor";
-import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
+import { browserWaitUntilElementIsClickable } from "../common/utils/browser-wait-helper.util";
 import { CreateNewItemPopUpPage } from "./createNewItemPopUp.page";
 
 export class SearchAndCreateNewItemPopUpPage {

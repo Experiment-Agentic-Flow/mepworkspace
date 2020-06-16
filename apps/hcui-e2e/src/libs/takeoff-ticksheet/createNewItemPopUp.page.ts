@@ -1,5 +1,5 @@
 import { browser, by, ElementFinder, element } from "protractor";
-import { browserWaitUntilInvisibilityOf } from "../../common/utils/browser-wait-helper.util";
+import { browserWaitUntilInvisibilityOf } from "../common/utils/browser-wait-helper.util";
 
 export enum CreateNewItemFormFields {
   ChooseTakeoffList = 'Choose Takeoff List',

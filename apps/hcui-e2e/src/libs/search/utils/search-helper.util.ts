@@ -6,9 +6,8 @@ import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { addSystems } from "../../../../src/libs/systems/utils/add-system-helper.util";
 import { SearchPage } from '../pages/search.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
-import { CreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
-import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../src/libs/common/utils/navigation-helper.util";
+import { CreateNewItemPopUpPage } from '../../takeoff-ticksheet/createNewItemPopUp.page';
+import { SearchAndCreateNewItemPopUpPage } from '../../takeoff-ticksheet/searchAndCreateNewItemPopUp.page';
 
 const drawingsPage = new DrawingsPage();
 const systemsPage = new SystemsPage();

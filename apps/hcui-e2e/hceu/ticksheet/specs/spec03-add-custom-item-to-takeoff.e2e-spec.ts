@@ -5,8 +5,8 @@ import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.u
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
-import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
+import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/createNewItemPopUp.page';
+import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/searchAndCreateNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
