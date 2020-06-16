@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, WbsTypeService } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, WbsTypeService, FeatureFacade } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { ElementRef } from '@angular/core';
@@ -82,6 +82,12 @@ describe('AddEstimateItemComponent', () => {
       getWbsTypes() { return of([]); }
     };
 
+    const featureFacadeStub = <any>{
+      get featureFlagData$() {
+        return of({});
+      }
+    };
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -113,6 +119,7 @@ describe('AddEstimateItemComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
       ]
     }).compileComponents();
   }));
@@ -596,13 +603,14 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('onAddTakeOffItems', () => {
-    component.takeOffList = [];
-    component.onAddTakeOffItems(event);
-    fixture.detectChanges();
+    setupAttributes();
+    component.attributes[0].included = true;
     component.takeOffList = [new AddEstimateTakeOffItem()];
     const spy2 = spyOn(component.okClicked, 'emit');
-    component.onAddTakeOffItems(event);
+
+    component.onAddTakeOffItems();
     expect(spy2).toHaveBeenCalled();
+    expect(component.attributeWbsTypeIds.length).toBe(1);
   });
 
   it('get all cost library items', () => {
@@ -622,7 +630,7 @@ describe('AddEstimateItemComponent', () => {
     expect(library.items.length).toBeGreaterThan(0);
   });
 
-  it('should select attributes', () => {
+  function setupAttributes() {
     //parent wbs type
     let wbsType = new WbsTypeDto();
     wbsType.id = '1';
@@ -644,10 +652,23 @@ describe('AddEstimateItemComponent', () => {
 
     //list of choices of parent wbs types for user to select from to use for attributing items being added to the estimate
     component.attributes.push(new Attribute(wbsType, wbsTypes));
+  }
+
+  it('should select attributes', () => {
+    setupAttributes();
     
     //click on the first choice
     component.handleClickAttribute(0);
 
+    expect(component.attributes[0].included).toBeTruthy();
+  });
+
+  it('should show selected attributes', () => {
+    setupAttributes();
+    component.attributeWbsTypeIds = ['1'];
+
+    component.updateSelectedAttributes();
+    expect(component.attributes.filter(at => at.included).length).toBe(1);
     expect(component.attributes[0].included).toBeTruthy();
   });
 });
