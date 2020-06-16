@@ -3404,6 +3404,37 @@
           "styleext": "scss"
         }
       }
+    },
+    "contract-manangement-contacts-feature": {
+      "projectType": "library",
+      "root": "libs/contract-manangement/contacts/feature",
+      "sourceRoot": "libs/contract-manangement/contacts/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/contract-manangement/contacts/feature/tsconfig.lib.json",
+              "libs/contract-manangement/contacts/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/contract-manangement/contacts/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/contract-manangement/contacts/feature/src/test.ts",
+            "tsConfig": "libs/contract-manangement/contacts/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/contract-manangement/contacts/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
