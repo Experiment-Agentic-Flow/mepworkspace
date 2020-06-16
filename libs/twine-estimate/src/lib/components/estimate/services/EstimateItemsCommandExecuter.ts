@@ -222,16 +222,20 @@ export class EstimateItemsExecuter extends CommandExecuter {
 
        console.log("executeClipboardPaste start");
         this._clipboard.entities.forEach(entity => {
-            const estimateItem = entity as EstimateItem;
-            if (!estimate)
-                estimate = entity.estimate;
+          if (!estimate)
+              estimate = entity.estimate;
+
+            const estimateItem = new EstimateItem(estimate, "");
+            estimateItem.clone(entity as EstimateItem);
+            estimateItem.estimate = estimate;
+            estimateItem.estimateId = estimate.id;
             
             estimateItem.id = estimate.getNewRecordId();
             estimateItem.order = estimate.getNextEstimateItemOrder();
             estimateItems.push(estimateItem);
 
-            if (firstId === undefined && entity.id)
-                firstId = entity.id;
+            if (firstId === undefined && estimateItem.id)
+                firstId = estimateItem.id;
         });
 
         if (estimateItems.length) {
@@ -242,8 +246,8 @@ export class EstimateItemsExecuter extends CommandExecuter {
                 try {
                     vrm.estimateDataAccess.batchAddBegin();
 
-                    this._clipboard.entities.forEach(entity => {
-                        vrm.estimateDataAccess.addItem(entity.typeId, entity.estimate, entity, "Paste");
+                    estimateItems.forEach(estimateItem => {
+                        vrm.estimateDataAccess.addItem(estimateItem.typeId, estimate, estimateItem, "Paste");
                     });
                 } finally {
                     vrm.estimateDataAccess.batchAddEnd();
