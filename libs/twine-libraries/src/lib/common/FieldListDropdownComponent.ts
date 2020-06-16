@@ -57,6 +57,7 @@ export class FieldListDropdownComponent {
   @Input() menuHeight: string;
   @Input() itemFontIcon = false;
   @Input() id: string;
+  @Input() alignMenuRight = true;
 
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
