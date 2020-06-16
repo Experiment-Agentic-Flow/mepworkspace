@@ -232,6 +232,9 @@
     },
     "shared-content-providers-mock-content-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "contract-manangement-contacts-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }
