@@ -15,11 +15,19 @@ import {
   UnitDeleted,
   RestoreUnit,
   UnitRestored,
-  UnitsError
+  UnitsError,
+  LoadUnitSystems,
+  UnitSystemsLoaded,
+  UnitSystemsLoadError,
+  LoadUnitTypes,
+  UnitTypesLoaded,
+  UnitTypesLoadError
 } from './units.actions';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { map, mergeMap } from 'rxjs/operators';
 import { UnitService } from '../../units/service/units.service';
+import { UnitSystemService } from '../../units/service/unitsystem.service';
+import { UnitTypeService } from '../../units/service/unittype.service';
+import { UnitDto } from '../../units/models/dto/unit-dto';
 
 @Injectable()
 export class UnitsEffects {
@@ -53,26 +61,26 @@ export class UnitsEffects {
   @Effect()
   editUnit$ = this.dataPersistence.pessimisticUpdate(UnitsActionTypes.UnitEdit, {
     run: (action: UnitEdit) => {
-      return this.unitService
-        .update<UnitDto>(action.payload.id, action.patch)
-        .pipe(mergeMap(data => {
+      return this.unitService.update<UnitDto>(action.payload.id, action.patch).pipe(
+        mergeMap(data => {
           return [new UnitEdited(data)];
-        }));
+        })
+      );
     },
     onError: (action: UnitEdit, error) => {
       console.error('Error', error);
-     return new UnitsError({ id: action.payload.id, message: error.error, type: 'edit' });
+      return new UnitsError({ id: action.payload.id, message: error.error, type: 'edit' });
     }
   });
 
   @Effect()
   deleteUnit$ = this.dataPersistence.pessimisticUpdate(UnitsActionTypes.DeleteUnit, {
     run: (action: DeleteUnit) => {
-      return this.unitService
-        .delete(action.payload)
-        .pipe(mergeMap(data => {
+      return this.unitService.delete(action.payload).pipe(
+        mergeMap(data => {
           return [new UnitDeleted(action.payload)];
-        }));
+        })
+      );
     },
     onError: (action: DeleteUnit, error) => {
       console.error('Error', error);
@@ -91,9 +99,45 @@ export class UnitsEffects {
     }
   });
 
+  @Effect() loadUnitSystems$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitSystems, {
+    run: (action: LoadUnitSystems, state: UnitsPartialState) => {
+      return this.unitSystemService.getUnitSystems().pipe(
+        map(data => {
+          return new UnitSystemsLoaded(data);
+        })
+      );
+    },
+
+    onError: (action: LoadUnitSystems, error) => {
+      console.error('Error', error);
+      return new UnitSystemsLoadError(error);
+    }
+  });
+
+  @Effect() loadUnitTypes$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitTypes, {
+    run: (action: LoadUnitTypes, state: UnitsPartialState) => {
+      return this.unitTypeService.getUnitTypes().pipe(
+        map(data => {
+          // TODO: Remove custom unit type when not necessary in future.
+          const customTypeString = 'custom';
+          return new UnitTypesLoaded(
+            data.filter(d => d.typeName.toLocaleLowerCase() !== customTypeString.toLocaleLowerCase())
+          );
+        })
+      );
+    },
+
+    onError: (action: LoadUnitTypes, error) => {
+      console.error('Error', error);
+      return new UnitTypesLoadError(error);
+    }
+  });
+
   constructor(
     private actions$: Actions,
     private unitService: UnitService,
+    private unitSystemService: UnitSystemService,
+    private unitTypeService: UnitTypeService,
     private dataPersistence: DataPersistence<UnitsPartialState>
-  ) { }
+  ) {}
 }

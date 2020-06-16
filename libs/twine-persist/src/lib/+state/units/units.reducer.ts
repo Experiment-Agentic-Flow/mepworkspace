@@ -1,5 +1,7 @@
 import { UnitsAction, UnitsActionTypes } from './units.actions';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import { UnitDto } from '../../units/models/dto/unit-dto';
+import { UnitSystemDto } from '../../units/models/dto/unitsystem';
+import { UnitTypeDto } from '../../units/models/dto/unittype';
 
 export const UNITS_FEATURE_KEY = 'units';
 
@@ -13,14 +15,22 @@ export const UNITS_FEATURE_KEY = 'units';
 /* tslint:disable:no-empty-interface */
 
 export interface UnitsState {
-  list: UnitDto[]; // list of Units; analogous to a sql normalized table
-  loaded: boolean; // has the Units list been loaded
-  error?: { id: string, message: string, type: string }; // last none error (if any)
+  unitsList: UnitDto[]; // list of Units; analogous to a sql normalized table
+  unitsLoaded: boolean; // has the Units list been loaded
+  unitsError?: { id: string; message: string; type: string }; // last none error (if any)
   created?: UnitDto;
   createdId?: string | number;
   updated?: UnitDto;
   deletedUnitId?: string;
   restoredUnitId?: string;
+
+  unitSystemsList: UnitSystemDto[]; // list of UnitSystems; analogous to a sql normalized table
+  unitSystemsLoaded: boolean; // has the UnitSystems list been loaded
+  unitSystemsError?: any; // last none error (if any)
+
+  unitTypesList: UnitTypeDto[]; // list of UnitTypes; analogous to a sql normalized table
+  unitTypesLoaded: boolean; // has the UnitTypes list been loaded
+  unitTypesError?: any; // last none error (if any)
 }
 
 export interface UnitsPartialState {
@@ -28,14 +38,20 @@ export interface UnitsPartialState {
 }
 
 export const initialStateUnits: UnitsState = {
-  list: [],
-  loaded: false,
-  error: undefined,
+  unitsList: [],
+  unitsLoaded: false,
+  unitsError: undefined,
   created: undefined,
   createdId: undefined,
   updated: undefined,
   deletedUnitId: undefined,
-  restoredUnitId: undefined
+  restoredUnitId: undefined,
+  unitSystemsList: [],
+  unitSystemsLoaded: false,
+  unitSystemsError: undefined,
+  unitTypesList: [],
+  unitTypesLoaded: false,
+  unitTypesError: undefined
 };
 
 export function unitsReducer(state: UnitsState = initialStateUnits, action: UnitsAction): UnitsState {
@@ -43,47 +59,47 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.UnitsLoaded: {
       state = {
         ...state,
-        list: action.payload,
-        loaded: true,
+        unitsList: action.payload,
+        unitsLoaded: true,
         updated: null
       };
       break;
     }
 
     case UnitsActionTypes.UnitEdited: {
-      const targetUnitsIndex = state.list.findIndex(x => x.id === action.payload.id);
-      const unit = state.list[targetUnitsIndex];
+      const targetUnitsIndex = state.unitsList.findIndex(x => x.id === action.payload.id);
+      const unit = state.unitsList[targetUnitsIndex];
 
       const updatedUnit = {
         ...unit,
         ...action.payload
       };
 
-      const unitsList = [...state.list];
+      const unitsList = [...state.unitsList];
       unitsList[targetUnitsIndex] = updatedUnit;
 
       state = {
         ...state,
-        list: unitsList,
+        unitsList: unitsList,
         updated: action.payload
       };
       break;
     }
 
     case UnitsActionTypes.UnitDeleted: {
-      const targetUnitsIndex = state.list.findIndex(x => x.id === action.payload);
-      const unit = state.list[targetUnitsIndex];
+      const targetUnitsIndex = state.unitsList.findIndex(x => x.id === action.payload);
+      const unit = state.unitsList[targetUnitsIndex];
 
       const updatedUnit = {
         ...unit,
         isDeleted: true
       };
 
-      const unitsList = [...state.list];
+      const unitsList = [...state.unitsList];
       unitsList[targetUnitsIndex] = updatedUnit;
       state = {
         ...state,
-        list: unitsList,
+        unitsList: unitsList,
         deletedUnitId: action.payload
       };
       break;
@@ -92,16 +108,16 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.UnitCreated: {
       state = {
         ...state,
-        list: [...state.list, action.payload],
+        unitsList: [...state.unitsList, action.payload],
         createdId: action.payload.id,
-        created: action.payload,
+        created: action.payload
       };
       break;
     }
 
     case UnitsActionTypes.UnitRestored: {
-      const targetUnitsIndex = state.list.findIndex(x => x.id === action.payload.id);
-      const unit = state.list[targetUnitsIndex];
+      const targetUnitsIndex = state.unitsList.findIndex(x => x.id === action.payload.id);
+      const unit = state.unitsList[targetUnitsIndex];
 
       const updatedUnit = {
         ...unit,
@@ -109,12 +125,12 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         isDeleted: false
       };
 
-      const unitsList = [...state.list];
+      const unitsList = [...state.unitsList];
       unitsList[targetUnitsIndex] = updatedUnit;
 
       state = {
         ...state,
-        list: unitsList,
+        unitsList: unitsList,
         restoredUnitId: action.payload.id
       };
       break;
@@ -123,23 +139,23 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.UnitsError: {
       state = {
         ...state,
-        error: action.payload
-      }
+        unitsError: action.payload
+      };
       break;
     }
 
     case UnitsActionTypes.ClearUnits: {
       state = {
         ...initialStateUnits
-      }
+      };
       break;
     }
 
     case UnitsActionTypes.ClearUnitsError: {
       state = {
         ...state,
-        error: undefined
-      }
+        unitsError: undefined
+      };
       break;
     }
 
@@ -147,7 +163,7 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       state = {
         ...state,
         deletedUnitId: undefined
-      }
+      };
       break;
     }
 
@@ -172,7 +188,35 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       state = {
         ...state,
         restoredUnitId: undefined
-      }
+      };
+      break;
+    }
+
+    case UnitsActionTypes.UnitSystemsLoaded: {
+      state = {
+        ...state,
+        unitSystemsList: action.payload,
+        unitSystemsLoaded: true
+      };
+      break;
+    }
+
+    case UnitsActionTypes.ClearUnitSystems: {
+      state = initialStateUnits;
+      break;
+    }
+
+    case UnitsActionTypes.UnitTypesLoaded: {
+      state = {
+        ...state,
+        unitTypesList: action.payload,
+        unitTypesLoaded: true
+      };
+      break;
+    }
+
+    case UnitsActionTypes.ClearUnitTypes: {
+      state = initialStateUnits;
       break;
     }
   }

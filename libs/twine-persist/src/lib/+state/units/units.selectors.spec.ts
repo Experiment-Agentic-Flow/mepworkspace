@@ -1,10 +1,13 @@
-import { UnitsState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import { UnitDto } from '../../units/models/dto/unit-dto';
+import { UnitSystemDto } from '../../units/models/dto/unitsystem';
+import { UnitTypeDto } from '../../units/models/dto/unittype';
 
 describe('Units Selectors', () => {
   const ERROR_MSG = { id: '', message: 'No Error Available', type: '' };
   const getUnitsId = it => it['id'];
+  const getUnitSystemsId = it => it['id'];
+  const getUnitTypesId = it => it['id'];
 
   let storeState;
 
@@ -34,17 +37,43 @@ describe('Units Selectors', () => {
       isDeleted,
       isBaseUnit
     });
+
+    const createUnitSystems = (id: string, name = '', localizedSystemName = ''): UnitSystemDto => ({
+      id,
+      systemName: name || `name-${id}`,
+      localizedSystemName
+    });
+
+    const createUnitTypes = (id: string, name = '', localizedTypeName = '', iconName: string = ''): UnitTypeDto => ({
+      id,
+      typeName: name || `name-${id}`,
+      localizedTypeName,
+      iconName
+    });
+
     storeState = {
       units: {
-        list: [createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', '', '1', '1', false, '', '1', false, false),
-        createUnits('PRODUCT-BBB', 'PRODUCT-BBB', 'PRODUCT-B', '', '1', '1', false, '', '1', false, false),
-        createUnits('PRODUCT-CCC', 'PRODUCT-CCC', 'PRODUCT-C', '', '1', '1', false, '', '1', false, false)],
-        error: ERROR_MSG,
-        loaded: true,
+        unitsList: [
+          createUnits('1', 'PRODUCT-AAA', 'PRODUCT-A', '', '1', '1', false, '', '1', false, false),
+          createUnits('PRODUCT-BBB', 'PRODUCT-BBB', 'PRODUCT-B', '', '1', '1', false, '', '1', false, false),
+          createUnits('PRODUCT-CCC', 'PRODUCT-CCC', 'PRODUCT-C', '', '1', '1', false, '', '1', false, false)
+        ],
+        unitsError: ERROR_MSG,
+        unitsLoaded: true,
         deletedUnitId: undefined,
         restoredUnitId: undefined,
         created: undefined,
-        createdId: undefined
+        createdId: undefined,
+        unitSystemsList: [
+          createUnitSystems('PRODUCT-AAA'),
+          createUnitSystems('PRODUCT-BBB'),
+          createUnitSystems('PRODUCT-CCC')
+        ],
+        unitSystemsLoaded: true,
+        unitSystemsError: ERROR_MSG,
+        unitTypesList: [createUnitTypes('PRODUCT-AAA'), createUnitTypes('PRODUCT-BBB'), createUnitTypes('PRODUCT-CCC')],
+        unitTypesLoaded: true,
+        unitTypesError: ERROR_MSG
       }
     };
   });
@@ -59,16 +88,16 @@ describe('Units Selectors', () => {
     storeState = {
       units: {
         ...storeState.units,
-        loaded: false
+        unitsLoaded: false
       }
-    }
+    };
     results = unitsQuery.getAllUnits(storeState);
 
     expect(results.length).toBe(0);
   });
 
   it("getLoaded() should return the current 'loaded' status", () => {
-    const result = unitsQuery.getLoaded(storeState);
+    const result = unitsQuery.getUnitsLoaded(storeState);
 
     expect(result).toBe(true);
   });
@@ -87,7 +116,7 @@ describe('Units Selectors', () => {
         ...storeState.units,
         deletedUnitId: '2'
       }
-    }
+    };
     result = unitsQuery.getDeletedUnit(storeState);
     expect(result).toBe('2');
   });
@@ -100,7 +129,7 @@ describe('Units Selectors', () => {
         ...storeState.units,
         restoredUnitId: '2'
       }
-    }
+    };
     result = unitsQuery.getRestoredUnit(storeState);
     expect(result).toBe('2');
   });
@@ -111,9 +140,9 @@ describe('Units Selectors', () => {
     storeState = {
       units: {
         ...storeState.units,
-        createdId: storeState.units.list[1].id
+        createdId: storeState.units.unitsList[1].id
       }
-    }
+    };
     result = unitsQuery.getCreatedId(storeState);
     expect(result).toBe('PRODUCT-BBB');
   });
@@ -124,10 +153,70 @@ describe('Units Selectors', () => {
     storeState = {
       units: {
         ...storeState.units,
-        created: storeState.units.list[0]
+        created: storeState.units.unitsList[0]
       }
-    }
+    };
     result = unitsQuery.getCreated(storeState);
     expect(result.id).toBe('1');
+  });
+
+  it('getAllUnitSystems() should return the list of UnitSystems', () => {
+    let results = unitsQuery.getAllUnitSystems(storeState);
+    const selId = getUnitSystemsId(results[1]);
+
+    expect(results.length).toBe(3);
+    expect(selId).toBe('PRODUCT-BBB');
+
+    storeState = {
+      units: {
+        ...storeState.units,
+        unitSystemsLoaded: false
+      }
+    };
+    results = unitsQuery.getAllUnitSystems(storeState);
+
+    expect(results.length).toBe(0);
+  });
+
+  it("getUnitSystemsLoaded() should return the current 'loaded' status", () => {
+    const result = unitsQuery.getUnitSystemsLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getUnitSystemsError() should return the current 'error' storeState", () => {
+    const result = unitsQuery.getUnitSystemsError(storeState);
+
+    expect(result).toBe(ERROR_MSG);
+  });
+
+  it('getAllUnitTypes() should return the list of Unittypes', () => {
+    let results = unitsQuery.getAllUnitTypes(storeState);
+    const selId = getUnitTypesId(results[1]);
+
+    expect(results.length).toBe(3);
+    expect(selId).toBe('PRODUCT-BBB');
+
+    storeState = {
+      units: {
+        ...storeState.units,
+        unitTypesLoaded: false
+      }
+    };
+    results = unitsQuery.getAllUnitTypes(storeState);
+
+    expect(results.length).toBe(0);
+  });
+
+  it("getUnitTypesLoaded() should return the current 'loaded' status", () => {
+    const result = unitsQuery.getUnitTypesLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getUnitTypesError() should return the current 'error' storeState", () => {
+    const result = unitsQuery.getUnitTypesError(storeState);
+
+    expect(result).toBe(ERROR_MSG);
   });
 });
