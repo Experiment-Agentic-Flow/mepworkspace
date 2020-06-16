@@ -2554,7 +2554,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(contentSearchService.addContentProvider).toHaveBeenCalled();
   });
 
-  it('should disable sizeId column when isCHLicense is true', () => {
+  it('should hide sizeId column when isCHLicense is true', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
     stateServiceStub.isCHLicense$ = of(true);
 
@@ -2566,7 +2566,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 
-  it('should not disable sizeId column when isCHLicense is false', () => {
+  it('should not hide sizeId column when isCHLicense is false', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
     stateServiceStub.isCHLicense$ = of(false);
 

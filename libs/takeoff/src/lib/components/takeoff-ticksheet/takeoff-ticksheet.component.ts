@@ -1400,11 +1400,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
-      if(isCHLicense) {
-        this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
-      }
-    });
+    if(this.isCHLicense) {
+      this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
+    }
   }
 
   @HostListener('window:mouseup', ['$event'])
