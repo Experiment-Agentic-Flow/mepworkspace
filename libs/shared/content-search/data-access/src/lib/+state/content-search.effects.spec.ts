@@ -1,10 +1,12 @@
 import { ReplaySubject, of, throwError } from "rxjs";
 import { ContentSearchEffects } from "./content-search.effects";
-import { TestBed } from "@angular/core/testing";
+import { TestBed, async, tick, fakeAsync } from "@angular/core/testing";
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ContentProviderFacade } from "./content-provider.facade";
 import * as ContentSearchActions from '../+state/content-search.actions';
+import { delay } from "rxjs/operators";
+import { act } from "@ngrx/effects";
 
 describe('Content Search Effects', () => {
 
@@ -79,5 +81,24 @@ describe('Content Search Effects', () => {
       // Assert
       expect(emits[0]).toEqual(ContentSearchActions.loadSearchResultsFailed());
     });
+
+    it('should dispatch an action cancelling the search', fakeAsync(() => {
+      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const mockProvider = { searchProvider: { 
+        runSearchQuery() { return of([]).pipe(delay(5000)); } } 
+      }
+      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const emits = [];
+      subject.loadSearchResults$.subscribe(action => emits.push(action),() => { })
+
+      // Act
+      actions$.next(ContentSearchActions.updateSearchTerm('search-term'))    
+      tick(3000);
+      actions$.next(ContentSearchActions.cancelSearch());
+      
+      // Assert
+      expect(emits.length === 0).toBeTruthy();
+    }));
   });
 });

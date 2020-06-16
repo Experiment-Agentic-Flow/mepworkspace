@@ -72,26 +72,15 @@ describe('ContentProviderFacade', () => {
     });
   });
 
-  describe('selectedContentProvider$', () => {
-    it('should emit the currently selected provider', () => {
+  describe('cancelSearch', () => {
+    fit('should dispatch an action to cancel the search', () => {
       const mockStore = TestBed.get(Store);
-      mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
-        if (selector === contentSearchQuery.getContentProviders) {
-          return of([{ id: 'provider-id-1' }, { id: 'provider-id-2' }]);
-        } 
-        else if (selector === contentSearchQuery.getSelectedProvider) {
-          return of('provider-id-1');
-        } 
-        else {
-          return EMPTY;
-        }
-      });
-      const subject = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentProviderFacade>TestBed.get(ContentProviderFacade);
 
-      const emits = [];
-      subject.selectedContentProvider$.subscribe(result => emits.push(result));
-      
-      expect(emits[0].id).toEqual('provider-id-1');
+      subject.cancelSearch();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.cancelSearch())
     });
   });
 

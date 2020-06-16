@@ -1,4 +1,5 @@
 import { createAction, union } from '@ngrx/store';
+import { typePropertyIsNotAllowedMsg } from '@ngrx/store/src/models';
 
 export const updateSearchTerm = createAction(
   '[Content Search] SEARCH_TERM_UPDATE',
@@ -19,13 +20,17 @@ export const selectContentProvider = createAction(
   '[Content Search] CONTENT_PROVIDER_SELECT',
   (payload: string) => ({payload}),
 );
+export const cancelSearch = createAction(
+  '[Content Search] CANCEL_SEARCH',  
+);
 
 const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
   addContentProvider,
   selectContentProvider,
-  loadSearchResultsFailed
+  loadSearchResultsFailed,
+  cancelSearch
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;
