@@ -10,13 +10,28 @@ import { NxModule } from '@nrwl/nx';
 import { UnitsEffects } from './units.effects';
 import { UnitsFacade } from './units.facade';
 
-import { UnitsLoaded, LoadUnits, CreateUnit, UnitEdit, DeleteUnit, ClearCreatedUnit, RestoreUnit, ClearUnits, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit } from './units.actions';
+import {
+  UnitsLoaded,
+  LoadUnits,
+  CreateUnit,
+  UnitEdit,
+  DeleteUnit,
+  ClearCreatedUnit,
+  RestoreUnit,
+  ClearUnits,
+  ClearUnitsError,
+  ClearDeletedUnit,
+  ClearRestoredUnit,
+  UnitSystemsLoaded,
+  LoadUnitSystems,
+  UnitTypesLoaded,
+  LoadUnitTypes
+} from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { JsonPatch } from '../../CrudService';
-
+import { UnitDto, UnitSystemDto, ClearUnitSystems, UnitTypeDto, ClearUnitTypes } from '@hcworkspace/twine-persist';
 
 interface TestSchema {
   units: UnitsState;
@@ -26,9 +41,23 @@ describe('UnitsFacade', () => {
   let facade: UnitsFacade;
   let store: Store<TestSchema>;
   let createUnits;
+  let createUnitSystems;
+  let createUnitTypes;
 
   beforeEach(() => {
-    createUnits = (id: string, unit = '', name: string, definition: string, unitSystemId: string, unitTypeId: string, isDefault: boolean, abbreviations: string, defaultConversionUnitID: string, isDeleted: boolean, isBaseUnit: boolean): UnitDto => ({
+    createUnits = (
+      id: string,
+      unit = '',
+      name: string,
+      definition: string,
+      unitSystemId: string,
+      unitTypeId: string,
+      isDefault: boolean,
+      abbreviations: string,
+      defaultConversionUnitID: string,
+      isDeleted: boolean,
+      isBaseUnit: boolean
+    ): UnitDto => ({
       id,
       unit,
       name,
@@ -41,20 +70,45 @@ describe('UnitsFacade', () => {
       isDeleted,
       isBaseUnit
     });
+
+    createUnitSystems = (id: string, name = '', localizedSystemName = ''): UnitSystemDto => ({
+      id,
+      systemName: name || `name-${id}`,
+      localizedSystemName
+    });
+
+    createUnitTypes = (id: string, name = '', localizedTypeName = '', iconName: string = ''): UnitTypeDto => ({
+      id,
+      typeName: name || `name-${id}`,
+      localizedTypeName,
+      iconName
+    });
   });
 
   describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
-        imports: [StoreModule.forFeature('units', unitsReducer, { initialState: initialStateUnits }), EffectsModule.forFeature([UnitsEffects])],
-        providers: [UnitsFacade, { provide: TwinePersistConfigService, useValue: { unitURI: "http://localhost:49791/units" } }]
+        imports: [
+          StoreModule.forFeature('units', unitsReducer, { initialState: initialStateUnits }),
+          EffectsModule.forFeature([UnitsEffects])
+        ],
+        providers: [
+          UnitsFacade,
+          { provide: TwinePersistConfigService, useValue: { unitURI: 'http://localhost:49791/units' } }
+        ]
       })
-      class CustomFeatureModule { }
+      class CustomFeatureModule {}
 
       @NgModule({
-        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [
+          HttpClientModule,
+          NxModule.forRoot(),
+          StoreModule.forRoot({}),
+          EffectsModule.forRoot([]),
+          CustomFeatureModule
+        ]
       })
-      class RootModule { }
+      class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
@@ -67,7 +121,7 @@ describe('UnitsFacade', () => {
     it('allUnits$ should return the loaded list; and loaded flag == true', async done => {
       try {
         let list = await readFirst(facade.allUnits$);
-        let isLoaded = await readFirst(facade.loaded$);
+        let isLoaded = await readFirst(facade.unitsLoaded$);
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
@@ -75,7 +129,7 @@ describe('UnitsFacade', () => {
         store.dispatch(new UnitsLoaded([createUnits('AAA'), createUnits('BBB')]));
 
         list = await readFirst(facade.allUnits$);
-        isLoaded = await readFirst(facade.loaded$);
+        isLoaded = await readFirst(facade.unitsLoaded$);
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
@@ -104,7 +158,7 @@ describe('UnitsFacade', () => {
         const storeStub = TestBed.get(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        let unit = createUnits('Product-AAA');
+        const unit = createUnits('Product-AAA');
         facade.createUnit(unit);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateUnit(unit));
         done();
@@ -118,8 +172,8 @@ describe('UnitsFacade', () => {
         const storeStub = TestBed.get(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        let unit = createUnits('Product-AAA');
-        let patch = new JsonPatch();
+        const unit = createUnits('Product-AAA');
+        const patch = new JsonPatch();
         facade.editUnit(unit, patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new UnitEdit(unit, patch));
         done();
@@ -213,6 +267,102 @@ describe('UnitsFacade', () => {
 
         facade.clearRestoredUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredUnit());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('allUnitSystem$ should return the loaded list; and loaded flag == true', async done => {
+      try {
+        let list = await readFirst(facade.allUnitSystems$);
+        let isLoaded = await readFirst(facade.unitSystemsLoaded$);
+
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+
+        store.dispatch(new UnitSystemsLoaded([createUnitSystems('AAA'), createUnitSystems('BBB')]));
+
+        list = await readFirst(facade.allUnitSystems$);
+        isLoaded = await readFirst(facade.unitSystemsLoaded$);
+
+        expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('loadAllUnit should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.loadAllUnitSystems();
+        expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnitSystems());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('clearUnitSystems should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.clearUnitSystems();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnitSystems());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('allUnitTypes$ should return the loaded list; and loaded flag == true', async done => {
+      try {
+        let list = await readFirst(facade.allUnitTypes$);
+        let isLoaded = await readFirst(facade.unitTypesLoaded$);
+
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+
+        store.dispatch(new UnitTypesLoaded([createUnitTypes('AAA'), createUnitTypes('BBB')]));
+
+        list = await readFirst(facade.allUnitTypes$);
+        isLoaded = await readFirst(facade.unitTypesLoaded$);
+
+        expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('loadAllUnit should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.loadAllUnitTypes();
+        expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnitTypes());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('clearUnitTypes should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.clearUnitTypes();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnitTypes());
         done();
       } catch (err) {
         done.fail(err);

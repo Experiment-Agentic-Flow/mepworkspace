@@ -6,11 +6,11 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { EditingUnitRow } from '../../models/units-model';
-import { UnitType as UnitTypeVM } from 'libs/units/src/lib/models/viewmodel/unittype';
+import { UnitType as UnitTypeVM } from '../../models/viewmodel/unittype';
 import { BsBaseItem, TextInputComponent, DropdownItem, SnackbarService, MoreKeys, SnackbarEntryActionType } from '@hcworkspace/twine-libraries';
-import { UnitSystem as UnitSystemVM } from 'libs/units/src/lib/models/viewmodel/unitsystem';
-import { UnitOfMeasureToFrom } from 'libs/units/src/lib/models/viewmodel/unit';
-import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
+import { UnitSystem as UnitSystemVM } from '../../models/viewmodel/unitsystem';
+import { UnitOfMeasureToFrom } from '../../models/viewmodel/unit';
+import { Unit as UnitVM } from '../../models/viewmodel/unit';
 
 export const UnitComponentConsts = {
   maxLengths: {

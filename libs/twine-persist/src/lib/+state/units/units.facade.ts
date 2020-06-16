@@ -4,13 +4,29 @@ import { select, Store } from '@ngrx/store';
 
 import { UnitsPartialState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
-import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits, ClearCreatedUnit, ClearUpdatedUnit } from './units.actions';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import {
+  LoadUnits,
+  CreateUnit,
+  UnitEdit,
+  DeleteUnit,
+  RestoreUnit,
+  ClearUnitsError,
+  ClearDeletedUnit,
+  ClearRestoredUnit,
+  ClearUnits,
+  ClearCreatedUnit,
+  ClearUpdatedUnit,
+  LoadUnitSystems,
+  LoadUnitTypes,
+  ClearUnitSystems,
+  ClearUnitTypes
+} from './units.actions';
 import { JsonPatch } from '../../CrudService';
+import { UnitDto } from '../../units/models/dto/unit-dto';
 
 @Injectable()
 export class UnitsFacade {
-  loaded$ = this.store.pipe(select(unitsQuery.getLoaded));
+  unitsLoaded$ = this.store.pipe(select(unitsQuery.getUnitsLoaded));
   allUnits$ = this.store.pipe(select(unitsQuery.getAllUnits));
   getCreated$ = this.store.pipe(select(unitsQuery.getCreated));
   createdId$ = this.store.pipe(select(unitsQuery.getCreatedId));
@@ -19,7 +35,13 @@ export class UnitsFacade {
   unitsError$ = this.store.pipe(select(unitsQuery.getUnitsError));
   restoredUnit$ = this.store.pipe(select(unitsQuery.getRestoredUnit));
 
-  constructor(private store: Store<UnitsPartialState>) { }
+  unitSystemsLoaded$ = this.store.pipe(select(unitsQuery.getUnitSystemsLoaded));
+  allUnitSystems$ = this.store.pipe(select(unitsQuery.getAllUnitSystems));
+
+  unitTypesLoaded$ = this.store.pipe(select(unitsQuery.getUnitTypesLoaded));
+  allUnitTypes$ = this.store.pipe(select(unitsQuery.getAllUnitTypes));
+
+  constructor(private store: Store<UnitsPartialState>) {}
 
   loadAllUnits() {
     this.store.dispatch(new LoadUnits());
@@ -37,11 +59,11 @@ export class UnitsFacade {
     this.store.dispatch(new DeleteUnit(id));
   }
 
-  clearCreatedUnit(){
+  clearCreatedUnit() {
     this.store.dispatch(new ClearCreatedUnit());
   }
 
-  clearUpdatedUnit(){
+  clearUpdatedUnit() {
     this.store.dispatch(new ClearUpdatedUnit());
   }
 
@@ -49,19 +71,35 @@ export class UnitsFacade {
     this.store.dispatch(new RestoreUnit(id));
   }
 
-  clearUnits(){
+  clearUnits() {
     this.store.dispatch(new ClearUnits());
   }
 
-  clearUnitsError(){
+  clearUnitsError() {
     this.store.dispatch(new ClearUnitsError());
   }
 
-  clearDeletedUnit(){
+  clearDeletedUnit() {
     this.store.dispatch(new ClearDeletedUnit());
   }
 
-  clearRestoredUnit(){
+  clearRestoredUnit() {
     this.store.dispatch(new ClearRestoredUnit());
+  }
+
+  loadAllUnitSystems() {
+    this.store.dispatch(new LoadUnitSystems());
+  }
+
+  clearUnitSystems() {
+    this.store.dispatch(new ClearUnitSystems());
+  }
+
+  loadAllUnitTypes() {
+    this.store.dispatch(new LoadUnitTypes());
+  }
+
+  clearUnitTypes() {
+    this.store.dispatch(new ClearUnitTypes());
   }
 }

@@ -3,23 +3,32 @@ import { UNITS_FEATURE_KEY, UnitsState } from './units.reducer';
 
 // Lookup the 'Units' feature state managed by NgRx
 const getUnitsState = createFeatureSelector<UnitsState>(UNITS_FEATURE_KEY);
-const getCreatedId = createSelector(getUnitsState, (state: UnitsState) => state.createdId);
-const getCreated = createSelector(getUnitsState, (state: UnitsState) => state.created);
-const getUpdated = createSelector(getUnitsState, (state: UnitsState) => state.updated);
-
-const getLoaded = createSelector(
+const getCreatedId = createSelector(
   getUnitsState,
-  (state: UnitsState) => state.loaded
+  (state: UnitsState) => state.createdId
+);
+const getCreated = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.created
+);
+const getUpdated = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.updated
+);
+
+const getUnitsLoaded = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.unitsLoaded
 );
 const getUnitsError = createSelector(
   getUnitsState,
-  (state: UnitsState) => state.error
+  (state: UnitsState) => state.unitsError
 );
 const getAllUnits = createSelector(
   getUnitsState,
-  getLoaded,
+  getUnitsLoaded,
   (state: UnitsState, isLoaded) => {
-    return isLoaded ? state.list : [];
+    return isLoaded ? state.unitsList : [];
   }
 );
 const getDeletedUnit = createSelector(
@@ -35,13 +44,53 @@ const getRestoredUnit = createSelector(
   }
 );
 
+const getUnitSystemsLoaded = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.unitSystemsLoaded
+);
+const getUnitSystemsError = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.unitSystemsError
+);
+
+const getAllUnitSystems = createSelector(
+  getUnitsState,
+  getUnitSystemsLoaded,
+  (state: UnitsState, isLoaded) => {
+    return isLoaded ? state.unitSystemsList : [];
+  }
+);
+
+const getUnitTypesLoaded = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.unitTypesLoaded
+);
+const getUnitTypesError = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.unitTypesError
+);
+
+const getAllUnitTypes = createSelector(
+  getUnitsState,
+  getUnitTypesLoaded,
+  (state: UnitsState, isLoaded) => {
+    return isLoaded ? state.unitTypesList : [];
+  }
+);
+
 export const unitsQuery = {
-  getLoaded,
+  getUnitsLoaded,
   getUnitsError,
   getAllUnits,
   getDeletedUnit,
   getRestoredUnit,
   getCreatedId,
   getCreated,
-  getUpdated
+  getUpdated,
+  getUnitSystemsLoaded,
+  getUnitSystemsError,
+  getAllUnitSystems,
+  getUnitTypesLoaded,
+  getUnitTypesError,
+  getAllUnitTypes
 };
