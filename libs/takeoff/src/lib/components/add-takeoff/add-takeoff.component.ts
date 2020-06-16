@@ -98,17 +98,14 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
   @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
   @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
-  isCHLicense: boolean;
+
+  isCHLicense$ = this.stateService.isCHLicense$;
 
   constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
   }
 
-  ngOnInit() {
-    this.stateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
-      this.isCHLicense = isCHLicense;
-    });
-  }
+  ngOnInit() {}
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
     for (const propName in changes) {
