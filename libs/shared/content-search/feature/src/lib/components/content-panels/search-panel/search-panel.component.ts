@@ -44,7 +44,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(searchTerm => this.contentSearchFacade.updateSearchTerm(searchTerm));
 
-    component.clearSearch.pipe(takeWhile(() => this.isAlive)).subscribe(() => console.log('clear search'));
+    component.clearSearch.pipe(takeWhile(() => this.isAlive)).subscribe(() => this.contentProviderFacade.cancelSearch());
   }
 
   ngOnDestroy() {
