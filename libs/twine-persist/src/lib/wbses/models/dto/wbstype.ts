@@ -14,6 +14,11 @@ export class WbsTypeDto {
         code: { minLength: 0, maxLength: 35 },
         name: { minLength: 0, maxLength: 35 }
     };
+    
+    constructor() {
+        this.wbsTypeClient = WbsTypeClients.costLibrary;
+    }
+
     id: string;
     code: string;
     name: string;
