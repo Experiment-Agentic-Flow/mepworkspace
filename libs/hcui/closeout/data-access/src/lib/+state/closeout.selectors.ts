@@ -137,7 +137,6 @@ const getSubcontractorPricing = createSelector(
   });
 //end finalpricing
 
-
 //begin breakdown
 const getLoadedBreakdown = createSelector(
   getCloseoutState,

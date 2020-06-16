@@ -222,6 +222,102 @@ describe('Closeout Selectors', () => {
     });
   });
 
+  // Final pricing
+  it("getLoadedFinalPricing() should return the current 'loaded' status", () => {
+    const result = closeoutQuery.getLoadedFinalPricing(storeState);
+    expect(result).toEqual(true);
+  });
+
+  describe('getFinalPricing()', () => {
+    it('should return final pricing', () => {
+      storeState.closeout.finalPricingLoaded = true;
+      storeState.closeout.finalPricing = <any>{};
+      const result = closeoutQuery.getFinalPricing(storeState);
+      expect(result).toEqual(storeState.closeout.finalPricing);
+    });
+
+    it('should return null', () => {
+      storeState.closeout.finalPricingLoaded = false;
+      const result = closeoutQuery.getFinalPricing(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getMaterialPricing()', () => {
+    it('should return material pricing', () => {
+      storeState.closeout.finalPricingLoaded = true;
+      storeState.closeout.finalPricing = <any>{ materialPricing: {} };
+      const result = closeoutQuery.getMaterialPricing(storeState);
+      expect(result).toEqual(storeState.closeout.finalPricing.materialPricing);
+    });
+
+    it('should return null', () => {
+      storeState.closeout.finalPricingLoaded = false;
+      const result = closeoutQuery.getMaterialPricing(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getLaborPricing()', () => {
+    it('should return labour pricing', () => {
+      storeState.closeout.finalPricingLoaded = true;
+      storeState.closeout.finalPricing = <any>{ laborPricing: {} };
+      const result = closeoutQuery.getLaborPricing(storeState);
+      expect(result).toEqual(storeState.closeout.finalPricing.laborPricing);
+    });
+
+    it('should return null', () => {
+      storeState.closeout.finalPricingLoaded = false;
+      const result = closeoutQuery.getLaborPricing(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getRentalEquipmentPricing()', () => {
+    it('should return rental equipment pricing', () => {
+      storeState.closeout.finalPricingLoaded = true;
+      storeState.closeout.finalPricing = <any>{ rentalEquipmentPricing: {} };
+      const result = closeoutQuery.getRentalEquipmentPricing(storeState);
+      expect(result).toEqual(storeState.closeout.finalPricing.rentalEquipmentPricing);
+    });
+
+    it('should return null', () => {
+      storeState.closeout.finalPricingLoaded = false;
+      const result = closeoutQuery.getRentalEquipmentPricing(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getGeneralExpensePricing()', () => {
+    it('should return general expense pricing', () => {
+      storeState.closeout.finalPricingLoaded = true;
+      storeState.closeout.finalPricing = <any>{ generalExpensePricing: {} };
+      const result = closeoutQuery.getGeneralExpensePricing(storeState);
+      expect(result).toEqual(storeState.closeout.finalPricing.generalExpensePricing);
+    });
+
+    it('should return null', () => {
+      storeState.closeout.finalPricingLoaded = false;
+      const result = closeoutQuery.getGeneralExpensePricing(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getSubcontractorPricing()', () => {
+    it('should return subcontractor pricing', () => {
+      storeState.closeout.finalPricingLoaded = true;
+      storeState.closeout.finalPricing = <any>{ subContractorsPricing: {} };
+      const result = closeoutQuery.getSubcontractorPricing(storeState);
+      expect(result).toEqual(storeState.closeout.finalPricing.subContractorsPricing);
+    });
+
+    it('should return null', () => {
+      storeState.closeout.finalPricingLoaded = false;
+      const result = closeoutQuery.getSubcontractorPricing(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
   // Breakdown
   it("getLoadedBreakdown() should return the current 'loaded' status", () => {
     const result = closeoutQuery.getLoadedBreakdown(storeState);
