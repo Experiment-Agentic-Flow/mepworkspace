@@ -293,8 +293,6 @@ describe('Closeout Reducer', () => {
     });
 
     // Updates
-
-    //!!!
     it('UpdateRentalEquipmentPricingModel should set rentalEquipmentAdjusted to false', () => {
       const action = new UpdateRentalEquipmentPricingModel(<any>{});
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
@@ -350,7 +348,6 @@ describe('Closeout Reducer', () => {
       expect(result.finalPricing).toBeNull();
       expect(result.finalTotalsUpdated).toEqual(false);
     });
-
   });
 
   describe('unknown action', () => {
