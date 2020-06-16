@@ -6,12 +6,11 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pa
 import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
-import { browser } from "protractor";
 import { setDrawingScale } from "../../takeoff/utils/set-drawing-scale-helper.util";
-import { navigateToTicksheetPage, navigateToTakeoffPage } from "../../common/utils/navigation-helper.util";
+import { navigateToTicksheetPage} from "../../common/utils/navigation-helper.util";
 import { TicksheetPage } from "../pages/ticksheet.page";
-import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
-import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
+import { SearchAndCreateNewItemPopUpPage } from "../../takeoff-ticksheet/searchAndCreateNewItemPopUp.page";
+import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 
 describe('Spec01 - Clear item search tests', () => {
   const estimateName = generateUniqueName('ClearItemSearchTests');
@@ -19,13 +18,13 @@ describe('Spec01 - Clear item search tests', () => {
   const estimateSetupPage = new EstimateSetupPage();
   const drawingsPage = new DrawingsPage();
   const ticksheetPage = new TicksheetPage();
+  const takeoffPage = new TakeoffPage();
   const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
   const drawingName = 'E1.1 - Trimble WCO';
-  const pagesToBeTested = ['/takeoff','/ticksheet'];
 
   beforeAll(async (done) => {
     await login();
-    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
     await estimateSetupPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
@@ -39,21 +38,29 @@ describe('Spec01 - Clear item search tests', () => {
     done();
   })
 
-  pagesToBeTested.forEach(async (page,testCaseNo)=>{
-    testCaseNo++;
-    await it('Test0'+testCaseNo+' ensure that search input box is cleared when clicked on clear button - '+page+' page', async () => {  
-      await browser.get(browser.baseUrl+page);
-      await browserWaitUntilElementIsClickable(ticksheetPage.startTakeoffButton,120000);
-      await ticksheetPage.clickStartTakeoffButton();
-      await ticksheetPage.clickItemSelectCell();
-      await ticksheetPage.clickSearchAndCreateItemLink();
-      await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
-      await searchAndCreateNewItemPopUpPage.clearSearch();
-      expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');
-      await searchAndCreateNewItemPopUpPage.cancelSearch();
-   })
+  it('Test01 ensure that search input box is cleared when clicked on clear button - takeoff page', async () => {
+    await takeoffPage.clickStartTakeoffButton();
+    await takeoffPage.clickItemSelectCell();
+    await takeoffPage.clickSearchAndCreateItemLink();
+    await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
+    await searchAndCreateNewItemPopUpPage.clearSearch();
+    expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');
+    await searchAndCreateNewItemPopUpPage.cancelSearch();
   })
+
+  it('Test02 ensure that search input box is cleared when clicked on clear button - ticksheet page', async () => {
+    await navigateToTicksheetPage();
+    await ticksheetPage.clickStartTakeoffButton();
+    await ticksheetPage.clickItemSelectCell();
+    await ticksheetPage.clickSearchAndCreateItemLink();
+    await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
+    await searchAndCreateNewItemPopUpPage.clearSearch();
+    expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');
+    await searchAndCreateNewItemPopUpPage.cancelSearch();
+  })
+
 })
+
 
 
 
