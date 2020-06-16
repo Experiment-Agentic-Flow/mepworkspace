@@ -36,8 +36,4 @@ export class ContentProviderFacade {
   selectContentProvider(providerId: string) {
     this.store.dispatch(ContentSearchActions.selectContentProvider(providerId));
   }
-
-  cancelSearch() {
-    this.store.dispatch(ContentSearchActions.cancelSearch());
-  }
 }
