@@ -17,7 +17,7 @@ import { WbsCreationComponentConsts, WbsCreateHierarchyLevel } from '../../model
 import { PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
 import { FocusHelper } from '@hcworkspace/twine-libraries';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 
 export const enum StepIndicators {
   none = 0,
@@ -217,6 +217,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
+    // For estimate WBS, need to find a way to pass these, perhas as query param.
+    //wbsTypeDto.wbsTypeClient = WbsTypeClients.estimate;
+    //wbsTypeDto.clientId = "estimateId";
 
     let wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);

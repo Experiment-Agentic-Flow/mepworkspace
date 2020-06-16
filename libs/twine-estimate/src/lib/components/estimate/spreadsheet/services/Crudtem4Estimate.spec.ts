@@ -4,9 +4,10 @@ import { EstimateItemService } from '@hcworkspace/twine-persist';
 
 import { EstimateItem } from '../data/EstimateItem';
 import { Estimate } from '../data/Estimate';
-import { AddItemToEstimate } from './AddItemToEstimate';
-import { DeleteFromEstimate } from './DeleteFromEstimate';
-import { UpdateToEstimate } from './UpdateToEstimate';
+//import { AddItemToEstimate } from './AddItemToEstimate';
+//import { DeleteFromEstimate } from './DeleteFromEstimate';
+//import { UpdateToEstimate } from './UpdateToEstimate';
+import { EstimateDataAccess } from './EstimateDataAccess';
 
 export class EstimateItemServiceStub {
     static getStub() {
@@ -40,8 +41,8 @@ describe('Crudtem4Estimate', () => {
         const svc = TestBed.get(EstimateItemService);
         const spy = svc.spyAdd();
 
-        const subject = new AddItemToEstimate(undefined, TestBed.get(EstimateItemService));
-        subject.addNewItem(EstimateItem.typeId, entity.estimate, entity, "Paste");
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
+        subject.addItem(EstimateItem.typeId, entity.estimate, entity, "Paste");
 
         expect(spy).toHaveBeenCalled();
     });
@@ -50,7 +51,7 @@ describe('Crudtem4Estimate', () => {
         const svc = EstimateItemServiceStub.theStub;
         const spy = svc.spyDelete();
 
-        let subject = new DeleteFromEstimate(TestBed.get(EstimateItemService));
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
         subject.deleteItem(EstimateItem.typeId, entity, "DeleteKey");
 
         expect(spy).toHaveBeenCalled();
@@ -60,7 +61,7 @@ describe('Crudtem4Estimate', () => {
         const svc = TestBed.get(EstimateItemService);
         const spy = svc.spyAdd();
 
-        const subject = new UpdateToEstimate(undefined, TestBed.get(EstimateItemService));
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
         subject.updateItem(EstimateItem.typeId, entity, "fieldName", {}, "Paste");
 
         expect(spy).toHaveBeenCalled();

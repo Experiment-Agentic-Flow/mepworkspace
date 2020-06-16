@@ -81,8 +81,20 @@
       "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"],
       "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"],
       "@hcworkspace/shared/content-search/ui": ["libs/shared/content-search/ui/src/index.ts"],
+      "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
+      "@hcworkspace/shared/content-providers/luckins/data-access": [
+        "libs/shared/content-providers/luckins/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content-providers/luckins/feature": [
+        "libs/shared/content-providers/luckins/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/content-providers/mock-content/data-access": [
+        "libs/shared/content-providers/mock-content/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content-providers/mock-content/feature": [
+        "libs/shared/content-providers/mock-content/feature/src/index.ts"
+      ],
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
-      "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
