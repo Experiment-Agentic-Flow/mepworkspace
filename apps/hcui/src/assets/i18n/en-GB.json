@@ -578,10 +578,15 @@
     "US": "United States",
     "CA": "Canada",
     "CH": "Switzerland",
-    "selectBoxText": "Please select your region",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "regionSelectBoxTitle": "Select Region",
+    "regionSelectBoxText": "Choose your country",
+    "industrySelectBoxTitle": "Select Industry",
+    "industrySelectBoxText": "Choose your industry",
     "selectBoxTextReadOnly": "Region already selected as ",
-    "title": "Please select your region",
-    "description": "This setting ensures that items specific to your region are available for your estimates.",
+    "title": "Company Settings",
+    "continue": "Continue",
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {
@@ -656,10 +661,11 @@
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
-        "search": "Search"
+        "search": "Search",
+        "clear": "Clear"
       },
       "searchResults": {
-        "noResultsText": "No Results"
+        "noResultsText": "No results found"
       }
     }
   }

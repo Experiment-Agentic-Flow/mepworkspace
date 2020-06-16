@@ -576,10 +576,16 @@
     "UK": "Royaume-Uni",
     "US": "Etats-Unis",
     "CA": "Canada",
-    "selectBoxText": "Veuillez sélectionner votre zone",
+    "CH": "Switzerland",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "regionSelectBoxTitle": "Select Region",
+    "regionSelectBoxText": "Choose your country",
+    "industrySelectBoxTitle": "Select Industry",
+    "industrySelectBoxText": "Choose your industry",
     "selectBoxTextReadOnly": "Zone déjà sélectionnée comme ",
-    "title": "Veuillez sélectionner votre zone",
-    "description": "Cela a un impact sur la façon dont vous utiliserez TruEst.",
+    "title": "Company Settings",
+    "continue": "Continue",
     "validationMessage": "Vous devez sélectionner une zone avant de commencer !"
   },
   "itemManager": {
@@ -645,10 +651,11 @@
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
-        "search": "Chercher"
+        "search": "Chercher",
+        "clear": "Effacer"
       },
       "searchResults": {
-        "noResultsText": "[Pas de résultats]"
+        "noResultsText": "[Aucun résultat trouvé]"
       }
     }
   }

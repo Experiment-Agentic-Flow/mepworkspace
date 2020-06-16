@@ -10,6 +10,7 @@ import { EstimateItem } from "../spreadsheet/data/EstimateItem";
 import { ViewRec } from "../spreadsheet/view/ViewRec";
 import { ViewRow, ViewGroupRow } from "../spreadsheet/view/ViewRow";
 import { TypeId } from "../spreadsheet/data/TypeId";
+import { EstimateDataSource } from "../spreadsheet/data/EstimateDataSource";
 
 export class EstimateItemsCommandNames {
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
@@ -216,17 +217,44 @@ export class EstimateItemsExecuter extends CommandExecuter {
         let itemsWereAdded = false;
         let firstId: string;
         let vrm = viewState.viewRecManager as EstimateViewManager;
+        const estimateItems: EstimateItem[] = [];
+        let estimate: Estimate;
 
+       console.log("executeClipboardPaste start");
         this._clipboard.entities.forEach(entity => {
-            vrm.addItemToEstimate.addNewItem(entity.typeId, entity.estimate, entity, "Paste");
-            if (firstId == undefined)
-                firstId = entity.id;
-            itemsWereAdded = true;
+          if (!estimate)
+              estimate = entity.estimate;
+
+            const estimateItem = new EstimateItem(estimate, "");
+            estimateItem.clone(entity as EstimateItem);
+            estimateItem.estimate = estimate;
+            estimateItem.estimateId = estimate.id;
+            
+            estimateItem.id = estimate.getNewRecordId();
+            estimateItem.order = estimate.getNextEstimateItemOrder();
+            estimateItems.push(estimateItem);
+
+            if (firstId === undefined && estimateItem.id)
+                firstId = estimateItem.id;
         });
-        if (this._clipboard.entities.length) {
-            this._viewState.updateMepEstimate();
+
+        if (estimateItems.length) {
+            EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+            itemsWereAdded = true;
+
+            if (vrm.estimateDataAccess) {
+                try {
+                    vrm.estimateDataAccess.batchAddBegin();
+
+                    estimateItems.forEach(estimateItem => {
+                        vrm.estimateDataAccess.addItem(estimateItem.typeId, estimate, estimateItem, "Paste");
+                    });
+                } finally {
+                    vrm.estimateDataAccess.batchAddEnd();
+                }
+            }
         }
-    
+
         if (itemsWereAdded) {
             viewState.gridDataHasChanged();
 

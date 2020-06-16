@@ -20,9 +20,11 @@ interface String {
     isAlphaNumericEmpty(): boolean;
     //isNumberMaxLength() is not all that useful, numbers should be tested by range, not string length
     //isNumberMaxLength(maxLength:number): boolean;
-    format(...args: string[]): string;
+    // Commented out for coverage
+    // Uncomment if needed, but please add UT
+    /*format(...args: string[]): string;
     trimLeft(): string;
-    trimRight(): string;
+    trimRight(): string;*/
     removeDiacritics(): string;
 }
 
@@ -99,7 +101,7 @@ String.prototype.isEmail = function(): boolean {
 }
 
 // NOTE: format uses "string[]" rather than "any[]" because we don't want you to rely on implied toString() which does not reliably localize
-String.prototype.format = function (...args: string[]): string {
+/*String.prototype.format = function (...args: string[]): string {
     const me = <string>this;
     let count = args.length;
     let result = me;
@@ -116,7 +118,7 @@ String.prototype.format = function (...args: string[]): string {
     }
 
     return result;
-}
+}*/
 
 /**
  * Compares two string accounting for strings as numbers
@@ -127,7 +129,7 @@ String.prototype.format = function (...args: string[]): string {
 // the database.  This allows for this type of compare in SQL and makes it much
 // faster in code.  Might look into that for places where we need number taken
 // into consideration.
-String.prototype.compareAlphaNumeric = function(compareWith) {
+String.prototype.compareAlphaNumeric = function(compareWith: string): number {
     const me = <string>this;
     // magical mode for comparing codeAndName fields, which are tab separated
     if (me.indexOf("\t") >= 0 && compareWith.indexOf("\t") >= 0) {
@@ -185,13 +187,13 @@ String.prototype.isNumberMaxLength = function (maxLength): boolean {
 }
 */
 
-String.prototype.trimLeft = function () {
+/*String.prototype.trimLeft = function () {
     return this.replace(/^\s+/, '');
 }
 
 String.prototype.trimRight = function () {
     return this.replace(/\s+$/, '');
-}
+}*/
 
 
 String.prototype.removeDiacritics = function() {

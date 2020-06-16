@@ -1,4 +1,4 @@
-import { MepLicenseApi } from './../publicapi/MepLicenseApi'
+import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, filter, first } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
@@ -12,39 +12,40 @@ import { Customer } from '@hcworkspace/data-models/estimate-models';
 export class MepCustomerComponent implements OnInit, OnDestroy {
   alive = true;
   customers: Customer[];
-  customers$ = this.appApi.allCustomer$;
-  selectedCustomer$ = this.appApi.selectedCustomer$;
+  customers$ = this.mepLicenseApi.allCustomer$;
+  selectedCustomer$ = this.mepLicenseApi.selectedCustomer$;
 
-  constructor(private appApi : MepLicenseApi) {
+  constructor(private mepLicenseApi: MepLicenseApi) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
-    this.appApi.allCustomer$.pipe(
-      takeWhile(() => this.alive),
-      filter(x => x.length > 0),
-      watch('mep customers', 10),
-      first()
-    ).subscribe(
-      data => {
+    this.mepLicenseApi.allCustomer$
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(x => x.length > 0),
+        watch('mep customers', 10),
+        first()
+      )
+      .subscribe(data => {
         this.customers = data;
-      }
-    );
+      });
   }
 
   onValueChanged(e) {
     const customer: Customer = e.value;
-    this.appApi.selectCustomer(customer);
+    this.mepLicenseApi.selectCustomer(customer);
   }
 
   ngOnInit() {
-    this.appApi.customerCount$.pipe(
-      watch('customer component checking count', 360),
-      takeWhile(() => this.alive)
-
-    ).subscribe(count => {
-      if (count === 0) {
-        this.appApi.requestTrial();
-      }
-    });
+    this.mepLicenseApi.customerCount$
+      .pipe(
+        watch('customer component checking count', 360),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(count => {
+        if (count === 0) {
+          this.mepLicenseApi.requestTrial();
+        }
+      });
   }
 
   ngOnDestroy() {
