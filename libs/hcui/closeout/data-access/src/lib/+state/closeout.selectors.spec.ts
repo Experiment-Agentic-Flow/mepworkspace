@@ -1,5 +1,5 @@
 import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel, LaborRateType, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -15,10 +15,10 @@ describe('Closeout Selectors', () => {
       crewItemList: null,
       indirectLaborCrewItemList: null,
       blended: null,
-      crewCostPerHour:  null,
+      crewCostPerHour: null,
       directLaborTotalHours: null,
       directLaborCostTotal: null,
-      indirectLaborCostTotal:null,
+      indirectLaborCostTotal: null,
       indirectLaborHoursTotal: null,
       totalHours: null,
       laborCostTotal: null,
@@ -79,7 +79,6 @@ describe('Closeout Selectors', () => {
         breakdown: createBreakdown('EEE')
       }
     };
-
   });
 
   it("getError() should return the current 'error' storeState", () => {
