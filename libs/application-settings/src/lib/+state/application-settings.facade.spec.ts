@@ -25,6 +25,7 @@ describe('ApplicationSettings Facade', () => {
 
   const settings: CompanySettings = {
     region: 'US',
+    industry: 'Mechanical',
     tenant: 'accountID',
     regionSettings: <UKSettings>{
       luckinsIdentifier: '1234',
