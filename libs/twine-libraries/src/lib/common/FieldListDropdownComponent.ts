@@ -118,10 +118,17 @@ export class FieldListDropdownComponent {
   }
 
   onKeyUp(event: KeyboardEvent) {
+    event.stopPropagation();
     if (event.keyCode === Key.Enter) {
       let dropdown = document.getElementById(this.id + 'List');
-      if (dropdown && !dropdown.classList.contains('show')) dropdown.classList.add('show');
-      else if (dropdown && dropdown.classList.contains('show')) dropdown.classList.remove('show');
+      if (dropdown && !dropdown.classList.contains('show')) {
+        dropdown.classList.add('show');
+      } else if (dropdown && dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
+      }
+      let element = document.getElementById('searchTextInput') as HTMLElement;
+      element.focus();
+      this.focused = true;
     } else if (event.keyCode === Key.Up || event.keyCode === Key.Down) {
       if (this.focused) {
         let dropdownElements = document.getElementsByClassName('field-row');
@@ -142,42 +149,28 @@ export class FieldListDropdownComponent {
           element.focus();
         }
       }
+    } else if (event.keyCode >= 48 || event.keyCode <= 90) {
+      let dropdown = document.getElementById(this.id + 'List');
+      if (dropdown && !dropdown.classList.contains('show')) dropdown.classList.add('show');
     }
   }
 
-  onFocusOut() {
-    if (this.selectedItem != undefined) {
-      this.dropDownErrorCode = undefined;
-      this.dropDownErrorArgs = undefined;
-    }
+  onFocusOut(event) {
     if (
       !event ||
       !(event as FocusEvent).relatedTarget ||
       !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement)
     ) {
-      this.focused = false;
-      this.focusout.emit();
-      if (this.OnFocusOutEvent) {
-        this.OnFocusOutEvent.emit();
-      }
-    } else {
-      this.focused = true;
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
+      let dropdown = document.getElementById(this.id + 'List');
+      if (dropdown && dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
       }
     }
-  }
-
-  onFocus() {
-    this.focused = true;
-    this.focus.emit();
   }
 
   onSelectedFieldIds(selectedIds: string) {
     //will get the selected option string
     this.selectedItem = selectedIds;
   }
-
 }
 const SEARCH_TEXT_MIN_LENGTH = 1;
