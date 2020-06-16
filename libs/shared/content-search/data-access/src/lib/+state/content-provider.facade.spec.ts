@@ -73,7 +73,7 @@ describe('ContentProviderFacade', () => {
   });
 
   describe('cancelSearch', () => {
-    fit('should dispatch an action to cancel the search', () => {
+    it('should dispatch an action to cancel the search', () => {
       const mockStore = TestBed.get(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <ContentProviderFacade>TestBed.get(ContentProviderFacade);
