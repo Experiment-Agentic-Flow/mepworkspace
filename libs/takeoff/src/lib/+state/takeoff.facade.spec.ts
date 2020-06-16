@@ -42,7 +42,8 @@ describe('TakeoffFacade', () => {
       takeoffSaving: false,
       takeoffDeleting: false,
       runActive: false,
-      runValid: false
+      runValid: false,
+      isThicksheetCollapsed: false
     });
   });
 
@@ -162,6 +163,18 @@ describe('TakeoffFacade', () => {
         expect(takeoffViewMock).toBeDefined;
         expect(Number(footerPriceTotal)).toEqual(2.00);
         expect(Number(footerLaborTotal)).toEqual(2.000);
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('collapseTicksheetPanel() should return isTickSheetCollapsed', async done => {
+      try {
+        facade.collapseTicksheetPanel(true);
+        const isTicksheetCollapsed: boolean = await readFirst(facade.isTicksheetCollapsed$);
+
+        expect(isTicksheetCollapsed).toBe(true);
         done();
       } catch (err) {
         done.fail(err);

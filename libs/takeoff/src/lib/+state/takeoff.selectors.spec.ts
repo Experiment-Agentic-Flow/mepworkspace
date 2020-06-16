@@ -22,7 +22,8 @@ describe('Takeoff Selectors', () => {
           id: 'newRun',
           takeoffId: 'takeoffId'
         },
-        loaded: true
+        loaded: true,
+        isThicksheetCollapsed: false
       }
     };
   });
@@ -69,5 +70,10 @@ describe('Takeoff Selectors', () => {
       expect(result).toBe(true);
     });
 
+    it("getIsThicksheetCollapsed() should return the current 'isThicksheetCollapsed' storeState", () => {
+      const result = takeoffQuery.getIsThicksheetCollapsed(storeState);
+
+      expect(result).toBe(false);
+    });
   });
 });
