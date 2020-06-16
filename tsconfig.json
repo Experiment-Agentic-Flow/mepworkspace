@@ -95,6 +95,9 @@
         "libs/shared/content-providers/mock-content/feature/src/index.ts"
       ],
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
+      "@hcworkspace/contract-manangement/contacts/data-access": [
+        "libs/contract-manangement/contacts/data-access/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]
