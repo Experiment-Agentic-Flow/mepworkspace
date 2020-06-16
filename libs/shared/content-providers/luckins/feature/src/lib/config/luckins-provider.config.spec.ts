@@ -82,7 +82,7 @@ describe('LuckinsProviderConfig', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'price',
-          caption: 'Price'
+          caption: 'Price (£)'
         }]
       ));
     });
