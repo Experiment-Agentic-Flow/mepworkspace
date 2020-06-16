@@ -95,10 +95,10 @@
         "libs/shared/content-providers/mock-content/feature/src/index.ts"
       ],
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
-      "@hcworkspace/contract-manangement/contacts/data-access": [
-        "libs/contract-manangement/contacts/data-access/src/index.ts"
+      "@hcworkspace/contract-management/contacts/data-access": [
+        "libs/contract-management/contacts/data-access/src/index.ts"
       ],
-      "@hcworkspace/contract-manangement/contacts/feature": ["libs/contract-manangement/contacts/feature/src/index.ts"]
+      "@hcworkspace/contract-management/contacts/feature": ["libs/contract-management/contacts/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

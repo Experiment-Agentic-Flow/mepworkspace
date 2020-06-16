@@ -1,7 +1,7 @@
-# contract-manangement-contacts-feature
+# contract-management-contacts-feature
 
 This library was generated with [Nx](https://nx.dev).
 
 ## Running unit tests
 
-Run `nx test contract-manangement-contacts-feature` to execute the unit tests.
+Run `nx test contract-management-contacts-feature` to execute the unit tests.

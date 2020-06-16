@@ -1,1 +1,1 @@
-export * from './lib/contract-manangement-contacts-feature.module';
+export * from './lib/contract-management-contacts-feature.module';

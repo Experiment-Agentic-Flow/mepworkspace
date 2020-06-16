@@ -233,10 +233,10 @@
     "shared-content-providers-mock-content-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
-    "contract-manangement-contacts-data-access": {
+    "contract-management-contacts-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
-    "contract-manangement-contacts-feature": {
+    "contract-management-contacts-feature": {
       "tags": ["scope:hcui", "type:feature"]
     }
   }
