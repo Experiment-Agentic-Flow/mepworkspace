@@ -421,9 +421,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
       //Commented the below line and added next line to prevent add Estimate component from loading before clicking Add estimate button.
       //this.estimateAddItem.initialize();
       this.showAddItemScreen = true;
+
+      if (this.estimate.info.attributeWbsTypeIds) {
+        this.attributeWbsTypeIds = [...this.estimate.info.attributeWbsTypeIds];
+      } else {
+        this.attributeWbsTypeIds = [];
+      }
+      
       this.estimateAddItemPopup.show();
     }
   }
+
+  attributeWbsTypeIds: string[] = [];
 
   // Just use this.flexGrid
   initializeGrid() {
@@ -434,10 +443,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.menu.setupGrid(this._gridWrapper);
   }
 
-  hideEstimateAddItemPopup(event: any, type: string) {
+  hideEstimateAddItemPopup(event: [AddEstimateTakeOffItem[], string[]], type: string) {
     if (type === 'ok') {
-      let addEstimateTakeOffItems = event as AddEstimateTakeOffItem[];
+      let addEstimateTakeOffItems = event[0] as AddEstimateTakeOffItem[];
       this.processAddedEstimateItems(addEstimateTakeOffItems);
+      
+      this.estimate.info.attributeWbsTypeIds = event[1];
+      this.transition.updateMepEstimatePayload();
     }
 
     if (this.estimateAddItemPopup) {
