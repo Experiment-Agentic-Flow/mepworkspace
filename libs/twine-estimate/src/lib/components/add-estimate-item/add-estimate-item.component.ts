@@ -99,8 +99,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
       this.allWbsTypes = allWbsTypes;
 
-      this.allWbsTypes = allWbsTypes;
-
       this.userAppData.loadFromDto(userAppDataDto);
       if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
         this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(
