@@ -85,7 +85,7 @@ const getFooterPriceTotal = createSelector(
   getTakeoffState,
   getLoaded,
   (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.footerPriceTotal ? state.footerPriceTotal: 0 : 0;
+    return isLoaded ? (state.footerPriceTotal ? state.footerPriceTotal : 0) : 0;
   }
 );
 
@@ -93,7 +93,7 @@ const getFooterLaborTotal = createSelector(
   getTakeoffState,
   getLoaded,
   (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.footerLaborTotal ? state.footerLaborTotal: 0 : 0;
+    return isLoaded ? (state.footerLaborTotal ? state.footerLaborTotal : 0) : 0;
   }
 );
 
@@ -121,6 +121,10 @@ const getNewRun = createSelector(
   }
 );
 
+const getIsThicksheetCollapsed = createSelector(
+  getTakeoffState,
+  (state: TakeoffState) => state.isThicksheetCollapsed
+);
 
 export const takeoffQuery = {
   getLoaded,
@@ -137,5 +141,6 @@ export const takeoffQuery = {
   getTakeoffDeleting,
   getRunActive,
   getRunValid,
-  getNewRun
+  getNewRun,
+  getIsThicksheetCollapsed
 };

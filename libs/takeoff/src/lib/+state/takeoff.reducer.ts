@@ -16,7 +16,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
         loaded: true,
-        runActive: false
+        runActive: false,
+        isThicksheetCollapsed: false
       };
 
       break;
@@ -181,6 +182,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         runValid: valid
       };
 
+      break;
+    }
+    case TakeoffActionTypes.CollapseTicksheetPanel: {
+      state = {
+        ...state,
+        isThicksheetCollapsed: action.payload
+      };
       break;
     }
   }

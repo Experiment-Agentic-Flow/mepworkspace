@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeoffQuery } from './takeoff.selectors';
 import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff,
-   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun } from './takeoff.actions';
-import { BehaviorSubject, Observable } from 'rxjs';
+   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel } from './takeoff.actions';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
@@ -25,18 +24,17 @@ export class TakeoffFacade {
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
   takeoffSaving$ = this.store.select(takeoffQuery.getTakeoffSaving);
   takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
+  isTicksheetCollapsed$ = this.store.select(takeoffQuery.getIsThicksheetCollapsed);
 
   runActive$ = this.store.select(takeoffQuery.getRunActive);
   newRun$ = this.store.select(takeoffQuery.getNewRun);
   runValid$ = this.store.select(takeoffQuery.getRunValid);
 
-  private _isTicksheetCollapsed$ = new BehaviorSubject(false);
-  isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$;
 
   constructor(private store: Store<{ takeoff: TakeoffState }>, private dateUtilsService: DateutilsService) { }
 
   collapseTicksheetPanel(ticksheetPanelCollapsed: boolean) {
-    this._isTicksheetCollapsed$.next(ticksheetPanelCollapsed);
+    this.store.dispatch(new CollapseTicksheetPanel(ticksheetPanelCollapsed));
   }
 
   loadAll(drawingId: string) {
