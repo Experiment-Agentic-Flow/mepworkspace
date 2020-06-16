@@ -6,10 +6,14 @@
     </div>
     <ng-container *ngIf="expanded">
         <div class="attribute-breadcrumb row">{{attribute.breadcrumb}}</div>
-        <div class="attribute-drill-wbs-items row">
-        <div class="attribute-drill-wbs-item col" *ngFor="let item of attribute.drillWbsItems; let i = index">
-            <div class="row" (click)="onClickWbs(i)">{{item.code + " " + item.name}}</div>
-        </div>
-        </div>
+        <input type="text" class="text row"/>
+        <ul class="attribute-drill-wbs-items col">
+            <li class="attribute-drill-wbs-item row" tabindex="0" (click)="onClickWbs(-1)">
+                (unassigned)
+            </li>
+            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.drillWbsItems; let i = index" tabindex="0" (click)="onClickWbs(i)">
+                {{wbs.code + " " + wbs.name}}
+            </li>
+        </ul>
     </ng-container>
 </div>
