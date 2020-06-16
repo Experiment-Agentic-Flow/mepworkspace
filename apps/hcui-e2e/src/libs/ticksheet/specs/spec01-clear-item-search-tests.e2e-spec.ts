@@ -11,6 +11,7 @@ import { setDrawingScale } from "../../takeoff/utils/set-drawing-scale-helper.ut
 import { navigateToTicksheetPage, navigateToTakeoffPage } from "../../common/utils/navigation-helper.util";
 import { TicksheetPage } from "../pages/ticksheet.page";
 import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
+import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
 
 describe('Spec01 - Clear item search tests', () => {
   const estimateName = generateUniqueName('ClearItemSearchTests');
@@ -20,6 +21,7 @@ describe('Spec01 - Clear item search tests', () => {
   const ticksheetPage = new TicksheetPage();
   const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
   const drawingName = 'E1.1 - Trimble WCO';
+  const pagesToBeTested = ['/takeoff','/ticksheet'];
 
   beforeAll(async (done) => {
     await login();
@@ -29,10 +31,6 @@ describe('Spec01 - Clear item search tests', () => {
     await addSystems(['Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
-    await navigateToTicksheetPage();
-    await ticksheetPage.clickStartTakeoffButton();
-    await ticksheetPage.clickItemSelectCell();
-    await ticksheetPage.clickSearchAndCreateItemLink();
     done();
   })
 
@@ -41,23 +39,22 @@ describe('Spec01 - Clear item search tests', () => {
     done();
   })
 
-  it('Test01 ensure that search input box is cleared when clicked on clear button - ticksheet page', async () => {  
-     await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
-     await searchAndCreateNewItemPopUpPage.clearSearch();
-     expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');
-     await searchAndCreateNewItemPopUpPage.cancelSearch();
+  pagesToBeTested.forEach(async (page,testCaseNo)=>{
+    testCaseNo++;
+    await it('Test0'+testCaseNo+' ensure that search input box is cleared when clicked on clear button - '+page+' page', async () => {  
+      await browser.get(browser.baseUrl+page);
+      await browserWaitUntilElementIsClickable(ticksheetPage.startTakeoffButton,120000);
+      await ticksheetPage.clickStartTakeoffButton();
+      await ticksheetPage.clickItemSelectCell();
+      await ticksheetPage.clickSearchAndCreateItemLink();
+      await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
+      await searchAndCreateNewItemPopUpPage.clearSearch();
+      expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');
+      await searchAndCreateNewItemPopUpPage.cancelSearch();
+   })
   })
-
-  it('Test02 ensure that search input box is cleared when clicked on clear button - takeoff page', async () => {  
-    await navigateToTakeoffPage();
-    await ticksheetPage.clickStartTakeoffButton();
-    await ticksheetPage.clickItemSelectCell();
-    await ticksheetPage.clickSearchAndCreateItemLink();
-    await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
-    await searchAndCreateNewItemPopUpPage.clearSearch();
-    expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');
- })
 })
+
 
 
 
