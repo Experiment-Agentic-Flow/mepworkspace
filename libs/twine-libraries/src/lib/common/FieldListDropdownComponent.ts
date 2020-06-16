@@ -118,8 +118,8 @@ export class FieldListDropdownComponent {
   }
 
   onKeyUp(event: KeyboardEvent) {
-    event.stopPropagation();
     if (event.keyCode === Key.Enter) {
+      this.focused = true;
       let dropdown = document.getElementById(this.id + 'List');
       if (dropdown && !dropdown.classList.contains('show')) {
         dropdown.classList.add('show');
@@ -128,7 +128,6 @@ export class FieldListDropdownComponent {
       }
       let element = document.getElementById('searchTextInput') as HTMLElement;
       element.focus();
-      this.focused = true;
     } else if (event.keyCode === Key.Up || event.keyCode === Key.Down) {
       if (this.focused) {
         let dropdownElements = document.getElementsByClassName('field-row');
@@ -164,6 +163,7 @@ export class FieldListDropdownComponent {
       let dropdown = document.getElementById(this.id + 'List');
       if (dropdown && dropdown.classList.contains('show')) {
         dropdown.classList.remove('show');
+        this.focused = false;
       }
     }
   }
