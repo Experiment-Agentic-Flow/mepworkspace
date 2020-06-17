@@ -27,13 +27,13 @@ export class WbsTypeDto {
     rootWorkBreakDownTypeId: string;
     wbsHierarchyId: string;
     isJobCostCategory: boolean;
-    lastModifiedBy: string;
-    lastModified: Date;
     isOnline: boolean;
-    wbses: WbsDto[];
+    isDefault: boolean;
+    lastModified: Date;
+    lastModifiedBy: string;
     created: Date;
     createdBy: string;
-    isDefault: boolean;
+    wbses: WbsDto[];
     wbsTypeClient: WbsTypeClients;
     clientId: string;
 }
