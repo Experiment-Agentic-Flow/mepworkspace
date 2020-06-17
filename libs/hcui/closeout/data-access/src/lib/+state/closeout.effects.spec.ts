@@ -22,10 +22,14 @@ import {
   GeneralExpenseLoaded, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModel, LoadSub, SubLoaded, CreateSubPayloadModel,
   CreateSubPayloadModelSaved, FinalPricingLoaded, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModel, LoadBreakdown, BreakdownLoaded,
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
-  CloseoutDataInitialized, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, CloseoutDataInitializedError, LaborLoadError, CreateFinalPricingPayloadModelSaveError
+  CloseoutDataInitialized, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, CloseoutDataInitializedError, LaborLoadError,
+  CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
+  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError
 } from './closeout.actions';
-import { FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
-  AllLaborPayloadModel } from '../models';
+import {
+  FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
+  AllLaborPayloadModel
+} from '../models';
 import { LaborSection } from './closeout.reducer';
 import { EstimateCreated } from 'libs/persist/src/lib/+state/estimates/estimates/estimates.actions';
 
@@ -268,6 +272,15 @@ describe('CloseoutEffects', () => {
       expect(effects.updateFinalPricingTotals$).toBeObservable(hot('-a-|', { a: new FinalPricingTotalsUpdated(response) }));
     });
 
+    it('should handle update projected totals error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.updateFinalPricingTotals = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateTotals(<any>{}) });
+
+      expect(effects.updateFinalPricingTotals$).toBeObservable(hot('-a-|', { a: new CreateFinalPricingPayloadModelSaveError('error') }));
+    });
+
     it('should update material final pricing', () => {
       const data: MaterialPricingModel = <any>{};
       const response: FinalPricingTOMmodel = { tax: 1, overhead: 1, markup: 1, projectTotal: 1, total: 1 };
@@ -277,6 +290,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a-|', { a: new UpdateMaterialPricingModel(data) });
 
       expect(effects.updateMaterialFinalPricing$).toBeObservable(hot('-a-|', { a: new MaterialPricingUpdated(response) }));
+    });
+
+    it('should handle update material final pricing error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.updateMaterialPricing = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateMaterialPricingModel(<any>{}) });
+
+      expect(effects.updateMaterialFinalPricing$).toBeObservable(hot('-a-|', { a: new CreateFinalPricingPayloadModelSaveError('error') }));
     });
 
     it('should update labor final pricing', () => {
@@ -290,6 +312,15 @@ describe('CloseoutEffects', () => {
       expect(effects.updateLaborFinalPricing$).toBeObservable(hot('-a-|', { a: new LaborPricingUpdated(response) }));
     });
 
+    it('should handle update labor final pricing error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.updateLaborPricing = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateLaborPricingModel(<any>{}) });
+
+      expect(effects.updateLaborFinalPricing$).toBeObservable(hot('-a-|', { a: new CreateFinalPricingPayloadModelSaveError('error') }));
+    });
+
     it('should load total labor', () => {
       const response: AllLaborPayloadModel = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -297,6 +328,15 @@ describe('CloseoutEffects', () => {
 
       actions = hot('-a-|', { a: new LoadTotalLabor() });
       expect(effects.loadTotalLabor$).toBeObservable(hot('-a-|', { a: new TotalLaborLoaded(response) }));
+    });
+
+    it('should handle load total labor error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.getTotalLabor = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadTotalLabor() });
+
+      expect(effects.loadTotalLabor$).toBeObservable(hot('-a-|', { a: new LaborLoadError('error') }));
     });
 
     it('should save labor', () => {
@@ -309,6 +349,15 @@ describe('CloseoutEffects', () => {
       expect(effects.saveLabor$).toBeObservable(hot('-(ab)', { a: new CreateLaborPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
     });
 
+    it('should handle save labor error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveLabor = () => throwError('error');
+
+      actions = hot('-a-|', { a: new CreateLaborPayloadModel(<any>{}) });
+
+      expect(effects.saveLabor$).toBeObservable(hot('-a-|', { a: new CreateEquipmentPayloadModelSaveError('error') }));
+    });
+
     it('should start Direct labor review', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -317,6 +366,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new StartLabor(LaborSection.Direct) });
 
       expect(effects.startReview$).toBeObservable(hot('-a', { a: new LaborStarted(LaborSection.Direct) }));
+    });
+
+    it('should handle start Direct labor review error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveLabor = () => throwError('error');
+
+      actions = hot('-a-|', { a: new StartLabor(LaborSection.Direct) });
+
+      expect(effects.startReview$).toBeObservable(hot('-a-|', { a: new LaborStartedError('error') }));
     });
 
     it('should start Breakdown labor review', () => {
@@ -329,6 +387,15 @@ describe('CloseoutEffects', () => {
       expect(effects.startReview$).toBeObservable(hot('-a', { a: new LaborStarted(LaborSection.Breakdown) }));
     });
 
+    it('should handle start Breakdown labor review error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveLabor = () => throwError('error');
+
+      actions = hot('-a-|', { a: new StartLabor(LaborSection.Breakdown) });
+
+      expect(effects.startReview$).toBeObservable(hot('-a-|', { a: new LaborStartedError('error') }));
+    });
+
     it('should start Indirect labor review', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -337,6 +404,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new StartLabor(LaborSection.Indirect) });
 
       expect(effects.startReview$).toBeObservable(hot('-a', { a: new LaborStarted(LaborSection.Indirect) }));
+    });
+
+    it('should handle start Indirect labor review error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveLabor = () => throwError('error');
+
+      actions = hot('-a-|', { a: new StartLabor(LaborSection.Indirect) });
+
+      expect(effects.startReview$).toBeObservable(hot('-a-|', { a: new LaborStartedError('error') }));
     });
 
     it('should load equipment', () => {
@@ -349,6 +425,15 @@ describe('CloseoutEffects', () => {
       expect(effects.loadEquipment$).toBeObservable(hot('-a', { a: new EquipmentLoaded(response) }));
     });
 
+    it('should handle load equipment error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.getEquipment = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadEquipment() });
+
+      expect(effects.loadEquipment$).toBeObservable(hot('-a-|', { a: new EquipmentLoadError('error') }));
+    });
+
     it('should save equipment', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -359,7 +444,16 @@ describe('CloseoutEffects', () => {
       expect(effects.saveEquipment$).toBeObservable(hot('-(ab)', { a: new CreateEquipmentPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
     });
 
-    it('should load general expenses', () => {
+    it('should handle save equipment error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveEquipment = () => throwError('error');
+
+      actions = hot('-a-|', { a: new CreateEquipmentPayloadModel(<any>{}) });
+
+      expect(effects.saveEquipment$).toBeObservable(hot('-a-|', { a: new CreateEquipmentPayloadModelSaveError('error') }));
+    });
+
+    it('should load general expense', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'getGeneralExpense').and.returnValue(of(response));
@@ -369,7 +463,16 @@ describe('CloseoutEffects', () => {
       expect(effects.loadGeneralExpenses$).toBeObservable(hot('-a', { a: new GeneralExpenseLoaded(response) }));
     });
 
-    it('should save general expenses', () => {
+    it('should handle load general expense error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.getGeneralExpense = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadGeneralExpense() });
+
+      expect(effects.loadGeneralExpenses$).toBeObservable(hot('-a-|', { a: new GeneralExpenseLoadError('error') }));
+    });
+
+    it('should save general expense', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
       spyOn(closeoutService, 'saveGeneralExpense').and.returnValue(of(response));
@@ -377,6 +480,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new CreateGeneralExpensePayloadModel(<any>{}) });
 
       expect(effects.saveGeneralExpense$).toBeObservable(hot('-(ab)', { a: new CreateGeneralExpensePayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
+    });
+
+    it('should handle save general expense error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveGeneralExpense = () => throwError('error');
+
+      actions = hot('-a-|', { a: new CreateGeneralExpensePayloadModel(<any>{}) });
+
+      expect(effects.saveGeneralExpense$).toBeObservable(hot('-a-|', { a: new CreateGeneralExpensePayloadModelSaveError('error') }));
     });
 
     it('should load subcontractors', () => {
@@ -389,6 +501,15 @@ describe('CloseoutEffects', () => {
       expect(effects.loadSub$).toBeObservable(hot('-a', { a: new SubLoaded(response) }));
     });
 
+    it('should handle load subcontractors error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.getSub = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadSub() });
+
+      expect(effects.loadSub$).toBeObservable(hot('-a-|', { a: new SubLoadError('error') }));
+    });
+
     it('should save subcontractors', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -397,6 +518,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new CreateSubPayloadModel(<any>{}) });
 
       expect(effects.saveSub$).toBeObservable(hot('-(ab)', { a: new CreateSubPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
+    });
+
+    it('should handle save subcontractors error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveSub = () => throwError('error');
+
+      actions = hot('-a-|', { a: new CreateSubPayloadModel(<any>{}) });
+
+      expect(effects.saveSub$).toBeObservable(hot('-a-|', { a: new CreateSubPayloadModelSaveError('error') }));
     });
 
     it('should update subcontractors', () => {
@@ -409,6 +539,15 @@ describe('CloseoutEffects', () => {
       expect(effects.updateSub$).toBeObservable(hot('-(ab)', { a: new CreateSubPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
     });
 
+    it('should handle update subcontractors error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveSub = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateSubPayloadModel(<any>{}) });
+
+      expect(effects.updateSub$).toBeObservable(hot('-a-|', { a: new CreateSubPayloadModelSaveError('error') }));
+    });
+
     it('should update subcontractor quote', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -417,6 +556,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new UpdateQuoteSubPayloadModel(<any>{ id: 'sub-1' }) });
 
       expect(effects.updateQuote$).toBeObservable(hot('-(ab)', { a: new CreateSubPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
+    });
+
+    it('should handle update subcontractor quote error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveSub = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateQuoteSubPayloadModel(<any>{}) });
+
+      expect(effects.updateQuote$).toBeObservable(hot('-a-|', { a: new CreateSubPayloadModelSaveError('error') }));
     });
 
     it('should load final pricing', () => {
@@ -429,6 +577,15 @@ describe('CloseoutEffects', () => {
       expect(effects.loadFinalPricing$).toBeObservable(hot('-a', { a: new FinalPricingLoaded(response) }));
     });
 
+    it('should handle load final pricing error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.getFinalPricing = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadFinalPricing() });
+
+      expect(effects.loadFinalPricing$).toBeObservable(hot('-a-|', { a: new FinalPricingLoadError('error') }));
+    });
+
     it('should update final pricing', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -437,6 +594,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new CreateFinalPricingPayloadModel(<any>{}) });
 
       expect(effects.updateFinalPricing$).toBeObservable(hot('-(a)', { a: new CreateFinalPricingPayloadModelSaved(<any>{}) }));
+    });
+
+    it('should handle update finaly pricing error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveFinalPricing = () => throwError('error');
+
+      actions = hot('-a-|', { a: new CreateFinalPricingPayloadModel(<any>{}) });
+
+      expect(effects.updateFinalPricing$).toBeObservable(hot('-a-|', { a: new CreateFinalPricingPayloadModelSaveError('error') }));
     });
 
     it('should load breakdown factoring', () => {
@@ -449,6 +615,15 @@ describe('CloseoutEffects', () => {
       expect(effects.loadBreakdownFactoring$).toBeObservable(hot('-a', { a: new BreakdownLoaded(response) }));
     });
 
+    it('should handle load breakdown factoring error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.getBreakdown = () => throwError('error');
+
+      actions = hot('-a-|', { a: new LoadBreakdown() });
+
+      expect(effects.loadBreakdownFactoring$).toBeObservable(hot('-a-|', { a: new FinalPricingLoadError('error') }));
+    });
+
     it('should update breakdown', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -457,6 +632,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new CreateBreakdownPayloadModel(<any>{}) });
 
       expect(effects.updateBreakdowns$).toBeObservable(hot('-(ab)', { a: new CreateBreakdownPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
+    });
+
+    it('should handle update breakdown error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveBreakdown = () => throwError('error');
+
+      actions = hot('-a-|', { a: new CreateBreakdownPayloadModel(<any>{}) });
+
+      expect(effects.updateBreakdowns$).toBeObservable(hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') }));
     });
 
     it('should update global factor breakdown', () => {
@@ -469,6 +653,15 @@ describe('CloseoutEffects', () => {
       expect(effects.updateGlobalFactorBreakdowns$).toBeObservable(hot('-(ab)', { a: new CreateBreakdownPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
     });
 
+    it('should handle update global factor breakdown error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveBreakdown = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateGlobalFactorsModel(<any>{}) });
+
+      expect(effects.updateGlobalFactorBreakdowns$).toBeObservable(hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') }));
+    });
+
     it('should update systems breakdown', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -479,6 +672,15 @@ describe('CloseoutEffects', () => {
       expect(effects.updateSystemBreakdowns$).toBeObservable(hot('-(ab)', { a: new CreateBreakdownPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
     });
 
+    it('should handle update systems error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveBreakdown = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateSystemsBreakdownsModel(<any>{}) });
+
+      expect(effects.updateSystemBreakdowns$).toBeObservable(hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') }));
+    });
+
     it('should update drawings breakdown', () => {
       const response = <any>{};
       const closeoutService = TestBed.get(CloseoutService);
@@ -487,6 +689,15 @@ describe('CloseoutEffects', () => {
       actions = hot('-a', { a: new UpdateDrawingsBreakdownsModel(<any>{}) });
 
       expect(effects.updateDrawingBreakdowns$).toBeObservable(hot('-(ab)', { a: new CreateBreakdownPayloadModelSaved(<any>{}), b: new LoadFinalPricing() }));
+    });
+
+    it('should handle update drawings breakdown error', () => {
+      const closeoutService = TestBed.get(CloseoutService);
+      closeoutService.saveBreakdown = () => throwError('error');
+
+      actions = hot('-a-|', { a: new UpdateDrawingsBreakdownsModel(<any>{}) });
+
+      expect(effects.updateDrawingBreakdowns$).toBeObservable(hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') }));
     });
   })
 });

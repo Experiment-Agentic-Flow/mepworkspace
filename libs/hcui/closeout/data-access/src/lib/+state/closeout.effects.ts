@@ -149,7 +149,7 @@ export class CloseoutEffects {
     onError: (action: StartLabor, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'StartLabor');
-      return new LaborStartedError(this.errorMessage);
+      return new LaborStartedError(error);
     }
   });
   //END LABOR
@@ -167,8 +167,7 @@ export class CloseoutEffects {
     onError: (action: LoadEquipment, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'LoadEquipment');
-      return new EquipmentLoadError(this.errorMessage);
-
+      return new EquipmentLoadError(error);
     }
   });
 
@@ -507,7 +506,6 @@ export class CloseoutEffects {
             new LoadFinalPricing()
           ]
         ));
-
     },
     onError: (action: CreateBreakdownPayloadModel, error) => {
       console.error('Error', error);
