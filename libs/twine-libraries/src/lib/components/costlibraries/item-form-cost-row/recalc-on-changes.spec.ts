@@ -1,5 +1,7 @@
 import { RecalcOnChanges } from './recalc-on-changes';
-import { Cost as CostItem, CostType, CostCenter } from "@hcworkspace/twine-libraries";
+import { Cost as CostItem } from '../../..//models/viewmodel/cost';
+import { CostType } from '../../..//models/viewmodel/costtype';
+import { CostCenter } from '../../..//models/viewmodel/costcenter';
 import { nameof } from "../../../utils/nameof";
 
 describe('RecalcOnChanges', () => {
