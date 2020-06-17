@@ -1,6 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Attribute } from '../models/attribute';
-import { EstimateItem } from '@hcworkspace/twine-estimate';
 import { WbsDto } from '@hcworkspace/twine-persist';
 
 @Component({
@@ -18,6 +17,21 @@ export class AttributeComponent implements OnInit {
   
     ngOnInit() {
     }
+  
+    get title(): string {
+        let title = this.attribute.wbsType.name;
+
+        if (this.attribute.drilledWbsItems.length) {
+            title += ": > " + this.attribute.drilledWbsItems.last().code + " " + this.attribute.drilledWbsItems.last().name;
+        }
+
+        return title;
+    }
+  
+    get breadcrumb(): string {
+        //TODO
+        return "TODO: breadcrumb goes here";
+    }
 
     onChangeTextEdit(event: KeyboardEvent) {
         let input = event.target as HTMLInputElement;
@@ -28,8 +42,6 @@ export class AttributeComponent implements OnInit {
         if (indexOfParent == this.attribute.wbsTypeHierarchy.length - 1)
             indexOfParent = this.attribute.wbsTypeHierarchy.length - 2;
         let parentWbs = indexOfParent >= 0 ? this.attribute.drilledWbsItems[indexOfParent] : null;
-
-        console.log("indexOfType, drilled", indexOfType, this.attribute.drilledWbsItems)
 
         this.attribute.wbsItemsList = this.wbses
             .filter( 
@@ -50,10 +62,10 @@ export class AttributeComponent implements OnInit {
             //TODO: unassign from takeoff item
 
             //reset
-            console.log("unassign wbs");
             this.attribute.drilledWbsItems = [];
             let topTypeId = this.attribute.wbsTypeHierarchy[0].id;
-            this.attribute.wbsItemsList = this.wbses.filter( w => w.workBreakDownTypeId == topTypeId)
+            this.attribute.wbsItemsList = this.wbses
+                .filter( w => w.workBreakDownTypeId == topTypeId)
                 .sort((a,b) => {
                     if (a.code > b.code) return 1;
                     else if (a.code < b.code) return -1;
@@ -79,13 +91,12 @@ export class AttributeComponent implements OnInit {
             this.attribute.drilledWbsItems.push(wbs);
 
             if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
-                //TODO: assign to takeoff item
-                console.log("assign wbs", wbs);
+                //TODO: assign wbs to takeoff item
             }
             else {
                 //drill down a level
-                console.log("drill wbs", wbs);
-                this.attribute.wbsItemsList = this.wbses.filter( w => w.parentWorkBreakDownId == wbs.id)
+                this.attribute.wbsItemsList = this.wbses
+                    .filter( w => w.parentWorkBreakDownId == wbs.id)
                     .sort((a,b) => {
                         if (a.code > b.code) return 1;
                         else if (a.code < b.code) return -1;

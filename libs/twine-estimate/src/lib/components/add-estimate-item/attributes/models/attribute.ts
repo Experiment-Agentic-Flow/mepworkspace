@@ -15,11 +15,6 @@ export class Attribute {
     wbsTypeHierarchy: WbsTypeDto[] = [];
     drilledWbsItems: WbsDto[] = [];
     wbsItemsList: WbsDto[] = [];
-  
-    get breadcrumb(): string {
-      //TODO
-      return "TODO: breadcrumb goes here";
-    }
 
     static getWbsTypeHierarchy(parent: WbsTypeDto, allWbsTypes: WbsTypeDto[]) : WbsTypeDto[] {
         let hierarchy: WbsTypeDto[] = [];
