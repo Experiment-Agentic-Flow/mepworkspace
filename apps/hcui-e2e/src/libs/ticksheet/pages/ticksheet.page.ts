@@ -69,6 +69,8 @@ export class TicksheetPage {
   checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   itemGridRow = element.all(by.css('.dx-data-row'));
+  sizeGridColumn = element(by.css('[aria-label="Column Size"]'));
+  sizeTakeoffSelectBox = element(by.css('.grid-takeoff-size .ng-select-container'));
 
   getSizeInputBox(rowNumber: number): ElementFinder {
     return this.getGridCell(rowNumber, TicksheetGridColumns.Size).element(by.css('ng-select[class^="ticksheetItemSelect ng-select"]')).element(by.tagName('input'));
@@ -414,6 +416,22 @@ export class TicksheetPage {
     expect(itemContent.get(7).getText()).toContain(dataArray.labourHrs);
     expect(itemContent.get(8).getText()).toContain(dataArray.totalPrice);
     expect(itemContent.get(9).getText()).toContain(dataArray.totalLabourHrs);
+  }
+
+  async isSizeColumnDisplayedWhileTakeoff(): Promise<boolean> {
+    return await this.sizeTakeoffSelectBox.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  }
+
+  async isSizeColumnDisplayedInGrid(): Promise<boolean> {
+    return await this.sizeGridColumn.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    })
   }
 
 }

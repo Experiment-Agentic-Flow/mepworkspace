@@ -12,7 +12,7 @@ import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/
 import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
 import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
-import { WbsTypeDto } from "@hcworkspace/twine-persist"
+import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/twine-persist"
 import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsTypeService } from '@hcworkspace/twine-persist';
@@ -111,7 +111,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       )
       .subscribe(
         ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) => {
-          const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
+          const systemWbsTypes = systemWbsTypeDtos
+            .filter(wt => wt.wbsTypeClient == WbsTypeClients.system)
+            .map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
           WbsTypeVM.buildHierarchy(systemWbsTypes);
 
           const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));

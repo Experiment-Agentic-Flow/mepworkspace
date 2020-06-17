@@ -2,31 +2,31 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { GeneralExpensePricingModel } from '@hcworkspace/hcui/closeout/data-access';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Router } from '@angular/router';
+import { GeneralExpensePricingModel, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-
-class MockRouter {
-  navigate() {}
-}
-
-const mockRouter = new MockRouter();
+import { BehaviorSubject } from 'rxjs';
 
 describe('FinalgeneralexpenseComponent', () => {
   let component: FinalgeneralexpenseComponent;
   let fixture: ComponentFixture<FinalgeneralexpenseComponent>;
-
-
+  let closeoutFacadeStub: CloseoutFacade;
 
   beforeEach(async(() => {
+
+    closeoutFacadeStub = <any> {
+      closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
+      setCloseoutNavModel(arg: any) {
+        this.closeoutNavModel$.next((arg))
+      }
+    }
+    
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalgeneralexpenseComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        {provide: Router, useValue: mockRouter }
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ]
     })
     .compileComponents();
@@ -51,9 +51,10 @@ describe('FinalgeneralexpenseComponent', () => {
   });
 
   it('should navigate correctly with onViewGeneralExpense', () => {
-    spyOn(mockRouter, 'navigate');
+    const facadeStub = TestBed.get(CloseoutFacade);
+    const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewGeneralExpense();
-    expect(mockRouter.navigate).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalled();
   });
 
   it('should emit with onDataChange call', () => {
