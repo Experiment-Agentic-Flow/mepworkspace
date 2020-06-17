@@ -344,6 +344,9 @@ describe('NewestimateComponent', () => {
     const logsFacadeStub = TestBed.get(LogsFacade);
     logsFacadeStub.saveLog = () => { }
 
+    const translocoService = TestBed.get(TranslocoService);
+    const translocoSpy = spyOn(translocoService, 'translate');
+
     component.onFormSubmit({ preventDefault: function () { } });
 
     expect(newEstimateSpy).toHaveBeenCalled();
@@ -359,6 +362,7 @@ describe('NewestimateComponent', () => {
     expect(component.estimateViewModel.name).toEqual('extraSpacesName');
     expect(component.estimateViewModel.estimateid).toEqual('extraSpacesEstimateid');
     expect(editstimateSpy).toHaveBeenCalled();
+    expect(translocoSpy).toHaveBeenCalledTimes(2);
   });
 
   it('should set GBP Currency and UK Labour Units when UK Feature Flag is set on Form Submit', () => {
@@ -434,10 +438,10 @@ describe('NewestimateComponent', () => {
       component.isExistingEstimate = true;
       component.estimateViewModel = new EstimateViewModel('smokey');
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale
- 
+
       component.setEstimateBasedOnRegion()
 
-     
+
       expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
     });
   });
@@ -454,7 +458,7 @@ describe('NewestimateComponent', () => {
     component.region = 'US';
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
-    
+
     fixture.detectChanges();
     expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.UsScale.toString());
   });
