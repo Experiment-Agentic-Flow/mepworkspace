@@ -58,7 +58,7 @@ describe('Content Search Reducer', () => {
   })
 
   describe('cancelSearch', () => {
-    it('should cancel the existing search term in state', () => {
+    it('should clear the existing search term in state', () => {
       const initialState: ContentSearchState = <any> { searchTerm: 'search-term-1' };
       const action = ContentSearchActions.cancelSearch();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);

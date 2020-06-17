@@ -96,6 +96,7 @@ describe('Content Search Effects', () => {
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'))    
       tick(3000);
       actions$.next(ContentSearchActions.cancelSearch());
+      tick(3000);
       
       // Assert
       expect(emits.length === 0).toBeTruthy();
