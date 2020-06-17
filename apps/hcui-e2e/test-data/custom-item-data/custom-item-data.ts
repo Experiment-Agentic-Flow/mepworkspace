@@ -181,18 +181,18 @@ export const customItemData =
     "lengthBased": false,
     "quantity":1000,
     "size":"",
-    "quanValidate":"1.00",
-    "priceValidate":"1000.00",
+    "quanValidate":"1’000.00",
+    "priceValidate":"1’000.00",
     "discountMultiplier":"1.000",
-    "netPrice":"1000.00",
+    "netPrice":"1’000.00", 
     "labourHrs":"50.000",
-    "totalPrice":"1'000'000.00",
-    "totalLabourHrs":"50'000.000",
-    "totQuantity":"1000.00",
-    "totPrice":"1'000'000.00",
-    "totLabour":"50'000.000",
-    "footerMaterial": "CHF 1'000'000.000",
-    "footerLabour": "50'000.000" 
+    "totalPrice":"1’000’000.00",
+    "totalLabourHrs":"50’000.000",
+    "totQuantity":"1’000.00",
+    "totPrice":"1’000’000.00",
+    "totLabour":"50’000.000",
+    "footerMaterial": "CHF 1’000’000.00",
+    "footerLabour": "50’000.000" 
   },
   "validationMessage":"Item name is required"
 }

@@ -53,10 +53,25 @@ describe('Verify Swiss Login', () => {
     done();
   });
 
-  fit('Test01 Verify ability to add new custom item to takeoff', async () => {
+  it('Test01 Verify Swiss Currency format separator in Takeoff grid and footer total', async () => {
     await createNewCustomItem(customItemData.swissItem);
     await addCustomItemToTakeoff(customItemData.swissItem);
-    //await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.swissItem);
+    await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.swissItem);
+    await takeoffPage.validateTotalPriceLabourInTakeoff(customItemData.swissItem.footerMaterial,customItemData.swissItem.footerLabour);
+    await tickSheetPage.clickNextSummaryButton();
+  });
+
+  it('Test02 Verify Swiss Currency format separator in Summary grid and footer total', async () => {
+    await summaryPage.validateSummaryGrid(0,customItemData.swissItem,true);
+    await summaryPage.validateTotalPriceLabourInSummary(customItemData.swissItem.footerMaterial,customItemData.swissItem.footerLabour+" hrs");
+    await secondaryNavigationPage.clickCloseoutLink();
+  });
+
+  it('Test03 Verify Swiss Currency format separator in Tender and footer total', async () => {
+    await closeoutPage.clickFinalPricingTab();
+    expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(customItemData.swissItem.footerMaterial);
+    expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(customItemData.swissItem.footerMaterial);
+    expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(customItemData.swissItem.footerMaterial);
   });
 
 

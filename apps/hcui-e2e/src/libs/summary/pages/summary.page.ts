@@ -157,9 +157,15 @@ export class SummaryPage {
     }
 
     async validateSummaryGrid(index:number,dataArray,customItemFlag:boolean=false):Promise<void>{
-        expect(await this.getItemType(index-1)).toContain(dataArray.itemType);
+        if(dataArray.itemType != "")
+        {
+            expect(await this.getItemType(index-1)).toContain(dataArray.itemType);
+        }
         expect(await this.getItemDescription(index)).toContain(dataArray.itemName);
-        expect(await this.getSize(index)).toContain(dataArray.size);
+        if(dataArray.size != "")
+        {
+            expect(await this.getSize(index)).toContain(dataArray.size);
+        }
         if(customItemFlag){
             expect(await this.getManufacturerName(index)).toEqual('');
         }
