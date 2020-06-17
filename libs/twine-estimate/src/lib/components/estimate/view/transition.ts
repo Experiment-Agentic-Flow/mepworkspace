@@ -64,6 +64,7 @@ export class Transition {
         public viewInfoLoader: ViewInfoLoader) {
 
         this.estimateViewManager = new EstimateViewManager();
+        // Or create its EDA here but w/o the DTO
 
         this.estimateViewManager.fieldValueCopier = EstimateItem.copyFieldValueFromTo;
         this.estimateViewManager.fieldValueSetter = EstimateItem.setFieldValueTo;
@@ -71,8 +72,8 @@ export class Transition {
         this.estimateViewManager.viewRecTypeId = EstimateItem.typeId;
         this.estimateViewManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
         this.estimateViewManager.orderOverride = EstimateItem.orderOverride;      
-        this.estimateViewManager.batchChangeBegin = this.batchChangeBegin;
-        this.estimateViewManager.batchChangeEnd = this.batchChangeEnd;        
+        this.estimateViewManager.batchChangeBegin = (type: BatchChangeType) => { this.batchChangeBegin(type)};
+        this.estimateViewManager.batchChangeEnd = (type: BatchChangeType) => { this.batchChangeEnd(type)};
         this.estimateViewManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
       
         this.initialize();
@@ -201,27 +202,30 @@ export class Transition {
     }
 
     set mepEstimate(dto: MEPEstimateDto) {
-        /*
+
         // someday we will have a patch on the estimateService, and we won't need the dto
-        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
-        
-        */
-        
         this._mepEstimateDto = dto;
+
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
         this.loadEstimateFromMepEstimateDto();
     }
 
     get mepEstimate(): MEPEstimateDto {
         return this._mepEstimateDto;
     }
-    
+
+    updateMepEstimatePayload() {
+        this._estimate.toDto(this._mepEstimateDto);
+        if (this.estimateViewManager.estimateDataAccess) {
+            this.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+        }
+    }
 
     private loadEstimateFromMepEstimateDto() {
         if (this._mepEstimateDto && this._estimate) {
             this._estimate.fromDto(this._mepEstimateDto);
         }
     }
-    
 
     private totalingFieldNames(estimate: Estimate): string[] {
         let costTypes = estimate.costTypes.getAll()

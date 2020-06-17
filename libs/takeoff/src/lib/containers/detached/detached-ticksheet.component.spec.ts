@@ -1,22 +1,20 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { of, BehaviorSubject } from 'rxjs';
-import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input, Directive } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import * as helper from '@angular/common';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION, TakeoffDataModel, CanvasObject, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION, TakeoffDataModel, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
 import { InstructionsService } from '../../services/instructions.service';
 

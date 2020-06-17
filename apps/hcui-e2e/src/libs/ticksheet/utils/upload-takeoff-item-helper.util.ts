@@ -1,6 +1,6 @@
 import { TicksheetPage } from "../pages/ticksheet.page";
-import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
-import { CreateNewItemPopUpPage } from "../pages/createNewItemPopUp.page";
+import { CreateNewItemPopUpPage } from "../../takeoff-ticksheet/pages/createNewItemPopUp.page";
+import { SearchPage } from "../../search/pages/search.page";
 
 export class TakeoffItems {
   takeoffListItem: string; 
@@ -25,11 +25,11 @@ export async function addTakeoffItem(takeoffListItem: string, itemDescription: s
 
 export async function addCustomItem(itemName: string, price: string, labour: string): Promise<void> {
   const ticksheetPage = new TicksheetPage();
-  const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
+  const searchPage = new SearchPage();
 
   await ticksheetPage.clickSearchAndCreateItemLink();
-  await searchAndCreateNewItemPopUpPage.clickCreateNewItemButton();
+  await searchPage.clickCreateNewItemButton();
   await createNewItemPopUpPage.enterItemName(itemName);
   await createNewItemPopUpPage.enterPrice(price);
   await createNewItemPopUpPage.enterLabour(labour);
