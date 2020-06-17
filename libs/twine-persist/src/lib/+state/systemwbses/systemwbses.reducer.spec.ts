@@ -1,6 +1,6 @@
 import { SystemwbsesLoaded, WbsTypeDeleted, ClearWbsTypeError, ClearSelectedWbsTypes, ClearDeletedWbsType, WbsTypeUpdated, WbsTypeCreateError, WbsTypesSelected, WbsTypeDeleteError, WbsTypeUpdateError, ClearWbsTypeUpdateError, ClearUpdatedWbsType } from './systemwbses.actions';
 import { SystemwbsesState, WbsTypeEntity, initialSystemWbsesState, systemwbsesReducer, WbsEntities } from './systemwbses.reducer';
-import { wbsItemsReducer } from '@hcworkspace/twine-persist';
+import { WbsTypeClients } from '@hcworkspace/twine-persist';
 
 describe('Systemwbses Reducer', () => {
   const getSystemwbsesId = it => it['id'];
@@ -22,7 +22,9 @@ describe('Systemwbses Reducer', () => {
       wbses: WbsEntities,
       lastModifiedBy: string,
       wbsHierarchyId: string,
-      isDefault: boolean
+      isDefault: boolean,
+      wbsTypeClient: WbsTypeClients,
+      clientId: string
     ): WbsTypeEntity => ({
       id,
       name,
@@ -38,7 +40,9 @@ describe('Systemwbses Reducer', () => {
       isOnline,
       lastModifiedBy,
       wbsHierarchyId,
-      isDefault
+      isDefault,
+      wbsTypeClient,
+      clientId
     });
   });
 
