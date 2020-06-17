@@ -3,7 +3,9 @@ import { WbsDto } from './wbs';
 // See Nuget for details
 export enum WbsTypeClients
 { 
-    costLibrary,
+    // System WBS
+    system,
+    // TWINE's'
     estimate
 }
 
@@ -12,6 +14,11 @@ export class WbsTypeDto {
         code: { minLength: 0, maxLength: 35 },
         name: { minLength: 0, maxLength: 35 }
     };
+    
+    constructor() {
+        this.wbsTypeClient = WbsTypeClients.system;
+    }
+
     id: string;
     code: string;
     name: string;
