@@ -29,8 +29,8 @@
       </div>
 
       <div *ngIf="showLabor" style="height: calc(100% - 59px);">
-        <mep-labor [currencySymbol$]="currencySymbol$" [currency$]="currency$" (updateFooterNav)="onUpdateFooterNav($event)"
-          (saveLabor)="onSaveLabor($event)"></mep-labor>
+        <mep-labor [currencySymbol$]="currencySymbol$" [currency$]="currency$" [subSection]="subSection"
+          (updateFooterNav)="onUpdateFooterNav($event)" (saveLabor)="onSaveLabor($event)"></mep-labor>
       </div>
 
       <div *ngIf="showEquipment" class="row" class="equipment-container text-center">

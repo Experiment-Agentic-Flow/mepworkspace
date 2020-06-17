@@ -1,5 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-
+import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { AddTakeoffComponent } from './add-takeoff.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -8,6 +7,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -73,6 +74,10 @@ const mockSystems: FlatSystemsView[] = [
   }
 ];
 
+const stateServiceStub = <any> {
+  isCHLicense$: of(false)
+}
+
 describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
   let fixture: ComponentFixture<AddTakeoffComponent>;
@@ -87,7 +92,10 @@ describe('AddTakeoffComponent', () => {
         TranslocoLocaleModule.init(),
         NgSelectModule
       ],
-      declarations: [ AddTakeoffComponent ]
+      declarations: [ AddTakeoffComponent ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub }
+      ]
     })
     .compileComponents();
   }));
@@ -118,7 +126,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(spy).toHaveBeenCalled();
         expect(result).toBeTruthy();
-      })      
+      })
     })
 
     describe('quantityEnter()', () => {
@@ -132,7 +140,7 @@ describe('AddTakeoffComponent', () => {
 
         // Assert
         expect(spy).toHaveBeenCalled();
-      })      
+      })
     })
 
     describe('setSelectedValues()', () => {
@@ -157,7 +165,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
-        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();        
+        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();
       }))
 
       it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
@@ -194,7 +202,7 @@ describe('AddTakeoffComponent', () => {
           focus() {}
         }}
         const focusSpy = spyOn(component.tbNewTakeoffQuantity.instance, 'focus');
-  
+
         // Act
         component.setSelectedValues(mock);
         flush(); // let setTimeout run
@@ -217,7 +225,7 @@ describe('AddTakeoffComponent', () => {
         }}
         const focusSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'focus');
         const openSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'open');
-  
+
         // Act
         component.setSelectedValues(mock);
         flush(); // let setTimeout run
