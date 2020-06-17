@@ -1,7 +1,6 @@
 import { PricedItem, VendorQuoteView } from "../../models/priced-item.model";
 
 export class PricedItemViewModel {
-
   material;
   materialImage;
   itemDescription;
@@ -24,14 +23,11 @@ export class PricedItemViewModel {
   vendorQuotes: VendorQuoteView[];
   isMultipleVendorQuote: boolean;
 
-
   private pricedItems: PricedItem[] = [];
 
-  constructor() {
-  }
+  constructor() { }
 
   addItem(item: PricedItem) {
-
     if (this.pricedItems.length === 0) {
       this.material = item.material;
       this.materialImage = item.materialImage;
@@ -139,7 +135,7 @@ export class PricedItemViewModel {
 }
 
 export function calculateTotalPrice(quantity, netPrice) {
-  return quantity * round(netPrice, 2);
+  return round(quantity * netPrice, 2);
 }
 
 export function calculateTotalLaborHours(laborHours, laborFactor, quantity) {
