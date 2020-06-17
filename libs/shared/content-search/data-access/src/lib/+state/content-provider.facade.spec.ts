@@ -94,5 +94,4 @@ describe('ContentProviderFacade', () => {
       expect(emits[0].id).toEqual('provider-id-1');
     });
   });
-
 });
