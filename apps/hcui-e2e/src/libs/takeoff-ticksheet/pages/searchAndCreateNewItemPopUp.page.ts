@@ -7,7 +7,6 @@ export class SearchAndCreateNewItemPopUpPage {
   clearButton = browser.element(by.id('btnClear'));
   cancelButton = browser.element(by.id('btnCancel'));
   contentSearchResultsGrid = browser.element(by.id('contentSearchResultsGrid'));
-
   headerRowTable = this.contentSearchResultsGrid.element(by.css('[class^="dx-datagrid-headers"]')).element(by.css('table[class^="dx-datagrid-table"]'));
   headerRow = this.headerRowTable.element(by.css('tr[class^="dx-row dx-column-lines"]'));
 
