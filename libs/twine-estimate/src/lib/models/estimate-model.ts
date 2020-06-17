@@ -79,12 +79,13 @@ export class AddEstimateTakeOffItem extends ItemDto {
     if (init) {
       Object.assign(this, init);
     }
+    this.descriptionLogic = new TextInputLogic();
   }
 
   costLibraryId: string = "";
 
   divElement: ElementRef;
-  descriptionLogic: TextInputLogic = new TextInputLogic();
+  descriptionLogic: TextInputLogic;
   isRowSelected: boolean = false;
   costCenterId: string = '';
 
