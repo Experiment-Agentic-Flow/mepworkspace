@@ -1,6 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -12,21 +11,21 @@ export class FinallabordetailComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
 
   laborPricing = this.closeoutFacade.laborPricing$
-  constructor(private closeoutFacade: CloseoutFacade, private router: Router) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
 
   }
 
   onViewDirectLabor(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor', laborSection: 'DirectLabor' } });
+    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: 'DirectLabor' } );
   }
 
   onViewBreakdownFactoring(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor', laborSection: 'BreakdownFactoring' } });
+    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: 'BreakdownFactoring' } );
   }
 
   onViewIndirectLabor(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor', laborSection: 'IndirectLabor' } });
+    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: 'IndirectLabor' } );
   }
 }
