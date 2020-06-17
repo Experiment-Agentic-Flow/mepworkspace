@@ -21,13 +21,13 @@ export interface WbsTypeEntity {
   rootWorkBreakDownTypeId: string;
   wbsHierarchyId: string;
   isJobCostCategory: boolean;
-  wbses: WbsEntities;
-  lastModified: Date;
-  createdBy: string;
-  created: Date;
   isOnline: boolean;
-  lastModifiedBy: string;
   isDefault: boolean;
+  lastModified: Date;
+  lastModifiedBy: string;
+  created: Date;
+  createdBy: string;
+  wbses: WbsEntities;
   wbsTypeClient: WbsTypeClients;
   clientId: string;
 }

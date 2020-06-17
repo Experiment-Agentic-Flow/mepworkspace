@@ -96,7 +96,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(res => {
-      this.systemWbses = res.filter(ow => ow.isOnline == true && ow.wbsTypeClient == WbsTypeClients.costLibrary).sort((a, b) => a.name.localeCompare(b.name));
+      this.systemWbses = res.filter(ow => ow.isOnline == true && ow.wbsTypeClient == WbsTypeClients.system).sort((a, b) => a.name.localeCompare(b.name));
     });
     this.systemWbsesFacade.loadAllSystemWbses();
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
