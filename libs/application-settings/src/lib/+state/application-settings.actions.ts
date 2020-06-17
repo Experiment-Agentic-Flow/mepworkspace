@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
 
 export enum AppSettingsActionTypes {
   CompanySettingsLoaded = '[ApplicationSettings] Company Settings Loaded',
@@ -8,7 +8,15 @@ export enum AppSettingsActionTypes {
   AddCompanySettings = '[ApplicationSettings] Add Company Settings',
   BuildCompanySettings = '[ApplicationSettings] Build Company Settings',
   ApplicationSettingsError = '[ApplicationSettings] Application Settings Error',
-  ClearCompanySettings = '[ApplicationSettings] Clear Company Settings'
+  ClearCompanySettings = '[ApplicationSettings] Clear Company Settings',
+
+  LoadUserAppSettings = '[ApplicationSettings] Load User App Settings',
+  UserAppSettingsLoaded = '[ApplicationSettings] User App Settings Loaded',
+  UserAppSettingsLoadError = '[ApplicationSettings] User App Settings Load Error',
+
+  SaveUserAppSettings = '[ApplicationSettings] Save User App Settings',
+  UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
+  UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error'
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -46,6 +54,35 @@ export class ApplicationSettingsError implements Action {
   constructor(public payload: any) {}
 }
 
+export class LoadUserAppSettings implements Action {
+  readonly type = AppSettingsActionTypes.LoadUserAppSettings;
+}
+
+export class UserAppSettingsLoaded implements Action {
+  readonly type = AppSettingsActionTypes.UserAppSettingsLoaded;
+  constructor(public payload: UserData) {}
+}
+
+export class UserAppSettingsLoadError implements Action {
+  readonly type = AppSettingsActionTypes.UserAppSettingsLoadError;
+  constructor(public payload: any) {}
+}
+
+export class SaveUserAppSettings implements Action {
+  readonly type = AppSettingsActionTypes.SaveUserAppSettings;
+  constructor(public payload: UserData) {}
+}
+
+export class UserAppSettingsSaved implements Action {
+  readonly type = AppSettingsActionTypes.UserAppSettingsSaved;
+  constructor(public payload: UserData) {}
+}
+
+export class UserAppSettingsSaveError implements Action {
+  readonly type = AppSettingsActionTypes.UserAppSettingsSaveError;
+  constructor(public payload: any) {}
+}
+
 export type ApplicationSettingsAction =
   | LoadCompanySettings
   | AddCompanySettings
@@ -53,4 +90,10 @@ export type ApplicationSettingsAction =
   | CompanySettingsLoaded
   | CompanySettingsLoadedSuccess
   | ApplicationSettingsError
-  | ClearCompanySettings;
+  | ClearCompanySettings
+  | LoadUserAppSettings
+  | UserAppSettingsLoaded
+  | UserAppSettingsLoadError
+  | SaveUserAppSettings
+  | UserAppSettingsSaved
+  | UserAppSettingsSaveError;

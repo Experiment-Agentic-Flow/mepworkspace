@@ -54,19 +54,19 @@ describe(FieldListDropdownComponent.name, () => {
 
     it('onFocusOut', () => {
         component.selectedItem = undefined;
-        component.onFocusOut();
+        component.onFocusOut({} as FocusEvent);
 
         component.selectedItem = "Code";
-        component.onFocusOut();
-        expect(component.dropDownErrorCode).toBeUndefined();
+        component.onFocusOut({} as FocusEvent);
+        expect(component.dropDownErrorCode).toBeFalsy();
 
         component.OnFocusOutEvent = undefined;
         component.id = undefined || "1";
-        component.onFocusOut();
+        component.onFocusOut({} as FocusEvent);
         expect(component.focused).toBeFalsy();
 
 
-        component.onFocusOut();
+        component.onFocusOut({} as FocusEvent);
 
     })
 
@@ -81,13 +81,8 @@ describe(FieldListDropdownComponent.name, () => {
 
         component.focused = undefined;
         component.onKeyUp({ keyCode: Key.Delete } as KeyboardEvent);
-        expect(component.focused).toBeUndefined();
+        expect(component.focused).toBeFalsy();
     })
-
-    it('on Focus', () => {
-        component.onFocus();
-        expect(component.focus).toBeTruthy();
-    });
 
     it('onSelectedFieldIds', () => {
         let key = "code";

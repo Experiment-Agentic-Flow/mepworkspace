@@ -57,5 +57,21 @@ describe('SearchBarComponent', () => {
     fixture.detectChanges();
     
     expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
-  })
+  });
+
+  it('should emit the clear search term when the user clicks the clear button', () => {
+    const clearSearchSpy = spyOn(component.clearSearch, 'emit');
+    const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+    searchInput.value = 'sample search item';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(component.searchText).toBe('sample search item');
+
+    fixture.debugElement.query(By.css('#btnClear')).nativeElement.click();
+    fixture.detectChanges();
+    
+    expect(component.searchText).toBe('');
+    expect(clearSearchSpy).toHaveBeenCalled();
+  });
 });

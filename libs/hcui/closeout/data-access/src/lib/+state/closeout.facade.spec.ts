@@ -68,6 +68,11 @@ describe('CloseoutFacade', () => {
     expect(facade.onshowDefineBreakdownDDL).toBeObservable(hot('a', {a: true}));
   });
 
+  it('setCloseoutNavModel() should next()', () => {
+    facade.setCloseoutNavModel(true);
+    expect(facade.closeoutNavModel$).toBeObservable(hot('a', {a: true}));
+  });
+
   it('sectionStarted() should dispatch StartLabor', () => {
     const mock = <any>{};
     const spy = spyOn(store, 'dispatch');
