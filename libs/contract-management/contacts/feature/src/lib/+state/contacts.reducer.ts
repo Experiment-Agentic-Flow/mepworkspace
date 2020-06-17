@@ -4,7 +4,7 @@ import { on, createReducer } from '@ngrx/store';
 
 export interface ContactsState {
   contactsOverviews: ContactOverview[];
-  error: string;
+  error: any;
 }
 
 const initialState: ContactsState = {
