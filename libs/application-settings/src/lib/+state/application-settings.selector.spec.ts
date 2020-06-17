@@ -7,6 +7,7 @@ describe('ApplicationSettings Selectors', () => {
 
   const settings: CompanySettings = {
     region: 'UK',
+    industry: 'Mechanical',
     tenant: '9999',
     regionSettings: <UKSettings>{
       luckinsIdentifier: '1222312313',
@@ -60,5 +61,15 @@ describe('ApplicationSettings Selectors', () => {
     storeStateNotLoaded.companySettings = null;
     const result = applicationSettingsQuery.getRegion(storeStateNotLoaded);
     expect(result).toBeNull();
+  });
+
+  it('getUserAppData should return the user app settings object', () => {
+    const result = applicationSettingsQuery.getUserAppData(storeState);
+    expect(result).not.toBeNull();
+  });
+
+  it('getUserAppDataLoaded should return the "userAppDataLoaded" status', () => {
+    const result = applicationSettingsQuery.getUserAppDataLoaded(storeState);
+    expect(result).toBeFalsy();
   });
 });

@@ -19,8 +19,20 @@ const getRegion = createSelector(
   (companySettings: CompanySettings) => (companySettings ? companySettings.region : null)
 );
 
+const getUserAppDataLoaded = createSelector(
+  getAppSettingsState,
+  (state: ApplicationSettingsState) => state.userAppDataLoaded
+);
+
+const getUserAppData = createSelector(
+  getAppSettingsState,
+  (state: ApplicationSettingsState) => state.userAppSettings
+);
+
 export const applicationSettingsQuery = {
   getCompanySettings,
   getCompanySettingsPending,
-  getRegion
+  getRegion,
+  getUserAppDataLoaded,
+  getUserAppData
 };
