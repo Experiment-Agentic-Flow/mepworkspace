@@ -11,7 +11,7 @@ export class ContactsService {
 
   constructor(private httpClient: HttpClient) { }
 
-  getContactsOverview(): Observable<ContactOverview[]> {
+  getContactsOverviews(): Observable<ContactOverview[]> {
     return this.httpClient.get<ContactOverview[]>('./data.json');
     //TODO: Make the uri configurable
     //TODO: Error handling (check how it is done on other services)
