@@ -34,7 +34,7 @@ describe('ContactsService', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      contactsService.getContactsOverview().subscribe(data => {
+      contactsService.getContactsOverviews().subscribe(data => {
         expect(data.length).toBe(2);
         expect(data).toEqual(dummyContactOverviews);
       });
@@ -48,7 +48,7 @@ describe('ContactsService', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      contactsService.getContactsOverview().subscribe();
+      contactsService.getContactsOverviews().subscribe();
 
       const req = httpTestingController.expectOne('./data.json');
       expect(req.request.method).toEqual('GET');
@@ -59,7 +59,7 @@ describe('ContactsService', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      contactsService.getContactsOverview().subscribe((data) => {}, (error) => {});
+      contactsService.getContactsOverviews().subscribe((data) => {}, (error) => {});
 
       const req = httpTestingController.expectOne('./data.json').error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();
