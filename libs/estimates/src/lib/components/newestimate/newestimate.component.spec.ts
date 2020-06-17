@@ -106,6 +106,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };
@@ -149,6 +150,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };
@@ -199,6 +201,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };
@@ -247,6 +250,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };
@@ -301,6 +305,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };
@@ -400,6 +405,24 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
+  });
+
+  it('should set Industry on Form Submit', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    }
+    fixture.detectChanges();
+
+    component.industry = 'Mechanical';
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.estimateViewModel.industry = 'Electrical';
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.industry).toEqual('Mechanical');
   });
 
   it('should set Region on Form Submit', () => {
