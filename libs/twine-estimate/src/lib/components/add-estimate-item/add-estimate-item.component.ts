@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto, WbsService } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
 import { Subject, combineLatest, Observable } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
@@ -43,6 +43,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   wbsHierarchies: WbsTypeEntities;
   allTopWbsTypes: WbsTypeEntities;
   allWbsTypes: WbsTypeDto[];
+  allWbsDtos: WbsDto[];
   showAttributeChoices: boolean = false;
   attributes: Attribute[] = [];
   wbsTypes: WbsTypeEntities;
@@ -60,6 +61,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   itemsLoaded: boolean = false;
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
+  allWbsDtos$: Observable<WbsDto[]>;
 
   //---------for Drag and Drop---------
   draggedData: AddEstimateTakeOffItem;
@@ -74,6 +76,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private wbsTypeService: WbsTypeService,
+    private wbsService: WbsService,
 	  private applicationSettingsFacade: ApplicationSettingsFacade) { }
 
   ngOnInit() {
@@ -81,14 +84,16 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     // Need to use the service directly to get all the wbs types.
     // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
     this.allWbsTypes$ = this.wbsTypeService.getWbsTypes();
+    this.allWbsDtos$ = this.wbsService.getWbses();
 
     combineLatest([
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
       this.allWbsTypes$,
+      this.allWbsDtos$,
       this.applicationSettingsFacade.userAppData$
     ])
-    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) => 
+    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, allWbsDtos, userAppDataDto]) => 
     {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -96,7 +101,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
       this.allWbsTypes = allWbsTypes;
 
-      this.allWbsTypes = allWbsTypes;
+      this.allWbsDtos = allWbsDtos;
+      console.log("count wbs items: " + allWbsDtos.length);
 
       this.userAppData.loadFromDto(userAppDataDto);
       if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
@@ -109,12 +115,26 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       this.attributes = [];
       this.allTopWbsTypes.forEach( wbsType => {
-        let choice = new Attribute(wbsType, this.allWbsTypes);
-        this.attributes.push(choice);
+        let attribute = new Attribute(wbsType, this.allWbsTypes);
+
+        let topLevelWbsTypeId = attribute.wbsTypeHierarchy[0].id;
+        let wbses = this.allWbsDtos.filter( w => w.workBreakDownTypeId == topLevelWbsTypeId)
+          .sort( (a, b) => {
+            if (a.code > b.code) return 1; 
+            else if (a.code < b.code) return -1;
+            else if (a.name > b.name) return 1;
+            else if (a.name < b.name) return -1;
+            return 0;
+          });
+
+        attribute.wbsItemsList = wbses.filter( w => true); //initial list is clone of top level list
+
+        attribute.included = false; //TODO: include if this wbs type is in saved list
+        this.attributes.push(attribute);
       });
 
       // Fix for build server error: An error was thrown in afterAll
-      this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+      this.attributes.sort((a,b) => (a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name) ? a.wbsType.name.compareAlphaNumeric(b.wbsType.name) : 0);
 
       // Apply selected
       this.updateSelectedAttributes();
