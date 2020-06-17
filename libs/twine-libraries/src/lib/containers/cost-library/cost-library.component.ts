@@ -112,7 +112,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .subscribe(
         ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) => {
           const systemWbsTypes = systemWbsTypeDtos
-            .filter(wt => wt.wbsTypeClient == WbsTypeClients.costLibrary)
+            .filter(wt => wt.wbsTypeClient == WbsTypeClients.system)
             .map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
           WbsTypeVM.buildHierarchy(systemWbsTypes);
 
