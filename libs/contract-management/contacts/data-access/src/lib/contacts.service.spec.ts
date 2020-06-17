@@ -54,6 +54,16 @@ describe('ContactsService', () => {
       expect(req.request.method).toEqual('GET');
       httpTestingController.verify();
     });
+
+    it('should get an error on getting contacts overview', () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      contactsService.getContactsOverview().subscribe((data) => {}, (error) => {});
+
+      const req = httpTestingController.expectOne('./data.json').error(new ErrorEvent('network error'));
+      expect(req).toBeFalsy();
+    });
   });
 
 
