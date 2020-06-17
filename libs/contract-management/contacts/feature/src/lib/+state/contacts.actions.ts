@@ -3,7 +3,7 @@ import { ContactOverview } from '@hcworkspace/contract-management/contacts/data-
 
 export enum ContactsActionTypes {
   LoadContactsOverviews = '[Contacts] Load Contacts Overviews',
-  LoadContactsOverviewsSuccess = '[Contacts] Load Contacts Overviews Successful',
+  LoadContactsOverviewsSuccess = '[Contacts] Load Contacts Overviews Success',
   LoadContactsOverviewsFailure = '[Contacts] Load Contacts Overviews Failure'
 }
 
