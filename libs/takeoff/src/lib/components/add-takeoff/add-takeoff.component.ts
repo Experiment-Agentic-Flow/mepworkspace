@@ -56,6 +56,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   manualEdit = false;
   showNewTakeoffForm = false;
   openSystem = false;
+  isTooltipVisible = false;
 
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
@@ -201,9 +202,24 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.onEndNewTakeoff.emit(includes);
   }
 
+  isDisplayTooltip(){
+    if (this.newTakeoff.itemId !==null && this.newTakeoff.itemId !== '' && !this.newTakeoff.sizeId) {
+      this.isTooltipVisible = true;
+      setTimeout(() => {
+        this.sizesSelectBoxNgNewTakeoff.focus();
+      });
+      return true;
+    }
+    return false;
+  }
+
   cancelNewTakeoff() {
-    this.resetNewTakeoff();
-    this.onCancelNewTakeoff.emit();
+    if (!this.isDisplayTooltip()){
+      this.isTooltipVisible = false;
+      this.resetNewTakeoff();
+      this.onCancelNewTakeoff.emit();
+    }
+
   }
 
   private resetNewTakeoff() {
@@ -253,11 +269,18 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     }
   }
 
+  addNewTakeoffItemClose(event) {
+    this.isDisplayTooltip();
+  }
+
+
   addNewTakeoffSizeChanged(event) {
     if (event && event.value) {
+      this.isTooltipVisible = false;
       this.onAddNewTakeoffSizeChanged.emit(event);
     }
     else {
+      this.isTooltipVisible = false;
       this.onAddNewTakeoffSizeChanged.emit({value: event}); // ng-select emits only the change value
     }
     this.tbNewTakeoffQuantity.instance.focus();

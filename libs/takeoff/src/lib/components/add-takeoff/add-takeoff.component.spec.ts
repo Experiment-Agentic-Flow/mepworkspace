@@ -8,6 +8,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
+import { Input } from '@angular/core';
+import { equal } from 'assert';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -118,7 +120,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(spy).toHaveBeenCalled();
         expect(result).toBeTruthy();
-      })      
+      })
     })
 
     describe('quantityEnter()', () => {
@@ -132,7 +134,7 @@ describe('AddTakeoffComponent', () => {
 
         // Assert
         expect(spy).toHaveBeenCalled();
-      })      
+      })
     })
 
     describe('setSelectedValues()', () => {
@@ -157,7 +159,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
-        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();        
+        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();
       }))
 
       it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
@@ -194,7 +196,7 @@ describe('AddTakeoffComponent', () => {
           focus() {}
         }}
         const focusSpy = spyOn(component.tbNewTakeoffQuantity.instance, 'focus');
-  
+
         // Act
         component.setSelectedValues(mock);
         flush(); // let setTimeout run
@@ -217,7 +219,7 @@ describe('AddTakeoffComponent', () => {
         }}
         const focusSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'focus');
         const openSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'open');
-  
+
         // Act
         component.setSelectedValues(mock);
         flush(); // let setTimeout run
@@ -271,8 +273,26 @@ describe('AddTakeoffComponent', () => {
 
       subject.addNewTakeoffSizeChanged({value: '1/2' });
 
+      expect(subject.isTooltipVisible).toBeFalsy();
+
       expect(spySizeChanged).toHaveBeenCalled();
     });
+
+    it('should emit a size changed event if addNewTakeoffSizeChanged is executed with ng-select emits only the change value', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.tbNewTakeoffQuantity = { instance: {
+        focus() {} // Mock this out so we can "call focus"
+      }}
+      const spySizeChanged = spyOn(subject.onAddNewTakeoffSizeChanged, 'emit');
+      subject.ngOnInit();
+
+      subject.addNewTakeoffSizeChanged({});
+
+      expect(subject.isTooltipVisible).toBeFalsy();
+
+      expect(spySizeChanged).toHaveBeenCalled();
+    });
+
 
     it('should emit a quantity changed event if addNewTakeoffQuantityChanged is executed', ()=>{
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
@@ -332,6 +352,40 @@ describe('AddTakeoffComponent', () => {
       expect(spyCancelEvent).toHaveBeenCalled();
     });
 
+  });
+
+  describe('isDisplayTooltip()', () => {
+    it('should have a function that display tooltip', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+      subject.newTakeoff.itemId="1";
+      subject.newTakeoff.sizeId = null;
+      subject.isDisplayTooltip();
+      expect(subject.isTooltipVisible).toBeTruthy();
+    });
+
+    it('should have a function that not display tooltip', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+      subject.newTakeoff.itemId="1";
+      subject.newTakeoff.sizeId = "1";
+      const isDisplay = subject.isDisplayTooltip();
+      expect(subject.isTooltipVisible).toBeFalsy();
+      expect(isDisplay).toBeFalsy();
+    });
+  });
+
+  describe('addNewTakeoffItemClose()', () => {
+    it('should call isDisplayTooltip()', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+      subject.newTakeoff.itemId="1";
+      subject.newTakeoff.sizeId = null;
+
+      subject.addNewTakeoffItemClose(null);
+      // Assert
+      expect(subject.isTooltipVisible).toBeTruthy();
+    })
   });
 
 });
