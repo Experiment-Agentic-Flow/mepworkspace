@@ -17,12 +17,11 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
-import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";
-import { browser } from 'protractor';
+import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
+import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
@@ -40,7 +39,6 @@ describe('Verify Swiss Login', () => {
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
   const groupingDropDownList = new GroupingDropDownList();
-  const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
   
@@ -77,7 +75,7 @@ describe('Verify Swiss Login', () => {
   it('Test05 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
     await openSearchWindow();
     await searchPage.hasPageLoaded();
-    await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
+    await searchPage.clickCreateNewItemButton();
     expect(await createNewItemPopUpPage.isSizeOneComboDisplayed()).toBe(false);
     expect(await createNewItemPopUpPage.isSizeTwoComboDisplayed()).toBe(false);
     expect(await createNewItemPopUpPage.isSizeThreeComboDisplayed()).toBe(false);
