@@ -71,4 +71,27 @@ describe('ContentProviderFacade', () => {
       expect(emits[0][0].searchProvider).toEqual({});
     });
   });
+
+  describe('selectedContentProvider$', () => {
+    it('should emit the currently selected provider', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getContentProviders) {
+          return of([{ id: 'provider-id-1' }, { id: 'provider-id-2' }]);
+        } 
+        else if (selector === contentSearchQuery.getSelectedProvider) {
+          return of('provider-id-1');
+        } 
+        else {
+          return EMPTY;
+        }
+      });
+      const subject = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+
+      const emits = [];
+      subject.selectedContentProvider$.subscribe(result => emits.push(result));
+      
+      expect(emits[0].id).toEqual('provider-id-1');
+    });
+  });
 });
