@@ -255,7 +255,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
       if (this.estimateViewModel.id) {
         this.estimateFacade.editEstimate(this.estimateViewModel);
-        this.logsFacade.saveLog('Estimate updated', 'success');
+        this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateUpdated'), 'success');
       }
       // INSERT
       else {
@@ -264,7 +264,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateViewModel.status = draft;
         this.estimateFacade.createEstimate(this.estimateViewModel);
-        this.logsFacade.saveLog('Estimate created', 'success');
+        this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }
       this.saved.emit(true);
     }
