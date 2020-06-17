@@ -219,7 +219,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
     // For estimate WBS, need to find a way to pass these, perhas as query param.
     //wbsTypeDto.wbsTypeClient = WbsTypeClients.estimate;
-    //wbsTypeDto.clientId = "estimateId";
+    //wbsTypeDto.clientId = "11de3114-c254-4105-b373-c63a7e3b8c67"; // Est "DW 10" on dev
 
     let wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);

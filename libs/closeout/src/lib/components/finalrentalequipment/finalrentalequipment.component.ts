@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Router } from '@angular/router';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -13,7 +13,7 @@ export class FinalrentalequipmentComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Output() rentalEquipmentChanged: EventEmitter<RentalEquipmentPricingModel> = new EventEmitter();
 
-  constructor(private router: Router) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
   }
@@ -22,7 +22,7 @@ export class FinalrentalequipmentComponent implements OnInit {
   }
 
   onViewRentalEquipment(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'equipment' } });
+    this.closeoutFacade.setCloseoutNavModel( { startTab: 'equipment', subSection: null } );
   }
 
   onFocusInAction(e: any) {
