@@ -7,11 +7,9 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
-import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ActivatedRoute } from '@angular/router';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -53,33 +51,27 @@ describe('LaborComponent', () => {
 
   const dummyBoolean = true;
 
-  const activatedRouteMock = <any>{
-    queryParamMap: of()
-  }
-
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
     LaborLandingShow(x: boolean) {},
     onShowLaborLanding: of(dummyBoolean),
     onShowDirectLaborTotals: of(dummyBoolean),
     DirectLaborTotalsShow(x : boolean) {},
-    sectionStarted(x : any) {}
+    sectionStarted(x : any) {},
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [ LaborComponent,
         DirectLaborMockComponent,
         IndirectLaborMockComponent,
         MockComponent(BlendedrateComponent),
-        //MockComponent(CrewrateComponent),
         MockComponent(BreakmasterComponent)
        ],
        providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: ActivatedRoute, useValue: activatedRouteMock }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub }
       ],
     })
     .compileComponents();
@@ -115,16 +107,14 @@ describe('LaborComponent', () => {
     expect(component.crewRateVisible).toBeFalsy();
   });
 
-  describe('setVisibility() should be called correctly based on routeParams', ()=>{
-    it('laborSection is DirectLabor', ()=>{
+  describe('setVisibility() should be called correctly based on subSection', ()=>{
+    it('subSection is DirectLabor', ()=>{
       // Arrange
-      const routeStub = <any>TestBed.get(ActivatedRoute);
-      const paramsStub = { params: { laborSection: "DirectLabor"} }
+      component.subSection = 'DirectLabor';
       const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
       const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
 
       // Act
-      routeStub.queryParamMap = of(paramsStub);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -133,15 +123,13 @@ describe('LaborComponent', () => {
       expect(checkSpy).toHaveBeenCalled();
     });
 
-    it('laborSection is BreakdownFactoring', ()=>{
+    it('subSection is BreakdownFactoring', ()=>{
       // Arrange
-      const routeStub = <any>TestBed.get(ActivatedRoute);
-      const paramsStub = { params: { laborSection: "BreakdownFactoring"} }
+      component.subSection = 'BreakdownFactoring';
       const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
       const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
 
       // Act
-      routeStub.queryParamMap = of(paramsStub);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -150,15 +138,13 @@ describe('LaborComponent', () => {
       expect(checkSpy).toHaveBeenCalled();
     });
 
-    it('laborSection is IndirectLabor', ()=>{
+    it('subSection is IndirectLabor', ()=>{
       // Arrange
-      const routeStub = <any>TestBed.get(ActivatedRoute);
-      const paramsStub = { params: { laborSection: "IndirectLabor"} }
+      component.subSection = 'IndirectLabor';
       const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
       const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
 
       // Act
-      routeStub.queryParamMap = of(paramsStub);
       component.ngOnInit();
       fixture.detectChanges();
 

@@ -12,10 +12,12 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
     this.searchProvider = searchProvider;
 
     this.components = {
-      searchComponent: {},
+      searchComponent: { },
 
       resultsComponent: {
-        componentConfig: { columnDefinitions: this.getGridColumns() }
+        componentConfig: { 
+          columnDefinitions: this.getGridColumns() 
+        }
       }
     }
   }
@@ -40,7 +42,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'price',
-        caption: 'Price'
+        caption: 'Price (£)'
       },
       {
         dataField: 'per',
