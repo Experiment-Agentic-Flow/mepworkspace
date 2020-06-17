@@ -5,10 +5,10 @@ import { Subject, combineLatest, Observable } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
 import { Key } from '@grapecity/wijmo';
-import { CostCenterDto } from '@hcworkspace/twine-persist';
+import { CostCenterDto, WbsTypeClients, WbsTypeDto } from '@hcworkspace/twine-persist';
 import { ItemDto } from '@hcworkspace/twine-persist';
 import { Guid } from 'guid-typescript';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
+//import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Attribute } from './attributes/models/attribute';
 import { UserAppDataViewModel } from '../../models/user-app-data-model';
@@ -33,6 +33,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
   get attributeWbsTypeIds() { return this._attributeWbsTypeIds; }
   private _attributeWbsTypeIds: string[] = [];
+
+  @Input() estimateId: string;
 
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
@@ -96,9 +98,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
-      this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
-      this.allWbsTypes = allWbsTypes;
-
+      this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null && (
+        wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate && this.estimateId == wt.clientId
+      ));
       this.allWbsTypes = allWbsTypes;
 
       this.userAppData.loadFromDto(userAppDataDto);
