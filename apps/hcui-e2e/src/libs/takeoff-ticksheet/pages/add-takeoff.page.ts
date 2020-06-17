@@ -1,8 +1,6 @@
-import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
+import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { browser, by, ElementFinder, protractor } from "protractor";
 import { SearchAndCreateNewItemPopUpPage } from "./searchAndCreateNewItemPopUp.page";
-import { PricedItemsPage } from "../../summary/pricedItems/pages/priced-items.page";
-import { EstimatesPage } from "../../estimates/pages/estimates.page";
 
 export class AddTakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
@@ -27,33 +25,14 @@ export class AddTakeoffPage {
     estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
     itemsDropDownOptions = this.itemSelectCell.element(by.tagName('ng-dropdown-panel')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1).all(by.css('div[class^="ng-option ng-option-child"]'));
 
-    async clickMenuButton(): Promise<void> {
-        await this.menuButton.click();
-        await browserWaitUntilElementIsClickable(this.estimateSetUpLink, 120000);
-    }
-
-     async getAllItemsInDropDownList(): Promise<string[]> {
+    async getAllItemsInDropDownList(): Promise<string[]> {
         const allItemDescriptions: string[] = [];
         const noOfItemDescriptions = await this.itemsDropDownOptions.count();
         for (let i = 0; i <= noOfItemDescriptions - 1; i++) {
-          const itemDescription = await this.itemsDropDownOptions.get(i).getText();
-          allItemDescriptions.push(itemDescription);
+            const itemDescription = await this.itemsDropDownOptions.get(i).getText();
+            allItemDescriptions.push(itemDescription);
         }
         return allItemDescriptions;
-      }
-
-    private async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
-        await this.clickMenuButton();
-        return await this.estimateSetUpLink.isDisplayed().then(() => {
-            return true;
-        }, () => {
-            return false;
-        })
-
-    }
-
-    async clickEstimateSetUpLink(): Promise<void> {
-        await this.estimateSetUpLink.click();
     }
 
     private async isStartTakeoffButtonDisplayed(): Promise<boolean> {
@@ -190,31 +169,6 @@ export class AddTakeoffPage {
         await this.newTakeoffItemQuantityInputBox.sendKeys(protractor.Key.ENTER);
         await this.clickCancelTakeoffButton();
         await browser.sleep(2500);
-    }
-
-    async clickNextSummaryButton(): Promise<void> {
-        const pricedItemsPage = new PricedItemsPage();
-
-        await this.nextSummaryButton.click();
-        await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 1200000);
-    }
-
-    async clickBackToEstimateButton(estimateName: string): Promise<void> {
-        const estimatesPage = new EstimatesPage();
-
-        await this.menuButton.click();
-        await this.backToEstimateButton.click();
-        await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
-    }
-
-    async clickSystmesLink() {
-        await this.systemsDropDownLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
-    }
-
-    async navigateToSystemsPage(): Promise<void> {
-        await this.menuButton.click();
-        await this.clickSystmesLink();
     }
 
     async isTakeoffListItemDisplayed(takeoffListItem: string): Promise<boolean> {

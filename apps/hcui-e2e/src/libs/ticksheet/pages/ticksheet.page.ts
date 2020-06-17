@@ -5,6 +5,7 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { ManageDrawingListPage } from './manageDrawingList.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
+import { NavigationMenuPage } from '../../takeoff-ticksheet/pages/navigation-menu.page';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -15,6 +16,7 @@ export enum TicksheetGridColumns {
 };
 
 export class TicksheetPage {
+  navigationMenu = new NavigationMenuPage();
   menuButton = browser.element(by.id('verticalMenuOpen'));
 
   drawingSelectBox = browser.element(by.id('drawingSelect'));
@@ -23,7 +25,6 @@ export class TicksheetPage {
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));
   allDrawingsInDropDownList = browser.element(by.tagName('ng-dropdown-panel')).all(by.css('div[class^="ng-option"]'));
-  estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
@@ -127,14 +128,13 @@ export class TicksheetPage {
   }
 
   async clickMenuButton(): Promise<void> {
-    const addTakeoffPage = new AddTakeoffPage();
-    await addTakeoffPage.clickMenuButton();
-
+    await this.menuButton.click();
+    await browserWaitUntilElementIsClickable(this.navigationMenu.estimateSetUpLink, 120000);
   }
 
   async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
     await this.clickMenuButton();
-    return await this.estimateSetUpLink.isDisplayed().then(() => {
+    return await this.navigationMenu.estimateSetUpLink.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -143,8 +143,7 @@ export class TicksheetPage {
   }
 
   async clickEstimateSetUpLink(): Promise<void> {
-    const addTakeoffPage = new AddTakeoffPage();
-    await addTakeoffPage.clickEstimateSetUpLink();
+    await this.navigationMenu.clickEstimateSetupLink();
   }
 
   async deleteTakeoffItem(rowNumber: number): Promise<void> {
@@ -232,13 +231,15 @@ export class TicksheetPage {
   }
 
   async clickNextSummaryButton(): Promise<void> {
-    const addTakeoffPage = new AddTakeoffPage();
-    await addTakeoffPage.clickNextSummaryButton();
+    const pricedItemsPage = new PricedItemsPage();
+
+    await this.nextSummaryButton.click();
+    await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 1200000);
   }
 
   async clickBackToEstimateButton(estimateName: string): Promise<void> {
-    const addTakeoffPage = new AddTakeoffPage();
-    await addTakeoffPage.clickBackToEstimateButton(estimateName);
+    const menuPage = new NavigationMenuPage();
+    await menuPage.clickBackToEstimates(estimateName);
   }
 
   async clickDrawingDropDown(): Promise<void> {
