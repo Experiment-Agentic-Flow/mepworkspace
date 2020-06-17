@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -12,13 +11,13 @@ import {
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
-  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded} from './closeout.actions';
+  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded
+} from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
-import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated, ESTIMATE_FEATURE_KEY } from '@hcworkspace/persist';
+import { EstimatesActionTypes, EstimateCreated, ESTIMATE_FEATURE_KEY } from '@hcworkspace/persist';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
-import { FinalPricingAdjustmentRequest } from '@hcworkspace/hcui/closeout/data-access';
 
 @Injectable()
 export class CloseoutEffects {
@@ -41,34 +40,33 @@ export class CloseoutEffects {
     }
   });
 
-  @Effect()
-  cloneCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateDuplicated, {
-    run: (action: EstimateDuplicated) => {
-      if (action.payload.closeout) {
-        return this.closeoutService.duplicateCloseoutData(action.payload.originalId, action.duplicateEstimate.id).pipe(
-          map(() => {
-            return new CloseoutDataInitialized();
-          })
-        )
+  // @Effect()
+  // cloneCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateDuplicated, {
+  //   run: (action: EstimateDuplicated) => {
+  //     if (action.payload.closeout) {
+  //       return this.closeoutService.duplicateCloseoutData(action.payload.originalId, action.duplicateEstimate.id).pipe(
+  //         map(() => {
+  //           return new CloseoutDataInitialized();
+  //         })
+  //       )
 
-      }
-      else {
-        return this.closeoutService.initCloseData(action.duplicateEstimate.id).pipe(
-          map(() => {
-            return new CloseoutDataInitialized();
-          })
-        )
-      }
-    },
-    onError: (action: EstimateDuplicated, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'EstimateDuplicated');
-      return new CloseoutDataInitializedError(error);
-    }
-  });
+  //     }
+  //     else {
+  //       return this.closeoutService.initCloseData(action.duplicateEstimate.id).pipe(
+  //         map(() => {
+  //           return new CloseoutDataInitialized();
+  //         })
+  //       )
+  //     }
+  //   },
+  //   onError: (action: EstimateDuplicated, error) => {
+  //     console.error('Error', error);
+  //     this.apiErrorRaise(error, 'EstimateDuplicated');
+  //     return new CloseoutDataInitializedError(error);
+  //   }
+  // });
 
-
-  //this handles the button text of Start or Review on the libs>closeout>labor>labor.component
+  // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {
     run: (action: LoadLabor, state: any) => {
@@ -81,11 +79,10 @@ export class CloseoutEffects {
     },
     onError: (action: LoadLabor, error) => {
       console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadLabor');   
+      this.apiErrorRaise(error, 'LoadLabor');
       return new LaborLoadError(error);
     }
   });
-
 
   @Effect()
   loadTotalLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLabor, {
@@ -99,11 +96,10 @@ export class CloseoutEffects {
     },
     onError: (action: LoadTotalLabor, error) => {
       console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadLabor');   
+      this.apiErrorRaise(error, 'LoadLabor');
       return new LaborLoadError(error);
     }
   });
-
 
   @Effect()
   saveLabor$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateLaborPayloadModel, {
@@ -153,10 +149,9 @@ export class CloseoutEffects {
     onError: (action: StartLabor, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'StartLabor');
-      return new LaborStartedError(this.errorMessage);
+      return new LaborStartedError(error);
     }
   });
-
   //END LABOR
 
   //BEGIN EQUIPMENT
@@ -172,8 +167,7 @@ export class CloseoutEffects {
     onError: (action: LoadEquipment, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'LoadEquipment');
-      return new EquipmentLoadError(this.errorMessage);
-
+      return new EquipmentLoadError(error);
     }
   });
 
@@ -214,7 +208,6 @@ export class CloseoutEffects {
       return new GeneralExpenseLoadError(error);
     }
   });
-
 
   @Effect()
   saveGeneralExpense$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateGeneralExpensePayloadModel, {
@@ -329,7 +322,6 @@ export class CloseoutEffects {
   });
   //END SUBCONTRACTORS
 
-
   //BEGIN FINAL PRICING
   @Effect()
   loadFinalPricing$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadFinalPricing, {
@@ -346,8 +338,6 @@ export class CloseoutEffects {
       return new FinalPricingLoadError(error);
     }
   });
-
-
 
   @Effect()
   updateFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateFinalPricingPayloadModel, {
@@ -389,7 +379,6 @@ export class CloseoutEffects {
       return new CreateFinalPricingPayloadModelSaveError(error);
     }
   });
-
 
   @Effect()
   updateMaterialFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateMaterialPricingModel, {
@@ -448,7 +437,6 @@ export class CloseoutEffects {
     }
   });
 
-
   @Effect()
   updateGeneralExpenseFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateGeneralExpensePricingModel, {
     run: (action: UpdateGeneralExpensePricingModel, state: CloseoutPartialState) => {
@@ -456,11 +444,11 @@ export class CloseoutEffects {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].finalPricing };
       payload.generalExpensePricing = action.payload;
 
-      return this.closeoutService.adjustGeneralExpense(payload).pipe( 
+      return this.closeoutService.adjustGeneralExpense(payload).pipe(
         map(data => {
           return new GeneralExpenseUpdated(data);
         })
-       )
+      )
     },
     onError: (action: UpdateGeneralExpensePricingModel, error) => {
       console.error('Error', error);
@@ -490,12 +478,10 @@ export class CloseoutEffects {
   //END FINAL PRICING
 
   //BEGIN BREAKDOWN FACTORING
-
   @Effect()
   loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBreakdown, {
     run: (action: LoadBreakdown, state: any) => {
       return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
-        // return this.closeoutService.getBreakdown('123').pipe(
         map(data => {
           return new BreakdownLoaded(data);
         })
@@ -507,7 +493,6 @@ export class CloseoutEffects {
       return new FinalPricingLoadError(error);
     }
   });
-
 
   @Effect()
   updateBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateBreakdownPayloadModel, {
@@ -521,7 +506,6 @@ export class CloseoutEffects {
             new LoadFinalPricing()
           ]
         ));
-
     },
     onError: (action: CreateBreakdownPayloadModel, error) => {
       console.error('Error', error);
@@ -572,7 +556,6 @@ export class CloseoutEffects {
     }
   });
 
-
   @Effect()
   updateDrawingBreakdowns$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateDrawingsBreakdownsModel, {
     run: (action: UpdateDrawingsBreakdownsModel, state: CloseoutPartialState) => {
@@ -593,27 +576,26 @@ export class CloseoutEffects {
       return new CreateBreakdownPayloadModelSaveError(error);
     }
   });
-
   //END BREAKDOWN FACTORING
 
-  constructor( private closeoutFacade: CloseoutFacade,
+  constructor(private closeoutFacade: CloseoutFacade,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
     private closeoutService: CloseoutService) { }
-    errorMessage = { customText: '', error: '' }
 
+  errorMessage = { customText: '', error: '' }
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
       //Backend returns unsuccessful response codes such as 404, 500 etc.				  
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
-      this.errorMessage.customText = "Backend returned error message in action: " + action +".";
+      this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);
     }
     else {
       //A client-side or network error occurred.	          
       console.error('A client-side or network error occurred: ', error.message);
-      this.errorMessage.customText = "A client-side or network error occurred in action: " + action +".";
+      this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);
     }
     this.closeoutFacade.raiseApiError(this.errorMessage);
