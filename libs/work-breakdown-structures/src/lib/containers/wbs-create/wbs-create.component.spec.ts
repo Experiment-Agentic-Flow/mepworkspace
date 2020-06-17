@@ -8,7 +8,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import { SystemwbsesFacade, WbsTypeEntities } from '@hcworkspace/twine-persist';
-import { WbsHierarchyDto } from '@hcworkspace/twine-persist';
+import { WbsHierarchyDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
@@ -98,8 +98,8 @@ describe('WbsCreateComponent', () => {
     });
 
     it('should call ngOnInit()-getSelectedWbsTypes', () => {
-      let selectedWbsTypes: WbsTypeEntities = [{ id: '1', name: 'wbs@3', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: 'wbs1', isDefault:true,  rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [] }];
-
+      let selectedWbsTypes: WbsTypeEntities = [{ id: '1', name: 'wbs@3', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: 'wbs1', isDefault:true,  rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [],
+      wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
       let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
       let spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
       const router = TestBed.get(Router);
@@ -108,7 +108,8 @@ describe('WbsCreateComponent', () => {
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
 
-      selectedWbsTypes = [{ id: '2', name: 'wbs', code: '002', createdBy: 'User2', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user2', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null,isDefault:true, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs2', wbses: [] }]
+      selectedWbsTypes = [{ id: '2', name: 'wbs', code: '002', createdBy: 'User2', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user2', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null,isDefault:true, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs2', wbses: [],
+      wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
     });
@@ -325,25 +326,25 @@ it("should be focused out", () => {
     it('should validate hierarchy level blur', () => {
       component.hierarchyAdd();
       component.hierarchyLevels[0].name.setInitialValue('Level 1');
-  
+
       component.hierarchyAdd();
       component.hierarchyLevels[1].name.setInitialValue('Level 2');
-  
+
       component.hierarchyAdd();
       component.hierarchyLevels[2].name.setInitialValue('Level 3');
-  
+
       component.hierarchyLevels[0].name.setInitialValue('Level 2');
       component.hierarchyLevels[0].name.validateBlur();
-  
+
       component.hierarchyLevels[1].name.validateBlur();
-  
+
       component.hierarchyLevels[1].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
       component.hierarchyLevels[2].name.validateBlur();
     });
-  
+
     it('should create WBS', () => {
       component.name.setInitialValue('qwerty');
-  
+
       component.hierarchyLevels[0].name.setInitialValue('Level 1');
       component.hierarchyLevels[0].name.dirty = true;
       component.hierarchyLevels = []
