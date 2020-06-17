@@ -24,7 +24,7 @@
       <div class="row add-takeoff-header">
         <div class="add-takeoff-section grid-takeoff grid-takeoff-picklist">{{ t('grid.picklist') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-item">{{ t('grid.itemDescription') }}</div>
-        <div class="add-takeoff-section grid-takeoff grid-takeoff-size">{{ t('grid.size') }}</div>
+        <div class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
@@ -111,7 +111,9 @@
         <div class="grid-takeoff grid-takeoff-size nopad">
           <div *ngIf="!(newTakeoff.catalog == 'Custom')">
             <ng-select
+              id="newTakeoffSizeId"
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
+              [ngClass]="isTooltipVisible ? 'show-tooltip' : ''"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
               [items]="sizes"
@@ -120,14 +122,18 @@
               appendTo=".add-takeoff-container"
               [(ngModel)]="newTakeoff.sizeId"
               (change)="addNewTakeoffSizeChanged($event)"
+              (close)="addNewTakeoffItemClose($event)"
               (keydown.enter)="createNewSize()"
               [clearable]="false"
             >
             </ng-select>
           </div>
+
           <div *ngIf="(newTakeoff.catalog == 'Custom')" style="width: 120px">
             <ng-select
+              id="newTakeoffSizeId"
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
+              [ngClass]="isTooltipVisible ? 'show-tooltip' : ''"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
               [items]="sizes"
@@ -136,6 +142,7 @@
               appendTo=".add-takeoff-container"
               [(ngModel)]="newTakeoff.sizeId"
               (change)="addNewTakeoffSizeChanged($event)"
+              (close)="addNewTakeoffItemClose($event)"
               (keydown.enter)="createNewSize()"
               [clearable]="false"
             >
@@ -147,6 +154,7 @@
             </ng-select>
           </div>
         </div>
+
         <div class="grid-takeoff grid-takeoff-quantity nopad">
           <dx-number-box
             *ngIf="newRun?.secondaryPayload?.userQuantityEdit || !newRun?.secondaryPayload?.quantity || manualEdit"
@@ -172,6 +180,21 @@
             }}
           </label>
         </div>
+
+        <dx-tooltip
+            [closeOnOutsideClick]="!isTooltipVisible"
+            (onHidden)="isTooltipVisible = false;"
+            [visible]="isTooltipVisible">
+            <div *dxTemplate="let data of 'content'">
+                <p>{{t('grid.sizeRequired')}}</p>
+            </div>
+            <dxo-position
+                boundaryOffset="150 -50"
+                at="top"
+                of="#gridTakeoffSizeId">
+            </dxo-position>
+        </dx-tooltip>
+
         <div class="float-btn">
           <button
             class="btn btn-warning btn-that-floats"

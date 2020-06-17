@@ -142,6 +142,11 @@
   border: 2px solid #ffd200 !important;
 }
 
+:host ::ng-deep .show-tooltip.ng-select-focused > .ng-select-container, :host ::ng-deep .show-tooltip.ng-select > .ng-select-container {
+  border: 2px solid $col_red_light_legacy !important;
+  background-color: #fff !important;
+}
+
 .systemHeader {
   color: #363545;
   font-family: $primary-font;
