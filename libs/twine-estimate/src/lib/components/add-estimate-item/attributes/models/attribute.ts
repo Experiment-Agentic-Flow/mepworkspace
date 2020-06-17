@@ -13,17 +13,12 @@ export class Attribute {
     wbsType: WbsTypeDto;
     included: boolean = false;
     wbsTypeHierarchy: WbsTypeDto[] = [];
-    drillWbs: WbsDto;
-    drillWbsType: WbsTypeDto;
-    drillWbsItems: WbsDto[] = [];
+    drilledWbsItems: WbsDto[] = [];
+    wbsItemsList: WbsDto[] = [];
   
     get breadcrumb(): string {
       //TODO
       return "TODO: breadcrumb goes here";
-    }
-  
-    drillTo(wbsType: WbsTypeDto) {
-      //TODO
     }
 
     static getWbsTypeHierarchy(parent: WbsTypeDto, allWbsTypes: WbsTypeDto[]) : WbsTypeDto[] {

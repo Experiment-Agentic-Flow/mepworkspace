@@ -6,12 +6,12 @@
     </div>
     <ng-container *ngIf="expanded">
         <div class="attribute-breadcrumb row">{{attribute.breadcrumb}}</div>
-        <input type="text" class="text row"/>
+        <input type="text" class="text row" (keyup)="onChangeTextEdit($event)"/>
         <ul class="attribute-drill-wbs-items col">
             <li class="attribute-drill-wbs-item row" tabindex="0" (click)="onClickWbs(-1)">
                 (unassigned)
             </li>
-            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.drillWbsItems; let i = index" tabindex="0" (click)="onClickWbs(i)">
+            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.wbsItemsList; let i = index" tabindex="0" (click)="onClickWbs(i)">
                 {{wbs.code + " " + wbs.name}}
             </li>
         </ul>
