@@ -4,7 +4,7 @@ import { ComponentCreatorService } from '../../../services/component-creator.ser
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { takeWhile, map } from 'rxjs/operators';
-import { ISearchResultsPanelComponent } from 'libs/shared/content-search/ui/src/lib/interfaces/results-panel-component';
+import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
   selector: 'mep-content-search-results-panel',
@@ -17,7 +17,8 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
-    componentCreatorService: ComponentCreatorService) {
+    componentCreatorService: ComponentCreatorService
+  ) {
     super(componentCreatorService);
   }
 
@@ -26,10 +27,11 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   ngOnInit() {
-    this.contentProviderFacade.selectedContentProvider$.pipe(
-      takeWhile(() => this.isAlive),
-      map(provider => provider.id),
-    )
+    this.contentProviderFacade.selectedContentProvider$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        map(provider => provider.id)
+      )
       .subscribe(providerId => {
         this.loadComponent(providerId);
       });
@@ -40,12 +42,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   bindComponentInputs(component: ISearchResultsPanelComponent) {
-    this.contentSearchFacade.searchResults$.pipe(
-      takeWhile(() => this.isAlive)
-    )
-      .subscribe(results => component.searchResults = results);
+    this.contentSearchFacade.searchResults$.pipe(takeWhile(() => this.isAlive)).subscribe(results => {
+      component.searchResults = results;
+    });
   }
 
-  bindComponentOutputs(component: ISearchResultsPanelComponent) {
-  }
+  bindComponentOutputs(component: ISearchResultsPanelComponent) {}
 }
