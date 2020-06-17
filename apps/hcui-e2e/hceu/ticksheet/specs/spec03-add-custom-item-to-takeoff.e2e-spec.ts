@@ -5,17 +5,18 @@ import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.u
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
-import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
+import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
+import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
+import { SearchPage } from '../../../src/libs/search/pages/search.page';
 
 describe('Verify Adding Custom Item to Takeoff', () => {
   const estimateName = generateUniqueName('custom item e2e');
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
-  const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
+  const searchPage = new SearchPage();
   const tickSheetPage = new TicksheetPage();
   const drawingsPage = new DrawingsPage();
   const takeoffPage = new TakeoffPage();
@@ -82,7 +83,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
   it('Test09 Verify inability to create custom item leaving item name field blank', async () => {
     await tickSheetPage.clickStartTakeoffButton();
     await tickSheetPage.clickSearchAndCreateItemLink();
-    await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
+    await searchPage.clickCreateNewItemButton();
     expect(await createNewItemPopUpPage.clickCreateNewButtonAndValidateText()).toContain(customItemData.validationMessage);
     await createNewItemPopUpPage.clickCancelCreateNewItemButton();
     await tickSheetPage.clickNextSummaryButton();
