@@ -81,6 +81,7 @@ export class ViewPopupComponent {
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
+        this.checkNames(this.name.value.toLocaleLowerCase());
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
@@ -116,7 +117,7 @@ export class ViewPopupComponent {
 
   onOk() {
     if (this.operation == ViewInfoKeys.SaveAs) {
-      if (!this.checkNames(this.name.value.toLocaleLowerCase())) {
+      if (!this.checkNames(this.name.value.toLocaleLowerCase()) && !this.yesReplace) {
         return;
       }
     }
@@ -203,7 +204,7 @@ export class ViewPopupComponent {
     return true;
   }
 
-  private checkNames(ln: string): boolean {
+  checkNames(ln: string): boolean {
     if (this.views) {
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
