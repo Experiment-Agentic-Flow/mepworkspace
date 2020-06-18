@@ -16,8 +16,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
         loaded: true,
-        runActive: false,
-        isThicksheetCollapsed: false
+        runActive: false
       };
 
       break;
@@ -103,7 +102,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       };
       break;
     }
-
     case TakeoffActionTypes.NewRunStarted: {
       const valid = validateRun(action.payload.secondaryPayload);
       state = {
