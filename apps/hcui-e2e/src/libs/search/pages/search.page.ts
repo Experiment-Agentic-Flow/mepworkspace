@@ -3,6 +3,8 @@ import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { SummaryPage } from '../../summary/pages/summary.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../libs/common/utils/navigation-helper.util";
+import { CreateNewItemPopUpPage } from "../../takeoff-ticksheet/pages/createNewItemPopUp.page";
+import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
 
 export class SearchPage {
   searchTextBox = browser.element(by.id('searchForm')).element(by.css('.dx-texteditor-input'));
@@ -27,6 +29,13 @@ export class SearchPage {
   itemResultDetailsContent = browser.element.all(by.css('mep-item-details div[_ngcontent-xsy-c33] strong[_ngcontent-xsy-c33]')).get(3);
   defaultTextMessages = browser.element(by.css('#bdGridView span.dx-datagrid-nodata'));
   firstItemInResultGrid = browser.element(by.css('#bdGridView [aria-rowindex="1"]'));
+
+  async clickCreateNewItemButton(): Promise<void> {
+    const createNewItemPopUpPage = new CreateNewItemPopUpPage();
+
+    await this.createNewItemButton.click();
+    await browserWaitUntilElementIsClickable(createNewItemPopUpPage.createNewItemButton, 120000);
+  }
 
   async hasPageLoaded() {
     const ec = browser.ExpectedConditions;
@@ -92,6 +101,8 @@ export class SearchPage {
     await ticksheetPage.itemDescriptionEnterItem.click();
     await ticksheetPage.itemDescriptionSearchAndCreateItem.click();
   }
+
+
 
   async openSearchWindowAfterSelectingPicklist(takeoffListItem: string) {
     const ticksheetPage = new TicksheetPage();
@@ -177,9 +188,9 @@ export class SearchPage {
   }
 
   async verifyColumnHeaders(userType: string) {
-    var endLimit = 0;
-    var expectedColumnHeaders:string[]; 
-    var actualColumnHeaders:string[];
+    let endLimit = 0;
+    let expectedColumnHeaders:string[]; 
+    let actualColumnHeaders:string[];
     if (userType = "UK") {
       const expectedUKColumnHeaders = [searchData.columnHeaders.ukLuckinsHeaders.catalogueNumber,
         searchData.columnHeaders.ukLuckinsHeaders.description,
@@ -218,10 +229,10 @@ export class SearchPage {
       expectedColumnHeaders = expectedUSColumnHeaders;
       actualColumnHeaders = actualUSColumnHeaders;
     }
-    var flag:boolean=false;
+    let flag = false;
     for (let i = 0; i <= endLimit-1; i++) 
     {
-      if (expectedColumnHeaders[i] == actualColumnHeaders[i]) {
+      if (expectedColumnHeaders[i] === actualColumnHeaders[i]) {
         flag = true;
       }
       else {

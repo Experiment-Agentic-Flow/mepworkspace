@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Router } from '@angular/router';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { SubContractorsPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -13,7 +13,7 @@ export class FinalsubcontractorComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Output() subContractorsChanged: EventEmitter<SubContractorsPricingModel> = new EventEmitter();
 
-  constructor(private router: Router) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
   }
@@ -23,7 +23,7 @@ export class FinalsubcontractorComponent implements OnInit {
   }
 
   onViewSubcontractor(){
-    return this.router.navigate(['/closeout'], { queryParams: { startTab: 'subContractors' } });
+    this.closeoutFacade.setCloseoutNavModel( { startTab: 'subContractors', subSection: null } );
   }
 
   onFocusInAction(e: any) {

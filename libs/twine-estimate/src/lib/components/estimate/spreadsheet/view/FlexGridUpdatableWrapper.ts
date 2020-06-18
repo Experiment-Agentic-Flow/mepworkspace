@@ -6,7 +6,7 @@ import { ViewRec, ViewRecGroupType } from "./ViewRec";
 import { ViewRow, ViewGroupRow } from "./ViewRow";
 import { ColumnInfo } from '../field/ColumnInfo';
 import { Key  } from '@grapecity/wijmo'
-import { FormatItemEventArgs, CellEditEndingEventArgs , CellRangeEventArgs, Column as WijmoColumn, FlexGrid, Row as WijmoRow, CellType, GridPanel } from '@grapecity/wijmo.grid'
+import { FormatItemEventArgs, CellEditEndingEventArgs , CellRangeEventArgs, CellRange, Column as WijmoColumn, FlexGrid, Row as WijmoRow, CellType, GridPanel } from '@grapecity/wijmo.grid'
 import { TwineException } from "../services/TwineException";
 import { StopWatch } from './StopWatch';
 import "../common/wijmo/flexgrid/FlexGridExtensions";
@@ -163,6 +163,17 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
     isGroupRow(row: ViewRow) {
         return row instanceof ViewGroupRow;
+    }
+
+    // this does not include dummy rows
+    get rowCount(): number {
+        let count = 0;
+        this._flexGrid.rows.forEach(row => {
+            if (!ViewRow.isDummyRow(row))
+                ++count;
+        });
+
+        return count;
     }
 
     // this must be called when the grid columns are changed outside of
@@ -416,6 +427,11 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return cells;
     }
     
+    selectRows(focus: number, sel: number): void {
+        const  columnCount = this._flexGrid.columns.length;
+        this._flexGrid.select(new CellRange(focus, 0, sel, columnCount-1))            
+    }
+
     //OTM 
     /*
     get selectionManager(): GridSelectionManager {
