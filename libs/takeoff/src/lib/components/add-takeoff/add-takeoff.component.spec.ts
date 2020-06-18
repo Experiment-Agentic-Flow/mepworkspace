@@ -383,8 +383,19 @@ describe('AddTakeoffComponent', () => {
       subject.newTakeoff.sizeId = null;
 
       subject.addNewTakeoffItemClose(null);
-      // Assert
+
       expect(subject.isTooltipVisible).toBeTruthy();
+    })
+  });
+
+  describe('addNewTakeoffItemKeidown()', () => {
+    it('should call isDisplayTooltip()', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+
+      subject.addNewTakeoffItemKeidown(null);
+
+      expect(subject.isTooltipVisible).toBeFalsy();
     })
   });
 

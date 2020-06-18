@@ -124,6 +124,7 @@
               (change)="addNewTakeoffSizeChanged($event)"
               (close)="addNewTakeoffItemClose($event)"
               (keydown.enter)="createNewSize()"
+              (keypress)="addNewTakeoffItemKeidown($event)"
               [clearable]="false"
             >
             </ng-select>
@@ -144,6 +145,7 @@
               (change)="addNewTakeoffSizeChanged($event)"
               (close)="addNewTakeoffItemClose($event)"
               (keydown.enter)="createNewSize()"
+              (keypress)="addNewTakeoffItemKeidown($event)"
               [clearable]="false"
             >
               <ng-template ng-footer-tmp let-search="searchTerm">
