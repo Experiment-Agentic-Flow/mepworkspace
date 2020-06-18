@@ -66,7 +66,7 @@ export class DrawingComponent implements OnInit {
   }
 
   fileUploadInvalidType(event: FileUploadInvalidEvent) {
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_FileType, {[this.aptrinsic.DU_InvalidFileType]: event.fileType.toLowerCase().trim()});
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, {[this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim()});
   }
   
   ngOnInit() {
