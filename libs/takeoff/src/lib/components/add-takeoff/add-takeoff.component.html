@@ -182,18 +182,18 @@
             }}
           </label>
         </div>
-
-        <dx-tooltip
-            [closeOnOutsideClick]="!isTooltipVisible"
-            (onHidden)="isTooltipVisible = false;"
-            [visible]="isTooltipVisible"
-            position="top"
-            target="#newTakeoffSizeId">
-            <div *dxTemplate="let data of 'content'">
-                <p>{{t('grid.sizeRequired')}}</p>
-            </div>
-        </dx-tooltip>
-
+        <div *ngIf="showNewTakeoffForm" >
+          <dx-tooltip
+              [closeOnOutsideClick]="!isTooltipVisible"
+              (onHidden)="isTooltipVisible = false;"
+              [visible]="isTooltipVisible"
+              position="top"
+              target="#newTakeoffSizeId">
+              <div *dxTemplate="let data of 'content'">
+                  <p>{{t('grid.sizeRequired')}}</p>
+              </div>
+          </dx-tooltip>
+        </div>
         <div class="float-btn">
           <button
             class="btn btn-warning btn-that-floats"
