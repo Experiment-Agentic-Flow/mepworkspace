@@ -76,16 +76,11 @@ export class ViewPopupComponent {
         this.title = this.myTl(operation === ViewInfoKeys.Rename? 'titleRename' : 'titleSaveAs');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(view.name);
-        if (operation === ViewInfoKeys.SaveAs) {
-          // Check ahead
-          this.validateNameBlur();
-        }
         break;
       case MoreKeys.Duplicate:
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
-        this.validateNameBlur();
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
@@ -120,6 +115,16 @@ export class ViewPopupComponent {
   }
 
   onOk() {
+    if (this.operation == ViewInfoKeys.SaveAs) {
+      if (!this.checkNames(this.name.value.toLocaleLowerCase()) && !this.yesReplace) {
+        return;
+      }
+    } else if (this.operation == MoreKeys.Duplicate) {
+      if (!this.checkNames(this.name.value.toLocaleLowerCase())) {
+        return;
+      }
+    }
+
     let vpd = new ViewOperationData(this.operation);
     vpd.view = this.view;
 
@@ -178,6 +183,17 @@ export class ViewPopupComponent {
     if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength)) {
       return false;
     }
+
+    if (this.operation == ViewInfoKeys.SaveAs || this.operation == MoreKeys.Duplicate) {
+      if (!this.checkNames(this.name.value.toLocaleLowerCase())) {
+        return false;
+      }
+      if (this.operation == ViewInfoKeys.SaveAs) {
+        this.name.errorArgs = undefined;
+        this.replacingId = undefined;
+        this.yesReplace = false;
+      }
+    }
     return TextInputValidator.clearErrorCode(this.name);
   }
 
@@ -191,9 +207,11 @@ export class ViewPopupComponent {
     }
 
     this.name.value = this.name.value.trim();
+    return true;
+  }
 
+  checkNames(ln: string): boolean {
     if (this.views) {
-      const ln = this.name.value.toLocaleLowerCase();
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === ViewInfoType.User);
       const found = (this.operation !== ViewInfoKeys.SaveAs && this.operation !== MoreKeys.Duplicate)? 
