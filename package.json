@@ -63,6 +63,7 @@
     "@nrwl/nx": "7.8.7",
     "@swimlane/ngx-datatable": "^15.0.2",
     "@technology/webgl-viewer": "^1.1.1055",
+    "@technology/webgl-viewer-plugin-trimbim": "^1.1.1055",
     "@trimble/signalr": "file:./trimbleSignalR/dist",
     "angular-font-awesome": "^3.1.2",
     "angular-in-memory-web-api": "^0.8.0",
