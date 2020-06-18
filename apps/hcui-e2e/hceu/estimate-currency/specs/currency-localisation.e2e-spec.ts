@@ -33,15 +33,15 @@ describe('Verify currency across application', () => {
   const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
   const closeoutSubContractorsPage = new CloseoutSubcontractorsPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
-  let regionLocale = browser.params.login.currencyLocale;
-  let locale = currencyLocalisationData[regionLocale];
+  const regionLocale = browser.params.login.currencyLocale;
+  const locale = currencyLocalisationData[regionLocale];
 
   beforeAll(async (done) => {
     await login();
-    if (regionLocale == 'UK' || regionLocale == 'CH') {
+    if (regionLocale === 'UK' || regionLocale === 'CH') {
       await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     }
-    else if (regionLocale == 'US' || regionLocale == 'CA') {
+    else if (regionLocale === 'US' || regionLocale === 'CA') {
       await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     }
     await secondaryNavigationPage.clickTakeoffLink();
