@@ -8,7 +8,7 @@ export class LogonPage {
 
   EventHandler: EventHandler;
 
-  FailedLogonMessage = element(by.css('[class="alert alert-danger"]'));
+  FailedLogonMessage = element.all(by.css('[class="alert alert-danger"]')).first();
   NextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
   Password = element(by.id('password'));
   SignIn = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));

@@ -19,7 +19,7 @@ describe('NextGen Estimating Logon Page', () => {
 
   it('Valid credentials', async () => {
     try {
-      await _logonHelper.Logon(ValidLogonResources.EmailAddress, ValidLogonResources.Password);
+      await _logonHelper.LogonTest(ValidLogonResources.EmailAddress, ValidLogonResources.Password);
       expect(await _logonHelper.VerifyLogon()).toEqual(ValidLogonResources.ExpectedResult);
     } finally {
       isLoggedIn = true;

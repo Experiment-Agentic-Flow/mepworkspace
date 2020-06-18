@@ -45,6 +45,7 @@ export class EstimateValidation {
       const estimateNameInState = await stateHandler.GetEstimatePropertyValue('name', index);
       const estimateIdInState = await stateHandler.GetEstimatePropertyValue('estimateid', index);
       let bidDateInState = await stateHandler.GetEstimatePropertyValue('dueDate', index);
+      // const industryInState = await stateHandler.GetEstimatePropertyValue('industry', index);
       const laborUnitsInState = await stateHandler.GetEstimatePropertyValue('laborUnits', index);
       const measurementUnitsInState = await stateHandler.GetEstimatePropertyValue('measurementSystem', index);
 
@@ -62,6 +63,7 @@ export class EstimateValidation {
         expect(bidDateInState).toEqual(null);
       }
 
+      // expect(industryInState).toEqual(expectedEstimate.Industry);
       expect(laborUnitsInState).toEqual(expectedEstimate.LaborUnits);
       expect(measurementUnitsInState).toEqual(expectedEstimate.MeasurementUnits);
     } catch (e) {

@@ -21,17 +21,16 @@ export class EventHandler {
     await this.Click(element, index, timeout);
   }
 
-  public async IsElementEnabled(element: any) {
-    return await element.isEnabled();
+  public async ClickAndGetElementText(element: any) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    await browser.sleep(100);
+    await this.Click(element);
+    return await element.getText();
   }
 
-  public async IsElementInvisible(element: any) {
-    try {
-      await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(element);
-      return true;
-    } catch (error) {
-      return false;
-    }
+  public async GetElementAttribute(element: any, attribute: string) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    return await element.getAttribute(attribute);
   }
 
   public async GetElementMaxLength(element: any) {
@@ -44,10 +43,13 @@ export class EventHandler {
     return await element.getAttribute(CommonResources.Placeholder);
   }
 
+  public async GetElementValue(element: any) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    return await element.getAttribute(CommonResources.Value);
+  }
+
   public async GetElementText(element: any) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    await browser.sleep(100);
-    await this.Click(element);
     return await element.getText();
   }
 
@@ -62,6 +64,19 @@ export class EventHandler {
       }
     }
     return null;
+  }
+
+  public async IsElementEnabled(element: any) {
+    return await element.isEnabled();
+  }
+
+  public async IsElementInvisible(element: any) {
+    try {
+      await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(element);
+      return true;
+    } catch (error) {
+      return false;
+    }
   }
 
   public async MouseDown(element: any) {
@@ -95,7 +110,7 @@ export class EventHandler {
       index = await element
         .get(i)
         .getText()
-        .then(function(test) {
+        .then(function(test: string) {
           if (test === value) {
             index = i;
           }

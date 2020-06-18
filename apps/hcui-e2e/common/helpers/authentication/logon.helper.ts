@@ -1,5 +1,6 @@
 import { browser } from 'protractor/built';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
+import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 
 export class LogonHelper {
   constructor() {
@@ -15,6 +16,11 @@ export class LogonHelper {
 
     await this.LogonPage.EnterPassword(password);
     await this.LogonPage.ClickSignIn();
+  }
+
+  public async LogonTest(email: string, password: string) {
+    await this.Logon(email, password);
+    await new EstimatesPage().ClickAcceptEULA();
   }
 
   public async VerifyInvalidLogon() {

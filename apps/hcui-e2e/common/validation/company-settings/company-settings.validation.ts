@@ -1,3 +1,4 @@
+import { browser } from 'protractor';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { CompanySettingsPage } from '../../../page-models/company-settings/company-settings.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
@@ -20,7 +21,7 @@ export class CompanySettingsValidation {
       // const industryInState = await stateHandler.GetCompanySettingsPropertyValue('industry');
 
       expect(await new EstimatesPage().IsCreateYourFirstEstimateButtonDisplayed()).toBe(true);
-      expect(regionInState).toEqual(expectedCompanySettings.Region);
+      expect(regionInState).toEqual(expectedCompanySettings.CountryCode);
       // TODO: commented out pending future story in same sprint
       // expect(industryInState).toEqual(expectedCompanySettings.Industry);
     } catch (e) {
@@ -32,7 +33,7 @@ export class CompanySettingsValidation {
     try {
       expect(await this.CompanySettingsPage.GetTitleText()).toEqual(CompanySettingsResources.Title);
       expect(await this.CompanySettingsPage.GetRegionLabelText()).toEqual(CompanySettingsResources.RegionLabel);
-      expect(await this.CompanySettingsPage.GetRegionSelectOptionDefaultText()).toEqual(
+      expect(await this.CompanySettingsPage.GetRegionSelectPlaceholderText()).toEqual(
         CompanySettingsResources.RegionDefault
       );
       expect(await this.CompanySettingsPage.GetRegionSelectOptionCAText()).toEqual(CompanySettingsResources.Canada);
@@ -54,7 +55,7 @@ export class CompanySettingsValidation {
   public async IsCompanySettingsIndustryComplete() {
     try {
       expect(await this.CompanySettingsPage.GetIndustryLabelText()).toEqual(CompanySettingsResources.IndustryLabel);
-      expect(await this.CompanySettingsPage.GetIndustrySelectOptionDefaultText()).toEqual(
+      expect(await this.CompanySettingsPage.GetIndustrySelectPlaceholderText()).toEqual(
         CompanySettingsResources.IndustryDefault
       );
       expect(await this.CompanySettingsPage.GetIndustrySelectOptionElectricalText()).toEqual(

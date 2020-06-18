@@ -72,6 +72,7 @@ export class EstimatesPage {
     await this.EventHandler.Click(this.EditButton);
   }
 
+  // TODO: Write code to set the cookie directly to remove the need for this method
   public async ClickAcceptEULA(timeout = 8000) {
     await this.EventHandler.Click(this.AcceptEULAButton);
     await browser.sleep(timeout);

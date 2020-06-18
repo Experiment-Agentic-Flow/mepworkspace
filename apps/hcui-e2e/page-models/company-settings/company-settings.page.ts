@@ -1,5 +1,7 @@
 import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
+import * as CommonResources from '../../common/resources/common.resources.json';
+import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 
 export class CompanySettingsPage {
   constructor() {
@@ -11,12 +13,10 @@ export class CompanySettingsPage {
   ContinueButton = element(by.id('region-submit'));
   IndustryLabel = element(by.id('industry-select-label'));
   IndustrySelectInput = element(by.id('industry-select-input'));
-  IndustrySelectOptionDefault = element(by.id('industry-select-input-default'));
   IndustrySelectOptionElectrical = element(by.id('electrical'));
   IndustrySelectOptionMechanical = element(by.id('mechanical'));
   RegionLabel = element(by.id('region-select-label'));
   RegionSelectInput = element(by.id('region-select-input'));
-  RegionSelectOptionDefault = element(by.id('region-select-input-default'));
   RegionSelectOptionCA = element(by.id('ca'));
   RegionSelectOptionCH = element(by.id('ch'));
   RegionSelectOptionUK = element(by.id('uk'));
@@ -28,59 +28,87 @@ export class CompanySettingsPage {
     await browser.sleep(1000);
   }
 
+  public async ClickIndustrySelectInput() {
+    await this.EventHandler.Click(this.IndustrySelectInput);
+  }
+
+  public async ClickRegionSelectInput() {
+    await this.EventHandler.Click(this.RegionSelectInput);
+  }
+
   public async GetContinueButtonText() {
-    await this.EventHandler.GetElementText(this.ContinueButton);
+    return await this.EventHandler.GetElementText(this.ContinueButton);
   }
 
   public async GetIndustryLabelText() {
-    await this.EventHandler.GetElementText(this.IndustryLabel);
+    return await this.EventHandler.GetElementText(this.IndustryLabel);
   }
 
-  public async GetIndustrySelectOptionDefaultText() {
-    await this.EventHandler.GetElementText(this.IndustrySelectOptionDefault);
+  public async GetIndustrySelectPlaceholderText() {
+    return await this.EventHandler.GetElementAttribute(this.IndustrySelectInput, CommonResources.NgReflectPlaceholder);
   }
 
   public async GetIndustrySelectOptionElectricalText() {
-    await this.EventHandler.GetElementText(this.IndustrySelectOptionElectrical);
+    return await this.EventHandler.GetElementText(this.IndustrySelectOptionElectrical);
   }
 
   public async GetIndustrySelectOptionMechanicalText() {
-    await this.EventHandler.GetElementText(this.IndustrySelectOptionMechanical);
+    return await this.EventHandler.GetElementText(this.IndustrySelectOptionMechanical);
   }
 
   public async GetRegionLabelText() {
-    await this.EventHandler.GetElementText(this.RegionLabel);
+    return await this.EventHandler.GetElementText(this.RegionLabel);
   }
 
   public async GetRegionSelectOptionCAText() {
-    await this.EventHandler.GetElementText(this.RegionSelectOptionCA);
+    return await this.EventHandler.GetElementText(this.RegionSelectOptionCA);
   }
 
   public async GetRegionSelectOptionCHText() {
-    await this.EventHandler.GetElementText(this.RegionSelectOptionCH);
+    return await this.EventHandler.GetElementText(this.RegionSelectOptionCH);
   }
 
-  public async GetRegionSelectOptionDefaultText() {
-    await this.EventHandler.GetElementText(this.RegionSelectOptionDefault);
+  public async GetRegionSelectPlaceholderText() {
+    return await this.EventHandler.GetElementAttribute(this.RegionSelectInput, CommonResources.NgReflectPlaceholder);
   }
 
   public async GetRegionSelectOptionUKText() {
-    await this.EventHandler.GetElementText(this.RegionSelectOptionUK);
+    return await this.EventHandler.GetElementText(this.RegionSelectOptionUK);
   }
 
   public async GetRegionSelectOptionUSText() {
-    await this.EventHandler.GetElementText(this.RegionSelectOptionUS);
+    return await this.EventHandler.GetElementText(this.RegionSelectOptionUS);
   }
 
   public async GetTitleText() {
-    await this.EventHandler.GetElementText(this.Title);
+    return await this.EventHandler.GetElementText(this.Title);
   }
 
   public async SelectValueFromIndustrySelectInput(industry: string) {
-    await this.EventHandler.SelectValueFromElement(this.IndustrySelectInput, industry);
+    switch (industry) {
+      case CompanySettingsResources.Electrical:
+        await this.EventHandler.Click(this.IndustrySelectOptionElectrical);
+        break;
+      case CompanySettingsResources.Mechanical:
+        await this.EventHandler.Click(this.IndustrySelectOptionMechanical);
+        break;
+    }
   }
 
   public async SelectValueFromRegionSelectInput(region: string) {
-    await this.EventHandler.SelectValueFromElement(this.RegionSelectInput, region);
+    switch (region) {
+      case CompanySettingsResources.Canada:
+        await this.EventHandler.Click(this.RegionSelectOptionCA);
+        break;
+      case CompanySettingsResources.Switzerland:
+        await this.EventHandler.Click(this.RegionSelectOptionCH);
+        break;
+      case CompanySettingsResources.UnitedKingdom:
+        await this.EventHandler.Click(this.RegionSelectOptionUK);
+        break;
+      case CompanySettingsResources.UnitedStates:
+        await this.EventHandler.Click(this.RegionSelectOptionUS);
+        break;
+    }
   }
 } // end CompanySettingsPage
