@@ -349,5 +349,10 @@ export class TicksheetPage {
     })
   }
 
+  async openSearchAndCreateItemPopUp(): Promise<void> {
+    await this.clickStartTakeoffButton();
+    await this.clickItemSelectCell();
+    await this.clickSearchAndCreateItemLink();
+  }
 }
 
