@@ -339,6 +339,7 @@ describe('ViewComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };

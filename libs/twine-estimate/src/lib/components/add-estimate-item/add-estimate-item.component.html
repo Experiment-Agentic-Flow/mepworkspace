@@ -117,7 +117,7 @@
             <!-- <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="row pb-3">-->
             <div class="row pb-3">
               <div class="col title attributes-title">
-                {{tl('attributes', {count: count})}}
+                {{tl('attributes', {count: attributesCount})}}
               </div>
               <div class="col-auto title add-attributes-title">
                 <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)">+
