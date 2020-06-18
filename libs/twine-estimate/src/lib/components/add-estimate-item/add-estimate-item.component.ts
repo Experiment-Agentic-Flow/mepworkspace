@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto, FeatureFacade } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto, WbsService, FeatureFacade } from '@hcworkspace/twine-persist';
 import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
 import { Subject, combineLatest, Observable } from 'rxjs';
 import { CostLibraryService } from '@hcworkspace/twine-persist';
@@ -45,6 +45,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   wbsHierarchies: WbsTypeEntities;
   allTopWbsTypes: WbsTypeEntities;
   allWbsTypes: WbsTypeDto[];
+  allWbsDtos: WbsDto[];
   showAttributeChoices: boolean = false;
   attributes: Attribute[] = [];
   wbsTypes: WbsTypeEntities;
@@ -63,7 +64,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   itemsLoaded: boolean = false;
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
-  featureFlagData$ = this.featureFacade.featureFlagData$;
+  allWbsDtos$: Observable<WbsDto[]>;
 
   //---------for Drag and Drop---------
   draggedData: AddEstimateTakeOffItem;
@@ -78,23 +79,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private wbsTypeService: WbsTypeService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private featureFacade: FeatureFacade,
-    ) { }
+    private wbsService: WbsService,
+	  private applicationSettingsFacade: ApplicationSettingsFacade) { }
 
   ngOnInit() {
 
     // Need to use the service directly to get all the wbs types.
     // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
     this.allWbsTypes$ = this.wbsTypeService.getWbsTypes();
+    this.allWbsDtos$ = this.wbsService.getWbses();
 
     combineLatest([
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
       this.allWbsTypes$,
+      this.allWbsDtos$,
       this.applicationSettingsFacade.userAppData$
     ])
-    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) =>
+    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, allWbsDtos, userAppDataDto]) => 
     {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -103,6 +105,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate && this.estimateId == wt.clientId
       ));
       this.allWbsTypes = allWbsTypes;
+
+      this.allWbsDtos = allWbsDtos;
 
       this.userAppData.loadFromDto(userAppDataDto);
       if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
@@ -115,12 +119,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       this.attributes = [];
       this.allTopWbsTypes.forEach( wbsType => {
-        let choice = new Attribute(wbsType, this.allWbsTypes);
-        this.attributes.push(choice);
+        let attribute = new Attribute(wbsType, this.allWbsTypes, this.allWbsDtos);
+        attribute.included = false; //TODO: include if this wbs type is in saved list
+        this.attributes.push(attribute);
       });
 
       // Fix for build server error: An error was thrown in afterAll
-      this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
+      this.attributes.sort((a,b) => (a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name) ? a.wbsType.name.compareAlphaNumeric(b.wbsType.name) : 0);
 
       // Apply selected
       this.updateSelectedAttributes();
