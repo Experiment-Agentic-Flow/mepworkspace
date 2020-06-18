@@ -1,1 +1,13 @@
-<p>contacts works!</p>
+<div>
+    <dx-drop-down-button 
+        text="Create New" 
+        [items]="actions"
+        keyExpr="id" 
+        displayExpr="name"
+        (onItemClick)="createNew($event)"
+        [dropDownOptions] ="{width: 250}"
+        [showArrowIcon] = false          
+       
+    ></dx-drop-down-button> 
+
+</div>
