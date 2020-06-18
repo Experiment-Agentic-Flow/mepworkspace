@@ -63,7 +63,7 @@ describe('Edit Estimate', () => {
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
-    fit('Single alpha', async () => {
+    it('Single alpha', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaSingle;
       try {
@@ -298,7 +298,7 @@ describe('Edit Estimate', () => {
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
-    fit('+1 year', async () => {
+    it('+1 year', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(365);
       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
