@@ -11,6 +11,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
 import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SummaryEffects {
@@ -22,6 +23,7 @@ export class SummaryEffects {
     private logsFacade: LogsFacade,
     private stateService: StateService,
     private toastService: ToastService,
+    private translocoService: TranslocoService
   ) { }
 
   @Effect()
@@ -37,7 +39,7 @@ export class SummaryEffects {
     },
 
     onError: (action: LoadSummary, error) => {
-      this.logsFacade.saveLog('Error loading priced items', 'error');
+      this.logsFacade.saveLog(this.translocoService.translate('summary.loadSummary'), 'error');
       return new SummaryLoadError(error);
     }
   });
@@ -46,7 +48,7 @@ export class SummaryEffects {
   saveSummary$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveSummary, {
     run: (_action, state: any) => this.saveSummary(state),
     undoAction: (_action, error) => {
-      this.toastService.error('Unable to save summary information');
+      this.toastService.error(this.translocoService.translate('summary.saveSummary'));
       return of(new SummarySaveError(error));
     }
   });
@@ -56,7 +58,7 @@ export class SummaryEffects {
   saveSummaryAndRefresh$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveAndRefreshPage, {
     run: (_action, state: any) => this.saveSummary(state),
     undoAction: (_action, error) => {
-      this.toastService.error('Unable to save summary information');
+      this.toastService.error(this.translocoService.translate('summary.saveSummary'));
       return of(new SummarySaveError(error));
     }
   });
@@ -71,7 +73,7 @@ export class SummaryEffects {
       );
     },
     onError: (action: ApplyPricingUpdate, error) => {
-      this.logsFacade.saveLog('Error applying price updates', 'error');
+      this.logsFacade.saveLog(this.translocoService.translate('summary.applyPricingUpdate'), 'error');
       return new ApplyPricingUpdateError(error);
     }
   });
@@ -86,13 +88,13 @@ export class SummaryEffects {
       action.payload.tenantName = state.customer.customer.accountName;
       action.payload.estimateId = selectedEstimate.estimateid;
       action.payload.dueDate = selectedEstimate.dueDate;
-      action.payload.estimate = selectedEstimate 
+      action.payload.estimate = selectedEstimate;
       action.payload.drawings = drawingsList;
       const region = selectedEstimate.region;
       return this.summaryService.postVendorQuote(action.payload, region).pipe(
         map(data => {
           if (data) {
-            this.toastService.success('Quote request sent.', "summary-toast-success");
+            this.toastService.success(this.translocoService.translate('summary.requestVendorQuote'), "summary-toast-success");
             return new RequestVendorQuoteSent(data);
           }
           else {
@@ -102,7 +104,7 @@ export class SummaryEffects {
       );
     },
     undoAction: (action: RequestVendorQuote, error) => {
-      this.toastService.error('Unable to request vendor quote');
+      this.toastService.error(this.translocoService.translate('summary.unableRequestVendorQuote'));
       return of(new RequestVendorQuoteError(error));
     }
   });

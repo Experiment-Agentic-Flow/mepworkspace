@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, mergeMap, mapTo, tap, take } from 'rxjs/operators'
+import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -45,6 +45,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class EstimatesEffects {
@@ -141,7 +142,7 @@ export class EstimatesEffects {
       return this.restestimateService.createEstimate(action.payload).pipe(
         tap(data => {
           if (data) {
-            this.toastService.success('The estimate has been successfully updated');
+            this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
           }
         }),
         mergeMap(data =>
@@ -218,10 +219,10 @@ export class EstimatesEffects {
       return this.restestimateService.transferEstimateToContractManagement(action.estimate.id).pipe(
         map(result => {
           if (result === true) {
-            this.toastService.success('The estimate has been successfully transferred');
+            this.toastService.success(this.translocoService.translate('estimates.transferWonEstimate'));
             return new EditEstimateStatus(action.estimate);
           } else {
-            this.toastService.error('The estimate has not been transferred');
+            this.toastService.error(this.translocoService.translate('estimates.estimateTransferError'));
             const estimate = action.estimate;
             estimate.status = action.previousStatus;
             return new ReloadEstimate(estimate);
@@ -251,7 +252,7 @@ export class EstimatesEffects {
   @Effect()
   errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
     run: (action: EstimateTransferError) => {
-      this.toastService.error('The estimate has not been transferred');
+      this.toastService.error(this.translocoService.translate('estimates.estimateTransferError'));
       return new ReloadEstimate(action.estimate);
     }
   });
@@ -262,7 +263,7 @@ export class EstimatesEffects {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
         map(data => {
-            this.toastService.success('The estimate has been successfully updated');
+            this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
             return new EstimateEdited(data);
         })
       )
@@ -300,7 +301,8 @@ export class EstimatesEffects {
     private restestimateService: RestEstimateService,
     private estimatseFacade: EstimatesFacade,
     private toastService: ToastService,
-    private persistStateService: StateService
+    private persistStateService: StateService,
+    private translocoService: TranslocoService
     ) { }
 
   errorMessage = { customText: '', error: '' }
