@@ -108,7 +108,7 @@
             </ng-template>
           </ng-select>
         </div>
-        <div class="grid-takeoff grid-takeoff-size nopad">
+        <div class="grid-takeoff grid-takeoff-size nopad" id="gridTakeOffSizeContainer">
           <div *ngIf="!(newTakeoff.catalog == 'Custom')">
             <ng-select
               id="newTakeoffSizeId"
@@ -155,6 +155,18 @@
               </ng-template>
             </ng-select>
           </div>
+
+          <dx-tooltip
+            container="#gridTakeOffSizeContainer"
+            [closeOnOutsideClick]="!isTooltipVisible"
+            (onHidden)="isTooltipVisible = false;"
+            [visible]="isTooltipVisible"
+            position="top"
+            target="#newTakeoffSizeId">
+            <div *dxTemplate="let data of 'content'">
+                <p>{{t('grid.sizeRequired')}}</p>
+            </div>
+          </dx-tooltip>
         </div>
 
         <div class="grid-takeoff grid-takeoff-quantity nopad">
@@ -182,17 +194,6 @@
             }}
           </label>
         </div>
-
-        <dx-tooltip
-            [closeOnOutsideClick]="!isTooltipVisible"
-            (onHidden)="isTooltipVisible = false;"
-            [visible]="isTooltipVisible"
-            position="top"
-            target="#newTakeoffSizeId">
-            <div *dxTemplate="let data of 'content'">
-                <p>{{t('grid.sizeRequired')}}</p>
-            </div>
-        </dx-tooltip>
 
         <div class="float-btn">
           <button
