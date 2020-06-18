@@ -27,9 +27,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
-  @Input() set attributeWbsTypeIds(value: string[]) { 
+  @Input() set attributeWbsTypeIds(value: string[]) {
     this._attributeWbsTypeIds = value;
-    this.updateSelectedAttributes(); 
+    this.updateSelectedAttributes();
   }
   get attributeWbsTypeIds() { return this._attributeWbsTypeIds; }
   private _attributeWbsTypeIds: string[] = [];
@@ -59,6 +59,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private subjectCount = new Subject<Number>();
   private count: number = 0;
+  private attributesCount = 0;
   itemsLoaded: boolean = false;
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
@@ -71,7 +72,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   selectedIndexes: AddEstimateTakeOffItem[] = [];
   previouslySelected: AddEstimateTakeOffItem;
   costCenter: CostCenterDto;
-  
+
   constructor(
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
@@ -93,7 +94,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.allWbsTypes$,
       this.applicationSettingsFacade.userAppData$
     ])
-    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) => 
+    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) =>
     {
       this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -123,6 +124,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       // Apply selected
       this.updateSelectedAttributes();
+      this.updateSelectedAttributesCount();
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -444,7 +446,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.count = c;
+    this.attributesCount = c;
   }
 
   handleClickAttribute(index) {
