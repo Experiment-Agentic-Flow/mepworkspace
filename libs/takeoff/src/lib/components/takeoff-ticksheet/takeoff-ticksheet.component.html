@@ -254,7 +254,7 @@
                   cellTemplate="fooTemplate"
                   editCellTemplate="fooEditTemplate"
                   [cssClass]="'editable-cell'"
-                  [width]="enableOST ? '150' : null"
+                  [width]="enableOST ? (isCHLicense ? '240' : '150') : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
@@ -595,6 +595,7 @@
 </div>
 
 <dx-popup *featureToggleWhenDisabled="'TruEst_ContentSearch'"
+  id="contentSearchExistingModal"
   [width]="1050"
   [height]="538"
   [showTitle]="true"
@@ -666,6 +667,7 @@
 </dx-popup>
 
 <dx-popup *featureToggle="'TruEst_ContentSearch'"
+  id="contentSearchNewModal"
   [width]="1050"
   [height]="538"
   [showTitle]="true"

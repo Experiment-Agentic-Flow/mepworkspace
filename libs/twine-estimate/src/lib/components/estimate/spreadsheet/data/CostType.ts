@@ -202,6 +202,16 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0) {
             this.conversionFlags = this.conversionFlags | CostTypeFlags.QuantityIsNotTotalizable;
         }
+
+        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
+        if (this.isLaborCostType && (this.conversionFlags & CostTypeFlags.HasRate) === 0) {
+            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasRate;
+        }
+
+        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
+        if (this.isEquipmentCostType && (this.conversionFlags & CostTypeFlags.HasRate) === 0) {
+            this.conversionFlags = this.conversionFlags | CostTypeFlags.HasRate;
+        }
     }
 
 
@@ -253,6 +263,14 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     }
 
     public removeCostItem(costType: CostType, costItem: CostItem): void {
+    }
+
+    get hasRate(): boolean {
+        return ((this.conversionFlags & CostTypeFlags.HasRate) !== 0);
+    }
+
+    get quantityIsNotTotalizable(): boolean {
+        return ((this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) !== 0);
     }
 
     // still trying to avoid this

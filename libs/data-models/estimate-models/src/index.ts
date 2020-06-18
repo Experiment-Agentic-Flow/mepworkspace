@@ -47,3 +47,4 @@ export * from './lib/models/canvas/IMEPCanvas';
 export * from './lib/models/canvas/canvasObjects';
 
 export * from './lib/models/product.model';
+export * from './lib/models/regionLocale.model';
