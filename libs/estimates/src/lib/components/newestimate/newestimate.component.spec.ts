@@ -9,10 +9,11 @@ import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 
 
 describe('NewestimateComponent', () => {
@@ -61,6 +62,10 @@ describe('NewestimateComponent', () => {
       companySettings$: of(<any>{ region: 'US' })
     }
 
+    const appSettingsConfig: ApplicationSettingsConfig = <any> {
+      regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
+    };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations: [NewestimateComponent],
@@ -73,7 +78,8 @@ describe('NewestimateComponent', () => {
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade}
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade},
+        { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig }
       ]
     }).compileComponents();
   }));
@@ -328,7 +334,7 @@ describe('NewestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-  it('should create estimate on Form Submit', () => {
+  it('should Create and Edit estimate on Form Submit', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -344,6 +350,9 @@ describe('NewestimateComponent', () => {
     const logsFacadeStub = TestBed.get(LogsFacade);
     logsFacadeStub.saveLog = () => { }
 
+    const translocoService = TestBed.get(TranslocoService);
+    const translocoSpy = spyOn(translocoService, 'translate');
+
     component.onFormSubmit({ preventDefault: function () { } });
 
     expect(newEstimateSpy).toHaveBeenCalled();
@@ -353,12 +362,14 @@ describe('NewestimateComponent', () => {
 
     component.estimateViewModel.id = '124';
 
-    const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
+    const createEditEstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
     component.onFormSubmit({ preventDefault: function () { } });
-    //extra sapces eliminated
+
     expect(component.estimateViewModel.name).toEqual('extraSpacesName');
     expect(component.estimateViewModel.estimateid).toEqual('extraSpacesEstimateid');
-    expect(editstimateSpy).toHaveBeenCalled();
+    expect(createEditEstimateSpy).toHaveBeenCalled();
+    expect(translocoSpy).toHaveBeenCalledWith('estimates.estimateUpdated');
+    expect(translocoSpy).toHaveBeenCalledWith('estimates.estimateCreated');
   });
 
   it('should set GBP Currency and UK Labour Units when UK Feature Flag is set on Form Submit', () => {
@@ -434,10 +445,10 @@ describe('NewestimateComponent', () => {
       component.isExistingEstimate = true;
       component.estimateViewModel = new EstimateViewModel('smokey');
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale
- 
+
       component.setEstimateBasedOnRegion()
 
-     
+
       expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
     });
   });
@@ -454,7 +465,7 @@ describe('NewestimateComponent', () => {
     component.region = 'US';
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.estimateViewModel.measurementSystem = component.getMeasurementSystemFromRegion(component.region);
-    
+
     fixture.detectChanges();
     expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.UsScale.toString());
   });
@@ -1399,5 +1410,26 @@ describe('NewestimateComponent', () => {
     });
   });
 
+  it('should reset locale according to the current region', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const resetLocaleSpy = spyOn(component, 'resetLocale');
+
+    component.region = 'US';
+    component.ngOnDestroy();
+
+    expect(resetLocaleSpy).toHaveBeenCalledWith('en-US');
+  });
+
+  it('should reset locale to default when current region is undefined', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const resetLocaleSpy = spyOn(component, 'resetLocale');
+
+    component.region = undefined;
+    component.ngOnDestroy();
+
+    expect(resetLocaleSpy).toHaveBeenCalledWith('en-US');
+  });
 
 });

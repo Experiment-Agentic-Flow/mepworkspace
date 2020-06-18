@@ -16,13 +16,13 @@ import { UnitComponent } from '@hcworkspace/units';
 import { ApplicationAccessGuard } from './services/application-access.guard';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 
-const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard, ApplicationAccessGuard];
+const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
 const appRoutes: Routes = [
 
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'AccessForbidden', component: AccessForbiddenComponent },
-  { path: '', redirectTo: "libraries", pathMatch: "full" },
+  { path: '',  redirectTo: "estimates", pathMatch: "full" },
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
   { path: 'libraries', children: [...librariesRoutes], canActivate: [...authGuards] },

@@ -1,7 +1,7 @@
 import { RestEstimateService } from './../estimatesservices/rest-estimate.service';
 import { TestBed } from '@angular/core/testing';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -14,11 +14,12 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { EstimatesEffects } from './estimates.effects';
 import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadUniqueLuckinsTakeoffItems, UniqueLuckinsTakeoffItemsLoaded, ApiErrorEstimates, AddNewLuckinsTakeoffItem, NewLuckinsTakeoffItemAdded, TransferWonEstimate, ReloadEstimate, EstimateTransferError, EditEstimateStatus, EditEstimateError, LoadEstimateFinalPricing, EstimateFinalPricingLoaded } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { Estimate, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { StateService } from '../../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -55,7 +56,17 @@ describe('EstimatesEffects', () => {
           { fittingEntryId: '236', unitPrice: 1, unitLabor: 1 }
         ]
       }
-    }
+    };
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() { },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -69,6 +80,7 @@ describe('EstimatesEffects', () => {
         { provide: PersistConfigService, useValue: {} },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions$),
@@ -97,11 +109,9 @@ describe('EstimatesEffects', () => {
 
       spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue( createdEstimateResponse );
 
-
       actions$ = hot('-a', { a: new LoadEstimates() });
 
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>data) }));
-
     });
   });
 
@@ -159,16 +169,20 @@ describe('EstimatesEffects', () => {
 
   describe('editEstimate$', () => {
     it('should emit a success action after a successful update of an estimate ', () => {
-
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       const toastService = TestBed.get(ToastService);
       const toastSpy = spyOn(toastService,'success');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
 
       actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }) });
       expect(subject.editEstimate$).toBeObservable(hot('--(ab)', { a: new EstimateEdited(<any>{ id: 'estimate-id' }), b: new EstimateLaborUpdated() })
       );
       expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -248,10 +262,18 @@ describe('EstimatesEffects', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('a', { a: true }));
 
+      const toastService = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastService,'success');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       const estimate = <any>{ id: 'id112', status: 'Won' };
       actions$ = hot('a', { a: new TransferWonEstimate(estimate, 'Lost') });
 
       expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EditEstimateStatus(estimate) }));
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should return ReloadEstimate action with estimate object when the estimate is not successfully transferred', () => {
@@ -262,11 +284,19 @@ describe('EstimatesEffects', () => {
       const previousStatus = 'Pending';
       const estimate = <any>{ id: estimateId, status: 'Won' };
 
+      const toastService = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastService,'error');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus) });
 
       const expected = <any>{ id: estimateId, status: previousStatus };
 
       expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new ReloadEstimate(expected) }));
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error on transferring', () => {
@@ -291,9 +321,17 @@ describe('EstimatesEffects', () => {
       const previousStatus = 'Lost';
       const estimate = <any>{ id: estimateId, status: previousStatus};
 
+      const toastService = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastService,'error');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       actions$ = hot('a', { a: new EstimateTransferError('error', estimate) });
 
       expect(subject.errorOnTransferWonEstimate$).toBeObservable(hot('a', { a: new ReloadEstimate(estimate) }));
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -304,9 +342,17 @@ describe('EstimatesEffects', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('a', { a: estimate }));
 
+      const toastService = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastService,'success');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       actions$ = hot('a', { a: new EditEstimateStatus(estimate) });
 
       expect(subject.editEstimateStatus$).toBeObservable(hot('a', { a: new EstimateEdited(estimate) }));
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error on editing the estimate', () => {
