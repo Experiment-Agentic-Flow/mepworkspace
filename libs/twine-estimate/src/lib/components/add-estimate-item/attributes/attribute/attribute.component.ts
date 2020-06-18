@@ -11,7 +11,7 @@ export class AttributeComponent implements OnInit {
     expanded: boolean = false;
 
     @Input() attribute: Attribute;
-    @Input() wbses: WbsDto[];
+    @Input() allWbsDtos: WbsDto[];
   
     constructor() { }
   
@@ -33,9 +33,14 @@ export class AttributeComponent implements OnInit {
         return "TODO: breadcrumb goes here";
     }
 
-    onChangeTextEdit(event: KeyboardEvent) {
+    onKeyUpTextEdit(event: KeyboardEvent) {
         let input = event.target as HTMLInputElement;
-        let searchtext = input.value.toLowerCase();
+        let searchText = input ? input.value.toLowerCase() : "1"; //"1" is for test
+        this.doFilterList(searchText);
+    }
+
+    doFilterList(searchText: string) {
+        searchText = searchText.toLowerCase();
         let indexOfType = Math.min(this.attribute.drilledWbsItems.length, this.attribute.wbsTypeHierarchy.length - 1);
         let wbsType = this.attribute.wbsTypeHierarchy[indexOfType];
         let indexOfParent = this.attribute.drilledWbsItems.length ? this.attribute.drilledWbsItems.length - 1 : -1;
@@ -43,11 +48,11 @@ export class AttributeComponent implements OnInit {
             indexOfParent = this.attribute.wbsTypeHierarchy.length - 2;
         let parentWbs = indexOfParent >= 0 ? this.attribute.drilledWbsItems[indexOfParent] : null;
 
-        this.attribute.wbsItemsList = this.wbses
+        this.attribute.wbsItemsList = this.allWbsDtos
             .filter( 
                 w => w.workBreakDownTypeId == wbsType.id &&
                 (!parentWbs || w.parentWorkBreakDownId == parentWbs.id) &&
-                (!searchtext || w.code.toLowerCase().startsWith(searchtext) || w.name.toLowerCase().includes(searchtext)))
+                (!searchText || w.code.toLowerCase().startsWith(searchText) || w.name.toLowerCase().includes(searchText)))
             .sort((a,b) => {
                 if (a.code > b.code) return 1;
                 else if (a.code < b.code) return -1;
@@ -64,7 +69,7 @@ export class AttributeComponent implements OnInit {
             //reset
             this.attribute.drilledWbsItems = [];
             let topTypeId = this.attribute.wbsTypeHierarchy[0].id;
-            this.attribute.wbsItemsList = this.wbses
+            this.attribute.wbsItemsList = this.allWbsDtos
                 .filter( w => w.workBreakDownTypeId == topTypeId)
                 .sort((a,b) => {
                     if (a.code > b.code) return 1;
@@ -77,9 +82,13 @@ export class AttributeComponent implements OnInit {
             return;
         }
 
-        //check if we are already at the bottom level
-        if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length)
+        //if we are already at the bottom level, assign
+        if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
+            let wbs = this.attribute.wbsItemsList[index]; //the one they clicked
+            this.attribute.drilledWbsItems[this.attribute.drilledWbsItems.length - 1] = wbs;
+            //TODO: assign this wbs to the selected takeoff item
             return;
+        }
 
         if (index < this.attribute.wbsItemsList.length) {
             // TODO: 
@@ -95,7 +104,7 @@ export class AttributeComponent implements OnInit {
             }
             else {
                 //drill down a level
-                this.attribute.wbsItemsList = this.wbses
+                this.attribute.wbsItemsList = this.allWbsDtos
                     .filter( w => w.parentWorkBreakDownId == wbs.id)
                     .sort((a,b) => {
                         if (a.code > b.code) return 1;
