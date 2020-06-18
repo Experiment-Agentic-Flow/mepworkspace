@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Router } from '@angular/router';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { GeneralExpensePricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -14,7 +14,7 @@ export class FinalgeneralexpenseComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Output() generalExpenseChanged: EventEmitter<GeneralExpensePricingModel> = new EventEmitter();
 
-  constructor(private router: Router) { }
+  constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
   }
@@ -24,7 +24,7 @@ export class FinalgeneralexpenseComponent implements OnInit {
   }
 
   onViewGeneralExpense(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'ge' } });
+    this.closeoutFacade.setCloseoutNavModel( { startTab: 'ge', subSection: null } );
   }
 
   onFocusInAction(e: any) {

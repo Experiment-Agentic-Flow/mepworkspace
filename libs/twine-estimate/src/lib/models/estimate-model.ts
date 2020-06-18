@@ -79,12 +79,13 @@ export class AddEstimateTakeOffItem extends ItemDto {
     if (init) {
       Object.assign(this, init);
     }
+    this.descriptionLogic = new TextInputLogic();
   }
 
   costLibraryId: string = "";
 
   divElement: ElementRef;
-  descriptionLogic: TextInputLogic = new TextInputLogic();
+  descriptionLogic: TextInputLogic;
   isRowSelected: boolean = false;
   costCenterId: string = '';
 
@@ -101,7 +102,6 @@ export class AddEstimateTakeOffItem extends ItemDto {
     let estimateItem = new EstimateItem(estimateId, Guid.createAsString());
     
     estimateItem.fromDto(this);
-    
     EstimateItem.initializeCalculationValues(estimateItem);
 
     // The cost fields column from the db are not fully populated and calculated.  Do that now  
