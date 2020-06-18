@@ -10,7 +10,7 @@ import { ViewInfo, ViewInfoKeys, ViewInfoType, ViewColumnInfo } from '../estimat
 import { DataType } from '../estimate/spreadsheet/field/DataType';
 import { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
 
-describe(ViewPopupComponent.name, () => {
+fdescribe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
   let fixture: ComponentFixture<ViewPopupComponent>;
 
