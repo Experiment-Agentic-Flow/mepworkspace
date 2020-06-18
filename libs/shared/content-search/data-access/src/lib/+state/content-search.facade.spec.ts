@@ -64,4 +64,16 @@ describe('ContentSearchFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.updateSearchTerm('search-term'));
     });
   });
+
+  describe('cancelSearch', () => {
+    it('should dispatch an action to cancel the search', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+
+      subject.cancelSearch();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.cancelSearch())
+    });
+  });
 });
