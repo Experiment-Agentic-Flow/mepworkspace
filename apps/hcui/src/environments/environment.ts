@@ -1,4 +1,4 @@
-import { Product } from "@hcworkspace/data-models/estimate-models";
+import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
 
 export const environment = {
     production: false,
@@ -59,6 +59,7 @@ export const environment = {
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
       <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],
+    regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     // productSKU : "HNYCMB-01",
     // trialproductSKU : "HNYCMB-01-TRIAL",
