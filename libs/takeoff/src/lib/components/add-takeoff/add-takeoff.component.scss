@@ -349,3 +349,35 @@
     font-weight: normal;
   }
 }
+
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content {
+  background-color: $col-trimble-gray;
+  color: $col-white;
+  padding: 0;
+  border: 0;
+
+  & .dx-popup-content {
+    padding: 0 8px 0 8px;
+    margin: 4px;
+    font-family: $primary-font;
+    font-size: $font-size-small;
+    font-weight: $font-weight-regular;
+
+    & .dx-template-wrapper p {
+      margin: 0;
+    }
+  }
+}
+
+::ng-deep .dx-tooltip-wrapper.dx-popover-wrapper {
+  & .dx-popover-arrow, & .dx-popover-arrow:after {
+    height: 4px;
+    width: 8px;
+  }
+
+  & .dx-popover-arrow:after {
+    background-color: $col-trimble-gray !important;
+    border: 0;
+  }
+}
+

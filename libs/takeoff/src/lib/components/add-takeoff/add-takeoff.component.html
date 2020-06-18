@@ -186,15 +186,12 @@
         <dx-tooltip
             [closeOnOutsideClick]="!isTooltipVisible"
             (onHidden)="isTooltipVisible = false;"
-            [visible]="isTooltipVisible">
+            [visible]="isTooltipVisible"
+            position="top"
+            target="#newTakeoffSizeId">
             <div *dxTemplate="let data of 'content'">
                 <p>{{t('grid.sizeRequired')}}</p>
             </div>
-            <dxo-position
-                boundaryOffset="150 -50"
-                at="top"
-                of="#gridTakeoffSizeId">
-            </dxo-position>
         </dx-tooltip>
 
         <div class="float-btn">
