@@ -128,6 +128,7 @@ describe('Auth Effects', () => {
             userFields.lastName ='name';
             userFields.subscriptionId = 'sku';
             userFields.RegionNameCustom ='UK';
+            userFields.IndustryNameCustom ='Mechanical';
 
 
             const accountFields = new GainsightAccount();
