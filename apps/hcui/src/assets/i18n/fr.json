@@ -258,7 +258,7 @@
     "systemInUseValidation": "Ce système est utilisé. Sélectionnez un système unique.",
     "picklistInUseValidation": "Ce matériau est utilisé. Entrez un matériau unique.",
     "systemRequired": "Le système est requis",
-    "picklistRequired": "Une liste de sélection est requise",
+    "picklistRequired": "Liste d'élements est requis",
     "systemNameRequired": "Le nom du système est requis",
     "removeSystemTitle": "Supprimer un système",
     "removeSystemQuestion": "Êtes-vous sûr de vouloir supprimer ce système ? ",
