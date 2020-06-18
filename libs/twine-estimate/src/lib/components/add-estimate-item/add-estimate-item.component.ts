@@ -63,6 +63,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   itemsLoaded: boolean = false;
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
+  allWbsDtos$: Observable<WbsDto[]>;
 
   //---------for Drag and Drop---------
   draggedData: AddEstimateTakeOffItem;
@@ -77,6 +78,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private wbsTypeService: WbsTypeService,
+    private wbsService: WbsService,
 	  private applicationSettingsFacade: ApplicationSettingsFacade) { }
 
   ngOnInit() {
@@ -103,7 +105,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       ));
       this.allWbsTypes = allWbsTypes;
 
-      this.allWbsTypes = allWbsTypes;
+      this.allWbsDtos = allWbsDtos;
 
       this.userAppData.loadFromDto(userAppDataDto);
       if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
@@ -116,20 +118,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       this.attributes = [];
       this.allTopWbsTypes.forEach( wbsType => {
-        let attribute = new Attribute(wbsType, this.allWbsTypes);
-
-        let topLevelWbsTypeId = attribute.wbsTypeHierarchy[0].id;
-        let wbses = this.allWbsDtos.filter( w => w.workBreakDownTypeId == topLevelWbsTypeId)
-          .sort( (a, b) => {
-            if (a.code > b.code) return 1; 
-            else if (a.code < b.code) return -1;
-            else if (a.name > b.name) return 1;
-            else if (a.name < b.name) return -1;
-            return 0;
-          });
-
-        attribute.wbsItemsList = wbses.filter( w => true); //initial list is clone of top level list
-
+        let attribute = new Attribute(wbsType, this.allWbsTypes, this.allWbsDtos);
         attribute.included = false; //TODO: include if this wbs type is in saved list
         this.attributes.push(attribute);
       });
