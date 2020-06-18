@@ -265,12 +265,17 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   addNewTakeoffItemChanged(event) {
     if (event) {
+      this.isTooltipVisible = false;
       this.onAddNewTakeoffItemChanged.emit(event);
     }
   }
 
   addNewTakeoffItemClose(event) {
     this.isDisplayTooltip();
+  }
+
+  addNewTakeoffItemKeidown(event) {
+    this.isTooltipVisible = false;
   }
 
 
