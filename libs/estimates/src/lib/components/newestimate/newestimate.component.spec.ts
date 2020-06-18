@@ -1413,7 +1413,18 @@ describe('NewestimateComponent', () => {
     component.region = 'US';
     component.ngOnDestroy();
 
-    expect(resetLocaleSpy).toHaveBeenCalledWith('US');
-  })
+    expect(resetLocaleSpy).toHaveBeenCalledWith('en-US');
+  });
+
+  it('should reset locale to default when current region is undefined', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const resetLocaleSpy = spyOn(component, 'resetLocale');
+
+    component.region = undefined;
+    component.ngOnDestroy();
+
+    expect(resetLocaleSpy).toHaveBeenCalledWith('en-US');
+  });
 
 });

@@ -81,7 +81,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.appSettingsFacade.region$
       .pipe(takeWhile(() => this.alive))
       .subscribe(region => {
-        const language = this.appSettingsConfig.regionLocales[region];
+        const language = this.appSettingsConfig.regionLocales[region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
       });

@@ -286,5 +286,19 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     expect(localeSpy).toHaveBeenCalledWith('en-US');
-  })
+  });
+
+  it('should set locale to en-US when region is undefined', () => {
+    const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    appSettingsFacade.region$ = of(undefined);
+
+    const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
+    const localeSpy = spyOn(translocoLocale, 'setLocale');
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(localeSpy).toHaveBeenCalledWith('en-US');
+  });
 });
