@@ -81,7 +81,6 @@ export class ViewPopupComponent {
         this.title = this.myTl('titleDuplicate');
         this.placeholder = this.myTl('viewName');
         this.name.setInitialValue(`${view.name} (${this.myTl('duplicate')})`);
-        this.checkNames(this.name.value.toLocaleLowerCase());
         break;
       case MoreKeys.Delete:
         this.title = this.myTl('titleDelete');
@@ -118,6 +117,10 @@ export class ViewPopupComponent {
   onOk() {
     if (this.operation == ViewInfoKeys.SaveAs) {
       if (!this.checkNames(this.name.value.toLocaleLowerCase()) && !this.yesReplace) {
+        return;
+      }
+    } else if (this.operation == MoreKeys.Duplicate) {
+      if (!this.checkNames(this.name.value.toLocaleLowerCase())) {
         return;
       }
     }
@@ -180,13 +183,16 @@ export class ViewPopupComponent {
     if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength)) {
       return false;
     }
-    if (this.operation == ViewInfoKeys.SaveAs) {
+
+    if (this.operation == ViewInfoKeys.SaveAs || this.operation == MoreKeys.Duplicate) {
       if (!this.checkNames(this.name.value.toLocaleLowerCase())) {
         return false;
       }
-      this.name.errorArgs = undefined;
-      this.replacingId = undefined;
-      this.yesReplace = false;
+      if (this.operation == ViewInfoKeys.SaveAs) {
+        this.name.errorArgs = undefined;
+        this.replacingId = undefined;
+        this.yesReplace = false;
+      }
     }
     return TextInputValidator.clearErrorCode(this.name);
   }
