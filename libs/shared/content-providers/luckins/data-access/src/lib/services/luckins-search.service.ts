@@ -1,18 +1,16 @@
 import { catchError } from 'rxjs/operators';
-import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.service';
+import { LuckinsHttpClientService } from '../httpclient/luckins-http-client.service';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of, throwError, BehaviorSubject } from 'rxjs';
 import { LuckinsConfig } from '../config/luckins.config';
-import {
-  LuckinsSearchResultsViewModel,
-  LuckinsFittingViewModel,
-  LuckinsDataFilter,
-  LuckinsItemPriceViewModel
-} from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { HttpHeaders } from '@angular/common/http';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 
 @Injectable({
   providedIn: 'root'
