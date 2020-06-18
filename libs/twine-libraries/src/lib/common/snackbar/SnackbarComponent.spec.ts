@@ -6,7 +6,7 @@ import { SnackbarComponent } from "./SnackbarComponent"
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
-xdescribe(SnackbarComponent.name, () => {
+describe(SnackbarComponent.name, () => {
     let comp: SnackbarComponent;
     let fixture: ComponentFixture<SnackbarComponent>;
 
