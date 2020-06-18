@@ -8,7 +8,7 @@ import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { TakeoffActionTypes } from '@hcworkspace/takeoff';
+import { TakeoffActionTypes, CollapseTicksheetPanel } from '@hcworkspace/takeoff';
 
 
 @Injectable()
@@ -19,10 +19,13 @@ export class OrchestrationEffects {
     private licenseFacade: LicenseFacade) { }
 
 
-  @Effect({ dispatch: false })
+  @Effect()
   navigateToDrawings$ = this.actions$.pipe(
     filter((action) => action.type === EstimatesActionTypes.EstimateSelected),
-    tap((action) => {
+    map(() => {
+      return new CollapseTicksheetPanel(false);
+     }),
+    tap(() => {
       this.router.navigate(['drawings'], { state: { waitForResolver: true } })
     })
   );
