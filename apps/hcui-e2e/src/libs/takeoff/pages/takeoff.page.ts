@@ -163,5 +163,11 @@ export class TakeoffPage {
         expect(await this.getTakeoffMaterial()).toContain(totalPrice);
         expect(await this.getTakeoffLabourHrs()).toContain(totalLabour);
     }
+
+    async openSearchAndCreateItemPopUp(): Promise<void> {
+        await this.clickStartTakeoffButton();
+        await this.clickItemSelectCell();
+        await this.clickSearchAndCreateItemLink();
+    }
 }
 
