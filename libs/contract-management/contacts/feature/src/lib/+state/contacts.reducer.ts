@@ -18,7 +18,7 @@ export interface ContactsPartialState {
   readonly [CONTACTS_FEATURE_KEY]: ContactsState;
 }
 
-export const contactsReducer = createReducer(
+const reducer = createReducer(
   initialContactsState,
   on(contactsActions.loadContactsOverviewsSuccess, (state, action) => ({
     ...state,
@@ -31,6 +31,6 @@ export const contactsReducer = createReducer(
   }))
 );
 
-export function reducer(state: ContactsState | undefined, action: Action) {
-  return contactsReducer(state, action);
+export function contactsReducer(state: ContactsState | undefined, action: Action) {
+  return reducer(state, action);
 }
