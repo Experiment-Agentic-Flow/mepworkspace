@@ -10,7 +10,7 @@ import { ViewInfo, ViewInfoKeys, ViewInfoType, ViewColumnInfo } from '../estimat
 import { DataType } from '../estimate/spreadsheet/field/DataType';
 import { TestHelper } from '../../../../../twine-libraries/src/test/TestHelper';
 
-fdescribe(ViewPopupComponent.name, () => {
+describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
   let fixture: ComponentFixture<ViewPopupComponent>;
 
@@ -92,7 +92,8 @@ fdescribe(ViewPopupComponent.name, () => {
     let views = [ViewInfo.create(ViewInfoType.User, 'User1', '1'), ViewInfo.create(ViewInfoType.User, 'User2', '2')];
     component.init(MoreKeys.Duplicate, views[0], views);
     component.name.value = 'User2';
-    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.validateNameBlur()).toBeTruthy();
+    expect(component.checkNames(component.name.value.toLocaleLowerCase())).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
   });
 
@@ -103,7 +104,8 @@ fdescribe(ViewPopupComponent.name, () => {
     component.init(ViewInfoKeys.SaveAs, views[0], views);
     component.name.value = 'User2';
 
-    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.validateNameBlur()).toBeTruthy();
+    component.onOk();
     // Commented out following line since above is called 2nd time, setting errorCode to ''
     //expect(component.name.errorCode).toBe('viewReplacePrompt');
     expect(component.replacingId).toBeDefined();
