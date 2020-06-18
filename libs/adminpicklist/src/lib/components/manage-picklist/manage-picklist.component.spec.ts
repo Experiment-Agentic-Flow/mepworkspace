@@ -9,7 +9,7 @@ import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, PickListViewModelClass, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, PickListViewModelClass, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
@@ -57,7 +57,8 @@ describe('ManagePicklistComponent', () => {
       jobItem: false,
       originalSeedSystemId: null,
       measurementSystem: MeasurementSystem.UsScale,
-      discriminator: Discriminator.US
+      discriminator: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
     }
 
 
@@ -82,7 +83,8 @@ describe('ManagePicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }];
     subject.picklistsForSystem = [{
       id: '123',
@@ -97,7 +99,8 @@ describe('ManagePicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }];
 
     fixture.detectChanges();
