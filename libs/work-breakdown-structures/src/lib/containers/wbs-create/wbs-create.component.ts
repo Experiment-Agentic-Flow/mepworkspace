@@ -210,16 +210,19 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (focusId) this.focusHelper.requestFocusOnId(focusId);
   }
 
+  estimateId: string;
+
   createWbs() {
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
     // For estimate WBS
-    if (this.clientInfo) {
-      wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
-      wbsTypeDto.clientId = this.clientInfo.clientId;
-      // Est "DW 10" on dev
-      //"11de3114-c254-4105-b373-c63a7e3b8c67"; 
+    //if (this.clientInfo) {
+    if (this.estimateId) {
+      //wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
+      //wbsTypeDto.clientId = this.clientInfo.clientId;
+      wbsTypeDto.wbsTypeClient = 1;
+      wbsTypeDto.clientId = this.estimateId;
     }
 
     let wbsCreateCollection = [];
