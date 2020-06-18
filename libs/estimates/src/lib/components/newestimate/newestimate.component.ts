@@ -8,7 +8,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
-import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails, Industry } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
 import { locale } from 'devextreme/localization';
@@ -51,6 +51,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   localizationLanguage = "en-US";
 
   region: Region;
+  industry: Industry;
 
   measurementLookup = {
     'US': MeasurementSystem.UsScale,
@@ -92,7 +93,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     estimateStateService.isCHLicense$.pipe(
       take(1)).subscribe(result => this.isCHLicense = result);
 
-    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
+    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.region = companySettings.region;
+
+      /// NOTE: Remove this hardcoded 'Mechanical' string here after fully wired-up to App Settings service ///
+      this.industry = companySettings.industry || 'Mechanical';
+
+    });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 
@@ -244,6 +251,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     }
 
     this.estimateViewModel.region = this.region;
+    this.estimateViewModel.industry = this.industry;
 
     // UPDATE
     if (result) {
