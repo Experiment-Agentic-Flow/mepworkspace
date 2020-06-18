@@ -319,14 +319,15 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
 
-  resetLocale(region) {
-    const language = this.appSettingsConfig.regionLocales[region];
+  resetLocale(language) {
     locale(language);
   }
 
   ngOnDestroy() {
     this.alive = false;
-    this.resetLocale(this.region);
+    // moved this line from resetLocale to be able to test the default case
+    const language = this.appSettingsConfig.regionLocales[this.region] || 'en-US';
+    this.resetLocale(language);
   }
 
   ngAfterViewInit() {
