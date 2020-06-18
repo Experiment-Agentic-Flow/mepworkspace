@@ -192,8 +192,8 @@ export class EstimateDataAccess {
             pendingAdds.forEach(pc => {
                 const estimateItem = pc.entity as EstimateItem;
 
-                estimateItem.id = pc.estimate.getNewRecordId();
-                estimateItem.order = pc.estimate.getNextEstimateItemOrder();
+                if ( ! estimateItem.order)
+                  estimateItem.order = pc.estimate.getNextEstimateItemOrder();
             });
 
             if (pendingAdds.length) {

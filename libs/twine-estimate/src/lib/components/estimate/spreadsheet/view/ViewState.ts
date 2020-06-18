@@ -677,7 +677,7 @@ export class ViewState {
     }
 
 
-    public deleteItemsByIds(ids: string[]) {
+    public removeGridRowsByIds(ids: string[]) {
         let rowIndexes = ids.map(id => this._viewTable.getRowIndexFromId(id));
         this._viewTable.removeViewRecsByIds(ids);
 
@@ -747,46 +747,64 @@ export class ViewState {
         let cells = this._grid.getSelectedCells();
 
         if (cells != undefined) {
-            //this.batchUpdating = true;
-            cells.forEach(cell => {
-                const column = this.columns[cell.colIndex];
+            try {
+                //this.batchUpdating = true;
+                // deleting cells is actually updating cells to the default "empty" value
+                this.viewRecManager.batchChangeBegin(BatchChangeType.Update);
+                
+                cells.forEach(cell => {
+                    const column = this.columns[cell.colIndex];
 
-                let dataType = column.dataType;
-                let value: number | string | boolean | Date;
+                    let dataType = column.dataType;
+                    let value: number | string | boolean | Date;
 
-                if (dataType == DataType.String)
-                    value = "";
-                else if (dataType == DataType.Number)
-                    value = 0;
-                else if (dataType == DataType.Boolean)
-                    value = false;
-                else if (dataType == DataType.Date)
-                    value = new Date(0);
+                    if (dataType == DataType.String)
+                        value = "";
+                    else if (dataType == DataType.Number)
+                        value = 0;
+                    else if (dataType == DataType.Boolean)
+                        value = false;
+                    else if (dataType == DataType.Date)
+                        value = new Date(0);
 
-                if (value != undefined) {
-                    const row = this.viewTable.getRowByIndex(cell.rowIndex);
-                    if (row && !ViewRow.isDummyRow(row) && row.dataItem) {
-                        const viewRec = row.dataItem as ViewRec;
-                        const method = "CellEdit";//// TODO: need standard way to name change methods
-                        const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
-                        this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                    if (value != undefined) {
+                        const row = this.viewTable.getRowByIndex(cell.rowIndex);
+                        if (row && !ViewRow.isDummyRow(row) && row.dataItem) {
+                            const viewRec = row.dataItem as ViewRec;
+                            const method = "CellEdit";//// TODO: need standard way to name change methods
+                            const recTypeId = this.viewTable.viewRecTypeId; // TODO, make this better
+                            this.applyUserChange(recTypeId, viewRec, column.fieldName, value, method);
+                        }
                     }
-                }
-            });
+                });
+            } finally {
+                this.viewRecManager.batchChangeEnd(BatchChangeType.Update);
+            }
             //this.batchUpdating = false;
             //this.updateMepEstimate();
         } else {
             let rows = this._grid.getSelectedRows();
             
             if (rows != undefined) {
-                rows.forEach(row => {
-                    if ( ! ViewRow.isDummyRow(row) && row.dataItem) {
-                        const viewRec = row.dataItem as ViewRec;
-                        this.deleteItemsByIds([viewRec.id])
-                        this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
-                    }
-                });
-                //this.updateMepEstimate();
+                const ids = [];
+
+                try {
+                    this.viewRecManager.batchChangeBegin(BatchChangeType.Delete);
+                    rows.forEach(row => {
+                        if (!ViewRow.isDummyRow(row) && row.dataItem) {
+                            const viewRec = row.dataItem as ViewRec;
+                            ids.push(viewRec.id);
+
+                            //this.deleteItemsByIds([viewRec.id])
+                            this.viewRecManager.rowWasDeleted(viewRec, "DeleteKey");
+                        }
+                    });
+                    //this.updateMepEstimate();
+                } finally {
+                    this.viewRecManager.batchChangeEnd(BatchChangeType.Delete);
+                }                    
+
+                this.removeGridRowsByIds(ids);
             }
         }
     }

@@ -6,9 +6,8 @@ import { EstimatesFacade } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpenseViewModel, GeneralExpensePayloadModel, LaborPayloadModel, 
   SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel, 
   FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Router } from '@angular/router';
 import { Directive, Input, Component } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import * as helper from '@angular/common';
@@ -30,6 +29,7 @@ class RouterLinkTestDoubleDirective {
   class LaborMockComponent {
     @Input() currencySymbol$: Observable<string>;
     @Input() currency$: Observable<string>;
+    @Input() subSection: string;
   }
 
   @Component({ template: '', selector: 'mep-equipmenttab' })
@@ -81,6 +81,7 @@ describe('CloseoutComponent', () => {
     LaborLandingShow () {},
     resetFinalPricing(){},
     updateTotals(){},
+    setCloseoutNavModel() {},
     get laborTotals() { return; },
     get equipment() { return; },
     get generalExpenses() { return; },
@@ -90,7 +91,8 @@ describe('CloseoutComponent', () => {
     get finalPricing$() { return of({footerTax:0}); },
     get equipment$() { return of(); },
     get generalExpense$() { return of(); },
-    get labor$() { return of();}
+    get labor$() { return of();},
+    get closeoutNavModel$() { return of(); }
   }
 
   const estimatesStub = <any>{
@@ -223,36 +225,15 @@ describe('CloseoutComponent', () => {
     expect(component.laborState).toEqual(_.cloneDeep(model));
   });
 
-  it('should subscribe to queryParamMap on ngOnInit if exists', ()=>{
-    // Arrange
-    const routeStub = <any>TestBed.get(ActivatedRoute);
-    const paramsStub = { params: { startTab: false} }
-    component.paramObj = null;
+  it('should call showPanel on ngOnInit in subscribe of closeoutNavModel', () => {
+    let model = { startTab: 'labor', subSection: null };
+    spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
+    const showSpy = spyOn(component, 'showPanel');
 
-    // Act
-    routeStub.queryParamMap = of(paramsStub);
     component.ngOnInit();
     fixture.detectChanges();
 
-    // Assert
-    expect(component.paramObj).not.toBeNull();
-  });
-
-  it('should subscribe to queryParamMap on ngOnInit if exists', ()=>{
-    // Arrange
-    const routeStub = <any>TestBed.get(ActivatedRoute);
-    const paramsStub = { params: { startTab: true} }
-    component.paramObj = null;
-    const panelSpy = spyOn(component, 'showPanel').and.callFake(()=>{});
-
-    // Act
-    routeStub.queryParamMap = of(paramsStub);
-    component.ngOnInit();
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.paramObj).not.toBeNull();
-    expect(panelSpy).toHaveBeenCalledWith(true);
+    expect(showSpy).toHaveBeenCalledWith( model.startTab, model.subSection );
   });
 
   it('should save equipment', () => {
@@ -607,7 +588,7 @@ describe('CloseoutComponent', () => {
 
   });
 
-  it('should showPanel when equipment passed', () => {
+  it('should showPanel when ge passed', () => {
 
     const panel = 'ge'
    // const spyshowLabor = spyOn(component, 'showLabor')
@@ -1062,13 +1043,14 @@ describe('CloseoutComponent', () => {
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
   });
 
-  it('ngOnDestroy() should set alive to false and call resetFinalPricing()', () => {
+  it('ngOnDestroy() should set alive to false and call methods', () => {
     // Arrange
     const fixture = TestBed.createComponent(CloseoutComponent);
     const component = fixture.componentInstance;
     component.alive = true;
     const closeoutFacadeStub = TestBed.get(CloseoutFacade);
     const resetSpy = spyOn(closeoutFacadeStub, 'resetFinalPricing');
+    const setSpy = spyOn(closeoutFacadeStub, 'setCloseoutNavModel');
 
     // Act
     component.ngOnDestroy();
@@ -1076,6 +1058,7 @@ describe('CloseoutComponent', () => {
 
     // Assert
     expect(resetSpy).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalled();
     expect(component.alive).toEqual(false);
   });
 });
