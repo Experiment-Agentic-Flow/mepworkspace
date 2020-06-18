@@ -41,12 +41,12 @@ describe('Spec01 - No results found tests', () => {
 
   it('Test01 ensure that "No results found" text is displayed when no results are found - takeoff page', async () => {
     await takeoffPage.openSearchAndCreateItemPopUp();
-    await searchText('TEST');
+    await searchText('TEST',false);
     expect(await searchAndCreateNewItemPopUpPage.isNoSearchResultDisplayed()).toBeTruthy();
   })
 
   it('Test02 ensure that "No results found" text is not displayed when results are found - takeoff page', async () => {
-    await searchText('Pipe');
+    await searchText('Pipe',false);
     expect(await searchAndCreateNewItemPopUpPage.isNoSearchResultDisplayed()).toBeFalsy();
     await searchAndCreateNewItemPopUpPage.cancelSearch();
   })
@@ -54,12 +54,12 @@ describe('Spec01 - No results found tests', () => {
   it('Test03 ensure that "No results found" text is displayed when no results are found - ticksheet page', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.openSearchAndCreateItemPopUp();
-    await searchText('TEST');
+    await searchText('TEST',false);
     expect(await searchAndCreateNewItemPopUpPage.isNoSearchResultDisplayed()).toBeTruthy();
   })
 
   it('Test04 ensure that "No results found" text is not displayed when results are found - ticksheet page', async () => {
-    await searchText('Pipe');
+    await searchText('Pipe',false);
     expect(await searchAndCreateNewItemPopUpPage.isNoSearchResultDisplayed()).toBeFalsy();
     await searchAndCreateNewItemPopUpPage.cancelSearch();
   })
