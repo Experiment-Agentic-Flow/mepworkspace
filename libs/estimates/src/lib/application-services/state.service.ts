@@ -5,4 +5,5 @@ export abstract class StateService {
     abstract isCHLicense$: Observable<boolean>;
     abstract featureScheduleItems$: Observable<boolean>;
     abstract featureMCAALabor$: Observable<boolean>;
+    abstract isEUContent$: Observable<boolean>;
 }

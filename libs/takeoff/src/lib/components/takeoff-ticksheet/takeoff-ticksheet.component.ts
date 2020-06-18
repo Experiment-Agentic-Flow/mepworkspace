@@ -164,6 +164,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   featureFlagData$ = this.ticksheetStateService.featureFlagData$;
   estimateId: string;
   isEUContent = false;
+  isCHLicense = false;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -340,6 +341,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.getContentProvider()
       .subscribe((provider) => {
         this.contentSearchService.addContentProvider(provider);
+    });
+
+    this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
+      if (isCHLicense) {
+        this.isCHLicense = isCHLicense;
+      }
     });
   }
 
@@ -1402,6 +1409,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancelContentSearch() {
     this.contentDataService.setSearchItemStatus(false);
+  }
+
+  ngAfterViewInit() {
+    if(this.isCHLicense) {
+      this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
+    }
   }
 
   @HostListener('window:mouseup', ['$event'])

@@ -15,7 +15,7 @@ import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
 import { Key } from '@grapecity/wijmo';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { Router, ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
@@ -437,7 +437,8 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('should reset to wbs page', () => {
-    let entity: WbsTypeEntities = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', isDefault: true, wbses: [] }];
+    let entity: WbsTypeEntities = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', isDefault: true, wbses: [],
+    wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(entity));
     component.libraryTypes = libraryType;
