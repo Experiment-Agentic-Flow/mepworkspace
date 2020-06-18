@@ -314,7 +314,8 @@ describe('TakeoffTicksheetComponent', () => {
     const ticksheetStateServiceStub: StateService = <any>{
       isUkLicense$: of(false),
       featureFlagData$: of(new FeatureToggleData()),
-      isEUContent$: of(false)
+      isEUContent$: of(false),
+      isCHLicense$: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -2538,22 +2539,22 @@ describe('TakeoffTicksheetComponent', () => {
       const existingSearchPopup = fixture.debugElement.nativeElement.querySelector('#contentSearchExistingModal');
       expect(existingSearchPopup).toBeTruthy();
     });
-    
+
     it('should NOT be configured to search any content when the feature flag is disabled', () => {
       const ticksheetStateService = TestBed.get(StateService) as StateService;
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
       const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
       contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
-      
+
       // Act
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
-      
+
       // Assert
       expect(contentSearchService.addContentProvider).not.toHaveBeenCalled();
     });
-  
+
     it('should be configured to search Mock content by default', () => {
       const ticksheetStateService = TestBed.get(StateService) as StateService;
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
@@ -2562,11 +2563,11 @@ describe('TakeoffTicksheetComponent', () => {
       contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
 
       const mockContentProviderConfig = TestBed.get(MockContentProviderConfig) as MockContentProviderConfig;
-  
+
       // Act
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
-      
+
       // Assert
       expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(mockContentProviderConfig);
     });
@@ -2580,11 +2581,35 @@ describe('TakeoffTicksheetComponent', () => {
       contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
 
       const luckinsProviderConfig = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
-  
+
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
-  
+
       expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(luckinsProviderConfig);
     })
+  });
+
+  it('should hide sizeId column when isCHLicense is true', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    fixture.detectChanges();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+  it('should not hide sizeId column when isCHLicense is false', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    fixture.detectChanges();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 });

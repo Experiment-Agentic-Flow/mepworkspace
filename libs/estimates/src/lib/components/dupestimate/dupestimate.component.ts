@@ -25,10 +25,8 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   hasMcaaMcaaToken$: BehaviorSubject<boolean>;
   disableLabor$: Observable<boolean>;
-  isUkLicense: boolean;
-  isCHLicense: boolean;
+  isEUContent: boolean;
   isMCaaAuthenticated = false;
-
   featureFlagData$ = this.licenseFacade.featureFlagData$;
 
   constructor(private estimateFacade: EstimatesFacade, private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private estimateStateService: StateService) {
@@ -40,11 +38,8 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     this.hasMcaaMcaaToken$ = new BehaviorSubject(false);
     this.disableLabor$ = new BehaviorSubject(false);
 
-    licenseFacade.isUkLicenseFlag$.pipe(
-      take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
-
-    estimateStateService.isCHLicense$.pipe(
-      take(1)).subscribe(result => this.isCHLicense = result);
+    estimateStateService.isEUContent$.pipe(
+      take(1)).subscribe(result => this.isEUContent = result);
 
     this.authFacade.mcaaAuthDetails$.pipe(
       takeWhile(() => this.alive)).subscribe(mcaaDetail => {
@@ -134,7 +129,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    if (this.isUkLicense) {
+    if (this.isEUContent) {
       this.duplicateForm.instance.itemOption('checkboxGroup.laborColumn', 'visible', false);
     }
   }

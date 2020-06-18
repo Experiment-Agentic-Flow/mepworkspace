@@ -6,7 +6,7 @@ import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcwor
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
-import {CommonModule} from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import * as _ from 'lodash';
@@ -20,13 +20,12 @@ describe('DirectlaborComponent', () => {
   let mockAptrinsic: AptrinsicService;
 
   const dummyPayload: LaborPayloadModel = {
-
     id: 'a',
     estimateId: '',
     rateType: 0,
-    crewItemList: [ { id: '', description: '', quantity: 1, cost: 1, burden: 1, fringe: 1, total: 1, delete: false } ],
+    crewItemList: [{ id: '', description: '', quantity: 1, cost: 1, burden: 1, fringe: 1, total: 1, delete: false }],
     indirectLaborCrewItemList: [],
-    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
+    blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
     directLaborCostTotal: 0,
@@ -41,13 +40,13 @@ describe('DirectlaborComponent', () => {
   }
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
+    translate() { },
     config: {
       availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
       reRenderOnLangChange: true
     },
-    getActiveLang() {},
+    getActiveLang() { },
     langChanges$: of()
   }
 
@@ -64,15 +63,13 @@ describe('DirectlaborComponent', () => {
     @Input() getValidValue: (newValue: any) => number;
   }
 
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     labor$: of(dummyPayload)
   }
 
-
-  mockAptrinsic = <any> {
-    aptrinsicTrack(event, params) {}
+  mockAptrinsic = <any>{
+    aptrinsicTrack(event, params) { }
   };
-
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -80,22 +77,21 @@ describe('DirectlaborComponent', () => {
         FormsModule,
         NgSelectModule,
         TranslocoTestingModule],
-      declarations: [ DirectlaborComponent,
+      declarations: [DirectlaborComponent,
         BlendedRateMockComponent,
         CrewRateMockComponent
       ],
 
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        {provide: AptrinsicService, useFactory: () => mockAptrinsic},
-        {provide: TranslocoService, useFactory: () => translocoServiceStub}
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: AptrinsicService, useFactory: () => mockAptrinsic },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ],
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
-
     fixture = TestBed.createComponent(DirectlaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -105,27 +101,26 @@ describe('DirectlaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('getLanguage should return en-US when set as current language', () => {
-    expect(component.getLanguage()).toEqual("en-US");
+  it('getLanguage should return en-US/en-GB when set as current language', () => {
+    const langCode = component.getLanguage().substr(0, 3);
+    expect(langCode).toEqual("en-");
   });
 
   it('should emit with switchLaborRate', () => {
-
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake( (e, p) => {});
+    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => { });
     component.laborModel = dummyPayload;
     spyOn(component.saveLabor, 'emit');
 
-    component.switchLaborRate( {value: 1} );
+    component.switchLaborRate({ value: 1 });
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
   it('should still emit with switchLaborRate if value is not 1', () => {
-
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake( (e, p) => {});
+    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => { });
     component.laborModel = dummyPayload;
     spyOn(component.saveLabor, 'emit');
 
-    component.switchLaborRate( {value: -1} );
+    component.switchLaborRate({ value: -1 });
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
@@ -144,14 +139,14 @@ describe('DirectlaborComponent', () => {
       total: 0
     };
 
-    component.laborModel = <any> { blended: foo};
+    component.laborModel = <any>{ blended: foo };
     const result = component.isBlendedFilledIn();
     expect(result).toBe(false);
   });
 
   it('should show calculated filled in as false', () => {
     const foo: LaborCrewItemModel = { id: '', description: '', quantity: 0, cost: 0, burden: 0, fringe: 0, total: 0, delete: false };
-    component.laborModel =  <any> {  crewItemList: [foo] };
+    component.laborModel = <any>{ crewItemList: [foo] };
     const result = component.isCalculatedFilledIn();
     expect(result).toBe(false);
   });
@@ -165,7 +160,7 @@ describe('DirectlaborComponent', () => {
 
   it('should show calculated filled as true', () => {
     component.laborModel = dummyPayload;
-    component.laborModel.crewItemList[0] = {id: '', description: '', quantity: 1, cost: 1, burden: 1, fringe: 1, total: 1, delete: false};
+    component.laborModel.crewItemList[0] = { id: '', description: '', quantity: 1, cost: 1, burden: 1, fringe: 1, total: 1, delete: false };
     const result = component.isCalculatedFilledIn();
     expect(result).toBe(true);
   });
@@ -182,7 +177,6 @@ describe('DirectlaborComponent', () => {
   });
 
   describe('onGetValidValue()', () => {
-
     it('should return 0 if input is null', () => {
       const mockInputValue = null;
       const result = component.onGetValidValue(mockInputValue);
@@ -210,7 +204,5 @@ describe('DirectlaborComponent', () => {
       fixture.detectChanges();
       expect(result).toEqual(12);
     });
-
   });
-
 });
