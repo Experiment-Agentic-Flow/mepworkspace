@@ -1,19 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { LuckinsSearchProvider } from './luckins-search-provider.adapter';
-import { LuckinsContentSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('LuckinsSearchProvider', () => {
-  const luckinsContentSearchServiceStub = <any>{
-    search() {}
+  const luckinsSearchServiceStub = <any>{
+    getContentData() {}
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [
-        LuckinsSearchProvider,
-        { provide: LuckinsContentSearchService, useFactory: () => luckinsContentSearchServiceStub }
-      ]
+      providers: [LuckinsSearchProvider, { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }]
     });
   });
 
@@ -24,15 +21,22 @@ describe('LuckinsSearchProvider', () => {
   });
 
   //This needs improvement in later development.
-  it("should return search results", () => {
+  it('should return search results', () => {
     const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-    const mockLuckinsContentSearchService = TestBed.get(LuckinsContentSearchService) as LuckinsContentSearchService;
-    mockLuckinsContentSearchService.search = jasmine.createSpy('search').and.returnValue(of([1, 2, 3, 4, 5, 6]));
+    const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+    mockLuckinsSearchService.getContentData = jasmine
+      .createSpy('getContentData')
+      .withArgs({ searchWords: 'searchTerm' })
+      .and.returnValue(of([1, 2, 3, 4, 5, 6]));
 
     const emits = [];
     subject.runSearchQuery({ searchTerm: 'searchTerm' }).subscribe(results => emits.push(results));
+    subject.pageSize = 6;
+    subject.runSearchQuery({ searchTerm: 'searchTerm' }).subscribe(results => emits.push(results));
 
     expect(emits[0].length).toEqual(5);
-    expect(emits[0]).toEqual([1,2,3,4,5]);
+    expect(emits[0]).toEqual([1, 2, 3, 4, 5]);
+    expect(emits[1].length).toEqual(6);
+    expect(emits[1]).toEqual([1, 2, 3, 4, 5, 6]);
   });
 });

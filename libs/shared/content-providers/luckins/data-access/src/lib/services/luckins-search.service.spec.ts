@@ -4,13 +4,15 @@ import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
-import { GridColumn, LuckinsSearchResultsViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
-import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { of } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { GridColumn } from '@hcworkspace/content-data';
+import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsConfig } from '../config/luckins.config';
 
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
