@@ -66,7 +66,12 @@
     "statusLabel": "Status",
     "WonTransferred": "Won (transferred)",
     "finalPricingNotification1": "But first, please complete the ",
-    "finalPricingNotification2": "Final Pricing section."
+    "finalPricingNotification2": "Final Pricing section.",
+    "editEstimateStatus": "L'estimation a bien été mise à jour",
+    "transferWonEstimate": "L'estimation a bien été transférée",
+    "estimateTransferError": "L'estimation n'a pas été transférée",
+    "estimateUpdated": "Estimation mise à jour",
+    "estimateCreated": "Estimation créée"
   },
   "menu": {
     "drawings": "Dessins",
@@ -188,7 +193,12 @@
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
-    }
+    },
+    "saveSummary": "Impossible d'enregistrer le résumé des informations",
+    "requestVendorQuote": "Demande de devis envoyé.",
+    "unableRequestVendorQuote": "Impossible de demander le devis du vendeur",
+    "loadSummary": "Erreur de chargement des articles tarifés",
+    "applyPricingUpdate": "Erreur d'application des mises à jour des prix"
   },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
@@ -207,7 +217,14 @@
     "deleteDrawing": "Supprimer le dessin",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "removeDrawing": "Supprimer le dessin",
-    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?"
+    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
+    "loadDrawings": "Erreur de chargement des dessins",
+    "convertDrawing": "Échec du traitement du dessin",
+    "deleteDrawingError": "Échec de la suppression du dessin:",
+    "editDrawingName": "Échec de la mise à jour du nom du dessin en ",
+    "editDrawingOrder": "Échec de la mise à jour de la commande de dessin",
+    "editDrawingScale": "Échec de la mise à jour de la mise à l'échelle du dessin en ",
+    "editDrawingRotation": "Échec de la mise à jour de la rotation du dessin en "
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste des éléments",
