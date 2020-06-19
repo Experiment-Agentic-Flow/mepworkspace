@@ -15,6 +15,8 @@ export class FileUploadComponent {
   @Output() uploadAborted = new EventEmitter<void>();
   @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
 
+  fileArray = [];
+
   onUploadStarted(event: any) {
     event.file['id'] = Math.random();
     this.uploadStarted.emit();
@@ -56,15 +58,20 @@ export class FileUploadComponent {
     });
   }
 
-  onValueChanged(event: { value: any[]; component: { option: (arg0: string) => any; }; }) {
-    const file = event.value[0];
-    const extension = file.name.substr(file.name.indexOf("."), file.name.length);
-    const allowedExtensions = event.component.option("allowedFileExtensions");
-    if (allowedExtensions.filter(function (item) { return item == extension}).length == 0) {
-      this.uploadInvalidType.emit({
-        fileType: extension
-      });
-    }
+  onValueChanged(event) {
+    event.value.forEach(file => {
+      if(this.fileArray.indexOf(file.name) != -1) {
+        return;
+      }
+      this.fileArray.push(file.name);
+      const extension = file.name.substr(file.name.lastIndexOf("."), file.name.length);
+      const allowedExtensions = event.component.option("allowedFileExtensions");
+      if (allowedExtensions.filter(function (item) { return item == extension}).length == 0) {
+        this.uploadInvalidType.emit({
+          fileType: extension
+        });
+      }
+    });
   }
 }
 
