@@ -4,13 +4,15 @@
         <div class="attribute-type col-auto">{{title}}</div>
     </div>
     <ng-container *ngIf="expanded">
-        <div class="attribute-breadcrumb row">{{breadcrumb}}</div>
-        <input type="text" class="text row" (keyup)="onKeyUpTextEdit($event)"/>
+        <ng-container *ngFor="let breadcrumb of breadcrumbs; let i=index">
+            <div class="attribute-breadcrumb row" (click)="clickBreadcrumb(i)">{{breadcrumb.text}}</div>
+        </ng-container>
+        <input type="text" class="text row" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit()"/>
         <ul class="attribute-drill-wbs-items col">
-            <li class="attribute-drill-wbs-item row" tabindex="0" (click)="onClickWbs(-1)">
+            <li class="attribute-drill-wbs-item row" tabindex="0" (click)="clickWbs(-1)">
                 (unassigned)
             </li>
-            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.wbsItemsList; let i = index" tabindex="0" (click)="onClickWbs(i)">
+            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.wbsItemsList; let i = index" tabindex="0" (click)="clickWbs(i)">
                 {{wbs.code + " " + wbs.name}}
             </li>
         </ul>
