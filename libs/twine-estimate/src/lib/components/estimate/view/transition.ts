@@ -368,15 +368,30 @@ export class Transition {
                         if (wbsType[key] == undefined && wbsTypeDto[key] != undefined)
                             wbsType[key] = wbsTypeDto[key];
                     });
-
+                    
+                    let parentRecord :WbsTypeDto;
                     if (wbsType.parentWbsTypeId) {
                         let wbsHierachy = this.wbsTypeDtos.firstOrDefault(wth => !wth.parentWorkBreakDownTypeId && wth.rootWorkBreakDownTypeId == wbsTypeDto.rootWorkBreakDownTypeId)
                         if (wbsHierachy)
-                            wbsType.wbsHierarchyId = wbsHierachy.id;
+                        {
+                            wbsType.wbsHierarchyId = wbsHierachy.id;                            
+                            parentRecord = wbsHierachy;
+                        }
                     }
-                    
-                    wbsTypes.push(wbsType);
-
+                    if(parentRecord)
+                    {
+                        if(parentRecord.isOnline)
+                        {
+                            wbsTypes.push(wbsType);
+                        }
+                    }
+                    else
+                    {
+                        if(wbsTypeDto.isOnline)
+                        {
+                            wbsTypes.push(wbsType);
+                        }
+                    }                
                 });
 
             } catch (error) {
