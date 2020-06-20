@@ -59,8 +59,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       this._finalPricingPayloadModel = value;
     }
     else {
-      this._finalPricingPayloadModel.id = value.id;
-      this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
+      if (this._finalPricingPayloadModel){    
+        this._finalPricingPayloadModel.id = value.id;
+        this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
+      }
     }
   }
   get finalPricingPayloadModel(){
@@ -113,8 +115,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
     this.closeoutFacade.finalPricing$.pipe( takeWhile(() => this.alive) )
       .subscribe(data => {
-        this.finalPricingPayloadModel = _.cloneDeep(data);
-        this.finalPricingState = data;
+        if (data){      
+          this.finalPricingPayloadModel = _.cloneDeep(data);
+          this.finalPricingState = data;
+        }
       })
 
     this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate('closeout.header.rentalEquipment');
