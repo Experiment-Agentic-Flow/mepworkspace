@@ -1,4 +1,4 @@
-
+import { Injectable } from "@angular/core";
 import { EstimateItem } from "../spreadsheet/data/EstimateItem";
 import { CostType } from "../spreadsheet/data/CostType";
 import { CostItem } from "../spreadsheet/data/CostItem";
@@ -44,7 +44,7 @@ import { MEPEstimateDto  } from "@hcworkspace/twine-persist";
 // 
 //  NOTE: ithis is a bit messy at the momeent.  This will be reorganized!
 //
-
+@Injectable({ providedIn: "root" })
 export class Transition {
     private _estimate: Estimate;
     private allFields: FieldInfo[] = [];
@@ -53,7 +53,6 @@ export class Transition {
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
     private wbsItemDtos: WbsItemDto[];
-    private unsubscribe = new Subject<void>();
 
     constructor(
         public viewStatePreMep: ViewState,
