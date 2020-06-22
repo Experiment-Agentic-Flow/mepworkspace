@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, WbsTypeService, FeatureFacade } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, WbsTypeService, FeatureFacade, WbsService } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { ElementRef } from '@angular/core';
@@ -82,6 +82,11 @@ describe('AddEstimateItemComponent', () => {
       getWbsTypes() { return of([]); }
     };
 
+    const wbsServiceStub =<any>{
+      get() { return of([]); },
+      getWbses() { return of([]); }
+    };
+
     const featureFacadeStub = <any>{
       get featureFlagData$() {
         return of({});
@@ -119,6 +124,7 @@ describe('AddEstimateItemComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
       ]
     }).compileComponents();
