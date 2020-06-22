@@ -1,3 +1,5 @@
+import { LocalesRecord } from "@hcworkspace/data-models/estimate-models";
+
 export const environment = {
   env: "dev",
   isUnitTestEnvironment: false,
@@ -41,6 +43,7 @@ export const environment = {
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   ipServiceURI: "https://api.ipify.org?format=json",
   ampURI: "https://ecom-stg.trimblepaas.com/account",
+  regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://dev-services.trimbleplatform.ninja/units",

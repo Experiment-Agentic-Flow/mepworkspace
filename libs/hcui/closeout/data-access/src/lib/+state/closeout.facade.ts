@@ -73,6 +73,10 @@ export class CloseoutFacade {
   private showDefineBreakdownDDL:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onshowDefineBreakdownDDL = this.showDefineBreakdownDDL.asObservable();
 
+  // Used to "route" from grandchild component (eg, mep-finallabordetail), can click link with payload for showPanel() in grandparent closeout component
+  private closeoutNavModel: BehaviorSubject<any> = new BehaviorSubject({ startTab: 'labor', subSection: null });
+  closeoutNavModel$ = this.closeoutNavModel.asObservable();
+
   LaborLandingShow(isLaborLanding: boolean){
     this.showLaborLanding.next(isLaborLanding);
   }
@@ -214,4 +218,9 @@ export class CloseoutFacade {
   raiseApiError(errorMessage: any){
     this.store.dispatch(new ApiErrorCloseout(errorMessage));
   }
+
+  setCloseoutNavModel(closeoutNavModel: {}) {
+    this.closeoutNavModel.next(closeoutNavModel);
+  }
+
 }
