@@ -121,9 +121,9 @@ const getNewRun = createSelector(
   }
 );
 
-const getIsThicksheetCollapsed = createSelector(
+const getIsTicksheetCollapsed = createSelector(
   getTakeoffState,
-  (state: TakeoffState) => state.isThicksheetCollapsed
+  (state: TakeoffState) => state.isTicksheetCollapsed
 );
 
 export const takeoffQuery = {
@@ -142,5 +142,5 @@ export const takeoffQuery = {
   getRunActive,
   getRunValid,
   getNewRun,
-  getIsThicksheetCollapsed
+  getIsTicksheetCollapsed
 };

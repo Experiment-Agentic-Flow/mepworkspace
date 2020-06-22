@@ -43,7 +43,7 @@ describe('TakeoffFacade', () => {
       takeoffDeleting: false,
       runActive: false,
       runValid: false,
-      isThicksheetCollapsed: false
+      isTicksheetCollapsed: false
     });
   });
 

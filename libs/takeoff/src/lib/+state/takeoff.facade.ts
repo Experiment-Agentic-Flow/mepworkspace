@@ -24,7 +24,7 @@ export class TakeoffFacade {
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
   takeoffSaving$ = this.store.select(takeoffQuery.getTakeoffSaving);
   takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
-  isTicksheetCollapsed$ = this.store.select(takeoffQuery.getIsThicksheetCollapsed);
+  isTicksheetCollapsed$ = this.store.select(takeoffQuery.getIsTicksheetCollapsed);
 
   runActive$ = this.store.select(takeoffQuery.getRunActive);
   newRun$ = this.store.select(takeoffQuery.getNewRun);
