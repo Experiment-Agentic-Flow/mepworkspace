@@ -225,6 +225,26 @@ describe('CloseoutComponent', () => {
     expect(component.laborState).toEqual(_.cloneDeep(model));
   });
 
+  it('should update finalPricingState on ngOnInit', () => {
+    let model = {id: "1", footerTax: 0, footerProjectTotal: undefined} as FinalPricingPayloadModel;    
+    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of(model));
+    component.finalPricingState = null;
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.finalPricingPayloadModel).toEqual(_.cloneDeep(model));
+    expect(component.finalPricingState).toEqual(model);
+  });
+
+  it('should not update finalPricingState without receiving data on ngOnInit', () => {
+    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(of(undefined));
+    component.finalPricingState = null;
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.finalPricingState).toBeNull();
+  });
+
   it('should call showPanel on ngOnInit in subscribe of closeoutNavModel', () => {
     let model = { startTab: 'labor', subSection: null };
     spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));

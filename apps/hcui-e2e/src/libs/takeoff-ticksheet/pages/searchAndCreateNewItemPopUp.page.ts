@@ -9,7 +9,8 @@ export enum ContentSearchGridColumns {
   "Per" = "per",
 }
 export class SearchAndCreateNewItemPopUpPage {
-  searchAndCreateNewItemPopUp = browser.element(by.cssContainingText("div.popup-center-title", "Let's see if this item already exists"));
+  searchAndCreateNewItemPopUp = browser.element(by.cssContainingText("div.popup-center-title","Let's see if this item already exists"));
+
   searchInputBox = browser.element(by.id('contentSearchInput'));
   searchButton = browser.element(by.id('btnSearch'));
   clearButton = browser.element(by.id('btnClear'));
@@ -21,6 +22,8 @@ export class SearchAndCreateNewItemPopUpPage {
   headerRowTable = this.contentSearchResultsGrid.element(by.css('[class^="dx-datagrid-headers"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   headerRow = this.headerRowTable.element(by.css('tr[class^="dx-row dx-column-lines"]'));
   allColumnsInHeaderRow = this.headerRow.all(by.tagName('td'));
+
+  noResultsFound = browser.element(by.cssContainingText('span.dx-datagrid-nodata','No results found'));
 
   getGridCell(rowIndex: number, column): ElementFinder {
     return this.contentSearchResultsGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
@@ -44,28 +47,15 @@ export class SearchAndCreateNewItemPopUpPage {
     await this.cancelButton.click();
   }
 
-  async isSearchInputBoxDisplayed(): Promise<boolean> {
-    return await this.searchInputBox.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
+  async clickOnSearchButton(): Promise<void> {
+    await this.searchButton.click();
   }
 
-  async isSearchButtonDisplayed(): Promise<boolean> {
-    return await this.searchButton.isDisplayed().then(() => {
+  async isNoSearchResultDisplayed(): Promise<boolean> {
+    return await this.noResultsFound.isDisplayed().then(()=>{
       return true;
-    }, () => {
+    },()=>{
       return false;
     })
-  }
-
-  async getAllColumnNames(): Promise<string[]> {
-    const columnNames: string[] = [];
-    for (let i = 0; i <= await this.allColumnsInHeaderRow.count() - 1; i++) {
-      const columnName = await this.allColumnsInHeaderRow.get(i).getText();
-      columnNames.push(columnName);
-    }
-    return columnNames;
   }
 }

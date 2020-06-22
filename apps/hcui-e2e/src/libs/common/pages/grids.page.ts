@@ -22,7 +22,7 @@ export class GridsPage {
         let allColumnsInHeaderRow: ElementArrayFinder;
 
         if(grid === Grids.ContentSearchGrid){
-            allColumnsInHeaderRow = searchAndCreateNewItemPopUpPage.allColumnsInHeaderRow
+            allColumnsInHeaderRow = searchAndCreateNewItemPopUpPage.allColumnsInHeaderRow;
         }
 
         const columnNames: string[] = [];
