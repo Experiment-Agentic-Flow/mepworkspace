@@ -113,7 +113,7 @@
             <ng-select
               id="newTakeoffSizeId"
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
-              [ngClass]="isTooltipVisible ? 'show-tooltip' : ''"
+              [ngClass]="sizeWarningVisible ? 'show-tooltip' : ''"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
               [items]="sizes"
@@ -124,7 +124,7 @@
               (change)="addNewTakeoffSizeChanged($event)"
               (close)="addNewTakeoffItemClose($event)"
               (keydown.enter)="createNewSize()"
-              (keypress)="addNewTakeoffItemKeidown($event)"
+              (keypress)="addNewTakeoffItemKeydown($event)"
               [clearable]="false"
             >
             </ng-select>
@@ -134,7 +134,7 @@
             <ng-select
               id="newTakeoffSizeId"
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
-              [ngClass]="isTooltipVisible ? 'show-tooltip' : ''"
+              [ngClass]="sizeWarningVisible ? 'show-tooltip' : ''"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
               [items]="sizes"
@@ -145,7 +145,7 @@
               (change)="addNewTakeoffSizeChanged($event)"
               (close)="addNewTakeoffItemClose($event)"
               (keydown.enter)="createNewSize()"
-              (keypress)="addNewTakeoffItemKeidown($event)"
+              (keypress)="addNewTakeoffItemKeydown($event)"
               [clearable]="false"
             >
               <ng-template ng-footer-tmp let-search="searchTerm">
@@ -156,12 +156,12 @@
             </ng-select>
           </div>
 
-          <div *ngIf="showNewTakeoffForm" >
+          <div *ngIf="showNewTakeoffForm" id="sizeWarningVisible">
             <dx-tooltip
               container="#gridTakeOffSizeContainer"
-              [closeOnOutsideClick]="!isTooltipVisible"
-              (onHidden)="isTooltipVisible = false;"
-              [visible]="isTooltipVisible"
+              [closeOnOutsideClick]="!sizeWarningVisible"
+              (onHidden)="sizeWarningVisible = false;"
+              [visible]="sizeWarningVisible"
               position="top"
               target="#newTakeoffSizeId">
               <div *dxTemplate="let data of 'content'">
