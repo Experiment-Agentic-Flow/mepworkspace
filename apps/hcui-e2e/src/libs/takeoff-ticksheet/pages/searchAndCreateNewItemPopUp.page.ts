@@ -2,11 +2,16 @@ import { browser, by } from "protractor";
 
 export class SearchAndCreateNewItemPopUpPage {
   searchAndCreateNewItemPopUp = browser.element(by.cssContainingText("div.popup-center-title","Let's see if this item already exists"));
+
   searchInputBox = browser.element(by.id('contentSearchInput'));
   searchButton = browser.element(by.id('btnSearch'));
   clearButton = browser.element(by.id('btnClear'));
   cancelButton = browser.element(by.id('btnCancel'));
+
   contentSearchResultsGrid = browser.element(by.id('contentSearchResultsGrid'));
+
+  noResultsFound = browser.element(by.cssContainingText('span.dx-datagrid-nodata','No results found'));
+
   headerRowTable = this.contentSearchResultsGrid.element(by.css('[class^="dx-datagrid-headers"]')).element(by.css('table[class^="dx-datagrid-table"]'));
   headerRow = this.headerRowTable.element(by.css('tr[class^="dx-row dx-column-lines"]'));
 
@@ -30,4 +35,18 @@ export class SearchAndCreateNewItemPopUpPage {
   async cancelSearch(): Promise<void> {
     await this.cancelButton.click();
   }
+
+  async clickOnSearchButton(): Promise<void> {
+    await this.searchButton.click();
+  }
+
+  async isNoSearchResultDisplayed(): Promise<boolean> {
+    return await this.noResultsFound.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+
 }

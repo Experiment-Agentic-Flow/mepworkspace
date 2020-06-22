@@ -3,5 +3,5 @@ import { Observable } from "rxjs";
 
 export interface ISearchResultsPanelComponent {
   config: ResultsComponentConfig
-  searchResults: Observable<any[]>;
+  searchResults$: Observable<any[]>;
 }

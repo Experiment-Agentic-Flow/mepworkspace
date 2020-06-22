@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
 export class ResultsGridComponent implements ISearchResultsPanelComponent {
 
   @Input() config: ResultsComponentConfig;
-  @Input() searchResults: Observable<any[]>;
+  @Input() searchResults$: Observable<any[]>; 
 
   constructor() { }
 }
