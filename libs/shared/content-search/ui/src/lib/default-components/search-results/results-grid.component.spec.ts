@@ -27,7 +27,6 @@ describe('ResultsGridComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ResultsGridComponent);
     component = fixture.componentInstance;
-    component.searchResults = undefined;
     component.config = { columnDefinitions: [] };
     fixture.detectChanges();
   });
