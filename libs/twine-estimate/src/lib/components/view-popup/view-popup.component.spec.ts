@@ -92,7 +92,8 @@ describe(ViewPopupComponent.name, () => {
     let views = [ViewInfo.create(ViewInfoType.User, 'User1', '1'), ViewInfo.create(ViewInfoType.User, 'User2', '2')];
     component.init(MoreKeys.Duplicate, views[0], views);
     component.name.value = 'User2';
-    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.validateNameBlur()).toBeTruthy();
+    expect(component.checkNames(component.name.value.toLocaleLowerCase())).toBeFalsy();
     expect(component.name.errorCode).toBe('viewAlreadyExists');
   });
 
@@ -103,7 +104,8 @@ describe(ViewPopupComponent.name, () => {
     component.init(ViewInfoKeys.SaveAs, views[0], views);
     component.name.value = 'User2';
 
-    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.validateNameBlur()).toBeTruthy();
+    component.onOk();
     // Commented out following line since above is called 2nd time, setting errorCode to ''
     //expect(component.name.errorCode).toBe('viewReplacePrompt');
     expect(component.replacingId).toBeDefined();

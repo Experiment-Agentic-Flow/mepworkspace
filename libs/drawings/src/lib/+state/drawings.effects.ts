@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import { concatMap, skip, catchError, mergeMap, mapTo, map, filter, take } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo, map, take } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/utils-common';
 import {
@@ -70,7 +70,7 @@ export class DrawingsEffects {
       );
     },
     onError: (action: LoadDrawings, error) => {
-      this.toastService.error('Error loading drawings');
+      this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
       return new DrawingsLoadError(error);
     }
   });
@@ -82,7 +82,7 @@ export class DrawingsEffects {
         .pipe(mergeMap(() => [new LoadDrawings(), new ConvertDrawingSuccess(action.convertId)]))
     },
     onError: (action: ConvertDrawing, error) => {
-      this.toastService.error('Failed to process drawing' + action.filename);
+      this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
       return new ConvertDrawingError(error, action.convertId);
     }
   });
@@ -92,7 +92,7 @@ export class DrawingsEffects {
     ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
     concatMap((action) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
     catchError(err => {
-      this.toastService.error('Failed to delete drawing:');
+      this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
       return of(new LoadDrawings());
     })
   );
@@ -106,7 +106,7 @@ export class DrawingsEffects {
         .pipe(
           skip(1),
           catchError(err => {
-            this.toastService.error('Failed to update the drawing name to ' + action.newName);
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + action.newName);
             return of(new EditDrawingNameError(action.drawingId, action.oldName));
           })
         );
@@ -120,7 +120,7 @@ export class DrawingsEffects {
       return this.drawingService.updateDrawingOrder(action.id, action.newValue).pipe(
         skip(1),
         catchError(err => {
-          this.toastService.error('Failed to update the drawing order');
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingOrder'));
           return of(new EditDrawingOrderError(action.id, action.oldValue));
         })
       )
@@ -134,7 +134,7 @@ export class DrawingsEffects {
       return this.drawingService.updateDrawingScale(action.drawingId, action.newScale).pipe(
         skip(1), // ignore the OK response but still return an error observable if necessary.
         catchError(err => {
-          this.toastService.error('Failed to update the drawing scale to ' + action.newScale);
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale);
           return of(new EditDrawingScaleError(action.drawingId, action.oldScale));
         }),
       );
@@ -148,7 +148,7 @@ export class DrawingsEffects {
       return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(
         skip(1), // ignore the OK response but still return an error observable if necessary.
         catchError(err => {
-          this.toastService.error('Failed to update the drawing rotation to ' + action.newRotation);
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingRotation') + action.newRotation);
           return of(new EditDrawingRotationError(action.drawingId, action.oldRotation));
         }),
       );
@@ -157,7 +157,7 @@ export class DrawingsEffects {
 
   @Effect()
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
-    run: (action: LoadDrawingScales, state: any) => {   
+    run: (action: LoadDrawingScales, state: any) => {
       const isMetric: boolean = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId).measurementSystem.startsWith("Metric");
       const selectedDrawingId = state.drawings.selectedId;
         return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId)

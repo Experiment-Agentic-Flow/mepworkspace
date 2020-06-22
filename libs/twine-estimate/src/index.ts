@@ -8,6 +8,7 @@ export * from './lib/components/add-estimate-item/estimate-wbs-items/estimate-wb
 export * from './lib/components/add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 export * from './lib/components/add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 export * from './lib/components/add-estimate-item/takeoff-items/takeoff-items.component';
+export * from './lib/components/add-estimate-item/attributes/attribute/attribute.component';
 export * from './lib/components/view-manager/view-manager.component';
 export * from './lib/components/estimate/insert-column/insert-column.component';
 export * from './lib/components/estimate/estimate.component';

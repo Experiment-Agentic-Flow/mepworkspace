@@ -24,21 +24,21 @@ import {
   SaveAndRefreshPage,
   RequestVendorQuote,
   RequestVendorQuoteSent,
-  RequestVendorQuoteError,
-  SummarySaved
+  RequestVendorQuoteError
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PricedItem } from '../models/priced-item.model';
 import { Drawing } from '@hcworkspace/drawings';
+import { TranslocoService } from '@ngneat/transloco';
 
 
 describe('SummaryEffects', () => {
   let actions$: Observable<any>;
-  const ERROR_MSG = 'No Error Available'; 
+  const ERROR_MSG = 'No Error Available';
   const createDrawings = (id: string, name = '', estimateId = ''): Drawing => (<any>{
     id: id,
     name: name,
@@ -89,7 +89,7 @@ describe('SummaryEffects', () => {
       loaded: true
     }
     }
- 
+
 
   beforeEach(() => {
 
@@ -102,7 +102,17 @@ describe('SummaryEffects', () => {
     const toastServiceStub = <any>{
       error(message: string) { },
       success() {}
-    }
+    };
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() { },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    };
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -112,6 +122,7 @@ describe('SummaryEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useValue: {} },
         { provide: LogsFacade, useValue: { saveLog: () => { } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         provideMockStore({ initialState }),
         DataPersistence,
         provideMockActions(() => actions$)]
@@ -126,7 +137,7 @@ describe('SummaryEffects', () => {
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
       const config: StateService = TestBed.get(StateService);
       config.selectedEstimateId$ = of('estimate-id');
-     
+
       const getSummarySpy = spyOn(summaryService, 'getSummaryWithDrawings');
 
       actions$ = hot('-a-|', { a: new LoadSummary() });
@@ -215,6 +226,9 @@ describe('SummaryEffects', () => {
       const toastServiceStub = TestBed.get(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       summaryService.putSummaryWithDrawings = () => throwError('error loading priced items');
 
       actions$ = hot('a', { a: new SaveSummary() });
@@ -224,7 +238,7 @@ describe('SummaryEffects', () => {
       );
 
       expect(toastSpy).toHaveBeenCalled();
-
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -249,6 +263,9 @@ describe('SummaryEffects', () => {
       const toastServiceStub = TestBed.get(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
 
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       summaryService.putSummaryWithDrawings = () => throwError('error loading priced items');
 
       actions$ = hot('a', { a: new SaveAndRefreshPage() });
@@ -258,6 +275,7 @@ describe('SummaryEffects', () => {
       );
 
       expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
