@@ -58,7 +58,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   manualEdit = false;
   showNewTakeoffForm = false;
   openSystem = false;
-  isTooltipVisible = false;
+  sizeWarningVisible = false;
 
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
@@ -206,9 +206,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.onEndNewTakeoff.emit(includes);
   }
 
-  isDisplayTooltip(){
+  displaySizeWarning(){
     if (this.newTakeoff.itemId !==null && this.newTakeoff.itemId !== '' && !this.newTakeoff.sizeId) {
-      this.isTooltipVisible = true;
+      this.sizeWarningVisible = true;
       setTimeout(() => {
         this.sizesSelectBoxNgNewTakeoff.focus();
       });
@@ -218,8 +218,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   cancelNewTakeoff() {
-    if (!this.isDisplayTooltip()){
-      this.isTooltipVisible = false;
+    if (!this.displaySizeWarning()){
+      this.sizeWarningVisible = false;
       this.resetNewTakeoff();
       this.onCancelNewTakeoff.emit();
     }
@@ -269,27 +269,27 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   addNewTakeoffItemChanged(event) {
     if (event) {
-      this.isTooltipVisible = false;
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffItemChanged.emit(event);
     }
   }
 
   addNewTakeoffItemClose(event) {
-    this.isDisplayTooltip();
+    this.displaySizeWarning();
   }
 
-  addNewTakeoffItemKeidown(event) {
-    this.isTooltipVisible = false;
+  addNewTakeoffItemKeydown(event) {
+    this.sizeWarningVisible = false;
   }
 
 
   addNewTakeoffSizeChanged(event) {
     if (event && event.value) {
-      this.isTooltipVisible = false;
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffSizeChanged.emit(event);
     }
     else {
-      this.isTooltipVisible = false;
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffSizeChanged.emit({value: event}); // ng-select emits only the change value
     }
     this.tbNewTakeoffQuantity.instance.focus();

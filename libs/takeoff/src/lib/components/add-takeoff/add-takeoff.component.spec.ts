@@ -281,7 +281,7 @@ describe('AddTakeoffComponent', () => {
 
       subject.addNewTakeoffSizeChanged({value: '1/2' });
 
-      expect(subject.isTooltipVisible).toBeFalsy();
+      expect(subject.sizeWarningVisible).toBeFalsy();
 
       expect(spySizeChanged).toHaveBeenCalled();
     });
@@ -296,7 +296,7 @@ describe('AddTakeoffComponent', () => {
 
       subject.addNewTakeoffSizeChanged({});
 
-      expect(subject.isTooltipVisible).toBeFalsy();
+      expect(subject.sizeWarningVisible).toBeFalsy();
 
       expect(spySizeChanged).toHaveBeenCalled();
     });
@@ -362,14 +362,14 @@ describe('AddTakeoffComponent', () => {
 
   });
 
-  describe('isDisplayTooltip()', () => {
+  describe('displaySizeWarning()', () => {
     it('should have a function that display tooltip', ()=>{
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
       subject.ngOnInit();
       subject.newTakeoff.itemId="1";
       subject.newTakeoff.sizeId = null;
-      subject.isDisplayTooltip();
-      expect(subject.isTooltipVisible).toBeTruthy();
+      subject.displaySizeWarning();
+      expect(subject.sizeWarningVisible).toBeTruthy();
     });
 
     it('should have a function that not display tooltip', ()=>{
@@ -377,14 +377,14 @@ describe('AddTakeoffComponent', () => {
       subject.ngOnInit();
       subject.newTakeoff.itemId="1";
       subject.newTakeoff.sizeId = "1";
-      const isDisplay = subject.isDisplayTooltip();
-      expect(subject.isTooltipVisible).toBeFalsy();
+      const isDisplay = subject.displaySizeWarning();
+      expect(subject.sizeWarningVisible).toBeFalsy();
       expect(isDisplay).toBeFalsy();
     });
   });
 
   describe('addNewTakeoffItemClose()', () => {
-    it('should call isDisplayTooltip()', () => {
+    it('should call displaySizeWarning()', () => {
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
       subject.ngOnInit();
       subject.newTakeoff.itemId="1";
@@ -392,18 +392,18 @@ describe('AddTakeoffComponent', () => {
 
       subject.addNewTakeoffItemClose(null);
 
-      expect(subject.isTooltipVisible).toBeTruthy();
+      expect(subject.sizeWarningVisible).toBeTruthy();
     })
   });
 
-  describe('addNewTakeoffItemKeidown()', () => {
-    it('should call isDisplayTooltip()', () => {
+  describe('addNewTakeoffItemKeydown()', () => {
+    it('should call displaySizeWarning()', () => {
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
       subject.ngOnInit();
 
-      subject.addNewTakeoffItemKeidown(null);
+      subject.addNewTakeoffItemKeydown(null);
 
-      expect(subject.isTooltipVisible).toBeFalsy();
+      expect(subject.sizeWarningVisible).toBeFalsy();
     })
   });
 
