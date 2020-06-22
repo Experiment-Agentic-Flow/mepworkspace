@@ -3,7 +3,7 @@ import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, switchMap } from 'rxjs/operators';
 import { ISearchResultsPanelComponent } from 'libs/shared/content-search/ui/src/lib/interfaces/results-panel-component';
 
 @Component({
@@ -40,10 +40,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   bindComponentInputs(component: ISearchResultsPanelComponent) {
-    this.contentSearchFacade.searchResults$.pipe(
-      takeWhile(() => this.isAlive)
-    )
-      .subscribe(results => component.searchResults = results);
+    component.searchResults$ = this.contentSearchFacade.searchResults$;
   }
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
