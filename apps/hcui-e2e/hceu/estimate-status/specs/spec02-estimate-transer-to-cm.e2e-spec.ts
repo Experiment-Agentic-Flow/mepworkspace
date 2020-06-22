@@ -26,6 +26,7 @@ describe('Verify Estimate Status for UK specific user', () => {
     await drawingsPage.clickSelectSystemButton();
     await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
     await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.itemName], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+    await tickSheetPage.clickMenuButton();
     await tickSheetPage.clickBackToEstimateButton(estimateName);
     done();
   });
