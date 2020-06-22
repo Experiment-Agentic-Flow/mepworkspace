@@ -91,6 +91,7 @@ import * as wijmo from '@grapecity/wijmo';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import * as env from '../environments/environment';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -161,9 +162,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
-    // !env.production ? StoreDevtoolsModule.instrument() : [],
-    StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
-    // we'll have to revisit prior to release
+    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
