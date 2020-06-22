@@ -56,17 +56,9 @@
       <div class="col h-100">
 
         <!-- Context menu -->
-        <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'"
-          (initialized)="menuInit(ctxMenu)" [dropDownCssClass]="'ctx-menu'" (itemClicked)="menuItemClicked(ctxMenu)">
+        <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'" [dropDownCssClass]="'ctx-menu'"
+          (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
         </wj-menu>
-
-        <!-- Estimate grid -->
-        <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <!-- <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
-          (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="true"> 
-          [allowDragging]="false" 
-        -->
 
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid()"
           [autoRowHeights]="false" [selectionMode]="selectionMode" 
@@ -191,19 +183,20 @@
 
     <!-- Work in progress
     <div class="row">
-      <twine-spreadsheet [data]="data">Loading Spreadsheet...</twine-spreadsheet>
+      <twine-spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
     </div>-->
+    <!-- TODO: Move to spreadsheet -->
+    <hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"
+      [style]="insertColumnModalStyle" #insertColumnModal>
+      <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
+      </hcworkspace-insert-column>
+    </hcworkspace-bs-component-modal>
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       [class]="['h-100', 'p-4']" #estimateAddItemPopup>
       <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [attributeWbsTypeIds]="attributeWbsTypeIds" [estimateId]="estimate?.id"
         (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
         (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
-    </hcworkspace-bs-component-modal>
-    <hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"
-      [style]="insertColumnModalStyle" #insertColumnModal>
-      <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
-      </hcworkspace-insert-column>
     </hcworkspace-bs-component-modal>
   </div>
 </div>
