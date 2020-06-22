@@ -12,26 +12,27 @@ describe('ResultsPanelComponent', () => {
 
   beforeEach(async(() => {
     const componentCreatorServiceStub = <any>{
-      loadComponent() { return EMPTY; }
-    }
+      loadComponent() {
+        return EMPTY;
+      }
+    };
 
     const contentproviderFacadeStub = <any>{
       selectedContentProvider$: EMPTY
-    }
+    };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() { }
-    }
+      updateSearchTerm() {}
+    };
 
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent, ContentHostDirective],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
-        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub },
+        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -46,32 +47,42 @@ describe('ResultsPanelComponent', () => {
 
   it('should load the search results component for the currently selected provider', () => {
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' })
+    contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
 
     let componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(EMPTY);
 
     component.ngOnInit();
 
-    expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(jasmine.any(ContentHostDirective), '1', 'searchResults');
+    expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
+      jasmine.any(ContentHostDirective),
+      '1',
+      'searchResults'
+    );
   });
 
   describe('Results Component Inputs', () => {
     it('should provide the search results', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' })
-      
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
-  
+
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
       const componentInstanceStub = <any>{ searchResults: undefined };
-      componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(componentInstanceStub));
-  
+      componentCreatorService.loadComponent = jasmine
+        .createSpy('loadComponent')
+        .and.returnValue(of(componentInstanceStub));
+
+      const emits = [];
+
       component.ngOnInit();
-      
-      expect(componentInstanceStub.searchResults).toEqual([]);
+
+      expect(componentInstanceStub.searchResults).toBeDefined();
+      componentInstanceStub.searchResults.subscribe(result => emits.push(result));
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual([]);
     });
   });
-  
 });
