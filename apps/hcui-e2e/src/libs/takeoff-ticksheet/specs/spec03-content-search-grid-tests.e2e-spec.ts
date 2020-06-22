@@ -7,7 +7,7 @@ import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { setDrawingScale } from "../../takeoff/utils/set-drawing-scale-helper.util";
-import { navigateToTicksheetPage} from "../../common/utils/navigation-helper.util";
+import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
@@ -26,10 +26,10 @@ describe('Spec03 - Content search grid tests', () => {
 
   beforeAll(async (done) => {
     await login();
-    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.uploadSingleFile(drawingName);
     await estimateSetupPage.clickSystemsLink();
-    await addSystems(['Chilled Water (Return)']);
+    await addSystems(['Hot water - Uk']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
     done();
@@ -51,12 +51,12 @@ describe('Spec03 - Content search grid tests', () => {
 
   it('Test03 ensure that correct columns are displayed - takeoff page', async () => {
     expect(await gridsPage.getAllColumnNames(Grids.ContentSearchGrid)).toEqual([
-        'Description',
-        'Catalogue Number',
-        'Size',
-        'Finish',
-        'Price',
-        'Per'
+      'Catalogue Number',
+      'Description',
+      'Size',
+      'Finish',
+      'Price (£)',
+      'Per'
     ]);
   })
 
@@ -72,12 +72,12 @@ describe('Spec03 - Content search grid tests', () => {
 
   it('Test06 ensure that correct columns are displayed - ticksheet page', async () => {
     expect(await gridsPage.getAllColumnNames(Grids.ContentSearchGrid)).toEqual([
-        'Description',
-        'Catalogue Number',
-        'Size',
-        'Finish',
-        'Price',
-        'Per'
+      'Catalogue Number',
+      'Description',
+      'Size',
+      'Finish',
+      'Price (£)',
+      'Per'
     ]);
   })
 })
