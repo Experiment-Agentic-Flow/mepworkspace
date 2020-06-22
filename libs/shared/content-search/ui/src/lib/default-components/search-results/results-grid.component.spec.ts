@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
+import { of } from 'rxjs';
   
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
@@ -36,7 +37,7 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should ensure that the grid datasource is set', () => {
-    component.searchResults = [];
+    component.searchResults = of([]);
     fixture.detectChanges();
 
     const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);

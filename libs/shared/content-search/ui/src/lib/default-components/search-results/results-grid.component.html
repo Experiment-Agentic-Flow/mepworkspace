@@ -3,7 +3,7 @@
   <dx-data-grid
     id="contentSearchResultsGrid"
     height="100%"
-    [dataSource]="searchResults"
+    [dataSource]="searchResults | async"
     [columnAutoWidth]="true"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
