@@ -44,6 +44,7 @@ describe("Verify the content of sort/group by field dropdownlist", () => {
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
         await createEstimateUtil.createNewEstimate();
+        await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[1]);
         await estimateGridPage.clickManageGroupSort();
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER, protractor.Key.ENTER);
 
@@ -53,7 +54,7 @@ describe("Verify the content of sort/group by field dropdownlist", () => {
         await leftNavigationPage.selectCostLibrariesFromLeftNav();
     });
 
-    it("Test01 - Verify the flat list of fields that are displayed at the top of the insert column modal", async () => {
+    it("Test01 - Verify the flat list of fields that are displayed at the top of the sort/group by dropdown list", async () => {
         expect(await estimateGridPage.getTheFlatListOfFieldsFromTheInsertColumnModal()).toEqual(jsonEstimateGridData.insertColumnModal.flatListOfFields);
     });
 
