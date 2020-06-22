@@ -3,7 +3,7 @@ import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angu
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile, map, take } from 'rxjs/operators';
+import { takeWhile, map, take, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -113,12 +113,13 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       }
       ));
 
-    this.closeoutFacade.finalPricing$.pipe( takeWhile(() => this.alive) )
+    this.closeoutFacade.finalPricing$.pipe( 
+        filter(data => data !== null),
+        takeWhile(() => this.alive)
+      )
       .subscribe(data => {
-        if (data){      
           this.finalPricingPayloadModel = _.cloneDeep(data);
           this.finalPricingState = data;
-        }
       })
 
     this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate('closeout.header.rentalEquipment');
