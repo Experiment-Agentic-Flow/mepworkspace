@@ -8,12 +8,6 @@ export class NavigationMenuPage {
   summaryLink = browser.element(by.id('summary-link'));
   closeoutLink = browser.element(by.id('closeout-link'));
   backToEstimateLink = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
-  menuButton = browser.element(by.id('verticalMenuOpen'));
-
-  async clickMenuButton(): Promise<void> {
-    await this.menuButton.click();
-    await browserWaitUntilElementIsClickable(this.estimateSetUpLink, 120000);
-  }
 
   async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
     return await this.estimateSetUpLink.isDisplayed().then(() => {
