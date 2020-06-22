@@ -1,4 +1,4 @@
-import { Region } from "./settings-models/company-settings.model";
+import { Region, Industry } from "./settings-models/company-settings.model";
 import { PhysicalDrawing } from "./physical-drawing.model";
 import { Currency } from "@hcworkspace/utils-common";
 
@@ -37,6 +37,7 @@ export interface Estimate {
   currency: Currency;
   mcaaLaborChosen: boolean;
   region: Region;
+  industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
 }
@@ -66,6 +67,7 @@ export class EstimateViewModel implements Estimate {
   currency: Currency;
   mcaaLaborChosen = false;
   region: Region;
+  industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
 }

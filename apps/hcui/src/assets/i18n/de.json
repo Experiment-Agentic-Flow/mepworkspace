@@ -66,7 +66,12 @@
     "statusLabel": "Status",
     "WonTransferred": "Won (transferred)",
     "finalPricingNotification1": "But first, please complete the ",
-    "finalPricingNotification2": "Final Pricing section."
+    "finalPricingNotification2": "Final Pricing section.",
+    "editEstimateStatus": "Der Kostenvoranschlag wurde erfolgreich aktualisiert",
+    "transferWonEstimate": "Der Kostenvoranschlag wurde erfolgreich übertragen",
+    "estimateTransferError": "Der Kostenvoranschlag wurde nicht übertragen",
+    "estimateUpdated": "Kostenvoranschlag aktualisiert",
+    "estimateCreated": "Kostenvoranschlag erstellt"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -188,7 +193,12 @@
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
-    }
+    },
+    "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
+    "requestVendorQuote": "Angebotsanfrage gesendet.",
+    "unableRequestVendorQuote": "Lieferantenangebot kann nicht angefordert werden",
+    "loadSummary": "Fehler beim Laden der Preiselemente",
+    "applyPricingUpdate": "Fehler beim Anwenden der Preisaktualisierungen"
   },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
@@ -207,7 +217,14 @@
     "deleteDrawing": "Zeichnung löschen",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "removeDrawing": "Zeichnung löschen",
-    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen ?"
+    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen ?",
+    "loadDrawings": "Fehler beim Laden von Zeichnungen",
+    "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
+    "deleteDrawingError": "Fehler beim Löschen der Zeichnung:",
+    "editDrawingName": "Fehler beim Aktualisieren des Zeichnungsnamens auf ",
+    "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
+    "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmaßstabs auf ",
+    "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf "
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -241,7 +258,7 @@
     "systemInUseValidation": "Dieses System wird verwendet. Wählen sie ein einzigartiges System.",
     "picklistInUseValidation": "Dieses Material wird verwendet. Geben Sie ein eindeutiges Material ein.",
     "systemRequired": "System ist erforderlich",
-    "picklistRequired": "Artikelliste ist erforderlich",
+    "picklistRequired": "Elementeliste ist erforderlich",
     "systemNameRequired": "Systemname ist erforderlich",
     "removeSystemTitle": "System löschen",
     "removeSystemQuestion": "Möchten Sie dieses System wirklich löschen?",
@@ -577,15 +594,15 @@
     "US": "Vereinigte Staaten",
     "CA": "Kanada",
     "CH": "Switzerland",
-    "mechanical": "Mechanical",
-    "electrical": "Electrical",
-    "regionSelectBoxTitle": "Select Region",
-    "regionSelectBoxText": "Choose your country",
-    "industrySelectBoxTitle": "Select Industry",
-    "industrySelectBoxText": "Choose your industry",
+    "mechanical": "Mechanisch",
+    "electrical": "Elektrisch",
+    "regionSelectBoxTitle": "Region auswählen",
+    "regionSelectBoxText": "Wählen Sie Ihr Land",
+    "industrySelectBoxTitle": "Branche wählen",
+    "industrySelectBoxText": "Wählen Sie Ihre Branche",
     "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
-    "title": "Company Settings",
-    "continue": "Continue",
+    "title": "Unternehmenseinstellungen",
+    "continue": "Fortsetzen",
     "validationMessage": "Sie müssen vor dem Start eine Region auswählen!"
   },
   "itemManager": {

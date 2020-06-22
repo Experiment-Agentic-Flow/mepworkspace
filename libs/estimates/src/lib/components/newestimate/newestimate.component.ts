@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
@@ -8,10 +8,12 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
-import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails, Industry } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { locale } from 'devextreme/localization';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 
 @Component({
   selector: 'mep-newestimate',
@@ -49,6 +51,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   localizationLanguage = "en-US";
 
   region: Region;
+  industry: Industry;
 
   measurementLookup = {
     'US': MeasurementSystem.UsScale,
@@ -69,13 +72,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       return value;
     },
     parser: (value) => {
-      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
+      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true);  return date.isValid() ? date.toDate() : '';
     }
   };
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
     private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
-    private appSettingsFacade: ApplicationSettingsFacade) {
+    private appSettingsFacade: ApplicationSettingsFacade, @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
@@ -90,7 +93,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     estimateStateService.isCHLicense$.pipe(
       take(1)).subscribe(result => this.isCHLicense = result);
 
-    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
+    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.region = companySettings.region;
+
+      /// NOTE: Remove this hardcoded 'Mechanical' string here after fully wired-up to App Settings service ///
+      this.industry = companySettings.industry || 'Mechanical';
+
+    });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 
@@ -141,6 +150,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }));
 
     this.localizationLanguage = translocoService.getActiveLang();
+    locale(this.localizationLanguage);
   }
 
   ngOnInit() {
@@ -241,6 +251,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     }
 
     this.estimateViewModel.region = this.region;
+    this.estimateViewModel.industry = this.industry;
 
     // UPDATE
     if (result) {
@@ -255,7 +266,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
       if (this.estimateViewModel.id) {
         this.estimateFacade.editEstimate(this.estimateViewModel);
-        this.logsFacade.saveLog('Estimate updated', 'success');
+        this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateUpdated'), 'success');
       }
       // INSERT
       else {
@@ -264,7 +275,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateViewModel.status = draft;
         this.estimateFacade.createEstimate(this.estimateViewModel);
-        this.logsFacade.saveLog('Estimate created', 'success');
+        this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }
       this.saved.emit(true);
     }
@@ -316,9 +327,15 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
 
+  resetLocale(language) {
+    locale(language);
+  }
 
   ngOnDestroy() {
     this.alive = false;
+    // moved this line from resetLocale to be able to test the default case
+    const language = this.appSettingsConfig.regionLocales[this.region] || 'en-US';
+    this.resetLocale(language);
   }
 
   ngAfterViewInit() {
