@@ -113,7 +113,7 @@ export class EstimateGridPage {
   addGroupSortButton = element(by.id("addNewSortButton"));
   manageGroupSortPanel = element(by.id("sidePanel"));
   closeButtonRightPanel = element(by.id("closeButton"));
-  newSortRowRightPanel = element(by.id("addNewSortRow"));
+  newSortRowRightPanel = element.all(by.id("addNewSortRow"));
   insertColumnModal = element(by.id("insert-column-modal"));
   applyButtonInsertColumnModal = element(by.id("insertColumnAddButton"));
   cancelButtonInsertColumnModal = element(by.id("insertColumnCancel"));
@@ -123,6 +123,11 @@ export class EstimateGridPage {
   searchTextInputInsertColumnModal = element(by.id("searchTextInput"));
   searchTextInputBarInsertColModal = element(by.id("searchTextInputBar"));
   confirmSaveCancelButton = element(by.id("cancel-bs-confirmButton"));
+  sortAscendingSelected = element.all(by.className("ticons ticons-sort_ascending sort-icon sort-selected"));
+  sortDescendingSelected = element.all(by.className("ticons ticons-sort_decending sort-icon sort-selected"));
+  sortToggleOn = element.all(by.className("col-auto toggle-icon ticons ticons-toggle_on"));
+  sortToggleOff = element.all(by.className("col-auto toggle-icon ticons ticons-toggle_off"));
+  expandCollapseIcon = element.all(by.id("expandCollapseIcon"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -174,8 +179,8 @@ export class EstimateGridPage {
     });
   };
 
-  public async isNewSortRowDisplayedInRightPanel(): Promise<boolean> {
-    return await this.newSortRowRightPanel.isDisplayed().then(() => {
+  public async isNewSortRowDisplayedInRightPanel(index: number): Promise<boolean> {
+    return await this.newSortRowRightPanel.get(index).isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -1624,6 +1629,34 @@ export class EstimateGridPage {
 
   public async clickCancelButtonConfirmSaveModal() {
     await this.confirmSaveCancelButton.click();
+  };
+
+  public async isSortAscendingSelectedDisplayed(index: number): Promise<boolean> {
+    return await this.sortAscendingSelected.get(index).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isSortToggleOnDisplayed(index: number): Promise<boolean> {
+    return await this.sortToggleOn.get(index).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isNewlyAddedSortGroupExpanded(index: number): Promise<boolean> {
+    const result = await this.expandCollapseIcon.get(index).getAttribute("class");
+
+    if (result === "cursor-pointer ticons ticons-chevron_down") {
+      return true;
+    }
+
+    else {
+      return false;
+    }
   };
 
 };
