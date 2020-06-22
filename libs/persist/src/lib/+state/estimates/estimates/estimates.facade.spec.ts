@@ -59,6 +59,7 @@ describe('EstimatesFacade', () => {
           currency: null,
       mcaaLaborChosen: false,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: true
     });

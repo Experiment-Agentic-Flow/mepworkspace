@@ -34,7 +34,7 @@
 }
 
 .attributes-wbs-item-trees {
-  padding: 8px;
+  padding: 0px;
   font-size: 14px;
   width: 100%;
   z-index: 1000;
@@ -66,6 +66,12 @@
 
 .attribute-gray {
   color: #ae9eae;
+}
+
+.attribute-container {
+  border-top: 1px solid silver;
+  margin: 0px;
+  padding: 0px;
 }
 
 //TODO: Need to change appropriate color from invision

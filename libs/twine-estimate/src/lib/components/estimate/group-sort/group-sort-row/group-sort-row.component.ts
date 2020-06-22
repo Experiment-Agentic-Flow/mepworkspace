@@ -156,5 +156,8 @@ export class GroupSortRowComponent implements OnInit {
   // Keep side panel open
   restrictFocusOut(event: FocusEvent) {
     event.stopPropagation();
+    // Focus on this so that clicking outside the panel will close it
+    const elem = document.getElementById("addNewSortButton");
+    if (elem) elem.focus();
   }
 }

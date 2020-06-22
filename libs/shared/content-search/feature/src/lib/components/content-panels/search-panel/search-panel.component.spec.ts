@@ -4,6 +4,7 @@ import { ContentHostDirective } from '../../../directives/content-host.directive
 import { of, EMPTY } from 'rxjs';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
+import { EventEmitter } from '@angular/core';
 
 describe('SearchPanelComponent', () => {
   let component: SearchPanelComponent;
@@ -76,18 +77,20 @@ describe('SearchPanelComponent', () => {
       expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
     });
 
-    //Just for initial development. Need changes in the later development.
     it('should clear the search', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      componentCreatorService.loadComponent = jasmine
-        .createSpy('loadComponent')
-        .and.returnValue(of(<any>{ searchTermChange: of('search-term'), clearSearch: of('clear') }));
-      console.log = jasmine.createSpy('log');
-      component.ngOnInit();
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.cancelSearch = jasmine.createSpy('cancelSearch');
 
-      expect(console.log).toHaveBeenCalledWith('clear search');
+      const mockComponent= { searchTermChange: new EventEmitter<string>(), clearSearch: new EventEmitter<void>() }
+      componentCreatorService.loadComponent = () => of(<any>mockComponent);
+      component.ngOnInit();
+      
+      mockComponent.clearSearch.emit();
+
+      expect(contentSearchFacade.cancelSearch).toHaveBeenCalled();
     });
   });
 });

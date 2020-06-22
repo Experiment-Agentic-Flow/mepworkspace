@@ -37,12 +37,11 @@ describe('DupestimateComponent', () => {
 
     const licenseFacadeStub = {
       featureMCAALabor$: EMPTY,
-      isUkLicenseFlag$: EMPTY,
       get featureFlagData$() { return of( {TruEst_Schedule_Items: true}  )}
     }
 
-    const stateServiceStub = {
-      isCHLicense$: EMPTY
+    const estimateStateServiceStub = {
+      isEUContent$: EMPTY
     }
 
     TestBed.configureTestingModule({
@@ -56,7 +55,7 @@ describe('DupestimateComponent', () => {
         { provide: PersistConfigService, useValue: {} },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useValue: {} },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useFactory: () => estimateStateServiceStub },
       ]
     })
       .compileComponents();
@@ -111,6 +110,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };
@@ -150,6 +150,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
+      industry: 'Mechanical',
       status: draft,
       isFinalPricingLoaded: false
     };
@@ -324,9 +325,9 @@ describe('DupestimateComponent', () => {
     expect(mcaaExpiredWarning.visible).toBe(false);
   });
 
-  it('should not display Labour Units checkbox for UK license', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+  it('should not display Labour Units checkbox for EU license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(DupestimateComponent);
     const component = fixture.componentInstance;
@@ -341,9 +342,9 @@ describe('DupestimateComponent', () => {
     expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledWith("checkboxGroup.laborColumn", "visible", false);
   });
 
-  it('should display Labour Units checkbox for US license', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(false);
+  it('should display Labour Units checkbox for non EU license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(DupestimateComponent);
     const component = fixture.componentInstance;

@@ -1,5 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-
+import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { AddTakeoffComponent } from './add-takeoff.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -8,6 +7,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { Input } from '@angular/core';
 import { equal } from 'assert';
 
@@ -75,6 +76,10 @@ const mockSystems: FlatSystemsView[] = [
   }
 ];
 
+const stateServiceStub = <any> {
+  isCHLicense$: of(false)
+}
+
 describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
   let fixture: ComponentFixture<AddTakeoffComponent>;
@@ -89,7 +94,10 @@ describe('AddTakeoffComponent', () => {
         TranslocoLocaleModule.init(),
         NgSelectModule
       ],
-      declarations: [ AddTakeoffComponent ]
+      declarations: [ AddTakeoffComponent ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub }
+      ]
     })
     .compileComponents();
   }));

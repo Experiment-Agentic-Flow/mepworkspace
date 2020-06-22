@@ -2,9 +2,7 @@ import {
   Component,
   OnInit,
   ViewChild,
-  ViewChildren,
-  QueryList,
-  ElementRef,
+  Input,
   AfterViewInit,
   AfterViewChecked
 } from '@angular/core';
@@ -14,10 +12,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { WbsCreationComponentConsts, WbsCreateHierarchyLevel } from '../../models/wbs-model';
-import { PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
-import { FocusHelper } from '@hcworkspace/twine-libraries';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { FocusHelper, PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
+import { SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twine-persist';
 
 export const enum StepIndicators {
   none = 0,
@@ -39,6 +35,7 @@ export const enum StepIndicators {
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
+  @Input() clientInfo: {clientType: number, clientId: string, clientName: string};
 
   public numberOfLevelsLogic: TextInputLogic;
   public name: TextInputLogic;
@@ -213,10 +210,20 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (focusId) this.focusHelper.requestFocusOnId(focusId);
   }
 
+  estimateId: string;
+
   createWbs() {
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
+    // For estimate WBS
+    //if (this.clientInfo) {
+    if (this.estimateId) {
+      //wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
+      //wbsTypeDto.clientId = this.clientInfo.clientId;
+      wbsTypeDto.wbsTypeClient = 1;
+      wbsTypeDto.clientId = this.estimateId;
+    }
 
     let wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);

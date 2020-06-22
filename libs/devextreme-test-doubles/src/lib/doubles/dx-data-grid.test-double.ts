@@ -1,6 +1,6 @@
 import { Component, Input } from "@angular/core";
 
-@Component({ selector: 'dx-data-grid', template: '' })
+@Component({ selector: 'dx-data-grid', template: '<ng-content></ng-content>' })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
   @Input() columns;

@@ -56,4 +56,15 @@ describe('Content Search Reducer', () => {
         expect(newState.searchTerm).toEqual('search-term-2');
     });
   })
+
+  describe('cancelSearch', () => {
+    it('should clear the existing search term in state', () => {
+      const initialState: ContentSearchState = <any> { searchTerm: 'search-term-1' };
+      const action = ContentSearchActions.cancelSearch();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.searchTerm).not.toBe(initialState.searchTerm);
+      expect(newState.searchTerm).toEqual('');
+    });
+  })
 });

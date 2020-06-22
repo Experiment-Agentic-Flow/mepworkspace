@@ -203,7 +203,7 @@
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       [class]="['h-100', 'p-4']" #estimateAddItemPopup>
-      <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'"
+      <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [attributeWbsTypeIds]="attributeWbsTypeIds" [estimateId]="estimate?.id"
         (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
         (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
     </hcworkspace-bs-component-modal>

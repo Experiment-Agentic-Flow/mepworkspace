@@ -1,15 +1,12 @@
 .attribute {
     cursor: pointer;
     padding: 0px;
-    margin: 8px;
+    margin: 0px;
     margin-left: 0px;
+    margin-bottom: -8px;
     width: 100%;
     color: #403f4e;
-    background-color: #ffffff;
-  }
-
-  .attribute:hover {
-    background-color: #f3f3f7;
+    border-bottom: 1px solid silver;
   }
 
 .attribute-chevron {
@@ -25,7 +22,7 @@
 .attribute-type {
     padding: 8px;
     padding-bottom: 0px;
-    color: #ae9eae;
+    /*color: #ae9eae;*/
 }
 
 .attribute-value {
@@ -36,11 +33,29 @@
 .attribute-breadcrumb {
     padding: 8px;
     padding-top: 0px;
+    color: #007bff;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.text {
+    outline: none;
+    border: 1px solid #444444;
+    margin: 0px;
+    padding: 4px;
+    font-size: 14px;
+    width: 100%;
+}
+.text:focus {
+    outline: none;
+    border: 1px solid #444444;
 }
 
 .attribute-drill-wbs-items {
-    padding: 8px;
-    padding-top: 0px;
+    padding: 0px;
+    margin-top: 3px;
+    background-color: #ffffff;
+    border: 1px solid #444444;
 }
 
 .attribute-drill-wbs-item {
@@ -48,4 +63,12 @@
     padding-right: 8px;
     padding-top: 4px;
     padding-bottom: 4px;
+    background-color: #ffffff;
+}
+.attribute-drill-wbs-item:hover {
+    background-color: #f3f3f7;
+}
+.attribute-drill-wbs-item:focus {
+    background-color: #f3f3f7;
+    outline: none;
 }
