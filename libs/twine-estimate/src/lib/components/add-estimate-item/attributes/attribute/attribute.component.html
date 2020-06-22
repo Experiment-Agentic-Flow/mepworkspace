@@ -1,15 +1,20 @@
 <div class="attribute col">
     <div class="row" (click)="expanded = !expanded">
         <div class="col-auto attribute-chevron"><i [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
-        <div class="attribute-type col-auto">{{attribute.wbsType.name}}</div>
-        <div class="attribute-value col-auto" *ngIf="attribute.drillWbs">{{attribute.drillWbs.code + " " + attribute.drillWbs.name}}</div>
+        <div class="attribute-type col-auto">{{title}}</div>
     </div>
     <ng-container *ngIf="expanded">
-        <div class="attribute-breadcrumb row">{{attribute.breadcrumb}}</div>
-        <div class="attribute-drill-wbs-items row">
-        <div class="attribute-drill-wbs-item col" *ngFor="let item of attribute.drillWbsItems; let i = index">
-            <div class="row" (click)="onClickWbs(i)">{{item.code + " " + item.name}}</div>
-        </div>
-        </div>
+        <ng-container *ngFor="let breadcrumb of breadcrumbs; let i=index">
+            <div class="attribute-breadcrumb row" (click)="clickBreadcrumb(i)">{{breadcrumb.text}}</div>
+        </ng-container>
+        <input type="text" class="text row" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit()"/>
+        <ul class="attribute-drill-wbs-items col">
+            <li class="attribute-drill-wbs-item row" tabindex="0" (click)="clickWbs(-1)">
+                (unassigned)
+            </li>
+            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.wbsItemsList; let i = index" tabindex="0" (click)="clickWbs(i)">
+                {{wbs.code + " " + wbs.name}}
+            </li>
+        </ul>
     </ng-container>
 </div>

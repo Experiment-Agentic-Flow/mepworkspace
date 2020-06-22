@@ -29,6 +29,7 @@ describe('Estimates Reducer', () => {
         currency: Currency.USD,
         mcaaLaborChosen: false,
         region: 'US',
+        industry: 'Mechanical',
         status: draft,
         isFinalPricingLoaded: false
       });
