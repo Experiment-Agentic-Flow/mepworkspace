@@ -658,5 +658,12 @@
         "noResultsText": "[Aucun résultat trouvé]"
       }
     }
+  },
+  "contractManagement": {
+    "contacts": {
+      "createNew" :"Créer",
+      "person":"Personne",
+      "company":"Société"
+    }
   }
 }

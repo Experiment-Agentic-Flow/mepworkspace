@@ -1,13 +1,12 @@
-<div>
-    <dx-drop-down-button 
-        text="Create New" 
+<div *transloco="let t; read:'contractManagement.contacts'">
+    <dx-drop-down-button id="dropdownButton"
+        text="{{t('createNew')}}" 
         [items]="actions"
         keyExpr="id" 
         displayExpr="name"
         (onItemClick)="createNew($event)"
-        [dropDownOptions] ="{width: 250}"
-        [showArrowIcon] = false          
-       
+        [showArrowIcon] = false              
     ></dx-drop-down-button> 
-
 </div>
+
+
