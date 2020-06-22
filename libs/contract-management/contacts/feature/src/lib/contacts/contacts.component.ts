@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ContactsDropdownItem, CreateNewContact } from '../contacts-dropdown-item';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-contacts',
@@ -8,11 +9,11 @@ import { ContactsDropdownItem, CreateNewContact } from '../contacts-dropdown-ite
 })
 export class ContactsComponent implements OnInit {
 
-  constructor() { }
+  constructor(private translocoService: TranslocoService) { }
 
   actions: ContactsDropdownItem[] = [
-    { id: CreateNewContact.NewPerson , name: "New Person" },
-    { id: CreateNewContact.NewCompany, name: "New Company" },
+    { id: CreateNewContact.NewPerson , name: this.translocoService.translate('contractManagement.contacts.person')}, 
+    { id: CreateNewContact.NewCompany, name: this.translocoService.translate('contractManagement.contacts.company') },
   ];
 
   ngOnInit() {
