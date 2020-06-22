@@ -27,7 +27,7 @@ export class LogInPage {
 
   public async clickSignInButton(): Promise<void> {
     await this.signInButton.click();
-    await browserWaitUntilVisibilityOf(costLibraryCardsPage.costLibraryCardNames.first(), LogInPage.timeout);
+    // await browserWaitUntilVisibilityOf(costLibraryCardsPage.costLibraryCardNames.first(), LogInPage.timeout);
     
     if (params.baseUrl === 'https://stg-twine.trimbleplatform.ninja/') {
       await browserWaitUntilVisibilityOf(systemLevelTablePage.goButtonGainSite, LogInPage.timeout);
