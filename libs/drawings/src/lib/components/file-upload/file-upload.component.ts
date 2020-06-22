@@ -66,7 +66,8 @@ export class FileUploadComponent {
       this.fileArray.push(file.name);
       const extension = file.name.substr(file.name.lastIndexOf("."), file.name.length);
       const allowedExtensions = event.component.option("allowedFileExtensions");
-      if (allowedExtensions.filter(function (item) { return item == extension}).length == 0) {
+
+      if (!allowedExtensions.includes(extension)) {
         this.uploadInvalidType.emit({
           fileType: extension
         });
