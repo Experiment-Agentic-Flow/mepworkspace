@@ -1049,6 +1049,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.chipItems = [];
           //assign the saved sort/group details for the selected view
           this.allViewSortInfo = this.viewStatePreMep.sorts;
+
+          // For MEPTW-1824, uncomment to see the difference
+          /*if (view.name != "empty") {
+            console.log("EC.Footers for view: " + view.name);
+            view.columns.forEach(column => {
+              let row = this.flexGrid.columnFooters.rows[0];
+              let displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
+              if (displayText && displayText.length) console.log(column.fieldDisplayName + ": " + displayText)
+            });
+          }*/
         }
 
         this.menuItems = this.getMenuItems();

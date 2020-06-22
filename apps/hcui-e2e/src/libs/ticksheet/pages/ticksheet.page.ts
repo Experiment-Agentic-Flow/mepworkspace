@@ -3,8 +3,10 @@ import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable, brows
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { ManageDrawingListPage } from './manageDrawingList.page';
-import { SearchAndCreateNewItemPopUpPage } from './searchAndCreateNewItemPopUp.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
+import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
+import { NavigationMenuPage } from '../../takeoff-ticksheet/pages/navigation-menu.page';
+import { openSearchAndCreateItemPopUp } from '../../takeoff-ticksheet/utils/content-search.util';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -15,8 +17,8 @@ export enum TicksheetGridColumns {
 };
 
 export class TicksheetPage {
+  navigationMenu = new NavigationMenuPage();
   menuButton = browser.element(by.id('verticalMenuOpen'));
-  systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
 
   drawingSelectBox = browser.element(by.id('drawingSelect'));
   drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-value"]'));
@@ -24,7 +26,6 @@ export class TicksheetPage {
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));
   allDrawingsInDropDownList = browser.element(by.tagName('ng-dropdown-panel')).all(by.css('div[class^="ng-option"]'));
-  estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
@@ -63,7 +64,7 @@ export class TicksheetPage {
   itemDropDownListOption = element.all(by.css('.ng-dropdown-panel-items .ng-option'));
 
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
-  quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
+  quantityInputBoxInTicksheetGrid = browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
   deleteTakeoffItemImage = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
   checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
@@ -75,7 +76,7 @@ export class TicksheetPage {
   getSizeInputBox(rowNumber: number): ElementFinder {
     return this.getGridCell(rowNumber, TicksheetGridColumns.Size).element(by.css('ng-select[class^="ticksheetItemSelect ng-select"]')).element(by.tagName('input'));
   }
-  
+
   getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
     return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
   }
@@ -115,34 +116,28 @@ export class TicksheetPage {
   }
 
   async clickSearchAndCreateItemLink(): Promise<void> {
-    const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
-    
-    await this.itemDescriptionSearchAndCreateItem.click();
-    await browserWaitUntilVisibilityOf(searchAndCreateNewItemPopUpPage.searchAndCreateNewItemPopUp, 120000);
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.clickSearchAndCreateItemLink();
   }
 
   async getAllItemsInDropDownList(): Promise<string[]> {
-    const allItemDescriptions: string[] = [];
-    const noOfItemDescriptions = await this.itemsDropDownOptions.count();
-    for(let i = 0; i<= noOfItemDescriptions-1; i++){
-      const itemDescription = await this.itemsDropDownOptions.get(i).getText();
-      allItemDescriptions.push(itemDescription);
-    }
-    return allItemDescriptions;
+    const addTakeoffPage = new AddTakeoffPage();
+    return await addTakeoffPage.getAllItemsInDropDownList();
   }
 
   async clickItemSelectCell(): Promise<void> {
-    await this.itemSelectCell.click();
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.clickItemSelectCell();
   }
 
   async clickMenuButton(): Promise<void> {
     await this.menuButton.click();
-    await browserWaitUntilElementIsClickable(this.estimateSetUpLink, 120000);
+    await browserWaitUntilElementIsClickable(this.navigationMenu.summaryLink, 120000);
   }
 
   async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
     await this.clickMenuButton();
-    return await this.estimateSetUpLink.isDisplayed().then(() => {
+    return await this.navigationMenu.estimateSetUpLink.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -151,7 +146,7 @@ export class TicksheetPage {
   }
 
   async clickEstimateSetUpLink(): Promise<void> {
-    await this.estimateSetUpLink.click();
+    await this.navigationMenu.clickEstimateSetupLink();
   }
 
   async deleteTakeoffItem(rowNumber: number): Promise<void> {
@@ -176,86 +171,34 @@ export class TicksheetPage {
     return allColumnValues;
   }
 
-  async isTakeoffListDropDownListDisplayed(): Promise<boolean> {
-    return await this.takeoffListDropDownList.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
-  }
-
   async clickCancelTakeoffButton(): Promise<void> {
     await this.cancelTakeoffButton.click();
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 12000);
   }
 
   async clickTakeoffListSelectCell(): Promise<void> {
-    const takeoffListDropDownListDisplayed = await this.isTakeoffListDropDownListDisplayed();
-    if (takeoffListDropDownListDisplayed === false) {
-      await this.takeoffListSelectCell.click();
-      await browserWaitUntilVisibilityOf(this.takeoffListDropDownList, 12000);
-    } else { }
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.clickTakeoffListSelectCell();
   }
 
   async selectTakeoffListItem(takeoffListItem: string): Promise<void> {
-    const takeoffListDropDownListDisplayed = await this.isTakeoffListDropDownListDisplayed();
-    if (takeoffListDropDownListDisplayed === false) {
-      await this.clickTakeoffListSelectCell();
-      await browser.actions().mouseMove(this.takeoffListDropDownList).perform();
-      await browserWaitUntilElementIsClickable(this.getRequiredTakeoffListItem(takeoffListItem), 12000);
-      await browser.actions().mouseMove(this.getRequiredTakeoffListItem(takeoffListItem)).perform();
-      await this.getRequiredTakeoffListItemInNextAddRow(takeoffListItem).click();
-    } else {
-      await browser.actions().mouseMove(this.getRequiredTakeoffListItem(takeoffListItem)).perform();
-      await this.getRequiredTakeoffListItem(takeoffListItem).click();
-    }
-  }
-
-  async isItemSelectInputBoxDisplayed(): Promise<boolean> {
-    return await this.itemSelectInputBox.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.selectTakeoffListItem(takeoffListItem);
   }
 
   async selectItem(item: string): Promise<void> {
-    const takeoffItemSelectInputBoxDisplayed = await this.isItemSelectInputBoxDisplayed();
-    if (takeoffItemSelectInputBoxDisplayed === false) {
-      await this.itemSelectCell.click();
-    }
-    await this.itemSelectInputBox.clear();
-    await this.itemSelectInputBox.sendKeys(item);
-    await this.itemSelectInputBox.sendKeys(protractor.Key.ENTER);
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.selectItem(item);
   }
 
   async selectExistingItem(itemName: string): Promise<void> {
-    await this.itemSelectCell.click();
-    const requiredItem = await this.itemDropDownListOption.filter(async (itemOption) => {
-      const itemText = await itemOption.getText();
-      return itemText === itemName;
-    }).first();
-    await requiredItem.click();
-  }
-
-  async isSizeDropDownListDisplayed(): Promise<boolean> {
-    return await this.sizeDropDownList.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.selectExistingItem(itemName);
   }
 
   async selectSize(size: string): Promise<void> {
-    const sizeDropDownListDisplayed = await this.isSizeDropDownListDisplayed();
-    if (sizeDropDownListDisplayed === false) {
-      await this.sizeSelectCell.click();
-    }
-    const requiredSize = await this.sizeDropDownListOptions.filter(async (sizeOption) => {
-      const sizeText = await sizeOption.getText();
-      return sizeText === size;
-    }).first();
-    await requiredSize.click();
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.selectSize(size);
   }
 
   async updateSize(rowNumber: number, newSize: string): Promise<void> {
@@ -263,7 +206,7 @@ export class TicksheetPage {
     await this.selectSize(newSize);
 
     await browser.wait(ExpectedConditions.or(
-     // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
+      // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
       ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
 
     await this.checkButtonToAcceptTakeoffItem.click();
@@ -271,38 +214,23 @@ export class TicksheetPage {
   }
 
   async enterQuantity(quantity: number): Promise<void> {
-    await this.newTakeoffItemQuantityInputBox.click();
-    await this.newTakeoffItemQuantityInputBox.clear();
-    await this.newTakeoffItemQuantityInputBox.sendKeys(quantity);
-    await this.newTakeoffItemQuantityInputBox.sendKeys(protractor.Key.ENTER);
-    await this.clickCancelTakeoffButton();
-    await browser.sleep(2500);
-  }
-
-  async isStartTakeoffButtonDisplayed(): Promise<boolean> {
-    return await this.startTakeoffButton.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.enterQuantity(quantity);
   }
 
   async clickStartTakeoffButton(): Promise<void> {
-    const startTakeoffButtonDisplayed = await this.isStartTakeoffButtonDisplayed();
-    if (startTakeoffButtonDisplayed === false) { } else {
-      await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
-      await this.startTakeoffButton.click();
-    }
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.clickStartTakeoffButton();
   }
 
   async clickCancelEditTakeoffButton(): Promise<void> {
-    await browserWaitUntilElementIsClickable(this.cancelEditTakeoffButton, 120000);
-    await this.cancelEditTakeoffButton.click();
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.clickCancelEditTakeoffButton();
   }
 
   async clickEndTakeoffButton(): Promise<void> {
-    await this.endTakeoffButton.click();
-    await browserWaitUntilElementIsClickable(this.nextSummaryButton, 120000);
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.clickEndTakeoffButton();
   }
 
   async clickNextSummaryButton(): Promise<void> {
@@ -312,11 +240,10 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 1200000);
   }
 
-  async clickBackToEstimateButton(estimateName): Promise<void> {
-    const estimatesPage = new EstimatesPage();
-    await this.menuButton.click();
-    await this.backToEstimateButton.click();
-    await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
+  async clickBackToEstimateButton(estimateName: string): Promise<void> {
+    const menuPage = new NavigationMenuPage();
+    await this.clickMenuButton();
+    await menuPage.clickBackToEstimates(estimateName);
   }
 
   async clickDrawingDropDown(): Promise<void> {
@@ -366,16 +293,6 @@ export class TicksheetPage {
     return physicalDrawings;
   }
 
-  async clickSystmesLink() {
-    await this.systemsDropDownLink.click();
-    await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
-  }
-
-  async navigateToSystemsPage(): Promise<void> {
-    await this.menuButton.click();
-    await this.clickSystmesLink();
-  }
-
   async getTextInDrawingSelectComboBox(): Promise<string> {
     const defaultDrawing = await this.drawingSelectInputBox.getText();
     return defaultDrawing;
@@ -404,8 +321,8 @@ export class TicksheetPage {
     return await this.takeoffLabour.getText();
   }
 
-  async verifyAddedItemToTakeoffInGrid(rowFlag:number,dataArray){
-    let itemContent : ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
+  async verifyAddedItemToTakeoffInGrid(rowFlag: number, dataArray) {
+    const itemContent: ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
     expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
     expect(itemContent.get(1).getText()).toContain(dataArray.itemName);
     expect(itemContent.get(2).getText()).toContain(dataArray.size);
@@ -434,5 +351,8 @@ export class TicksheetPage {
     })
   }
 
+  async openSearchAndCreateItemPopUp(): Promise<void> {
+    await openSearchAndCreateItemPopUp();
+  }
 }
 

@@ -253,14 +253,6 @@ export class ViewState {
         return true;
     }
 
-    private createTotalsFooterRow(viewRec: ViewRec): ViewRow {
-        let row = new ViewRow();
-
-        row.dataItem = viewRec;
-
-        return row;
-    }
-
     set viewRecManager(value: ViewRecManager) {
         this._viewRecManager = value;
         this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
@@ -322,8 +314,13 @@ export class ViewState {
         try {
             let previousViewInfo = this._viewInfo;
             
-            if (ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions))
+            let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
+            console.log(`VS.setViewInfo: Sorts/conds match? ${match}`)
+            // Fix MEPTW-1824: Force refresh during view switch
+            // Dan, please double check when you have time
+            /*if (match) {
                 refreshRows = false;
+            }*/
  
             this._viewInfo = viewInfo;
             // TODO if (ViewInfo.columnsMatch(previousViewInfo.columns, viewInfo.columns) && previousViewInfo.freezeColumnsFieldName == viewInfo.freezeColumnsFieldName)
@@ -580,7 +577,7 @@ export class ViewState {
             return;
 
         try {
-            this._grid.updateFooterRow(this.createTotalsFooterRow(this._viewRecTotals));
+            this._grid.updateFooterRow(new ViewRow(this._viewRecTotals));
         }
         catch (error) {
             alert("oops  viewState refreshRows: " + JSON.stringify(error));
@@ -971,8 +968,9 @@ export class ViewState {
                 showData = true;
             }
 
-            if (showData)
+            if (showData) {
                 displayText = this.getFormattedGridText(row, column);
+            }
         }
 
     return displayText;

@@ -14,4 +14,8 @@ export class ContentSearchFacade {
   updateSearchTerm(searchTerm: string) {
     this.store.dispatch(ContentSearchActions.updateSearchTerm(searchTerm));
   }
+  
+  cancelSearch() {
+    this.store.dispatch(ContentSearchActions.cancelSearch());
+  }
 }
