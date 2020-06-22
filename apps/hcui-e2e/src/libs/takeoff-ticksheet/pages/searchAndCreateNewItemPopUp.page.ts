@@ -1,4 +1,5 @@
 import { browser, by, ElementFinder, ElementArrayFinder } from "protractor";
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 
 export enum ContentSearchGridColumns {
   "Description" = "description",
@@ -53,6 +54,22 @@ export class SearchAndCreateNewItemPopUpPage {
 
   async isNoSearchResultDisplayed(): Promise<boolean> {
     return await this.noResultsFound.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+  async isSearchInputBoxDisplayed(): Promise<boolean> {
+    return await this.searchInputBox.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+  async isSearchButtonDisplayed(): Promise<boolean> {
+    return await this.searchButton.isDisplayed().then(()=>{
       return true;
     },()=>{
       return false;
