@@ -107,7 +107,7 @@ describe('Takeoff Reducer', () => {
       takeoffDeleting: false,
       runActive: false,
       runValid: false,
-      isThicksheetCollapsed: false
+      isTicksheetCollapsed: false
     });
   });
 
@@ -339,12 +339,12 @@ describe('Takeoff Reducer', () => {
       expect(newResult.runValid).toBe(true);
     });
 
-    it('should update the isThicksheetCollapsed state property if CollapseTicksheetPanel action is executed with its payload.', () => {
+    it('should update the isTicksheetCollapsed state property if CollapseTicksheetPanel action is executed with its payload.', () => {
       [true, false].forEach(payload => {
         const action = new CollapseTicksheetPanel(payload);
         const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
 
-        expect(result.isThicksheetCollapsed).toBe(payload);
+        expect(result.isTicksheetCollapsed).toBe(payload);
       })
     });
   });

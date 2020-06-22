@@ -185,7 +185,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     case TakeoffActionTypes.CollapseTicksheetPanel: {
       state = {
         ...state,
-        isThicksheetCollapsed: action.payload
+        isTicksheetCollapsed: action.payload
       };
       break;
     }
