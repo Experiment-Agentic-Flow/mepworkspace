@@ -11,6 +11,7 @@ import { navigateToTicksheetPage} from "../../common/utils/navigation-helper.uti
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
+import { GridsPage, Grids } from "../../common/pages/grids.page";
 
 describe('Spec03 - Content search grid tests', () => {
   const estimateName = generateUniqueName('ContentSearchGridTests');
@@ -20,6 +21,7 @@ describe('Spec03 - Content search grid tests', () => {
   const ticksheetPage = new TicksheetPage();
   const takeoffPage = new TakeoffPage();
   const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
+  const gridsPage = new GridsPage();
   const drawingName = 'E1.1 - Trimble WCO';
 
   beforeAll(async (done) => {
@@ -48,11 +50,12 @@ describe('Spec03 - Content search grid tests', () => {
   })
 
   it('Test03 ensure that correct columns are displayed - takeoff page', async () => {
-    expect(await searchAndCreateNewItemPopUpPage.getAllColumnNames()).toEqual([
+    expect(await gridsPage.getAllColumnNames(Grids.ContentSearchGrid)).toEqual([
         'Description',
-        'Catalogue',
+        'Catalogue Number',
         'Size',
         'Finish',
+        'Price',
         'Per'
     ]);
   })
@@ -68,11 +71,12 @@ describe('Spec03 - Content search grid tests', () => {
   })
 
   it('Test06 ensure that correct columns are displayed - ticksheet page', async () => {
-    expect(await searchAndCreateNewItemPopUpPage.getAllColumnNames()).toEqual([
+    expect(await gridsPage.getAllColumnNames(Grids.ContentSearchGrid)).toEqual([
         'Description',
-        'Catalogue',
+        'Catalogue Number',
         'Size',
         'Finish',
+        'Price',
         'Per'
     ]);
   })
