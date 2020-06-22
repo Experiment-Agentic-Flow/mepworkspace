@@ -369,26 +369,18 @@ export class Transition {
                             wbsType[key] = wbsTypeDto[key];
                     });
                     
-                    let parentRecord :WbsTypeDto;
                     if (wbsType.parentWbsTypeId) {
                         let wbsHierachy = this.wbsTypeDtos.firstOrDefault(wth => !wth.parentWorkBreakDownTypeId && wth.rootWorkBreakDownTypeId == wbsTypeDto.rootWorkBreakDownTypeId)
-                        if (wbsHierachy)
-                        {
-                            wbsType.wbsHierarchyId = wbsHierachy.id;                            
-                            parentRecord = wbsHierachy;
+                        if (wbsHierachy) {
+                            wbsType.wbsHierarchyId = wbsHierachy.id;
+
+                            if (wbsHierachy.isOnline) {
+                                wbsTypes.push(wbsType);
+                            }
                         }
                     }
-                    if(parentRecord)
-                    {
-                        if(parentRecord.isOnline)
-                        {
-                            wbsTypes.push(wbsType);
-                        }
-                    }
-                    else
-                    {
-                        if(wbsTypeDto.isOnline)
-                        {
+                    else {
+                        if (wbsTypeDto.isOnline) {
                             wbsTypes.push(wbsType);
                         }
                     }                
