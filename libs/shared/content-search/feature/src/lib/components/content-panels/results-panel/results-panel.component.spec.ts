@@ -65,12 +65,12 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.searchResults$ = of([]);
   
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ searchResults: undefined };
+      const componentInstanceStub = <any>{ searchResults$: undefined };
       componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(componentInstanceStub));
   
       component.ngOnInit();
       
-      expect(componentInstanceStub.searchResults).toEqual([]);
+      expect(componentInstanceStub.searchResults$).toBeDefined();
     });
   });
   
