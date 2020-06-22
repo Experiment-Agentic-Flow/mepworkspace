@@ -4,6 +4,7 @@ import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
+import { openSearchAndCreateItemPopUp } from '../../takeoff-ticksheet/utils/content-search.util';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
@@ -163,5 +164,9 @@ export class TakeoffPage {
         expect(await this.getTakeoffMaterial()).toContain(totalPrice);
         expect(await this.getTakeoffLabourHrs()).toContain(totalLabour);
     }
+
+    async openSearchAndCreateItemPopUp(): Promise<void> {
+        await openSearchAndCreateItemPopUp();
+      }
 }
 
