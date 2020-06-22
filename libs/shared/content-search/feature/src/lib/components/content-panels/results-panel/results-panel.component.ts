@@ -42,7 +42,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   bindComponentInputs(component: ISearchResultsPanelComponent) {
-      component.searchResults = this.contentSearchFacade.searchResults$;
+    component.searchResults$ = this.contentSearchFacade.searchResults$;
   }
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {}
