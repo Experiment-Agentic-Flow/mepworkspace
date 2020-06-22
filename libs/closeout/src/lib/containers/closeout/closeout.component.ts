@@ -114,7 +114,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       ));
 
     this.closeoutFacade.finalPricing$.pipe( 
-        filter(data => data !== null),
+        filter(data => !!data),
         takeWhile(() => this.alive)
       )
       .subscribe(data => {
