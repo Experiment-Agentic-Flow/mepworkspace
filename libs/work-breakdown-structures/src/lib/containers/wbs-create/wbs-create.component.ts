@@ -36,6 +36,7 @@ export const enum StepIndicators {
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   // To be set by estimate component; see if this component can be changed w/ minimum effort for embedding in the side panel
+  // TODO: Move it to WBS setting component if it's going to support creating estmate WBSes
   @Input() clientInfo: {clientType: number, clientId: string, clientName: string};
 
   public numberOfLevelsLogic: TextInputLogic;
