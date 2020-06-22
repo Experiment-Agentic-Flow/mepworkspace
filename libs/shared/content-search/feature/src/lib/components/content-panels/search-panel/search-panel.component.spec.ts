@@ -22,7 +22,8 @@ describe('SearchPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() { }
+      updateSearchTerm() { },
+      cancelSearch() {}
     };
 
     TestBed.configureTestingModule({
