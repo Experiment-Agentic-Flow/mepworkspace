@@ -408,10 +408,7 @@ export class TicksheetPage {
     let itemContent : ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
     expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
     expect(itemContent.get(1).getText()).toContain(dataArray.itemName);
-    if(dataArray.size != "")
-    {
-      expect(itemContent.get(2).getText()).toContain(dataArray.size);
-    }
+    expect(itemContent.get(2).getText()).toContain(dataArray.size);
     expect(itemContent.get(3).getText()).toContain(dataArray.quanValidate);
     expect(itemContent.get(4).getText()).toContain(dataArray.priceValidate);
     expect(itemContent.get(5).getText()).toContain(dataArray.discountMultiplier);

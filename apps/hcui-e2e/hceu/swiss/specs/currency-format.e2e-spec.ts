@@ -26,7 +26,7 @@ import { customItemData } from "../../../test-data/custom-item-data/custom-item-
 import { browser } from 'protractor';
 
 describe('Verify Swiss Login', () => {
-  const estimateName = generateUniqueName('Swiss login e2e');
+  const estimateName = generateUniqueName('Swiss currency format e2e');
   const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
   const closeoutPage = new CloseoutPage();
@@ -56,13 +56,11 @@ describe('Verify Swiss Login', () => {
   it('Test01 Verify Swiss Currency format separator in Takeoff grid and footer total', async () => {
     await createNewCustomItem(customItemData.swissItem);
     await addCustomItemToTakeoff(customItemData.swissItem);
-    await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.swissItem);
     await takeoffPage.validateTotalPriceLabourInTakeoff(customItemData.swissItem.footerMaterial,customItemData.swissItem.footerLabour);
     await tickSheetPage.clickNextSummaryButton();
   });
 
   it('Test02 Verify Swiss Currency format separator in Summary grid and footer total', async () => {
-    await summaryPage.validateSummaryGrid(0,customItemData.swissItem,true);
     await summaryPage.validateTotalPriceLabourInSummary(customItemData.swissItem.footerMaterial,customItemData.swissItem.footerLabour+" hrs");
     await secondaryNavigationPage.clickCloseoutLink();
   });
@@ -76,7 +74,7 @@ describe('Verify Swiss Login', () => {
 
 
   afterAll(async (done) => {
-    //await deleteEstimate(estimateName);
+    await deleteEstimate(estimateName);
     done();
   }); 
 
