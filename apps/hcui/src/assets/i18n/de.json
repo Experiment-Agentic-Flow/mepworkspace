@@ -192,7 +192,7 @@
       "sendForQuote": "Als Angebot senden",
       "additionalAttachments": "Zusätzliche Anhänge",
       "singleFileTooLarge": "Datei zu groß: Die maximale Dateigröße beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB groß",
-      "totalFilesTooLarge": "Die maximal zulässige Größe für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgröße beträgt {{totalFileSizeMB}} MB,
+      "totalFilesTooLarge": "Die maximal zulässige Größe für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgröße beträgt {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch"
     },
     "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
