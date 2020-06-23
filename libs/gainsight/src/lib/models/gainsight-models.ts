@@ -7,6 +7,7 @@ export interface IGainsightUser{
     plan: string;
     subscriptionId: string;
     RegionNameCustom: string;
+    IndustryNameCustom: string;
 }
 
 export class GainsightUser implements IGainsightUser {
@@ -18,6 +19,7 @@ export class GainsightUser implements IGainsightUser {
     plan: string;
     subscriptionId: string;
     RegionNameCustom: string;
+    IndustryNameCustom: string;
 }
 
 export interface IGainsightAccount{
