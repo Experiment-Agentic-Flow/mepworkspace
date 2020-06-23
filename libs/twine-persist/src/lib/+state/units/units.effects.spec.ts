@@ -11,20 +11,21 @@ import { hot, cold } from '@nrwl/nx/testing';
 
 import { UnitsEffects } from './units.effects';
 import {
-  LoadUnits,
-  UnitsLoaded,
+  // LoadUnits,
+  // UnitsLoaded,
   CreateUnit,
   UnitCreated,
-  UnitsError,
+  // UnitsError,
   UnitEdit,
   UnitEdited,
   DeleteUnit,
   UnitDeleted,
   RestoreUnit,
   UnitRestored,
-  LoadUnitTypes,
-  UnitTypesLoaded,
-  UnitTypesLoadError
+  UnitOfMeasureAndMetadataError,
+  // LoadUnitTypes,
+  // UnitTypesLoaded,
+  // UnitTypesLoadError
 } from './units.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitService } from '../../units/service/units.service';
@@ -33,9 +34,9 @@ import {
   UnitSystemService,
   UnitDto,
   UnitSystemDto,
-  LoadUnitSystems,
-  UnitSystemsLoaded,
-  UnitSystemsLoadError,
+  // LoadUnitSystems,
+  // UnitSystemsLoaded,
+  // UnitSystemsLoadError,
   UnitTypeService,
   UnitTypeDto
 } from '@hcworkspace/twine-persist';
@@ -76,26 +77,26 @@ describe('UnitsEffects', () => {
     effects = TestBed.get(UnitsEffects);
   });
 
-  describe('loadUnits$', () => {
-    it('should work', () => {
-      const serviceStub = TestBed.get(UnitService);
-      spyOn(serviceStub, 'getUnits').and.returnValue(of([]));
+  // describe('loadUnits$', () => {
+  //   it('should work', () => {
+  //     const serviceStub = TestBed.get(UnitService);
+  //     spyOn(serviceStub, 'getUnits').and.returnValue(of([]));
 
-      actions = hot('-a-|', { a: new LoadUnits() });
-      expect(effects.loadUnits$).toBeObservable(hot('-a-|', { a: new UnitsLoaded([]) }));
-    });
+  //     actions = hot('-a-|', { a: new LoadUnits() });
+  //     expect(effects.loadUnits$).toBeObservable(hot('-a-|', { a: new UnitsLoaded([]) }));
+  //   });
 
-    it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.get(UnitService);
-      const response = cold('#', null, { error: 'Error' });
-      spyOn(serviceStub, 'getUnits').and.returnValue(response);
+  //   it('should emit an appropriate action error', () => {
+  //     const serviceStub = TestBed.get(UnitService);
+  //     const response = cold('#', null, { error: 'Error' });
+  //     spyOn(serviceStub, 'getUnits').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new LoadUnits() });
-      expect(effects.loadUnits$).toBeObservable(
-        hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'load' }) })
-      );
-    });
-  });
+  //     actions = hot('-a-|', { a: new LoadUnits() });
+  //     expect(effects.loadUnits$).toBeObservable(
+  //       hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'load' }) })
+  //     );
+  //   });
+  // });
 
   describe('createUnit$', () => {
     it('should work', () => {
@@ -115,7 +116,7 @@ describe('UnitsEffects', () => {
 
       actions = hot('-a-|', { a: new CreateUnit(unit) });
       expect(effects.createUnit$).toBeObservable(
-        hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'create' }) })
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: undefined, message: 'Error', type: 'create' }) })
       );
     });
   });
@@ -140,7 +141,7 @@ describe('UnitsEffects', () => {
 
       actions = hot('-a-|', { a: new UnitEdit(unit, patch) });
       expect(effects.editUnit$).toBeObservable(
-        hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'edit' }) })
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: undefined, message: 'Error', type: 'edit' }) })
       );
     });
   });
@@ -163,7 +164,7 @@ describe('UnitsEffects', () => {
 
       actions = hot('-a-|', { a: new DeleteUnit(id) });
       expect(effects.deleteUnit$).toBeObservable(
-        hot('-a-|', { a: new UnitsError({ id: id, message: 'Error', type: 'delete' }) })
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: id, message: 'Error', type: 'delete' }) })
       );
     });
   });
@@ -187,49 +188,49 @@ describe('UnitsEffects', () => {
 
       actions = hot('-a-|', { a: new RestoreUnit(id) });
       expect(effects.restoreUnit$).toBeObservable(
-        hot('-a-|', { a: new UnitsError({ id: id, message: 'Error', type: 'restore' }) })
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: id, message: 'Error', type: 'restore' }) })
       );
     });
   });
 
-  describe('loadUnitsystems$', () => {
-    it('should work', () => {
-      let unitSystems = [new UnitSystemDto('1', 'US Customery'), new UnitSystemDto('2', 'Metric')];
-      const serviceStub = TestBed.get(UnitSystemService);
-      spyOn(serviceStub, 'getUnitSystems').and.returnValue(of(unitSystems));
+  // describe('loadUnitsystems$', () => {
+  //   it('should work', () => {
+  //     let unitSystems = [new UnitSystemDto('1', 'US Customery'), new UnitSystemDto('2', 'Metric')];
+  //     const serviceStub = TestBed.get(UnitSystemService);
+  //     spyOn(serviceStub, 'getUnitSystems').and.returnValue(of(unitSystems));
 
-      actions = hot('-a-|', { a: new LoadUnitSystems() });
-      expect(effects.loadUnitSystems$).toBeObservable(hot('-a-|', { a: new UnitSystemsLoaded(unitSystems) }));
-    });
+  //     actions = hot('-a-|', { a: new LoadUnitSystems() });
+  //     expect(effects.loadUnitSystems$).toBeObservable(hot('-a-|', { a: new UnitSystemsLoaded(unitSystems) }));
+  //   });
 
-    it('should emit an appropriate action error', () => {
-      const serviceStub = TestBed.get(UnitSystemService);
-      const response = cold('#', null, 'error');
-      spyOn(serviceStub, 'getUnitSystems').and.returnValue(response);
+  //   it('should emit an appropriate action error', () => {
+  //     const serviceStub = TestBed.get(UnitSystemService);
+  //     const response = cold('#', null, 'error');
+  //     spyOn(serviceStub, 'getUnitSystems').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new LoadUnitSystems() });
-      expect(effects.loadUnitSystems$).toBeObservable(hot('-a-|', { a: new UnitSystemsLoadError('error') }));
-    });
+  //     actions = hot('-a-|', { a: new LoadUnitSystems() });
+  //     expect(effects.loadUnitSystems$).toBeObservable(hot('-a-|', { a: new UnitSystemsLoadError('error') }));
+  //   });
 
-    describe('loadUnittypes$', () => {
-      it('should work', () => {
-        let unitTypes = [new UnitTypeDto('1', 'count'), new UnitTypeDto('1', 'custom')];
-        const serviceStub = TestBed.get(UnitTypeService);
-        spyOn(serviceStub, 'getUnitTypes').and.returnValue(of(unitTypes));
+  //   describe('loadUnittypes$', () => {
+  //     it('should work', () => {
+  //       let unitTypes = [new UnitTypeDto('1', 'count'), new UnitTypeDto('1', 'custom')];
+  //       const serviceStub = TestBed.get(UnitTypeService);
+  //       spyOn(serviceStub, 'getUnitTypes').and.returnValue(of(unitTypes));
 
-        actions = hot('-a-|', { a: new LoadUnitTypes() });
-        let result = [unitTypes[0]];
-        expect(effects.loadUnitTypes$).toBeObservable(hot('-a-|', { a: new UnitTypesLoaded(result) }));
-      });
+  //       actions = hot('-a-|', { a: new LoadUnitTypes() });
+  //       let result = [unitTypes[0]];
+  //       expect(effects.loadUnitTypes$).toBeObservable(hot('-a-|', { a: new UnitTypesLoaded(result) }));
+  //     });
 
-      it('should emit an appropriate action error', () => {
-        const serviceStub = TestBed.get(UnitTypeService);
-        const response = cold('#', null, 'error');
-        spyOn(serviceStub, 'getUnitTypes').and.returnValue(response);
+  //     it('should emit an appropriate action error', () => {
+  //       const serviceStub = TestBed.get(UnitTypeService);
+  //       const response = cold('#', null, 'error');
+  //       spyOn(serviceStub, 'getUnitTypes').and.returnValue(response);
 
-        actions = hot('-a-|', { a: new LoadUnitTypes() });
-        expect(effects.loadUnitTypes$).toBeObservable(hot('-a-|', { a: new UnitTypesLoadError('error') }));
-      });
-    });
-  });
+  //       actions = hot('-a-|', { a: new LoadUnitTypes() });
+  //       expect(effects.loadUnitTypes$).toBeObservable(hot('-a-|', { a: new UnitTypesLoadError('error') }));
+  //     });
+  //   });
+  // });
 });

@@ -3,11 +3,15 @@ import { JsonPatch } from '../../CrudService';
 import { UnitDto } from '../../units/models/dto/unit-dto';
 import { UnitSystemDto } from '../../units/models/dto/unitsystem';
 import { UnitTypeDto } from '../../units/models/dto/unittype';
+import { UnitOfMeasureAndMetadata } from '../../units/models/dto/unitOfMeasureAndMetadata';
 
 export enum UnitsActionTypes {
-  LoadUnits = '[Units] Load Units',
-  UnitsLoaded = '[Units] Units Loaded',
-  UnitsError = '[Units] Units Error',
+  // LoadUnits = '[Units] Load Units',
+  // UnitsLoaded = '[Units] Units Loaded',
+  // UnitsError = '[Units] Units Error',
+  LoadUnitOfMeasureAndMetadata = '[Units] Load Unit of measure and Meta data',
+  UnitOfMeasureAndMetadataLoaded = '[Units] Unit of measure and Meta data Loaded',
+  UnitOfMeasureAndMetadataError = '[Units] Unit of measure and Meta data Error',
   CreateUnit = '[Units] Units Create',
   UnitCreated = '[Units] Units Created',
   UnitEdit = '[Units] Units Edit',
@@ -34,18 +38,33 @@ export enum UnitsActionTypes {
   ClearUnitTypes = '[Units] Clear Unit Types'
 }
 
-export class LoadUnits implements Action {
-  readonly type = UnitsActionTypes.LoadUnits;
+// export class LoadUnits implements Action {
+//   readonly type = UnitsActionTypes.LoadUnits;
+// }
+
+// export class UnitsError implements Action {
+//   readonly type = UnitsActionTypes.UnitsError;
+//   constructor(public payload: { id: string; message: string; type: string }) {}
+// }
+
+// export class UnitsLoaded implements Action {
+//   readonly type = UnitsActionTypes.UnitsLoaded;
+//   constructor(public payload: UnitDto[]) {}
+// }
+
+// Load Unit of measure and Meta data
+export class LoadUnitOfMeasureAndMetadata implements Action {
+  readonly type = UnitsActionTypes.LoadUnitOfMeasureAndMetadata;
 }
 
-export class UnitsError implements Action {
-  readonly type = UnitsActionTypes.UnitsError;
+export class UnitOfMeasureAndMetadataError implements Action {
+  readonly type = UnitsActionTypes.UnitOfMeasureAndMetadataError;
   constructor(public payload: { id: string; message: string; type: string }) {}
 }
 
-export class UnitsLoaded implements Action {
-  readonly type = UnitsActionTypes.UnitsLoaded;
-  constructor(public payload: UnitDto[]) {}
+export class UnitOfMeasureAndMetadataLoaded implements Action {
+  readonly type = UnitsActionTypes.UnitOfMeasureAndMetadataLoaded;
+  constructor(public payload: UnitOfMeasureAndMetadata) {}
 }
 
 //Create Units
@@ -114,47 +133,47 @@ export class ClearRestoredUnit implements Action {
 }
 
 // Unit systems
-export class LoadUnitSystems implements Action {
-  readonly type = UnitsActionTypes.LoadUnitSystems;
-}
+// export class LoadUnitSystems implements Action {
+//   readonly type = UnitsActionTypes.LoadUnitSystems;
+// }
 
-export class UnitSystemsLoadError implements Action {
-  readonly type = UnitsActionTypes.UnitSystemsLoadError;
-  constructor(public payload: any) {}
-}
+// export class UnitSystemsLoadError implements Action {
+//   readonly type = UnitsActionTypes.UnitSystemsLoadError;
+//   constructor(public payload: any) {}
+// }
 
-export class UnitSystemsLoaded implements Action {
-  readonly type = UnitsActionTypes.UnitSystemsLoaded;
-  constructor(public payload: UnitSystemDto[]) {}
-}
+// export class UnitSystemsLoaded implements Action {
+//   readonly type = UnitsActionTypes.UnitSystemsLoaded;
+//   constructor(public payload: UnitSystemDto[]) {}
+// }
 
 export class ClearUnitSystems implements Action {
   readonly type = UnitsActionTypes.ClearUnitSystems;
 }
 
 // Unit types
-export class LoadUnitTypes implements Action {
-  readonly type = UnitsActionTypes.LoadUnitTypes;
-}
+// export class LoadUnitTypes implements Action {
+//   readonly type = UnitsActionTypes.LoadUnitTypes;
+// }
 
-export class UnitTypesLoadError implements Action {
-  readonly type = UnitsActionTypes.UnitTypesLoadError;
-  constructor(public payload: any) {}
-}
+// export class UnitTypesLoadError implements Action {
+//   readonly type = UnitsActionTypes.UnitTypesLoadError;
+//   constructor(public payload: any) {}
+// }
 
-export class UnitTypesLoaded implements Action {
-  readonly type = UnitsActionTypes.UnitTypesLoaded;
-  constructor(public payload: UnitTypeDto[]) {}
-}
+// export class UnitTypesLoaded implements Action {
+//   readonly type = UnitsActionTypes.UnitTypesLoaded;
+//   constructor(public payload: UnitTypeDto[]) {}
+// }
 
 export class ClearUnitTypes implements Action {
   readonly type = UnitsActionTypes.ClearUnitTypes;
 }
 
 export type UnitsAction =
-  | LoadUnits
-  | UnitsLoaded
-  | UnitsError
+  // | LoadUnits
+  // | UnitsLoaded
+  // | UnitsError
   | CreateUnit
   | UnitCreated
   | UnitEdit
@@ -169,19 +188,22 @@ export type UnitsAction =
   | ClearDeletedUnit
   | ClearRestoredUnit
   | ClearUnits
-  | LoadUnitSystems
-  | UnitSystemsLoaded
-  | UnitSystemsLoadError
+  // | LoadUnitSystems
+  // | UnitSystemsLoaded
+  // | UnitSystemsLoadError
   | ClearUnitSystems
-  | LoadUnitTypes
-  | UnitTypesLoaded
-  | UnitTypesLoadError
-  | ClearUnitTypes;
+  // | LoadUnitTypes
+  // | UnitTypesLoaded
+  // | UnitTypesLoadError
+  | ClearUnitTypes
+  | LoadUnitOfMeasureAndMetadata
+  | UnitOfMeasureAndMetadataLoaded
+  | UnitOfMeasureAndMetadataError;
 
 export const fromUnitsActions = {
-  LoadUnits,
-  UnitsLoaded,
-  UnitsError,
+  // LoadUnits,
+  // UnitsLoaded,
+  // UnitsError,
   CreateUnit,
   UnitCreated,
   UnitEdit,
@@ -196,12 +218,15 @@ export const fromUnitsActions = {
   ClearDeletedUnit,
   ClearRestoredUnit,
   ClearUnits,
-  LoadUnitSystems,
-  UnitSystemsLoaded,
-  UnitSystemsLoadError,
+  // LoadUnitSystems,
+  // UnitSystemsLoaded,
+  // UnitSystemsLoadError,
   ClearUnitSystems,
-  LoadUnitTypes,
-  UnitTypesLoaded,
-  UnitTypesLoadError,
-  ClearUnitTypes
+  // LoadUnitTypes,
+  // UnitTypesLoaded,
+  // UnitTypesLoadError,
+  ClearUnitTypes,
+  LoadUnitOfMeasureAndMetadata,
+  UnitOfMeasureAndMetadataLoaded,
+  UnitOfMeasureAndMetadataError
 };
