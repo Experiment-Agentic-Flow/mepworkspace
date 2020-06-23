@@ -643,4 +643,23 @@ describe('LuckinsSearchService', () => {
       );
     });
   });
+
+  describe('setError()', () => {
+    it('Should set appropriate error', () => {
+      const service = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+
+      const emits = [];
+
+      service.error$.subscribe(error => {
+        emits.push(error);
+      });
+
+      service.setError('error1');
+      service.setError('error2');
+
+      expect(emits.length).toEqual(3);
+      expect(emits[1]).toEqual('error1');
+      expect(emits[2]).toEqual('error2');
+    });
+  });
 });
