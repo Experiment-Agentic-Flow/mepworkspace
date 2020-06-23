@@ -10,13 +10,7 @@ module.exports = function (config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../coverage/libs/shared/content-providers/luckins/data-access'),
-      thresholds: {
-        emitWarning: false,
-        global: {
-          branches: 75
-        }
-      }
+      dir: join(__dirname, '../../../../../coverage/libs/shared/content-providers/luckins/data-access')
     }
   });
 };

@@ -4,7 +4,6 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of, throwError, BehaviorSubject } from 'rxjs';
 import { LuckinsConfig } from '../config/luckins.config';
-import { GridColumn } from '@hcworkspace/content-data';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { HttpHeaders } from '@angular/common/http';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
@@ -47,7 +46,7 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get more Luckins ContentData', error)));
   }
 
-  getColumns(): Observable<GridColumn[]> {
+  getColumns(): Observable<{dataField: string, caption: string}[]> {
     return of([
       {
         dataField: 'catalogueNumber',
