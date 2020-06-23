@@ -290,7 +290,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
       if (costLibrary) {
         if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
-          this.wbsTypes = this.allTopWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          let wbsTypes = this.allTopWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          this.wbsTypes = wbsTypes.filter(i=> i.isOnline);
           if (this.wbsTypes && this.wbsTypes.length > 0) {
             let wbsType;
 
