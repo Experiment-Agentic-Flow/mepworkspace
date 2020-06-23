@@ -70,7 +70,7 @@ export class GroupSortRowComponent implements OnInit {
         let selectedFieldData: FieldInfo;
         selectedFieldData = this.displayCategory.find(x => x.categoryName == selectedField.headerName).members.find(x => x.fieldDisplayName == selectedField.displayName);
         this.generateGroupSortInfoFromFieldInfo(selectedFieldData);
-
+        this.restrictFocusOut();
         // Delay it a bit or it'll cause trouble for restrictFocusOut
         setTimeout(() => {
           let elem = document.getElementById("expandCollapseIcon");
@@ -154,8 +154,9 @@ export class GroupSortRowComponent implements OnInit {
   }
 
   // Keep side panel open
-  restrictFocusOut(event: FocusEvent) {
-    event.stopPropagation();
+  restrictFocusOut() {
+    //commented below line because it affects dropdown down arrow. it was not working as expected so added this function on item select.
+    //event.stopPropagation();
     // Focus on this so that clicking outside the panel will close it
     const elem = document.getElementById("addNewSortButton");
     if (elem) elem.focus();

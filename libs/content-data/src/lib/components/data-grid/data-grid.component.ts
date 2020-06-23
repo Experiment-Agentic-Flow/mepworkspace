@@ -1,13 +1,12 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
-import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 import { map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { LuckinsSearchResultsViewModel } from '../../models/luckins-search-view.model';
 import { StateService } from '../../application-services/state.service';
+import { LuckinsFittingViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Component({
   selector: 'mep-data-grid',

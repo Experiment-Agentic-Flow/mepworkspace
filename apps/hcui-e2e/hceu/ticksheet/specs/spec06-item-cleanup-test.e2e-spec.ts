@@ -23,6 +23,7 @@ describe('Estimate takeoff items clean up tests', () => {
     await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
     await openSearchWindow();
     await searchPage.addItemToPicklist(commonTakeoffTestData.searchData.searchKey);
+    await tickSheetPage.clickMenuButton();
     await tickSheetPage.clickBackToEstimateButton(estimateName);
     done();
   });
