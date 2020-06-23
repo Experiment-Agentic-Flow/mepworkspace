@@ -1,4 +1,5 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
+import { Key } from '@grapecity/wijmo';
 import { CellRangeEventArgs, Column, GroupRow, FlexGrid, FormatItemEventArgs, Row, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { TranslocoService } from "@ngneat/transloco";
@@ -14,6 +15,8 @@ import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 // import { EstimateItem } from "./estimate.component";
 import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
 import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
+import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
+import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 //import { Transition } from "./view/transition";
 
 // = Old TWINE's SpreadsheetComponent
@@ -29,10 +32,11 @@ export class SpreadsheetComponent {
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
 
     private unsubscribe = new Subject<void>();
+    private clipboard: SpreadsheetClipboard;
     private _numberOfPaddingRows = 100;
     private _gridWrapper: FlexGridUpdatableWrapper;
     private menu: TwineContextMenu;
-    //public commandExecuter: SpreadsheetCommandExecuter;
+    commandExecuter: EstimateItemsExecuter;
 
     constructor(private _viewState: ViewState,
         private translation: TranslocoService,
@@ -41,7 +45,9 @@ export class SpreadsheetComponent {
         //, public readonly transition: Transition
         ) {
 
+        this.clipboard = new SpreadsheetClipboard();
         this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+        this.commandExecuter = new EstimateItemsExecuter(this._viewState, this.clipboard);
         
         // Received when languange changes, data is just the language like en-US
         this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -65,8 +71,7 @@ export class SpreadsheetComponent {
 
     ngAfterViewInit(): void {
         if (this._commandRouter) {
-            //TODO
-            //this._commandRouter.addCommandExecuter(this.commandExecuter);
+            this._commandRouter.addCommandExecuter(this.commandExecuter);
         }
 //     /*if (this.insertColumnMenu == null)
 //         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
@@ -78,7 +83,7 @@ export class SpreadsheetComponent {
        return this.menu.items;
     }
 
-    hoveringColumnFieldName: string; //made public for unit test
+    hoveringColumnFieldName: string; // public for unit test
 
     onMouseEnterColumnHeader(fieldName: string) {
         this.hoveringColumnFieldName = fieldName;
@@ -211,7 +216,7 @@ export class SpreadsheetComponent {
         return columns ? columns : [];
     }
 
-    public columnHeaderBackgroundColor(columnIndex: number): string {
+    columnHeaderBackgroundColor(columnIndex: number): string {
         let c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
         let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
         if (columnIndex >= c1 && columnIndex <= c2)
@@ -220,7 +225,7 @@ export class SpreadsheetComponent {
         return "#EEEEEE";
     }
 
-    public rowHeaderBackgroundColor(rowIndex: number): string {
+    rowHeaderBackgroundColor(rowIndex: number): string {
         let r1 = Math.min(this.flexGrid.selection.row, this.flexGrid.selection.row2);
         let r2 = Math.max(this.flexGrid.selection.row, this.flexGrid.selection.row2);
         if (rowIndex >= r1 && rowIndex <= r2)
@@ -230,11 +235,11 @@ export class SpreadsheetComponent {
     }
 
     // trying to move complex logic out of the HTML and put some better error checking in
-    public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
+    columnToLeftIsHidden(which: number | ColumnInfo): boolean {
         return this._viewState.columnToLeftIsHidden(which);
     }
 
-    public columnIsLastVisible(columnIndex: number) {
+    columnIsLastVisible(columnIndex: number) {
         //find the last visible column
         let lastVisible = 0;
         let index = 0;
@@ -253,23 +258,23 @@ export class SpreadsheetComponent {
     }
 
     // trying to move complex logic out of the HTML and put some better error checking in
-    public columnToRightIsHidden(which: number | ColumnInfo): boolean {
+    columnToRightIsHidden(which: number | ColumnInfo): boolean {
         return this._viewState.columnToRightIsHidden(which);
     }
 
-    public unhideColumnLeft(columnIndex: number): number {
+    unhideColumnLeft(columnIndex: number): number {
         return this._viewState.viewStateColumns.unhideColumnToTheLeft(columnIndex);
     }
 
-    public unhideColumnRight(columnIndex: number): number {
+    unhideColumnRight(columnIndex: number): number {
         return this._viewState.viewStateColumns.unhideColumnToTheRight(columnIndex);
     }
 
-    public getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
+    getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
         return this._viewState.getFormattedGridText(row, column);
     }
 
-    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
+    getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
         let displayText = "";
         if (column && column.fieldName === this._viewState.descriptionOrNameFieldName) {
   
@@ -294,7 +299,7 @@ export class SpreadsheetComponent {
         return include;
     }
 
-    public getRowHeaderText(row: Row | GroupRow): string {
+    getRowHeaderText(row: Row | GroupRow): string {
         return this._viewState.getRowHeaderText(row);
     }
 
@@ -313,51 +318,101 @@ export class SpreadsheetComponent {
         this.flexGrid.startEditing();
     }
 
-    public toggleCollapseExpand(row: GroupRow | Row, flex: FlexGrid) {
+    toggleCollapseExpand(row: GroupRow | Row, flex: FlexGrid) {
         if (row instanceof GroupRow) {
-          row.isCollapsed = !row.isCollapsed;
-    
-          let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
-          if (groupRows.length > 0) {
-    
+            row.isCollapsed = !row.isCollapsed;
+
+            let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
+            if (groupRows.length > 0) {
+
             if (groupRows.last().dataItem.id == row.dataItem.id) {
-              let paddingRows = flex.rows.filter(x => {
+                let paddingRows = flex.rows.filter(x => {
                 let isViewRow = x instanceof ViewRow;
                 if (isViewRow) {
-                  let viewRowtoCheckForPadding = x as ViewRow;
-                  if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+                    let viewRowtoCheckForPadding = x as ViewRow;
+                    if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
                     return true;
-                  }
+                    }
                 }
                 return false;
-              });
-    
-              let originalCountOfRecords = flex.rows.length - paddingRows.length;
-              let emptyRow = 1;
-              if (originalCountOfRecords < this._numberOfPaddingRows) {
-    
+                });
+
+                let originalCountOfRecords = flex.rows.length - paddingRows.length;
+                let emptyRow = 1;
+                if (originalCountOfRecords < this._numberOfPaddingRows) {
+
                 if (row.isCollapsed) {
-                  for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
+                    for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
                     let row = ViewRow.createPaddingRow();
                     this.flexGrid.rows.push(row);
-                  }
+                    }
                 }
                 else {
-                  let noOfRowsToDelete = flex.rows.length - (this._numberOfPaddingRows + emptyRow);
-                  if (noOfRowsToDelete < 0) {
+                    let noOfRowsToDelete = flex.rows.length - (this._numberOfPaddingRows + emptyRow);
+                    if (noOfRowsToDelete < 0) {
                     noOfRowsToDelete = (-noOfRowsToDelete);
-                  }
-                  for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
-                    if (flex.rows.last() instanceof ViewRow) {
-                      if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
-                        this.flexGrid.rows.pop();
-                      }
                     }
-                  }
+                    for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
+                    if (flex.rows.last() instanceof ViewRow) {
+                        if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
+                        this.flexGrid.rows.pop();
+                        }
+                    }
+                    }
                 }
-              }
+                }
             }
-          }
+            }
         }
-      }
+    }
+
+    queryClipboardCopy(): boolean {
+        return this._commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
+    }
+
+    clipboardCopy() {
+        if (this.queryClipboardCopy())
+            this._commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
+    }
+
+    queryClipboardPaste(): boolean {
+        return this._commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
+    }
+
+    clipboardPaste() {
+        if (this.queryClipboardPaste())
+            this._commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
+    }
+
+    onKeyUpCopy(event: KeyboardEvent) {
+        // toolbar button
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.clipboardCopy();
+        }
+    }
+
+    onKeyUpPaste(event: KeyboardEvent) {
+        // toolbar button
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.clipboardPaste();
+        }
+    }
+
+    // Delete rows
+    onKeyUpDelete(event: KeyboardEvent) {
+        // toolbar button
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            //this.deleteRows();
+            this.clipboardDelete();
+        }
+    }
+
+    queryClipboardDelete(): boolean {
+        return this._commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
+    }
+
+    clipboardDelete() {
+        if (this.queryClipboardDelete())
+            this._commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
+    }
 }

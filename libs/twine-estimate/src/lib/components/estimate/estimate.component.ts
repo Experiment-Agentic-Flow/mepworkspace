@@ -294,6 +294,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.changeDetectionRef.detectChanges();
   }
 
+  //TODO: Use similar logic in SP?
   calculateHeight() {
     if (!this.estimateGrid) return;
     if (!this.isChipRow) {
