@@ -776,9 +776,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Copy/paste rows
-
-
   queryClipboardCopy(): boolean {
     return this._commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
   }

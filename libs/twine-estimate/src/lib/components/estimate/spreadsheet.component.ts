@@ -1,11 +1,12 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "@grapecity/wijmo.grid";
+import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
 import { ViewState } from "./spreadsheet/view/ViewState";
-// import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
+import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
+import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 // import { EstimateItem } from "./estimate.component";
 import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
 
@@ -21,7 +22,7 @@ export class SpreadsheetComponent {
     // public for test
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
 
-    //private _gridWrapper: FlexGridUpdatableWrapper;
+    private _gridWrapper: FlexGridUpdatableWrapper;
     private menu: TwineContextMenu;
     //public commandExecuter: SpreadsheetCommandExecuter;
 
@@ -41,38 +42,13 @@ export class SpreadsheetComponent {
 //     this.menu.createItems();
     }
 
+    // Context menu
     get menuItems(): Array<ContextMenuCommand> {
        return this.menu.items;
     }
 
-//   initialize(flexGrid: FlexGrid) {
-//     flexGrid.columnFooters.rows.defaultSize = 30;
-
-//     // TODO: this should probably be in the FlexGridUpdatableWrapper
-//     /*flexGrid.resizedColumn.addHandler(
-//         (grid: FlexGrid, args: CellRangeEventArgs) => {
-//             let columns = args.panel.columns;
-//             this.viewState.columnsResized(columns)
-//         });*/
-
-//     this._gridWrapper = new FlexGridUpdatableWrapper(
-//         flexGrid
-//         /*, this._selectionManager,
-//         this._multiUserManager*/
-//         );
-
-//     this._viewState.initialize(this._gridWrapper);
-
-//     // TODO: Copy more
-
-//     /*if (this._commandRouter) {
-//       this._commandRouter.addCommandExecuter(this.commandExecuter);
-//     }*/
-
-//     this.menu.setupGrid(this._gridWrapper);
-//   }
-
     hoveringColumnFieldName: string; //made public for unit test
+
     onMouseEnterColumnHeader(fieldName: string) {
         this.hoveringColumnFieldName = fieldName;
         // this._viewState.estimateColumns.forEach(column => {
@@ -112,5 +88,72 @@ export class SpreadsheetComponent {
             clientX: event.x,
             clientY: event.y
         }));
+    }
+
+    initializeGrid() {
+        //     flexGrid.columnFooters.rows.defaultSize = 30;
+        
+        this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this._viewState);
+        this._viewState.initialize(this._gridWrapper);
+        this.menu.setupGrid(this._gridWrapper);
+    }
+
+    get selectionMode(): SelectionMode {
+        return SelectionMode.MultiRange;
+    }
+
+    get keyActionTab(): KeyAction {
+        return KeyAction.MoveAcross;
+    }
+
+    // Key event handler; move it out when the right place is ready
+    onKeyDownGrid(event: KeyboardEvent) {
+        //console.log(`onKeyDownGrid: key=${event.code} ctrl=${event.ctrlKey} shift=${event.shiftKey} alt=${event.altKey}` )
+        switch (event.code) {
+            case "Delete":
+                event.preventDefault();
+                //TODO
+                //this.clipboardDelete();
+                break;
+
+            case "KeyC":
+                if (event.ctrlKey) {
+                    event.preventDefault();
+                    //TODO
+                    //this.clipboardCopy();
+                }
+                break;
+
+            case "KeyV":
+                if (event.ctrlKey) {
+                    event.preventDefault();
+                    //TODO
+                    //this.clipboardPaste();
+                }
+                break;
+
+            case "ArrowUp":
+            case "ArrowDown":
+                if (this.flexGrid.activeEditor) {
+                    this.flexGrid.finishEditing(false);
+                }
+                break;
+
+            case "Enter":
+                if (!this.flexGrid.activeEditor &&
+                    this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
+                    this.flexGrid.selection.col == this.flexGrid.selection.col2) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    this.flexGrid.startEditing();
+                }
+                break;
+        }
+    }
+
+    get gridColumns(): ColumnInfo[] {
+        let columns = this._viewState.columns;
+        //console.log('requested estimateColumns, # of columns is:' + (columns ? columns.length.toString() : "undefined"));
+        return columns ? columns : [];
     }
 }
