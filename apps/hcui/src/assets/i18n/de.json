@@ -454,7 +454,8 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "discountMultiplier": "Rabattfaktor",
-      "netPrice": "Nettopreis"
+      "netPrice": "Nettopreis",
+      "sizeRequired": "Bitte geben Sie eine Größe ein"
     },
     "footer": {
       "takeoffLabor": "Arbeitszeiten abheben",
