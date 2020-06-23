@@ -1,18 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY, throwError } from 'rxjs';
 import { switchMap, catchError, take } from 'rxjs/operators';
-import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
-import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
-import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { DataFilter } from '../models/data-filter.model';
-import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { TicksheetService } from '@hcworkspace/persist';
+import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Injectable({
   providedIn: 'root'

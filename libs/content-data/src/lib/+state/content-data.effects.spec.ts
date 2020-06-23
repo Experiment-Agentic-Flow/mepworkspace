@@ -1,11 +1,4 @@
-import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
 import { cold, hot } from 'jasmine-marbles';
-import {
-  SearchResultsViewModel,
-  DataFilter,
-  LuckinsFittingViewModel,
-  LuckinsSearchResultsViewModel
-} from '@hcworkspace/content-data';
 import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
@@ -30,6 +23,9 @@ import {
   PriceForLuckinsItemsLoaded
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
+import { SearchResultsViewModel } from '../models/search-view.model';
+import { DataFilter } from '../models/data-filter.model';
+import { LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('ContentDataEffects', () => {
   let actions$: Observable<any>;
