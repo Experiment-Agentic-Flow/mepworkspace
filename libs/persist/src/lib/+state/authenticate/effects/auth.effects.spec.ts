@@ -50,7 +50,8 @@ describe('Auth Effects', () => {
             sku: 'sku',
           },
             companySettings: {
-              region: 'UK'
+              region: 'UK',
+              industry: 'Mechanical'
             }
         }
     }
