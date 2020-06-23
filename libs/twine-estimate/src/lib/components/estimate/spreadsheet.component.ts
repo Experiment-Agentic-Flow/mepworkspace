@@ -1,12 +1,16 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
 import { CellRangeEventArgs, Column, GroupRow, FlexGrid, FormatItemEventArgs, Row, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
+import { TranslocoService } from "@ngneat/transloco";
+import { takeUntil, filter } from "rxjs/operators";
+import { Subject } from "rxjs";
 
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
 import { ViewState } from "./spreadsheet/view/ViewState";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
+import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 // import { EstimateItem } from "./estimate.component";
 import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
 import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
@@ -24,26 +28,49 @@ export class SpreadsheetComponent {
     // public for test
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
 
+    private unsubscribe = new Subject<void>();
+    private _numberOfPaddingRows = 100;
     private _gridWrapper: FlexGridUpdatableWrapper;
     private menu: TwineContextMenu;
     //public commandExecuter: SpreadsheetCommandExecuter;
 
     constructor(private _viewState: ViewState,
+        private translation: TranslocoService,
         private _commandRouter: CommandRouter,
         private _commandInfo: CommandInfo
         //, public readonly transition: Transition
         ) {
 
         this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-//     // TODO: Call this or equivalent to set menu labels
-//     //this._commandInfo.createEntries();
-  }
+        
+        // Received when languange changes, data is just the language like en-US
+        this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+            this.gotLanguage();
+        });
+    
+        // Received after language changes, # of languages, e.g. nl-SX then en-US after switching to nl from en (in AppComp)
+        this.translation.events$
+            .pipe(filter(e => e.type === 'translationLoadSuccess'))
+            .pipe(takeUntil(this.unsubscribe))
+            .subscribe(() => {
+                //EstimateFieldsLoader.translation = this.translation;
+                this.gotLanguage();
+            });
+    }
+
+    ngOnDestroy() {
+        this.unsubscribe.next();
+        this.unsubscribe.complete();
+    }
 
     ngAfterViewInit(): void {
+        if (this._commandRouter) {
+            //TODO
+            //this._commandRouter.addCommandExecuter(this.commandExecuter);
+        }
 //     /*if (this.insertColumnMenu == null)
 //         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
 //     this.insertColumnMenu.spreadsheetComponent = this;*/
-//     this.menu.createItems();
     }
 
     // Context menu
@@ -78,7 +105,6 @@ export class SpreadsheetComponent {
     }
 
     menuItemClicked(sender: Menu) {
-//     console.log("menuItemClicked", sender.selectedItem.name)
        this.menu.itemClicked(sender);
     }
 
@@ -105,6 +131,25 @@ export class SpreadsheetComponent {
         this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this._viewState);
         this._viewState.initialize(this._gridWrapper);
         this.menu.setupGrid(this._gridWrapper);
+    }
+
+    // Public for UT
+    gotLanguage() {
+        //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+        // getEstimateData below is overkill and causing problems
+        // No need to call below since it skips null est
+        //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+        // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
+        //this.initialize();
+        this.initializeMenuItems();
+    }
+
+    //the below set of lines are called in two places, so created a method instead of repeating the code.
+    initializeMenuItems() {
+        this._commandInfo.createEntries();
+        this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+        this.menu.createItems();
+        //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
     }
 
     get selectionMode(): SelectionMode {
@@ -252,4 +297,67 @@ export class SpreadsheetComponent {
     public getRowHeaderText(row: Row | GroupRow): string {
         return this._viewState.getRowHeaderText(row);
     }
+
+    clickCell(event: MouseEvent, cell: any) {
+        if (this.flexGrid.selection.isSingleCell &&
+            this.flexGrid.selection.row == cell.row.index &&
+            this.flexGrid.selection.col == cell.col.index) {
+              //console.log("click", cell.row.index, cell.col.index);
+              event.preventDefault();
+              event.stopPropagation();
+            }
+      }
+    
+    dblClickCell(event: MouseEvent, cell: any) {
+        //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
+        this.flexGrid.startEditing();
+    }
+
+    public toggleCollapseExpand(row: GroupRow | Row, flex: FlexGrid) {
+        if (row instanceof GroupRow) {
+          row.isCollapsed = !row.isCollapsed;
+    
+          let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
+          if (groupRows.length > 0) {
+    
+            if (groupRows.last().dataItem.id == row.dataItem.id) {
+              let paddingRows = flex.rows.filter(x => {
+                let isViewRow = x instanceof ViewRow;
+                if (isViewRow) {
+                  let viewRowtoCheckForPadding = x as ViewRow;
+                  if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+                    return true;
+                  }
+                }
+                return false;
+              });
+    
+              let originalCountOfRecords = flex.rows.length - paddingRows.length;
+              let emptyRow = 1;
+              if (originalCountOfRecords < this._numberOfPaddingRows) {
+    
+                if (row.isCollapsed) {
+                  for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
+                    let row = ViewRow.createPaddingRow();
+                    this.flexGrid.rows.push(row);
+                  }
+                }
+                else {
+                  let noOfRowsToDelete = flex.rows.length - (this._numberOfPaddingRows + emptyRow);
+                  if (noOfRowsToDelete < 0) {
+                    noOfRowsToDelete = (-noOfRowsToDelete);
+                  }
+                  for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
+                    if (flex.rows.last() instanceof ViewRow) {
+                      if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
+                        this.flexGrid.rows.pop();
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
 }

@@ -426,9 +426,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
   initializeGrid() {
     //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
-    this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
+    //DW: Let SP do it
+    /*this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
     this.viewStatePreMep.initialize(this._gridWrapper);
-    this.menu.setupGrid(this._gridWrapper);
+    this.menu.setupGrid(this._gridWrapper);*/
   }
 
   hideEstimateAddItemPopup(event: [AddEstimateTakeOffItem[], string[]], type: string) {
