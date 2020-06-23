@@ -6,7 +6,7 @@
           placeholder="{{tl('placeholderToSelectWbs')}}" [icon]="'arrow_drop_down'" [id]="'fieldList'" height="40px"
           width="100%" menuWidth="100%" title="{{tl('placeholderToSelectWbs')}}" menuHeight="187px" fontIcon="true"
           [fontSize]="'12px'" [displayCategories]="displayCategory" [disabledMembers]="disabledMembers" iconColor="#363545"
-          [itemFontIcon]="true" iconSize="24px" (onItem)="onFieldSelection($event)" isCssNoBorder="true" (focusout)="restrictFocusOut($event)">
+          [itemFontIcon]="true" iconSize="24px" (onItem)="onFieldSelection($event)" isCssNoBorder="true">
         </field-list-dropdown>
       </div>
       <ng-template #nonSelectableRowLabel>
