@@ -1,5 +1,5 @@
-import { LuckinsConfig } from "@hcworkspace/luckinsmodule";
 import { environment } from "../../environments/environment";
+import { LuckinsConfig } from "@hcworkspace/shared/content-providers/luckins/data-access";
 
 
 export const luckinsConfig: LuckinsConfig = {

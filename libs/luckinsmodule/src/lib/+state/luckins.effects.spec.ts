@@ -7,10 +7,10 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 
 import { LuckinsEffects } from './luckins.effects';
-import { LuckinsSearchService } from '../search-service/luckins-search.service';
 import * as LuckinsActions from './luckins.actions';
 import { StateService } from '../application-services/state.service';
 import { LuckinsFacade } from './luckins.facade';
+import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('LuckinsEffects', () => {
   let actions$: Observable<any>;

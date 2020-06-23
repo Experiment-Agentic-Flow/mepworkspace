@@ -13,6 +13,9 @@ export class FileUploadComponent {
   @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
   @Output() uploadStarted = new EventEmitter<void>();
   @Output() uploadAborted = new EventEmitter<void>();
+  @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
+
+  fileArray = [];
 
   onUploadStarted(event: any) {
     event.file['id'] = Math.random();
@@ -54,6 +57,23 @@ export class FileUploadComponent {
       httpStatus: event.request.status
     });
   }
+
+  onValueChanged(event) {
+    event.value.forEach(file => {
+      if(this.fileArray.indexOf(file.name) != -1) {
+        return;
+      }
+      this.fileArray.push(file.name);
+      const extension = file.name.substr(file.name.lastIndexOf("."), file.name.length);
+      const allowedExtensions = event.component.option("allowedFileExtensions");
+
+      if (!allowedExtensions.includes(extension)) {
+        this.uploadInvalidType.emit({
+          fileType: extension
+        });
+      }
+    });
+  }
 }
 
 export interface FileUploadedEvent<T> {
@@ -64,5 +84,9 @@ export interface FileUploadedEvent<T> {
 export interface FileUploadErrorEvent {
   response: any,
   httpStatus: number
+}
+
+export interface FileUploadInvalidEvent {
+  fileType: string
 }
 
