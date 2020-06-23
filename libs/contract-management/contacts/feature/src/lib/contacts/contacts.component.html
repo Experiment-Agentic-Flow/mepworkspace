@@ -1,1 +1,29 @@
-<p>contacts works!</p>
+<div id="inputContainerSearch" >
+  <dx-text-box
+    value="search contact translation"
+    valueChangeEvent="keyup"
+    [showClearButton]="true"
+    id="searchTextBox"
+    (onValueChanged)="onSearchChanged($event)"
+    mode="search"
+  >
+  </dx-text-box>
+</div>
+<dx-data-grid
+  #gridContainerContacts
+  id="gridContainerContacts"
+  [dataSource]="contacts"
+  [showColumnLines]="false"
+  [showRowLines]="true"
+  [showBorders]="true">
+  <dxi-column dataField="icon" caption="" [width]="40" [allowSorting]="false" cssClass="header-column" cellTemplate="iconCellTemplate"></dxi-column>
+  <dxi-column dataField="name" [allowSorting]="false" cssClass="header-column"></dxi-column>
+  <dxi-column dataField="email" [allowSorting]="false" cssClass="header-column"></dxi-column>
+  <dxi-column dataField="company" [allowSorting]="false" cssClass="header-column"></dxi-column>
+  <dxi-column dataField="category" [allowSorting]="false" cssClass="header-column" ></dxi-column>
+
+  <div id="icon" *dxTemplate="let icon of 'iconCellTemplate'">
+    <i [className]="getIcon(icon.data.category)"></i>
+
+  </div>
+</dx-data-grid>

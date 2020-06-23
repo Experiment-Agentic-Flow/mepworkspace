@@ -1,0 +1,30 @@
+::ng-deep #searchTextBox {
+  border-radius: 0px;
+  border-left: none;
+  border-right: none;
+  margin-bottom: 16x;
+  margin-top: 58px;
+  left: 1065px;
+  width: 311px;
+  height: 32px;
+}
+
+::ng-deep #gridContainerContacts{
+  margin-top: 16px;
+  width: 1400px;
+  height: 500px;
+}
+
+ ::ng-deep #gridContainerContacts .dx-datagrid .dx-row> td{
+  background-color: #fff;
+  height: 48px;
+}
+
+::ng-deep #gridContainerContacts .dx-datagrid-headers{
+  height: 40px;
+
+}
+::ng-deep #icon{
+  background-color:#fff;
+}
+
