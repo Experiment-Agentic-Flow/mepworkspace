@@ -13,7 +13,7 @@ import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.
 
 describe('Edit Estimate', () => {
   const _dateHandler = new DateHandler();
-  const _estimate = new Estimate();
+  let _estimate;
   const _estimatesHelper = new EstimatesHelper();
   const _navigationHelper = new NavigationHelper();
 
@@ -23,6 +23,7 @@ describe('Edit Estimate', () => {
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
+    _estimate = await _estimatesHelper.InitializeEstimate();
     await _estimatesHelper.CreateFirstEstimate(_estimate);
   });
 

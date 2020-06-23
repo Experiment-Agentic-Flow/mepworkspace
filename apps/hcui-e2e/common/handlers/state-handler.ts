@@ -31,15 +31,29 @@ export class StateHandler {
   WebServer: string;
 
   public async GetEstimatePropertyValue(key: string, index: number = 0) {
-    return await browser.executeScript(
-      "return JSON.parse(window.localStorage.getItem('estimates')).estimateList[" + index + '].' + key + ';'
-    );
+    try {
+      return await browser.executeScript(
+        "return JSON.parse(window.localStorage.getItem('estimates')).estimateList[" + index + '].' + key + ';'
+      );
+    } catch (e) {
+      throw e;
+    }
   }
 
   public async GetCompanySettingsPropertyValue(key: string) {
-    return await browser.executeScript(
-      "return JSON.parse(window.localStorage.getItem('applicationSettings')).companySettings." + key + ';'
-    );
+    try {
+      let propertyValue: string;
+      let i = 0;
+      do {
+        propertyValue = await browser.executeScript(
+          "return JSON.parse(window.localStorage.getItem('applicationSettings')).companySettings." + key + ';'
+        );
+        i++;
+      } while (propertyValue === null && i < 25);
+      return propertyValue;
+    } catch (e) {
+      throw e;
+    }
   }
 
   public async ResetRegionSettings(customerName: string) {
@@ -70,8 +84,8 @@ export class StateHandler {
       let i = 0;
       do {
         authInfo = await browser.executeScript("return JSON.parse(window.localStorage.getItem('auth'));");
-        i = i + 1;
-      } while (authInfo.accessToken === null || i === 25);
+        i++;
+      } while (authInfo.accessToken === null && i < 25);
       return authInfo;
     } catch (e) {
       throw e;
@@ -87,8 +101,8 @@ export class StateHandler {
           "return JSON.parse(window.localStorage.getItem('customer'));"
         );
         accountId = customersInfo.list.find(customer => customer.accountName === customerName).accountId;
-        i = i + 1;
-      } while (!accountId || i === 25);
+        i++;
+      } while (!accountId && i < 25);
       return accountId;
     } catch (e) {
       throw e;

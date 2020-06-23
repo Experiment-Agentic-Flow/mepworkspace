@@ -16,7 +16,7 @@ import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 describe('Create Subsequent Estimate', () => {
   const _createEstimatePage = new CreateEstimatePage();
   const _dateHandler = new DateHandler();
-  const _estimate = new Estimate();
+  let _estimate;
   const _firstEstimate = new Estimate();
   const _estimatesHelper = new EstimatesHelper();
   const _estimatesPage = new EstimatesPage();
@@ -28,11 +28,14 @@ describe('Create Subsequent Estimate', () => {
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
+    _estimate = await _estimatesHelper.InitializeEstimate();
     await _estimatesHelper.CreateFirstEstimate(_firstEstimate);
   });
+
   beforeEach(async () => {
     await _navigationHelper.DirectlyTo(PagesResources.Estimates);
   });
+
   afterAll(async () => {
     await _estimatesHelper.DeleteEstimate(_firstEstimate.EstimateName);
   });
