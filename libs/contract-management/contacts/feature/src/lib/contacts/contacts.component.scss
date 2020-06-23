@@ -1,0 +1,39 @@
+@import 'libs/ui-common/src/lib/styles/colors.scss';
+@import 'libs/ui-common/src/lib/styles/font.scss';
+
+::ng-deep #dropdownButton {  
+     .dx-button-content {
+        background-color: $col_blue;
+        border-radius: 2px;
+        border: none;      
+        align-items: center;
+        text-transform: capitalize;
+        align-content: center; 
+        padding: 5px 0px 5px 0px;
+        .dx-button-text {
+            font-family: $sans-serif;
+            font-style: normal;
+            font-weight: $font-weight-semi-bold;
+            font-size: $font-size-regular;
+            line-height: 19px;
+            text-align:center;
+            color: $col_white; 
+        }
+    }
+
+    .dx-item {
+        min-width: 111px;
+        height: 32px; 
+    }  
+
+}
+
+
+
+
+
+
+ 
+
+
+
