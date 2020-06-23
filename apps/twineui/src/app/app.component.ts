@@ -149,8 +149,8 @@ export class AppComponent implements OnInit {
             if (flag && data != null) {
               console.log(data);
               if (data["Twine_Estimate"] && data["Twine_CostLib"]) {
-                this.router.navigate(['estimates']);
-                this.featureMenuItems.find(data => { if (data.featureName === "Twine_Estimate") data.selected = true; });
+                this.router.navigate(['libraries']);
+                this.featureMenuItems.find(data => { if (data.featureName === "Twine_CostLib") data.selected = true; });
               }
               else if (!data["Twine_Estimate"] && data["Twine_CostLib"] && (this.router.url.includes("login") || this.router.url.includes("estimates") || this.router.url === ("/"))) {
                 this.router.navigate(['libraries']);
@@ -204,20 +204,20 @@ export class AppComponent implements OnInit {
 
     this.featureMenuItems = [
       {
-        text: this.translation.translate('estimates.title'),
-        link: '/estimates',
-        icon: 'folder_project',
-        selected: false,
-        featureName: 'Twine_Estimate',
-        id: 'left-nav-menu-item-estimate'
-      },
-      {
         text: this.translation.translate('libraries.costLibraries.title'),
         link: '/libraries',
         icon: 'monetization_on',
         selected: false,
         featureName: 'Twine_CostLib',
         id: 'left-nav-menu-item-cost-library'
+      },
+      {
+        text: this.translation.translate('estimates.title'),
+        link: '/estimates',
+        icon: 'folder_project',
+        selected: false,
+        featureName: 'Twine_Estimate',
+        id: 'left-nav-menu-item-estimate'
       }
     ];
   }
