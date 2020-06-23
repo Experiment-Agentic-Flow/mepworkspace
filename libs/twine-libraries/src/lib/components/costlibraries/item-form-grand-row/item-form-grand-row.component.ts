@@ -88,7 +88,6 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     initFromInputs() {
-
         if (this.grandCostItem) {
             this.setLabel();
             this.dataEntryLogics = [];
@@ -101,6 +100,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
                 //    textInputLabel += " (" + this.costCenter.name + ")";
 
                 const entryGrand = new DataEntryInfo(DataEntryMode.TextInput, this.nameof<GrandCostItem>("unitCost"), DataType.Number, textInputLabel, this.width);
+                entryGrand.isReadOnly = true;
                 entries.push(entryGrand);
             }
             if (this.grandCostItem.displayNameTotal) {

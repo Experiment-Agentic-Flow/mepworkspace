@@ -35,6 +35,8 @@ export const enum StepIndicators {
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
+  // To be set by estimate component; see if this component can be changed w/ minimum effort for embedding in the side panel
+  // TODO: Move it to WBS setting component if it's going to support creating estmate WBSes
   @Input() clientInfo: {clientType: number, clientId: string, clientName: string};
 
   public numberOfLevelsLogic: TextInputLogic;
@@ -216,10 +218,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
     // For estimate WBS
     if (this.clientInfo) {
-      wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
-      wbsTypeDto.clientId = this.clientInfo.clientId;
-      // Est "DW 10" on dev
-      //"11de3114-c254-4105-b373-c63a7e3b8c67"; 
+      //wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
+      //wbsTypeDto.clientId = this.clientInfo.clientId;
     }
 
     let wbsCreateCollection = [];
