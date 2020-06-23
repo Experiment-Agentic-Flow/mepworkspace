@@ -33,18 +33,18 @@ export class SpreadsheetComponent {
 
     private unsubscribe = new Subject<void>();
     private clipboard: SpreadsheetClipboard;
-    private _numberOfPaddingRows = 100;
-    private _gridWrapper: FlexGridUpdatableWrapper;
+    private numberOfPaddingRows = 100;
+    private gridWrapper: FlexGridUpdatableWrapper;
     private menu: TwineContextMenu;
     
-    constructor(private _viewState: ViewState,
+    constructor(private viewState: ViewState,
         private translation: TranslocoService,
-        private _commandRouter: CommandRouter,
-        private _commandInfo: CommandInfo) {
+        private commandRouter: CommandRouter,
+        private commandInfo: CommandInfo) {
 
         this.clipboard = new SpreadsheetClipboard();
-        this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-        this.commandExecuter = new EstimateItemsExecuter(this._viewState, this.clipboard);
+        this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
+        this.commandExecuter = new EstimateItemsExecuter(this.viewState, this.clipboard);
         
         // Received when languange changes, data is just the language like en-US
         this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => this.gotLanguage());
@@ -62,12 +62,12 @@ export class SpreadsheetComponent {
     }
 
     ngAfterViewInit(): void {
-        if (this._commandRouter) {
-            this._commandRouter.addCommandExecuter(this.commandExecuter);
+        if (this.commandRouter) {
+            this.commandRouter.addCommandExecuter(this.commandExecuter);
         }
-//     /*if (this.insertColumnMenu == null)
-//         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
-//     this.insertColumnMenu.spreadsheetComponent = this;*/
+        /*if (this.insertColumnMenu == null)
+            throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
+        this.insertColumnMenu.spreadsheetComponent = this;*/
     }
 
     // Context menu
@@ -116,9 +116,9 @@ export class SpreadsheetComponent {
     initializeGrid() {
         //     flexGrid.columnFooters.rows.defaultSize = 30;
         
-        this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this._viewState);
-        this._viewState.initialize(this._gridWrapper);
-        this.menu.setupGrid(this._gridWrapper);
+        this.gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewState);
+        this.viewState.initialize(this.gridWrapper);
+        this.menu.setupGrid(this.gridWrapper);
     }
 
     // Public for UT
@@ -134,8 +134,8 @@ export class SpreadsheetComponent {
 
     //the below set of lines are called in two places, so created a method instead of repeating the code.
     initializeMenuItems() {
-        this._commandInfo.createEntries();
-        this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+        this.commandInfo.createEntries();
+        this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
         this.menu.createItems();
         //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
     }
@@ -191,7 +191,7 @@ export class SpreadsheetComponent {
     }
 
     get gridColumns(): ColumnInfo[] {
-        let columns = this._viewState.columns;
+        let columns = this.viewState.columns;
         //console.log('requested estimateColumns, # of columns is:' + (columns ? columns.length.toString() : "undefined"));
         return columns ? columns : [];
     }
@@ -216,7 +216,7 @@ export class SpreadsheetComponent {
 
     // trying to move complex logic out of the HTML and put some better error checking in
     columnToLeftIsHidden(which: number | ColumnInfo): boolean {
-        return this._viewState.columnToLeftIsHidden(which);
+        return this.viewState.columnToLeftIsHidden(which);
     }
 
     columnIsLastVisible(columnIndex: number) {
@@ -239,30 +239,30 @@ export class SpreadsheetComponent {
 
     // trying to move complex logic out of the HTML and put some better error checking in
     columnToRightIsHidden(which: number | ColumnInfo): boolean {
-        return this._viewState.columnToRightIsHidden(which);
+        return this.viewState.columnToRightIsHidden(which);
     }
 
     unhideColumnLeft(columnIndex: number): number {
-        return this._viewState.viewStateColumns.unhideColumnToTheLeft(columnIndex);
+        return this.viewState.viewStateColumns.unhideColumnToTheLeft(columnIndex);
     }
 
     unhideColumnRight(columnIndex: number): number {
-        return this._viewState.viewStateColumns.unhideColumnToTheRight(columnIndex);
+        return this.viewState.viewStateColumns.unhideColumnToTheRight(columnIndex);
     }
 
     getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
-        return this._viewState.getFormattedGridText(row, column);
+        return this.viewState.getFormattedGridText(row, column);
     }
 
     getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
         let displayText = "";
-        if (column && column.fieldName === this._viewState.descriptionOrNameFieldName) {
+        if (column && column.fieldName === this.viewState.descriptionOrNameFieldName) {
   
             const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
             if (translatedString)
                 displayText = translatedString;
         } else {
-            displayText = this._viewState.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
+            displayText = this.viewState.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
         }
   
         return displayText;
@@ -270,8 +270,8 @@ export class SpreadsheetComponent {
 
     private includeFieldOnTotalsBar(fieldName: string): boolean {
         let include = false;
-        if (this._viewState.viewRecManager) {
-            const estimateViewManager = this._viewState.viewRecManager as EstimateViewManager;
+        if (this.viewState.viewRecManager) {
+            const estimateViewManager = this.viewState.viewRecManager as EstimateViewManager;
             include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
         }
     
@@ -279,7 +279,7 @@ export class SpreadsheetComponent {
     }
 
     getRowHeaderText(row: Row | GroupRow): string {
-        return this._viewState.getRowHeaderText(row);
+        return this.viewState.getRowHeaderText(row);
     }
 
     clickCell(event: MouseEvent, cell: any) {
@@ -304,63 +304,63 @@ export class SpreadsheetComponent {
             let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
             if (groupRows.length > 0) {
 
-            if (groupRows.last().dataItem.id == row.dataItem.id) {
-                let paddingRows = flex.rows.filter(x => {
-                let isViewRow = x instanceof ViewRow;
-                if (isViewRow) {
-                    let viewRowtoCheckForPadding = x as ViewRow;
-                    if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
-                    return true;
-                    }
-                }
-                return false;
-                });
+                if (groupRows.last().dataItem.id == row.dataItem.id) {
+                    let paddingRows = flex.rows.filter(x => {
+                        let isViewRow = x instanceof ViewRow;
+                        if (isViewRow) {
+                            let viewRowtoCheckForPadding = x as ViewRow;
+                            if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    });
 
-                let originalCountOfRecords = flex.rows.length - paddingRows.length;
-                let emptyRow = 1;
-                if (originalCountOfRecords < this._numberOfPaddingRows) {
+                    let originalCountOfRecords = flex.rows.length - paddingRows.length;
+                    let emptyRow = 1;
+                    if (originalCountOfRecords < this.numberOfPaddingRows) {
 
-                if (row.isCollapsed) {
-                    for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
-                    let row = ViewRow.createPaddingRow();
-                    this.flexGrid.rows.push(row);
-                    }
-                }
-                else {
-                    let noOfRowsToDelete = flex.rows.length - (this._numberOfPaddingRows + emptyRow);
-                    if (noOfRowsToDelete < 0) {
-                    noOfRowsToDelete = (-noOfRowsToDelete);
-                    }
-                    for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
-                    if (flex.rows.last() instanceof ViewRow) {
-                        if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
-                        this.flexGrid.rows.pop();
+                        if (row.isCollapsed) {
+                            for (let rowIndex = originalCountOfRecords; rowIndex <= this.numberOfPaddingRows + emptyRow; rowIndex++) {
+                                let row = ViewRow.createPaddingRow();
+                                this.flexGrid.rows.push(row);
+                            }
+                        }
+                        else {
+                            let noOfRowsToDelete = flex.rows.length - (this.numberOfPaddingRows + emptyRow);
+                            if (noOfRowsToDelete < 0) {
+                                noOfRowsToDelete = (-noOfRowsToDelete);
+                            }
+                            for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
+                                if (flex.rows.last() instanceof ViewRow) {
+                                    if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
+                                        this.flexGrid.rows.pop();
+                                    }
+                                }
+                            }
                         }
                     }
-                    }
                 }
-                }
-            }
             }
         }
     }
 
     queryClipboardCopy(): boolean {
-        return this._commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
+        return this.commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
     }
 
     clipboardCopy() {
         if (this.queryClipboardCopy())
-            this._commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
+            this.commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
     }
 
     queryClipboardPaste(): boolean {
-        return this._commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
+        return this.commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
     }
 
     clipboardPaste() {
         if (this.queryClipboardPaste())
-            this._commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
+            this.commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
     }
 
     onKeyUpCopy(event: KeyboardEvent) {
@@ -386,11 +386,11 @@ export class SpreadsheetComponent {
     }
 
     queryClipboardDelete(): boolean {
-        return this._commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
+        return this.commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
     }
 
     clipboardDelete() {
         if (this.queryClipboardDelete())
-            this._commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
+            this.commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
     }
 }
