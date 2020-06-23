@@ -1,67 +1,59 @@
-import { Component, ElementRef, Input, ViewChild } from "@angular/core";
+import { Component, ViewChild } from "@angular/core";
 import { Key } from '@grapecity/wijmo';
-import { CellRangeEventArgs, Column, GroupRow, FlexGrid, FormatItemEventArgs, Row, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
-import { TranslocoService } from "@ngneat/transloco";
-import { takeUntil, filter } from "rxjs/operators";
+import { GroupRow, FlexGrid, Row, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Subject } from "rxjs";
+import { takeUntil, filter } from "rxjs/operators";
+import { TranslocoService } from "@ngneat/transloco";
 
-import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
-import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
-import { ViewState } from "./spreadsheet/view/ViewState";
+import { CommandInfo, CommandRouter } from "@hcworkspace/twine-libraries"
+import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
+import { ViewState } from "./spreadsheet/view/ViewState";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
-// import { EstimateItem } from "./estimate.component";
-import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
-import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
-//import { Transition } from "./view/transition";
+import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
   selector: "twine-spreadsheet",
   templateUrl: "./spreadsheet.component.html",
+  // TODO: Merge needed EC to SP
   styleUrls: [
-    "./spreadsheet.component.css"
+    "./spreadsheet.component.css", './estimate.component.css'
   ]
 })
 export class SpreadsheetComponent {
-    // public for test
+    // Public for UT
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
+    commandExecuter: EstimateItemsExecuter;
+    hoveringColumnFieldName: string;
 
     private unsubscribe = new Subject<void>();
     private clipboard: SpreadsheetClipboard;
     private _numberOfPaddingRows = 100;
     private _gridWrapper: FlexGridUpdatableWrapper;
     private menu: TwineContextMenu;
-    commandExecuter: EstimateItemsExecuter;
-
+    
     constructor(private _viewState: ViewState,
         private translation: TranslocoService,
         private _commandRouter: CommandRouter,
-        private _commandInfo: CommandInfo
-        //, public readonly transition: Transition
-        ) {
+        private _commandInfo: CommandInfo) {
 
         this.clipboard = new SpreadsheetClipboard();
         this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
         this.commandExecuter = new EstimateItemsExecuter(this._viewState, this.clipboard);
         
         // Received when languange changes, data is just the language like en-US
-        this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-            this.gotLanguage();
-        });
+        this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => this.gotLanguage());
     
         // Received after language changes, # of languages, e.g. nl-SX then en-US after switching to nl from en (in AppComp)
         this.translation.events$
             .pipe(filter(e => e.type === 'translationLoadSuccess'))
             .pipe(takeUntil(this.unsubscribe))
-            .subscribe(() => {
-                //EstimateFieldsLoader.translation = this.translation;
-                this.gotLanguage();
-            });
+            .subscribe(() => this.gotLanguage());
     }
 
     ngOnDestroy() {
@@ -83,25 +75,16 @@ export class SpreadsheetComponent {
        return this.menu.items;
     }
 
-    hoveringColumnFieldName: string; // public for unit test
-
     onMouseEnterColumnHeader(fieldName: string) {
         this.hoveringColumnFieldName = fieldName;
-        // this._viewState.estimateColumns.forEach(column => {
-        //   column.hovering = (column.binding === fieldName);
-        //})
     }
 
     onMouseLeaveColumnHeader(fieldName: string) {
         this.hoveringColumnFieldName = undefined;
-        // const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
-        // col.hovering = false;
     }
 
     isHovering(fieldName: string): boolean {
         return fieldName == this.hoveringColumnFieldName;
-        // const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
-        // return col.hovering;
     }
 
     // Context menu
@@ -171,23 +154,20 @@ export class SpreadsheetComponent {
         switch (event.code) {
             case "Delete":
                 event.preventDefault();
-                //TODO
-                //this.clipboardDelete();
+                this.clipboardDelete();
                 break;
 
             case "KeyC":
                 if (event.ctrlKey) {
                     event.preventDefault();
-                    //TODO
-                    //this.clipboardCopy();
+                    this.clipboardCopy();
                 }
                 break;
 
             case "KeyV":
                 if (event.ctrlKey) {
                     event.preventDefault();
-                    //TODO
-                    //this.clipboardPaste();
+                    this.clipboardPaste();
                 }
                 break;
 
@@ -278,10 +258,9 @@ export class SpreadsheetComponent {
         let displayText = "";
         if (column && column.fieldName === this._viewState.descriptionOrNameFieldName) {
   
-            // TODO
-            /*const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+            const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
             if (translatedString)
-                displayText = translatedString;*/
+                displayText = translatedString;
         } else {
             displayText = this._viewState.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
         }
@@ -402,7 +381,6 @@ export class SpreadsheetComponent {
     onKeyUpDelete(event: KeyboardEvent) {
         // toolbar button
         if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-            //this.deleteRows();
             this.clipboardDelete();
         }
     }
