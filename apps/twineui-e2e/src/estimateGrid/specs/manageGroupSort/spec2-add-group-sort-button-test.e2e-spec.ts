@@ -21,6 +21,7 @@ describe("Add group sort button validation", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[1]);
     await estimateGridPage.clickManageGroupSort();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
   });
@@ -30,19 +31,19 @@ describe("Add group sort button validation", () => {
   });
 
   it("Test01 - Clicking the add group/sort button should shift the focus to the text input area of newly added sort/group dropdown", async () => {
-    expect(await estimateGridPage.isSearchTextInputInsertColModalBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isSearchTextInputInsertColSortGroupByBorderBottomBlue(0)).toBe(true);
   });
 
   it("Test02 - By default, sort ascending icon should be in the selected state", async () => {
-    expect(await estimateGridPage.isSortAscendingSelectedDisplayed(2)).toBe(true);
+    expect(await estimateGridPage.isSortAscendingIconInSelectedState(2)).toBe(true);
   });
 
-  it("Test03 - By default, group by toggle should be in enabled state", async () => {
-    expect(await estimateGridPage.isSortToggleOnDisplayed(0)).toBe(true);
+  it("Test03 - By default, group by toggle should be in the enabled state", async () => {
+    expect(await estimateGridPage.isGroupByToggleEnabled(2)).toBe(true);
   });
 
   it("Test04 - By default, newly added sort/group dropdown row should be in the expanded state", async () => {
-    expect(await estimateGridPage.isNewlyAddedSortGroupExpanded(2)).toBe(true);
+    expect(await estimateGridPage.isNewlyAddedSortGroupRowExpanded(2)).toBe(true);
   });
 
 });
