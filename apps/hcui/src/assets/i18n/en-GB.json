@@ -257,7 +257,7 @@
     "picklist": "Item list",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
-    "picklistInUseValidation": "This Material is in use. Enter a unique Material.",
+    "picklistInUseValidation": "This Item list is in use. Enter a unique Item list.",
     "systemRequired": "System is required",
     "picklistRequired": "Item list is required",
     "systemNameRequired": "System name is required",
@@ -658,7 +658,7 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {

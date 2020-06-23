@@ -219,13 +219,13 @@
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "removeDrawing": "Remove Drawing",
     "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
-      "loadDrawings": "Error loading drawings",
-      "convertDrawing": "Failed to process drawing",
-      "deleteDrawingError": "Failed to delete drawing:",
-      "editDrawingName": "Failed to update the drawing name to ",
-      "editDrawingOrder": "Failed to update the drawing order",
-      "editDrawingScale": "Failed to update the drawing scale to ",
-      "editDrawingRotation": "Failed to update the drawing rotation to "
+    "loadDrawings": "Error loading drawings",
+    "convertDrawing": "Failed to process drawing",
+    "deleteDrawingError": "Failed to delete drawing:",
+    "editDrawingName": "Failed to update the drawing name to ",
+    "editDrawingOrder": "Failed to update the drawing order",
+    "editDrawingScale": "Failed to update the drawing scale to ",
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -256,7 +256,7 @@
     "addCategory": "+ Add category",
     "picklist": "Item list",
     "category": "Category",
-    "picklistInUseValidation": "This Material is in use. Enter a unique Material.",
+    "picklistInUseValidation": "This Item list is in use. Enter a unique Item list.",
     "systemInUseValidation": "This System is in use. Select a unique System.",
     "systemRequired": "System is required",
     "picklistRequired": "Item list is required",
@@ -658,7 +658,7 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {
