@@ -3,7 +3,7 @@
   <dx-data-grid
     id="contentSearchResultsGrid"
     height="100%"
-    [dataSource]="searchResults$ | async"
+    [dataSource]="searchResults"
     [columnAutoWidth]="true"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
@@ -19,15 +19,15 @@
     <dxo-header-filter [visible]="false" [allowSearch]="false"> </dxo-header-filter>
     <dxo-sorting mode="single"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="pageSize" [pageIndex]="0"> </dxo-paging>
-    <dxo-pager [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
-    
+    <dxo-paging [pageSize]="5" [pageIndex]="0"> </dxo-paging>
+    <dxo-pager [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>    
     <ng-container *ngFor="let column of config.columnDefinitions">
       <dxi-column 
         dataField="{{ column.dataField }}" 
         caption="{{ column.caption }}"
         headerCellTemplate="defaultHeaderCell"
         cellTemplate="defaultCell"
+        alignment="{{ column.cellTextAlign }}"
       >
       </dxi-column>
     </ng-container>
@@ -42,9 +42,9 @@
       {{cell.text}}
     </div>
 
-    <div *dxTemplate="let cell of 'imageCell'" class="grid-cell image-cell">
+    <!-- <div *dxTemplate="let cell of 'imageCell'" class="grid-cell image-cell">
       <img [src]="sanitizer.bypassSecurityTrustUrl(cell.value)" />
-    </div>
+    </div> -->
 
   </dx-data-grid>
 </div>

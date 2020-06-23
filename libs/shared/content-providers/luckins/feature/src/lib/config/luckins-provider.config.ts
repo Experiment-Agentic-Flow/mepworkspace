@@ -10,17 +10,21 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
     super();
     this.providerName = 'Luckins';
     this.searchProvider = searchProvider;
+    this.searchProvider.pageSize = this.pageSize;
 
     this.components = {
       searchComponent: { },
 
       resultsComponent: {
         componentConfig: { 
-          columnDefinitions: this.getGridColumns() 
+          columnDefinitions: this.getGridColumns(),
+          pageSize: this.pageSize
         }
       }
     }
   }
+
+  private pageSize = 5;
 
   private getGridColumns(): GridColumn[] {
     return [
@@ -42,7 +46,8 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'price',
-        caption: 'Price (£)'
+        caption: 'Price (£)',
+        cellTextAlign: 'right'
       },
       {
         dataField: 'per',

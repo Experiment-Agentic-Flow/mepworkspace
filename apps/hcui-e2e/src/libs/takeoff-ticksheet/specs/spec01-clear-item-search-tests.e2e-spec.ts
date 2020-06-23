@@ -24,10 +24,10 @@ describe('Spec01 - Clear item search tests', () => {
 
   beforeAll(async (done) => {
     await login();
-    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.uploadSingleFile(drawingName);
     await estimateSetupPage.clickSystemsLink();
-    await addSystems(['Chilled Water (Return)']);
+    await addSystems(['Hot water - Uk']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
     done();

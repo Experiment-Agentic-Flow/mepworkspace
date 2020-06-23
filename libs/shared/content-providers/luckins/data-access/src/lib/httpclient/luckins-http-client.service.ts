@@ -45,8 +45,4 @@ export class LuckinsHttpClientService extends HttpClient {
       this.interceptors.filter(i => !(i instanceof interceptorType))
     );
   }
-
-  private addInterceptor(interceptor: HttpInterceptor): LuckinsHttpClientService {
-    return new LuckinsHttpClientService(this.backend, this.injector, this.interceptors.concat([interceptor]));
-  }
 }
