@@ -1,25 +1,30 @@
 import { browser } from 'protractor/built';
+import { CompanySettings } from '../../common/data-setup/company-settings/company-settings';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
-import * as RegionsResources from '../../common/resources/regions/regions.resources.json';
+import { CompanySettingsHelper } from '../../common/helpers/company-settings/company-settings.helper';
+import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
+import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
 describe('Default Value', () => {
-  let _createEstimatePage = new CreateEstimatePage();
-  let _navigationHelper = new NavigationHelper();
-
   beforeAll(async () => {
-    if (await new HeaderPage().IsUserSettingsDisplayed()) {
-      await _navigationHelper.Logout();
+    if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
+      await new NavigationHelper().EstimatesViaRegion(
+        browser.params.regionLogin.email,
+        browser.params.regionLogin.password,
+        CompanySettingsResources.Canada,
+        CompanySettingsResources.Mechanical
+      );
+    } else {
+      await new CompanySettingsHelper().ResetAndSetCompanySettings(
+        new CompanySettings(CompanySettingsResources.Canada, CompanySettingsResources.Mechanical)
+      );
     }
   });
 
   it('Create Estimate - Measurement Units (Region: Canada)', async () => {
-    await _navigationHelper.CreateEstimate(
-      browser.params.regionLogin.email,
-      browser.params.regionLogin.password,
-      RegionsResources.Canada
-    );
-    expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(null);
+    await new EstimatesPage().ClickCreateYourFirstEstimateButton();
+    expect(await new CreateEstimatePage().GetMeasurementUnitsValue()).toBe(null);
   });
 });
