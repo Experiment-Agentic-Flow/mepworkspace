@@ -153,17 +153,13 @@
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [isFocusedClosedButton]="false" [focusOutHide]="true">
           <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
-            (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"[deleteSortedChip]="deleteSortedChip"
-            [removeEmptyRow]="removeNewRow">
+            (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
+            [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
           </hcworkspace-group-sort-panel>
         </side-panel>
       </div>
     </div>
 
-    <!-- Work in progress
-    <div class="row">
-      <twine-spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
-    </div>-->
     <!-- TODO: Move to spreadsheet -->
     <hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"
       [style]="insertColumnModalStyle" #insertColumnModal>
