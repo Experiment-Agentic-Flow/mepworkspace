@@ -657,8 +657,8 @@
     "decline": "Refuser",
     "accept": "Accepter",
     "tosTitle": "Conditions d'utilisation",
-    "tosSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit."
-	"trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
+    "tosSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
+	  "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir l'onglet Demander une nouvelle licence."
   },
   "customer": {
