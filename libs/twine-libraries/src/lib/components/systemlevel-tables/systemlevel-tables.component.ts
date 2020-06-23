@@ -4,7 +4,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 import { SystemwbsesFacade, WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../common/MoreMenuComponent';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { TwineCommon } from '../../utils/common/common';
 import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
@@ -122,7 +122,8 @@ export class SystemlevelTablesComponent implements OnInit {
         let libraryType = this.libraryTypes.find(element => element.type === 'wbsType');
         if (libraryType) {
           let elements: LibraryElement[] = [];
-          data.forEach(wbsType => {
+          // Include system WBSes only
+          data.filter(wt => wt.wbsTypeClient == WbsTypeClients.system).forEach(wbsType => {
             elements.push({
               id: wbsType.id,
               name: wbsType.name,

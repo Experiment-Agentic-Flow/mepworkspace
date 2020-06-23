@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/content-data';
-import { MeasurementSystem, PickListViewModel, ContextSetting, SystemViewModel, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, PickListViewModel, ContextSetting, SystemViewModel, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
@@ -100,7 +100,11 @@ describe('PicklistComponent', () => {
   it('should emit on discard wip', () => {
     spyOn(component.discardDirtyPicklists, 'emit');
 
-    component.selectedDiscriminator = Discriminator.US;
+    component.selectedDiscriminator = {
+      name: "US: Mechanical",
+      region: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
+    };
     component.onDiscarWIP();
     fixture.detectChanges();
 
@@ -135,7 +139,8 @@ describe('PicklistComponent', () => {
       delete: boolean;
       jobItem: boolean;
       originalSeedSystemId: string;
-      discriminator: Discriminator
+      discriminator: Discriminator;
+      industry: DiscriminatorIndustry;
     }
 
     const fakeSystemModel = new FakeSystemDef();
@@ -194,11 +199,16 @@ describe('PicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: Discriminator.US
+      discriminator: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
     }
     component.allpicklists = new Array<PickListViewModel>();
     component.allpicklists.push(foo);
-    component.selectedDiscriminator = Discriminator.US;
+    component.selectedDiscriminator = {
+      name: "US: Mechanical",
+      region: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
+    };
 
     spyOn(component.publishPicklists, 'emit');
     component.onPublishNUD();
