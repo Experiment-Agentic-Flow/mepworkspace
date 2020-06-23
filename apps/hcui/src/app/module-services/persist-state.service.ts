@@ -1,4 +1,3 @@
-import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { StateService } from '@hcworkspace/persist';
 import { CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';

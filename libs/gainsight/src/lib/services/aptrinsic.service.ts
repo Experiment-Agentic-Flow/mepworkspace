@@ -40,6 +40,10 @@ export class AptrinsicService {
   Action: string;
   ListNum: string;
 
+  // Drawing Upload
+  DU_FileType: string;
+  DU_InvalidFileType: string;
+
   constructor(@Inject(GainsightConfigService) private constants: GainsightConfig) {
     this.CL_ChangeDirectLaborType = constants.CL_ChangeDirectLaborType;
     this.NewType = constants.NewType;
@@ -73,6 +77,10 @@ export class AptrinsicService {
     this.SI_MoveScheduleItems = constants.SI_MoveScheduleItems;
     this.Action = constants.Action;
     this.ListNum = constants.ListNum;
+
+    // Drawing Upload
+    this.DU_FileType = constants.DU_FileType;
+    this.DU_InvalidFileType = constants.DU_InvalidFileType;
   }
 
   aptrinsicTrack(event, parameters) {
