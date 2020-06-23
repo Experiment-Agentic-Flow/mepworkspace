@@ -31,4 +31,8 @@ export interface GainsightConfig {
   SI_MoveScheduleItems: string;
   Action: string;
   ListNum: string;
+
+  // Drawing Upload
+  DU_FileType: string;
+  DU_InvalidFileType: string;
 }

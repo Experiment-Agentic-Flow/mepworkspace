@@ -1,7 +1,8 @@
 import { AttributeComponent } from "./attribute.component";
-import { ComponentFixture, TestBed, async } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Attribute } from "../models/attribute";
-import { WbsTypeDto, WbsDto, WbsService } from "@hcworkspace/twine-persist";
+import { WbsTypeDto, WbsDto } from "@hcworkspace/twine-persist";
+import { FormsModule } from "@angular/forms";
 
 describe('AttributeComponent', () => {
     let component: AttributeComponent;
@@ -108,6 +109,7 @@ describe('AttributeComponent', () => {
     
     beforeEach(() => {
       TestBed.configureTestingModule({
+        imports: [FormsModule],
         declarations: [AttributeComponent]
       }).compileComponents();
 
@@ -124,17 +126,30 @@ describe('AttributeComponent', () => {
     });
 
     it('should get title', () => {
-      console.log("title:", component.title);
-      expect(component.title.startsWith("test1")).toBeTruthy();
+      expect(component.title == "test1").toBeTruthy();
+
+      //click your heels together three times and say 'there's no place like home'
+      component.clickWbs(0);
+      component.clickWbs(0);
+      expect(component.title == "test1: > W11 WBS 11").toBeTruthy();
+
+      component.clickWbs(0);
+      expect(component.title == "test1: > W11 WBS 11").toBeTruthy();
+
+      component.clickWbs(1);
+      expect(component.title == "test1: > W12 WBS 12").toBeTruthy();
     });
 
     it('should get breadcrumb', () => {
-      expect(component.breadcrumb).toBeTruthy();
+      component.clickWbs(0);
+      expect(component.breadcrumbs.length).toBe(1);
     });
 
     it('should filter the list', () => {
-      let event = new KeyboardEvent('keydown', { key: 'KeyA', code: 'A' });
-      component.onKeyUpTextEdit(event);
+      expect(component.attribute.wbsItemsList.length).toBe(3);
+
+      component.filterText = "W1";
+      component.onKeyUpTextEdit();
       expect(component.attribute.drilledWbsItems).toBeTruthy();
       expect(component.attribute.wbsItemsList.length).toBe(1);
 
@@ -151,43 +166,54 @@ describe('AttributeComponent', () => {
     });
 
     it('should select wbs item', () => {
-      component.onClickWbs(0);
-      expect(component.attribute.drilledWbsItems.length).toBe(1);
-      expect(component.title.endsWith("WBS 1")).toBeTruthy();
+      component.clickWbs(0);
+      component.clickWbs(0);
+      expect(component.attribute.drilledWbsItems.length).toBe(2);
+      expect(component.title.endsWith("WBS 11")).toBeTruthy();
     });
 
     it('should unselect (unassign) wbs item', () => {
-      component.onClickWbs(0);
+      component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
-      component.onClickWbs(-1);
+      component.clickWbs(-1);
       expect(component.attribute.drilledWbsItems.length).toBe(0);
     });
 
     it('should drill down', () => {
-      component.onClickWbs(0);
+      component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
     });
 
     it('should select bottom level', () => {
-      component.onClickWbs(0);
+      component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
-      component.onClickWbs(0);
+      component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
     });
 
     it('should stay at bottom level when click again', () => {
-      component.onClickWbs(0);
+      component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
-      component.onClickWbs(0);
+      component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
-      component.onClickWbs(1);
+      component.clickWbs(1);
       expect(component.attribute.drilledWbsItems[component.attribute.drilledWbsItems.length - 1].code).toBe("W12");
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
+    });
+
+    it('should click breadcrumb', () => {
+      component.clickWbs(0);
+      component.clickWbs(0);
+      expect(component.breadcrumbs.length).toBe(2);
+      component.clickBreadcrumb(1);
+      expect(component.breadcrumbs.length).toBe(1);
+      component.clickBreadcrumb(0);
+      expect(component.breadcrumbs.length).toBe(0);
     });
 });

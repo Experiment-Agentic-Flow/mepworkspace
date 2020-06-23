@@ -48,20 +48,20 @@ const featureToggleData: any = {
 const menuItems: any = [];
 const featureMenuItems: any = [
   {
-    text: 'en.estimates.title',
-    link: '/estimates',
-    icon: 'folder_project',
-    selected: false,
-    featureName: 'Twine_Estimate',
-    id: 'left-nav-menu-item-estimate'
-  },
-  {
     text: 'en.libraries.costLibraries.title',
     link: '/libraries',
     icon: 'monetization_on',
     selected: false,
     featureName: 'Twine_CostLib',
     id: 'left-nav-menu-item-cost-library'
+  },
+  {
+    text: 'en.estimates.title',
+    link: '/estimates',
+    icon: 'folder_project',
+    selected: false,
+    featureName: 'Twine_Estimate',
+    id: 'left-nav-menu-item-estimate'
   }
 ];
 const featureFacadeStub = {

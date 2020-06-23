@@ -8,9 +8,8 @@ import { ResultsComponentConfig } from '../../interfaces/results-component-confi
   styleUrls: ['./results-grid.component.scss']
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent {
-
   @Input() config: ResultsComponentConfig;
   @Input() searchResults: any[] = [];
 
-  constructor() { }
+  constructor() {}
 }
