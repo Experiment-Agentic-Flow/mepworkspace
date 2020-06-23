@@ -1,5 +1,5 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
+import { CellRangeEventArgs, Column, GroupRow, FlexGrid, FormatItemEventArgs, Row, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
@@ -9,6 +9,8 @@ import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 // import { EstimateItem } from "./estimate.component";
 import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
+import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
+//import { Transition } from "./view/transition";
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -28,7 +30,9 @@ export class SpreadsheetComponent {
 
     constructor(private _viewState: ViewState,
         private _commandRouter: CommandRouter,
-        private _commandInfo: CommandInfo) {
+        private _commandInfo: CommandInfo
+        //, public readonly transition: Transition
+        ) {
 
         this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
 //     // TODO: Call this or equivalent to set menu labels
@@ -88,6 +92,11 @@ export class SpreadsheetComponent {
             clientX: event.x,
             clientY: event.y
         }));
+    }
+
+    onContextMenu(index: number) {
+        // sorting on columsn is not allowed at the moment while we work on view UI */
+        //this._viewState.estimateColumns[index].allowSorting = false;//(!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
     }
 
     initializeGrid() {
@@ -155,5 +164,92 @@ export class SpreadsheetComponent {
         let columns = this._viewState.columns;
         //console.log('requested estimateColumns, # of columns is:' + (columns ? columns.length.toString() : "undefined"));
         return columns ? columns : [];
+    }
+
+    public columnHeaderBackgroundColor(columnIndex: number): string {
+        let c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+        let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+        if (columnIndex >= c1 && columnIndex <= c2)
+          return "#DDDDDD";
+    
+        return "#EEEEEE";
+    }
+
+    public rowHeaderBackgroundColor(rowIndex: number): string {
+        let r1 = Math.min(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+        let r2 = Math.max(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+        if (rowIndex >= r1 && rowIndex <= r2)
+            return "#DDDDDD";
+
+        return "#EEEEEE";
+    }
+
+    // trying to move complex logic out of the HTML and put some better error checking in
+    public columnToLeftIsHidden(which: number | ColumnInfo): boolean {
+        return this._viewState.columnToLeftIsHidden(which);
+    }
+
+    public columnIsLastVisible(columnIndex: number) {
+        //find the last visible column
+        let lastVisible = 0;
+        let index = 0;
+        this.gridColumns.forEach(column => {
+          if (!column.hidden) {
+            lastVisible = index;
+          }
+    
+          ++index;
+        });
+    
+        if (columnIndex == lastVisible)
+          return true;
+    
+        return false;
+    }
+
+    // trying to move complex logic out of the HTML and put some better error checking in
+    public columnToRightIsHidden(which: number | ColumnInfo): boolean {
+        return this._viewState.columnToRightIsHidden(which);
+    }
+
+    public unhideColumnLeft(columnIndex: number): number {
+        return this._viewState.viewStateColumns.unhideColumnToTheLeft(columnIndex);
+    }
+
+    public unhideColumnRight(columnIndex: number): number {
+        return this._viewState.viewStateColumns.unhideColumnToTheRight(columnIndex);
+    }
+
+    public getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
+        return this._viewState.getFormattedGridText(row, column);
+    }
+
+    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
+        let displayText = "";
+        if (column && column.fieldName === this._viewState.descriptionOrNameFieldName) {
+  
+            // TODO
+            /*const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
+            if (translatedString)
+                displayText = translatedString;*/
+        } else {
+            displayText = this._viewState.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
+        }
+  
+        return displayText;
+    }
+
+    private includeFieldOnTotalsBar(fieldName: string): boolean {
+        let include = false;
+        if (this._viewState.viewRecManager) {
+            const estimateViewManager = this._viewState.viewRecManager as EstimateViewManager;
+            include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
+        }
+    
+        return include;
+    }
+
+    public getRowHeaderText(row: Row | GroupRow): string {
+        return this._viewState.getRowHeaderText(row);
     }
 }

@@ -12,7 +12,7 @@ import { SpreadsheetComponent } from './spreadsheet.component';
 import { ViewSettingsDto } from './spreadsheet/view/ViewInfo';
 // import { EstimateItem } from './estimate.component';
 
-describe('EstimateComponent', () => {
+describe(SpreadsheetComponent.name, () => {
     let component: SpreadsheetComponent;
     let fixture: ComponentFixture<SpreadsheetComponent>;
 
