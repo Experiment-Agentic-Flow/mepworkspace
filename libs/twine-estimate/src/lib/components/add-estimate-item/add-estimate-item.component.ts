@@ -102,7 +102,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null && (
-        wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate && this.estimateId == wt.clientId
+        // Include all estimate WBSes for now; project-specific only in the future
+        wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate
       ));
       this.allWbsTypes = allWbsTypes;
 
@@ -289,7 +290,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
       if (costLibrary) {
         if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
-          this.wbsTypes = this.allTopWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          let wbsTypes = this.allTopWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          this.wbsTypes = wbsTypes.filter(i=> i.isOnline);
           if (this.wbsTypes && this.wbsTypes.length > 0) {
             let wbsType;
 
