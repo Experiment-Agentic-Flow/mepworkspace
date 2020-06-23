@@ -11,11 +11,11 @@ export class LuckinsHttpHandlerService  implements HttpHandler {
 
   private chain: HttpHandler | null = null;
 
-  constructor(private backend: HttpBackend, private injector: Injector, private interceptors: InjectionToken<HttpInterceptor[]>) { }
+  constructor(private backend: HttpBackend, private injector: Injector, private interceptorToken: InjectionToken<HttpInterceptor[]>) { }
 
   handle(req: HttpRequest<any>): Observable<HttpEvent<any>> {
     if (this.chain === null) {
-      const interceptors = this.injector.get(this.interceptors, []);
+      const interceptors = this.injector.get(this.interceptorToken, []);
       this.chain = interceptors.reduceRight(
         (next, interceptor) => new LuckinsHttpInterceptorHandlerService(next, interceptor), this.backend);
     }

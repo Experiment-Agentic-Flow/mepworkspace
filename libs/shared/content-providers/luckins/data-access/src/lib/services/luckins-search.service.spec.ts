@@ -5,11 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { take } from 'rxjs/operators';
-import { IpAddressFacade } from '@hcworkspace/ipaddress';
-import { of } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { GridColumn } from '@hcworkspace/content-data';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsConfig } from '../config/luckins.config';
@@ -17,20 +13,8 @@ import { LuckinsConfig } from '../config/luckins.config';
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
 
-let logsFacade: LogsFacade = <any>{
+const logsFacade: LogsFacade = <any>{
   saveLog() {}
-};
-
-const ipAddressFacade: IpAddressFacade = <any>{
-  get userIpAddress$() {
-    return of('10.0.75.1');
-  }
-};
-
-const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
-  get companySettings$() {
-    return of(<any>{});
-  }
 };
 
 describe('LuckinsSearchService', () => {
@@ -42,14 +26,6 @@ describe('LuckinsSearchService', () => {
         { provide: LuckinsConfig, useFactory: () => config },
         { provide: LoggerConfig, useFactory: () => loggerConfig },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        {
-          provide: IpAddressFacade,
-          useFactory: () => ipAddressFacade
-        },
-        {
-          provide: ApplicationSettingsFacade,
-          useFactory: () => applicationSettingsFacade
-        }
       ]
     })
   );
@@ -65,10 +41,10 @@ describe('LuckinsSearchService', () => {
     const result = service.getColumns();
     expect(result).toBeTruthy();
 
-    let columns: GridColumn[] = [];
+    let columns: { dataField: string, caption: string }[] = [];
     result.pipe(take(1)).subscribe(c => (columns = c));
 
-    expect(columns).toBeDefined;
+    expect(columns).toBeDefined();
     expect(columns.length).toEqual(6);
 
     expect(columns[0].dataField).toEqual('catalogueNumber');
@@ -137,15 +113,15 @@ describe('LuckinsSearchService', () => {
 
     it('should catchError when the httpClient GET throws an error or getItemDetails', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const id = '100';
       const itemDetailsUri = config.luckinsURI + '/luckins/itemdetail/' + id;
 
-      let errors = [];
+      const errors = [];
       service.getItemDetails(id).subscribe({
         error: result => {
           errors.push(result);
@@ -155,7 +131,7 @@ describe('LuckinsSearchService', () => {
       const testRequest = httpTestingController.expectOne(itemDetailsUri);
 
       const message = 'Server Error';
-      const code: number = 401;
+      const code = 401;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -212,20 +188,20 @@ describe('LuckinsSearchService', () => {
 
     it('should catchError when the httpClient POST throws an error for getContentData', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const contentDataUri = config.luckinsURI + '/luckins';
 
-      let errors = [];
+      const errors = [];
       service.getContentData(<any>{ searchWords: 'keywordSearch' }).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(contentDataUri);
 
       const message = 'Internal Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -283,21 +259,21 @@ describe('LuckinsSearchService', () => {
 
     it('should catchError when the httpClient POST throws an error for getMore', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       const items = <any>[];
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const contentDataUri = config.luckinsURI + '/luckins/moreResults';
 
-      let errors = [];
+      const errors = [];
       service.getMore(items).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(contentDataUri, items);
 
       const message = 'Internal Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -356,21 +332,21 @@ describe('LuckinsSearchService', () => {
 
     it('should catchError when the httpClient GET throws an error for fetchDataPrice', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       const id = '1234';
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const contentDataUri = config.luckinsURI + '/luckins/fetchDataPrice/' + id;
 
-      let errors = [];
+      const errors = [];
       service.fetchDataPrice(id).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(contentDataUri);
 
       const message = 'Internal Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -428,21 +404,21 @@ describe('LuckinsSearchService', () => {
 
     it('should catchError when the httpClient POST throws an error for checkForPriceUpdate', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
 
       const pricedItems = <any>{};
-      let errors = [];
+      const errors = [];
       service.checkForPriceUpdate(pricedItems).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(checkForPriceUpdateUri, pricedItems);
 
       const message = 'Internal Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -479,8 +455,8 @@ describe('LuckinsSearchService', () => {
     it('should catchError when the httpClient POST throws an error for applyPriceUpdate', () => {
       config.pricingUpdateURI = 'http://priceupdate.service';
 
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -488,7 +464,7 @@ describe('LuckinsSearchService', () => {
 
       const estimateId = 'esti1234';
       const priceItemsToUpdate = <any>{};
-      let errors = [];
+      const errors = [];
       subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(
@@ -497,7 +473,7 @@ describe('LuckinsSearchService', () => {
       );
 
       const message = 'Internal Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -519,7 +495,7 @@ describe('LuckinsSearchService', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      const name: string = 'customerName';
+      const name = 'customerName';
 
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
@@ -540,7 +516,7 @@ describe('LuckinsSearchService', () => {
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       let result: string;
-      const name: string = 'customerName';
+      const name = 'customerName';
 
       service.createCustomer(name).subscribe(identifier => (result = identifier));
 
@@ -555,21 +531,21 @@ describe('LuckinsSearchService', () => {
 
     it('should catchError when the httpClient POST throws an error for createCustomer', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       const name: any = '';
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const customerUri = config.luckinsURI + '/luckins/customer';
 
-      let errors = [];
+      const errors = [];
       service.createCustomer(name).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(customerUri, name);
 
       const message = 'Internal Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('POST');
@@ -616,20 +592,20 @@ describe('LuckinsSearchService', () => {
 
     it('should catchError when the httpClient POST throws an error for createContractManagementDb', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacadeStub: LogsFacade = TestBed.get(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = spyOn(logsFacadeStub, 'saveLog');
 
       config.contractManagementURI = 'https://dev-luckinsserviceTest';
       const createDBUri = config.contractManagementURI + '/createdatabase';
 
-      let errors = [];
+      const errors = [];
       service.createContractManagementDb().subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(createDBUri, null);
 
       const message = 'Internal Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('POST');
