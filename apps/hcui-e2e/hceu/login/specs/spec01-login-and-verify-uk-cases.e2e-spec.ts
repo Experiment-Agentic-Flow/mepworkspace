@@ -11,6 +11,7 @@ import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/li
 import { searchData } from "../../../test-data/search-data/search-data";
 import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 
 describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
@@ -21,6 +22,7 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   const searchPage = new SearchPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
   const takeoffPage = new TakeoffPage();
   const groupingDropDownList = new GroupingDropDownList();
   
@@ -67,6 +69,7 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   }); 
 
   it('Test 06 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
+    await secondaryNavigationPage.clickEstimateLink(estimateName);
     await openDuplicateEstimate(estimateName);
     expect(await duplicateEstimatePopUpPage.isScheduleItemsBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
