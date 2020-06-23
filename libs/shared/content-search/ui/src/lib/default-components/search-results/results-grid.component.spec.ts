@@ -36,10 +36,11 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should ensure that the grid datasource is set', () => {
-    component.searchResults = [];
+    component.searchResults = ['search 1', 'search 2'];
     fixture.detectChanges();
 
     const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+  
     expect(grid.dataSource).toBeDefined();
   });
 

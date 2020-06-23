@@ -23,6 +23,7 @@ describe('Duplicate Estimate Tests', () => {
     await drawingsPage.clickSelectSystemButton();
     await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
     await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+    await tickSheetPage.clickMenuButton();
     await tickSheetPage.clickBackToEstimateButton(estimateName);
     done();
   });

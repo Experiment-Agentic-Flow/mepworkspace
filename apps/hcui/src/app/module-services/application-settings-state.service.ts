@@ -5,8 +5,8 @@ import {
   AppSettingsStateService
 } from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Injectable({
   providedIn: 'root'
