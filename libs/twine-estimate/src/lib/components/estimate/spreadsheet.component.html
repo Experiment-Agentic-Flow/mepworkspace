@@ -6,6 +6,10 @@
     </wj-menu>
 
     <!-- TODO: Copy more -->
-    <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu"></wj-flex-grid>
+    <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid()"
+      [autoRowHeights]="false" [selectionMode]="selectionMode" 
+      [keyActionTab]="keyActionTab" [allowSorting]="false" 
+      (keydown)="onKeyDownGrid($event)">
+    </wj-flex-grid>
   </div>
 </div>
