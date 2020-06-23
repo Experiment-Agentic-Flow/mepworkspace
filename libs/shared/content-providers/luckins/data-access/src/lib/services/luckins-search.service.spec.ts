@@ -4,13 +4,15 @@ import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
-import { GridColumn, LuckinsSearchResultsViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
-import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { of } from 'rxjs';
 import { HttpResponse } from '@angular/common/http';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { GridColumn } from '@hcworkspace/content-data';
+import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsConfig } from '../config/luckins.config';
 
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
@@ -639,6 +641,25 @@ describe('LuckinsSearchService', () => {
         `create Contract Management database failed: ${expectedError}`,
         'error'
       );
+    });
+  });
+
+  describe('setError()', () => {
+    it('Should set appropriate error', () => {
+      const service = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+
+      const emits = [];
+
+      service.error$.subscribe(error => {
+        emits.push(error);
+      });
+
+      service.setError('error1');
+      service.setError('error2');
+
+      expect(emits.length).toEqual(3);
+      expect(emits[1]).toEqual('error1');
+      expect(emits[2]).toEqual('error2');
     });
   });
 });
