@@ -13,7 +13,7 @@ import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
 import { searchText } from "../utils/content-search.util";
 
-describe('Spec01 - No results found tests', () => {
+describe('Spec02 - No results found tests', () => {
   const estimateName = generateUniqueName('NoResultsFoundTests');
   const systemsPage = new SystemsPage();
   const estimateSetupPage = new EstimateSetupPage();
@@ -25,10 +25,10 @@ describe('Spec01 - No results found tests', () => {
 
   beforeAll(async (done) => {
     await login();
-    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.uploadSingleFile(drawingName);
     await estimateSetupPage.clickSystemsLink();
-    await addSystems(['Chilled Water (Return)']);
+    await addSystems(['Hot water - Uk']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
     done();
@@ -41,7 +41,7 @@ describe('Spec01 - No results found tests', () => {
 
   it('Test01 ensure that "No results found" text is displayed when no results are found - takeoff page', async () => {
     await takeoffPage.openSearchAndCreateItemPopUp();
-    await searchText('TEST',false);
+    await searchText('zzzzzzzz',false);
     expect(await searchAndCreateNewItemPopUpPage.isNoSearchResultDisplayed()).toBeTruthy();
   })
 
@@ -54,7 +54,7 @@ describe('Spec01 - No results found tests', () => {
   it('Test03 ensure that "No results found" text is displayed when no results are found - ticksheet page', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.openSearchAndCreateItemPopUp();
-    await searchText('TEST',false);
+    await searchText('zzzzzzzzz',false);
     expect(await searchAndCreateNewItemPopUpPage.isNoSearchResultDisplayed()).toBeTruthy();
   })
 
