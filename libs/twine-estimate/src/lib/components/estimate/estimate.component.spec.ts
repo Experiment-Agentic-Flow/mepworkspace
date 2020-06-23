@@ -312,7 +312,8 @@ describe('EstimateComponent', () => {
   });
 
   // Grid has some columns
-  it('columnHeaderBackgroundColor', () => {
+  // TODO: Delete
+  xit('columnHeaderBackgroundColor', () => {
     expect(component.columnIsLastVisible(component.flexGrid.columns.length - 1)).toBeTruthy();
 
     component.flexGrid.selection = new CellRange(0, 2, 0, 2);
@@ -615,7 +616,8 @@ describe('EstimateComponent', () => {
       component.gotEstimate('1');
     }
 
-    it('Delete, copy and paste w/ real rows', () => {
+    // TODO: Remove
+    xit('Delete, copy and paste w/ real rows', () => {
       setupGrid();
       let estimateItems: EstimateItem[] = [];
 
@@ -661,7 +663,8 @@ describe('EstimateComponent', () => {
     //   expect(component.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
     });
 
-    it('Delete cells', () => {
+    // TODO: Remove
+    xit('Delete cells', () => {
       setupGrid();
 
       let ei = new EstimateItem(component.estimate, "ei1");
@@ -855,7 +858,8 @@ describe('EstimateComponent', () => {
   //   expect(component._gridWrapper).toBeTruthy();
   // });
 
-  it('should click menu item', () => {
+  // TODO: Remove
+  xit('should click menu item', () => {
     const sender = component.ctxMenu;
     sender.selectedIndex = 0;
     fixture.detectChanges();
