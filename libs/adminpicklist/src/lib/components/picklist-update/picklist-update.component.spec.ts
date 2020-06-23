@@ -7,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, SystemOrder, PickListViewModel, ContextSetting, Hardware, Discriminator} from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, SystemOrder, PickListViewModel, ContextSetting, Hardware, Discriminator, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
@@ -58,7 +58,8 @@ describe('PicklistUpdateComponent', () => {
       delete: false,
       originalSeedSystemId: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {
@@ -81,7 +82,8 @@ describe('PicklistUpdateComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }];
 
 
@@ -109,7 +111,8 @@ describe('PicklistUpdateComponent', () => {
       createdDate: string | Date;
       modifiedDate: string | Date;
       jobItem: boolean;
-      discriminator: Discriminator
+      discriminator: Discriminator;
+      industry: DiscriminatorIndustry;
     }
 
 
@@ -126,7 +129,8 @@ describe('PicklistUpdateComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     const ekp : PIckListStub = {
@@ -142,7 +146,8 @@ describe('PicklistUpdateComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     subject.system = <any> {id: 'abc'};
