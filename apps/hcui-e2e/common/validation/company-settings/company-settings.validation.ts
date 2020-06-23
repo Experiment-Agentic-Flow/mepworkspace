@@ -1,4 +1,3 @@
-import { browser } from 'protractor';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { CompanySettingsPage } from '../../../page-models/company-settings/company-settings.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
@@ -17,15 +16,13 @@ export class CompanySettingsValidation {
       const stateHandler = new StateHandler();
 
       const regionInState = await stateHandler.GetCompanySettingsPropertyValue('region');
-      // TODO: commented out pending future story in same sprint
-      // const industryInState = await stateHandler.GetCompanySettingsPropertyValue('industry');
+      const industryInState = await stateHandler.GetCompanySettingsPropertyValue('industry');
 
       expect(await new EstimatesPage().IsCreateYourFirstEstimateButtonDisplayed()).toBe(true);
       expect(regionInState).toEqual(expectedCompanySettings.CountryCode);
-      // TODO: commented out pending future story in same sprint
-      // expect(industryInState).toEqual(expectedCompanySettings.Industry);
+      expect(industryInState).toEqual(expectedCompanySettings.Industry);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -48,7 +45,7 @@ export class CompanySettingsValidation {
       );
       expect(await this.CompanySettingsPage.GetContinueButtonText()).toEqual(CompanySettingsResources.Continue);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -65,7 +62,7 @@ export class CompanySettingsValidation {
         CompanySettingsResources.Mechanical
       );
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 }

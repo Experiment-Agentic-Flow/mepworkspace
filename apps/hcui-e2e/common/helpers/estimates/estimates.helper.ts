@@ -1,8 +1,10 @@
+import { browser } from 'protractor/built';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { CreateEstimatePage } from '../../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 import { Estimate } from '../../data-setup/estimates/estimate';
 import { ResultType } from '../../enums/result-type';
+import { StateHandler } from '../../handlers/state-handler';
 import { NavigationHelper } from '../../helpers/common/navigation.helper';
 import { EstimateValidation } from '../../validation/estimates/estimate.validation';
 
@@ -72,6 +74,15 @@ export class EstimatesHelper {
   public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
     await this.EditEstimate(estimate);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
+  }
+
+  public async InitializeEstimate() {
+    await browser.sleep(5000);
+    const estimate = new Estimate();
+    estimate.Industry = await new StateHandler().GetCompanySettingsPropertyValue('industry').then(function(x) {
+      return x;
+    });
+    return estimate;
   }
 
   public async ResetEstimate(newEstimate: Estimate, originalEstimate: Estimate) {

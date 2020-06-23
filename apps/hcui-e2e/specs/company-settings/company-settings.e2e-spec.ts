@@ -28,6 +28,16 @@ describe('Set Company Settings', () => {
     await ResetRegion();
   });
 
+  afterAll(async () => {
+    await ResetRegion();
+    await _companySettingsHelper.SetCompanySettings(
+      new CompanySettings(
+        CompanySettingsResources.UnitedStates,
+        CompanySettingsResources.Mechanical
+      )
+    );
+  });
+
   describe('Canada', () => {
     it('Electrical', async () => {
       const companySettings = new CompanySettings(

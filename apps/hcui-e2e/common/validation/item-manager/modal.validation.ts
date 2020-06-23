@@ -14,7 +14,7 @@ export class ModalValidation {
       expect(await this.ModalPage.IsNewFolderModalDisplayed()).toBe(true);
       await this.IsAddNewModalComplete(ItemManagerResources.Folder);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -23,7 +23,7 @@ export class ModalValidation {
       expect(await this.ModalPage.IsNewItemListModalDisplayed()).toBe(true);
       await this.IsAddNewModalComplete(ItemManagerResources.ItemList);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -32,7 +32,7 @@ export class ModalValidation {
       expect(await this.ModalPage.IsNewTakeoffListModalDisplayed()).toBe(true);
       await this.IsAddNewModalComplete(ItemManagerResources.TakeoffList);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -51,7 +51,7 @@ export class ModalValidation {
         expect(await this.ModalPage.IsSubmitButtonEnabled()).toBe(true);
       }
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -69,7 +69,7 @@ export class ModalValidation {
         ItemManagerResources.ModalSubmitButton.replace('{param1}', value)
       );
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 }

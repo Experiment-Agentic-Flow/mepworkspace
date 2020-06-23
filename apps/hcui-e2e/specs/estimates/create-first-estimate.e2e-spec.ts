@@ -16,9 +16,9 @@ import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 describe('Create First Estimate', () => {
   const _createEstimatePage = new CreateEstimatePage();
   const _dateHandler = new DateHandler();
-  const _estimate = new Estimate();
+  let _estimate;
   const _estimatesPage = new EstimatesPage();
-  const _estimateHelper = new EstimatesHelper();
+  const _estimatesHelper = new EstimatesHelper();
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
@@ -27,6 +27,7 @@ describe('Create First Estimate', () => {
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
+    _estimate = await _estimatesHelper.InitializeEstimate();
   });
 
   afterEach(async () => {
@@ -37,55 +38,55 @@ describe('Create First Estimate', () => {
     it('Empty string', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = '';
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.IsRequired, EstimatesResources.EstimateName);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.IsRequired, EstimatesResources.EstimateName);
     });
 
     it('Special characters', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.SpecialCharacters;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Leading spaces', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.LeadingTrailingSpaces + estimate.EstimateName;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Trailing spaces', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = estimate.EstimateName + CommonResources.LeadingTrailingSpaces;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Single alpha', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaSingle;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Single numeric', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.NumericSingle;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric short', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaNumericShort;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric long', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = Guid.create().toString();
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Exceeds max length', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.ExceedsMaxLength,
@@ -99,49 +100,49 @@ describe('Create First Estimate', () => {
     it('Empty string', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = '';
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Special characters', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.SpecialCharacters;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Leading spaces', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.SpecialCharacters;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Trailing spaces', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = estimate.EstimateId + CommonResources.LeadingTrailingSpaces;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Single alpha', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.AlphaSingle;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Single numeric', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.NumericSingle;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric short', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = CommonResources.AlphaNumericShort;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric long', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateId = Guid.create().toString();
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
   });
 
@@ -149,13 +150,13 @@ describe('Create First Estimate', () => {
     it('Empty string', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve('');
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Special characters', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.SpecialCharacters);
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.InvalidDateFormat,
@@ -169,7 +170,7 @@ describe('Create First Estimate', () => {
       estimate.BidDate = Promise.resolve(
         (await Promise.resolve(CommonResources.LeadingTrailingSpaces)) + (await Promise.resolve(estimate.BidDate))
       );
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.InvalidDateFormat,
@@ -183,7 +184,7 @@ describe('Create First Estimate', () => {
       estimate.BidDate = Promise.resolve(
         (await Promise.resolve(estimate.BidDate)) + (await Promise.resolve(CommonResources.LeadingTrailingSpaces))
       );
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.InvalidDateFormat,
@@ -195,7 +196,7 @@ describe('Create First Estimate', () => {
     it('Single alpha', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.AlphaSingle);
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.InvalidDateFormat,
@@ -207,7 +208,7 @@ describe('Create First Estimate', () => {
     it('Single numeric', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.NumericSingle);
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.InvalidDateFormat,
@@ -219,7 +220,7 @@ describe('Create First Estimate', () => {
     it('Alphanumeric short', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(CommonResources.AlphaNumericShort);
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.InvalidDateFormat,
@@ -231,7 +232,7 @@ describe('Create First Estimate', () => {
     it('Alphanumeric long', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = Promise.resolve(Guid.create().toString());
-      await _estimateHelper.CreateEstimateTest(
+      await _estimatesHelper.CreateEstimateTest(
         true,
         estimate,
         ResultType.InvalidDateFormat,
@@ -243,7 +244,7 @@ describe('Create First Estimate', () => {
     it('Yesterday', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(-1);
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMinRange);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMinRange);
     });
 
     // completion of this test is pending clarification of expected result
@@ -252,25 +253,25 @@ describe('Create First Estimate', () => {
     it('Tomorrow', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(1);
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('+1 year - 1 day', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(364);
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('+1 year', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(365);
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('+1 year + 1 day', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(366);
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMaxRange);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMaxRange);
     });
   });
 
@@ -278,7 +279,7 @@ describe('Create First Estimate', () => {
     it('Trimble Labor', async () => {
       const estimate = new Estimate(_estimate);
       estimate.LaborUnits = CommonResources.TrimbleLabor;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
   });
 
@@ -286,13 +287,13 @@ describe('Create First Estimate', () => {
     it('US customary units', async () => {
       const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.USCustomaryUnits;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('Metric', async () => {
       const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.Metric;
-      await _estimateHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
     it('US customary units persisted on Cancel', async () => {

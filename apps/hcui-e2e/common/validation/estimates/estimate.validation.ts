@@ -1,3 +1,4 @@
+import { browser } from 'protractor';
 import * as ErrorsResources from '../../../common/resources/errors/errors.resources.json';
 import { CreateEstimatePage } from '../../../page-models/estimates/create-estimate.page';
 import { Estimate } from '../../data-setup/estimates/estimate';
@@ -17,7 +18,7 @@ export class EstimateValidation {
     try {
       await this.VerifyErrorMessage(ErrorsResources.BidDateMaxRange);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -25,7 +26,7 @@ export class EstimateValidation {
     try {
       await this.VerifyErrorMessage(ErrorsResources.BidDateMinRange);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -34,7 +35,7 @@ export class EstimateValidation {
     try {
       await this.VerifyErrorMessage(error);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -42,32 +43,53 @@ export class EstimateValidation {
     try {
       const stateHandler = new StateHandler();
 
-      const estimateNameInState = await stateHandler.GetEstimatePropertyValue('name', index);
-      const estimateIdInState = await stateHandler.GetEstimatePropertyValue('estimateid', index);
-      let bidDateInState = await stateHandler.GetEstimatePropertyValue('dueDate', index);
-      // const industryInState = await stateHandler.GetEstimatePropertyValue('industry', index);
-      const laborUnitsInState = await stateHandler.GetEstimatePropertyValue('laborUnits', index);
-      const measurementUnitsInState = await stateHandler.GetEstimatePropertyValue('measurementSystem', index);
-
-      expect(estimateNameInState).toEqual(expectedEstimate.EstimateName.trim());
-
+      // EstimateName
+      const expectedEstimateName = expectedEstimate.EstimateName.trim();
+      expect(await this.GetEstimatePropertyValueInState(stateHandler, 'name', expectedEstimateName, index)).toEqual(
+        expectedEstimateName
+      );
+      // EstimateId
+      const expectedEstimateId = expectedEstimate.EstimateId.trim();
+      const estimateIdInState = await this.GetEstimatePropertyValueInState(
+        stateHandler,
+        'estimateid',
+        expectedEstimateId,
+        index
+      );
       expectedEstimate.EstimateId === ''
         ? expect(estimateIdInState === null || estimateIdInState === '').toBe(true)
         : expect(estimateIdInState).toEqual(expectedEstimate.EstimateId.trim());
-
+      // DueDate
+      let bidDateInState = await this.GetEstimatePropertyValueInState(stateHandler, 'dueDate', null, index);
       if (expectedEstimate.BidDate !== Promise.resolve('')) {
         const bidDate = new Date(await expectedEstimate.BidDate).toJSON();
-        bidDateInState = new Date(bidDateInState.toString()).toJSON();
+        bidDateInState = new Date(await bidDateInState.toString()).toJSON();
         expect(bidDateInState).toEqual(bidDate);
       } else {
         expect(bidDateInState).toEqual(null);
       }
-
-      // expect(industryInState).toEqual(expectedEstimate.Industry);
-      expect(laborUnitsInState).toEqual(expectedEstimate.LaborUnits);
-      expect(measurementUnitsInState).toEqual(expectedEstimate.MeasurementUnits);
+      // Industry
+      const expectedEstimateIndustry = expectedEstimate.Industry;
+      expect(
+        await this.GetEstimatePropertyValueInState(stateHandler, 'industry', expectedEstimateIndustry, index)
+      ).toEqual(expectedEstimateIndustry);
+      // Labor Units
+      const expectedEstimateLaborUnits = expectedEstimate.LaborUnits;
+      expect(
+        await this.GetEstimatePropertyValueInState(stateHandler, 'laborUnits', expectedEstimateLaborUnits, index)
+      ).toEqual(expectedEstimateLaborUnits);
+      // Measurement System
+      const expectedEstimateMeasurementUnits = expectedEstimate.MeasurementUnits;
+      expect(
+        await this.GetEstimatePropertyValueInState(
+          stateHandler,
+          'measurementSystem',
+          expectedEstimateMeasurementUnits,
+          index
+        )
+      ).toEqual(expectedEstimateMeasurementUnits);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -76,7 +98,7 @@ export class EstimateValidation {
     try {
       await this.VerifyErrorMessage(error);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -85,7 +107,7 @@ export class EstimateValidation {
     try {
       await this.VerifyErrorMessage(error);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -94,7 +116,7 @@ export class EstimateValidation {
     try {
       await this.VerifyErrorMessage(error);
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
   }
 
@@ -104,7 +126,23 @@ export class EstimateValidation {
         error
       );
     } catch (e) {
-      console.log('ERROR: ' + e);
+      console.log('ERROR: ', e);
     }
+  }
+
+  private async GetEstimatePropertyValueInState(
+    stateHandler: StateHandler,
+    propertyName: string,
+    expectedPropertyValue: string,
+    index?: number
+  ) {
+    let propertyValueInState: any;
+    let i = 0;
+    do {
+      await browser.sleep(100);
+      propertyValueInState = await stateHandler.GetEstimatePropertyValue(propertyName, index);
+      i++;
+    } while (propertyValueInState !== expectedPropertyValue && i < 30);
+    return propertyValueInState;
   }
 }
