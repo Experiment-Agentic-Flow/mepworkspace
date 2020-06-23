@@ -16,21 +16,38 @@ const getUpdated = createSelector(
   (state: UnitsState) => state.updated
 );
 
-const getUnitsLoaded = createSelector(
+// const getUnitsLoaded = createSelector(
+//   getUnitsState,
+//   (state: UnitsState) => state.unitsLoaded
+// );
+// const getUnitsError = createSelector(
+//   getUnitsState,
+//   (state: UnitsState) => state.unitsError
+// );
+// const getAllUnits = createSelector(
+//   getUnitsState,
+//   getUnitsLoaded,
+//   (state: UnitsState, isLoaded) => {
+//     return isLoaded ? state.unitsList : [];
+//   }
+// );
+
+const getUnitOfMeasureAndMetadataLoaded = createSelector(
   getUnitsState,
-  (state: UnitsState) => state.unitsLoaded
+  (state: UnitsState) => state.unitOfMeasureAndMetadataLoaded
 );
-const getUnitsError = createSelector(
+const getUnitOfMeasureAndMetadataError = createSelector(
   getUnitsState,
-  (state: UnitsState) => state.unitsError
+  (state: UnitsState) => state.unitOfMeasureAndMetadataError
 );
-const getAllUnits = createSelector(
+const getAllUnitOfMeasureAndMetadata = createSelector(
   getUnitsState,
-  getUnitsLoaded,
+  getUnitOfMeasureAndMetadataLoaded,
   (state: UnitsState, isLoaded) => {
-    return isLoaded ? state.unitsList : [];
+    return isLoaded ? state.unitOfMeasureAndMetadata : undefined;
   }
 );
+
 const getDeletedUnit = createSelector(
   getUnitsState,
   (state: UnitsState) => {
@@ -79,9 +96,9 @@ const getAllUnitTypes = createSelector(
 );
 
 export const unitsQuery = {
-  getUnitsLoaded,
-  getUnitsError,
-  getAllUnits,
+  // getUnitsLoaded,
+  // getUnitsError,
+  // getAllUnits,
   getDeletedUnit,
   getRestoredUnit,
   getCreatedId,
@@ -92,5 +109,8 @@ export const unitsQuery = {
   getAllUnitSystems,
   getUnitTypesLoaded,
   getUnitTypesError,
-  getAllUnitTypes
+  getAllUnitTypes,
+  getUnitOfMeasureAndMetadataLoaded,
+  getUnitOfMeasureAndMetadataError,
+  getAllUnitOfMeasureAndMetadata
 };

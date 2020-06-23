@@ -29,8 +29,8 @@ export class UnitComponent implements OnInit, OnDestroy {
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
   unitsLoaded = false;
-  unitSystemsLoaded = false;
-  unitTypesLoaded = false;
+  // unitSystemsLoaded = false;
+  // unitTypesLoaded = false;
   unsubscribe = new Subject<void>();
   getElementText = this.translation.translate;
 
@@ -41,11 +41,23 @@ export class UnitComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.unitsFacade.allUnits$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
+    this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       if (results) {
-        this.setUpUnits([...results]);
+        this.setUpUnits([...results.uom]);
         this.allUnits = [...this.allUnits];
-        this.allUnitsDto = [...results];
+        this.allUnitsDto = [...results.uom];
+
+        this.unitSystems = results.unitSystem.map(dto => {
+          const unitSystem = new UnitSystemVM();
+          unitSystem.loadFromDto(dto);
+          return unitSystem;
+        });
+
+        this.unitTypes = results.unitType.map(dto => {
+          const unitType = new UnitTypeVM();
+          unitType.loadFromDto(dto);
+          return unitType;
+        });
       }
     });
 
@@ -85,7 +97,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.unitsError$
+    this.unitsFacade.unitOfMeasureAndMetadataError$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((error: { id: string; message: string; type: string }) => {
         if (error) {
@@ -128,54 +140,61 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.unitsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+    this.unitsFacade.unitOfMeasureAndMetadataLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
       if (loaded) {
         this.unitsLoaded = true;
-
-        this.unitsFacade.loadAllUnitTypes();
-        this.unitsFacade.loadAllUnitSystems();
       }
     });
 
-    this.unitsFacade.allUnitTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
-      if (allTypes) {
-        this.unitTypes = allTypes.map(dto => {
-          const unitType = new UnitTypeVM();
-          unitType.loadFromDto(dto);
-          return unitType;
-        });
-      }
-    });
+    // this.unitsFacade.unitsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+    //   if (loaded) {
+    //     this.unitsLoaded = true;
 
-    this.unitsFacade.unitTypesLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
-      if (loaded) {
-        this.unitTypesLoaded = true;
-      }
-    });
+    //     this.unitsFacade.loadAllUnitTypes();
+    //     this.unitsFacade.loadAllUnitSystems();
+    //   }
+    // });
 
-    this.unitsFacade.allUnitSystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
-      if (allSystems) {
-        this.unitSystems = allSystems.map(dto => {
-          const unitSystem = new UnitSystemVM();
-          unitSystem.loadFromDto(dto);
-          return unitSystem;
-        });
-      }
-    });
+    // this.unitsFacade.allUnitTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
+    //   if (allTypes) {
+    //     this.unitTypes = allTypes.map(dto => {
+    //       const unitType = new UnitTypeVM();
+    //       unitType.loadFromDto(dto);
+    //       return unitType;
+    //     });
+    //   }
+    // });
 
-    this.unitsFacade.unitSystemsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
-      if (loaded) {
-        this.unitSystemsLoaded = true;
-      }
-    });
+    // this.unitsFacade.unitTypesLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+    //   if (loaded) {
+    //     this.unitTypesLoaded = true;
+    //   }
+    // });
 
-    this.unitsFacade.loadAllUnits();
+    // this.unitsFacade.allUnitSystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
+    //   if (allSystems) {
+    //     this.unitSystems = allSystems.map(dto => {
+    //       const unitSystem = new UnitSystemVM();
+    //       unitSystem.loadFromDto(dto);
+    //       return unitSystem;
+    //     });
+    //   }
+    // });
+
+    // this.unitsFacade.unitSystemsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+    //   if (loaded) {
+    //     this.unitSystemsLoaded = true;
+    //   }
+    // });
+
+    this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
       if (this.unitsLoaded) {
-        this.unitsFacade.loadAllUnitTypes();
-        this.unitsFacade.loadAllUnitSystems();
+        // this.unitsFacade.loadAllUnitTypes();
+        // this.unitsFacade.loadAllUnitSystems();
+        this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
       }
     });
   }

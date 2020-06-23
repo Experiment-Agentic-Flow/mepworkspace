@@ -4,8 +4,8 @@ import { DataPersistence } from '@nrwl/nx';
 
 import { UnitsPartialState } from './units.reducer';
 import {
-  LoadUnits,
-  UnitsLoaded,
+  // LoadUnits,
+  // UnitsLoaded,
   UnitsActionTypes,
   CreateUnit,
   UnitCreated,
@@ -15,13 +15,16 @@ import {
   UnitDeleted,
   RestoreUnit,
   UnitRestored,
-  UnitsError,
+ /* UnitsError,
   LoadUnitSystems,
   UnitSystemsLoaded,
   UnitSystemsLoadError,
   LoadUnitTypes,
   UnitTypesLoaded,
-  UnitTypesLoadError
+  UnitTypesLoadError,*/
+  LoadUnitOfMeasureAndMetadata,
+  UnitOfMeasureAndMetadataLoaded,
+  UnitOfMeasureAndMetadataError
 } from './units.actions';
 import { map, mergeMap } from 'rxjs/operators';
 import { UnitService } from '../../units/service/units.service';
@@ -31,19 +34,34 @@ import { UnitDto } from '../../units/models/dto/unit-dto';
 
 @Injectable()
 export class UnitsEffects {
-  @Effect() loadUnits$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnits, {
-    run: (action: LoadUnits, state: UnitsPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.unitService.getUnits().pipe(
+  // @Effect() loadUnits$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnits, {
+  //   run: (action: LoadUnits, state: UnitsPartialState) => {
+  //     // Your custom REST 'load' logic goes here. For now just return an empty list...
+  //     return this.unitService.getUnits().pipe(
+  //       map(data => {
+  //         return new UnitsLoaded(data);
+  //       })
+  //     );
+  //   },
+
+  //   onError: (action: LoadUnits, error) => {
+  //     console.error('Error', error);
+  //     return new UnitsError({ id: undefined, message: error.error, type: 'load' });
+  //   }
+  // });
+
+  @Effect() loadUnitOfMeasureAndMetadata$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitOfMeasureAndMetadata, {
+    run: (action: LoadUnitOfMeasureAndMetadata, state: UnitsPartialState) => {
+      return this.unitService.getUnitsMetaData().pipe(
         map(data => {
-          return new UnitsLoaded(data);
+          return new UnitOfMeasureAndMetadataLoaded(data);
         })
       );
     },
 
-    onError: (action: LoadUnits, error) => {
+    onError: (action: LoadUnitOfMeasureAndMetadata, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: undefined, message: error.error, type: 'load' });
+      return new UnitOfMeasureAndMetadataError({ id: undefined, message: error.error, type: 'load' });
     }
   });
 
@@ -54,7 +72,7 @@ export class UnitsEffects {
     },
     onError: (action: CreateUnit, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: undefined, message: error.error, type: 'create' });
+      return new UnitOfMeasureAndMetadataError({ id: undefined, message: error.error, type: 'create' });
     }
   });
 
@@ -69,7 +87,7 @@ export class UnitsEffects {
     },
     onError: (action: UnitEdit, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: action.payload.id, message: error.error, type: 'edit' });
+      return new UnitOfMeasureAndMetadataError({ id: action.payload.id, message: error.error, type: 'edit' });
     }
   });
 
@@ -84,7 +102,7 @@ export class UnitsEffects {
     },
     onError: (action: DeleteUnit, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: action.payload, message: error.error, type: 'delete' });
+      return new UnitOfMeasureAndMetadataError({ id: action.payload, message: error.error, type: 'delete' });
     }
   });
 
@@ -95,43 +113,43 @@ export class UnitsEffects {
     },
     onError: (action: RestoreUnit, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: action.payload, message: error.error, type: 'restore' });
+      return new UnitOfMeasureAndMetadataError({ id: action.payload, message: error.error, type: 'restore' });
     }
   });
 
-  @Effect() loadUnitSystems$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitSystems, {
-    run: (action: LoadUnitSystems, state: UnitsPartialState) => {
-      return this.unitSystemService.getUnitSystems().pipe(
-        map(data => {
-          return new UnitSystemsLoaded(data);
-        })
-      );
-    },
+  // @Effect() loadUnitSystems$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitSystems, {
+  //   run: (action: LoadUnitSystems, state: UnitsPartialState) => {
+  //     return this.unitSystemService.getUnitSystems().pipe(
+  //       map(data => {
+  //         return new UnitSystemsLoaded(data);
+  //       })
+  //     );
+  //   },
 
-    onError: (action: LoadUnitSystems, error) => {
-      console.error('Error', error);
-      return new UnitSystemsLoadError(error);
-    }
-  });
+  //   onError: (action: LoadUnitSystems, error) => {
+  //     console.error('Error', error);
+  //     return new UnitSystemsLoadError(error);
+  //   }
+  // });
 
-  @Effect() loadUnitTypes$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitTypes, {
-    run: (action: LoadUnitTypes, state: UnitsPartialState) => {
-      return this.unitTypeService.getUnitTypes().pipe(
-        map(data => {
-          // TODO: Remove custom unit type when not necessary in future.
-          const customTypeString = 'custom';
-          return new UnitTypesLoaded(
-            data.filter(d => d.typeName.toLocaleLowerCase() !== customTypeString.toLocaleLowerCase())
-          );
-        })
-      );
-    },
+  // @Effect() loadUnitTypes$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitTypes, {
+  //   run: (action: LoadUnitTypes, state: UnitsPartialState) => {
+  //     return this.unitTypeService.getUnitTypes().pipe(
+  //       map(data => {
+  //         // TODO: Remove custom unit type when not necessary in future.
+  //         const customTypeString = 'custom';
+  //         return new UnitTypesLoaded(
+  //           data.filter(d => d.typeName.toLocaleLowerCase() !== customTypeString.toLocaleLowerCase())
+  //         );
+  //       })
+  //     );
+  //   },
 
-    onError: (action: LoadUnitTypes, error) => {
-      console.error('Error', error);
-      return new UnitTypesLoadError(error);
-    }
-  });
+  //   onError: (action: LoadUnitTypes, error) => {
+  //     console.error('Error', error);
+  //     return new UnitTypesLoadError(error);
+  //   }
+  // });
 
   constructor(
     private actions$: Actions,
