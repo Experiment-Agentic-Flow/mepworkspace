@@ -46,6 +46,7 @@ import { ViewRow } from './spreadsheet/view/ViewRow';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { AttributeComponent } from '../add-estimate-item/attributes/attribute/attribute.component';
 import { Estimate } from './spreadsheet/data/Estimate';
+import { SpreadsheetComponent } from './spreadsheet.component';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -175,7 +176,8 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         AttributeComponent, EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
+        WjFlexGridCellTemplate, InsertColumnComponent, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent,
+        SpreadsheetComponent],
       providers: [
         { provide: Store },
         {
