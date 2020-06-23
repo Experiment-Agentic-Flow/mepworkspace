@@ -12,15 +12,17 @@
 ::ng-deep #gridContainerContacts{
   margin-top: 16px;
   width: 1400px;
-  height: 500px;
+  height: 772px;
 }
 
  ::ng-deep #gridContainerContacts .dx-datagrid .dx-row> td{
   background-color: #fff;
+ 
+}
+::ng-deep #gridContainerContacts .dx-row{
   height: 48px;
 }
-
-::ng-deep #gridContainerContacts .dx-datagrid-headers{
+::ng-deep #gridContainerContacts .dx-header-row{
   height: 40px;
 
 }
