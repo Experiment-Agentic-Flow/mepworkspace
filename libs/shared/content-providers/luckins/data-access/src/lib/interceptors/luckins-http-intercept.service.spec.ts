@@ -1,6 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, inject } from '@angular/core/testing';
-
 import { LuckinsHttpInterceptService } from './luckins-http-intercept.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from '../httpclient/luckins-http-client.service';
@@ -8,7 +7,7 @@ import { of } from 'rxjs';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
-describe('HttpluckinsinterceptService', () => {
+fdescribe('HttpluckinsinterceptService', () => {
   const ipAddressFacade: IpAddressFacade = <any>{
     get userIpAddress$() {
       return of('10.0.75.1');
@@ -40,7 +39,7 @@ describe('HttpluckinsinterceptService', () => {
     })
   );
 
-  it('should be created', inject([LuckinsHttpInterceptService], (service: LuckinsHttpInterceptService) => {
+  fit('should be created', inject([LuckinsHttpInterceptService], (service: LuckinsHttpInterceptService) => {
     expect(service).toBeTruthy();
   }));
 
@@ -48,13 +47,13 @@ describe('HttpluckinsinterceptService', () => {
     [LuckinsHttpClientService, HttpTestingController],
     (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
       const ipFacade: IpAddressFacade = TestBed.get(IpAddressFacade);
-      const applicationSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const applicationSettingsFacadeStub: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
 
       const ip = '10.0.75.1';
       const luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
 
       const ipAddressSpy = spyOnProperty(ipFacade, 'userIpAddress$').and.returnValue(of(ip));
-      const companySettingsSpy = spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(
+      const companySettingsSpy = spyOnProperty(applicationSettingsFacadeStub, 'companySettings$').and.returnValue(
         of(<any>{ regionSettings: { luckinsIdentifier: luckinsIdentifier } })
       );
 
@@ -76,7 +75,7 @@ describe('HttpluckinsinterceptService', () => {
     }
   ));
 
-  it('should add luckins header with empty customerIdentifier', inject(
+  fit('should add an empty customerIdentifier when ??', inject(
     [LuckinsHttpClientService, HttpTestingController],
     (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
       http.get('/data').subscribe(response => {

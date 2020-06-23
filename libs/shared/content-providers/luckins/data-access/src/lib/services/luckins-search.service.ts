@@ -4,9 +4,8 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of, throwError, BehaviorSubject } from 'rxjs';
 import { LuckinsConfig } from '../config/luckins.config';
-import { GridColumn } from '@hcworkspace/content-data';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
-import { HttpHeaders } from '@angular/common/http';
+import { HttpHeaders, HttpClient } from '@angular/common/http';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
@@ -18,7 +17,8 @@ import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.mod
 export class LuckinsSearchService {
   constructor(
     @Inject(LuckinsConfig) private luckinsConfig: LuckinsConfig,
-    private httpClient: LuckinsHttpClientService,
+    private httpClient: HttpClient,
+    private luckinsHttpClient: LuckinsHttpClientService,
     private logsFacade: LogsFacade
   ) {}
 
@@ -30,24 +30,60 @@ export class LuckinsSearchService {
   }
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
-    return this.httpClient
+    return this.luckinsHttpClient
       .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/luckins/itemdetail/' + itemId)
       .pipe(catchError(error => this.handleError('get Luckins ItemDetails', error)));
   }
 
   getContentData(searchTerm: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
-    return this.httpClient
+    return this.luckinsHttpClient
       .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/luckins', searchTerm)
       .pipe(catchError(error => this.handleError('get Luckins ContentData', error)));
   }
 
   getMore(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
-    return this.httpClient
+    return this.luckinsHttpClient
       .post(this.luckinsConfig.luckinsURI + '/luckins/moreResults', items)
       .pipe(catchError(error => this.handleError('get more Luckins ContentData', error)));
   }
 
-  getColumns(): Observable<GridColumn[]> {
+  fetchDataPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
+    return this.luckinsHttpClient
+      .get<string>(this.luckinsConfig.luckinsURI + '/luckins/fetchDataPrice/' + itemId)
+      .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
+  }
+
+  checkForPriceUpdate(pricedItems: LuckinsItemPriceUpdate[]): Observable<LuckinsItemPriceUpdate[]> {
+    return this.luckinsHttpClient
+      .post(this.luckinsConfig.luckinsURI + '/luckins/checkForPriceUpdate', pricedItems)
+      .pipe(catchError(error => this.handleError('get Luckins checkForPriceUpdate', error)));
+  }
+
+  applyPriceUpdate(estimateId: string, priceUpdates: LuckinsItemPriceUpdate[]): Observable<boolean> {
+    
+    return this.httpClient.post<boolean>(this.luckinsConfig.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId, priceUpdates)
+      .pipe(catchError(error => this.handleError('apply price updates for Luckins items', error)));
+  }
+
+  createCustomer(customerName: string): Observable<string> {
+    const headers = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      }),
+      responseType: 'text' as 'json'
+    };
+    return this.luckinsHttpClient
+      .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', JSON.stringify(customerName), headers)
+      .pipe(catchError(error => this.handleError('Luckins createCustomer', error)));
+  }
+
+  createContractManagementDb(): Observable<boolean> {
+    return this.luckinsHttpClient
+    .post<string>(this.luckinsConfig.contractManagementURI + '/createdatabase', null)
+    .pipe(catchError(error => this.handleError('create Contract Management database', error)));
+  }
+
+  getColumns(): Observable<{ dataField: string, caption:string }[]> {
     return of([
       {
         dataField: 'catalogueNumber',
@@ -74,41 +110,6 @@ export class LuckinsSearchService {
         caption: 'Per'
       }
     ]);
-  }
-
-  fetchDataPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
-    return this.httpClient
-      .get<string>(this.luckinsConfig.luckinsURI + '/luckins/fetchDataPrice/' + itemId)
-      .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
-  }
-
-  checkForPriceUpdate(pricedItems: LuckinsItemPriceUpdate[]): Observable<LuckinsItemPriceUpdate[]> {
-    return this.httpClient
-      .post(this.luckinsConfig.luckinsURI + '/luckins/checkForPriceUpdate', pricedItems)
-      .pipe(catchError(error => this.handleError('get Luckins checkForPriceUpdate', error)));
-  }
-
-  applyPriceUpdate(estimateId: string, priceUpdates: LuckinsItemPriceUpdate[]): Observable<boolean> {
-    return this.httpClient.disableLuckinsInterceptor().post<boolean>(this.luckinsConfig.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId, priceUpdates)
-      .pipe(catchError(error => this.handleError('apply price updates for Luckins items', error)));
-  }
-
-  createCustomer(customerName: string): Observable<string> {
-    const headers = {
-      headers: new HttpHeaders({
-        'Content-Type': 'application/json'
-      }),
-      responseType: 'text' as 'json'
-    };
-    return this.httpClient
-      .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', JSON.stringify(customerName), headers)
-      .pipe(catchError(error => this.handleError('Luckins createCustomer', error)));
-  }
-
-  createContractManagementDb(): Observable<boolean> {
-    return this.httpClient
-    .post<string>(this.luckinsConfig.contractManagementURI + '/createdatabase', null)
-    .pipe(catchError(error => this.handleError('create Contract Management database', error)));
   }
 
   private handleError(operation, error): Observable<any> {
