@@ -9,6 +9,8 @@ import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord } from '@hcworkspac
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { Input } from '@angular/core';
+import { equal } from 'assert';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -279,8 +281,26 @@ describe('AddTakeoffComponent', () => {
 
       subject.addNewTakeoffSizeChanged({value: '1/2' });
 
+      expect(subject.sizeWarningVisible).toBeFalsy();
+
       expect(spySizeChanged).toHaveBeenCalled();
     });
+
+    it('should emit a size changed event if addNewTakeoffSizeChanged is executed with ng-select emits only the change value', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.tbNewTakeoffQuantity = { instance: {
+        focus() {} // Mock this out so we can "call focus"
+      }}
+      const spySizeChanged = spyOn(subject.onAddNewTakeoffSizeChanged, 'emit');
+      subject.ngOnInit();
+
+      subject.addNewTakeoffSizeChanged({});
+
+      expect(subject.sizeWarningVisible).toBeFalsy();
+
+      expect(spySizeChanged).toHaveBeenCalled();
+    });
+
 
     it('should emit a quantity changed event if addNewTakeoffQuantityChanged is executed', ()=>{
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
@@ -340,6 +360,51 @@ describe('AddTakeoffComponent', () => {
       expect(spyCancelEvent).toHaveBeenCalled();
     });
 
+  });
+
+  describe('displaySizeWarning()', () => {
+    it('should have a function that display tooltip', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+      subject.newTakeoff.itemId="1";
+      subject.newTakeoff.sizeId = null;
+      subject.displaySizeWarning();
+      expect(subject.sizeWarningVisible).toBeTruthy();
+    });
+
+    it('should have a function that not display tooltip', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+      subject.newTakeoff.itemId="1";
+      subject.newTakeoff.sizeId = "1";
+      const isDisplay = subject.displaySizeWarning();
+      expect(subject.sizeWarningVisible).toBeFalsy();
+      expect(isDisplay).toBeFalsy();
+    });
+  });
+
+  describe('addNewTakeoffItemClose()', () => {
+    it('should call displaySizeWarning()', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+      subject.newTakeoff.itemId="1";
+      subject.newTakeoff.sizeId = null;
+
+      subject.addNewTakeoffItemClose(null);
+
+      expect(subject.sizeWarningVisible).toBeTruthy();
+    })
+  });
+
+  describe('addNewTakeoffItemKeydown()', () => {
+    it('should call displaySizeWarning()', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.ngOnInit();
+
+      subject.addNewTakeoffItemKeydown(null);
+
+      expect(subject.sizeWarningVisible).toBeFalsy();
+    })
   });
 
 });
