@@ -46,7 +46,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   bindComponentInputs(component: ISearchResultsPanelComponent) {
     this.contentSearchFacade.searchResults$.subscribe(searchResults =>{
       component.searchResults = searchResults;
-      this.ref.detectChanges();
+      this.ref.markForCheck();
     });
   }
 
