@@ -24,10 +24,10 @@ describe('Spec01 - Clear item search tests', () => {
 
   beforeAll(async (done) => {
     await login();
-    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.uploadSingleFile(drawingName);
     await estimateSetupPage.clickSystemsLink();
-    await addSystems(['Chilled Water (Return)']);
+    await addSystems(['Hot water - Uk']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
     done();
@@ -39,9 +39,7 @@ describe('Spec01 - Clear item search tests', () => {
   })
 
   it('Test01 ensure that search input box is cleared when clicked on clear button - takeoff page', async () => {
-    await takeoffPage.clickStartTakeoffButton();
-    await takeoffPage.clickItemSelectCell();
-    await takeoffPage.clickSearchAndCreateItemLink();
+    await takeoffPage.openSearchAndCreateItemPopUp();
     await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
     await searchAndCreateNewItemPopUpPage.clearSearch();
     expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');
@@ -50,9 +48,7 @@ describe('Spec01 - Clear item search tests', () => {
 
   it('Test02 ensure that search input box is cleared when clicked on clear button - ticksheet page', async () => {
     await navigateToTicksheetPage();
-    await ticksheetPage.clickStartTakeoffButton();
-    await ticksheetPage.clickItemSelectCell();
-    await ticksheetPage.clickSearchAndCreateItemLink();
+    await ticksheetPage.openSearchAndCreateItemPopUp();
     await searchAndCreateNewItemPopUpPage.enterSearchText('Pipe');
     await searchAndCreateNewItemPopUpPage.clearSearch();
     expect(await searchAndCreateNewItemPopUpPage.getTextInSeachInputBox()).toEqual('');

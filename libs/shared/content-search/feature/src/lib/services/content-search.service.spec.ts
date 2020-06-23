@@ -34,7 +34,7 @@ class MockProviderConfig extends ContentProviderConfig {}
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
-  searchResults: any[];
+  searchResults$: Observable<any[]>;
 }
 
 describe('ContentSearchService', () => {

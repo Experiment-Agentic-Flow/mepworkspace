@@ -80,7 +80,7 @@ export class DataEntryComponent {
     }
 
     get isReadOnly(): boolean {
-      return  (this.logic.isNewItem  && ! this.logic.required);
+      return  ((this.logic.isNewItem  && ! this.logic.required) || (this.logic.dataEntryInfo.isReadOnly));
     }
 
     get disabled(): boolean {
