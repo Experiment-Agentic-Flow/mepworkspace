@@ -3,7 +3,7 @@ import { Component, ViewChild, OnInit, OnDestroy, Output, ElementRef, ChangeDete
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ActivatedRoute, Params } from "@angular/router";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
-import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstiateItemDeleteRequest, /*EstimateDto, */SystemwbsesFacade, WbsItemsFacade, CostTypeDto, MEPEstimateDto } from "@hcworkspace/twine-persist";
+import { AppconfigFacade, CostTypeDto, MEPEstimateDto } from "@hcworkspace/twine-persist";
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
@@ -25,7 +25,6 @@ import { InsertColumnComponent } from "./insert-column/insert-column.component";
 import { CostItem } from "./spreadsheet/data/CostItem";
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
 import { Estimate } from "./spreadsheet/data/Estimate";
-import { EstimateLoader } from "./spreadsheet/services/EstimateLoader";
 import { ViewState } from "./spreadsheet/view/ViewState";
 
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
@@ -60,7 +59,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   public estimate: Estimate;
   private unsubscribe = new Subject<void>();
-  public transition: Transition;
   private clipboard: SpreadsheetClipboard;
   private _numberOfPaddingRows = 100;
   views: ViewInfo[] = [];
@@ -97,7 +95,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //public _viewState: ViewState,
     public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
-    public estimateLoader: EstimateLoader,
     private _commandRouter: CommandRouter,
     private translation: TranslocoService,
     private _commandInfo: CommandInfo,
@@ -108,7 +105,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
     public readonly devConfig: DevConfig,
-    private changeDetectionRef: ChangeDetectorRef
+    private changeDetectionRef: ChangeDetectorRef,
+    public readonly transition: Transition
   ) {
 
     this.clipboard = new SpreadsheetClipboard();
@@ -117,11 +115,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep, this.clipboard);
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
-    this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
-    //this.viewStatePreMep.mepEstimateUpdater.estimatesService = this.estimatesService;
-
-    //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.translation, this.viewInfoLoader)
-
+    //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
+    
     //this.initialize()
     // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -302,10 +297,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
   calculateHeight() {
     if (!this.estimateGrid) return;
     if (!this.isChipRow) {
-      this.estimateGrid.nativeElement.style.height = `calc(100% - 106px)`;
+      this.estimateGrid.nativeElement.style.height = `calc(100% - 66px)`;
     } else {
       if (this.isChipRow && this.chipListRow) {
-        this.estimateGrid.nativeElement.style.height = `calc(100% - ${this.chipListRow.nativeElement.offsetHeight + 111}px)`;
+        this.estimateGrid.nativeElement.style.height = `calc(100% - ${this.chipListRow.nativeElement.offsetHeight + 71}px)`;
       }
     }
   }
@@ -803,40 +798,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
   }
 
-/*
-
-  pasteRows() {
-    if (this.flexGrid && this.clipboard.rowItemIds.length) {
-      let estimateItems: EstimateItem[] = [];
-
-      this.clipboard.rowItemIds.forEach(id => {
-        let item = this.estimate.estimateItems.getById(id);
-        if (item) {
-          let newItem = new EstimateItem(this.estimate, "");
-
-          newItem.clone(item);
-          newItem.id = this.estimate.getNewRecordId();
-          newItem.order = this.estimate.getNextEstimateItemOrder();
-
-          estimateItems.push(newItem);
-
-        }
-      });
-
-      // add to estimate locally before we send to service
-      if (estimateItems.length) {
-        this.transition.addEstimateItems(this.estimate, estimateItems, true);
-      }
-
-      estimateItems.forEach(estimateItem => {
-        // send to service
-        let dto = new TakeoffServiceEstimateItemDto();
-        TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
-        this.estimateItemsService.add(dto);
-      });
-    }
-  }
-*/
   onKeyUpCopy(event: KeyboardEvent) {
     // toolbar button
     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
@@ -850,24 +811,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.clipboardPaste();
     }
   }
-/*
-  onCopied() {
-    this.copyRows();
-  }
-*/
-  // User must select a dummy row to paste, or FlexGrid may paste to cells
-  // Uncomment and finish below to cancel pasting cells
-  /*onPasting(event: CellRangeEventArgs): boolean {
-    // TODO: Logic here
-    return false;
-  }
-  */
-/*
-  onPasted() {
-    this.pasteRows();
-  }
-*/
-  // TODO: Pasting and pasted cell
 
   // Delete rows
   onKeyUpDelete(event: KeyboardEvent) {
@@ -886,117 +829,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this.queryClipboardDelete())
       this._commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
   }
-
-/*
-    if (!this.flexGrid) {
-      return;
-    }
-
-    // make sure only rows are selected
-    let allSelectionsAreRows = true;
-    this.flexGrid.selectedRanges.forEach(range => {
-      console.log("Range: ", range);
-      if (range.leftCol != 0 || range.rightCol != this.flexGrid.columns.length - 1) {
-        allSelectionsAreRows = false;
-      }
-    });
-    if (!allSelectionsAreRows)
-      return;
-
-    // With MultiRange selection mode, some rows may be selected whole (by clicking their row headers) while others may be partial.
-    // Deleting partial ones may be trated as deleting their cells to be implemented in future.
-    this.clipboard.rememberRowItemIds(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
-
-    if (this.clipboard.rowItemIds.length > 0) {
-      this.clipboard.rowItemIds.forEach(id => {
-        this.estimateItemsService.delete({itemId: id, estimateId: this.estimate.id} as EstiateItemDeleteRequest);
-      });
-
-      EstimateDataSource.deleteEstimateItemsByIds(this.estimate, this.clipboard.rowItemIds);
-      // Call this after above or refreshing grid upon deleting all rows may leave some there
-      this.viewStatePreMep.deleteItemsByIds(this.clipboard.rowItemIds);
-    }
-  }
-
-  deleteCells() {
-    if (!this.flexGrid) {
-      return;
-    }
-
-    // make sure no rows are selected
-    let rowIsSelected = false;
-    this.flexGrid.selectedRanges.forEach(range => {
-      console.log("DeleteCells: " + this.flexGrid.columns.length, range)
-      if (range.leftCol == 0 && range.rightCol == this.flexGrid.columns.length - 1) {
-        rowIsSelected = true;
-      }
-    });
-    if (rowIsSelected)
-      return;
-
-    this.flexGrid.selectedRanges.forEach(range => {
-      let c1 = Math.min(range.col, range.col2);
-      let c2 = Math.max(range.col, range.col2);
-      let r1 = Math.min(range.row, range.row2);
-      let r2 = Math.max(range.row, range.row2);
-      let r: number;
-      let c: number;
-
-      for (r = r1; r <= r2; r++) {
-        for (c = c1; c <= c2; c++) {
-          const column = this.viewStatePreMep.columns[c];
-          if (column.hidden)
-            continue;
-
-          let dataType = column.dataType;
-          let value: any;
-
-          if (dataType == DataType.String)
-            value = "";
-          else if (dataType == DataType.Number)
-            value = 0;
-          else if (dataType == DataType.Boolean)
-            value = false;
-          else
-            value = undefined, false, true;
-
-          //console.log(r, c, value);
-
-          const viewRec = this.flexGrid.rows[r].dataItem as ViewRec;
-          let cancel = this.viewStatePreMep.viewStateCellEdit.cellEditEnded(value, viewRec, column);
-        }
-      }
-    });
-  }
-    */
-  /* May not need these two
-  onDeletingRow(): boolean {
-    this.clipboard.rememberRows(this.flexGrid.selectedRanges, this.flexGrid.rows, this.flexGrid.columns.length);
-    return true;
-  }
-
-  onDeletedRow(event: CellRangeEventArgs) {
-    if (this.clipboard.markAndCount(event.row)) {
-      // Delete
-      const keys = Object.keys(this.clipboard.itemsToDelete);
-      keys.forEach(key => {
-        this.estimateItemsFacade.deleteEstimateItem(this.clipboard.itemsToDelete[key][0], this.estimate.id);
-      });
-
-      let ids: string[] = [];
-      keys.forEach(key => {
-        let id = this.clipboard.itemsToDelete[key][0];
-        ids.push(id);
-      });
-
-      EstimateDataSource.deleteEstimateItemsByIds(this.estimate, ids);
-      this.viewStatePreMep.deleteItemsByIds(ids);
-
-      // Reset
-      this.clipboard.itemsToDelete = {};
-    }
-  }
-  */
 
   // Views
   // TODO: Factor out as much as possible to minimize component dependency
@@ -1049,6 +881,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.chipItems = [];
           //assign the saved sort/group details for the selected view
           this.allViewSortInfo = this.viewStatePreMep.sorts;
+
+          // For MEPTW-1824, uncomment to see the difference
+          /*if (view.name != "empty") {
+            console.log("EC.Footers for view: " + view.name);
+            view.columns.forEach(column => {
+              let row = this.flexGrid.columnFooters.rows[0];
+              let displayText = this.viewStatePreMep.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
+              if (displayText && displayText.length) console.log(column.fieldDisplayName + ": " + displayText)
+            });
+          }*/
         }
 
         this.menuItems = this.getMenuItems();

@@ -1,7 +1,6 @@
 import { luckinsReducer, LuckinsState } from './luckins.reducer';
 import * as LuckinsActions from './luckins.actions';
-import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
-import { PriceUpdateStatus } from '../models/price-update-status';
+import { LuckinsItemPriceUpdate, PriceUpdateStatus } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('Luckins Reducer', () => {
   it('should clear the priceUpdates on checkForPriceUpdates', () => {

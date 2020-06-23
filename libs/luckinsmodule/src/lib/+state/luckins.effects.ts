@@ -3,9 +3,9 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { switchMap, catchError, map, take, tap, withLatestFrom } from 'rxjs/operators';
 import { of, EMPTY } from 'rxjs';
-import { LuckinsSearchService } from '../search-service/luckins-search.service';
 import { StateService } from '../application-services/state.service';
 import { LuckinsFacade } from './luckins.facade';
+import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Injectable()
 export class LuckinsEffects {
