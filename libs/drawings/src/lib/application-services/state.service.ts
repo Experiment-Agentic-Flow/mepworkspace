@@ -1,5 +1,6 @@
 import { Observable } from "rxjs";
-import { Estimate, PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 
 export abstract class StateService {

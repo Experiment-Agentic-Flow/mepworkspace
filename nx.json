@@ -17,9 +17,6 @@
     "authenticate": {
       "tags": []
     },
-    "estimates": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -232,6 +229,12 @@
     },
     "shared-content-providers-mock-content-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "hcui-estimates-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-estimates-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
