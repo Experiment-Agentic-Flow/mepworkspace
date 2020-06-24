@@ -7,6 +7,7 @@ describe("Contacts Selectors", () => {
     storeState = {
       contacts: {
         contactsOverviews : [],
+        loadedContactsOverviewsStatus: false,
         error: ''
       }
     }
@@ -27,5 +28,11 @@ describe("Contacts Selectors", () => {
     storeState.contacts.contactsOverviews = dummyContactsOverviews;
     const result = contactsQuery.getContactsOverviews(storeState);
     expect(result).toEqual(dummyContactsOverviews);
+  });
+
+  it('getLoadedContactsOverviewsStatus should return the current loaded contacts overviews status', () => {
+    storeState.contacts.loadedContactsOverviewsStatus = true;
+    const result = contactsQuery.getLoadedContactsOverviewsStatus(storeState);
+    expect(result).toEqual(true);
   });
 });
