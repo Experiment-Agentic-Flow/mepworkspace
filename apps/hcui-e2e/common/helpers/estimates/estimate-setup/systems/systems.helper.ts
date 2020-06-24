@@ -1,531 +1,546 @@
-import { browser, by, element, $, $$ } from 'protractor/built'; 
+import { browser } from 'protractor/built';
+import { CompanySettings } from '../../../../../common/data-setup/company-settings/company-settings';
+import { Estimate } from '../../../../../common/data-setup/estimates/estimate';
+import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
+import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup/systems/systems.page';
+import { NavigationHelper } from '../../../common/navigation.helper';
+import { CompanySettingsHelper } from '../../../company-settings/company-settings.helper';
 // import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
 // import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
 // import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/takeoff-side-menu.page';
 // import { AnnotationHelper } from 'common_e2e_files/utils/annotationHelper.util';
+import { EstimatesHelper } from '../../estimates.helper';
 
-
-
- 
 export class SystemsHelper {
+  constructor() {
+    this.EstimatesHelper = new EstimatesHelper();
+  }
 
-    // private async commonStepsToAddSystem(): Promise<any> {
+  EstimatesHelper: EstimatesHelper;
 
-    //     const uploadDrawingsPage = new UploadDrawingsPage();
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  public async EstimateSetupForNewSystem(region: string, industry: string, estimate: Estimate) {
+    const companySettings = new CompanySettings(region, industry);
+    await new CompanySettingsHelper().SetCompanySettings(companySettings);
+    await this.EstimatesHelper.CreateFirstEstimate(estimate);
+    await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
+    await new SystemsPage().ClickAddNewSystemButton();
+    await browser.sleep(15000);
+  }
 
-    //     await uploadDrawingsPage.clickNextSelectSystemsButton();
-    //     await browser.sleep(5000);
+  // private async commonStepsToAddSystem(): Promise<any> {
 
-    //     await systemsPicklistPage.clickAddSystemsButton();
-    //     await browser.sleep(5000);
+  //     const uploadDrawingsPage = new UploadDrawingsPage();
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // };
-    
-    
-    // public async addSystem(): Promise<any> {
+  //     await uploadDrawingsPage.clickNextSelectSystemsButton();
+  //     await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await systemsPicklistPage.clickAddSystemsButton();
+  //     await browser.sleep(5000);
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  // };
 
-    //     await systemsPicklistPage.selectPotableWaterColdAddSystem();
+  // public async addSystem(): Promise<any> {
 
-    //     // this causes the screen to scroll to the bottom of the page
-    //     await browser.executeScript('window.scrollTo(0,10000)');
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     await systemsPicklistPage.clickSaveSystemButton();
-    //     await browser.sleep(6000);
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    // };
+  //     await systemsPicklistPage.selectPotableWaterColdAddSystem();
 
-    // public async verifyAddSystem(): Promise<any> {
+  //     // this causes the screen to scroll to the bottom of the page
+  //     await browser.executeScript('window.scrollTo(0,10000)');
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await systemsPicklistPage.clickSaveSystemButton();
+  //     await browser.sleep(6000);
 
-    //     let result = await systemsPicklistPage.returnPotableWaterColdSystemDisplayed();
+  // };
 
-    //     return await result;
+  // public async verifyAddSystem(): Promise<any> {
 
-    // };
-    
-    // public async verifyPicklistCopperTypeLPressResult(): Promise<any> {
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     let result = await systemsPicklistPage.returnPotableWaterColdSystemDisplayed();
 
-    //     let result = await systemsPicklistPage.returnCopperTypeLPressAddedPicklist();
+  //     return await result;
 
-    //     return await result;
+  // };
 
-    // };
+  // public async verifyPicklistCopperTypeLPressResult(): Promise<any> {
 
-    // public async addSystemColor(): Promise<any> {
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();      
-       
-    //     let rowNumber = 0;
-    //     await systemsPicklistPage.clickEditPencilIcon(rowNumber);
-    //     await browser.sleep(5000);
+  //     let result = await systemsPicklistPage.returnCopperTypeLPressAddedPicklist();
 
-    //     await systemsPicklistPage.clickColorDisplayedPotableWaterColdSystem();
-    //     await browser.sleep(5000);
+  //     return await result;
 
-    //     await systemsPicklistPage.clickColorSelectorPopupNavyBlue();
+  // };
 
-    //     // this causes the screen to scroll to the bottom of the page
-    //     await browser.executeScript('window.scrollTo(0,10000)');
-        
-    //     await systemsPicklistPage.clickSaveButton();
-    //     await browser.sleep(5000);
-        
-    // };
+  // public async addSystemColor(): Promise<any> {
 
-    // public async verifyAddSystemColor(): Promise<any> {
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     let rowNumber = 0;
+  //     await systemsPicklistPage.clickEditPencilIcon(rowNumber);
+  //     await browser.sleep(5000);
 
-    //     let result = await systemsPicklistPage.returnNewColorDisplayedPotableWaterColdNavyBlue();
+  //     await systemsPicklistPage.clickColorDisplayedPotableWaterColdSystem();
+  //     await browser.sleep(5000);
 
-    //     return await result;
-    // };
+  //     await systemsPicklistPage.clickColorSelectorPopupNavyBlue();
 
-    // public async addSystemRename(name): Promise<any> {
+  //     // this causes the screen to scroll to the bottom of the page
+  //     await browser.executeScript('window.scrollTo(0,10000)');
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
-        
-    //     let rowNumber = 0;
-    //     await systemsPicklistPage.clickEditPencilIcon(rowNumber);
-    //     await browser.sleep(5000);
-        
-    //     await systemsPicklistPage.changeTextOnSystemNameEditField(name);
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickSaveButton();
+  //     await browser.sleep(5000);
 
-    //     // this causes the screen to scroll to the bottom of the page
-    //     await browser.executeScript('window.scrollTo(0,10000)');
+  // };
 
-    //     await systemsPicklistPage.clickSaveButton();
-    //     await browser.sleep(5000);
+  // public async verifyAddSystemColor(): Promise<any> {
 
-    // };
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // public async verifyAddSystemRename(): Promise<any> {
+  //     let result = await systemsPicklistPage.returnNewColorDisplayedPotableWaterColdNavyBlue();
 
-    //     let result = await this.verifyAddSystem();
+  //     return await result;
+  // };
 
-    //     return await result;
+  // public async addSystemRename(name): Promise<any> {
 
-    // };
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // public async addSystemDeletePicklist(saveOrCancel): Promise<any> {
+  //     let rowNumber = 0;
+  //     await systemsPicklistPage.clickEditPencilIcon(rowNumber);
+  //     await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await systemsPicklistPage.changeTextOnSystemNameEditField(name);
+  //     await browser.sleep(5000);
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  //     // this causes the screen to scroll to the bottom of the page
+  //     await browser.executeScript('window.scrollTo(0,10000)');
 
-    //     await systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickSaveButton();
+  //     await browser.sleep(5000);
 
-    //     let rowNumberToDelete = 0;
-    //     let numberOfPicklistItemsToRemove = 5;
+  // };
 
-    //     // loop through and delete first 4 non-PEX picklists
-    //     for (let i = 0; i < numberOfPicklistItemsToRemove; i++) {
-            
-    //         await systemsPicklistPage.clickTrashCanIcon(rowNumberToDelete);
-    //         await browser.sleep(5000);
+  // public async verifyAddSystemRename(): Promise<any> {
 
-    //     };
+  //     let result = await this.verifyAddSystem();
 
-    //     if (saveOrCancel === 'save') {
+  //     return await result;
 
-    //         await systemsPicklistPage.clickSaveSystemButton();
-    //         await browser.sleep(5000);
+  // };
 
-    //     } else if (saveOrCancel === 'cancel') {
+  // public async addSystemDeletePicklist(saveOrCancel): Promise<any> {
 
-    //         await systemsPicklistPage.clickCancelAddSystemButton();
-    //         await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     };        
-        
-    // };
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    // public async verifyAddSystemDeletePicklist(): Promise<any> {
+  //     await systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();
+  //     await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     let rowNumberToDelete = 0;
+  //     let numberOfPicklistItemsToRemove = 5;
 
-    //     let result = [];
+  //     // loop through and delete first 4 non-PEX picklists
+  //     for (let i = 0; i < numberOfPicklistItemsToRemove; i++) {
 
-    //     result[0] = await systemsPicklistPage.returnPEXCrimpExpansionRingPlasticFittingsAddedPicklist();
-    //     result[1] = await systemsPicklistPage.returnPEXCrimpExpansionRingBrassFittingsAddedPicklist();
+  //         await systemsPicklistPage.clickTrashCanIcon(rowNumberToDelete);
+  //         await browser.sleep(5000);
 
-    //     return await result;
+  //     };
 
-    // };
+  //     if (saveOrCancel === 'save') {
 
-    // public async addSystemCancel(): Promise<any> {
+  //         await systemsPicklistPage.clickSaveSystemButton();
+  //         await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     } else if (saveOrCancel === 'cancel') {
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  //         await systemsPicklistPage.clickCancelAddSystemButton();
+  //         await browser.sleep(5000);
 
-    //     // this causes the screen to scroll to the bottom of the page
-    //     await browser.executeScript('window.scrollTo(0,10000)');
+  //     };
 
-    //     await systemsPicklistPage.clickCancelAddSystemButton();
-    //     await browser.sleep(5000);
+  // };
 
-    // };
+  // public async verifyAddSystemDeletePicklist(): Promise<any> {
 
-    // public async verifyAddSystemCancel(): Promise<any> {
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     let result = [];
 
-    //     let result = [];
+  //     result[0] = await systemsPicklistPage.returnPEXCrimpExpansionRingPlasticFittingsAddedPicklist();
+  //     result[1] = await systemsPicklistPage.returnPEXCrimpExpansionRingBrassFittingsAddedPicklist();
 
-    //     result[0] = await systemsPicklistPage.countOfAllStaticEstimateNames();
-    //     result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();        
+  //     return await result;
 
-    //     return result;
+  // };
 
-    // };
+  // public async addSystemCancel(): Promise<any> {
 
-    // public async addSystemChangePicklist(): Promise<any> {
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  //     // this causes the screen to scroll to the bottom of the page
+  //     await browser.executeScript('window.scrollTo(0,10000)');
 
-    //     await systemsPicklistPage.selectCondenserWaterAddSystem();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickCancelAddSystemButton();
+  //     await browser.sleep(5000);
 
-    //     let rowNumber = 0;
-    //     await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
-    //     await browser.sleep(10000);
+  // };
 
-    //     await systemsPicklistPage.selectCopperTypeL955SolderPicklistDropdown();
-    //     await browser.sleep(5000);
+  // public async verifyAddSystemCancel(): Promise<any> {
 
-    //     await systemsPicklistPage.clickSaveButton();
-    //     await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // };
+  //     let result = [];
 
-    // public async verifyAddSystemChangePicklist(): Promise<any> {
+  //     result[0] = await systemsPicklistPage.countOfAllStaticEstimateNames();
+  //     result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     return result;
 
-    //     let result = await systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
-        
-    //     return await result;
+  // };
 
-    // };
+  // public async addSystemChangePicklist(): Promise<any> {
 
-    // public async addSystemAddPicklist(): Promise<any> {
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.selectCondenserWaterAddSystem();
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.selectCondensateSteamAddSytem();
-    //     await browser.sleep(5000);
+  //     let rowNumber = 0;
+  //     await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+  //     await browser.sleep(10000);
 
-    //     await systemsPicklistPage.clickAddPicklistButton();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.selectCopperTypeL955SolderPicklistDropdown();
+  //     await browser.sleep(5000);
 
-    //     let rowNumber = 2;
-    //     await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickSaveButton();
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.selectForgedSteel3000ThreadPicklistDropdown();
-    //     await browser.sleep(5000);
+  // };
 
-    //     await systemsPicklistPage.clickSaveButton();
-    //     await browser.sleep(5000);
+  // public async verifyAddSystemChangePicklist(): Promise<any> {
 
-    // };
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // public async verifyAddSystemAddPicklist(): Promise<any> {
+  //     let result = await systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     return await result;
 
-    //     let result = await systemsPicklistPage.returnForgedSteel3000ThreadAddedPicklistt();
+  // };
 
-    //     return await result;
+  // public async addSystemAddPicklist(): Promise<any> {
 
-    // };
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // private async commonStepsToCreateSystem(): Promise<any> {
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await systemsPicklistPage.selectCondensateSteamAddSytem();
+  //     await browser.sleep(5000);
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickAddPicklistButton();
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.clickCreateNewSystemButton();
-    //     await browser.sleep(5000);
+  //     let rowNumber = 2;
+  //     await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+  //     await browser.sleep(5000);
 
-    //     let name = 'Test System Name';
-    //     await systemsPicklistPage.enterNameTextBoxCreateNewSystem(name);
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.selectForgedSteel3000ThreadPicklistDropdown();
+  //     await browser.sleep(5000);
 
-    // };
+  //     await systemsPicklistPage.clickSaveButton();
+  //     await browser.sleep(5000);
 
-    // public async addSystemCreateSystemSave(): Promise<any> {
+  // };
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  // public async verifyAddSystemAddPicklist(): Promise<any> {
 
-    //     await this.commonStepsToCreateSystem();
-    //     await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
-    //     await browser.sleep(5000);
+  //     let result = await systemsPicklistPage.returnForgedSteel3000ThreadAddedPicklistt();
 
-    //     await systemsPicklistPage.clickAddPicklistButton();
-    //     await browser.sleep(5000);
+  //     return await result;
 
-    //     let rowNumber = 0;
-    //     await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
-    //     await browser.sleep(5000);
+  // };
 
-    //     await systemsPicklistPage.selectCopperTypeL955SolderPicklistDropdown();
-    //     await browser.sleep(5000);
+  // private async commonStepsToCreateSystem(): Promise<any> {
 
-    //     await systemsPicklistPage.clickSaveSystemButton();
-    //     await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // };
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    // public async verifyAddSystemCreateSystemSave(): Promise<any> {
+  //     await systemsPicklistPage.clickCreateNewSystemButton();
+  //     await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     let name = 'Test System Name';
+  //     await systemsPicklistPage.enterNameTextBoxCreateNewSystem(name);
+  //     await browser.sleep(5000);
 
-    //     let result = [];
+  // };
 
-    //     result[0] = await systemsPicklistPage.returnTestSystemNameSystemDisplayed();
-    //     result[1] = await systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
+  // public async addSystemCreateSystemSave(): Promise<any> {
 
-    //     return await result;
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // };
+  //     await this.commonStepsToCreateSystem();
+  //     await browser.sleep(5000);
 
-    // public async addSystemCreateSystemCancel(): Promise<any> {
+  //     await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+  //     await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await systemsPicklistPage.clickAddPicklistButton();
+  //     await browser.sleep(5000);
 
-    //     await this.commonStepsToCreateSystem();
-    //     await browser.sleep(5000);
+  //     let rowNumber = 0;
+  //     await systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.selectCopperTypeL955SolderPicklistDropdown();
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.clickCancelAddSystemButton();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickSaveSystemButton();
+  //     await browser.sleep(5000);
 
-    // };
+  // };
 
-    // public async verifyAddSystemCreateSystemCancel(): Promise<any> {
+  // public async verifyAddSystemCreateSystemSave(): Promise<any> {
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     let result = [];
-                
-    //     result[0] = await systemsPicklistPage.countOfAllStaticEstimateNames();
-        
-    //     result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();
+  //     let result = [];
 
-    //     return await result;
+  //     result[0] = await systemsPicklistPage.returnTestSystemNameSystemDisplayed();
+  //     result[1] = await systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
 
-    // };
+  //     return await result;
 
-    // public async addSystemCreateSystemMissingInfo(): Promise<any> {
+  // };
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  // public async addSystemCreateSystemCancel(): Promise<any> {
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     await systemsPicklistPage.clickCreateNewSystemButton();
-    //     await browser.sleep(5000);
+  //     await this.commonStepsToCreateSystem();
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+  //     await browser.sleep(5000);
 
-    // };
+  //     await systemsPicklistPage.clickCancelAddSystemButton();
+  //     await browser.sleep(5000);
 
-    // public async verifyAddSystemCreateSystemMissingInfo(): Promise<any> {
+  // };
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  // public async verifyAddSystemCreateSystemCancel(): Promise<any> {
 
-    //     let result = await systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     return await result;
+  //     let result = [];
 
-    // };
+  //     result[0] = await systemsPicklistPage.countOfAllStaticEstimateNames();
 
-    // public async addSystemNextBeginTakeoff(): Promise<any> {
+  //     result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     return await result;
 
-    //     await this.addSystem();
-    //     await browser.sleep(5000);
+  // };
 
-    //     await systemsPicklistPage.clickNextBeginTakeoffButton();
-    //     await browser.sleep(5000);
+  // public async addSystemCreateSystemMissingInfo(): Promise<any> {
 
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // };
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    // public async verifyAddSystemNextBeginTakeoff(): Promise<any> {
-       
-    //     const takeoffSideMenuPage = new TakeoffSideMenuPage();
-        
-    //     let result = await takeoffSideMenuPage.getTextFromStartTakeoffButton();
+  //     await systemsPicklistPage.clickCreateNewSystemButton();
+  //     await browser.sleep(5000);
 
-    //     return await result;
+  //     await systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+  //     await browser.sleep(5000);
 
-    // };
+  // };
 
-    // public async addSystemDeletePicklistCancel(): Promise<any> {
+  // public async verifyAddSystemCreateSystemMissingInfo(): Promise<any> {
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     let cancelPicklist = 'cancel';
-        
-    //     await this.addSystemDeletePicklist(cancelPicklist);
-    //     await browser.sleep(5000);
+  //     let result = await systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
 
-    //     await systemsPicklistPage.clickAddSystemsButton();
-    //     await browser.sleep(5000);
+  //     return await result;
 
-    //     await systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();
-    //     await browser.sleep(5000);
+  // };
 
-    // };
+  // public async addSystemNextBeginTakeoff(): Promise<any> {
 
-    // public async verifyAddSystemDeletePicklistCancel(): Promise<any> {
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await this.addSystem();
+  //     await browser.sleep(5000);
 
-    //     let result = [];
+  //     await systemsPicklistPage.clickNextBeginTakeoffButton();
+  //     await browser.sleep(5000);
 
-    //     let rowNumber = 1;
-    //     let numberOfPicklistItems = 7;
+  // };
 
-    //     for (let i = 0; i < numberOfPicklistItems; i++) {        
-            
-    //         result[i] = await systemsPicklistPage.returnSpecificPicklistItem(rowNumber);
-            
-    //         rowNumber++;
+  // public async verifyAddSystemNextBeginTakeoff(): Promise<any> {
 
-    //     };
+  //     const takeoffSideMenuPage = new TakeoffSideMenuPage();
 
-    //     return await result;
+  //     let result = await takeoffSideMenuPage.getTextFromStartTakeoffButton();
 
-    // };
+  //     return await result;
 
-    // public async commonStepsToRemoveSystem(): Promise<any> {
+  // };
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  // public async addSystemDeletePicklistCancel(): Promise<any> {
 
-    //     await this.commonStepsToAddSystem();
-    //     await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     await systemsPicklistPage.selectPotableWaterColdAddSystem();
-    //     await browser.sleep(5000);
+  //     let cancelPicklist = 'cancel';
 
-    //     // this causes the screen to scroll to the bottom of the page
-    //     await browser.executeScript('window.scrollTo(0,10000)');
-    //     await browser.sleep(5000);
+  //     await this.addSystemDeletePicklist(cancelPicklist);
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.clickRemoveThisSystemButton();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.clickAddSystemsButton();
+  //     await browser.sleep(5000);
 
-    // };
+  //     await systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();
+  //     await browser.sleep(5000);
 
-    // public async addSystemRemoveSystem(): Promise<any> {
+  // };
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  // public async verifyAddSystemDeletePicklistCancel(): Promise<any> {
 
-    //     await this.commonStepsToRemoveSystem();
-    //     await browser.sleep(5000);
-        
-    //     await systemsPicklistPage.clickRemoveSystemOnPopupButton();
-    //     await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // };
+  //     let result = [];
 
-    // public async verifyAddSystemRemoveSystem(): Promise<any> {
+  //     let rowNumber = 1;
+  //     let numberOfPicklistItems = 7;
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     for (let i = 0; i < numberOfPicklistItems; i++) {
 
-    //     let result = [];
+  //         result[i] = await systemsPicklistPage.returnSpecificPicklistItem(rowNumber);
 
-    //     result[0] = await systemsPicklistPage.countOfAllStaticEstimateNames();
+  //         rowNumber++;
 
-    //     result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();
+  //     };
 
-    //     return await result;
+  //     return await result;
 
-    // };
+  // };
 
-    // public async addSystemCancelRemoveSystem(): Promise<any> {
+  // public async commonStepsToRemoveSystem(): Promise<any> {
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();        
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     await this.commonStepsToRemoveSystem();
-    //     await browser.sleep(5000);
+  //     await this.commonStepsToAddSystem();
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.clickCancelRemoveSystemOnPopupButton();
-    //     await browser.sleep(5000);
+  //     await systemsPicklistPage.selectPotableWaterColdAddSystem();
+  //     await browser.sleep(5000);
 
-    //     await systemsPicklistPage.clickSaveSystemButton();
-    //     await browser.sleep(5000);
+  //     // this causes the screen to scroll to the bottom of the page
+  //     await browser.executeScript('window.scrollTo(0,10000)');
+  //     await browser.sleep(5000);
 
-    // };
+  //     await systemsPicklistPage.clickRemoveThisSystemButton();
+  //     await browser.sleep(5000);
 
-    // public async verifyAddSystemCancelRemoveSystem(): Promise<any> {
-        
-    //     let result = await this.verifyAddSystem();
+  // };
 
-    //     return await result;
+  // public async addSystemRemoveSystem(): Promise<any> {
 
-    // };
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // public async addSystemEditSystemCancel(): Promise<any> {
+  //     await this.commonStepsToRemoveSystem();
+  //     await browser.sleep(5000);
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  //     await systemsPicklistPage.clickRemoveSystemOnPopupButton();
+  //     await browser.sleep(5000);
 
-    //     let rowNumber = 0;
+  // };
 
-    //     await systemsPicklistPage.clickEditPencilIcon(rowNumber);
-    //     await browser.sleep(5000);
+  // public async verifyAddSystemRemoveSystem(): Promise<any> {
 
-    //     let name = 'New Name'
-    //     await systemsPicklistPage.changeTextOnSystemNameEditField(name);
-    //     await browser.sleep(5000);
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    //     // this causes the screen to scroll to the bottom of the page
-    //     await browser.executeScript('window.scrollTo(0,10000)');
+  //     let result = [];
 
-    //     await systemsPicklistPage.clickCancelAddSystemButton();
-    //     await browser.sleep(5000);
+  //     result[0] = await systemsPicklistPage.countOfAllStaticEstimateNames();
 
-    // };
+  //     result[1] = await systemsPicklistPage.returnJobItemsSystemDisplayed();
 
-    // public async verifyAddSystemEditSystemCancel(): Promise<any> {
+  //     return await result;
 
-    //     const systemsPicklistPage = new SystemsPicklistPage();
+  // };
 
-    //     let result = await systemsPicklistPage.returnPotableWaterColdSystemDisplayed();
+  // public async addSystemCancelRemoveSystem(): Promise<any> {
 
-    //     return await result;
+  //     const systemsPicklistPage = new SystemsPicklistPage();
 
-    // };
- 
-}; // end SystemsHelper
+  //     await this.commonStepsToRemoveSystem();
+  //     await browser.sleep(5000);
+
+  //     await systemsPicklistPage.clickCancelRemoveSystemOnPopupButton();
+  //     await browser.sleep(5000);
+
+  //     await systemsPicklistPage.clickSaveSystemButton();
+  //     await browser.sleep(5000);
+
+  // };
+
+  // public async verifyAddSystemCancelRemoveSystem(): Promise<any> {
+
+  //     let result = await this.verifyAddSystem();
+
+  //     return await result;
+
+  // };
+
+  // public async addSystemEditSystemCancel(): Promise<any> {
+
+  //     const systemsPicklistPage = new SystemsPicklistPage();
+
+  //     let rowNumber = 0;
+
+  //     await systemsPicklistPage.clickEditPencilIcon(rowNumber);
+  //     await browser.sleep(5000);
+
+  //     let name = 'New Name'
+  //     await systemsPicklistPage.changeTextOnSystemNameEditField(name);
+  //     await browser.sleep(5000);
+
+  //     // this causes the screen to scroll to the bottom of the page
+  //     await browser.executeScript('window.scrollTo(0,10000)');
+
+  //     await systemsPicklistPage.clickCancelAddSystemButton();
+  //     await browser.sleep(5000);
+
+  // };
+
+  // public async verifyAddSystemEditSystemCancel(): Promise<any> {
+
+  //     const systemsPicklistPage = new SystemsPicklistPage();
+
+  //     let result = await systemsPicklistPage.returnPotableWaterColdSystemDisplayed();
+
+  //     return await result;
+
+  // };
+} // end SystemsHelper
