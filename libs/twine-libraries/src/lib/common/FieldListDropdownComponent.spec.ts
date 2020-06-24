@@ -1,105 +1,102 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule, MatIcon } from "@angular/material/icon";
-import { TestHelper, MockMatIconComponent } from "../../test/TestHelper"
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
+import { MockMatIconComponent } from '../../test/TestHelper';
 import { Key } from '@grapecity/wijmo';
 
-import { FieldListDropdownComponent } from "./FieldListDropdownComponent"
+import { FieldListDropdownComponent } from './FieldListDropdownComponent';
 import { TwineEstimateModule } from '@hcworkspace/twine-estimate';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-list/field-list.model';
+import { FieldInfo } from './field-list/field-list.model';
 
 describe(FieldListDropdownComponent.name, () => {
-    let component: FieldListDropdownComponent;
-    let fixture: ComponentFixture<FieldListDropdownComponent>;
+  let component: FieldListDropdownComponent;
+  let fixture: ComponentFixture<FieldListDropdownComponent>;
 
-    beforeEach(async(() => {
-        TestBed.configureTestingModule({
-            imports: [RouterTestingModule, MatIconModule, TwineEstimateModule]
-        })
-            .overrideModule(MatIconModule, {
-                remove: {
-                    declarations: [MatIcon],
-                    exports: [MatIcon]
-                },
-                add: {
-                    declarations: [MockMatIconComponent],
-                    exports: [MockMatIconComponent]
-                }
-            })
-            .compileComponents();
-    }));
-
-    beforeEach(() => {
-        fixture = TestBed.createComponent(FieldListDropdownComponent);
-        component = fixture.componentInstance;
-        component.id = "bscb";
-        component.displayCategories = [];
-        fixture.detectChanges();
-    });
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
-
-    it('On selecting an item', () => {
-        let item: FieldInfo = new FieldInfo();
-        item.key = "code";
-        item.displayName = "Code";
-        item.headerName = "";
-
-        component.onSelectedFieldItem(item);
-        expect(component.selectedItem).toEqual(item.displayName);
-
-    });
-
-    it('onFocusOut', () => {
-        component.selectedItem = undefined;
-        component.onFocusOut({} as FocusEvent);
-
-        component.selectedItem = "Code";
-        component.onFocusOut({} as FocusEvent);
-        expect(component.dropDownErrorCode).toBeFalsy();
-
-        component.OnFocusOutEvent = undefined;
-        component.id = undefined || "1";
-        component.onFocusOut({} as FocusEvent);
-        expect(component.focused).toBeFalsy();
-
-
-        component.onFocusOut({} as FocusEvent);
-
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule, MatIconModule, TwineEstimateModule]
     })
+      .overrideModule(MatIconModule, {
+        remove: {
+          declarations: [MatIcon],
+          exports: [MatIcon]
+        },
+        add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+        }
+      })
+      .compileComponents();
+  }));
 
-    it('onKeyUp', () => {
-        component.onKeyUp(({ keyCode: Key.Tab }) as KeyboardEvent);
-        fixture.detectChanges();
-        expect(component.focused).toBeTruthy();
+  beforeEach(() => {
+    fixture = TestBed.createComponent(FieldListDropdownComponent);
+    component = fixture.componentInstance;
+    component.id = 'bscb';
+    component.displayCategories = [];
+    fixture.detectChanges();
+  });
 
-        component.focused = true;
-        component.onKeyUp(({ keyCode: Key.Down } || { keyCode: Key.Up }) as KeyboardEvent);
-        expect(component.focused).toBeFalsy();
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 
-        component.focused = undefined;
-        component.onKeyUp({ keyCode: Key.Delete } as KeyboardEvent);
-        expect(component.focused).toBeFalsy();
-    })
+  it('On selecting an item', () => {
+    let item: FieldInfo = new FieldInfo();
+    item.key = 'code';
+    item.displayName = 'Code';
+    item.headerName = '';
 
-    it('onSelectedFieldIds', () => {
-        let key = "code";
-        component.disabledMembers = [...key];
-        component.onSelectedFieldIds(key);
+    component.onSelectedFieldItem(item);
+    expect(component.selectedItem).toEqual(item.displayName);
+  });
 
-        expect(component.selectedItem).toEqual(key);
-    });
+  it('onFocusOut', () => {
+    component.selectedItem = undefined;
+    component.onFocusOut({} as FocusEvent);
 
-    it('get styles', () => {
-        component.inheritBackground = true;
-        let color = component.backgroundColor;
-        expect(color).toEqual('inherit');
+    component.selectedItem = 'Code';
+    component.onFocusOut({} as FocusEvent);
+    expect(component.dropDownErrorCode).toBeFalsy();
 
-        component.inheritBackground = false;
-        component.disabled = true;
-        color = component.backgroundColor;
-        expect(color).toEqual('#F9F9FB');
-    })
-})
+    component.OnFocusOutEvent = undefined;
+    component.id = undefined || '1';
+    component.onFocusOut({} as FocusEvent);
+    expect(component.focused).toBeTruthy();
+
+    component.onFocusOut({} as FocusEvent);
+  });
+
+  it('onKeyUp', () => {
+    component.onKeyUp({ keyCode: Key.Tab } as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.focused).toBeTruthy();
+
+    component.focused = true;
+    component.onKeyUp(({ keyCode: Key.Down } || { keyCode: Key.Up }) as KeyboardEvent);
+    expect(component.focused).toBeFalsy();
+
+    component.focused = undefined;
+    component.onKeyUp({ keyCode: Key.Delete } as KeyboardEvent);
+    expect(component.focused).toBeFalsy();
+  });
+
+  it('onSelectedFieldIds', () => {
+    let key = 'code';
+    component.disabledMembers = [...key];
+    component.onSelectedFieldIds(key);
+
+    expect(component.selectedItem).toEqual(key);
+  });
+
+  it('get styles', () => {
+    component.inheritBackground = true;
+    let color = component.backgroundColor;
+    expect(color).toEqual('inherit');
+
+    component.inheritBackground = false;
+    component.disabled = true;
+    color = component.backgroundColor;
+    expect(color).toEqual('#F9F9FB');
+  });
+});
