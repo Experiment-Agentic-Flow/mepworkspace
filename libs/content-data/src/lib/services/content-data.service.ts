@@ -185,7 +185,7 @@ export class ContentDataService {
       take(1),
       switchMap(isEUContent => {
         if (isEUContent) {
-          return this.luckinsSearchService.fetchDataPrice(itemId);
+          return this.luckinsSearchService.getItemPrice(itemId);
         } else {
           return EMPTY;
         }
