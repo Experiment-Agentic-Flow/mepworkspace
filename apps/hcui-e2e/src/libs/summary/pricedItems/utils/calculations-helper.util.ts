@@ -14,16 +14,26 @@ export async function calculateTotalLaborForRow(row): Promise<string> {
     return totalLabor;
 }
 
+//changed the totalPrice calcaulation formaula to use full value and not rounded value of netPrice - HON-4334
 export async function calculateTotalPriceForRow(rowIndex): Promise<number> {
+    let totalPrice = 0;
     const pricedItemsPage = new PricedItemsPage();
 
     await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Quantity));
     const quantityValue = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Quantity);
 
-    await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.NetPrice));
-    const netPriceValue = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
+    await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.DiscountMultiplier));
+    const discountMultiplierValue = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.DiscountMultiplier);
 
-    const totalPrice = (parseFloat(quantityValue) * parseFloat(netPriceValue.replace(',', '')));
+    await browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.Price));
+    const priceValue = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Price);
+
+    if(discountMultiplierValue === ''){
+        totalPrice = 0;
+    }else {
+        totalPrice = (parseFloat(quantityValue) * parseFloat(priceValue.replace(',', '')) * parseFloat(discountMultiplierValue));
+    }
+
     return totalPrice;
 }
 
