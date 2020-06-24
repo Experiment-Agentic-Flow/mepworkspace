@@ -322,6 +322,7 @@ describe('AddEstimateItemComponent', () => {
     let wbsType = new WbsTypeDto();
     wbsType.id = '1';
     wbsType.rootWorkBreakDownTypeId = '2';
+    wbsType.isOnline= true;
     component.allTopWbsTypes.push(wbsType);
     component.wbsTypes = [];
     component.estimateCostLibraryChanged('1@2');
