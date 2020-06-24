@@ -3,11 +3,13 @@ import { createNewEstimate, editEstimate, deleteEstimate, openDuplicateEstimate,
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
+import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { stringLocalisationData } from '../../../test-data/localisation/string-localisation-data';
 
-describe('Verify Estimate ID for Swiss specific user', () => {
-  const estimateName = generateUniqueName('UK Estimate ID');
+describe('Verify Estimate ID & Duplicate Estimate options for Swiss specific user', () => {
+  const estimateName = generateUniqueName('Swiss Estimate ID');
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
+  const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
@@ -49,7 +51,7 @@ describe('Verify Estimate ID for Swiss specific user', () => {
     expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);
   });
 
-  it('Test 008 Ensure Estimate Name and Estimate ID validation messages are shown properly for Swiss user in Duplicate Estimate UI', async () => {
+  it('Test 006 Ensure Estimate Name and Estimate ID validation messages are shown properly for Swiss user in Duplicate Estimate UI', async () => {
     await createEstimatePopUpPage.saveDuplicateEstimateWithoutData();
     expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.jobName);
     expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateID);

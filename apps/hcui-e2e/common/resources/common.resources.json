@@ -7,10 +7,12 @@
   "LeadingTrailingSpaces": "   ",
   "MaxLength": "maxlength",
   "Metric": "Metric (centimeters, meters)",
+  "NgReflectPlaceholder": "ng-reflect-placeholder",
   "NumericSingle": "1",
   "OneHundredAndOneCharacters": "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890a",
   "Placeholder": "placeholder",
   "SpecialCharacters": "!@#$%^&*()_",
   "TrimbleLabor": "Trimble Labor",
-  "USCustomaryUnits": "US customary units (feet, inches)"
+  "USCustomaryUnits": "US customary units (feet, inches)",
+  "Value": "value"
 }

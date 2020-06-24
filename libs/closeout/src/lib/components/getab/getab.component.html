@@ -33,6 +33,7 @@
           [allowEditing]="true" [cssClass]="'editable-cell'"
           [width]="currentColumnWidths.quantity"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+          <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
             message="{{ t('quantityMessage') }}"></dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-validation-rule>
