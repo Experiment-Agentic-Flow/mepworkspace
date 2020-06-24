@@ -219,7 +219,7 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     findItem(name: string): UnitSearchType {
-        return this.items.firstOrDefault(i => i.toString() === name);
+        return this.items.firstOrDefault(i => i.toString().includes(name));
     }
 
     // Reload suggestions for showing them all

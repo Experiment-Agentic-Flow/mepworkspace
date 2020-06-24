@@ -44,11 +44,14 @@ export async function createNewCustomItem(dataArray):Promise<void>{
   await openSearchWindow();
   await searchPage.clickCreateNewItemButton();
   await createNewItemPopUpPage.enterItemName(dataArray.itemName);
-  await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
-  browser.sleep(2000);
-  await createNewItemPopUpPage.enterSizeTwoValue(dataArray.sizeTwo);
-  browser.sleep(2000);
-  await createNewItemPopUpPage.enterSizeThreeValue(dataArray.sizeThree);
+  if(dataArray.sizeOne != "")
+  {
+    await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
+    browser.sleep(2000);
+    await createNewItemPopUpPage.enterSizeTwoValue(dataArray.sizeTwo);
+    browser.sleep(2000);
+    await createNewItemPopUpPage.enterSizeThreeValue(dataArray.sizeThree);
+  }
   await createNewItemPopUpPage.enterPrice(dataArray.price);
   await createNewItemPopUpPage.enterLabour(dataArray.labour);
   await createNewItemPopUpPage.clickItemIsLengthBasedCB(dataArray.lengthBased);
@@ -58,7 +61,10 @@ export async function createNewCustomItem(dataArray):Promise<void>{
 
 export async function addCustomItemToTakeoff(dataArray):Promise<void>{
   browser.sleep(5000);
-  await ticksheetPage.selectSize(dataArray.size);
+  if(dataArray.size != "")
+  {
+    await ticksheetPage.selectSize(dataArray.size);
+  }
   await ticksheetPage.enterQuantity(dataArray.quantity);
 }
 
