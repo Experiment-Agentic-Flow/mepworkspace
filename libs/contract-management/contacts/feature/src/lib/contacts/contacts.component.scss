@@ -9,20 +9,18 @@
   height: 32px;
 }
 
-::ng-deep #gridContainerContacts{
+::ng-deep #gridContacts{
   margin-top: 16px;
-  width: 1400px;
-  height: 772px;
 }
 
- ::ng-deep #gridContainerContacts .dx-datagrid .dx-row> td{
+ ::ng-deep #gridContacts .dx-datagrid .dx-row> td{
   background-color: #fff;
- 
+
 }
-::ng-deep #gridContainerContacts .dx-row{
+::ng-deep #gridContacts .dx-row{
   height: 48px;
 }
-::ng-deep #gridContainerContacts .dx-header-row{
+::ng-deep #gridContacts .dx-header-row{
   height: 40px;
 
 }

@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Contact } from './contact';
 
+
 @Component({
   selector: 'hcworkspace-contacts',
   templateUrl: './contacts.component.html',
@@ -25,6 +26,7 @@ export class ContactsComponent implements OnInit {
   onSearchChanged(e) {
     this.contactsDataGrid.instance.searchByText(e.value);
   }
+
 
   getIcon(category: string) {
     switch (category) {
