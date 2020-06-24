@@ -29,8 +29,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
   unitsLoaded = false;
-  // unitSystemsLoaded = false;
-  // unitTypesLoaded = false;
   unsubscribe = new Subject<void>();
   getElementText = this.translation.translate;
 
@@ -146,54 +144,11 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    // this.unitsFacade.unitsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
-    //   if (loaded) {
-    //     this.unitsLoaded = true;
-
-    //     this.unitsFacade.loadAllUnitTypes();
-    //     this.unitsFacade.loadAllUnitSystems();
-    //   }
-    // });
-
-    // this.unitsFacade.allUnitTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
-    //   if (allTypes) {
-    //     this.unitTypes = allTypes.map(dto => {
-    //       const unitType = new UnitTypeVM();
-    //       unitType.loadFromDto(dto);
-    //       return unitType;
-    //     });
-    //   }
-    // });
-
-    // this.unitsFacade.unitTypesLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
-    //   if (loaded) {
-    //     this.unitTypesLoaded = true;
-    //   }
-    // });
-
-    // this.unitsFacade.allUnitSystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
-    //   if (allSystems) {
-    //     this.unitSystems = allSystems.map(dto => {
-    //       const unitSystem = new UnitSystemVM();
-    //       unitSystem.loadFromDto(dto);
-    //       return unitSystem;
-    //     });
-    //   }
-    // });
-
-    // this.unitsFacade.unitSystemsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
-    //   if (loaded) {
-    //     this.unitSystemsLoaded = true;
-    //   }
-    // });
-
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
       if (this.unitsLoaded) {
-        // this.unitsFacade.loadAllUnitTypes();
-        // this.unitsFacade.loadAllUnitSystems();
         this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
       }
     });
@@ -209,8 +164,6 @@ export class UnitComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this._snackbarService.clearEntry();
     this.unitsFacade.clearUnits();
-    this.unitsFacade.clearUnitTypes();
-    this.unitsFacade.clearUnitSystems();
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }

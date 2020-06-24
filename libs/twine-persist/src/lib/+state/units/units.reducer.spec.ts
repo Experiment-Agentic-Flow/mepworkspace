@@ -1,21 +1,15 @@
 import {
-  // UnitsLoaded,
+  UnitOfMeasureAndMetadataLoaded,
+  UnitOfMeasureAndMetadataError,
   UnitEdited,
   UnitDeleted,
   UnitCreated,
   UnitRestored,
-  // UnitsError,
   ClearUnitsError,
   ClearUnits,
   ClearDeletedUnit,
   ClearCreatedUnit,
-  ClearRestoredUnit,
-  // UnitSystemsLoaded,
-  // UnitTypesLoaded,
-  ClearUnitTypes,
-  ClearUnitSystems,
-  UnitOfMeasureAndMetadataLoaded,
-  UnitOfMeasureAndMetadataError
+  ClearRestoredUnit
 } from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
 import { UnitDto } from '../../units/models/dto/unit-dto';
@@ -24,9 +18,6 @@ import { UnitTypeDto } from '../../units/models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../../units/models/dto/unitOfMeasureAndMetadata';
 
 describe('Units Reducer', () => {
-  const getUnitsId = it => it['id'];
-  const getUnitSystemsId = it => it['id'];
-  const getUnitTypesId = it => it['id'];
   let createUnits;
   let createUnitSystems;
   let createUnitTypes;
@@ -84,19 +75,12 @@ describe('Units Reducer', () => {
   });
 
   describe('valid Units actions ', () => {
-    // it('should return set the list of known Units', () => {
-    //   const unitss = [createUnits('PRODUCT-AAA'), createUnits('PRODUCT-zzz')];
-    //   const action = new UnitsLoaded(unitss);
-    //   const result: UnitsState = unitsReducer(initialStateUnits, action);
-    //   const selId: string = getUnitsId(result.unitsList[1]);
-
-    //   expect(result.unitsLoaded).toBe(true);
-    //   expect(result.unitsList.length).toBe(2);
-    //   expect(selId).toBe('PRODUCT-zzz');
-    // });
-
     it('should check unit edited', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const action = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, action);
       const selUnit = loadResult.unitOfMeasureAndMetadata.uom[1];
@@ -109,7 +93,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check unit deleted', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const action = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, action);
       const selUnit = loadResult.unitOfMeasureAndMetadata.uom[1];
@@ -120,7 +108,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check unit created', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const action = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, action);
 
@@ -133,7 +125,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check unit restored', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const action = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, action);
       const selUnit = loadResult.unitOfMeasureAndMetadata.uom[1];
@@ -149,7 +145,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check unit errors', () => {
-      const action = new UnitOfMeasureAndMetadataError({ id: 'PRODUCT-AAA', message: 'Create Unit Error', type: 'create' });
+      const action = new UnitOfMeasureAndMetadataError({
+        id: 'PRODUCT-AAA',
+        message: 'Create Unit Error',
+        type: 'create'
+      });
       const result: UnitsState = unitsReducer(initialStateUnits, action);
       expect(result.unitOfMeasureAndMetadataError).toBeDefined();
       expect(result.unitOfMeasureAndMetadataError.id).toBe('PRODUCT-AAA');
@@ -158,7 +158,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check clear units', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const unitsLoadedAction = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, unitsLoadedAction);
       const selUnit = loadResult.unitOfMeasureAndMetadata.uom[1];
@@ -174,7 +178,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check clear units error', () => {
-      const unitsErrorAction = new UnitOfMeasureAndMetadataError({ id: 'PRODUCT-AAA', message: 'Create Unit Error', type: 'create' });
+      const unitsErrorAction = new UnitOfMeasureAndMetadataError({
+        id: 'PRODUCT-AAA',
+        message: 'Create Unit Error',
+        type: 'create'
+      });
       const unitsErrorResult: UnitsState = unitsReducer(initialStateUnits, unitsErrorAction);
 
       const action = new ClearUnitsError();
@@ -183,7 +191,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check clear deleted unit', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const unitsLoadedAction = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, unitsLoadedAction);
       const selUnit = loadResult.unitOfMeasureAndMetadata.uom[1];
@@ -198,7 +210,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check clear created unit', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const unitsLoadedAction = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, unitsLoadedAction);
 
@@ -213,7 +229,11 @@ describe('Units Reducer', () => {
     });
 
     it('should check clear restored unit', () => {
-      const unitss = createUnitOfMeasureAndMetadata([createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')], createUnitSystems('PRODUCT-zzz', 'system 1'), createUnitTypes('PRODUCT-zzz', 'type 1'));
+      const unitss = createUnitOfMeasureAndMetadata(
+        [createUnits('PRODUCT-AAA', 'unit 1'), createUnits('PRODUCT-BBB', 'unit 2')],
+        createUnitSystems('PRODUCT-zzz', 'system 1'),
+        createUnitTypes('PRODUCT-zzz', 'type 1')
+      );
       const unitsLoadedaction = new UnitOfMeasureAndMetadataLoaded(unitss);
       const loadResult: UnitsState = unitsReducer(initialStateUnits, unitsLoadedaction);
       const selUnit = loadResult.unitOfMeasureAndMetadata.uom[1];
@@ -238,68 +258,4 @@ describe('Units Reducer', () => {
       expect(result).toBe(initialStateUnits);
     });
   });
-
-  // describe('valid UnitSystems actions ', () => {
-  //   it('should return set the list of known UnitSystems', () => {
-  //     const unitSystems = [createUnitSystems('PRODUCT-AAA'), createUnitSystems('PRODUCT-zzz')];
-  //     const action = new UnitSystemsLoaded(unitSystems);
-  //     const result: UnitsState = unitsReducer(initialStateUnits, action);
-  //     const selId: string = getUnitSystemsId(result.unitSystemsList[1]);
-
-  //     expect(result.unitSystemsLoaded).toBe(true);
-  //     expect(result.unitSystemsList.length).toBe(2);
-  //     expect(selId).toBe('PRODUCT-zzz');
-  //   });
-
-  //   it('should clear and back to initial state', () => {
-  //     const unitSystems = [createUnitSystems('PRODUCT-AAA'), createUnitSystems('PRODUCT-zzz')];
-  //     const loadAction = new UnitSystemsLoaded(unitSystems);
-  //     const loadResult: UnitsState = unitsReducer(initialStateUnits, loadAction);
-
-  //     const action = new ClearUnitSystems();
-  //     const result: UnitsState = unitsReducer(loadResult, action);
-  //     expect(result).toBe(initialStateUnits);
-  //   });
-  // });
-
-  // describe('unknown action', () => {
-  //   it('should return the previous state', () => {
-  //     const action = {} as any;
-  //     const result = unitsReducer(undefined, action);
-
-  //     expect(result).toBe(initialStateUnits);
-  //   });
-  // });
-
-  // describe('valid UnitTypes actions ', () => {
-  //   it('should return set the list of known UnitTypes', () => {
-  //     const unittypess = [createUnitTypes('PRODUCT-AAA'), createUnitTypes('PRODUCT-zzz')];
-  //     const action = new UnitTypesLoaded(unittypess);
-  //     const result: UnitsState = unitsReducer(initialStateUnits, action);
-  //     const selId: string = getUnitTypesId(result.unitTypesList[1]);
-
-  //     expect(result.unitTypesLoaded).toBe(true);
-  //     expect(result.unitTypesList.length).toBe(2);
-  //     expect(selId).toBe('PRODUCT-zzz');
-  //   });
-
-  //   it('should clear and back to initial state', () => {
-  //     const unittypess = [createUnitTypes('PRODUCT-AAA'), createUnitTypes('PRODUCT-zzz')];
-  //     const loadAction = new UnitTypesLoaded(unittypess);
-  //     const loadResult: UnitsState = unitsReducer(initialStateUnits, loadAction);
-
-  //     const action = new ClearUnitTypes();
-  //     const result: UnitsState = unitsReducer(loadResult, action);
-  //     expect(result).toBe(initialStateUnits);
-  //   });
-  // });
-
-  // describe('unknown action', () => {
-  //   it('should return the previous state', () => {
-  //     const action = {} as any;
-  //     const result = unitsReducer(undefined, action);
-
-  //     expect(result).toBe(initialStateUnits);
-  //   });
-  // });
 });

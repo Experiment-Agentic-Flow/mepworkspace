@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { UnitsPartialState } from './units.reducer';
 import {
-  // LoadUnits,
-  // UnitsLoaded,
+  LoadUnitOfMeasureAndMetadata,
+  UnitOfMeasureAndMetadataLoaded,
+  UnitOfMeasureAndMetadataError,
   UnitsActionTypes,
   CreateUnit,
   UnitCreated,
@@ -14,42 +15,14 @@ import {
   DeleteUnit,
   UnitDeleted,
   RestoreUnit,
-  UnitRestored,
- /* UnitsError,
-  LoadUnitSystems,
-  UnitSystemsLoaded,
-  UnitSystemsLoadError,
-  LoadUnitTypes,
-  UnitTypesLoaded,
-  UnitTypesLoadError,*/
-  LoadUnitOfMeasureAndMetadata,
-  UnitOfMeasureAndMetadataLoaded,
-  UnitOfMeasureAndMetadataError
+  UnitRestored
 } from './units.actions';
 import { map, mergeMap } from 'rxjs/operators';
 import { UnitService } from '../../units/service/units.service';
-import { UnitSystemService } from '../../units/service/unitsystem.service';
-import { UnitTypeService } from '../../units/service/unittype.service';
 import { UnitDto } from '../../units/models/dto/unit-dto';
 
 @Injectable()
 export class UnitsEffects {
-  // @Effect() loadUnits$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnits, {
-  //   run: (action: LoadUnits, state: UnitsPartialState) => {
-  //     // Your custom REST 'load' logic goes here. For now just return an empty list...
-  //     return this.unitService.getUnits().pipe(
-  //       map(data => {
-  //         return new UnitsLoaded(data);
-  //       })
-  //     );
-  //   },
-
-  //   onError: (action: LoadUnits, error) => {
-  //     console.error('Error', error);
-  //     return new UnitsError({ id: undefined, message: error.error, type: 'load' });
-  //   }
-  // });
-
   @Effect() loadUnitOfMeasureAndMetadata$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitOfMeasureAndMetadata, {
     run: (action: LoadUnitOfMeasureAndMetadata, state: UnitsPartialState) => {
       return this.unitService.getUnitsMetaData().pipe(
@@ -117,45 +90,5 @@ export class UnitsEffects {
     }
   });
 
-  // @Effect() loadUnitSystems$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitSystems, {
-  //   run: (action: LoadUnitSystems, state: UnitsPartialState) => {
-  //     return this.unitSystemService.getUnitSystems().pipe(
-  //       map(data => {
-  //         return new UnitSystemsLoaded(data);
-  //       })
-  //     );
-  //   },
-
-  //   onError: (action: LoadUnitSystems, error) => {
-  //     console.error('Error', error);
-  //     return new UnitSystemsLoadError(error);
-  //   }
-  // });
-
-  // @Effect() loadUnitTypes$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitTypes, {
-  //   run: (action: LoadUnitTypes, state: UnitsPartialState) => {
-  //     return this.unitTypeService.getUnitTypes().pipe(
-  //       map(data => {
-  //         // TODO: Remove custom unit type when not necessary in future.
-  //         const customTypeString = 'custom';
-  //         return new UnitTypesLoaded(
-  //           data.filter(d => d.typeName.toLocaleLowerCase() !== customTypeString.toLocaleLowerCase())
-  //         );
-  //       })
-  //     );
-  //   },
-
-  //   onError: (action: LoadUnitTypes, error) => {
-  //     console.error('Error', error);
-  //     return new UnitTypesLoadError(error);
-  //   }
-  // });
-
-  constructor(
-    private actions$: Actions,
-    private unitService: UnitService,
-    private unitSystemService: UnitSystemService,
-    private unitTypeService: UnitTypeService,
-    private dataPersistence: DataPersistence<UnitsPartialState>
-  ) {}
+  constructor(private unitService: UnitService, private dataPersistence: DataPersistence<UnitsPartialState>) {}
 }

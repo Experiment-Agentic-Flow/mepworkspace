@@ -1,7 +1,5 @@
 import { UnitsAction, UnitsActionTypes } from './units.actions';
 import { UnitDto } from '../../units/models/dto/unit-dto';
-import { UnitSystemDto } from '../../units/models/dto/unitsystem';
-import { UnitTypeDto } from '../../units/models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../../units/models/dto/unitOfMeasureAndMetadata';
 
 export const UNITS_FEATURE_KEY = 'units';
@@ -16,9 +14,6 @@ export const UNITS_FEATURE_KEY = 'units';
 /* tslint:disable:no-empty-interface */
 
 export interface UnitsState {
-  // unitsList: UnitDto[]; // list of Units; analogous to a sql normalized table
-  // unitsLoaded: boolean; // has the Units list been loaded
-  // unitsError?: { id: string; message: string; type: string }; // last none error (if any)
   unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata;
   unitOfMeasureAndMetadataLoaded: boolean;
   unitOfMeasureAndMetadataError?: { id: string; message: string; type: string };
@@ -27,14 +22,6 @@ export interface UnitsState {
   updated?: UnitDto;
   deletedUnitId?: string;
   restoredUnitId?: string;
-
-  unitSystemsList: UnitSystemDto[]; // list of UnitSystems; analogous to a sql normalized table
-  unitSystemsLoaded: boolean; // has the UnitSystems list been loaded
-  unitSystemsError?: any; // last none error (if any)
-
-  unitTypesList: UnitTypeDto[]; // list of UnitTypes; analogous to a sql normalized table
-  unitTypesLoaded: boolean; // has the UnitTypes list been loaded
-  unitTypesError?: any; // last none error (if any)
 }
 
 export interface UnitsPartialState {
@@ -42,9 +29,6 @@ export interface UnitsPartialState {
 }
 
 export const initialStateUnits: UnitsState = {
-  // unitsList: [],
-  // unitsLoaded: false,
-  // unitsError: undefined,
   unitOfMeasureAndMetadata: undefined,
   unitOfMeasureAndMetadataLoaded: false,
   unitOfMeasureAndMetadataError: undefined,
@@ -52,27 +36,11 @@ export const initialStateUnits: UnitsState = {
   createdId: undefined,
   updated: undefined,
   deletedUnitId: undefined,
-  restoredUnitId: undefined,
-  unitSystemsList: [],
-  unitSystemsLoaded: false,
-  unitSystemsError: undefined,
-  unitTypesList: [],
-  unitTypesLoaded: false,
-  unitTypesError: undefined
+  restoredUnitId: undefined
 };
 
 export function unitsReducer(state: UnitsState = initialStateUnits, action: UnitsAction): UnitsState {
   switch (action.type) {
-    // case UnitsActionTypes.UnitsLoaded: {
-    //   state = {
-    //     ...state,
-    //     unitsList: action.payload,
-    //     unitsLoaded: true,
-    //     updated: null
-    //   };
-    //   break;
-    // }
-
     case UnitsActionTypes.UnitOfMeasureAndMetadataLoaded: {
       state = {
         ...state,
@@ -166,14 +134,6 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       break;
     }
 
-    // case UnitsActionTypes.UnitsError: {
-    //   state = {
-    //     ...state,
-    //     unitsError: action.payload
-    //   };
-    //   break;
-    // }
-
     case UnitsActionTypes.UnitOfMeasureAndMetadataError: {
       state = {
         ...state,
@@ -227,34 +187,6 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         restoredUnitId: undefined
       };
-      break;
-    }
-
-    // case UnitsActionTypes.UnitSystemsLoaded: {
-    //   state = {
-    //     ...state,
-    //     unitSystemsList: action.payload,
-    //     unitSystemsLoaded: true
-    //   };
-    //   break;
-    // }
-
-    case UnitsActionTypes.ClearUnitSystems: {
-      state = initialStateUnits;
-      break;
-    }
-
-    // case UnitsActionTypes.UnitTypesLoaded: {
-    //   state = {
-    //     ...state,
-    //     unitTypesList: action.payload,
-    //     unitTypesLoaded: true
-    //   };
-    //   break;
-    // }
-
-    case UnitsActionTypes.ClearUnitTypes: {
-      state = initialStateUnits;
       break;
     }
   }
