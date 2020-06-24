@@ -1,24 +1,25 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
 import { ItemRow } from "../ItemRowContainer/item-row";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+import { Wbs as WbsItem } from "@hcworkspace/work-breakdown-structures";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { Observable, Subscription } from "rxjs";
 import { DataType } from '@grapecity/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "../common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
-import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryItemService } from "@hcworkspace/twine-persist";
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
-import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { ItemDto } from "@hcworkspace/twine-persist";
 import { TranslocoService } from '@ngneat/transloco';
+import { CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 
 @Component({
     selector: "item-form-cost-row",
@@ -42,7 +43,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public iconName: string;
-    public hasProductivity: boolean;
+    //public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[]; 
     private _updatedSubscription: Subscription;
 
@@ -116,7 +117,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             //this.costCenter = this.costItem.costCenter;
 
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.costType);
-            this.hasProductivity = this.costTypeHasProductivity(this.costType);
+            //this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
             this.setLabel();
             this.iconName = this.costType.iconName;
@@ -155,10 +156,10 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (isJcc)
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === nameof<CostItem>("unit")) {
-                        if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType) || !this.hasProductivity) {
-                            logic.setupUints(this.itemRow.collections.units);
+                        if (ItemFormCostRowColumns.isMaterialCostType(this.costItem.costType)) {
+                            logic.setUpUnits(this.itemRow.collections.units);
                         } else {
-                            this.setupProdUnits(logic);
+                            this.setUpProdUnits(logic);
                         }
                     } else if (isCode) {
                         // TODO: Remove when not needed
@@ -177,11 +178,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         let nameof = <T>(name: keyof T) => name;
 
         // is unit is a produnit, then newValue is id of combobox entries
-        if (fieldName === nameof<CostItem>("unit") && this.hasProductivity) {
-            const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
-            if (match)
-                newValue = match.name;
-        }
+         // TODO: DVR finish this
+        // if (fieldName === (nameof<CostItem>("flags") + "." + nameof<CostItemFlags>("showConversionInverted"))) {
+        //     const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
+        //     if (match)
+        //         newValue = match.name;
+        // }
 
         let oldValue = FieldUtils.getFieldValue(this.costItem, fieldName);
         if (oldValue == undefined)
@@ -253,18 +255,18 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         return `item:${id}:cost:${this.costType.code}${appendCostCenterName}:${fieldName}`;
     }
 
-    private costTypeHasProductivity(costType: CostType) {
-        //if (costType.hasProductivity)
-        //    return true;
+    // private costTypeHasProductivity(costType: CostType) {
+    //     //if (costType.hasProductivity)
+    //     //    return true;
 
-        // various hacks
-        if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod") != -1)
-            return true;
+    //     // various hacks
+    //     if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod") != -1)
+    //         return true;
 
-        return ItemFormCostRowColumns.isLaborCostType(costType)  || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isSubcontractorCostType(costType); 
-    }
+    //     return ItemFormCostRowColumns.isLaborCostType(costType)  || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isSubcontractorCostType(costType); 
+    // }
 
-    setupProdUnits(puLogic: DataEntryLogic) {
+    setUpProdUnits(puLogic: DataEntryLogic) {
         if (puLogic && puLogic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
             puLogic.comboBoxSource = this.prodUnits;
             puLogic.comboBoxSelectedId = this.prodUnits[0].id; // TODO: 
@@ -392,26 +394,27 @@ class ItemFormCostRowColumns {
     */
 
     // this is temp hack stuff
-    static isLaborCostType(costType: CostType): boolean {
-        //return costType.class == CostClass.Labor; 
-        return costType.iconName == CostType.iconNames.Labor; 
-    }
+    // static isLaborCostType(costType: CostType): boolean {
+    //     //return costType.class == CostClass.Labor; 
+    //     return costType.iconName == CostType.iconNames.Labor; 
+    // }
 
-    static isEquipmentCostType(costType: CostType): boolean {
-        return costType.iconName == CostType.iconNames.Equipment; 
-    }
+    // static isEquipmentCostType(costType: CostType): boolean {
+    //     return costType.iconName == CostType.iconNames.Equipment; 
+    // }
 
+    // we actually do need to know this so we can show fields in the order that is normal for Material
     static isMaterialCostType(costType: CostType): boolean {
-        return costType.iconName == CostType.iconNames.Material; 
+        return (costType.conversionFlags & CostTypeFlags.ConversionZeroIsOne) != 0; //costType.iconName == CostType.iconNames.Material; 
     }
 
-    static isSubcontractorCostType(costType: CostType): boolean {
-        return costType.iconName == CostType.iconNames.Subcontractor; 
-    }
+    // static isSubcontractorCostType(costType: CostType): boolean {
+    //     return costType.iconName == CostType.iconNames.Subcontractor; 
+    // }
 
-    static isOtherCostType(costType: CostType): boolean {
-        return ! (ItemFormCostRowColumns.isLaborCostType(costType) || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isMaterialCostType(costType) || this.isSubcontractorCostType(costType)); 
-    }
+    // static isOtherCostType(costType: CostType): boolean {
+    //     return ! (ItemFormCostRowColumns.isLaborCostType(costType) || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isMaterialCostType(costType) || this.isSubcontractorCostType(costType)); 
+    // }
 }
 
 export class ProductivityUnits {

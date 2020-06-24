@@ -12,7 +12,6 @@ export class DxPopupTestDoubleComponent {
   @Input() visible;
   @Input() dragEnabled;
   @Input() closeOnOutsideClick;
-  @Input() closeOnBackButton;
   @Input() resizeEnabled;
   @Input() shading;
   @Input() showCloseButton;

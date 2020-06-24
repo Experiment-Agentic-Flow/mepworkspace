@@ -6,23 +6,23 @@ import { MepLicenseConfigService } from './config/MepLicenseConfigService';
 import { MepLicenseConfig } from '..';
 import { DxSelectBoxModule, DxValidatorModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   declarations: [MepCustomerComponent, LicenseErrorsComponent],
-  imports: [CommonModule,
+  imports: [
+    CommonModule,
     DxSelectBoxModule, DxValidatorModule, DxPopupModule, DxButtonModule,
-    EstimateModelsModule
-    
+    EstimateModelsModule,
+    TranslocoModule
   ],
   exports: [MepCustomerComponent, LicenseErrorsComponent]
 })
 export class MeplicenseModule {
-
   static forRoot(config: MepLicenseConfig): ModuleWithProviders {
     return {
       ngModule: MeplicenseModule,
       providers: [{ provide: MepLicenseConfigService, useValue: config }]
     };
   }
-  
 }

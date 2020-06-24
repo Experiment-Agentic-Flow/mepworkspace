@@ -21,7 +21,7 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "321",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -30,13 +30,14 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
             sizeId: '1',
             quantity: 189,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.045,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.54,
+            catalog:'e2e'
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "321",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -45,13 +46,14 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
             sizeId: '1',
             quantity: 193,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.045,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.54,
+            catalog:'e2e'
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "322",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -62,11 +64,12 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog:'e2e'
         },
         {
             id: '3',
-            fittingEntryId: "2",
+            fittingEntryId: "323",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -78,10 +81,11 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.333,
+            catalog:'e2e'
         },
         {
             id: '4',
-            fittingEntryId: "2",
+            fittingEntryId: "324",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -93,10 +97,11 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.333,
+            catalog:'e2e'
         },
         {
             id: '5',
-            fittingEntryId: "20",
+            fittingEntryId: "325",
             systemName: 'Chilled Water (Return)',
             manufacturerName: 'Nibco',
             materialName: 'Wrot Copper',
@@ -108,6 +113,7 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
             discountMultiplier: 1.000,
             netPrice: 22.53,
             unitLabor: 0.143,
+            catalog:'e2e'
         },
     ]
 
@@ -125,7 +131,7 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
     })
 
     async function reloadSummary() {
-        await summaryPage.clickDrawingsLink();
+        await secondaryNavigationPage.clickEstimateSetupLink();
         await secondaryNavigationPage.clickSummaryLink();
     }
 

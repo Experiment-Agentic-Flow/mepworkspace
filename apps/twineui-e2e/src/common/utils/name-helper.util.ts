@@ -1,7 +1,7 @@
 export function generateUniqueName(length: number, inputType: string = "alphabet"): string {
 
   const alphabets = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-  const numbers = '0123456789';
+  const numbers = '123456789';
   const alphanumericCharacters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
   return  generateRandomCharacters(inputType === 'alphabet' ? alphabets : (inputType === 'numeric' ? numbers : alphanumericCharacters), length);

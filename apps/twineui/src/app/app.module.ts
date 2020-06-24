@@ -34,12 +34,12 @@ import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
-import { MepauthenticateModule, MepAuthApi } from '@hcworkspace/mepauthenticate';
+import { MepauthenticateModule, MepAuthApi, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-import { featureReducer, featureInitialState } from 'libs/twine-persist/src/lib/+state/feature/feature.reducer';
+import { featureReducer, featureInitialState } from '@hcworkspace/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 //Translation
@@ -57,16 +57,20 @@ import { MepAuthApiService } from './module-services/MepAuthApi.service';
 import { authConfig } from './module-configs/authConfig';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { GainsightModule, GainsightConfig } from '@hcworkspace/gainsight';
+import { SettingsServiceModule } from '@hcworkspace/settings-service';
+import { settingsServiceConfig } from './module-configs/settings-service-config';
 import { WorkBreakdownStructuresModule } from '@hcworkspace/work-breakdown-structures';
 import { TeklalicenseModule, TeklaLicenseApi } from '@hcworkspace/teklalicense';
 import { TeklaLicenseApiService } from './module-services/TeklaLicenseApi.service';
+import { UnitsModule } from '@hcworkspace/units';
+import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
 @NgModule({
   // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
-  declarations: [AppComponent, TwineLocComponent],
+  declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepAuthApi, useExisting: MepAuthApiService },
@@ -76,6 +80,7 @@ const env = browserWindow['__environment'] || {}
       useClass: TwineHttpInterceptService,
       multi: true
     },
+    { provide: WindowToken, useFactory: windowProvider },
     {
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig
@@ -96,6 +101,7 @@ const env = browserWindow['__environment'] || {}
     TwineEstimateModule,
     WorkBreakdownStructuresModule,
     TeklalicenseModule,
+    UnitsModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
@@ -114,6 +120,7 @@ const env = browserWindow['__environment'] || {}
     FeatureToggleModule,
     MepauthenticateModule.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
+    SettingsServiceModule.forRoot(settingsServiceConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,

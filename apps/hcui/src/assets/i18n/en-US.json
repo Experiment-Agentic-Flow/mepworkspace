@@ -9,7 +9,7 @@
   "labor": "Labor",
   "start": "Start",
   "continue": "Continue",
-  "statusLabel": "Status",
+  "ok": "Ok",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -62,7 +62,11 @@
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
-    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management",
+    "statusLabel": "Status",
+    "WonTransferred": "Won (transferred)",
+    "finalPricingNotification1": "But first, please complete the ",
+    "finalPricingNotification2": "Final Pricing section."
   },
   "menu": {
     "drawings": "Drawings",
@@ -104,7 +108,14 @@
     "grouping": {
       "addGrouping": "Add grouping...",
       "clear": "Clear",
-      "cleargroupingQuote": "Clear quote grouping"
+      "cleargroupingQuote": "Clear quote grouping",
+      "drawing": "Drawing",
+      "system": "System",
+      "itemType": "Item Type",
+      "manufacturer": "Manufacturer",
+      "vendor": "Vendor",
+      "quote": "Quote",
+      "material": "Material"
     },
     "grid": {
       "search": "Search...",
@@ -118,7 +129,12 @@
       "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
-      "net": "Net"
+      "net": "Net",
+      "priceUnit": "Price Unit",
+      "pricedItems": "Priced Items",
+      "labor": "Labor",
+      "total": "Total",
+      "loading": "Loading..."
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -156,6 +172,7 @@
       "message": "Message",
       "cancel": "Cancel",
       "sendQuote": "Send Quote",
+      "noMessageError": "Please enter a message for your vendor",
       "vendorCompanyRequired": "Vendor company is required",
       "vendorEmailRequired": "Vendor email is required",
       "vendorEmailInvalid": "Vendor email must be a valid email address",
@@ -167,11 +184,16 @@
       "noVendor": "No vendor",
       "noQuoteRequest": "No quote request",
       "sendForQuote": "Send for quote",
-      "additionalAttachments" : "Additional Attachments",
+      "additionalAttachments": "Additional Attachments",
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
     }
+  },
+  "error": {
+    "errorPageTitle": "Oops! Something went wrong.",
+    "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
+    "errorPageButtonText": "Log Out"
   },
   "drawings": {
     "title": "Upload your drawings",
@@ -181,14 +203,21 @@
     "uploaded": "Uploaded",
     "scheduleItems": "Next: Schedule Items",
     "selectSystems": "Next: Systems",
-    "continueWithoutDrawings": "Continue without drawings"
+    "continueWithoutDrawings": "Continue without drawings",
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "removeDrawing": "Remove Drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
     "amp": "Account Management",
-    "contractManagement": "Contract Management"
+    "contractManagement": "Contract Management",
+    "itemManager": "Item Manager"
   },
   "systems": {
     "title": "Define your systems",
@@ -218,6 +247,9 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
     "itemLists": "Item Lists",
+    "scheduleItemTitle": "Assign your schedule to a system",
+    "scheduleItemNote": "These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
+    "dragItemInfo": "Click or drag here to assign to this system",
     "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
@@ -249,7 +281,8 @@
     "saveError": "Schedule item could not be saved",
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems"
+    "nextSystems": "Next: Systems",
+    "scheduleItems": "Schedule Items"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -267,6 +300,7 @@
     "taxRequiredMessage": "Tax is a required value",
     "markupMessage": "Markup must be a number between 0 and 100",
     "markupRequired": "Markup is a required value",
+    "backToAllEstimates": "Back to All Estimates",
     "header": {
       "rentalEquipment": "Rental Equipment",
       "generalExpenses": "General Expenses",
@@ -346,17 +380,23 @@
       "descriptionPlaceholder": "Enter a description",
       "descriptionRequired": "Description is a required value",
       "quantityMessage": "Quantity is a required value",
-      "rentalLengthMessage": "Rental Length must be a number between 0 and 1,000,000,000",
-      "rentalLengthRequiredhMessage": "Rental Length is a required value",
-      "rentalRateMessage": "Rental Rate must be a number between 0.00 and 1,000,000,000.00",
-      "rentalRateRequiredhMessage": "Rental Rate is a required value",
+      "rentalLengthMessage": "Duration must be a number between 0 and 1,000,000,000",
+      "rentalLengthRequiredhMessage": "Duration is a required value",
+      "rentalRateMessage": "Rate must be a number between 0.00 and 1,000,000,000.00",
+      "rentalRateRequiredhMessage": "Rate is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
       "deleteEquipment": "Delete Equipment",
       "rateType": "Rate Type",
-      "rentalLength": "Rental Length",
-      "rentalRate": "Rental Rate",
+      "rentalLength": "Duration",
+      "rentalRate": "Rate",
       "equipmentInitialCost": "Equipment Initial Cost",
-      "totalEquipmentCost": "Total Equipment Cost"
+      "totalEquipmentCost": "Total Equipment Cost",
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }
     },
     "finalPricingTab": {
       "material": "Material",
@@ -382,8 +422,11 @@
     "enterSystem": "Select Item",
     "enterItem": "Enter Item",
     "searchAndCreateItem": "Search and Create Item",
+    "notFoundText": "No items found",
     "select": "Select...",
     "search": "Search",
+    "delete": "Delete",
+    "deleteTakeoff": "Delete Takeoff",
     "grid": {
       "picklist": "Takeoff List",
       "itemDescription": "Item",
@@ -451,10 +494,27 @@
       "circle": "Circle",
       "arrow": "Arrow",
       "note": "Note",
-      "highlighter": "Highlighter"
+      "highlighter": "Highlighter",
+      "currentDrawing": "Current Drawing",
+      "pan": "Pan",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "rotateLeft": "Rotate Left",
+      "rotateRight": "Rotate Right"
     },
     "drawingPopup": {
-      "uploadYourDrawings": "Upload your drawings"
+      "uploadYourDrawings": "Upload your drawings",
+      "addDrawing": "Add a Drawing",
+      "drawingName": "Drawing Name",
+      "drawingCode": "Code",
+      "drawingNameRequired": "Drawing Name is required",
+      "deleteDrawing": "Delete Drawing",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
+      "noDrawing": "No Drawings"
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
@@ -465,7 +525,8 @@
       "unitOfMeasurement": "Unit of Measurement",
       "meters": "Meter",
       "feet": "Feet",
-      "drawNotificationMessage": "Click to draw two points of a known distance."
+      "drawNotificationMessage": "Click to draw two points of a known distance.",
+      "noScale": "No Scale"
     }
   },
   "breakdownFactoring": {
@@ -477,6 +538,7 @@
     "breakdown": "Breakdown",
     "system": "System",
     "drawing": "Drawing",
+    "select": "Select",
     "removeSystemBreakdown": "Remove System Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
     "removeBreakdown": "Remove Breakdown",
@@ -514,6 +576,7 @@
     "UK": "United Kingdom",
     "US": "United States",
     "CA": "Canada",
+    "CH": "Switzerland",
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
@@ -521,26 +584,44 @@
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {
+    "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
     "addNew": "Add New",
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
+    "addNewTakeoffList": "Add New Takeoff List",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
+    "editTakeoffList": "Edit Takeoff List",
     "editFolderName": "Edit Folder Name",
     "editItemListName": "Edit Item List Name",
+    "editTakeoffListName": "Edit Takeoff List Name",
+    "editName": "Edit Name",
+    "delete": "Delete",
     "folder": "Folder",
     "itemList": "Item List",
     "folderName": "Folder Name",
     "itemListName": "Item List Name",
     "addFolder": "Add Folder",
     "addItemList": "Add Item List",
+    "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager"
+    "itemManager": "Item Manager",
+    "description": "Description",
+    "material": "Material",
+    "installType": "Install Type",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "startTypingToFilter": "Start typing to filter",
+    "createTakeoffList": "Create Takeoff List",
+    "takeoffListName": "Takeoff List Name",
+    "loadItemListError": "loadItemListError",
+    "takeoffLists": "Takeoff Lists",
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -551,6 +632,34 @@
     "decline": "Decline",
     "accept": "Accept",
     "tosTitle": "Terms of Service",
-    "tosSubtitle": "You must agree to the terms of service to use this product."
+    "tosSubtitle": "You must agree to the terms of service to use this product.",
+    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required"
+  },
+  "calendar": {
+    "today": "Today"
+  },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "stickyNoteText": "Enter your note"
+  },
+  "contentSearch": {
+    "defaultComponents": {
+      "searchBar": {
+        "searchTextPlaceHolder": "Type here to search",
+        "search": "Search"
+      },
+      "searchResults": {
+        "noResultsText": "No Results"
+      }
+    }
   }
 }

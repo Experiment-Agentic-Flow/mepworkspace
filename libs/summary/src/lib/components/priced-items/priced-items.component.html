@@ -19,6 +19,8 @@
         (onSelectionChanged)="onSelectionChanged($event)" [selectedRowKeys]="selectedPricedItems$ | async"
         (onToolbarPreparing)="onToolbarPreparing($event)">
 
+        <dxo-load-panel text="{{ t('loading') }}"></dxo-load-panel>
+
         <dxo-state-storing [enabled]="true" type="custom" [customLoad]="loadState" [customSave]="saveState">
         </dxo-state-storing>
 
@@ -27,7 +29,7 @@
         <dxo-search-panel id="searchBox" [visible]="true" [width]="240" placeholder="{{ t('search') }}">
         </dxo-search-panel>
 
-        <dxo-sorting mode="multiple"></dxo-sorting>
+        <dxo-sorting mode="multiple" [showSortIndexes]="false"></dxo-sorting>
 
         <dxo-filter-row [visible]="false" [applyFilter]="applyFilterWhen">
         </dxo-filter-row>
@@ -56,7 +58,9 @@
 
         <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
-        <dxo-export [enabled]="true" [customizeExcelCell]="customizeExcelCell"></dxo-export>
+        <!-- By default enabled is false. https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/Configuration/export/#enabled.-->
+        <!-- If dont need default export icon. We may remove the property or otherwise set isExportButtonEnabled to false -->
+        <dxo-export id="priced-items-grid-export" #pricedItemsGridExport [enabled]="isExportButtonEnabled" [customizeExcelCell]="customizeExcelCell"></dxo-export>
 
         <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false" [width]="40"></dxi-column>
 
@@ -73,9 +77,9 @@
         </dxi-column>
 
         <dxi-column dataField="itemType" caption="{{ t('itemType') }}" headerCellTemplate="defaultHeaderCell"
-          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100"
+          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto"
           [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue"
-          [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
+          [sortIndex]="0" sortOrder="asc" [allowSorting]="true" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
         <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"
@@ -87,7 +91,7 @@
         <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120"
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
-          calculateSortValue="sortableSize">
+          calculateSortValue="sortableSize" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
         <dxi-column dataField="manufacturer" caption="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell"
@@ -110,17 +114,20 @@
         </dxi-column>
 
         <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="precisionTwoCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="70" [width]="70" [allowEditing]="false"
+          caption=" {{ t('price') }} ({{currencySymbol$ | async}})"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="70" width="auto" [allowEditing]="false"
           [allowGrouping]="false" alignment="right">
         </dxi-column>
 
         <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell"
+          caption=" {{ t('priceUnit') }}"
           groupCellTemplate="groupedHeaderCell" [minWidth]="70" [width]="70" [allowEditing]="false"
           [allowGrouping]="false" alignment="right" [visible]="false">
         </dxi-column>
 
         <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader"
-          cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell" [minWidth]="80" [width]="80"
+          caption=" {{ t('discount') }} {{ ts('multiplier') }}"
+          cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell" [minWidth]="80" width="auto"
           [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false"
           alignment="right" [editorOptions]="{format: '#0.000', step: 0 }">
           <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false"
@@ -130,6 +137,7 @@
         </dxi-column>
 
         <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell"
+          caption="{{ t('net') }} {{ t('price') }} ({{currencySymbol$ | async}})"
           groupCellTemplate="groupedHeaderCell" [minWidth]="80" [width]="80" [allowEditing]="allowEditing$ | async"
           [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right"
           [editorOptions]="{format: '#0.00' , step: 0 }">
@@ -139,7 +147,8 @@
         </dxi-column>
 
         <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="70" [width]="70" [allowEditing]="allowEditing$ | async"
+          caption="{{ t('labor') }} ({{ ts('hrs') }})"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="70" width="auto" [allowEditing]="allowEditing$ | async"
           [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right"
           [editorOptions]="{format: '#0.000', step: 0 }">
           <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="{{ ts('laborGreater') }}">
@@ -150,12 +159,14 @@
         </dxi-column>
 
         <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader"
-          cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell" [minWidth]="90" [width]="90"
+          caption="{{ t('total') }} {{ t('price') }} ({{currencySymbol$ | async}})"
+          cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell" [minWidth]="90" width="auto"
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right">
         </dxi-column>
 
         <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader"
-          cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell" [minWidth]="90" [width]="90"
+          caption=" {{ t('total') }} {{ t('labor') }} ({{ ts('hrs') }})"
+          cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell" [minWidth]="90" width="auto"
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right">
         </dxi-column>
 
@@ -190,6 +201,9 @@
         <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
           {{ t('price') }} ({{currencySymbol$ | async}})</div>
 
+        <div *dxTemplate="let cell of 'priceUnitHeader'" [attr.data-test-header]="cell.column.dataField">
+           {{ t('price')}}</div>
+
         <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">
           {{ t('discount') }}<br> {{ ts('multiplier') }}</div>
 
@@ -197,14 +211,14 @@
           {{ t('net') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ 'labor' | transloco }}<br>({{ ts('hrs') }})
+          {{ t('labor') }}<br>({{ ts('hrs') }})
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ 'total' | transloco }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
+          {{ t('total') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ 'total' | transloco }}<br>{{ 'labor' | transloco }}
+          {{ t('total') }}<br>{{ t('labor') }}
           ({{ ts('hrs') }})
         </div>
 
@@ -322,7 +336,7 @@
               {{ t('summaryMaterial') }}
             </div>
             <div class="total-value" data-test="total-material">
-              {{ currencySymbol$ | async }}{{ (totalMaterialCost$ | async) | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+              {{(totalMaterialCost$ | async) | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
             </div>
           </div>
         </div>

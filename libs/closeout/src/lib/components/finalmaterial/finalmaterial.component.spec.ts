@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmaterialComponent } from './finalmaterial.component';
 import { Component, Input } from '@angular/core';
 import { Observable } from 'rxjs';
-import { MaterialPricingModel } from '@hcworkspace/data-models/estimate-models';
+import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('FinalmaterialComponent', () => {
   let component: FinalmaterialComponent;
@@ -28,5 +28,11 @@ describe('FinalmaterialComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit on onMaterialChanged', () => {
+    let materialSpy = spyOn(component.materialChanged, 'emit');
+    component.onMaterialChanged(null);
+    expect(materialSpy).toHaveBeenCalledWith(null);
   });
 });

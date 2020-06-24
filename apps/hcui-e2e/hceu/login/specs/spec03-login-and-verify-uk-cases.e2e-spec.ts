@@ -1,5 +1,4 @@
-import { browser } from 'protractor';
-import { login, logout } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { UserSettingsPage } from '../../../src/libs/authenticate/pages/user-settings.page';
 import { HoneycombIndexPage } from '../../../src/app/pages/honeycomb-index.page';
 import { navigateToEstimatesPage, navigateToCustomerPage, navigateToEULAPage, navigateToRegionPage } from "../../../src/libs/common/utils/navigation-helper.util";
@@ -35,7 +34,7 @@ describe('Verify UK Login in EULA, Cusotmers, Region and Contract Management Lin
     await navigateToRegionPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
-    expect(await regionPage.getRegionDescriptionTextMessage()).toEqual(stringLocalisationData.region.description);
+    expect(await regionPage.getRegionDescriptionTextMessage()).toEqual(stringLocalisationData.en_GB.region.description);
   });
 
   it('Test004 Ensure TruEst Logo and browser title are not removed in Estimates page', async () => {

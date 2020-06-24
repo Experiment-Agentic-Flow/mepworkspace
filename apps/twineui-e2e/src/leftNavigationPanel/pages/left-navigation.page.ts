@@ -21,9 +21,8 @@ export class LeftNavigationPage {
   };
 
   public async selectEstimatesFromLeftNav() {
+    await browser.sleep(2000);
     await this.estimateLink.click();
-    await browserWaitUntilInvisibilityOf(estimateLandingPage.loadingSpinner, LeftNavigationPage.timeout);
-    await browserWaitUntilVisibilityOf(estimateLandingPage.createEstimateButton, LeftNavigationPage.timeout);
     await browser.sleep(5000);
   };
 

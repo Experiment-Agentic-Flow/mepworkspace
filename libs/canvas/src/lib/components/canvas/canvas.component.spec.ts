@@ -1,6 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
 import { IMEPCanvas, MEPCanvas, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { SimpleChange } from '@angular/core';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
@@ -42,10 +45,22 @@ describe('CanvasComponent', () => {
     svgExport: () => null,
   };
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    getActiveLang() {},
+    langChanges$: of()
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [CanvasComponent],
-      providers: [{ provide: MEPCanvas, useValue: MEPCanvasStub }]
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: MEPCanvas, useValue: MEPCanvasStub },  { provide: TranslocoService, useFactory: () => translocoServiceStub }]
     }).compileComponents();
   }));
 
@@ -108,12 +123,23 @@ describe('CanvasComponent', () => {
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
+    spyOn(component, 'clearAnnotations').and.callThrough();
+    spyOn(component, 'loadAnnotations').and.callThrough();
+    spyOn(component, 'processCommand').and.callThrough();
+    spyOn(component, 'processStateChange').and.callThrough();
+    spyOn(component, 'processAnnotationsChange').and.callThrough();
+    spyOn(component, 'processDrawingChange').and.callThrough();
+    spyOn(component.MEPCanvas, 'loadDrawing');
     spyOn(component.MEPCanvas, 'changeMode');
+    spyOn(component.MEPCanvas, 'changeTool');
     spyOn(component.MEPCanvas, 'cancelRun');
     spyOn(component.MEPCanvas, 'hideAnnotations');
     spyOn(component.MEPCanvas, 'showAnnotations');
+    spyOn(component.MEPCanvas, 'loadAnnotations');
+    spyOn(component.MEPCanvas, 'clearAnnotations');
     spyOn(component.MEPCanvas, 'toggleShadows');
     spyOn(component.MEPCanvas, 'setPolarMode');
+    spyOn(component.MEPCanvas, 'setRunValid');
     spyOn(window.console, 'log');
     fixture.detectChanges();
   });
@@ -124,6 +150,68 @@ describe('CanvasComponent', () => {
 
   it('should initialize the canvas with some default values', () => {
     expect(initSpy).toHaveBeenCalled();
+  });
+
+  it('should handle canvas command changes', () => {
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.changeTool,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh'
+    };
+    component.canvasCommand = mockModeCommand;
+
+    component.ngOnChanges({
+      canvasCommand: new SimpleChange(null, component.canvasCommand, true)
+    });
+    fixture.detectChanges();
+    expect(component.processCommand).toHaveBeenCalled();
+  });
+
+  it('should handle appSettings changes', () => {
+    component.appSettings = {};
+
+    component.ngOnChanges({
+      appSettings: new SimpleChange(null, component.appSettings, true)
+    });
+    fixture.detectChanges();
+    expect(component.processStateChange).toHaveBeenCalled();
+  });
+
+  it('should handle activeAnnotations changes', () => {
+    component.activeAnnotations = [{id:'id'}];
+
+    component.ngOnChanges({
+      activeAnnotations: new SimpleChange([], component.activeAnnotations, false)
+    });
+    fixture.detectChanges();
+    expect(component.currentRotation).toBe(0);
+    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
+    expect(component.processAnnotationsChange).toHaveBeenCalled();
+  });
+
+  it('should handle rotationChange changes', () => {
+    component.rotationChange = 90;
+    component.tempAnnotations = [];
+
+    component.ngOnChanges({
+      rotationChange: new SimpleChange(null, component.rotationChange, false)
+    });
+    fixture.detectChanges();
+    expect(component.processDrawingChange).toHaveBeenCalled();
+  });
+
+  it('should handle runValid changes', () => {
+    component.runValid = true;
+
+    component.ngOnChanges({
+      runValid: new SimpleChange(null, component.runValid, true)
+    });
+    fixture.detectChanges();
+    expect(component.MEPCanvas.setRunValid).toHaveBeenCalled();
   });
 
   it('should respond to window resize events and call the canvas setViewport method', ()=>{
@@ -159,6 +247,46 @@ describe('CanvasComponent', () => {
     expect(component.notificationEvent.emit).toHaveBeenCalled();
   })
 
+  it('should reload annotations on an unloadAnnotationsCallback', ()=>{
+    const callback :CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.notify,
+    name: CANVAS_CALLBACK.unloadAnnotationsCallback,
+    data: ''};
+    component.callbackDelegate(callback);
+    expect(component.notificationEvent.emit).toHaveBeenCalled();
+    expect(component.loadAnnotations).toHaveBeenCalled();
+  })
+
+  it('should load the drawing on an annotationsLoadedCallback', ()=>{
+    const callback :CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.notify,
+    name: CANVAS_CALLBACK.annotationsLoadedCallback,
+    data: ''};
+    component.callbackDelegate(callback);
+    expect(component.notificationEvent.emit).toHaveBeenCalled();
+    expect(component.MEPCanvas.loadDrawing).toHaveBeenCalled();
+  })
+
+  it('should set the viewport on drawingLoadedCallback', ()=>{
+    const callback :CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.notify,
+    name: CANVAS_CALLBACK.drawingLoadedCallback,
+    data: ''};
+    component.callbackDelegate(callback);
+    expect(component.notificationEvent.emit).toHaveBeenCalled();
+    expect(component.MEPCanvas.setViewport).toHaveBeenCalled();
+  })
+
+  it('should log to console if callback is not handled', ()=>{
+
+    const callback :CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.other,
+    name: CANVAS_CALLBACK.drawingLoadedCallback,
+    data: ''};
+    component.callbackDelegate(callback);
+
+    expect(window.console.log).toHaveBeenCalled();
+  })
 
   it('should process a mode command', ()=>{
 
@@ -315,6 +443,47 @@ describe('CanvasComponent', () => {
     component.processCommand(mockModeCommand);
 
     expect(component.MEPCanvas.cancelRun).toHaveBeenCalled();
+  })
+
+
+  it('should process an annotation command', ()=>{
+
+    const mockModeCommand: CanvasCommand = {
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.changeTool,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.commands,
+      name: 'mockymock',
+      cssIcon: 'far fa-meh'
+    };
+
+    component.processCommand(mockModeCommand);
+
+    expect(component.MEPCanvas.changeTool).toHaveBeenCalled();
+  })
+
+
+  it('should load annotations into the canvas library', ()=>{
+    component.loadAnnotations([]);
+    expect(component.MEPCanvas.loadAnnotations).toHaveBeenCalled();
+  })
+
+  it('should process drawing changes', ()=>{
+    component.currentRotation = 0;
+    component.tempAnnotations = [];
+    component.processDrawingChange({rotation: 90});
+    expect(component.clearAnnotations).toHaveBeenCalled();
+  })
+
+  it('should clear annotations in the canvas library', ()=>{
+    component.clearAnnotations();
+    expect(component.MEPCanvas.clearAnnotations).toHaveBeenCalled();
+  })
+
+  //DEV Note: app setting changes are not fully implemented but will be coming soon, placeholder test
+  it('should clear annotations in the canvas library', ()=>{
+    component.processStateChange({});
+    expect(1).toBe(1);
   })
 
 });

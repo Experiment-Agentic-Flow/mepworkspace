@@ -26,7 +26,7 @@ export class PricedItemsPage {
     pricedItemsHeadersTable = this.pricedItemsGrid.element(by.css('div[class^="dx-datagrid-headers dx-datagrid-nowrap"]'));
     pricedItemsDataTable = this.pricedItemsGrid.element(by.css('div[class^="dx-datagrid-rowsview dx-datagrid-nowrap"]')).element(by.tagName('table')).element(by.tagName("tbody"));
     allRowsInPricedItemsDataTable = this.pricedItemsDataTable.all(by.tagName('tr'));
-    gridEditInputBox = browser.element(by.css('div[class^="dx-numberbox dx-texteditor"]')).element(by.css('input[class="dx-texteditor-input"]'));
+    gridEditInputBox = browser.element(by.css('div[class^="dx-show-invalid-badge dx-numberbox dx-texteditor"]')).element(by.css('input[class="dx-texteditor-input"]'));
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
     exportButton = browser.element(by.id('priced-items-grid-export-button'));
@@ -392,7 +392,7 @@ export class PricedItemsPage {
 
     async cancelChangesUsingEscapeKey(rowIndex: number, column: PricedItemsGridColumns): Promise<void> {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
-        await this.getGridCell(rowIndex, column).click();
+        //await this.getGridCell(rowIndex, column).click();
         await this.gridEditInputBox.sendKeys(protractor.Key.ESCAPE);
     }
 

@@ -37,7 +37,7 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
 import { CosttypesState } from './costtypes.reducer';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
 import { JsonPatch } from '../../CrudService';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready

@@ -4,8 +4,8 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate } from './estimates.actions';
-import { EstimateDto, CreateEstimateDto } from '../../models/dto/estimate';
+import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate } from './estimates.actions';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 @Injectable()
 export class EstimatesFacade {
@@ -15,6 +15,7 @@ export class EstimatesFacade {
   seletedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
   deletedEstimate$ = this.store.pipe(select(estimatesQuery.getDeletedEstimateId));
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
+  getUpdated$ = this.store.pipe(select(estimatesQuery.getUpdated));
 
   constructor(private store: Store<EstimatesPartialState>) { }
 
@@ -22,11 +23,11 @@ export class EstimatesFacade {
     this.store.dispatch(new LoadEstimates());
   }
 
-  createEstimate(estimate: CreateEstimateDto) {
+  createEstimate(estimate: CreateMEPEstimateDto) {
     this.store.dispatch(new CreateEstimate(estimate));
   }
 
-  updateEstimate(estimate: EstimateDto) {
+  updateEstimate(estimate: MEPEstimateDto) {
     this.store.dispatch(new UpdateEstimate(estimate));
   }
 
@@ -36,6 +37,10 @@ export class EstimatesFacade {
 
   selectEstimate(id: string){
     this.store.dispatch(new SelectEstimate(id));
+  }
+
+  clearUpdatedEstimate(){
+    this.store.dispatch(new ClearUpdatedEstimate());
   }
 
   clearDeletedEstimate(){

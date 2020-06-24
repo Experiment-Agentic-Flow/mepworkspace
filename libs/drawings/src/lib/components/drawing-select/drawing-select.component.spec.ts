@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, TestBed, ComponentFixture } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { FileUploadComponent, DrawingListComponent, DrawingsFacade, DrawingsConfig } from '@hcworkspace/drawings';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -14,6 +14,7 @@ import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.comp
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { take } from 'rxjs/operators';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { FileUploadedEvent, FileUploadErrorEvent } from '../file-upload/file-upload.component';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -57,7 +58,14 @@ describe('DrawingSelectComponent', () => {
             selectedId$: of(''),
             allDrawings$: of([]),
             selectedDrawing$: of(),
-            selectDrawing() { }
+            selectDrawing() { },
+            allDrawingScales$: of([]),
+            editDrawingScale() {},
+            selectedScale$: of({}),
+            suggestedScale$: of({}),
+            loadAllScales() {},
+            selectDrawingScale() {},
+            saveCalibratedDrawingScale() {}
           }
         },
         { provide: DrawingsConfig, useValue: {} },
@@ -65,7 +73,8 @@ describe('DrawingSelectComponent', () => {
           provide: StateService, useValue: {
             featureFlags$: of({}),
             selectedPhysicalDrawingId$: of(''),
-            selectedEstimateId$: of('')
+            selectedEstimateId$: of(''),
+            selectedPhysicalDrawings() {}
 
           }
         }
@@ -183,6 +192,162 @@ describe('DrawingSelectComponent', () => {
     });
   });
 
+  describe('Events', () => {
+
+    let component: DrawingSelectComponent;
+    let fixture: ComponentFixture<DrawingSelectComponent>;
+
+    beforeEach(() => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedId$ = <any>of("digital-drawing");
+      drawingsFacade.selectedDrawing$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
+      drawingsFacade.selectedDrawing$ = <any>of();
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.physicalDrawings$ = <any>of([]);
+
+      stateService.selectedPhysicalDrawingId$ = <any>of("hhhhh");
+      stateService.selectPhysicalDrawing = (id) => { id: id };
+
+      fixture = TestBed.createComponent(DrawingSelectComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('onUploadNewDrawing should set popupVisible to true', () => {
+      component.popupVisible = false;
+      component.onUploadNewDrawing();
+      expect(component.popupVisible).toEqual(true);
+    });
+
+    it('onPhysicalDrawingChanged should set popupVisible to false if event is true', () => {
+      component.popupVisible = true;
+      component.onPhysicalDrawingChanged(true);
+
+      expect(component.popupVisible).toEqual(false);
+    });
+
+    it('onPhysicalDrawingChanged should set not popupVisible to false if event is true', () => {
+      component.popupVisible = true;
+      component.onPhysicalDrawingChanged(false);
+
+      expect(component.popupVisible).toEqual(true);
+    });
+
+    it('onDrawingChanged should set popupVisible to false if event is true', () => {
+      component.popupVisible = true;
+      component.onDrawingChanged(true);
+
+      expect(component.popupVisible).toEqual(false);
+    });
+
+    it('onDrawingChanged should set not popupVisible to false if event is true', () => {
+      component.popupVisible = true;
+      component.onDrawingChanged(false);
+
+      expect(component.popupVisible).toEqual(true);
+    });
+  });
+
+  describe('File Upload', () => {
+    let component: DrawingSelectComponent;
+    let fixture: ComponentFixture<DrawingSelectComponent>;
+    let drawingsFacade: DrawingsFacade;
+    let stateService: StateService;
+
+    beforeEach(() => {
+      drawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedId$ = <any>of("digital-drawing");
+      drawingsFacade.selectedDrawing$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
+      drawingsFacade.selectedDrawing$ = <any>of();
+      drawingsFacade.convertDrawing = <any>of();
+
+      stateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.physicalDrawings$ = <any>of([]);
+      stateService.clearSession = <any>of();
+
+      stateService.selectedPhysicalDrawingId$ = <any>of("hhhhh");
+      stateService.selectPhysicalDrawing = (id) => { id: id };
+
+      fixture = TestBed.createComponent(DrawingSelectComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('fileUploadComplete should call convertDrawing', () => {
+      let event = {response: {}, file: {}} as FileUploadedEvent<{convertId: string}>;
+      let convertSpy = spyOn(drawingsFacade, "convertDrawing");
+      component.fileUploadComplete(event);
+      expect(convertSpy).toHaveBeenCalled();
+    });
+
+    it('fileUploadError should call clearSession if httpStatus is 401', () => {
+      let event = {httpStatus: 401} as FileUploadErrorEvent;
+      let sessionSpy = spyOn(stateService, "clearSession");
+      component.fileUploadError(event);
+      expect(sessionSpy).toHaveBeenCalled();
+    });
+
+    it('fileUploadError should not call clearSession if httpStatus is not 401', () => {
+      let event = {httpStatus: 400} as FileUploadErrorEvent;
+      let sessionSpy = spyOn(stateService, "clearSession");
+      component.fileUploadError(event);
+      expect(sessionSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Misc', () => {
+    let component: DrawingSelectComponent;
+    let fixture: ComponentFixture<DrawingSelectComponent>;
+    let stateService: StateService;
+    let drawingsFacade: DrawingsFacade;
+
+    beforeEach(() => {
+      drawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedId$ = <any>of("digital-drawing");
+      drawingsFacade.selectedDrawing$ = <any>of();
+      drawingsFacade.allDrawings$ = <any>of([]);
+      drawingsFacade.selectedDrawing$ = <any>of();
+
+      stateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.physicalDrawings$ = <any>of([]);
+      stateService.accessToken$ = <any>of();
+
+      stateService.selectedPhysicalDrawingId$ = <any>of("hhhhh");
+      stateService.selectPhysicalDrawing = (id) => { id: id };
+
+      fixture = TestBed.createComponent(DrawingSelectComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('uploadUrl should not be null', () => {
+      expect(component.uploadUrl).not.toBeNull();
+    });
+
+    it('drawings$ should not be null', () => {
+      expect(component.drawings$).not.toBeNull();
+    });
+
+    it('headers$ should not be null', () => {
+      expect(component.headers$).not.toBeNull();
+    });
+
+    it('headers$ should return an auth token containing string', () => {
+      stateService.accessToken$ = <any>of(["string"]);
+      fixture.detectChanges();
+
+      const emissions = [];
+      component.headers$.subscribe(v => emissions.push(v));
+      expect(emissions[0]["Authorization"]).toContain("string");
+    });
+  });
+
   describe('NgOnInit', () => {
 
     it('sortedDrawings$ should emit sorted list of drawings when subscribed to', () => {
@@ -214,6 +379,39 @@ describe('DrawingSelectComponent', () => {
       stateService.physicalDrawings$ = <any>of([
         { id: 'pd1', name: 'physical drawing-1', code: '123456' },
         { id: 'pd2', name: 'physical drawing-2', code: '7891234' },
+        { id: 'pd3', name: 'physical drawing-3', code: '456784112' }
+      ]);
+
+      const fixture = TestBed.createComponent(DrawingSelectComponent)
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const component = fixture.componentInstance;
+
+      const emissions = [];
+
+      component.physicalDrawings$.pipe(take(1)).subscribe(v => {
+        emissions.push(v);
+      });
+
+      expect(emissions).toEqual([[
+        { id: 'pd1', name: 'physical drawing-1', code: '123456' },
+        { id: 'pd2', name: 'physical drawing-2', code: '7891234' },
+        { id: 'pd3', name: 'physical drawing-3', code: '456784112' },
+        { id: 'selected-estimate-id', name: 'No drawing' }
+      ]]);
+    });
+
+    it('physicalDrawings$ use an existing "No Drawing" drawing at the end if available', async () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedPhysicalDrawingId$ = <any>of(undefined);
+      stateService.selectPhysicalDrawing = (id) => undefined;
+
+      stateService.physicalDrawings$ = <any>of([
+        { id: 'pd1', name: 'physical drawing-1', code: '123456' },
+        { id: 'pd2', name: 'physical drawing-2', code: '7891234' },
+        { id: 'selected-estimate-id', name: 'No drawing' },
         { id: 'pd3', name: 'physical drawing-3', code: '456784112' }
       ]);
 
@@ -419,6 +617,73 @@ describe('DrawingSelectComponent', () => {
       fixture.detectChanges();
 
       expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('drawing-2');
+    });
+
+    it('should set popupVisible to false if currently set to true', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }]);
+      drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+      drawingsFacade.selectedDrawing$ = of(null);
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.physicalDrawings$ = <any>of([]);
+      stateService.selectPhysicalDrawing = (id) => { id: 'id' };
+
+      const fixture = TestBed.createComponent(DrawingSelectComponent)
+      let component = fixture.componentInstance;
+      component.popupVisible = true;
+      component.showUploadDrawing = true;
+      fixture.detectChanges();
+
+      expect(component.popupVisible).toEqual(false);
+    });
+
+    it('should invert hasLoaded', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }]);
+      drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+      drawingsFacade.selectedDrawing$ = of(null);
+
+      drawingsFacade.loaded$ = <any>of([false]);
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.physicalDrawings$ = <any>of([]);
+      stateService.selectPhysicalDrawing = (id) => { id: 'id' };
+
+      const fixture = TestBed.createComponent(DrawingSelectComponent);
+      fixture.detectChanges();
+      let component = fixture.componentInstance;
+
+      const emissions = [];
+      component.loadDrawingsBusy$.subscribe(v => emissions.push(v));
+
+      expect(emissions).toEqual([false]);
+    });
+
+    it('should combine allDrawings and convertingDrawings', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }]);
+      drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-4', order: 4 }]);
+      drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+      drawingsFacade.selectedDrawing$ = of(null);
+
+      drawingsFacade.loaded$ = <any>of([false]);
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.physicalDrawings$ = <any>of([]);
+      stateService.selectPhysicalDrawing = (id) => { id: 'id' };
+
+      const fixture = TestBed.createComponent(DrawingSelectComponent);
+      fixture.detectChanges();
+      let component = fixture.componentInstance;
+
+      const emissions = [];
+      component.drawings$.subscribe(v => emissions.push(v));
+
+      expect(emissions[0].length).toEqual(4);
     });
 
     it('should not select the first drawing on init when one is already selected', () => {

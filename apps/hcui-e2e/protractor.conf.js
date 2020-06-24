@@ -13,27 +13,27 @@ if (result.error) {
 
 
 exports.config = {
-  allScriptsTimeout: 60000,
+  allScriptsTimeout: 90000,
   specs: [
   ],
 
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  // PLEASE DO NOT DELETE
   suites: {
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
-    // UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     Common: './src/**/common/specs/*.e2e-spec.ts',
-    MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
-    Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
-    Systems: './src/**/systems/specs/*.e2e-spec.ts',
     Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
-    UKLogin : './hceu/login/specs/spec*.e2e-spec.ts',
-    CurrencyLocalisation : './hceu/estimate-currency/specs/spec*.e2e-spec.ts',
-    StringLocalisation : './hceu/string-localisation/specs/spec*.e2e-spec.ts',
-    EstimateId : './hceu/estimate-id/specs/estimate-id.e2e-spec.ts',
-    EstimateStatus : './hceu/estimate-status/specs/estimate-status.e2e-spec.ts',
-    Summary : './hceu/summary/specs/spec*.e2e-spec.ts',
-    Search:'./hceu/search/specs/*.e2e-spec.ts'
+    Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
+    MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
+    PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
+    ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
+    Systems: './src/**/systems/specs/*.e2e-spec.ts',
+    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts'
   },
+  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
   capabilities: {
     'browserName': 'chrome',
@@ -44,7 +44,7 @@ exports.config = {
       args: [
         "--disable-gpu",
         '--start-maximized',
-        'lang=' + process.env.E2E_BROWSER_LOCALE
+        'lang=' + process.env.E2E_BROWSER_LOCALE,
         //'--headless'
       ]
     },
@@ -83,7 +83,14 @@ exports.config = {
       password: process.env.E2E_USER_PWD,
       customerId: process.env.E2E_USER_CUSTOMER_ID,
       customerName: process.env.E2E_USER_CUSTOMER_NAME,
-      customerName1: process.env.E2E_USER_CUSTOMER_NAME1
+      customerName1: process.env.E2E_USER_CUSTOMER_NAME1,
+      browserLocale:process.env.E2E_BROWSER_LOCALE,
+      currencyLocale: process.env.E2E_CURRENCY_LOCALE
+    },
+    regionLogin: {
+      email: process.env.E2E_REGION_EMAIL,
+      password: process.env.E2E_REGION_PASSWORD,
+      customerName: process.env.E2E_REGION_CUSTOMER_NAME
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,

@@ -21,7 +21,8 @@ describe('Systemwbses Reducer', () => {
       isOnline: boolean,
       wbses: WbsEntities,
       lastModifiedBy: string,
-      wbsHierarchyId: string
+      wbsHierarchyId: string,
+      isDefault: boolean
     ): WbsTypeEntity => ({
       id,
       name,
@@ -36,7 +37,8 @@ describe('Systemwbses Reducer', () => {
       created,
       isOnline,
       lastModifiedBy,
-      wbsHierarchyId
+      wbsHierarchyId,
+      isDefault
     });
   });
 

@@ -23,6 +23,50 @@
   line-height: 19px;
 }
 
+.attributes-choices {
+  padding: 8px;
+  font-size: 14px;
+  background-color: white;
+  width: 100%;
+  z-index: 1000;
+  overflow: auto;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.attributes-wbs-item-trees {
+  padding: 8px;
+  font-size: 14px;
+  width: 100%;
+  z-index: 1000;
+  overflow: auto;
+}
+
+.attribute-row {
+  padding: 8px;
+  cursor: pointer;
+  width: 100%;
+}
+
+  .attribute-row:hover {
+    background-color: #f3f3f7;
+  }
+
+.attribute-name {
+  font-size: 14px;
+}
+
+.attribute-check {
+  font-size: 18px;
+}
+
+.attribute-black {
+  color: #403f4e;
+}
+
+.attribute-gray {
+  color: #ae9eae;
+}
+
 //TODO: Need to change appropriate color from invision
 .add-attributes-title {
   font-size: 14px;

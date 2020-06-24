@@ -13,7 +13,7 @@
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
             <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
-              [hierarchy]="'costCenters'" [itemsSource]="costLibraries" [selectedValue]="selectedCostLibraryId"
+              [hierarchy]="'costCenters'" [itemsSource]="costLibraries" [selectedValue]="addEstimateItemUserAppData?.selectedCostLibraryIdWithCostCenter"
               [isHierarchyAvailable]="true" (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%"
               menuWidth="auto" menuHeight="auto" fontIcon="true" fontSize="12px" itemFontSize="12px"
               [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
@@ -21,7 +21,7 @@
           </div>
           <div class="col-auto dropdown">
             <bs-combo-box *ngIf="wbsTypes?.length > 0; else noWbs" [id]="'addEstimateItemWbsHierarchies'"
-              [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="selectedWbsTypeId"
+              [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="addEstimateItemUserAppData?.selectedWbsTypeId"
               (onItem)="estimateWbsChanged($event)" height="24px" width="100%" menuWidth="auto" menuHeight="auto"
               fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" itemFontSize="12px"
               iconSize="24px" isCssNoBorder="true">
@@ -116,19 +116,32 @@
           <div class="col h-100 pt-3">
             <div class="row pb-3">
               <div class="col title attributes-title">
-                {{tl('attributes', {count: 0})}}
+                {{tl('attributes', {count: count})}}
               </div>
               <div class="col-auto title add-attributes-title">
                 <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)">+
                   {{tl('addAttribute')}}</a>
               </div>
             </div>
-            <div class="row" [style.height]="'calc(100% - 68px)'">
-              <div class="col h-100">
-                <!-- TODO: Attributes -->
+            <div class="col float-right attributes-choices position-relative" [style.height]="'calc(100% - 80px)'" *ngIf="showAttributeChoices">
+              <div class="row" *ngFor="let choice of wbsTypeChoicesForAttributes; let i = index;">
+                <div class="row attribute-row" (click)="handleClickAttribute(i)">
+                  <div [ngClass]="['col', 'attribute-name', 'float-left', choice.selected ? 'attribute-gray' : 'attribute-black']">{{choice.wbsType.name}}</div>
+                  <div class="col-auto float-right" *ngIf="choice.selected">
+                    <i class="ticons ticons-check attribute-check attribute-gray"></i>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="row">
+            <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
+              <div class="col">
+                <!-- TODO: Attributes (this is just temp display) -->
+                <ng-container *ngFor="let choice of wbsTypeChoicesForAttributes" style="padding: 8px">
+                  <div class="attribute-row" *ngIf="choice.selected">{{choice.wbsType.name + " - " + choice.bottomWbsType.name}}</div>
+                </ng-container>
+              </div>
+            </div>
+            <div class="row" style="position: absolute; bottom: 0px; right: 0px">
               <div class="col d-flex justify-content-end align-items-center">
                 <secondary-button id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
                   [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true"

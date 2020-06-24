@@ -22,11 +22,11 @@
       <div *transloco="let t; read:'closeout'">
         <!-- Column Definitions-->
         <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
+          [allowEditing]="true" [cssClass]="'editable-cell'" width="200"
           [editorOptions]="{ placeholder: t('rentalEquipmentTab.descriptionPlaceholder') }">
 
-          <dxi-validation-rule 
-            type="required" 
+          <dxi-validation-rule
+            type="required"
             message="{{ t('rentalEquipmentTab.descriptionRequired') }}">
           </dxi-validation-rule>
         </dxi-column>
@@ -41,7 +41,7 @@
         </dxi-column>
 
         <dxi-column dataField="rentalLength" headerCellTemplate="rentalLengthHeaderCell" cellTemplate="defaultCell"
-          [width]="95" [allowEditing]="true" [cssClass]="'editable-cell'"
+          [width]="98" [allowEditing]="true" [cssClass]="'editable-cell'"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}" dataType="number">
           <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
@@ -51,7 +51,7 @@
         </dxi-column>
 
         <dxi-column dataField="rateType" headerCellTemplate="rentalRateTypeHeaderCell" cellTemplate="defaultCell" dataType="text" [width]="85" [cssClass]="'editable-cell'">
-          <dxo-lookup [dataSource]="rateTypesData"></dxo-lookup>
+          <dxo-lookup [dataSource]="rateTypesData" valueExpr="key" displayExpr="value"></dxo-lookup>
         </dxi-column>
 
         <dxi-column dataField="rentalRate" headerCellTemplate="rentalRateHeaderCell" cellTemplate="precisionTwoCell"
@@ -64,10 +64,10 @@
         </dxi-column>
 
         <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="precisionTwoCell"
-          width="100" [allowEditing]="false">
+          [width]="currentColumnWidths.initialTotal" [allowEditing]="false">
         </dxi-column>
 
-        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="precisionTwoCell" [width]="60"
+        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.tax"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
             message="{{ t('taxMessage') }}"></dxi-validation-rule>
@@ -75,14 +75,14 @@
         </dxi-column>
 
         <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="precisionTwoCell"
-          [width]="100" [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
+          [width]="currentColumnWidths.overhead" [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
           [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
             message="{{ t('rentalEquipmentTab.overheadMessage') }}"></dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="precisionTwoCell" [width]="85"
+        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.markup"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
           [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
@@ -91,15 +91,15 @@
         </dxi-column>
 
         <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-          width="100" [allowEditing]="false" alignment="right">
+          [width]="currentColumnWidths.total" [allowEditing]="false" alignment="right">
         </dxi-column>
 
         <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
           [cssClass]="'editable-cell'"
           editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
           <div *dxTemplate="let data of 'commandTemplate'">
-            <span (click)="deleteEquipmentItem(data)" 
-              title="{{ t('rentalEquipmentTab.deleteEquipment') }}" 
+            <span (click)="deleteEquipmentItem(data)"
+              title="{{ t('rentalEquipmentTab.deleteEquipment') }}"
               class="btn deleteEquipmentItemIcon">
               <i class="ticons ticons-trash_outline" id="deleteEquipmentImage"></i>
             </span>
@@ -138,12 +138,12 @@
       </div>
 
       <!-- Cell Templates-->
-     
+
      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
-      
+
       <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         <div style="font-weight: bold;">
@@ -163,14 +163,14 @@
   <div class="closeout-footer-equipcost">
     <div class="closeout-footer-title"> {{ t('equipmentInitialCost') }}</div>
     <div class="closeout-footer-value">
-      {{ (currencySymbol$ | async) }}{{(equipment$ | async)?.equipmentInitialCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      {{(equipment$ | async)?.equipmentInitialCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
     </div>
   </div>
 
   <div class="closeout-footer-totalcost">
     <div class="closeout-footer-title">{{ t('totalEquipmentCost') }}</div>
     <div class="closeout-footer-value">
-      {{ (currencySymbol$ | async) }}{{(equipment$ | async)?.equipmentTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      {{(equipment$ | async)?.equipmentTotalCost | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
     </div>
   </div>
 </div>

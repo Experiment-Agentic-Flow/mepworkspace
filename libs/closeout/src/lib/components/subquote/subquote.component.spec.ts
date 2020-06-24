@@ -2,9 +2,10 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { ShareModule } from '@hcworkspace/share'
-import { SubContractor } from '@hcworkspace/data-models/estimate-models';
+import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 describe('SubquoteComponent', () => {
   let component: SubquoteComponent;
@@ -34,10 +35,39 @@ describe('SubquoteComponent', () => {
     fixture = TestBed.createComponent(SubquoteComponent);
     component = fixture.componentInstance;
     component.subContractor = foo;
+    component.currencySymbol$ = of("CHF");
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('useQuoteForSubContractor() should emit', ()=>{
+    const emitSpy = spyOn(component.useQuote, 'emit');
+    component.useQuoteForSubContractor(null);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('updateQuoteValue() should emit', ()=>{
+    const emitSpy = spyOn(component.updateQuote, 'emit');
+    component.updateQuoteValue(null);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('onFocusInAction() should select all input text', () => {
+    // Arrange
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    // Act
+    component.onFocusInAction({element: mockParentEl});
+
+    // Assert
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
   });
 });

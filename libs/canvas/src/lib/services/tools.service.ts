@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY, 
+import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 
@@ -106,6 +106,7 @@ export class ToolsService {
       executeImmediately: true,
       blocking: false
     });
+
     return command;
   }
 
@@ -216,13 +217,13 @@ export class ToolsService {
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
         executeImmediately: true,
-        name: 'Pan',
-        onName: 'Pan',
+        name: this.translocoService.translate('takeoff.footer.pan'),
+        onName: this.translocoService.translate('takeoff.footer.pan'),
         tool: { name: 'pan' },
         state: false,
         cssIcon: 'fas fa-arrows-alt',
         onCssIcon: 'fas fa-arrows-alt',
-        offName: 'Pan',
+        offName: this.translocoService.translate('takeoff.footer.pan'),
         offCssIcon: 'fas fa-arrows-alt',
         offEnableTools: true,
         svgIcon: null,
@@ -241,7 +242,7 @@ export class ToolsService {
         category: TOOL_CATEGORY.views,
         commandArgs: 1.25,
         executeImmediately: true,
-        name: 'Zoom In',
+        name: this.translocoService.translate('takeoff.footer.zoomIn'),
         tool: { step: 0.25, scalePage: false, scaleFull: false },
         cssIcon: 'fas fa-search-plus',
         svgIcon: null,
@@ -258,7 +259,7 @@ export class ToolsService {
         category: TOOL_CATEGORY.views,
         commandArgs: -1.25,
         executeImmediately: true,
-        name: 'Zoom Out',
+        name: this.translocoService.translate('takeoff.footer.zoomOut'),
         tool: { step: -0.25, scalePage: false, scaleFull: false },
         cssIcon: 'fas fa-search-minus',
         svgIcon: null,

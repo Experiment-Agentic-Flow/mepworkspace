@@ -6,7 +6,7 @@ import { Customer} from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class MepLicenseApiService extends MepLicenseApi {
-  
+
 allCustomer$: Observable<Customer[]>;
 selectedCustomer$: Observable<Customer>;
 customerCount$: Observable<number>;
@@ -15,14 +15,16 @@ validAuthentication$: Observable<boolean>;
 customer$:  Observable<Customer>;
 customerSelected$: Observable<boolean>;
 //featureFlagsAcquired$: Observable<boolean>;
-sessionAcquired$: Observable<boolean>; 
-licenseCheckedOut$: Observable<boolean>; 
-validationComplete$: Observable<boolean>; 
-customerClaimAcquired$: Observable<boolean>;  
-licenseValid$: Observable<boolean>; 
+sessionAcquired$: Observable<boolean>;
+licenseCheckedOut$: Observable<boolean>;
+validationComplete$: Observable<boolean>;
+customerClaimAcquired$: Observable<boolean>;
+licenseValid$: Observable<boolean>;
 trialExpired$: Observable<boolean>;
 licenseLoaded$: Observable<boolean>;
-  constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
+featureFlagsLoaded$: Observable<boolean>;
+
+constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
     super();
     this.allCustomer$ = customerFacade.allCustomer$;
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
@@ -39,7 +41,7 @@ licenseLoaded$: Observable<boolean>;
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
     this.trialExpired$ = licenseFacade.trialExpired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
- 
+    this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
   }
 
   selectCustomer(customer: Customer){
@@ -58,9 +60,9 @@ licenseLoaded$: Observable<boolean>;
     this.customerFacade.loadAll();
   }
 
-  // fetchFeatureFlags(){
-  //   this.licenseFacade.fetchFeatureFlags();
-  // }
+  fetchInitialFeatureFlags(){
+    this.licenseFacade.fetchInitialFeatureFlags();
+  }
 
   getSession(){
     this.authFacade.getSession();

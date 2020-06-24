@@ -1,9 +1,8 @@
-import { browser, by, Key, protractor, ElementFinder, ExpectedConditions, ElementArrayFinder, element } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { browser, by, protractor, ElementFinder, ExpectedConditions, ElementArrayFinder, element } from 'protractor';
+import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { ManageDrawingListPage } from './manageDrawingList.page';
-import { SystemsPage } from '../../systems/pages/systems.page';
 import { SearchAndCreateNewItemPopUpPage } from './searchAndCreateNewItemPopUp.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
@@ -61,6 +60,7 @@ export class TicksheetPage {
 
   sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ticksheetItemSelect grid-takeoff grid-takeoff-size"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="ng-option"]'));
+  itemDropDownListOption = element.all(by.css('.ng-dropdown-panel-items .ng-option'));
 
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
@@ -69,6 +69,10 @@ export class TicksheetPage {
   checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   itemGridRow = element.all(by.css('.dx-data-row'));
+
+  getSizeInputBox(rowNumber: number): ElementFinder {
+    return this.getGridCell(rowNumber, TicksheetGridColumns.Size).element(by.css('ng-select[class^="ticksheetItemSelect ng-select"]')).element(by.tagName('input'));
+  }
   
   getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
     return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
@@ -155,31 +159,8 @@ export class TicksheetPage {
 
   async updateQuantity(rowNumber: number, newQuantity: number): Promise<void> {
     await this.getGridCell(rowNumber, TicksheetGridColumns.Quantity).click();
-    await this.quantityInputBoxInTicksheetGrid.click();
     await this.quantityInputBoxInTicksheetGrid.clear();
-    await this.quantityInputBoxInTicksheetGrid.sendKeys(newQuantity);
-    await browserWaitUntilElementIsClickable(this.checkButtonToAcceptTakeoffItem, 120000);
-    await this.checkButtonToAcceptTakeoffItem.click();
-    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
-  }
-
-  async updateSize(rowNumber: number, newSize: string): Promise<void> {
-    await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
-    const sizeDropDownListDisplayed = await this.isSizeDropDownListDisplayed();
-    if (sizeDropDownListDisplayed === false) {
-      await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
-    }
-    const requiredSize = await this.sizeDropDownListOptions.filter(async (sizeOption) => {
-      const sizeText = await sizeOption.getText();
-      return sizeText === newSize;
-    }).first();
-    await requiredSize.click();
-
-    await browser.wait(ExpectedConditions.or(
-      ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
-      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
-
-    await this.checkButtonToAcceptTakeoffItem.click();
+    await this.quantityInputBoxInTicksheetGrid.sendKeys(newQuantity + protractor.Key.ENTER);
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
@@ -246,6 +227,15 @@ export class TicksheetPage {
     await this.itemSelectInputBox.sendKeys(protractor.Key.ENTER);
   }
 
+  async selectExistingItem(itemName: string): Promise<void> {
+    await this.itemSelectCell.click();
+    const requiredItem = await this.itemDropDownListOption.filter(async (itemOption) => {
+      const itemText = await itemOption.getText();
+      return itemText === itemName;
+    }).first();
+    await requiredItem.click();
+  }
+
   async isSizeDropDownListDisplayed(): Promise<boolean> {
     return await this.sizeDropDownList.isDisplayed().then(() => {
       return true;
@@ -264,6 +254,18 @@ export class TicksheetPage {
       return sizeText === size;
     }).first();
     await requiredSize.click();
+  }
+
+  async updateSize(rowNumber: number, newSize: string): Promise<void> {
+    await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
+    await this.selectSize(newSize);
+
+    await browser.wait(ExpectedConditions.or(
+     // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
+      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
+
+    await this.checkButtonToAcceptTakeoffItem.click();
+    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
   async enterQuantity(quantity: number): Promise<void> {
@@ -400,18 +402,19 @@ export class TicksheetPage {
     return await this.takeoffLabour.getText();
   }
 
-  async verifyAddedCustomItem(rowFlag:number,dataArray){
+  async verifyAddedItemToTakeoffInGrid(rowFlag:number,dataArray){
     let itemContent : ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
     expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
     expect(itemContent.get(1).getText()).toContain(dataArray.itemName);
-    expect(itemContent.get(3).getText()).toContain(dataArray.size);
-    expect(itemContent.get(4).getText()).toContain(dataArray.quanValidate);
-    expect(itemContent.get(5).getText()).toContain(dataArray.priceValidate);
-    expect(itemContent.get(6).getText()).toContain(dataArray.discountMultiplier);
-    expect(itemContent.get(7).getText()).toContain(dataArray.netPrice);
-    expect(itemContent.get(8).getText()).toContain(dataArray.labourHrs);
-    expect(itemContent.get(9).getText()).toContain(dataArray.totalPrice);
-    expect(itemContent.get(10).getText()).toContain(dataArray.totalLabourHrs);
+    expect(itemContent.get(2).getText()).toContain(dataArray.size);
+    expect(itemContent.get(3).getText()).toContain(dataArray.quanValidate);
+    expect(itemContent.get(4).getText()).toContain(dataArray.priceValidate);
+    expect(itemContent.get(5).getText()).toContain(dataArray.discountMultiplier);
+    expect(itemContent.get(6).getText()).toContain(dataArray.netPrice);
+    expect(itemContent.get(7).getText()).toContain(dataArray.labourHrs);
+    expect(itemContent.get(8).getText()).toContain(dataArray.totalPrice);
+    expect(itemContent.get(9).getText()).toContain(dataArray.totalLabourHrs);
   }
+
 }
 

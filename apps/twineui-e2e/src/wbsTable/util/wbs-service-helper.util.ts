@@ -20,7 +20,7 @@ export class WBSService {
     return WBSGlobals.wbsTypesHeaders;
   };
   
-  public async getWBSHierarchy(wbsHeaderName:string): Promise<{}> {
+  public async getWBSHierarchy(wbsHeaderName: string): Promise<{}> {
 
     const authInfo = await this.getAuthInfo();
     this.httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;

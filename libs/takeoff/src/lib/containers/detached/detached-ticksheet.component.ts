@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import {
-  TakeoffFacade,
   EstimatesFacade,
   PicklistsFacade
 } from '@hcworkspace/persist';
@@ -14,8 +13,9 @@ import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TicksheetService } from '../../services/ticksheet.service';
+import { InstructionsService } from '../../services/instructions.service';
 import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-detached-ticksheet',
@@ -35,8 +35,8 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   activeCommand = null;
   alive = true;
   currencySymbol$: Observable<string>;
-  currency: string;
-  isUkLicense: boolean;
+  currency$ = this.estimatesFacade.currency$;
+  isEUContent: boolean;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
@@ -55,7 +55,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private router: Router,
-    private ticksheetService: TicksheetService,
+    private ticksheetService: InstructionsService,
     private picklistFacade: PicklistsFacade,
     private takeoffStateService: StateService
   ) {
@@ -88,13 +88,13 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     this.streamDrawingSelected();
     this.streamAuditTrail();
 
-    this.takeoffStateService.isUkLicense$.pipe(
+    this.takeoffStateService.isEUContent$.pipe(
       take(1)
-    ).subscribe(result => this.isUkLicense = result);
+    ).subscribe(result => this.isEUContent = result);
   }
 
   private streamDrawingSelected() {
-    
+
     combineLatest([
       this.drawingsFacade.selectedDrawing$,
       this.estimatesFacade.selectedPhysicalDrawing$,
@@ -167,7 +167,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
       case COMMAND.updateRun:
-        this.takeoffFacade.updateRun(request.commandArgs, null, this.isUkLicense);
+        this.takeoffFacade.updateRun(request.commandArgs, null, this.isEUContent);
         break;
       case COMMAND.endRun:
         this.takeoffFacade.endNewRun(true, {

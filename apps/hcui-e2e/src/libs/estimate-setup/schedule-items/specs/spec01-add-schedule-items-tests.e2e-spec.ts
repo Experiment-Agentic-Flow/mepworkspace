@@ -66,7 +66,7 @@ describe('Spec01 - Add schedule items tests', () => {
   it('Test04 ensure that schedule item which is added as takeoff is correct on summary page', async () => {
     await navigateToSummaryPage();
     expect(await pricedItemsPage.getAllCellValuesForRow(0)).toEqual([
-      'Custom Item',
+      'Pipe',
       'Item0',
       'No Size',
       '',

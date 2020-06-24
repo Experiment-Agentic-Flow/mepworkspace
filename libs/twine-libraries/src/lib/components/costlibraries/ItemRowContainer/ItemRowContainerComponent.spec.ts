@@ -7,29 +7,29 @@ import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { WizardSvgIconCollection } from "apps/twineui/src/assets/images/WizardSvgIconCollection"
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { WbsRowComponent } from "../wbs-row/wbs-row"
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
 import { ItemFormCostRowComponent } from "../item-form-cost-row/item-form-cost-row.component"
 import { ItemFormGrandRowComponent } from "../item-form-grand-row/item-form-grand-row.component"
 import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { ItemRow, ItemRowCollections, ItemUpdate, GrandCostItem } from "../ItemRowContainer/item-row";
 import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { CostVM as CostItem, CostVM } from "apps/twineui/src/app/viewModel/cost";
+import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
+import { Cost as CostItem, Cost as CostVM } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
-import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype"
+import { WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures"
 import { Key } from "@grapecity/wijmo"
 import { SimpleChange } from "@angular/core"
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype"
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto"
+import { CostType as CostTypeVM } from "libs/twine-libraries/src/lib/models/viewmodel/costtype"
+import { UnitDto } from "@hcworkspace/twine-persist"
 import { of } from "rxjs"
 import { MoreKeys } from "../../../common/MoreMenuComponent"
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs"
+import { Wbs as WbsVM } from "@hcworkspace/work-breakdown-structures"
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;

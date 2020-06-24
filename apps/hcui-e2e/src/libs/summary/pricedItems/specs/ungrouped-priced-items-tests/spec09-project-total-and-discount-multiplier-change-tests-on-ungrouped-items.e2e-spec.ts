@@ -21,7 +21,7 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "231",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -30,13 +30,13 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
             sizeId: '1',
             quantity: 189,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.045,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },
         {
             id: '1',
-            fittingEntryId: "5",
+            fittingEntryId: "231",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -45,13 +45,13 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
             sizeId: '1',
             quantity: 193,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.045,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "232",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -66,7 +66,7 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
         },
         {
             id: '3',
-            fittingEntryId: "2",
+            fittingEntryId: "233",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -81,7 +81,7 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
         },
         {
             id: '4',
-            fittingEntryId: "2",
+            fittingEntryId: "233",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -136,7 +136,7 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
         expect(calculatedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('Test02 ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', async () => {
+    it('FAILING!!! - Test02 ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', async () => {
         const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })

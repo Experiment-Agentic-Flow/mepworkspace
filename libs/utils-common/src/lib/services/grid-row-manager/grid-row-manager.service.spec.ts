@@ -739,6 +739,33 @@ describe('Grid Row Manager Service', () => {
       expect(emits[0].description).toEqual('item b edit');
     }));
 
+    /**
+     * By default, the cell that was last edited should be focused unless the focus has specifically been changed.
+     * In some instances the last edited cell was not keeping focus. This test is to ensure the focus is being forced.
+     */
+    it('should ensure the last edited cell remains focused', fakeAsync(() => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      const existingItems = [{ id: '1', itemType: 'item type' }]
+      dataGridStub.instance.getCellElement = (index, field) => {
+        return index === 0 && field === "itemType" ? "cell-element" : undefined;
+      };
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, existingItems);
+      dataGridStub.instance.focus = jasmine.createSpy('focus');
+      
+      // Act
+      dataGridStub.instance.onEditingStart({ column: { dataField: 'itemType'}, data: {} });
+      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: '1' } });
+      const updateArgs = {
+        key: { id: '1' },
+        oldData: { id: '1', itemType: 'item type' },
+        newData: { id: '2', itemType: 'New item type' }
+      }
+      dataGridStub.instance.onRowUpdating(updateArgs);
+
+      // Assert
+      expect(dataGridStub.instance.focus).toHaveBeenCalledWith("cell-element");
+    }));
+
     it('should emit updates to existing rows when there is a default blank new row present that is not being edited', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
@@ -760,7 +787,7 @@ describe('Grid Row Manager Service', () => {
       expect(emits[0].id).toEqual('1');
     });
 
-    it('should always report the required field validation outcome for an existing row.', () => {
+    it('should always report the required field validation outcome for an existing row', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       const descriptionOptions = { visibleIndex: 0, validationRules: [{ type: 'required', validationCallback: null }] }; // callback will be overwritten.
       dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
@@ -1049,7 +1076,7 @@ describe('Grid Row Manager Service', () => {
   });
 
   describe('Grid Export', () => {
-    it('should remove the auto inserted row at bottom when exporting the grid to Excel', () => {
+    it('should remove the auto inserted row at the bottom', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
       newRowOptionsStub.newRowData = { description: null };
@@ -1065,7 +1092,7 @@ describe('Grid Row Manager Service', () => {
       expect(rows).toEqual([{ id: '1' }, { id: '2' }]);
     });
 
-    it('should remove the auto inserted row at top when exporting the grid to Excel', () => {
+    it('should remove the auto inserted row at the top', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
       newRowOptionsStub.newRowData = { description: null };
@@ -1081,7 +1108,7 @@ describe('Grid Row Manager Service', () => {
       expect(rows).toEqual([{ id: '2' }, { id: '3' }]);
     });
 
-    it('should not remove any rows if the auto insert flag is false when exporting the grid to Excel', () => {
+    it('should NOT remove any rows, when the option to automatically insert new rows is disabled', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
       newRowOptionsStub.newRowData = { description: null };

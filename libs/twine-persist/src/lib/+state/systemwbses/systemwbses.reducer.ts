@@ -1,5 +1,5 @@
 import { SystemwbsesAction, SystemwbsesActionTypes } from './systemwbses.actions';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
@@ -27,6 +27,7 @@ export interface WbsTypeEntity {
   created: Date;
   isOnline: boolean;
   lastModifiedBy: string;
+  isDefault: boolean;
 }
 
 export interface WbsEntity {

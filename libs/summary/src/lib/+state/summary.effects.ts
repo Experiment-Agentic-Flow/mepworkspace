@@ -10,7 +10,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
-import {  TakeoffSummaryModel } from '../models/takeoff-summary.model';
+import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 
 @Injectable()
 export class SummaryEffects {
@@ -23,12 +23,15 @@ export class SummaryEffects {
     private stateService: StateService,
     private toastService: ToastService,
   ) { }
+
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
-    run: (action: LoadSummary, state: SummaryPartialState) => {
+    run: (action: LoadSummary, state: any) => {
+      const selectedEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
+      const drawingsList = state.drawings.drawingsList.filter(item => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
       return this.stateService.selectedEstimateId$.pipe(
         take(1),
-        concatMap(estimateId => this.summaryService.getSummary(estimateId)),
+        concatMap(estimateId => this.summaryService.getSummaryWithDrawings(drawingsList, selectedEstimate)),
         map(data => new SummaryLoaded(data))
       );
     },
@@ -77,12 +80,16 @@ export class SummaryEffects {
   vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
     run: (action: RequestVendorQuote, state: any) => {
       const selectedEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
+      const drawingsList = state.drawings.drawingsList.filter(item => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
       action.payload.id = state.estimates.selectedId;
       action.payload.estimateName = selectedEstimate.name;
       action.payload.tenantName = state.customer.customer.accountName;
       action.payload.estimateId = selectedEstimate.estimateid;
       action.payload.dueDate = selectedEstimate.dueDate;
-      return this.summaryService.postVendorQuote(action.payload).pipe(
+      action.payload.estimate = selectedEstimate 
+      action.payload.drawings = drawingsList;
+      const region = selectedEstimate.region;
+      return this.summaryService.postVendorQuote(action.payload, region).pipe(
         map(data => {
           if (data) {
             this.toastService.success('Quote request sent.', "summary-toast-success");
@@ -104,11 +111,13 @@ export class SummaryEffects {
   saveSummary(state: any) {
     //devnote: ation dispatched on logout from summary page
     //thus authenticated check to avoid toast
+    const selectedEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
     const takeoffSummary: TakeoffSummaryModel = new TakeoffSummaryModel();
     takeoffSummary.id = state.summary.summary.id;
     takeoffSummary.pricedItems = state.summary.summary.pricedItems;
+    const drawingsList = state.drawings.drawingsList.filter(item => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
     if (state.auth.authenticated) {
-      return this.summaryService.putSummary(takeoffSummary).pipe(
+      return this.summaryService.putSummaryWithDrawings(takeoffSummary, drawingsList, selectedEstimate).pipe(
         take(1),
         map(data => {
           if (data) {

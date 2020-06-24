@@ -21,7 +21,7 @@
 
   <div class="lump-sum-label">{{ t('subcontractorsTab.lumpSum') }}</div>
   <div class="subquote-lumpsum-using">
-  <dx-number-box id="lumpSum" [(value)]="subContractor.lumpSum" format= "{{(currencySymbol$ | async)}}#,##0.00"
+  <dx-number-box id="lumpSum" [(value)]="subContractor.lumpSum" [format]="{ style: 'currency', currency: currencySymbol$ | async, useGrouping: true }"
       [step]="0" type="fixedPoint" class="numberAlign" (onValueChanged)="updateQuoteValue(subContractor)"
     precision="2" dataType="number" (onFocusIn)="onFocusInAction($event)">
   </dx-number-box>

@@ -25,9 +25,9 @@ describe("WBS Sort", () => {
       await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
       await createNewWBSUtil.createNewWBS(7);
       await wbsItemsPage.addMultipleChildrenUnderEachParentLevel(5, 2, 5);
-      await wbsItemsPage.getParentWorkBreakDownsUnderAWBSHeader(WBSGlobals.wbsName, 1);
+      await wbsItemsPage.getWorkBreakDownsThatBelongsToASpecificWBSTypeUnderAWBSHeader(WBSGlobals.wbsName, 1);
       await wbsItemsPage.getChildWorkBreakDownsUnderAParent(WBSGlobals.wbsName, 1, 0);
-      await wbsItemsPage.sortWBS(WBSGlobals.parentWorkBreakdowns);
+      await wbsItemsPage.sortWBS(WBSGlobals.workBreakdownsOfSpecificWBSType);
       await navigateToSLTFromWBSUtil.clickBreadcrumb();
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     });

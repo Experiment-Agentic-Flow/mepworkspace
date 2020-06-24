@@ -28,45 +28,6 @@ describe('BusyDirective', () => {
     fixture.detectChanges();
   });
 
-  describe('inital dom', () => {
-    it('background', () => {
-      const background = fixture.debugElement.query(By.css("[data-test='mep-busy-background']"));
-
-      expect(background.styles).toEqual({
-        position: 'absolute',
-        top: '0',
-        right: '0',
-        bottom: '0',
-        left: '0',
-        zIndex: '10000',
-        opacity: '0.4',
-        backgroundColor: '#EEEEEE',
-        display: 'none'
-      });
-    });
-
-    it('spinner', () => {
-      const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
-
-      expect(spinner.styles).toEqual(<any>{
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        bottom: '5px',
-        right: '5px',
-        zIndex: '10001',
-        maxHeight: '24px',
-        maxWidth: '24px',
-        backgroundImage: jasmine.anything(),
-        backgroundRepeat: 'no-repeat',
-        backgroundPositionX: '50%',
-        transform: 'translate(-50%, -50%)',
-        display: 'none', 
-        backgroundSize: 'contain'
-      });
-    });
-  });
-
   describe('busy functionality', () => {
     it('should set the background and spinner to display block when busy', () => {
       const background = fixture.debugElement.query(By.css("[data-test='mep-busy-background']"));

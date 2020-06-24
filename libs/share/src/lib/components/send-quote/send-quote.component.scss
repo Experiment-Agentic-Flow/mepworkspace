@@ -54,6 +54,10 @@ div.field-label:not(:first-of-type){
 //   flex-basis: 100%;
 // }
 
+.message-holder .t-input-error-message {
+  margin-top: -6px;
+}
+
 .send-quote-title {
   display: flex;
   width: 100%;

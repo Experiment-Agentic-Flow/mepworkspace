@@ -15,7 +15,7 @@ describe('Spec30 - Ungrouped Priced Items - pricing update tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: "371",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -26,7 +26,8 @@ describe('Spec30 - Ungrouped Priced Items - pricing update tests', () => {
             unitPrice: 6.54,
             unitLabor: 0.0455,
             discountMultiplier: 1.000,
-            netPrice: 6.54
+            netPrice: 6.54,
+            catalog:'e2e'
         }
     ]
 

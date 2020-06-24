@@ -1,6 +1,6 @@
 import { EventEmitter } from "@angular/core"
 import { Observable } from "rxjs"
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { UnitDto } from "@hcworkspace/twine-persist";
 
 export interface PlacesServiceClient {
     getPlaces(input: string): Observable<any>;
@@ -152,7 +152,7 @@ export class NameSearchProvider<T> extends SearchProvider {
 
     suggest(input: string, id?: string): number {
         this.suggestions.clear();
-        if (input && input.length > 0)
+        //if (input && input.length > 0)
             this.suggestImpl(input, id);
         return this.suggestions.length;
     }
@@ -165,7 +165,7 @@ export class NameSearchProvider<T> extends SearchProvider {
         for (let i = 0; i < this.items.length; i++) {
             const lowerName = this.items[i].toString().toLowerCase();
             // TODO: Hilite matching chars
-            if (lowerName.indexOf(lowerInput) > -1) {
+            if (!lowerInput || lowerName.indexOf(lowerInput) > -1) {
                 this.suggestions.push(this.items[i]);
             }
         }
@@ -244,7 +244,7 @@ export class UnitSearchProvider extends SearchProvider {
 
     suggest(input: string, id?: string): number {
         this.suggestions.clear();
-        if (input && input.length > 0)
+        //if (input && input.length > 0)
             this.suggestImpl(input, id);
         return this.suggestions.length;
     }
@@ -254,7 +254,7 @@ export class UnitSearchProvider extends SearchProvider {
             return;
 
         for (let i = 0; i < this.items.length; i++) {
-            if (this.items[i].toString().indexOf(input) > -1) {
+            if (!input || this.items[i].toString().indexOf(input) > -1) {
                 this.suggestions.push(this.items[i]);
             }
         }

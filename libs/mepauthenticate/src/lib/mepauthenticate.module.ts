@@ -18,7 +18,10 @@ export class MepauthenticateModule {
   static forRoot(config: MepAuthConfig): ModuleWithProviders {
     return {
       ngModule: MepauthenticateModule,
-      providers: [{ provide: MepAuthConfigService, useValue: config }]
+      providers: [
+        { provide: MepAuthConfigService, useValue: config }
+
+      ]
     };
   }
 }

@@ -5,8 +5,9 @@ import { of } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { MepLicenseApi } from '@hcworkspace/meplicense';
 
-describe('RegionSelectionService', () => {
+describe('RegionGuardService', () => {
   const routerStub: Router = <any>{
     navigate: () => {}
   };
@@ -24,11 +25,19 @@ describe('RegionSelectionService', () => {
     loadCompanySettings() {}
   };
 
+  const mepLicenseApi: MepLicenseApi = <any>{
+     get featureFlagsLoaded$(){
+       return of(true)
+     }
+  }
+
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: MepLicenseApi, useFactory: () => mepLicenseApi },
         { provide: Router, useValue: routerStub }
       ]
     });
@@ -57,6 +66,28 @@ describe('RegionSelectionService', () => {
   it('canActivate should filter null customer accountId', () => {
     const customerFacade = TestBed.get(CustomerFacade);
     spyOnProperty(customerFacade, 'selectedCustomer$').and.returnValue(of(<any>{ accountId: null }));
+    const loadCompanySettingsSpy = spyOn(customerFacade, 'loadCompanySettings');
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const service: RegionGuardService = TestBed.get(RegionGuardService);
+
+    const emits = [];
+    service.canActivate().subscribe(value => {
+      emits.push(value);
+    });
+
+    expect(emits.length).toBe(0);
+    expect(emits[0]).toEqual(undefined);
+
+    expect(loadCompanySettingsSpy).not.toHaveBeenCalled();
+    expect(routerSpy).not.toHaveBeenCalled();
+  });
+
+  it('canActivate should filter when featureFlagsLoaded$ is false', () => {
+    const customerFacade = TestBed.get(CustomerFacade);
+    const mepLicenseApi = TestBed.get(MepLicenseApi);
+    spyOnProperty(mepLicenseApi, 'featureFlagsLoaded$').and.returnValue(of(false));
     const loadCompanySettingsSpy = spyOn(customerFacade, 'loadCompanySettings');
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');

@@ -22,7 +22,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "1",
+            fittingEntryId: "111",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
@@ -38,7 +38,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: "111",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -54,7 +54,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "111",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -70,7 +70,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
         },
         {
             id: '3',
-            fittingEntryId: "1",
+            fittingEntryId: "111",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
@@ -86,7 +86,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
         },  
         {
             id: '4',
-            fittingEntryId: "3",
+            fittingEntryId: "112",
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',

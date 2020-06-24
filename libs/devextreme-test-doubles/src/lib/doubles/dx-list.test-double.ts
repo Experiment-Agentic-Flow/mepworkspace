@@ -7,7 +7,7 @@ export class DxListTestDoubleComponent {
     @Input() items;
     @Input() itemTemplate;
     @Input() labelLocation;
-    @Input() selectionMode; 
+    @Input() selectionMode;
     @Input() noDataText;
     @Input() focusStateEnabled
     @Input() activeStateEnabled;
@@ -20,4 +20,5 @@ export class DxListTestDoubleComponent {
     @Input() searchEnabled: boolean;
     @Input() searchExpr: string;
     @Input() hoverStateEnabled: boolean;
+    @Input() pageLoadMode: string;
 }

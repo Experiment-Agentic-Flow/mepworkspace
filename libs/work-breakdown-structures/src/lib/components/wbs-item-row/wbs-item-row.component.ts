@@ -1,14 +1,14 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { WbsDto } from '@hcworkspace/twine-persist';
+import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsItemsFacade, WbsService, CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { TextInputComponent, BsConfirmModalComponent, DropdownItem, SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, MoreKeys, ConfirmModalData, BaseModalData } from '@hcworkspace/twine-libraries';
-import { BsSimpleModalComponent } from 'libs/twine-libraries/src/lib/common/modals/bs-simple-modal.component';
+import { BsSimpleModalComponent } from '@hcworkspace/twine-libraries';
 import { EditingWbsRow } from '../../models/wbs-model';
 
 @Component({

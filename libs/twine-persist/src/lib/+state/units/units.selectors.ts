@@ -5,6 +5,7 @@ import { UNITS_FEATURE_KEY, UnitsState } from './units.reducer';
 const getUnitsState = createFeatureSelector<UnitsState>(UNITS_FEATURE_KEY);
 const getCreatedId = createSelector(getUnitsState, (state: UnitsState) => state.createdId);
 const getCreated = createSelector(getUnitsState, (state: UnitsState) => state.created);
+const getUpdated = createSelector(getUnitsState, (state: UnitsState) => state.updated);
 
 const getLoaded = createSelector(
   getUnitsState,
@@ -41,5 +42,6 @@ export const unitsQuery = {
   getDeletedUnit,
   getRestoredUnit,
   getCreatedId,
-  getCreated
+  getCreated,
+  getUpdated
 };

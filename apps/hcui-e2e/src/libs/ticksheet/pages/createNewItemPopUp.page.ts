@@ -5,7 +5,7 @@ export enum CreateNewItemFormFields {
   ChooseTakeoffList = 'Choose Takeoff List',
   ItemName = 'Item name',
   Price = 'Price',
-  Labour = 'Labour (Hours)',
+  Labour = 'Labor (Hours)',
   Size1 = 'Size One',
   Size2 = 'Size Two',
   Size3 = 'Size Three',
@@ -100,5 +100,29 @@ export class CreateNewItemPopUpPage {
   
   async clickCancelCreateNewItemButton(): Promise<void> {
     await this.cancelCreateNewItem.click();
+  }
+
+  async isSizeOneComboDisplayed(): Promise<boolean> {
+    return this.sizeOneCombo.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    });
+  }
+
+  async isSizeTwoComboDisplayed(): Promise<boolean> {
+    return this.sizeTwoCombo.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    });
+  }
+
+  async isSizeThreeComboDisplayed(): Promise<boolean> {
+    return this.sizeThreeCombo.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    });
   }
 }

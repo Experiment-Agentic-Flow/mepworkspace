@@ -1,6 +1,6 @@
 import { estimateItemsReducer, initialEstimateItemsState, EstimateItemsState } from "./estimate-items.reducer";
 import { EstimateItemsSelected, SelectEstimateItemsError, EstimateItemAdded, AddEstimateItemError, ClearEstimateItemsState } from "./estimate-items.actions";
-import { EstimateItemDto } from "../../models/dto/estimate-item";
+import { MEPAuditViewEstimateItemDto } from "../../estimate-items/models/dto/estimate-item";
 
 describe('EstimateItems Reducer', () => {
   let createEstimateItem = (
@@ -10,7 +10,7 @@ describe('EstimateItems Reducer', () => {
     auditType: string = 'Takeoff',
     primaryPayload: string = '[]',
     secondaryPayload: string = ''
-  ): EstimateItemDto => ({
+  ): MEPAuditViewEstimateItemDto => ({
     groupId,
     groupOrder,
     itemId,

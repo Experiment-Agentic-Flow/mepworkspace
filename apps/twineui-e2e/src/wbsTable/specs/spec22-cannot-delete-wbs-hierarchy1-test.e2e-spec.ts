@@ -36,7 +36,8 @@ describe("Cannot delete WBS hierarchy", () => {
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing(WBSGlobals.wbsName);
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
-    await itemsPage.associateOrDissociateACLItemToAWBS(0, 1);
+    await itemsPage.clickWBSTab();
+    await itemsPage.attributeACLItemToWBS(WBSGlobals.wbsName, 3, 2);
   });
 
   beforeEach(async () => {
@@ -51,7 +52,8 @@ describe("Cannot delete WBS hierarchy", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.clickExpandCollapseIcon(0);
-    await itemsPage.associateOrDissociateACLItemToAWBS(0, 0);
+    await itemsPage.clickWBSTab();
+    await itemsPage.attributeACLItemToWBS(WBSGlobals.wbsName, 1, 1);
   })
 
   afterAll(async () => {

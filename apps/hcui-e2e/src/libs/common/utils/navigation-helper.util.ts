@@ -28,7 +28,7 @@ export async function navigateToCloseoutPage(): Promise<void> {
 export async function navigateToSystemsPage(): Promise<void> {
   const systemsPage = new SystemsPage();
 
-  await browser.get(browser.baseUrl + 'estimate-setup/systems');
+  await browser.get(browser.baseUrl + '/estimate-setup/systems');
   await browserWaitUntilElementIsClickable(systemsPage.addSystemButton, 120000);
 }
 
@@ -56,14 +56,14 @@ export async function navigateToSummaryPage(): Promise<void> {
 export async function navigateToDrawingsPage(): Promise<void> {
   const drawingsPage = new DrawingsPage();
 
-  await browser.get(browser.baseUrl + 'estimate-setup/drawings');
+  await browser.get(browser.baseUrl + '/estimate-setup/drawings');
   await browserWaitUntilElementIsClickable(drawingsPage.nextScheduleItemsButton, 1200000);
 }
 
 export async function navigateToScheduleItemsPage(): Promise<void> {
   const drawingsPage = new DrawingsPage();
 
-  await browser.get(browser.baseUrl + 'estimate-setup/scheduleitems');
+  await browser.get(browser.baseUrl + '/estimate-setup/scheduleitems');
   await browserWaitUntilElementIsClickable(drawingsPage.nextSystemsButton, 1200000);
 }
 

@@ -1,11 +1,9 @@
-
   <div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing" (click)="onModalClick($event)" [mepBusy]="!hasImageLoaded" mepBusySize="medium">
     <div id="preview-container" class="image-container">
       <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
       <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
       (load)="imageLoaded()" [ngStyle]="{ 'transform' : 'rotate(' + currentlyPreviewingDrawing.rotation + 'deg)' }"
       [ngClass]="{ 'rotated-image' : currentlyPreviewingDrawing.rotation % 180 != 0 }" />
-
     </div>
   </div>
 
@@ -21,6 +19,7 @@
       (onItemReordered)="itemReordered($event)"
       [noDataText]=""
       [searchEnabled]="true"
+      [pageLoadMode]="scrollBottom"
       class="full-row-reorder"
       searchExpr="name">
 

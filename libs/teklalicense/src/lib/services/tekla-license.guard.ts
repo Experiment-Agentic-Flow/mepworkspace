@@ -49,7 +49,7 @@ export class TeklaLicenseGuard implements CanActivate {
   }
 
   waitForLicenseActivation(): Observable<boolean | UrlTree> {
-    return this.licenseApi.customerClaimAcquired$.pipe(
+    return this.licenseApi.customerLoaded$.pipe(
       watch('wait for license activation', 60),
       filter(acquired => acquired),
       withLatestFrom(this.licenseApi.licenseActive$),

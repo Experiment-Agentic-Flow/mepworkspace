@@ -1,12 +1,12 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
 import { Observable, Subscription, Subject } from "rxjs";
-import { CostDto } from "apps/twineui/src/app/dto/cost";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { CostDto } from "@hcworkspace/twine-persist";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
 import { ItemRow } from "../ItemRowContainer/item-row";
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
+import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { ItemDto, ItemFieldNames } from "@hcworkspace/twine-persist";
 
 import { DataType } from '@grapecity/wijmo'
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
@@ -16,8 +16,8 @@ import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
 //import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryItemService } from '@hcworkspace/twine-persist';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
 import { takeUntil } from "rxjs/operators";
@@ -210,7 +210,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     } else if (entry.fieldName === nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
                     } else if (entry.fieldName === nameof<Item>("takeOffUnit")) {
-                        logic.setupUints(this.itemRow.collections.units);
+                        logic.setUpUnits(this.itemRow.collections.units);
                     } /*else if (entry.fieldName === nameof<Item>("description")) {
                         // Uncomment to compact spaces in description
                         logic.shouldCompactSpaces = false;

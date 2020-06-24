@@ -9,7 +9,7 @@
     <div class="col-xl-2 col-2">
       <div class="final-pricing-subtotal">
         <div>{{ t('subTotal') }}</div>
-        <p> {{ currencySymbol$ | async }}{{ _materialPricingModel.subtotal | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
+        <p> {{ _materialPricingModel.subtotal | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
       </div>
     </div>
     <div class="col-xl-8 col-10">
@@ -41,7 +41,7 @@
         <div class="col-3 col-xl-3">
           <div class="final-pricing-total">
             <div>{{ 'total' | transloco }}</div>
-            <p> {{ currencySymbol$ | async }}{{ _materialPricingModel.total | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
+            <p> {{ _materialPricingModel.total | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
           </div>
         </div>
       </div>

@@ -33,7 +33,7 @@ describe("Unit type and system combobox and its impact on conversion section", (
   });
 
   it("Test02 - The user should be allowed to change the unit type", async () => {
-    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[2]);
+    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[1]);
     expect(await unitsTablePage.getUnitTypeSelectedValue()).not.toBe(jsonUnitsTableData.expectedText.unitType[0]);
   });
 
@@ -63,7 +63,7 @@ describe("Unit type and system combobox and its impact on conversion section", (
 
   it("Test08 - Switching the types between Area, Length, Volume and Weight should not change the respective system value", async () => {
     await unitsTablePage.clickUnitTypeCombobox();
-    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[1]);
+    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[2]);
     expect(await unitsTablePage.getUnitSystemSelectedValue()).toBe(jsonUnitsTableData.expectedText.system[1]);
   });
 

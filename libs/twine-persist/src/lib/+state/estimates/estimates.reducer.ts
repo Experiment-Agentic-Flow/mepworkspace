@@ -1,5 +1,5 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { EstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../../estimates/models/dto/estimate';
 import { EstimateError } from '../../models/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
@@ -15,12 +15,13 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 
 export interface EstimatesState {
-  list: EstimateDto[]; // list of Estimates; analogous to a sql normalized table
-  selectedEstimate?: EstimateDto; // which Estimates record has been selected
+  list: MEPEstimateDto[]; // list of Estimates; analogous to a sql normalized table
+  selectedEstimate?: MEPEstimateDto; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
   error?: EstimateError; // last none error (if any)
   deletedEstimateId?: string;
   createdEstimateId?: string;
+  updated?: MEPEstimateDto;
 }
 
 export interface EstimatesPartialState {
@@ -38,7 +39,8 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        updated: null
       };
       break;
     }
@@ -90,7 +92,8 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
 
       state = {
         ...state,
-        list: [...estimates]
+        list: [...estimates],
+        updated: action.payload
       };
       break;
     }

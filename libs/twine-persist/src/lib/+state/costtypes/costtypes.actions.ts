@@ -2,7 +2,7 @@ import { Action } from '@ngrx/store';
 //import { CostType } from './costtypes.reducer';
 //import { CostType } from './costtypes.reducer';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from '../../costtypes/models/dto/costtype';
 import { JsonPatch } from '../../CrudService';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -37,6 +37,7 @@ export enum CosttypesActionTypes {
   ClearCostTypeError = '[CostType] Clear CostType Error',
   ClearDuplicatedCostType = '[CostType] Clear Duplicated CostType',
   ClearCreatedCostType = '[CostType] Clear Created CostType',
+  ClearUpdatedCostType = '[CostType] Clear Updated CostType',
 
   CostTypeHardDelete = "[Costtypes] Costtypes Hard Delete",
   CostTypeHardDeleted = "[Costtypes] Costtypes Hard Deleted",
@@ -172,9 +173,13 @@ export class CostTypeHardDeleteError implements Action {
   constructor(public payload: any) { }
 }
 
+export class ClearUpdatedCostType implements Action {
+  readonly type = CosttypesActionTypes.ClearUpdatedCostType;
+}
+
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
   | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError | ClearCreatedCostType |
-  RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearDuplicatedCostType;
+  RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearDuplicatedCostType | ClearUpdatedCostType;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -194,6 +199,7 @@ export const fromCosttypesActions = {
   RestoreCostType,
   CostTypeRestored,
   CostTypeRestoreError,
+  ClearUpdatedCostType,
   ClearCostTypeEditError,
   CostTypeHardDelete,
   CostTypeHardDeleted,

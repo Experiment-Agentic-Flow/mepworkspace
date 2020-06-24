@@ -1,6 +1,6 @@
 import { CosttypesAction, CosttypesActionTypes } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from '../../costtypes/models/dto/costtype';
 
 export const COSTTYPES_FEATURE_KEY = 'costtypes';
 
@@ -49,8 +49,11 @@ export interface CosttypesState {
   error?: any; // last none error (if any)
   created?: CostTypeDto;
   createdId?: string | number;
+  updated?: CostTypeDto;
   updatedError?: { costType: CostTypeDto, error: string };
   duplicatedId?: string;
+  duplicated? : CostTypeDto;
+  restoredCostType? : CostTypeDto;
   restoredCostTypeId?: string;
   deletedCostTypeId?: string;
 }
@@ -62,11 +65,14 @@ export interface CosttypesPartialState {
 export const initialCostTypeState: CosttypesState = {
   list: [],
   loaded: false,
+  restoredCostType: undefined,
   restoredCostTypeId: undefined,
   deletedCostTypeId: undefined,
   duplicatedId: undefined,
+  duplicated: undefined,
   createdId: undefined,
   created: undefined,
+  updated: undefined,
   updatedError: undefined,
 };
 
@@ -79,7 +85,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        updated: null
       };
       break;
     }
@@ -99,7 +106,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: costTypeList,
-        loaded: true
+        loaded: true,
+        updated: action.payload
       };
       break;
     }
@@ -128,7 +136,7 @@ export function costtypesReducer(
 
       const updatedCostType = {
         ...costType,
-        isDeleted: true
+        isDeleted: true,
       };
 
       const costTypesList = [...state.list];
@@ -169,7 +177,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: costTypesList,
-        restoredCostTypeId: action.payload.id
+        restoredCostTypeId: action.payload.id,
+        restoredCostType: action.payload
       };
       break;
     }
@@ -177,7 +186,8 @@ export function costtypesReducer(
       state = {
         ...state,
         list: [...state.list, action.payload],
-        duplicatedId: action.payload.id
+        duplicatedId: action.payload.id,
+        duplicated: action.payload
       };
       break;
     }
@@ -191,7 +201,8 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearRestoredCostType: {
       state = {
         ...state,
-        restoredCostTypeId: undefined
+        restoredCostTypeId: undefined,
+        restoredCostType: undefined
       }
       break;
     }
@@ -224,8 +235,17 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearDuplicatedCostType: {
       state = {
         ...state,
-        duplicatedId: undefined
+        duplicatedId: undefined,
+        duplicated: undefined
       }
+      break;
+    }
+    
+    case CosttypesActionTypes.ClearUpdatedCostType: {
+      state = {
+        ...state,
+        updated: undefined
+      };
       break;
     }
   }

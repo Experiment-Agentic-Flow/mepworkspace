@@ -10,7 +10,7 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 
 describe('DrawingListComponent', () => {
 
@@ -72,7 +72,7 @@ describe('DrawingListComponent', () => {
                 BusyStubDirective
             ],
             providers: [
-                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+                { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
                 { provide: StateService, useValue: { canDeleteDrawing() { return of(); } } }
             ]
@@ -136,6 +136,16 @@ describe('DrawingListComponent', () => {
         expect(subject.hasImageLoaded).toBeTruthy();
     });
 
+    it('should not page drawings', () => {
+        subject.drawings = <any>[
+            { id: 'drawing-id-a', name: 'drawing-a' },
+        ]
+
+        fixture.detectChanges();
+
+        expect(subject.drawingsDataSource.paginate()).toBeFalsy();
+    });
+
     describe('drawings input property', () => {
         it('should setup the drawings data source that is sorted to display converting drawings first', () => {
 
@@ -183,6 +193,9 @@ describe('DrawingListComponent', () => {
 
     describe('delete drawing', () => {
         it('should display an info dialog informing the user when the drawing can\'t be deleted.', fakeAsync(() => {
+            const translocoService: TranslocoService = TestBed.get(TranslocoService);
+            const translocoSpy = spyOn(translocoService, 'translate');
+
             const stateService: StateService = TestBed.get(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
@@ -192,15 +205,17 @@ describe('DrawingListComponent', () => {
             flush();
 
             expect(alertSpy).toHaveBeenCalledWith(
-                'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
-                'Remove Drawing');
+              translocoService.translate('drawings.cannotDeleteMessage'),
+              translocoService.translate('drawings.removeDrawing'));
+
+            expect(translocoSpy).toHaveBeenCalledTimes(4);
         }));
 
         it('should NOT display confirmation if the drawing can\'t be deleted.', fakeAsync(() => {
             const stateService: StateService = TestBed.get(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
-            spyOn(dialog, "alert").and.returnValue(Promise.resolve());
+            spyOn(dialog, "alert").and.returnValue(<any>Promise.resolve());
             const customSpy = spyOn(dialog, "custom");
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
@@ -237,7 +252,7 @@ describe('DrawingListComponent', () => {
             stateService.canDeleteDrawing = () => of(true);
 
             spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
-            const drawingsFacade = TestBed.get(DrawingsFacade)
+            const drawingsFacade = TestBed.get(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingsFacade, 'deleteDrawing');
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
@@ -251,7 +266,7 @@ describe('DrawingListComponent', () => {
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
 
             spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(false); } });
-            const drawingFacadeStub = TestBed.get(DrawingsFacade)
+            const drawingFacadeStub = TestBed.get(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
             subject.deleteDrawing(drawingModel);
@@ -265,14 +280,14 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.get(StateService);
             const canDeleteSource$ = new ReplaySubject<boolean>(1);
             stateService.canDeleteDrawing = () => canDeleteSource$;
-           // spyOn(dialog, "alert").and.callFake(()=> {});
+            // spyOn(dialog, "alert").and.callFake(()=> {});
             let busyStub;
 
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" }).then(() => {
                 fixture.detectChanges();
                 busyStub = fixture.debugElement
-                .queryAll(By.directive(BusyStubDirective))
-                .map(e => e.injector.get(BusyStubDirective))[0];
+                    .queryAll(By.directive(BusyStubDirective))
+                    .map(e => e.injector.get(BusyStubDirective))[0];
 
                 expect(busyStub.mepBusy).toBeFalsy();
                 done();
@@ -393,178 +408,180 @@ describe('DrawingListComponent', () => {
             expect(dxListStub.allowItemReordering).toBeTruthy();
         }));
 
-        it('between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
-            const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
-            subject.drawings = <any>[
-                { id: 'drawing-a-page-1', order: 1.0 },
-                { id: 'drawing-a-page-2', order: 1.1 },
-                { id: 'drawing-b-page-1', order: 2.0 },
-            ]
-
-            subject.drawingsDataSource = <any>{ // dx datasource after rendering
-                _items: [
+        describe('Drawing Re-ordering', () => {
+            it('move between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
+                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+                subject.drawings = <any>[
                     { id: 'drawing-a-page-1', order: 1.0 },
                     { id: 'drawing-a-page-2', order: 1.1 },
                     { id: 'drawing-b-page-1', order: 2.0 },
-                ],
-                items() { return this._items }
-            }
+                ]
 
-            const reorderEventData = <any>{ fromIndex: 2, toIndex: 1, itemData: { id: 'drawing-b-page-1', order: 2.0 } };
-            subject.itemReordered(reorderEventData);
+                subject.drawingsDataSource = <any>{ // dx datasource after rendering
+                    _items: [
+                        { id: 'drawing-a-page-1', order: 1.0 },
+                        { id: 'drawing-a-page-2', order: 1.1 },
+                        { id: 'drawing-b-page-1', order: 2.0 },
+                    ],
+                    items() { return this._items }
+                }
 
-            expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', 1.05, 2.0)
-        })
+                const reorderEventData = <any>{ fromIndex: 2, toIndex: 1, itemData: { id: 'drawing-b-page-1', order: 2.0 } };
+                subject.itemReordered(reorderEventData);
 
-        it('between when filtered - should update the drawing order value to be less than the drawing below it and greater than the drawing above it overall', () => {
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
-            const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
-            subject.drawings = <any>[
-                { id: 'drawing-a-page-1', order: 0.0 },
-                { id: 'drawing-b-page-2', order: 0.1 },
-                { id: 'drawing-a-page-3', order: 0.2 },
-                { id: 'drawing-a-page-4', order: 0.3 },
-            ]
+                expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', 1.05, 2.0)
+            });
 
-            subject.drawingsDataSource = <any>{ // dx datasource when filtering on 'drawing-a'
-                _items: [
+            it('move between - should ignore converting drawings when determing a new order', () => {
+                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+                subject.drawings = <any>[
+                    { id: 'drawing-a-page-1', order: 1.0 },
+                    { id: 'drawing-a-page-2', order: 1.1 },
+                    { id: 'drawing-b-page-1', order: 2.0 },
+                ]
+
+                subject.drawingsDataSource = <any>{ // dx datasource after rendering
+                    _items: [
+                        { id: 'drawing-a-page-1', order: 1.0 },
+                        { id: 'drawing-a-page-2', order: 1.1 },
+                        { id: 'drawing-b-page-1', order: 2.0 },
+                    ],
+                    items() { return this._items }
+                }
+
+                const reorderEventData = <any>{ fromIndex: 2, toIndex: 1, itemData: { id: 'drawing-b-page-1', order: 2.0 } };
+                subject.itemReordered(reorderEventData);
+
+                expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', 1.05, 2.0)
+            })
+
+            it('move between when filtered - should update the drawing order value to be less than the drawing below it and greater than the drawing above it overall', () => {
+                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+                subject.drawings = <any>[
                     { id: 'drawing-a-page-1', order: 0.0 },
+                    { id: 'drawing-b-page-2', order: 0.1 },
                     { id: 'drawing-a-page-3', order: 0.2 },
                     { id: 'drawing-a-page-4', order: 0.3 },
-                ],
-                items() { return this._items }
-            }
+                ]
 
-            const reorderEventData = <any>{ fromIndex: 2, toIndex: 1, itemData: { id: 'drawing-a-page-4', order: 0.3 } };
-            subject.itemReordered(reorderEventData);
+                subject.drawingsDataSource = <any>{ // dx datasource when filtering on 'drawing-a'
+                    _items: [
+                        { id: 'drawing-a-page-1', order: 0.0 },
+                        { id: 'drawing-a-page-3', order: 0.2 },
+                        { id: 'drawing-a-page-4', order: 0.3 },
+                    ],
+                    items() { return this._items }
+                }
 
-            expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-4', 0.15, 0.3)
-        })
+                const reorderEventData = <any>{ fromIndex: 2, toIndex: 1, itemData: { id: 'drawing-a-page-4', order: 0.3 } };
+                subject.itemReordered(reorderEventData);
 
-        it('top - should update the drawing order value less than the drawing with the lowest order value overall', () => {
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
-            const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+                expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-4', 0.15, 0.3)
+            })
 
-            subject.drawings = <any>[
-                { id: 'drawing-a-page-1', order: 0.0 },
-                { id: 'drawing-a-page-2', order: 0.1 },
-                { id: 'drawing-b-page-1', order: 1.0 },
-            ]
+            it('move top - should update the drawing order value less than the drawing with the lowest order value overall', () => {
+                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
 
-            subject.drawingsDataSource = <any>{
-                _items: [
+                subject.drawings = <any>[
                     { id: 'drawing-a-page-1', order: 0.0 },
                     { id: 'drawing-a-page-2', order: 0.1 },
                     { id: 'drawing-b-page-1', order: 1.0 },
-                ],
-                items() { return this._items }
-            }
+                ]
 
-            const reorderEventData = <any>{ fromIndex: 2, toIndex: 0, itemData: { id: 'drawing-b-page-1', order: 1.0 } };
-            subject.itemReordered(reorderEventData);
+                subject.drawingsDataSource = <any>{
+                    _items: [
+                        { id: 'drawing-a-page-1', order: 0.0 },
+                        { id: 'drawing-a-page-2', order: 0.1 },
+                        { id: 'drawing-b-page-1', order: 1.0 },
+                    ],
+                    items() { return this._items }
+                }
 
-            expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', -0.001, 1.0)
-        })
+                const reorderEventData = <any>{ fromIndex: 2, toIndex: 0, itemData: { id: 'drawing-b-page-1', order: 1.0 } };
+                subject.itemReordered(reorderEventData);
 
-        it('top when filtered - should update the drawing order value to be less than the second drawing in the filtered list but higher than the drawing above it overall', () => {
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
-            const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+                expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', -0.001, 1.0)
+            })
 
-            subject.drawings = <any>[
-                { id: 'drawing-a-page-1', order: 1.0 },
-                { id: 'drawing-b-page-1', order: 2.1 },
-                { id: 'drawing-b-page-2', order: 2.2 },
-                { id: 'drawing-b-page-3', order: 3.3 },
-            ]
+            it('move top when filtered - should update the drawing order value to be less than the second drawing in the filtered list but higher than the drawing above it overall', () => {
+                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
 
-            subject.drawingsDataSource = <any>{ // dx datasource when filtering on 'drawing-b'
-                _items: [
+                subject.drawings = <any>[
+                    { id: 'drawing-a-page-1', order: 1.0 },
                     { id: 'drawing-b-page-1', order: 2.1 },
                     { id: 'drawing-b-page-2', order: 2.2 },
-                    { id: 'drawing-b-page-3', order: 2.3 },
-                ],
-                items() { return this._items }
-            }
+                    { id: 'drawing-b-page-3', order: 3.3 },
+                ]
 
-            const reorderEventData = <any>{ fromIndex: 2, toIndex: 0, itemData: { id: 'drawing-b-page-3', order: 2.3 } };
-            subject.itemReordered(reorderEventData);
+                subject.drawingsDataSource = <any>{ // dx datasource when filtering on 'drawing-b'
+                    _items: [
+                        { id: 'drawing-b-page-1', order: 2.1 },
+                        { id: 'drawing-b-page-2', order: 2.2 },
+                        { id: 'drawing-b-page-3', order: 2.3 },
+                    ],
+                    items() { return this._items }
+                }
 
-            expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-3', 1.55, 2.3)
-        })
+                const reorderEventData = <any>{ fromIndex: 2, toIndex: 0, itemData: { id: 'drawing-b-page-3', order: 2.3 } };
+                subject.itemReordered(reorderEventData);
 
-        it('bottom - should update the drawing order value to be greater than the last drawing', () => {
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
-            const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+                expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-3', 1.55, 2.3)
+            })
 
-            subject.drawings = <any>[
-                { id: 'drawing-a-page-1', order: 1.0 },
-                { id: 'drawing-a-page-2', order: 1.1 },
-                { id: 'drawing-b-page-1', order: 2.0 },
-            ]
-            subject.drawingsDataSource = <any>{
-                _items: [
-                    { id: 'drawing-a-page-1', order: 1.0 },
-                    { id: 'drawing-a-page-2', order: 1.1 },
-                    { id: 'drawing-b-page-1', order: 2.0 }
-                ],
-                items() { return this._items }
-            }
-            const reorderEventData = <any>{ fromIndex: 0, toIndex: 2, itemData: { id: 'drawing-a-page-1', order: 1.0 } };
-            subject.itemReordered(reorderEventData);
+            it('move bottom - should update the drawing order value to be greater than the last drawing', () => {
+                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
 
-            expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-1', 2.001, 1.0)
-        })
-
-        it('bottom when filtered - should update the drawing order value to be greater than the drawing above it in the filtered list but lower than the drawing below it overall', () => {
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
-            const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
-
-            subject.drawings = <any>[
-                { id: 'drawing-a-page-1', order: 1.1 },
-                { id: 'drawing-a-page-2', order: 1.2 },
-                { id: 'drawing-a-page-3', order: 1.3 },
-                { id: 'drawing-b-page-1', order: 2.0 },
-            ]
-
-            subject.drawingsDataSource = <any>{ // dx datasource when filtering on 'drawing-a'
-                _items: [
-                    { id: 'drawing-a-page-1', order: 1.1 },
-                    { id: 'drawing-a-page-2', order: 1.2 },
-                    { id: 'drawing-a-page-3', order: 1.3 }
-                ],
-                items() { return this._items }
-            }
-
-            const reorderEventData = <any>{ fromIndex: 0, toIndex: 2, itemData: { id: 'drawing-a-page-1', order: 1.1 } };
-            subject.itemReordered(reorderEventData);
-
-            expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-1', 1.65, 1.1)
-        })
-
-        it('between - should ignore converting drawings when determing a new order', () => {
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
-            const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
-            subject.drawings = <any>[
-                { id: 'drawing-a-page-1', order: 1.0 },
-                { id: 'drawing-a-page-2', order: 1.1 },
-                { id: 'drawing-b-page-1', order: 2.0 },
-            ]
-
-            subject.drawingsDataSource = <any>{ // dx datasource after rendering
-                _items: [
+                subject.drawings = <any>[
                     { id: 'drawing-a-page-1', order: 1.0 },
                     { id: 'drawing-a-page-2', order: 1.1 },
                     { id: 'drawing-b-page-1', order: 2.0 },
-                ],
-                items() { return this._items }
-            }
+                ]
+                subject.drawingsDataSource = <any>{
+                    _items: [
+                        { id: 'drawing-a-page-1', order: 1.0 },
+                        { id: 'drawing-a-page-2', order: 1.1 },
+                        { id: 'drawing-b-page-1', order: 2.0 }
+                    ],
+                    items() { return this._items }
+                }
+                const reorderEventData = <any>{ fromIndex: 0, toIndex: 2, itemData: { id: 'drawing-a-page-1', order: 1.0 } };
+                subject.itemReordered(reorderEventData);
 
-            const reorderEventData = <any>{ fromIndex: 2, toIndex: 1, itemData: { id: 'drawing-b-page-1', order: 2.0 } };
-            subject.itemReordered(reorderEventData);
+                expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-1', 2.001, 1.0)
+            })
 
-            expect(reOrderSpy).toHaveBeenCalledWith('drawing-b-page-1', 1.05, 2.0)
-        })
+            it('move bottom when filtered - should update the drawing order value to be greater than the drawing above it in the filtered list but lower than the drawing below it overall', () => {
+                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
+
+                subject.drawings = <any>[
+                    { id: 'drawing-a-page-1', order: 1.1 },
+                    { id: 'drawing-a-page-2', order: 1.2 },
+                    { id: 'drawing-a-page-3', order: 1.3 },
+                    { id: 'drawing-b-page-1', order: 2.0 },
+                ]
+
+                subject.drawingsDataSource = <any>{ // dx datasource when filtering on 'drawing-a'
+                    _items: [
+                        { id: 'drawing-a-page-1', order: 1.1 },
+                        { id: 'drawing-a-page-2', order: 1.2 },
+                        { id: 'drawing-a-page-3', order: 1.3 }
+                    ],
+                    items() { return this._items }
+                }
+
+                const reorderEventData = <any>{ fromIndex: 0, toIndex: 2, itemData: { id: 'drawing-a-page-1', order: 1.1 } };
+                subject.itemReordered(reorderEventData);
+
+                expect(reOrderSpy).toHaveBeenCalledWith('drawing-a-page-1', 1.65, 1.1)
+            })
+        });
     });
 
     describe('begin edit', () => {

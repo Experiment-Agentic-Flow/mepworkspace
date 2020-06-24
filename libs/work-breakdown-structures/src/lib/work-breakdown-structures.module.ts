@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
+import { ModalUrlService } from '@hcworkspace/twine-libraries';
 import { WbsComponent } from './containers/wbs/wbs.component';
 import { WbsItemsContainerComponent } from './components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from './components/wbs-item-row/wbs-item-row.component';
@@ -35,6 +35,6 @@ import { WbsCreateComponent } from './containers/wbs-create/wbs-create.component
 })
 export class WorkBreakdownStructuresModule {
   constructor(modalUrlService: ModalUrlService) {
-    modalUrlService.register(["libraries/costs/create", "libraries/wbs/create"]);
+    modalUrlService.register(["wbs/create"]);
   }
 }

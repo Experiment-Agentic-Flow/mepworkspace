@@ -3,7 +3,9 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
+import { EstiateItemDeleteRequest } from '../../+state/estimate-items/estimate-items.actions';
+import { JsonPatch } from '../../CrudService';
 
 @Injectable({
   providedIn: 'root'
@@ -18,10 +20,20 @@ export class EstimateItemService {
     return this.client.get<any>(`${this.apiUri}/records/${id}`, { headers: this.getHeaders });
   }
 
-  add(value: EstimateItemDto): Observable<any> {
-    return this.client.put<EstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
+  add(value: MEPAuditViewEstimateItemDto): Observable<any> {
+    return this.client.put<MEPAuditViewEstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
   }
 
+  // The minimum stuff
+  update(id: string, patch: JsonPatch): Observable<MEPAuditViewEstimateItemDto> {
+    // Matches server's HttpPatch("records/{id}") PartialUpdate()
+    return this.client.patch<MEPAuditViewEstimateItemDto>(`${this.apiUri}/records/${id}`, patch.items, { headers: this.getHeaders });
+  }
+
+  delete(request: EstiateItemDeleteRequest): Observable<any> {
+    return this.client.delete<any>(`${this.apiUri}/records/${request.estimateId}/${request.itemId}`, { headers: this.getHeaders });
+  }
+  
   private get getHeaders(): HttpHeaders {
     let languageId = localStorage.getItem('languageId');
     this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');

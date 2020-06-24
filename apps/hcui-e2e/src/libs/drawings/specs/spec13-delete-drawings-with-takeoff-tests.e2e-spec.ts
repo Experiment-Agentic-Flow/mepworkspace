@@ -17,25 +17,27 @@ import { navigateToTicksheetPage, navigateToSummaryPage, navigateToDrawingsPage 
 import { addTakeoffItem } from '../../ticksheet/utils/upload-takeoff-item-helper.util';
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 // Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
 describe('Spec13 - Delete drawing with takeoff tests', () => {
     const drawingsPage = new DrawingsPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
-    const takeoffPage = new TakeoffPage();
-    const seeder = new SeedDataUtils();
     const drawingName = 'E1.1 - Trimble WCO';
-    const estimatesPage = new EstimatesPage();
+    const estimatesSetupPage = new EstimateSetupPage();
     const estimateName = generateUniqueName('DeleteDrawingsWithTakeoff');
     const removeDrawingPopUpPage = new RemoveDrawingPopUpPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
+    const secondaryNavigationPage = new SecondaryNavigationPage();
+    const estimateSetupPage = new EstimateSetupPage();
 
     beforeAll(async (done) => {
         await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
-        await drawingsPage.clickSelectSystemButton();
+        await estimateSetupPage.clickSystemsLink();
         await addSystems(['Chilled Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await browser.sleep(2000);

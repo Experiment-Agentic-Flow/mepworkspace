@@ -1,0 +1,36 @@
+<div class="takeoff-list" *transloco="let t; read: 'itemManager'">
+  <dx-tree-list
+    #itemsListView
+    height="100%"
+    id="itemsList"
+    [dataSource]="items"
+    keyExpr="id"
+    [showRowLines]="true"
+    focusedRowEnabled="true">
+    <dxo-sorting mode="none"></dxo-sorting>    
+    <dxo-row-dragging
+      [onDragChange]="onDragChange"
+      [onReorder]="onReorder"
+      [allowReordering]="true"
+      [showDragIcons]="true">
+    </dxo-row-dragging>
+    <dxi-column dataField="name" caption="{{t('description')}}" width="32%"></dxi-column>
+    <dxi-column dataField="material" caption="{{t('material')}}" width="17%"></dxi-column>
+    <dxi-column dataField="jointType" caption="{{t('installType')}}" width="17%"></dxi-column>
+    <dxi-column dataField="itemType" caption="{{t('itemType')}}" width="17%"></dxi-column>
+    <dxi-column dataField="manufacturer" caption="{{t('manufacturer')}}" width="17%"></dxi-column>
+  </dx-tree-list>
+
+  <div class="footer">
+    <div id="input_container">
+      <dx-text-box
+        valueChangeEvent="keyup"
+        class="searchAuditTextBoxFullScreen"
+        id="takeoffListFilterBox"
+        [placeholder]="t('startTypingToFilter')"
+        mode="search"
+      >
+      </dx-text-box>
+    </div>
+  </div>
+</div>

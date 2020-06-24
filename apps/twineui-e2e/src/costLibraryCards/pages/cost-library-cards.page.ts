@@ -247,7 +247,7 @@ export class CostLibraryCardsPage {
   }
 
   public async clickEnableDisableLibrarySharing(indexNumber: number) {
-    await browser.sleep(1000);
+    await browser.sleep(2000);
     await this.clickCLMoreButton(indexNumber);
     let result = await this.costLibrarySharingOption.getText();
     await this.costLibrarySharingOption.get(indexNumber).click();

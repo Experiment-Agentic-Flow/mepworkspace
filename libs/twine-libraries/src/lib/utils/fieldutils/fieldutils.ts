@@ -1,6 +1,6 @@
 import { DataType } from '@grapecity/wijmo';
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { CostCenter } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 
 export class FieldUtils {
     static  getFieldValue(item: Object, fieldName: string): number |string | boolean | Date {

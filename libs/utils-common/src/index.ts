@@ -8,3 +8,4 @@ export * from './lib/services/grid-row-manager/grid-row-manager.service';
 export * from './lib/models/currency.model';
 export * from './lib/services/grid-row-manager/new-row.config';
 export * from './lib/services/grid-row-manager/new-row.model';
+export * from './lib/models/dx-load-message.model';

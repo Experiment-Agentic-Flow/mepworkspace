@@ -8,15 +8,10 @@ import { EffectsModule } from '@ngrx/effects';
 import { SOCKETS_FEATURE_KEY, initialState as socketsInitialState, socketsReducer } from './+state/sockets.reducer';
 import { SocketsEffects } from './+state/sockets.effects';
 import { SocketsConfig } from './config/sockets.config';
-import { CommandBrokerModule } from '@hcworkspace/command-broker';
-
-
-
-
+ 
 @NgModule({
   imports: [
     CommonModule,
-    CommandBrokerModule,
     StoreModule.forFeature(SOCKETS_FEATURE_KEY, socketsReducer, { initialState: socketsInitialState }),
     EffectsModule.forFeature([SocketsEffects])
   ],

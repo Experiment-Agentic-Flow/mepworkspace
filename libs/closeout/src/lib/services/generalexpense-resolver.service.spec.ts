@@ -1,23 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-
 import { GeneralExpenseResolverService } from './generalexpense-resolver.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Subject, BehaviorSubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { CloseoutFacade } from '@hcworkspace/persist';
-let generalExpenseResolverService: GeneralExpenseResolverService;
+
+import { CloseoutFacade, GeneralExpenseLoaded, GeneralExpenseLoadError } from '@hcworkspace/hcui/closeout/data-access';
 describe('GeneralexpenseResolverService', () => {
-  
-  const actions$: Observable<any> = <any>{};
+  let actions$: Subject<any>;
  
   beforeEach(() => {
+    actions$ = new Subject();
     const closeoutFacade: CloseoutFacade = <any>{
       loadGeneralExpense() { },
-      get loadedGeneralExpense$() { return; },
+      loadedGeneralExpense$: new BehaviorSubject(false)
     };
-
-
     const storeStub = {
       dispatch() {}
     }
@@ -32,11 +29,56 @@ describe('GeneralexpenseResolverService', () => {
         provideMockActions(() => actions$)
       ]
     });
-    generalExpenseResolverService = TestBed.get(GeneralExpenseResolverService);
   });
  
   it('should be created', () => {
     const service: GeneralExpenseResolverService = TestBed.get(GeneralExpenseResolverService);
     expect(service).toBeTruthy();
+  });
+
+  it('should call loadGeneralExpense()', () => {
+    // Arrange
+    const service = TestBed.get(GeneralExpenseResolverService);
+    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const loadSpy = spyOn(closeoutFacadeStub, 'loadGeneralExpense');
+
+    // Act
+    service.resolve();
+
+    // Assert
+    expect(loadSpy).toHaveBeenCalled();
+  });
+
+  it('should provide true on action GeneralExpenseLoaded', () => {
+    // Arrange
+    const service = TestBed.get(GeneralExpenseResolverService);
+    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    let hasLoaded = false;
+    service.resolve().subscribe(
+      () => { hasLoaded = true; },
+    );
+
+    // Act
+    actions$.next(new GeneralExpenseLoaded(<any>{}));
+    closeoutFacadeStub.loadedGeneralExpense$.next(true);
+
+    // Assert
+    expect(hasLoaded).toEqual(true);
+  });
+
+  it('should provide error on action GeneralExpenseLoadError', () => {
+    // Arrange
+    const service = TestBed.get(GeneralExpenseResolverService);
+    let hasError = false;
+    service.resolve().subscribe(
+      () => { },
+      () => { hasError = true; }
+    );
+
+    // Act
+    actions$.next(new GeneralExpenseLoadError(<any>{}));
+
+    // Assert
+    expect(hasError).toEqual(true);
   });
 });

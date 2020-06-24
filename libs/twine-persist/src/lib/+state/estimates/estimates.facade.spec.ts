@@ -14,7 +14,7 @@ import { EstimatesState, estimatesReducer, initialEstimatesState } from './estim
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpClientModule } from '@angular/common/http';
-import { EstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 interface TestSchema {
   estimates: EstimatesState;
@@ -35,7 +35,7 @@ describe('EstimatesFacade', () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true
-  ): EstimateDto => ({
+  ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
     estimatorName,

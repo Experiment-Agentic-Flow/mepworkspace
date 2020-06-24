@@ -1,0 +1,116 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { createAction, props } from '@ngrx/store';
+
+import { Property, Manufacturer } from '@hcworkspace/teklamep/shared/data-access-msds';
+import { SelectableProperties, SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
+
+/**
+ * Initialize Filters action
+ */
+export const initializeFilters = createAction('[Filters] Init filters', props<{ editComponent: any }>());
+
+/** Load Fail Action */
+export const displayError = createAction('[General] Error', props<{ newError: any }>());
+
+/** Display warning Action */
+export const displayWarning = createAction(
+  '[General] Warning',
+  props<{ newWarning: { name: string; type: string } }>()
+);
+
+/**
+ * Load Categories Success action
+ */
+export const loadFittingsSuccess = createAction(
+  '[Filters] Load fittings Success',
+  props<{ fittingsList: Array<string>; newFitting: string }>()
+);
+
+/** Change Discipline Action */
+export const changeDiscipline = createAction('[Filters] ChangeDiscipline', props<{ newDiscipline: string }>());
+
+/** Change Fitting Action */
+export const changeFitting = createAction('[Filters] ChangeFitting', props<{ newFitting: string }>());
+
+/** Change Filters Disabled State */
+export const changeFiltersDisabledStatus = createAction(
+  '[Filters] ChangeFiltersDisabledStatus',
+  props<{ newValue: boolean }>()
+);
+
+/** Change ProductLine Action */
+export const changeProductLine = createAction(
+  '[TreeView] ChangeProductLine',
+  props<{ newSelectedProductLine: string }>()
+);
+
+/** Load Manufacturers Success Action */
+export const loadManufacturersSuccess = createAction(
+  '[TreeView] Load manufacturers Success',
+  props<{ manufacturers: Manufacturer[]; noContent: boolean }>()
+);
+
+/** Show Tree View Loading Screen Action */
+export const showTreeViewLoadingScreen = createAction(
+  '[TreeView] Show tree view loading Succes',
+  props<{
+    showTreeViewLoading: boolean;
+    manufacturers: Array<Manufacturer>;
+    noContent: boolean;
+  }>()
+);
+
+/** Show Selectable Properties Loading Screen Action */
+export const showSelectablePropertiesLoadingScreen = createAction(
+  '[SelectableProperties] Show Selectable Properties loading Succes',
+  props<{ showSelectablePropertiesLoading: boolean }>()
+);
+
+/** Load Selectable Properties Content Success Action */
+export const loadSelectablePropertiesContentSuccess = createAction(
+  '[SelectableProperties] Load selectable properties content Success',
+  props<{
+    selectablePropertiesContent: SelectableProperties;
+    components: any[];
+    noContent: boolean;
+  }>()
+);
+
+/** Load Selectable Properties Header Success Action */
+export const loadSelectablePropertiesHeaderSuccess = createAction(
+  '[SelectableProperties] Load selectable properties headers Success',
+  props<{ selectablePropertiesHeader: Property[] }>()
+);
+
+/** Found Trimble Id Action */
+export const foundTrimbleId = createAction('[TrimbleId] Found Trimble ID', props<{ trimbleId: string }>());
+
+export const loadToBeEditedComponent = createAction('[EditComponent] Load Edit Component', props<{ id: string }>());
+
+export const loadToBeEditedComponentSuccess = createAction(
+  '[EditComponent] Load Edit Component Success',
+  props<{ editComponent: any }>()
+);
+
+export const loadToBeEditedComponentFail = createAction(
+  '[EditComponent] Load Edit Component Fail',
+  props<{ errorObject: any; errorType: string }>()
+);
+
+export const changeSelectedItemManufacturer = createAction(
+  '[Selected Item] Change manufacturer',
+  props<{ manufacturer: string }>()
+);
+
+export const changeSelectedItemProductLine = createAction(
+  '[Selected Item] Change productLine',
+  props<{ productLine: string }>()
+);
+
+export const changeSelectedItemProperties = createAction(
+  '[Selected Item] Change Property',
+  props<{ item: SelectedItem }>()
+);

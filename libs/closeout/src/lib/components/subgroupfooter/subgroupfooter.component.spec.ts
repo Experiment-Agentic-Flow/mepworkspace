@@ -2,7 +2,7 @@
 
 import { SubgroupfooterComponent } from './subgroupfooter.component';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { SubContractorGroup } from '@hcworkspace/data-models/estimate-models';
+import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { FeatureToggleModule } from 'ngx-feature-toggle';

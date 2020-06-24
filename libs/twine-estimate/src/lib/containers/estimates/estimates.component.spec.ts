@@ -11,11 +11,11 @@ import { Key } from '@grapecity/wijmo';
 
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
 import { EstimatesComponent } from './estimates.component';
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
-import { EstimateDto, EstimatesFacade, EstimateError } from '@hcworkspace/twine-persist';
+import { EstimateService } from '@hcworkspace/twine-persist';
+import { nameof } from '@hcworkspace/twine-libraries';
+import { MEPEstimateDto, EstimatesFacade, EstimateError } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
 
 describe('EstimatesComponent', () => {
@@ -26,7 +26,7 @@ describe('EstimatesComponent', () => {
     const estimateServiceStub = <any>{
       get() { return of([]); },
       delete(id: string) { return of(true); },
-      update(dto: EstimateDto) { return of(dto); }
+      update(dto: MEPEstimateDto) { return of(dto); }
     }
 
     const estimatesFacadeStub = <any>{
@@ -80,24 +80,24 @@ describe('EstimatesComponent', () => {
   });
 
   it('should handle estimates', () => {
-    component.init([{ name: "Estimate 1", estimatorName: "Joe Estimator", createdDate: new Date(2019, 7, 21), modifiedDate: new Date(2019, 7, 21) } as EstimateDto]);
+    component.init([{ name: "Estimate 1", estimatorName: "Joe Estimator", createdDate: new Date(2019, 7, 21), modifiedDate: new Date(2019, 7, 21) } as MEPEstimateDto]);
     fixture.detectChanges();
 
     const helper = new TestHelper(fixture.debugElement);
-    component.init([{ name: "Estimate 1", estimatorName: "Joe Estimator", createdDate: new Date(2019, 7, 21) } as EstimateDto]);
+    component.init([{ name: "Estimate 1", estimatorName: "Joe Estimator", createdDate: new Date(2019, 7, 21) } as MEPEstimateDto]);
 
     fixture.detectChanges();
     helper.mustHaveIds(['arrow3']);
     expect(component.sortAscending).toBeFalsy();
 
     // Sort again, to be ascending
-    let sortBy = nameof<EstimateDto>('modifiedDate');
+    let sortBy = nameof<MEPEstimateDto>('modifiedDate');
     component.sort(sortBy);
     fixture.detectChanges();
     expect(component.sortAscending).toBeTruthy();
 
     // Sort by name twice
-    sortBy = nameof<EstimateDto>('name');
+    sortBy = nameof<MEPEstimateDto>('name');
     component.sort(sortBy);
     component.onKeyUpColumnHeader({ keyCode: Key.Escape } as KeyboardEvent, sortBy);
     fixture.detectChanges();
@@ -108,7 +108,7 @@ describe('EstimatesComponent', () => {
     expect(component.showSortIcon(sortBy)).toBeTruthy();
     helper.mustHaveIds(['arrow1']);
 
-    sortBy = nameof<EstimateDto>('estimatorName');
+    sortBy = nameof<MEPEstimateDto>('estimatorName');
     component.sort(sortBy);
     component.onKeyUpColumnHeader({ keyCode: Key.Enter } as KeyboardEvent, sortBy);
     fixture.detectChanges();
@@ -119,7 +119,7 @@ describe('EstimatesComponent', () => {
 
   it('can delete', () => {
     const helper = new TestHelper(fixture.debugElement);
-    component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
+    component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as MEPEstimateDto];
 
     // Click Delete
     component.moreClicked(component.estimates[0].id);
@@ -204,7 +204,7 @@ describe('EstimatesComponent', () => {
   })
 
   it('should show snackbar', () => {
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.id = "2"
     component.showSnackbar('deleted successfully', SnackbarEntryActionType.Undo, estimate);
     fixture.detectChanges();
@@ -214,14 +214,14 @@ describe('EstimatesComponent', () => {
   it('sortByColumn with "name" if sortAscending is true', () => {
     component.sortColumn = "name";
     component.sortAscending = true;
-    component.estimates = [new EstimateDto(), new EstimateDto()]
+    component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()]
     component.sortByColumn();
     fixture.detectChanges();
     expect(component.estimates[0].name).toBeFalsy();
 
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.name = "est name";
-    let estimate1 = new EstimateDto();
+    let estimate1 = new MEPEstimateDto();
     estimate1.name = "estimate name";
     component.estimates = [estimate, estimate1]
     component.sortByColumn();
@@ -232,14 +232,14 @@ describe('EstimatesComponent', () => {
   it('sortByColumn with "name" if sortAscending is false', () => {
     component.sortColumn = "name";
     component.sortAscending = false;
-    component.estimates = [new EstimateDto(), new EstimateDto()]
+    component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()]
     component.sortByColumn();
     fixture.detectChanges();
     expect(component.estimates[0].name).toBeFalsy();
 
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.name = "est name";
-    let estimate1 = new EstimateDto();
+    let estimate1 = new MEPEstimateDto();
     estimate1.name = "estimate name";
     component.estimates = [estimate, estimate1]
     component.sortByColumn();
@@ -250,14 +250,14 @@ describe('EstimatesComponent', () => {
   it('sortByColumn with "estimatorName" if sortAscending is true', () => {
     component.sortColumn = "estimatorName";
     component.sortAscending = true;
-    component.estimates = [new EstimateDto(), new EstimateDto()]
+    component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()]
     component.sortByColumn();
     fixture.detectChanges();
     expect(component.estimates[0].estimatorName).toBeFalsy();
 
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.estimatorName = "test estimator";
-    let estimate1 = new EstimateDto();
+    let estimate1 = new MEPEstimateDto();
     estimate1.estimatorName = "test estimator name"
     component.estimates = [estimate, estimate1]
     component.sortByColumn();
@@ -268,14 +268,14 @@ describe('EstimatesComponent', () => {
   it('sortByColumn with "estimatorName" if sortAscending is false', () => {
     component.sortColumn = "estimatorName";
     component.sortAscending = false;
-    component.estimates = [new EstimateDto(), new EstimateDto()]
+    component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()]
     component.sortByColumn();
     fixture.detectChanges();
     expect(component.estimates[0].estimatorName).toBeFalsy();
 
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.estimatorName = "test estimator";
-    let estimate1 = new EstimateDto();
+    let estimate1 = new MEPEstimateDto();
     estimate1.estimatorName = "test estimator name"
     component.estimates = [estimate, estimate1]
     component.sortByColumn();
@@ -286,14 +286,14 @@ describe('EstimatesComponent', () => {
   it('sortByColumn with "modifiedDate" if sortAscending is true', () => {
     component.sortColumn = "modifiedDate";
     component.sortAscending = true;
-    component.estimates = [new EstimateDto(), new EstimateDto()]
+    component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()]
     component.sortByColumn();
     fixture.detectChanges();
     expect(component.estimates[0].modifiedDate).toBeFalsy();
 
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.modifiedDate = new Date(2019, 7, 21);
-    let estimate1 = new EstimateDto();
+    let estimate1 = new MEPEstimateDto();
     estimate1.modifiedDate = new Date(2019, 7, 21)
     component.estimates = [estimate, estimate1]
     component.sortByColumn();
@@ -304,14 +304,14 @@ describe('EstimatesComponent', () => {
   it('sortByColumn with "modifiedDate" if sortAscending is false', () => {
     component.sortColumn = "modifiedDate";
     component.sortAscending = false;
-    component.estimates = [new EstimateDto(), new EstimateDto()]
+    component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()]
     component.sortByColumn();
     fixture.detectChanges();
     expect(component.estimates[0].modifiedDate).toBeFalsy();
 
-    let estimate = new EstimateDto();
+    let estimate = new MEPEstimateDto();
     estimate.modifiedDate = new Date(2019, 7, 21);
-    let estimate1 = new EstimateDto();
+    let estimate1 = new MEPEstimateDto();
     estimate1.modifiedDate = new Date(2019, 7, 21)
     component.estimates = [estimate, estimate1]
     component.sortByColumn();

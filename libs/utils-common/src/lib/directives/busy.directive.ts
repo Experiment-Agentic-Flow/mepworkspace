@@ -8,32 +8,12 @@ export class BusyDirective implements OnChanges {
   constructor(elementRef: ElementRef, private renderer: Renderer2) {
     this.background = renderer.createElement('div');
     renderer.setAttribute(this.background, 'data-test', 'mep-busy-background');
-    
-    this.setStyle(this.background, {
-      position: 'absolute',
-      top: '0',
-      right: '0',
-      bottom: '0',
-      left: '0',
-      zIndex: '10000',
-      opacity: '0.4',
-      backgroundColor: '#EEEEEE'
-    });
+    renderer.setAttribute(this.background, 'class', 'mep-busy-background');
+
 
     this.spinner = renderer.createElement('div');
     renderer.setAttribute(this.spinner, 'data-test', 'mep-busy-spinner');
-    this.setStyle(this.spinner, {
-      position: 'absolute',
-      top: '5px',
-      left: '5px',
-      bottom: '5px',
-      right: '5px',
-      zIndex: '10001',
-      backgroundImage: `url('/assets/images/yellowSpinner.gif')`,
-      backgroundRepeat: 'no-repeat',
-      backgroundPositionX: '50%',
-      backgroundSize: 'contain'
-    });
+    renderer.setAttribute(this.spinner, 'class', 'mep-busy-spinner');
 
     this.setSpinnerSize(this.mepBusySize);
     this.setSpinnerPosition(this.mepBusyPosition);

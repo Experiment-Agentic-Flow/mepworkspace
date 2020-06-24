@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { ContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/data-models/estimate-models'
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { ContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access'
 import { SubaddgroupComponent } from './subaddgroup.component'
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -9,12 +9,30 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
   let fixture: ComponentFixture<SubaddgroupComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
-  closeoutFacadeStub = <any> {
+  const closeoutFacadeStub = <any> {
     sub$: of(),
     updateSub() {},
     saveSub() {}
   };
+
+  const dummyContractPayload: ContractPayloadModel = {
+    id: null,
+    estimateId: null,
+    groups: []
+  }
+
+  const dummySubContractorGroupSingle: SubContractorGroup = {
+    id: null,
+    name: '',
+    subtotal: 0,
+    tax: 0,
+    markup: 0,
+    overhead: 0,
+    calculated: false,
+    subContractors: null,
+    total: 0,
+    deleted: false
+  }
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
@@ -49,64 +67,71 @@ describe('SubaddgroupComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit()', ()=>{
+    it('contractPayLoadModelAsync.subscribe should set a value on contractPayloadModel', ()=>{
+      // Arrange
+      const expected = 'def456';
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: expected };
 
-  it('should save', () => {
+      // Act
+      component.contractPayLoadModelAsync = of(dummyContractPayloadWithId);
+      component.ngOnInit();
+      fixture.detectChanges();
 
-  const subject: SubaddgroupComponent = TestBed.get(SubaddgroupComponent);
+      // Assert
+      expect(component.contractPayloadModel.id).toEqual(expected);
+    });
 
+    it('contractPayLoadModelAsync.subscribe should NOT set a new value on contractPayloadModel', ()=>{
+      // Arrange
+      const expected = 'ghi789';
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: expected };
+      component.contractPayloadModel = dummyContractPayloadWithId;
 
+      // Act
+      component.contractPayLoadModelAsync = of(null);
+      component.ngOnInit();
+      fixture.detectChanges();
 
-    class ContractPayloadModelMock implements ContractPayloadModel{
-      id: null;
-      estimateId: string;
-      groups: SubContractorGroup[];
-    }
-
-    class ContractPayloadModelMockWithID implements ContractPayloadModel{
-      id: '123';
-      estimateId: string;
-      groups: SubContractorGroup[];
-    }
-
-    class SubContractorGroupListMock implements SubContractorGroup{
-      id: string;
-      name: string;
-      subtotal: number;
-      tax: number;
-      markup: number;
-      overhead: number;
-      calculated: boolean;
-      subContractors: SubContractor[];
-      total: number;
-      deleted: boolean;
-
-
-    }
-    spyOn(closeoutFacadeStub, 'saveSub').and.returnValue( null);
-    spyOn(closeoutFacadeStub, 'updateSub').and.returnValue( null);
-    subject.addSubContractorGroupClick();
-    subject.contractPayloadModel = new ContractPayloadModelMock();
-    subject.contractPayloadModel.groups = new Array<SubContractorGroupListMock>();
-    fixture.detectChanges();
-     //expect(closeoutFacadeStub.saveSub).toHaveBeenCalled();
-
-     subject.contractPayloadModel = new ContractPayloadModelMockWithID();
-     subject.contractPayloadModel.groups = new Array<SubContractorGroupListMock>();
-
-     fixture.detectChanges();
-     expect(subject.contractPayloadModel.groups).toBeTruthy();
+      // Assert
+      expect(component.contractPayloadModel.id).toEqual(expected);
+    });
 
   })
 
-  // addSubContractorGroupClick() {
-  //   this.groups.push(this.subContractorGroupSingle);
-  //   if (!this.contractPayloadModel.id) {
-  //     this.closeoutFacade.saveSub(this.contractPayloadModel);
-  //   }
-  //   else {
-  //     this.closeoutFacade.updateSub(this.subContractorGroupSingle);
-  //   }
-  // }
+  describe('addSubContractorGroupClick()', ()=>{
+    it('should save', ()=>{
+      // Arrange
+      component.contractPayloadModel = dummyContractPayload;
+      component.subContractorGroupSingle = dummySubContractorGroupSingle;
+      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const saveSpy = spyOn(closeoutFacadeStub, 'saveSub');
+
+      // Act
+      component.addSubContractorGroupClick();
+      fixture.detectChanges();
+
+      // Assert
+      expect(saveSpy).toHaveBeenCalledWith(dummyContractPayload);
+    });
+
+    it('should update', ()=>{
+      // Arrange
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' }
+      component.contractPayloadModel = dummyContractPayloadWithId;
+      component.subContractorGroupSingle = dummySubContractorGroupSingle;
+      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const updateSpy = spyOn(closeoutFacadeStub, 'updateSub');
+
+      // Act
+      component.addSubContractorGroupClick();
+      fixture.detectChanges();
+
+      // Assert
+      expect(updateSpy).toHaveBeenCalledWith(dummySubContractorGroupSingle);
+    });
+
+  })
 
   it('should translate Add Group title when SubAddGroup component is created', () => {
     const translocoService = TestBed.get(TranslocoService);

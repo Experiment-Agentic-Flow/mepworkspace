@@ -13,7 +13,7 @@ import { UnitsEffects } from './units.effects';
 import { LoadUnits, UnitsLoaded, CreateUnit, UnitCreated, UnitsError, UnitEdit, UnitEdited, DeleteUnit, UnitDeleted, RestoreUnit, UnitRestored } from './units.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitService } from '../../units/service/units.service';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
 
 describe('UnitsEffects', () => {

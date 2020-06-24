@@ -227,6 +227,7 @@ export class WBSCreationPage {
     await browser.driver.switchTo().activeElement().clear();
     await this.wbsHierarchyLevelsInput.sendKeys(userInput);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await browser.sleep(2000);
 
     if (userInput > 7) {
       await waitForTextToBePresentInElement(this.wbsHierarchyLevelsInput, WBSGlobals.wbsHierarchyLevels);

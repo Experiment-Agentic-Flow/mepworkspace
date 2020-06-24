@@ -1,5 +1,5 @@
 import { CostLibrariesAction, CostLibrariesActionTypes } from './costlibraries.actions';
-import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
+import { CostCenterDto } from 'libs/twine-persist/src/lib/costcenters/models/dto/costcenter';
 
 export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 
@@ -51,6 +51,7 @@ export interface CostLibrariesState {
   spreadsheet?: LibraryForSpreadsheet;
   // Which library is just created? It's different than selectedId
   createdId?: string | number;
+  created?: CostLibrary
 }
 
 export interface CostLibrariesPartialState {
@@ -59,7 +60,8 @@ export interface CostLibrariesPartialState {
 
 export const initialState: CostLibrariesState = {
   costLibraryList: [],
-  loaded: false
+  loaded: false,
+  created: undefined,
 };
 
 export function costLibrariesReducer(
@@ -79,7 +81,8 @@ export function costLibrariesReducer(
       state = {
         ...state,
         costLibraryList: [...state.costLibraryList, action.payload],
-        createdId: action.payload.id
+        createdId: action.payload.id,
+        created: action.payload
       };
       //console.log("CL created:", action.payload.id);
       break;

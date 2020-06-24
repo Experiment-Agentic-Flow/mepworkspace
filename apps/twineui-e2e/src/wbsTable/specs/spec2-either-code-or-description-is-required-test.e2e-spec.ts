@@ -47,7 +47,7 @@ describe("Blank code field validations", () => {
   });
 
   it("Test05 - Add level 2 button should be in the disabled state when there is an error in either the WBS code or description field @smoke", async () => {
-    expect(await wbsItemsPage.isAddChildLevelButtonEnabled(0)).toBe(true);
+    expect(await wbsItemsPage.isAddChildLevelButtonEnabled(0)).toBe(false);
   });
 
   it("Test06 - The user should be allowed to access other components in the page when there is an error in either the WBS code or description field", async () => {
@@ -57,6 +57,11 @@ describe("Blank code field validations", () => {
 
   it("Test07 - Make sure that the required field error is still retained with either the WBS code or description field", async () => {
     expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(true);
+  });
+
+  it("Test08 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await wbsItemsPage.IsDescriptionFieldBorderBottomRed()).toBe(false);
   });
 
 });

@@ -3,11 +3,15 @@ export interface IFeatureToggle {
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
+  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TRUEST_ITEMMANAGER: boolean;
   TruEst_TakeoffListMgmt: boolean;
+  TruEst_Application_Settings: boolean;
+  TruEst_Dev_ShowSwissRegion: boolean;
+  TruEst_ContentSearch: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -16,11 +20,15 @@ export class FeatureToggleData implements IFeatureToggle {
   BreakdownFactor: boolean;
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
+  TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TRUEST_ITEMMANAGER: boolean;
   TruEst_TakeoffListMgmt: boolean;
+  TruEst_Application_Settings: boolean;
+  TruEst_Dev_ShowSwissRegion: boolean;
+  TruEst_ContentSearch: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -29,9 +37,13 @@ export const initialFeatureData: FeatureToggleData = {
   BreakdownFactor: false,
   TruestEventLog: false,
   TruEst_UKLicense: false,
+  TruEst_SwissLicense: false,
   TruEst_MCAA_Labor: false,
   TruEst_Schedule_Items: false,
   TruEst_Takeoff_FullPricing: false,
   TRUEST_ITEMMANAGER: false,
-  TruEst_TakeoffListMgmt: false
+  TruEst_TakeoffListMgmt: false,
+  TruEst_Application_Settings: false,
+  TruEst_Dev_ShowSwissRegion: false,
+  TruEst_ContentSearch: false
 }

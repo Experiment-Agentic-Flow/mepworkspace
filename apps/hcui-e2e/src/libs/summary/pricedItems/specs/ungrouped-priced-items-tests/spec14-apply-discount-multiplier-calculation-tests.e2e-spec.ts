@@ -21,7 +21,7 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "1",
+            fittingEntryId: "281",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -36,7 +36,7 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: "281",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -51,7 +51,7 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "282",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -66,7 +66,7 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
         },
         {
             id: '3',
-            fittingEntryId: "3",
+            fittingEntryId: "283",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -81,7 +81,7 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
         },
         {
             id: '4',
-            fittingEntryId: "2",
+            fittingEntryId: "284",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -98,7 +98,7 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
         },
         {
             id: '5',
-            fittingEntryId: "2",
+            fittingEntryId: "284",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',

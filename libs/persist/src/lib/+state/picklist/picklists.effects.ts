@@ -12,7 +12,7 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
          DeleteSystem, DeleteSystemDeleted, DeleteSystemDeleteError, LoadPicklistsForTenant, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant,
           CreateNewJobItem,
           CreateNewItemError} from './picklists.actions';
-import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
+import { TicksheetService } from '../../services/ticksheet.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as ScheduleItemActions from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.actions';
 import { PicklistsFacade } from './picklists.facade';
@@ -195,7 +195,7 @@ export class PicklistsEffects {
       run: (action: ItemSizeSelected, state: any) => {
         const itemId = state.picklists.selectedTakeoffItemId;
         const estimateId = state.estimates.selectedId;
-        // return new SelectedItemPriceLoaded(  {'fittingId': itemId, 'price': 1, 'labor': 1, 'itemSize': action.size, 'key': action.key}, action.size ); 
+        // return new SelectedItemPriceLoaded(  {'fittingId': itemId, 'price': 1, 'labor': 1, 'itemSize': action.size, 'key': action.key}, action.size );
 
         return this.itemService.getFittingPricing(itemId, action.key, action.size, estimateId).pipe(map (data => {
           return new SelectedItemPriceLoaded(data, action.size);

@@ -12,6 +12,7 @@ import {
   AfterViewInit
 } from '@angular/core';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, MEPCanvas, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 
 @Component({
@@ -21,7 +22,7 @@ import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CAN
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   // tslint:disable-next-line:no-shadowed-variable
-  constructor(@Inject(MEPCanvas) public MEPCanvas: IMEPCanvas) {}
+  constructor(@Inject(MEPCanvas) public MEPCanvas: IMEPCanvas, private translocoService: TranslocoService) {}
 
   @Input() userSettings: any;
   @Input() appSettings: any;
@@ -77,7 +78,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       allowCanvasEdits: false,
       showStaticContextMenu: false,
       // one callback to rule them all
-      callback: this.callbackDelegate
+      callback: this.callbackDelegate,
+      perimeter: this.translocoService.translate('canvas.perimeter'),
+      area: this.translocoService.translate('canvas.area'),
+      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText')
     };
 
     this.MEPCanvas.init(this.options);

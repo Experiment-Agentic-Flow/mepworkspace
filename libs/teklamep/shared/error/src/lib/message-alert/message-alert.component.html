@@ -1,0 +1,51 @@
+<ng-container *transloco="let t">
+  <div class="alert-container">
+    <div *ngIf="keyError" class="alert alert-dismissible" [ngClass]="errorType" role="alert">
+      <i
+        [ngClass]="{
+          'fas fa-exclamation-circle': errorType === 'error',
+          'fa fa-exclamation-triangle': errorType == 'warning'
+        }"
+        aria-hidden="true"
+      ></i>
+
+      <div class="text-message">
+        <span>{{ t(errorName + '.message') }}</span>
+        <a [attr.href]="toRedirectUrl" class="alert-link">{{ t(errorName + '.linkMessage') }}</a>
+      </div>
+      <button
+        id="alertErrorButton"
+        *ngIf="errorType == 'warning'"
+        type="button"
+        class="close"
+        (click)="closeWebAdressNotFoundWarning()"
+        aria-label="Close"
+        aria-hidden="true"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div
+      *ngFor="let warning of keyWarning | keyvalue"
+      class="alert alert-dismissible"
+      [ngClass]="warning.value.type"
+      role="alert"
+    >
+      <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+      <div class="text-message">
+        <span>{{ t(warning.value.name + '.message') }}</span>
+      </div>
+      <button
+        id="alertWarningButton"
+        type="button"
+        class="close"
+        aria-label="Close"
+        aria-hidden="true"
+        (click)="closeWarning(warning.key)"
+      >
+        &times;
+      </button>
+    </div>
+  </div>
+</ng-container>

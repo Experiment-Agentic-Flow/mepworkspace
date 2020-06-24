@@ -1,0 +1,15 @@
+<div class="row" *transloco="let t; read:'contentSearch.defaultComponents.searchBar'">
+  <div class="col pr-2">
+    <div class="input-group">
+      <div class="input-group-prepend">
+        <span class="input-group-text" id="contentSearchIcon"><i class="fa fa-search"></i></span>
+      </div>
+      <input type="text" id="contentSearchInput" class="form-control" [(ngModel)]="searchText"
+        placeholder="{{ t('searchTextPlaceHolder') }}" aria-describedby="contentSearchIcon" (keyup.enter)="onSearch()">
+    </div>
+  </div>
+  <div class="col-auto">
+    <button type="button" id="btnSearch" class="btn btn-secondary search-button" (click)="onSearch()"> {{ t('search') }}
+    </button>
+  </div>
+</div>

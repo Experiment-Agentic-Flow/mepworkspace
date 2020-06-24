@@ -17,12 +17,16 @@ import {
   ValidationError,
   RequestTrial,
   TrialRequestSuccess,
-  TrialRequestError
+  TrialRequestError,
+  InitialFeatureFlagSuccess,
+  RequestInitialFeatureFlags
 } from './license.actions';
 import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { RemoveCustomerClaim } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
+import { MepFeatureService } from '@hcworkspace/mepfeature';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class LicenseEffects {
@@ -99,10 +103,30 @@ export class LicenseEffects {
     ))
   );
 
+  @Effect()
+  requestFlagsWithoutGroup$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.RequestInitialFeatureFlags),
+    map((action: RequestInitialFeatureFlags) => action),
+    switchMap(() => this.mepFeatureService.requestFeatureFlags().pipe(
+      map(data => {
+        if (data) {
+          const featureData: FeatureToggleData = initialFeatureData;
+          data.forEach(function (item) {
+            featureData[item] = true;
+          });
+          return new InitialFeatureFlagSuccess(featureData);
+        }
+      }
+      ),
+      catchError(error => of(new LicenseLoadError(error)))
+    ))
+  );
+
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<LicenseState>,
     private restlicenseService: RestLicenseService,
     private restestimateService: RestEstimateService,
+    private mepFeatureService: MepFeatureService
   ) { }
 }

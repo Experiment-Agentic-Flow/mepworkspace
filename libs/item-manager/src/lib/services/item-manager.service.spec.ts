@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import {TakeoffList} from '../models/takeoff-list.model';
 import { ItemManagerService } from './item-manager.service';
 import { ItemManagerConfig } from '../config/item-manager.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -17,5 +18,52 @@ describe('ItemManagerService', () => {
   it('should be created', () => {
     const service: ItemManagerService = TestBed.get(ItemManagerService);
     expect(service).toBeTruthy();
+  });
+
+  describe('Load Takeoff Lists', () => {
+    it('should emit the Takeoff Lists when successfully fetched from API endpoint', () => {
+      const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
+      config.itemManagerURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ItemManagerService = TestBed.get(ItemManagerService);
+
+      subject.loadTakeoffLists().subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/takeofflists');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('Save Takeoff Lists', () => {
+    it('should emit the added takeoff list', () =>{
+      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
+      const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
+      config.itemManagerURI = 'http://itemmanager.service/itemmanager';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ItemManagerService = TestBed.get(ItemManagerService);
+
+      subject.saveTakeoffList(<any> mockTakeoffList).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/itemmanager');
+      expect(req.request.method).toEqual('POST');
+    })
+  });
+
+  describe('Edit Takeoff Lists', () => {
+    it('should emit the edited takeoff list', () =>{
+      let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
+      const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
+      config.itemManagerURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ItemManagerService = TestBed.get(ItemManagerService);
+
+      subject.editTakeoffList(mockTakeoffList).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/takeofflist');
+      expect(req.request.method).toEqual('PUT');
+    })
   });
 });

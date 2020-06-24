@@ -1,6 +1,0 @@
-﻿<!DOCTYPE html>
-<div class="flexRowFill panel-toolbar">
-    <i class="material-icons chevron" (click)="toolbarClick('toggle')">chevron_left</i>
-    <!--TODO add extra chevron to make double chevron per design-->
-    <i class="columnIcon material-icons" [ngClass]="{'selected': item.visible}" (click)="toolbarClick(item.name, $event)" *ngFor="let item of items">{{ item.icon }}</i>
-</div>

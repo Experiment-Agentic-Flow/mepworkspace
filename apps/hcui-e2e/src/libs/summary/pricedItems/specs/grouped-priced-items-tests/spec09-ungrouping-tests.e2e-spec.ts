@@ -19,7 +19,7 @@ describe('Spec09 - Grouped Priced Items - Ungrouping Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "1",
+            fittingEntryId: "091",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
@@ -31,11 +31,12 @@ describe('Spec09 - Grouped Priced Items - Ungrouping Tests', () => {
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog: 'e2e'
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: "091",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -47,11 +48,12 @@ describe('Spec09 - Grouped Priced Items - Ungrouping Tests', () => {
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1.000,
-            netPrice: 2999.99
+            netPrice: 2999.99,
+            catalog: 'e2e'
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "091",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -63,11 +65,12 @@ describe('Spec09 - Grouped Priced Items - Ungrouping Tests', () => {
             unitPrice: 4589.99,
             unitLabor: 2.333,
             discountMultiplier: 1.000,
-            netPrice: 4589.99
+            netPrice: 4589.99,
+            catalog: 'e2e'
         },
         {
             id: '3',
-            fittingEntryId: "3",
+            fittingEntryId: "092",
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
@@ -79,7 +82,8 @@ describe('Spec09 - Grouped Priced Items - Ungrouping Tests', () => {
             unitPrice: 49.99,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
-            netPrice: 49.99
+            netPrice: 49.99,
+            catalog: 'e2e'
         },
     ]
 

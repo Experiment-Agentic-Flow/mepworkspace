@@ -6,6 +6,7 @@ import { Observable, throwError } from 'rxjs';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +15,7 @@ export class HttpinterceptService implements HttpInterceptor {
   private token: string;
   private license: TrimbleLicense;
 
-  constructor(private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade) {
+  constructor(private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade, private translocoService: TranslocoService) {
     this.authFacade.token$.pipe(
     ).subscribe(data => {
       this.token = data;
@@ -34,18 +35,23 @@ export class HttpinterceptService implements HttpInterceptor {
       skipLicense = request.headers.has("skipLicense");
     }
 
+    let currentLang = this.translocoService.getActiveLang();
+
+
     if (this.license && this.token && !skipLicense) {
       finalRequest = request.clone({
         setHeaders: {
           'Authorization': this.token,
-          'x-licenseid': this.license.id
+          'x-licenseid': this.license.id,
+          'Accept-Language': currentLang
         },
       });
     }
     else if (this.token) {
       finalRequest = request.clone({
         setHeaders: {
-          'Authorization': this.token
+          'Authorization': this.token,
+          'Accept-Language': currentLang
         },
       });
     }

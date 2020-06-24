@@ -92,3 +92,7 @@
 :host ::ng-deep  #gridRentalEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
   border-color: transparent;  
 }
+
+:host ::ng-deep #gridRentalEquipment .dx-datagrid-headers table td div.dx-datagrid-text-content {
+  white-space: normal;
+}

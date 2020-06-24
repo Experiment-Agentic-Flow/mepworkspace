@@ -142,7 +142,9 @@
     background-color: $blue_light;
     color: $white;
     border-radius: 2px;
-    width: 150px;
+    max-width: 200px;
+    min-width: 150px;
+    width: auto;
     margin: auto;
 
     &:hover {

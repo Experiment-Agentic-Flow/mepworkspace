@@ -1,0 +1,127 @@
+@import '../../../../../shared/styles/colors.scss';
+.list-container {
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+
+  .loading-screen-container {
+    margin-top: 20px;
+    position: absolute;
+    height: calc(100% - 20px);
+    width: 100%;
+    overflow: hidden;
+    background-color: $col_white;
+    border: 1px solid $col_gray_1;
+    z-index: 10;
+  }
+  .filter-label {
+    height: 16px;
+    color: $col_trimble_gray;
+    font-size: 12px;
+    line-height: 16px;
+    margin-bottom: 4px;
+  }
+
+  ::ng-deep #gridContainer {
+    height: calc(100% - 20px);
+    border: 1px solid $col_gray_1;
+
+    .dx-freespace-row {
+      display: none;
+    }
+    .dx-row {
+      &:last-child {
+        & > tr {
+          &:nth-last-child(2) {
+            & > td {
+              padding-bottom: 8px !important;
+            }
+          }
+        }
+      }
+    }
+
+    .dx-row:not(.dx-freespace-row) {
+      border-bottom: 1px solid $col_gray_1;
+      &:hover {
+        background-color: $col_trimble_blue_light;
+        & > tr:not(:first-child) {
+          & > td {
+            &:first-child {
+              color: $col_white;
+              opacity: 0.75;
+            }
+            color: $col_white;
+          }
+        }
+      }
+
+      & > tr {
+        & > td {
+          vertical-align: middle;
+          padding: 0;
+          font-size: 12px;
+          line-height: 16px;
+          font-family: 'Segoe UI', sans-serif;
+          color: $col_trimble_gray;
+          &:first-child {
+            color: $col_gray_7;
+          }
+          & > img {
+            height: 64px;
+            width: 72px;
+            padding-left: 8px;
+          }
+          &.grayColor {
+            color: $col_gray_3 !important;
+          }
+        }
+
+        &:nth-child(2) {
+          & > td {
+            padding-top: 8px;
+          }
+        }
+
+        &:last-child {
+          & > td {
+            padding-bottom: 8px;
+          }
+        }
+      }
+
+      &.selected-item {
+        background-color: $col_trimble_blue_mid;
+        & > tr:not(:first-child) {
+          & > td {
+            color: $col_white;
+            &:first-child {
+              opacity: 0.75;
+            }
+          }
+        }
+      }
+    }
+
+    .dx-datagrid {
+      .dx-scrollable-content {
+        padding-bottom: 0px;
+      }
+
+      .dx-datagrid-nodata {
+        color: $col_gray_3;
+        font-size: 12px;
+        font-style: italic;
+      }
+
+      .dx-column-lines > td {
+        border: none;
+      }
+    }
+    .productListDetail {
+      padding-right: 10px !important;
+    }
+  }
+}

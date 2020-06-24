@@ -1,12 +1,13 @@
 {
   "textInput": {
-    "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
+    "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;<>?,./",
     "singleNumeric": "1",
     "leadingTrailingSpace": "  Twine  Est  ",
     "delete": "delete",
     "remove": "remove",
     "decimalValue": "77.86",
     "deleteWithLeadingTrailingSpace": "  delete  ",
+    "removeWithLeadingTrailingSpace": "  remove  ",
     "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
     "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
     "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr",
@@ -52,15 +53,21 @@
     "selectedChipBgColor": "rgb(64, 178, 226)",
     "deselectedChipBgColor": "rgb(234, 234, 239)",
     "deleteConfirmModalOkButtonEnabled": "rgb(0, 67, 123)",
-    "deleteConfirmModalOkButtonDisabled": "rgb(23, 125, 182)"
+    "deleteConfirmModalOkButtonDisabled": "rgb(23, 125, 182)",
+    "defaultChipBgColor": "rgb(0, 154, 217)"
   },
   "colorCodeRgba": {
     "selectedChipBgColor": "rgba(64, 178, 226, 1)",
     "deselectedChipBgColor": "rgba(234, 234, 239, 1)",
     "deleteConfirmModalOkButtonEnabled": "rgba(0, 67, 123, 1)",
-    "deleteConfirmModalOkButtonDisabled": "rgba(23, 125, 182, 1)"
+    "deleteConfirmModalOkButtonDisabled": "rgba(23, 125, 182, 1)",
+    "defaultChipBgColor": "rgba(0, 154, 217, 1)"
   },
   "wbsStatus": {
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "clStatus": {
     "online": "Online",
     "offline": "Offline"
   },

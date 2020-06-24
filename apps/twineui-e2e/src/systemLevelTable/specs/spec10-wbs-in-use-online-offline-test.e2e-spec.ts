@@ -7,6 +7,7 @@ import { SystemLevelTablePage } from "../pages/system-level-table.page";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { RemoveCostCenterOrWBS } from "../../itemsPage/utils/remove-cost-center-wbs-chip-from-settings-panel-of-a-library-helper.util";
+import { browser } from "protractor";
 
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
@@ -55,6 +56,7 @@ describe("WBS in use online/offline validations", () => {
     await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);
     await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
+    await browser.sleep(1500);
     expect(await systemLevelTablePage.isStatusOfAWBSOnline(WBSGlobals.wbsName)).toBe(false);
   });
 
