@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Attribute } from '../models/attribute';
-import { WbsDto, WbsTypeDto } from '@hcworkspace/twine-persist';
+import { WbsDto } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'wbs-attribute',
@@ -8,13 +8,13 @@ import { WbsDto, WbsTypeDto } from '@hcworkspace/twine-persist';
   styleUrls: ['./attribute.component.css']
 })
 export class AttributeComponent implements OnInit {
-    expanded: boolean = false;
 
     @Input() attribute: Attribute;
     @Input() allWbsDtos: WbsDto[];
 
     filterText: string = "";
     breadcrumbs: Breadcrumb[] = [];
+    expanded: boolean = false;
   
     constructor() { }
   
@@ -32,8 +32,31 @@ export class AttributeComponent implements OnInit {
         return title;
     }
 
-    onKeyUpTextEdit() {
-        this.doFilterList(this.filterText);
+    keyUpAttribute(event: KeyboardEvent) {
+        if (event.code == "Enter" || event.code == "Space") {
+            this.expanded = !this.expanded;
+            if (this.expanded) {
+                window.setTimeout(()=>{
+                    let filterTextInput = document.getElementById(this.attribute.wbsType.name + "FilterText");
+                    filterTextInput.focus();
+                }, 5);
+            }
+        }
+    }
+
+    onKeyUpTextEdit(event: KeyboardEvent) {
+        if (event.code == "ArrowDown") {
+            this.keyDownWbsList(event, -1);
+        }
+        else if (event.code == "ArrowUp") {
+            window.setTimeout(()=>{
+                let title = document.getElementById(this.attribute.wbsType.name + "Title");
+                title.focus();
+            }, 5);
+        }
+        else {
+            this.doFilterList(this.filterText);
+        }
     }
 
     doFilterList(searchText: string) {
@@ -58,6 +81,12 @@ export class AttributeComponent implements OnInit {
                 else if (a.name < b.name) return -1;
                 return 0;
             });
+    }
+
+    keyDownBreadCrumb(event: KeyboardEvent, index: number) {
+        if (event.code == "Enter" || event.code == "Space") {
+            this.clickBreadcrumb(index);
+        }
     }
 
     clickBreadcrumb(index: number) {
@@ -100,8 +129,49 @@ export class AttributeComponent implements OnInit {
         }
     }
 
+    keyDownWbsList(event: KeyboardEvent, index: number) {
+
+        if (event.code == "Enter" || event.code == "Space") {
+            this.clickWbs(index);
+        }
+        else if (event.code == "ArrowDown") {
+            event.preventDefault();
+            event.stopPropagation();
+            let list = document.getElementById(this.attribute.wbsType.name + "WbsList");
+            let items = list.children;
+
+            if (index < items.length - 1) {
+                let next = items[index + 1] as HTMLElement;
+                if (next) {
+                    next.focus();
+                }
+            }
+        }
+        else if (event.code == "ArrowUp") {
+            if (index == 0) {
+                window.setTimeout(()=>{
+                    let filterTextInput = document.getElementById(this.attribute.wbsType.name + "FilterText");
+                    filterTextInput.focus();
+                }, 200);
+            }
+            else if (index > 0) {
+                event.preventDefault();
+                event.stopPropagation();
+                let list = document.getElementById(this.attribute.wbsType.name + "WbsList");
+                let items = list.children;
+                let prev = items[index - 1] as HTMLElement;
+                if (prev) {
+                    prev.focus();
+                }
+            }
+        }
+    }
+
     clickWbs(index: number) {
-        if (index == -1) {
+        let filterTextInput = document.getElementById(this.attribute.wbsType.name + "FilterText");
+        filterTextInput.focus();
+
+        if (index == 0) {
             //TODO: unassign from takeoff item
 
             //reset
@@ -122,6 +192,9 @@ export class AttributeComponent implements OnInit {
             
             return;
         }
+
+        //now make index 0 based
+        --index;
 
         //if we are already at the bottom level, assign
         if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
