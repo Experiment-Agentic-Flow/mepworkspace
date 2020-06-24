@@ -1,10 +1,11 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { map, delay, tap } from 'rxjs/operators';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
+import { FileUploadedEvent, FileUploadErrorEvent, FileUploadInvalidEvent } from '../../components/file-upload/file-upload.component';
 import { Drawing } from '../../models/drawing-model';
 import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
@@ -17,7 +18,7 @@ import { AuthState } from '@hcworkspace/data-models/estimate-models';
 })
 export class DrawingComponent implements OnInit {
   
-  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade) {
+  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
     
   }
 
@@ -62,6 +63,10 @@ export class DrawingComponent implements OnInit {
 
   fileUploadStarted() {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value +1);
+  }
+
+  fileUploadInvalidType(event: FileUploadInvalidEvent) {
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, {[this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim()});
   }
   
   ngOnInit() {

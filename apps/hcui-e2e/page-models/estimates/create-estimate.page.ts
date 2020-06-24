@@ -37,7 +37,7 @@ export class CreateEstimatePage {
     await this.EventHandler.Click(this.CreateEstimateButton);
     await browser.sleep(1000);
   }
-  public async EnterValueInBidDateCombobox(bidDate, isClear?) {
+  public async EnterValueInBidDateCombobox(bidDate: any, isClear?: boolean) {
     await this.EventHandler.Click(this.BidDateCombobox);
     if (isClear) {
       await this.EventHandler.ClearAndClick(this.BidDateCombobox);
@@ -46,7 +46,7 @@ export class CreateEstimatePage {
     await browser.sleep(500);
   }
 
-  public async EnterValueInEstimateIdTextbox(estimateId, isClear?) {
+  public async EnterValueInEstimateIdTextbox(estimateId: string, isClear?: boolean) {
     await this.EventHandler.Click(this.EstimateIdTextbox);
     if (isClear) {
       await this.EventHandler.ClearAndClick(this.EstimateIdTextbox);
@@ -55,7 +55,7 @@ export class CreateEstimatePage {
     await browser.sleep(500);
   }
 
-  public async EnterValueInEstimateNameTextbox(estimateName, isClear?) {
+  public async EnterValueInEstimateNameTextbox(estimateName: string, isClear?: boolean) {
     await browser.sleep(1000);
     await this.EventHandler.Click(this.EstimateNameTextbox);
     if (isClear) {
@@ -99,11 +99,11 @@ export class CreateEstimatePage {
     return await this.EventHandler.GetElementText(this.Title);
   }
 
-  public async SelectMeasurementUnitsRadioButton(measurementUnits) {
+  public async SelectMeasurementUnitsRadioButton(measurementUnits: string) {
     await this.EventHandler.SelectValueFromElement(this.MeasurementUnitsRadioButtons, measurementUnits);
   }
 
-  public async SelectValueFromLaborUnitsCombobox(laborUnits) {
+  public async SelectValueFromLaborUnitsCombobox(laborUnits: string) {
     await this.EventHandler.SelectValueFromElement(this.LaborUnitsCombobox, laborUnits);
   }
 } // end CreateEstimatePage

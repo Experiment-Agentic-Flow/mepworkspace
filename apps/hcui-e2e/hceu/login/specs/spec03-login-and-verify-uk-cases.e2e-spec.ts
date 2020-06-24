@@ -34,7 +34,7 @@ describe('Verify UK Login in EULA, Cusotmers, Region and Contract Management Lin
     await navigateToRegionPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
-    expect(await regionPage.getRegionDescriptionTextMessage()).toEqual(stringLocalisationData.en_GB.region.description);
+    //expect(await regionPage.getRegionDescriptionTextMessage()).toEqual(stringLocalisationData.en_GB.region.description);
   });
 
   it('Test004 Ensure TruEst Logo and browser title are not removed in Estimates page', async () => {

@@ -3,7 +3,7 @@ import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angu
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile, map, take } from 'rxjs/operators';
+import { takeWhile, map, take, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -22,7 +22,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   subContractors = null;
   finalPricing = null;
-
+  subSection = null; // used when "routing", only used for show panel methods to control if we show a sub-section/child component
   showLabor = true;
   showEquipment = false;
   showGE = false;
@@ -59,8 +59,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       this._finalPricingPayloadModel = value;
     }
     else {
-      this._finalPricingPayloadModel.id = value.id;
-      this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
+      if (this._finalPricingPayloadModel){    
+        this._finalPricingPayloadModel.id = value.id;
+        this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
+      }
     }
   }
   get finalPricingPayloadModel(){
@@ -87,6 +89,13 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)  ).subscribe( x => {
       this.laborState = _.cloneDeep(x);
+    });
+
+    // Only intention of this subject in closeoutfacade is to provide a way to "route"
+    // from a grandhild component (eg, mep-finallabordetail) into a tab or subsection of a closeout tab
+    // Note: this.subSection used as @Input on child component (see labor.component for example)
+    this.closeoutFacade.closeoutNavModel$.pipe(takeWhile(() => this.alive)).subscribe( closeoutNavModel => {
+      this.showPanel(closeoutNavModel.startTab, closeoutNavModel.subSection);
     })
 
     this.selectedPanel = 'labor';
@@ -104,22 +113,14 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       }
       ));
 
-    this.closeoutFacade.finalPricing$.pipe( takeWhile(() => this.alive) )
+    this.closeoutFacade.finalPricing$.pipe( 
+        filter(data => !!data),
+        takeWhile(() => this.alive)
+      )
       .subscribe(data => {
-        this.finalPricingPayloadModel = _.cloneDeep(data);
-        this.finalPricingState = data;
+          this.finalPricingPayloadModel = _.cloneDeep(data);
+          this.finalPricingState = data;
       })
-
-    // Grab query parameters (https://alligator.io/angular/query-parameters/)
-    if (this.route.queryParamMap) {
-      this.route.queryParamMap.subscribe(params => {
-        this.paramObj = { ...params.keys, ...params };
-
-        if (this.paramObj["params"] && this.paramObj["params"]["startTab"]) {
-          this.showPanel(this.paramObj["params"]["startTab"]);
-        }
-      });
-    }
 
     this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate('closeout.header.rentalEquipment');
   }
@@ -182,7 +183,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     this.callingComponetRef = null;
   }
 
-  showPanel(panel) {
+  showPanel(panel, subSection = null) {
+    this.subSection = subSection;
     this.selectedPanel = panel;
     this.nextButtonVisible = true;
     switch (panel) {
@@ -237,6 +239,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   }
 
   showNextPanel() {
+    // No navigation to subsections when using Next buttons
+    this.subSection = null;
     const selectedPanel = this.selectedPanel;
     switch (selectedPanel) {
       case 'equipment':
@@ -502,6 +506,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     // Ensure pricing data is not preserved on state when going estimate1 -> estimates -> new estimate
     this.closeoutFacade.resetFinalPricing();
+    // Set some default values for the closeout nav/routing tracker
+    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: null } );
     this.alive = false;
   }
 

@@ -31,6 +31,7 @@ describe('Estimates Selectors', () => {
           currency: Currency.USD,
           mcaaLaborChosen: false,
           region: 'US',
+          industry: 'Mechanical',
           status: draft,
           isFinalPricingLoaded: isPricingLoaded
         });

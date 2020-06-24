@@ -1,22 +1,21 @@
-import { browser, by, element } from 'protractor/built';
-import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
-
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export const _timeout: number = 60000;
+import { by, element } from 'protractor/built';
+import { EventHandler } from '../../../common/handlers/event-handler';
 
 export class ItemLibraryPage {
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
+
+  EventHandler: EventHandler;
+
   ActiveFolder = element(by.css('[class="folder list-item activeElement"]'));
   ActiveItemList = element(by.css('[class="list list-item activeElement"]'));
 
-  public async GetActiveFolderName(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ActiveFolder);
-    await browser.sleep(100);
-    return await this.ActiveFolder.getText();
+  public async GetActiveFolderName() {
+    await this.EventHandler.GetElementText(this.ActiveFolder);
   }
 
-  public async GetActiveItemListName(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ActiveItemList);
-    await browser.sleep(100);
-    return await this.ActiveItemList.getText();
+  public async GetActiveItemListName() {
+    await this.EventHandler.GetElementText(this.ActiveItemList);
   }
 }

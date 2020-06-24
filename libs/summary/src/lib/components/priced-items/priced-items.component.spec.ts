@@ -245,6 +245,82 @@ describe('Priced items component', () => {
     subject.dataSourceUpdating({ laborHours: 5.0 }, model);
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
   });
+  describe('dataSourceUpdated', () => {
+    describe('missingInformationFilterApplied is set to true', () => {
+      it('should call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 and the missingInformationFilterApplied is applied', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if there are some items with netprice set to 0 and labor hours greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if all items with netprice set to 0 and all labor hours greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if all items with netprice set to 0 and 1 item with labor hours greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+
+      it('should not call clear filters if all items labor hours set to 0 and 1 netPrice greater than 0', () => {
+        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        subject.clearFilter = jasmine.createSpy('clearFilter');
+        subject.missingInformationFilterApplied = true;
+        const pricedItems = [<any>{ id: 1, netPrice: 0.01, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 0 }]
+
+        subject.dataSourceUpdated(pricedItems);
+        expect(subject.clearFilter).not.toHaveBeenCalled();
+      });
+    });
+
+    it('should not call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 but the missingInformationFilterApplied is false', () => {
+      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.clearFilter = jasmine.createSpy('clearFilter');
+      subject.missingInformationFilterApplied = false;
+      const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
+
+      subject.dataSourceUpdated(pricedItems);
+      expect(subject.clearFilter).not.toHaveBeenCalled();
+    });
+  });
+
 
   describe('export data', () => {
     it('should show the unit column when export is starting', () => {
@@ -1259,6 +1335,35 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('clearFilter', () => {
+    it('should set missingInformationFilterApplied to false', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+      subject.missingInformationFilterApplied = true;
+      fixture.detectChanges();
+      const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'clearFilter');
+
+      subject.clearFilter();
+
+      expect(subject.missingInformationFilterApplied).toEqual(false);
+    });
+  });
+
+  describe('applyMissingInformationFilter', () => {
+    it('should set missingInformationFilterApplied to true', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+      subject.missingInformationFilterApplied = true;
+      fixture.detectChanges();
+      const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
+
+      subject.applyMissingInformationFilter();
+
+      expect(subject.missingInformationFilterApplied).toEqual(true);
+    });
+  });
+
+
   describe('apply Missing QuoteRequest Filter', () => {
     it('should filter the grid to show only rows that have a vendor quote', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
@@ -1685,5 +1790,57 @@ describe('Priced items component', () => {
     const itemTypeInfo = { "dataField": "itemType" };
 
     expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(itemTypeInfo));
+  });
+
+  it('should hide "itemType" column when CH license is true', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemTypeColumnVisible = fixture.debugElement.query(By.css('.item-type')).attributes['ng-reflect-visible'];
+
+    expect(itemTypeColumnVisible).toEqual('false');
+  });
+
+  it('should not hide "itemType" column when CH license is false', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemTypeColumnVisible = fixture.debugElement.query(By.css('.item-type')).attributes['ng-reflect-visible'];
+
+    expect(itemTypeColumnVisible).toEqual('true');
+  });
+
+  it('should hide "size" column when CH license is true', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const sizeColumnVisible = fixture.debugElement.query(By.css('.size')).attributes['ng-reflect-visible'];
+
+    expect(sizeColumnVisible).toEqual('false');
+  });
+
+  it('should not hide "size" column when CH license is false', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const sizeColumnVisible = fixture.debugElement.query(By.css('.size')).attributes['ng-reflect-visible'];
+
+    expect(sizeColumnVisible).toEqual('true');
   });
 });

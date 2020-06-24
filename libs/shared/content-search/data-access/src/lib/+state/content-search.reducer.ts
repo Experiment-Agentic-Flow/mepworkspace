@@ -39,7 +39,7 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
     case ContentSearchActions.loadSearchResultsSuccess.type: {
       state = {
         ...state,
-        searchResults: action.payload
+        searchResults: [...action.payload]
       };
       break;
     }
@@ -50,7 +50,13 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       };
       break;
     }
+    case ContentSearchActions.cancelSearch.type: {
+      state = {
+        ...state,
+        searchTerm: ''
+      }
+      break;
+    }
   }
-  state['t'] = 2
   return state;
 }

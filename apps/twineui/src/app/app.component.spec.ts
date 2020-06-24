@@ -48,20 +48,20 @@ const featureToggleData: any = {
 const menuItems: any = [];
 const featureMenuItems: any = [
   {
+    text: 'en.libraries.costLibraries.title',
+    link: '/libraries',
+    icon: 'monetization_on',
+    selected: false,
+    featureName: 'Twine_CostLib',
+    id: 'left-nav-menu-item-cost-library'
+  },
+  {
     text: 'en.estimates.title',
     link: '/estimates',
     icon: 'folder_project',
     selected: false,
     featureName: 'Twine_Estimate',
     id: 'left-nav-menu-item-estimate'
-  },
-  {
-    text: 'en.libraries.costLibraries.title',
-    link: '/libraries',
-    icon: 'monetization_on',
-    selected: true,
-    featureName: 'Twine_CostLib',
-    id: 'left-nav-menu-item-cost-library'
   }
 ];
 const featureFacadeStub = {
@@ -305,9 +305,50 @@ describe('AppComponent', () => {
     const persisConfigSpy = TestBed.get(TwinePersistConfigService);
     persisConfigSpy.showAptrinsic = true;
 
+    let featureFacade = TestBed.get(FeatureFacade);
+    let featureFlagsAcquired = spyOnProperty(featureFacade, 'featureFlagsAcquired$', 'get');
+    let featureFlagData = spyOnProperty(featureFacade, 'featureFlagData$', 'get');
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    featureFlagsAcquired.and.returnValue(of(true));
+    featureFlagData.and.returnValue(of(featureToggleData));
+
     component.ngOnInit();
     expect(component.isMenuExpanded).toBe(true);
     expect(divElementRemoveSpyOn).not.toHaveBeenCalled();
+
+    let featureToggleFlags = {
+      Twine_Estimate: false,
+      Twine_CostLib: true
+    };
+
+    let path = spyOn(router.url, 'includes');
+    featureFlagsAcquired.and.returnValue(of(true));
+    featureFlagData.and.returnValue(of(featureToggleFlags));
+    path.and.returnValue(of(true));
+    component.ngOnInit();
+    expect(routerSpy).toHaveBeenCalled();
+
+    featureToggleFlags = {
+      Twine_Estimate: true,
+      Twine_CostLib: false
+    };
+
+    featureFlagsAcquired.and.returnValue(of(true));
+    featureFlagData.and.returnValue(of(featureToggleFlags));
+    component.ngOnInit();
+    expect(routerSpy).toHaveBeenCalled();
+
+    featureToggleFlags = {
+      Twine_Estimate: false,
+      Twine_CostLib: false
+    };
+
+    featureFlagsAcquired.and.returnValue(of(true));
+    featureFlagData.and.returnValue(of(featureToggleFlags));
+    component.ngOnInit();
+    expect(routerSpy).toHaveBeenCalled();
   }));
 
   it('set active language', async(() => {

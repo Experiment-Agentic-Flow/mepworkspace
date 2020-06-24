@@ -4,46 +4,294 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { CloseoutConfig } from '../config/closeoutConfig';
 
 describe('CloseoutService', () => {
+  let httpTestingController: HttpTestingController;
+  let closeoutService: any;
 
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [
-      HttpClientTestingModule
-    ],
-    providers: [
-      CloseoutService,
-      { provide: CloseoutConfig, useValue: {} }
-    ]
-  }));
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule
+      ],
+      providers: [
+        CloseoutService,
+        { provide: CloseoutConfig, useValue: {} }
+      ]
+    })
+
+    httpTestingController = TestBed.get(HttpTestingController);
+    closeoutService = TestBed.get(CloseoutService);
+  });
 
   it('should be created', () => {
     const service: CloseoutService = TestBed.get(CloseoutService);
     expect(service).toBeTruthy();
   });
 
-  describe('get total labor', () => {
+  describe('initCloseData()', () => {
+    it('should initialize closeout data', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.initCloseData('est1').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/estimate/est1");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('duplicateCloseoutData()', () => {
+    it('should duplicate closeout data', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.duplicateCloseoutData('orig', 'new').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/estimate/copycloseout/orig/new");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  // LABOUR
+  describe('getLabor()', () => {
+    it('should get labor', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getLabor('est1').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/labor/est1");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('getTotalLabor()', () => {
     it('should get total labor', () => {
       const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const closeoutService = TestBed.get(CloseoutService);
 
-      closeoutService.getTotalLabor('abc').subscribe();
+      closeoutService.getTotalLabor('est1').subscribe();
 
-      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/abc");
+      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/est1");
       expect(req.request.method).toEqual('GET');
     });
 
     it('should error on total labor', () => {
       const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const closeoutService = TestBed.get(CloseoutService);
 
-      closeoutService.getTotalLabor('abc').subscribe((success)=>{}, (error)=>{});
+      closeoutService.getTotalLabor('est1').subscribe((success) => { }, (error) => { });
 
-      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/abc").error(new ErrorEvent('network error'))
+      const req = httpTestingController.expectOne("http://service/closeouts/labor/completelabor/est1").error(new ErrorEvent('network error'))
       expect(req).toBeFalsy();
     });
+  });
 
+  describe('saveLabor()', () => {
+    it('should save labor', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.saveLabor({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/labor");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  // EQUIPMENT
+  describe('getEquipment()', () => {
+    it('should get equipment', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getEquipment('est1').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/equipment/est1");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('saveEquipment()', () => {
+    it('should save equipment', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.saveEquipment({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/equipment");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  // GENERAL EXPENSES
+  describe('getGeneralExpense()', () => {
+    it('should get general expense', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getGeneralExpense('est1').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/generalexpense/est1");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('saveGeneralExpense()', () => {
+    it('should save general expense', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.saveGeneralExpense({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/generalexpense");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  // SUBCONTRACTORS
+  describe('getSub()', () => {
+    it('should get subcontractor', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getSub('est1').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/subcontractor/est1");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('saveSub()', () => {
+    it('should save subcontractor', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.saveSub({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/subcontractor");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  // FINAL PRICING
+  describe('getFinalPricing()', () => {
+    it('should get final pricing', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getFinalPricing('est1').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/est1");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('saveFinalPricing()', () => {
+    it('should save final pricing', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.saveFinalPricing({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('adjustRentalEquipment()', () => {
+    it('should adjust rental equipment', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.adjustRentalEquipment({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/rentalequipment");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('adjustGeneralExpense()', () => {
+    it('should adjust general expense', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.adjustGeneralExpense({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/generalexpense");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('adjustSubContractor()', () => {
+    it('should adjust subcontractor', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.adjustSubContractor({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/subcontractor");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('updateMaterialPricing()', () => {
+    it('should update material pricing', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.updateMaterialPricing({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/material");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('updateLaborPricing()', () => {
+    it('should update labor pricing', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.updateLaborPricing({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/labor");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('updateFinalPricingTotals()', () => {
+    it('should update totals', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.updateFinalPricingTotals({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/finalpricing/totals");
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  // BREAKDOWN
+  describe('getBreakdown()', () => {
+    it('should get breakdown', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.getBreakdown('est1').subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/breakdown/est1");
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('saveBreakdown()', () => {
+    it('should save breakdown', () => {
+      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      configStub.closeoutURI = "http://service/closeouts";
+
+      closeoutService.saveBreakdown({}).subscribe();
+
+      const req = httpTestingController.expectOne("http://service/closeouts/breakdown");
+      expect(req.request.method).toEqual('POST');
+    });
   });
 });
