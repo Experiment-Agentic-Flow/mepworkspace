@@ -464,7 +464,8 @@
           "options": {
             "main": "libs/devextreme-test-doubles/src/test.ts",
             "tsConfig": "libs/devextreme-test-doubles/tsconfig.spec.json",
-            "karmaConfig": "libs/devextreme-test-doubles/karma.conf.js"
+            "karmaConfig": "libs/devextreme-test-doubles/karma.conf.js",
+            "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
           }
         },
         "lint": {
