@@ -44,14 +44,8 @@ export class NavigationMenuPage {
   }
 
  
-  async clickMenuButton(): Promise<void> {
-    await this.menuButton.click();
-    await browserWaitUntilElementIsClickable(this.estimateSetUpLink, 120000);
-  }
-
   async clickBackToEstimates(estimateName: string): Promise<void> {
     const estimatesPage = new EstimatesPage();
-    await this.clickMenuButton();
     await this.backToEstimateLink.click();
     await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
   }

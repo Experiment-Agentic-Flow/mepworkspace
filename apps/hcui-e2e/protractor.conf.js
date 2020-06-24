@@ -1,9 +1,10 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
-// let HtmlReporter = require('protractor-beautiful-reporter');
-// const { SpecReporter } = require('jasmine-spec-reporter');
+let HtmlReporter = require('protractor-beautiful-reporter');
 var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
+// const { SpecReporter } = require('jasmine-spec-reporter');
+
 var jasmineReporters = require('jasmine-reporters');
 var htmlReport = require('protractor-html-reporter-2');
 var fs = require('fs-extra');
@@ -39,7 +40,6 @@ exports.config = {
 
   capabilities: {
     'browserName': 'chrome',
-    //'shardTestFiles': true,
     'maxInstances': 1,
     'chromeOptions': {
       w3c: false,
@@ -47,7 +47,6 @@ exports.config = {
         "--disable-gpu",
         '--start-maximized',
         'lang=' + process.env.E2E_BROWSER_LOCALE,
-        //'--headless'
       ]
     },
   },
@@ -56,7 +55,6 @@ exports.config = {
   framework: 'jasmine',
 
   SELENIUM_PROMISE_MANAGER: false,
-  //SELENIUM_PROMISE_MANAGER: true,
 
   jasmineNodeOpts: {
     showColors: true,
@@ -79,35 +77,35 @@ exports.config = {
       environment: 'DEV',
     }))
 
-    // fs.emptyDir(process.env.E2E_REPORTS_PATH+'/screenshots/', function (err) {
-    //   console.log(err);
-    // });
+    fs.emptyDir(process.env.E2E_REPORTS_PATH + '/screenshots/', function (err) {
+      console.log(err);
+    });
 
-    // jasmine.getEnv().addReporter({
-    //   specDone: function (result) {
-    //     if (result.status == 'failed') {
-    //       browser.getCapabilities().then(function (caps) {
-    //         var browserName = caps.get('browserName');
+    jasmine.getEnv().addReporter({
+      specDone: function (result) {
+        if (result.status == 'failed') {
+          browser.getCapabilities().then(function (caps) {
+            var browserName = caps.get('browserName');
 
-    //         browser.takeScreenshot().then(function (png) {
-    //           var stream = fs.createWriteStream(process.env.E2E_REPORTS_PATH+'/screenshots/' + browserName + '-' + result.fullName + '.png');
-    //           stream.write(new Buffer(png, 'base64'));
-    //           stream.end();
-    //         });
-    //       });
-    //     }
-    //   }
-    // });
+            browser.takeScreenshot().then(function (png) {
+              var stream = fs.createWriteStream(process.env.E2E_REPORTS_PATH + '/screenshots/' + browserName + '-' + result.fullName + '.png');
+              stream.write(new Buffer(png, 'base64'));
+              stream.end();
+            });
+          });
+        }
+      }
+    });
 
-    // jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
 
+    // jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
 
-    // jasmine.getEnv().addReporter(new HtmlReporter({
-    //   baseDirectory: './apps/hcui-e2e/reports',
-    //   displayStacktrace: 'all'
+    jasmine.getEnv().addReporter(new HtmlReporter({
+      baseDirectory: './apps/hcui-e2e/reports',
+      displayStacktrace: 'all'
 
-    // }).getJasmine2Reporter());
+    }).getJasmine2Reporter());
   },
 
   onComplete: function () {
