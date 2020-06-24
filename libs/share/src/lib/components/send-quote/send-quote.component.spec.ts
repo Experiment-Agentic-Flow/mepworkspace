@@ -75,7 +75,9 @@ describe('SendQuoteComponent', () => {
       attachments: [],
       id: "",
       estimateId: "",
-      dueDate: null
+      dueDate: null,
+      estimate: null,
+      drawings: []
     };
 
     fixture = TestBed.createComponent(SendQuoteComponent);
@@ -215,8 +217,8 @@ describe('SendQuoteComponent', () => {
   it('translateTemplate should not set sender properties if isTranslationNeeded is false', () => {
     component.isTranslationNeeded = false;
     component.translateTemplate();
-    expect(component.sender.name).toBeFalsy;
-    expect(component.sender.email).toBeFalsy;
+    expect(component.sender.name).toBeFalsy();
+    expect(component.sender.email).toBeFalsy();
   });
 
   it('replaceAll should replace lowercase values with uppercase values', () => {
@@ -269,6 +271,24 @@ describe('SendQuoteComponent', () => {
     
     component.textAreaKeyUp(keyEvent);
     expect(focusSpy).not.toHaveBeenCalled();
+  });
+
+  it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is true', () => {
+    component.isQuoteMessageInvalid = true;
+    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+    const functionSpy = spyOn(component, "isTextAreaEmpty");
+
+    component.textAreaKeyUp(keyEvent);
+    expect(functionSpy).toHaveBeenCalled();
+  });
+
+  it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is false', () => {
+    component.isQuoteMessageInvalid = false;
+    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+    const functionSpy = spyOn(component, "isTextAreaEmpty");
+
+    component.textAreaKeyUp(keyEvent);
+    expect(functionSpy).not.toHaveBeenCalled();
   });
 
   it('addVendor should add a new empty vendor to the list of vendors', () => {
@@ -343,6 +363,8 @@ describe('SendQuoteComponent', () => {
       value: {}
     };
 
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+
     let result = component.submitForm(testForm);
     expect(result).toBeFalsy();
   });
@@ -353,11 +375,36 @@ describe('SendQuoteComponent', () => {
       value: {}
     };
 
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
     component.totalFileSizeMB = 0;
 
     let result = component.submitForm(testForm);
     expect(result).toBeTruthy();
   }); 
+
+  it('submitForm should block submission with false if isTextAreaEmpty returns true', () => {
+    const testForm = <NgForm>{
+      valid: false,
+      value: {}
+    };
+
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(true);
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeFalsy();
+  });
+
+  it('submitForm should allow submission with false if isTextAreaEmpty returns false', () => {
+    const testForm = <NgForm>{
+      valid: true,
+      value: {}
+    };
+
+    component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeTruthy();
+  });
 
   it('indexTracker should return the index (first argument)', () => {
     var test1 = component.indexTracker(4, 'avnzvne');

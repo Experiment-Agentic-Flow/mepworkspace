@@ -15,6 +15,7 @@ import { mcaaAuthenticateUser } from "../utils/mcaa-authentication-helper.util";
 import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and update to labor value test', () => {
   const mcaaAuthenticationPassPage = new McaaAuthenticationPassPage();
@@ -25,6 +26,7 @@ describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and 
   const systemsPage = new SystemsPage();
   const takeoffPage = new TakeoffPage();
   const pricedItemsPage = new PricedItemsPage();
+  const estimateSetupPage = new EstimateSetupPage();
   const estimateName = generateUniqueName('ChangingMCAALaborToTrimbleLabor');
   const drawingName = 'E1.1 - Trimble WCO';
 
@@ -43,7 +45,7 @@ describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and 
   it('Test01 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {
     await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
-    await drawingsPage.clickSelectSystemButton();
+    await estimateSetupPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);

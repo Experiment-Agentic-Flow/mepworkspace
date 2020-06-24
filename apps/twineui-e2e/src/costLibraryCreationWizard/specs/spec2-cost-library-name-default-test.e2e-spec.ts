@@ -35,5 +35,11 @@ describe("Cost Library name field - Default validations", () => {
   it("Test04 - By default, the create button should be in the enabled state", async () => {
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
+  
+  it("Test05 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    await browser.sleep(3000);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
+  });
 
 });

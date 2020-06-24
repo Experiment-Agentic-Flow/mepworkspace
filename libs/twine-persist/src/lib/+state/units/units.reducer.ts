@@ -1,5 +1,5 @@
 import { UnitsAction, UnitsActionTypes } from './units.actions';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 
 export const UNITS_FEATURE_KEY = 'units';
 
@@ -18,6 +18,7 @@ export interface UnitsState {
   error?: { id: string, message: string, type: string }; // last none error (if any)
   created?: UnitDto;
   createdId?: string | number;
+  updated?: UnitDto;
   deletedUnitId?: string;
   restoredUnitId?: string;
 }
@@ -32,6 +33,7 @@ export const initialStateUnits: UnitsState = {
   error: undefined,
   created: undefined,
   createdId: undefined,
+  updated: undefined,
   deletedUnitId: undefined,
   restoredUnitId: undefined
 };
@@ -42,7 +44,8 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        updated: null
       };
       break;
     }
@@ -61,7 +64,8 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
 
       state = {
         ...state,
-        list: unitsList
+        list: unitsList,
+        updated: action.payload
       };
       break;
     }
@@ -152,6 +156,14 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         created: undefined,
         createdId: undefined
+      };
+      break;
+    }
+
+    case UnitsActionTypes.ClearCreatedUnit: {
+      state = {
+        ...state,
+        updated: undefined
       };
       break;
     }

@@ -1,1 +1,24 @@
-<p>takeoff-lists works!</p>
+<div class="takeoff-lists-view-container" data-dismiss="selected">
+  <mep-grid-view
+    id="takeoffLists"
+    gridStyle="card"
+    [title]="takeoffListsTitle"
+    displayName="name"
+    [items]="takeoffLists$ | async"
+    [selectedItemId]="selectedItemId$ |async"
+    (selectedItemChanged)="selectTakeOffList($event)"
+  >
+    <ng-template #itemIcon>
+      <div class="list-icon"></div>
+    </ng-template>
+  </mep-grid-view>
+</div>
+
+<dx-popup #ItemManagerModal [width]="392" [height]="192" [showTitle]="false" [dragEnabled]="false" [shading]="true"
+    [closeOnOutsideClick]="true" class="itemManagerDxPopup" [showCloseButton]="true"
+    [visible]="modalParameters" (onHidden)="onModalHidden($event)"
+>
+  <div *dxTemplate="let data of 'content'">
+    <mep-item-manager-modal id="modalPopup" [data]="modalParameters"></mep-item-manager-modal>
+  </div>
+</dx-popup>

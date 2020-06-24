@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
-  <defs>
-    <path id="list-view-a" d="M8,18 L12,18 L12,14 L8,14 L8,18 Z M8,23 L12,23 L12,19 L8,19 L8,23 Z M8,13 L12,13 L12,9 L8,9 L8,13 Z M13,18 L25,18 L25,14 L13,14 L13,18 Z M13,23 L25,23 L25,19 L13,19 L13,23 Z M13,9 L13,13 L25,13 L25,9 L13,9 Z"/>
-  </defs>
-  <use xlink:href="#list-view-a"/>
-</svg>

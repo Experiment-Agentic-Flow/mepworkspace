@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { BsConfirmModalComponent, DropdownItem, nameof, SnackbarService, DateTimeFormats, SnackbarEntryActionType, MoreKeys, SnackbarEntryMessageType, ConfirmModalData } from '@hcworkspace/twine-libraries';
-import { EstimateDto, EstimatesFacade } from '@hcworkspace/twine-persist';
+import { MEPEstimateDto, EstimatesFacade } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-estimates',
@@ -17,8 +17,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
 
   menuItems: DropdownItem[] = [];
-  estimates: EstimateDto[] = [];
-  sortColumn: string = nameof<EstimateDto>('modifiedDate');
+  estimates: MEPEstimateDto[] = [];
+  sortColumn: string = nameof<MEPEstimateDto>('modifiedDate');
   sortAscending: boolean = false;
   arrowIcon: string;
   estimatesLoaded: boolean = false;
@@ -80,7 +80,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.ngUnSubscribe.complete();
   }
 
-  init(estimates: EstimateDto[]) {
+  init(estimates: MEPEstimateDto[]) {
     this.estimates = estimates;
     this.estimates.forEach(es => {
       if (es.modifiedDate == null) {
@@ -118,7 +118,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   sortByColumn() {
     let estimates = []
     switch (this.sortColumn) {
-      case nameof<EstimateDto>('name'):
+      case nameof<MEPEstimateDto>('name'):
         if (this.sortAscending) {
           estimates = this.estimates.sort((a, b) => {
             if (a.name == null || b.name == null) {
@@ -135,7 +135,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           });
         }
         break;
-      case nameof<EstimateDto>('estimatorName'):
+      case nameof<MEPEstimateDto>('estimatorName'):
         if (this.sortAscending) {
           estimates = this.estimates.sort((a, b) => {
             if (a.estimatorName == null || b.estimatorName == null) {
@@ -153,7 +153,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         }
 
         break;
-      case nameof<EstimateDto>('modifiedDate'):
+      case nameof<MEPEstimateDto>('modifiedDate'):
         if (this.sortAscending) {
           estimates = this.estimates.sort((a, b) => {
             if (a.modifiedDate == null || b.modifiedDate == null) {

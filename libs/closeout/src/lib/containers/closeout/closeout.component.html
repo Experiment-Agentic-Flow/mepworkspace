@@ -3,25 +3,25 @@
     <div class="col">
       <div class="row border-bottom">
         <div class="col">
-          <div class="text-center">
+          <div class="text-center menu-container">
             <button (click)="showPanel('labor')" id="btnShowLaborPanel" [ngClass]="{'active': showLabor}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ 'labor' | transloco }}
             </button>
             <button (click)="showPanel('equipment')" id="btnShowEquipmentPanel" [ngClass]="{'active': showEquipment}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ t('rentalEquipment') }}
             </button>
             <button (click)="showPanel('ge')" id="btnShowGEPanel" [ngClass]="{'active': showGE}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ t('generalExpenses') }}
             </button>
             <button (click)="showPanel('subContractors')" id="btnShowSubContractPanel"
-              [ngClass]="{'active': showSubContractors}" class="btn btn-link midwidth">
+              [ngClass]="{'active': showSubContractors}" class="menu-item btn btn-link midwidth">
               {{ t('subContractors') }}
             </button>
             <button (click)="showPanel('final')" id="btnShowFinalPanel" [ngClass]="{'active': showFinal}"
-              class="btn btn-link midwidth">
+              class="menu-item btn btn-link midwidth">
               {{ t('finalPricing') }}
             </button>
           </div>
@@ -29,24 +29,24 @@
       </div>
 
       <div *ngIf="showLabor" style="height: calc(100% - 59px);">
-        <mep-labor [currencySymbol$]="currencySymbol$" (updateFooterNav)="onUpdateFooterNav($event)"
+        <mep-labor [currencySymbol$]="currencySymbol$" [currency$]="currency$" (updateFooterNav)="onUpdateFooterNav($event)"
           (saveLabor)="onSaveLabor($event)"></mep-labor>
       </div>
 
       <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
-        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (save)="onSaveEquipment($event)" 
+        <mep-equipmenttab [currencySymbol$]="currencySymbol$" [currency$]="currency$" (save)="onSaveEquipment($event)"
         [payloadModel]="updatedEquipmentPayload"></mep-equipmenttab>
       </div>
 
       <div *ngIf="showGE" class="row" class="equipment-container text-center">
-        <mep-getab [currencySymbol$]="currencySymbol$" (save)="onSaveGeneralExpense($event)" [payloadModel]="updatedGeneralExpensePayload">
+        <mep-getab [currencySymbol$]="currencySymbol$" [currency$]="currency$" (save)="onSaveGeneralExpense($event)" [payloadModel]="updatedGeneralExpensePayload">
         </mep-getab>
       </div>
 
       <div *ngIf="showSubContractors" class="row">
         <div class="col-md-2 col-sm-1 py-2"></div>
         <div class="col-md-8 col-sm-10 py-2">
-          <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencySymbol$]="currencySymbol$"></mep-subgrouplist>
+          <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencySymbol$]="currency$"></mep-subgrouplist>
         </div>
         <div class="col-md-2 col-sm-1 py-2"></div>
       </div>
@@ -54,7 +54,7 @@
       <div *ngIf="showFinal" class="row">
         <div class="col-1 py-2"></div>
         <div class="col-10 py-2">
-          <mep-finalmaster [currencySymbol$]="currencySymbol$"></mep-finalmaster>
+          <mep-finalmaster [currencySymbol$]="currency$"></mep-finalmaster>
         </div>
         <div class="col-1 py-2"></div>
       </div>
@@ -119,7 +119,7 @@
           {{ t('footer.projectTotal') }}
         </div>
         <div class="total-value">
-          <p> {{ currencySymbol$ | async }}{{ _finalPricingPayloadModel?.footerProjectTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }} </p>
+          <p> {{_finalPricingPayloadModel?.footerProjectTotal |translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}} </p>
         </div>
       </div>
 

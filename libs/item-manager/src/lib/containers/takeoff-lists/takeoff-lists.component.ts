@@ -1,22 +1,109 @@
-import { Component, OnInit, AfterViewInit, EventEmitter } from '@angular/core';
+import {Component, OnInit, EventEmitter, ViewChild, OnDestroy} from '@angular/core';
+import {takeUntil, takeWhile, distinctUntilChanged} from 'rxjs/operators';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
+import {Observable, Subject} from 'rxjs';
+import { TakeoffList } from '../../models/takeoff-list.model';
 
 @Component({
   selector: 'mep-takeoff-lists',
   templateUrl: './takeoff-lists.component.html',
   styleUrls: ['./takeoff-lists.component.scss']
 })
-export class TakeoffListsComponent implements OnInit, AfterViewInit {
 
+export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
+  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
+  takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
+  selectedItemId$: Observable<string>;
+  modalParameters: any;
 
-  constructor(private itemManagerFacade: ItemManagerFacade) { }
-
-  ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.TakeoffLists);
+  constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
+    this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
+    this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
+    this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
+    
+    this.populateNavItems();
   }
 
-  ngOnInit() {
+  ngOnInit() {  
+  }
+
+  submitButtonIsEnabled(input: string) {
+    if (!input) {
+      return false;
+    }
+    return input.trim().length > 0;
+  }
+
+  addItem(itemType) {
+    this.modalParameters = null;
+
+    this.modalParameters = {
+      action: "create",
+      type: itemType,
+      title: this.translocoService.translate("itemManager.addNewTakeoffList"),
+      label: this.translocoService.translate("itemManager.takeoffListName"),
+      placeholder: this.translocoService.translate("itemManager.takeoffListName"),
+      cancel: this.translocoService.translate("cancel"),
+      submit: this.translocoService.translate("itemManager.addTakeoffList"),
+      submitButtonIsEnabled: this.submitButtonIsEnabled,
+      primaryCallback: this.modalCallback.bind(this),
+      secondaryCallback: this.modalHide.bind(this),
+      sender: this,
+      list$: this.takeoffLists$,
+      duplicateNameErrorMessage: this.translocoService.translate("itemManager.takeoffListsDuplicateNameMessage")
+    };
+  }
+
+  editItem(): void {
+    throw new Error("Method not implemented.");
+  }
+
+  deleteItem(): void {
+    throw new Error("Method not implemented.");
+  }
+
+  modalCallback(data) {
+    this.itemManagerFacade.addTakeoffList(data.input);
+    this.modal.instance.hide();
+  }
+
+  modalHide(data) {
+    this.modal.instance.hide();
+  }
+
+  onModalHidden(event) {
+    this.modalParameters.input = null;
+  }
+
+  populateNavItems() {
+    let crumbs = [];
+    this.itemManagerFacade.setHeader("");
+    crumbs.push({
+        name: this.translocoService.translate("itemManager.takeoffLists"),
+        path: '/itemmanager/takeofflists'            
+      });
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
+  }
+
+  get takeoffListsTitle() {
+    // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child.
+    // The TestBed cannot find the list element when the directive is used. Possibly related to: https://github.com/ngneat/transloco/issues/92
+    return this.translocoService.translate("itemManager.takeoffLists")
+  }
+
+  selectTakeOffList(takeOffList: TakeoffList) {
+    this.itemManagerFacade.setSelectedItem(takeOffList ? takeOffList.id : undefined);
+  }
+
+  clearSelectedItem(): void {
+    this.itemManagerFacade.setSelectedItem(undefined);
+  }
+
+  ngOnDestroy(): void {
   }
 }

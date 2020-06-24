@@ -4,14 +4,15 @@ import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist'
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AuthConfig } from '../config/auth.config';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-settings-menu',
   templateUrl: './settings-menu.component.html',
   styleUrls: ['./settings-menu.component.scss']
 })
-export class SettingsMenuComponent  {
-  popupVisible  = false;
+export class SettingsMenuComponent {
+  popupVisible = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
@@ -31,7 +32,8 @@ export class SettingsMenuComponent  {
     private customerService: CustomerFacade,
     private licenseFacade: LicenseFacade,
     private router: Router,
-    private authConfig: AuthConfig
+    private authConfig: AuthConfig,
+    private translocoService: TranslocoService
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
@@ -51,8 +53,8 @@ export class SettingsMenuComponent  {
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';
     if (window.location.href.includes(relativePath)) {
-      this.router.navigateByUrl('/mcaareload', {skipLocationChange: true}).then(()=>
-      this.router.navigate([relativePath]));
+      this.router.navigateByUrl('/mcaareload', { skipLocationChange: true }).then(() =>
+        this.router.navigate([relativePath]));
     }
     else {
       this.router.navigate(['/' + relativePath]);
@@ -61,16 +63,17 @@ export class SettingsMenuComponent  {
   }
 
   logout() {
+    const signOutText = this.translocoService.translate('settingsMenu.signOut');
     const confirmLogOut = custom({
-      title: "Sign Out",
-      message: "Are you sure you want sign out?",
+      title: signOutText,
+      message: this.translocoService.translate('settingsMenu.signOutConfirm'),
       buttons: [{
-        text: "Cancel",
+        text: this.translocoService.translate('settingsMenu.signOutCancel'),
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Sign Out",
+        text: signOutText,
         elementAttr: { class: 'modal-blue-button' },
         onClick: (e) => {
           return true;
@@ -82,6 +85,24 @@ export class SettingsMenuComponent  {
     confirmLogOut.then((dialogResult) => {
       if (dialogResult) {
         this.authFacade.logout();
+      }
+    });
+  }
+
+  clickItemManagerLink(e: Event) {
+    this.closePopover();
+
+    // Avoid the clickInside/clickOut HostListeners
+    e.stopImmediatePropagation();
+
+    // Timeout allows the dropdown to actually close (render on screen)
+    setTimeout(() => {
+      if (this.router.url.toLowerCase().includes("itemmanager")) {
+        // If user within "/itemmanager", refresh page https://jira.trimble.tools/browse/HON-3417
+        window.location.reload();
+      }
+      else {
+        this.router.navigateByUrl("/itemmanager");
       }
     });
   }

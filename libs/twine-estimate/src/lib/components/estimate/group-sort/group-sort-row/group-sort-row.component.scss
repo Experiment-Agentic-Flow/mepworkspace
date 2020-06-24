@@ -1,0 +1,51 @@
+.focus-button {
+  color: #6a6976;
+}
+.focus-button:focus {
+  color: #07599b;
+}
+.focus-button:hover {
+  color: #07599b;
+}
+
+.sort-row {
+  border-top: 1px solid #eaeaef;
+  border-bottom: 1px solid #eaeaef;
+}
+
+.sort-icon {
+  line-height: inherit !important;
+  font-size: 24px;
+}
+.group-by {
+  font-size: 14px;
+  font-family: "Open Sans";
+  padding-left: 5px;
+  line-height: 19px;
+}
+.toggle-icon {
+  line-height: inherit !important;
+  font-size: 23px;
+  color: #bfbfc6;
+}
+
+.sort-selected{
+  color:#07599b;
+  pointer-events: none;
+  cursor: pointer;
+}
+.disabled {
+  color: lightgray;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.focus-icon {
+  color: #6a6976;
+}
+.focus-icon:focus {
+  color: #6c9ec7;
+}
+.focus-icon:hover {
+  color: #6c9ec7;
+}

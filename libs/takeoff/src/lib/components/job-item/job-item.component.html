@@ -10,20 +10,26 @@
       <dxi-item dataField="itemName" [label]="{text: t('itemName')}" colSpan="5">
         <dxi-validation-rule type="required" message="{{t('itemNameRequired')}}"></dxi-validation-rule>
       </dxi-item>
-      <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: t('sizeOne')}"
+    </div>
+
+    <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeOne' | transloco}" #sizeOneDDL
         [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }"></dxi-item>
+    <div *ngIf="!(isCHLicense)">
       <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     </div>
 
     <dxi-item dataField="sizeTwo" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeTwo' | transloco}" #sizeTwoDDL
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged  }"></dxi-item>
-    <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
+    <div *ngIf="!(isCHLicense)">
+      <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
+    </div>
+
     <dxi-item dataField="sizeThree" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeThree' | transloco}" #sizeThreeDDL
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90'}"></dxi-item>
 
     <div *transloco="let t; read:'ticksheet.customItem'">
       <dxi-item dataField="unitPrice" [label]="{text: t('price')}" editorType="dxNumberBox"
-        [editorOptions]="{format:( currencySymbol$ | async)+'#,##0.00;(#,##0.00)', placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }" colSpan="5">
+        [editorOptions]="{format:{ style: 'currency', currency: currencySymbol$ | async, useGrouping: true}, placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }" colSpan="5">
       </dxi-item>
       <dxi-item dataField="laborHours" [label]="{text: t('labor')}" colSpan="5" editorType="dxNumberBox"
         [editorOptions]="{  format: '#,##0.000', placeholder: t('enterLaborHours'), onFocusIn: onFocusInAction, step:0 }">

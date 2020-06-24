@@ -8,6 +8,7 @@
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
+  "yes": "Yes",
   "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
@@ -15,7 +16,7 @@
   "filterIcon": "Filter",
   "somethingWentWrong": "Something Went Wrong",
   "add": "ADD",
-    "app": {
+  "app": {
     "signOut": "Sign Out",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel"
@@ -128,7 +129,9 @@
         "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline.",
         "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
         "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
-        "deleteText": "Type \"{{value}}\" to confirm"
+        "deleteText": "Type \"{{value}}\" to confirm",
+        "cantDeleteDefaultWbsTypeTitle": "Cannot Delete Default WBS",
+        "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) system-level table is a default WBS and cannot be deleted."
       },
       "moreButton": {
         "enableSharing": "Enable WBS Table Sharing",
@@ -257,7 +260,9 @@
     "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found",
-    "estimateAlreadyExists": "Duplicate Estimate names not permitted"
+    "estimateAlreadyExists": "Duplicate Estimate names not permitted",
+    "viewAlreadyExists": "Duplicate View names not permitted",
+    "viewReplacePrompt": "\"{{name}}\" already exists"
   },
   "costLibrary": {
     "title": "Cost Libraries",
@@ -390,7 +395,24 @@
         "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
         "noItemsAvailable": "No items available!"
       },
-      "addItems": "Add Items"
+      "addItems": "Add Items",
+      "insertColumns": {
+        "title": "Select Fields to Insert",
+        "searchTextPlaceholder": "search or explore available fields"
+      },
+      "groupSort": {
+        "manageGroup": "Manage Group/Sort",
+        "sortPanelTitle": "Manage Grouping/Sorting",
+        "addGroupSort": "Add Group/Sort",
+        "noSortApplied": "No Sort/Group Applied",
+        "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+        "placeholderToSelectWbs": "Select a field to sort on...",
+        "groupBy": "Group By",
+        "ascendingIcon": "Ascending",
+        "descendingIcon": "Descending"
+      },
+      "saveViewTitle": "Confirm Save View",
+      "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?"
     },
     "title": "Estimates",
     "createButton": "+ CREATE ESTIMATE",
@@ -406,8 +428,199 @@
       "projectSize": "Project Size",
       "untitled": "Estimate"
     },
-    "takeOffItem":{
+    "takeOffItem": {
       "placeHolder": "Provide a brief description..."
+    },
+    "views": {
+      "twineViews": {
+        "takeoff": "Takeoff",
+        "allDetails": "All Details",
+        "labor": "Labor",
+        "materials": "Materials",
+        "equipment": "Equipment",
+        "subcontractor": "Subcontractor",
+        "incompleteTakeoff": "Incomplete Takeoff",
+        "unitPrices": "Unit Costs",
+        "other": "Other"
+      },
+      
+      "footerText":{
+        "totals_for_this_view":"Totals for this View"
+      },
+      "allDetailsColumns": {},
+      "laborColumns": {},
+      "materialsColumns": {},
+      "equipmentColumns": {},
+      "subcontractorColumns": {},
+      "incompleteTakeoffColumns": {},
+      "unitPricesColumns": {}
+    },
+
+
+    "estimateGrid":{
+    },
+    "contextMenu": {
+      "insertColumnLeft": "Insert Column Left",
+      "insertColumnRight": "Insert Column Right",
+      "hideColumn": "Hide Column",
+      "removeColumn": "Remove Column",
+      "sortColumnAZ": "Sort Column A-Z",
+      "sortColumnZA": "Sort Column Z-A",
+      "unhideColumnRight": "Unhide Column Right",
+      "unhideColumnLeft": "Unhide Column Left"
+    },
+    "viewManager": {
+      "totalViews": "Total Views",
+      "twineViews": "TWINE Views",
+      "userDefinedViews": "User-Defined Views",
+      "edited": "EDITED",
+      "manageCurrentView": "Manage Current View",
+      "search": "Search for view...",
+      "save": "Save",
+      "saveAs": "Save As",
+      "default": "Set As Default View",
+      "rename": "Change View Name",
+      "duplicate": "Duplicate View",
+      "delete": "Delete View"
+    },
+    "viewPopup": {
+      "titleRename": "Change Current View Name",
+      "titleSaveAs": "Save Current View As",
+      "viewName": "View Name",
+      "viewType": "View Type",
+      "titleDuplicate": "Duplicate Current View",
+      "duplicate": "Duplicate",
+      "titleDelete": "Confirm Delete Current View",
+      "deleteP1": "Are you sure you want to delete the current view \"{{name}}\"?",
+      "deleteP2": "Type \"{{text}}\" and click OK to confirm.",
+      "replace": "Do you want to replace it?",
+      "replaceYes": "Yes"
+    },
+    "snackbar": {
+      "viewDuplicateSuccess": "View successfully duplicated.",
+      "viewUpdateSuccess": "View successfully updated.",
+      "viewDeleteSuccess": "View successfully deleted."
+    }
+  },
+
+  "fieldDisplayNames": {
+    "estimateItem": {
+      "id": "Id",
+      "parentItemId": "Parent Id",
+      "formulaId": "Formula Id",
+      "order": "Takeoff Order",
+      "takeoffQuantity": "Takeoff Quantity",
+      "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",            
+      "takeoffMultiplier": "Takeoff Multiplier",            
+      "takeoffUnit": "Takeoff Unit",
+      "description": "Description",
+      "code": "Code",
+      "totalUnitCost": "Grand Unit Cost",
+      "total": "Grand Total",
+      "costItem_conversion": "[[costTypeName]] [[displayNameConversion]]",
+      "costItem_quantity": "[[costTypeName]] [[displayNameQuantity]]",
+      "costItem_rate": "[[costTypeName]] [[displayNameRate]]",
+      "costItem_unitCost": "[[costTypeName]] [[displayNameUnitCost]]",
+      "costItem_total": "[[costTypeName]] [[displayNameTotal]]",
+      "costItem_unit": "[[costTypeName]] [[displayNameUnit]]",
+      "costItem_isCostItemPopulated": "This item has [[costTypeName]] costs",
+      "costItem_grossUnitCost": "[[costTypeName]] [[displayNameGrossUnitCost]]",
+      "costItem_grossTotal": "[[costTypeName]] [[displayNameGrossTotal]]",
+      "costItem_quantityAdjustment": "[[costTypeName]] [[displayNameQuantityAdjustment]]",
+      "costItem_costAdjustment": "[[costTypeName]] [[displayNameCostAdjustment]]",
+      "costItem_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]]",
+      "costItem_quantityAdjusted": "[[costTypeName]] [[displayNameQuantityAdjusted]]",
+      "costItem_rateAdjusted": "[[costTypeName]] [[displayNameRateAdjusted]]",
+      "costItem_unitCostAdjusted": "[[costTypeName]] [[displayNameUnitCostAdjusted]]",
+      "costItem_totalAdjusted": "[[costTypeName]] [[displayNameTotalAdjusted]]",
+      "wbsItem_id": "[[wbsTypeName]] Id",
+      "wbsItem_code": "[[wbsTypeName]] Code",
+      "wbsItem_name": "[[wbsTypeName]] Name",
+      "wbsItem_quantity": "[[wbsTypeName]] Quantity",
+      "wbsItem_unit": "[[wbsTypeName]] Unit",
+      "wbsItem_unitCost": "[[wbsTypeName]] Unit Cost",
+      "wbsItem_total": "[[wbsTypeName]] Total"
+          },
+    "costType": {
+      "laborCode": "Crew",
+      "laborConversion": "Productivity",
+      "laborQuantity": "Hours",
+      "laborRate": "Rate",
+      "laborUnitCost": "Unit Cost",
+      "laborTotal": "Total",
+      "laborUnit": "Unit",
+      "laborGrossUnitCost": "Gross Unit Cost",
+      "laborGrossTotal": "Gross Total",
+      "laborQuantityAdjustment": "Factor",
+      "laborCostAdjustment": "Cost Adjustment",
+      "laborConversionAdjusted": "Productivity - Adjusted",
+      "laborQuantityAdjusted": "Hours - Adjusted",
+      "laborRateAdjusted": "Rate - Adjusted",
+      "laborUnitCostAdjusted": "Unit Cost - Adjusted",
+      "laborTotalAdjusted": "Total - Adjusted",
+
+      "materialCode": "Price Link",
+      "materialConversion": "Conversion",
+      "materialQuantity": "Quantity",
+      "materialRate": "Price",
+      "materialUnitCost": "Unit Cost",
+      "materialTotal": "Total",
+      "materialUnit": "Unit",
+      "materialGrossUnitCost": "Gross Unit Cost",
+      "materialGrossTotal": "Gross Total",
+      "materialQuantityAdjustment": "Waste",
+      "materialCostAdjustment": "Cost Adjustment",
+      "materialConversionAdjusted": "Conversion - Adjusted",
+      "materialQuantityAdjusted": "Quantity - Adjusted",
+      "materialRateAdjusted": "Price - Adjusted",
+      "materialUnitCostAdjusted": "Unit Cost - Adjusted",
+      "materialTotalAdjusted": "Total - Adjusted",
+
+      "equipmentCode": "Fleet",
+      "equipmentConversion": "Productivity",
+      "equipmentQuantity": "Hours",
+      "equipmentRate": "Rate",
+      "equipmentUnitCost": "Unit Cost",
+      "equipmentTotal": "Total",
+      "equipmentUnit": "Unit",
+      "equipmentGrossUnitCost": "Gross Unit Cost",
+      "equipmentGrossTotal": "Gross Total",
+      "equipmentQuantityAdjustment": "Factor",
+      "equipmentCostAdjustment": "Cost Adjustment",
+      "equipmentConversionAdjusted": "Productivity - Adjusted",
+      "equipmentQuantityAdjusted": "Hours - Adjusted",
+      "equipmentRateAdjusted": "Rate - Adjusted",
+      "equipmentUnitCostAdjusted": "Unit Cost - Adjusted",
+      "equipmentTotalAdjusted": "Total - Adjusted",
+
+      "subcontractorConversion": "Productivity",
+      "subcontractorQuantity": "Hours",
+      "subcontractorUnitCost": "Unit Cost",
+      "subcontractorTotal": "Total",
+      "subcontractorUnit": "Unit",
+      "subcontractorGrossUnitCost": "Gross Unit Cost",
+      "subcontractorGrossTotal": "Gross Total",
+      "subcontractorQuantityAdjustment": "Factor",
+      "subcontractorCostAdjustment": "Cost Adjustment",
+      "subcontractorConversionAdjusted": "Productivity - Adjusted",
+      "subcontractorQuantityAdjusted": "Hours - Adjusted",
+      "subcontractorUnitCostAdjusted": "Unit Cost - Adjusted",
+      "subcontractorTotalAdjusted": "Total - Adjusted",
+
+      "otherUnitCost": "Unit Cost",
+      "otherTotal": "Total",
+      "otherUnit": "Unit",
+      "otherGrossUnitCost": "Gross Unit Cost",
+      "otherGrossTotal": "Gross Total",
+      "otherCostAdjustment": "Cost Adjustment",
+      "otherUnitCostAdjusted": "Unit Cost - Adjusted",
+      "otherTotalAdjusted": "Total - Adjusted"
+    }
+  },
+  "columnLabelOverride": {
+    "estimateItem": {
+      "takeoffUnit": "Unit",
+      "description": "Item Description"
     }
   }
 }

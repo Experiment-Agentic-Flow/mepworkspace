@@ -1,11 +1,13 @@
 import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, ViewChild, SimpleChanges } from '@angular/core';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/data-models/estimate-models';
+import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/hcui/closeout/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-getab',
@@ -16,6 +18,7 @@ import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspac
 export class GetabComponent {
   @ViewChild('generalExpenseGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
   @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
   _payloadModel: GeneralExpensePayloadModel;
@@ -39,11 +42,19 @@ export class GetabComponent {
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
   generalExpense$ = this.closeoutFacade.generalExpense$;
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+  languageCode;
+  currentColumnWidths;
+  getabColumnWidths = {
+    en: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 100, markup: 85, adjustedTotal: 100 },
+    de: { description: 200, quantity: 70, cost: 100, initialTotal: 132, tax: 100, overhead: 122, markup: 94, adjustedTotal: 123 },
+    fr: { description: 200, quantity: 70, cost: 100, initialTotal: 100, tax: 100, overhead: 122, markup: 101, adjustedTotal: 100 },
+  }
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
     private gridService: GridRowManagerService<GeneralExpenseViewModel>) {
 
-    // Multiple users editing the same list of items will keep overwiting each others changes as we only 
+    // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapsnot of state without updating from the server.
     this.gridService.rowAdded$.subscribe((addedItem) => {
       this.save.emit(this.generatePayload(addedItem));
@@ -55,11 +66,15 @@ export class GetabComponent {
       deletedItem.delete = true;
       this.save.emit(this.generatePayload(deletedItem));
     });
+
+    this.languageCode = this._getBrowserCultureLang();
+    this.currentColumnWidths = this.determineColumnWidths();
+
   }
 
   private generatePayload(item: GeneralExpenseViewModel) {
     const targetIndex = this._payloadModel.generalExpenseList.findIndex(x => x.id == item.id);
-    
+
     if (targetIndex === -1) {
       this._payloadModel.generalExpenseList.push(item);
     }
@@ -94,7 +109,7 @@ export class GetabComponent {
     };
 
     this.gridService.initialize(this.dataGrid, config, this._payloadModel.generalExpenseList);
-    
+
   }
 
   onKeyPress(e) {
@@ -115,5 +130,18 @@ export class GetabComponent {
   validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
+  }
+
+  determineColumnWidths(): object {
+    const language = this._getBrowserCultureLang().toLowerCase();
+    let dashIndex = language.indexOf('-');
+
+    let baseLang = dashIndex == -1 ? language : language.substr(0,dashIndex);
+    let currentLangWidths = this.getabColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
+
+    if(currentLangWidths == null || currentLangWidths == undefined) {
+      currentLangWidths = this.getabColumnWidths.en; // english default
+    }
+    return currentLangWidths;
   }
 }

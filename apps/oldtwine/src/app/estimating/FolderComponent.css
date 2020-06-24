@@ -1,7 +1,0 @@
-.folder-main-panel {
-    background-color: white;
-    box-shadow: 0 2px 4px 0 rgba(0,0,0,0.5);
-    padding: 15px;
-    /* Hide my scrolls since body will show its */
-    overflow: hidden;
-}

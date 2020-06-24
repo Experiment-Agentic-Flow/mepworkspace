@@ -4,6 +4,11 @@ export interface IItemManagerObject {
   parentId: string; //Parent Folder Id, can be null
 }
 
+export interface BreadCrumb{
+  name: string;
+  path: string;
+}
+
 export enum Origin {
   ItemManager = "ItemManager",
   TakeoffList = "TakeoffList",
@@ -16,7 +21,7 @@ export enum Discriminator {
 
 
 export class ItemManagerObject implements IItemManagerObject {
-  id: string;  
+  id: string;
   name: string;
   parentId: string;
   sortOrder: number;
@@ -42,14 +47,15 @@ export interface PartViewModel { //equates to a file...can never be a parent/alw
   jointType: string;
   size: string;
   manufacturer: string;
-  //costs: Cost[];
+  costs: any[];
   //price: number;
   //netPrice: number;
   //multiplier: number;
   trimbleLabor: number;
-  mCAALabor: number;
+  mcaaLabor: number;
   quantityType: string;
   context: string;
   catalog: string;
   estimateId: string;
+  version: string;
 }

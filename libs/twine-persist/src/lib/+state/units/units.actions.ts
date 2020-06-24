@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
 
 export enum UnitsActionTypes {
@@ -16,6 +16,7 @@ export enum UnitsActionTypes {
   RestoreUnit = '[Units] Unit Restore',
   UnitRestored = '[Units] Unit Restored',
   ClearCreatedUnit = '[Units] Clear Created Unit',
+  ClearUpdatedUnit = '[Units] Clear Updated Unit',
   ClearUnits = '[Units] Clear Units',
   ClearUnitsError = '[Units] Clear Units Error',
   ClearDeletedUnit = '[Units] Clear Deleted Unit',
@@ -94,6 +95,9 @@ export class ClearCreatedUnit implements Action {
   readonly type = UnitsActionTypes.ClearCreatedUnit;
 }
 
+export class ClearUpdatedUnit implements Action {
+  readonly type = UnitsActionTypes.ClearUpdatedUnit;
+}
 export class ClearRestoredUnit implements Action {
   readonly type = UnitsActionTypes.ClearRestoredUnit;
 }
@@ -111,6 +115,7 @@ export type UnitsAction = LoadUnits |
   RestoreUnit |
   UnitRestored |
   ClearCreatedUnit |
+  ClearUpdatedUnit |
   ClearUnitsError |
   ClearDeletedUnit |
   ClearRestoredUnit |
@@ -129,6 +134,7 @@ export const fromUnitsActions = {
   RestoreUnit,
   UnitRestored,
   ClearCreatedUnit,
+  ClearUpdatedUnit,
   ClearUnitsError,
   ClearDeletedUnit,
   ClearRestoredUnit,

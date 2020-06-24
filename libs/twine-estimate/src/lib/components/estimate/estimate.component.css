@@ -53,3 +53,25 @@
   font-weight: 600;
   color: #5E5E5E;
 }
+
+.focus-button {
+  color: #6A6976;
+}
+.focus-button:focus {
+  color: #07599B;
+}
+.focus-button:hover {
+  color: #07599B;
+}
+
+.disabled {
+  color: lightgray;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Placeholders */
+.drop-box {
+}
+
+/* Drag-and-drop styles are in app's styles.css */

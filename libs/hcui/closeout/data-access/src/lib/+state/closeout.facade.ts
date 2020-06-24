@@ -1,0 +1,217 @@
+import { Injectable } from '@angular/core';
+
+import { select, Store } from '@ngrx/store';
+
+import { CloseoutPartialState, LaborSection } from './closeout.reducer';
+import { closeoutQuery } from './closeout.selectors';
+import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, 
+  LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, 
+  CreateFinalPricingPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, 
+  UpdateGeneralExpensePricingModel, 
+  StartLabor,
+  UpdateSubContractorsPricingModel,
+  LoadBreakdown,
+  CreateBreakdownPayloadModel,
+  UpdateSystemsBreakdownsModel,
+  UpdateGlobalFactorsModel,
+  UpdateDrawingsBreakdownsModel,
+  EquipmentLoadError,
+  ApiErrorCloseout,
+  UpdateTotals,
+  LoadTotalLabor,
+  ResetFinalPricing} from './closeout.actions';
+import { BehaviorSubject } from 'rxjs';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
+  SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, 
+  RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown, 
+  BreakdownPayloadModel, GlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CloseoutFacade {
+  loadedLabor$ = this.store.pipe(select(closeoutQuery.getLoadedLabor));
+  labor$ = this.store.pipe(select(closeoutQuery.getLabor));
+  crewRateList$ = this.store.pipe(select(closeoutQuery.getCrewRateList));
+
+  loadedEquipment$ = this.store.pipe(select(closeoutQuery.getLoadedEquipment));
+  equipment$ = this.store.pipe(select(closeoutQuery.getEquipment));
+  equipmentList$ = this.store.pipe(select(closeoutQuery.getEquipmentList));
+
+  loadedGeneralExpense$ = this.store.pipe(select(closeoutQuery.getLoadedGeneralExpense));
+  generalExpense$ = this.store.pipe(select(closeoutQuery.getGeneralExpense));
+  generalExpenseList$ = this.store.pipe(select(closeoutQuery.getGeneralExpenseList));
+
+  loadedSub$ = this.store.pipe(select(closeoutQuery.getLoadedSub));
+  sub$ = this.store.pipe(select(closeoutQuery.getSub));
+  subGroups$ = this.store.pipe(select(closeoutQuery.getSubGroup));
+
+  loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
+  finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
+
+  materialPricing$ =  this.store.pipe(select(closeoutQuery.getMaterialPricing));
+  laborPricing$ = this.store.pipe(select(closeoutQuery.getLaborPricing));
+  rentalEquipmentPricing$ = this.store.pipe(select(closeoutQuery.getRentalEquipmentPricing));
+  generalExpensePricing$ = this.store.pipe(select(closeoutQuery.getGeneralExpensePricing));
+  subContractorPricing$ = this.store.pipe(select(closeoutQuery.getSubcontractorPricing));
+
+
+  loadedBreakdown$ = this.store.pipe(select(closeoutQuery.getLoadedBreakdown));
+  breakdown$ = this.store.pipe(select(closeoutQuery.getBreakdown));
+  globalFactor$ = this.store.pipe(select(closeoutQuery.getGlobalFactor));
+  systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
+  drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
+
+  constructor(private store: Store<CloseoutPartialState>) {}
+
+  private showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onShowLaborLanding = this.showLaborLanding.asObservable();
+
+  private showDirectLaborTotals:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onShowDirectLaborTotals = this.showDirectLaborTotals.asObservable();
+
+  private showDefineBreakdownDDL:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onshowDefineBreakdownDDL = this.showDefineBreakdownDDL.asObservable();
+
+  LaborLandingShow(isLaborLanding: boolean){
+    this.showLaborLanding.next(isLaborLanding);
+  }
+
+  DirectLaborTotalsShow(showTotals: boolean){
+    this.showDirectLaborTotals.next(showTotals);
+  }
+
+  BreakdownDefineDDLShow(showDDL: boolean){
+   this.showDefineBreakdownDDL.next(showDDL);
+  }
+
+  sectionStarted(section: LaborSection) {
+    this.store.dispatch(new StartLabor(section));
+  }
+
+  //BEGIN LABOR
+  loadLabor() {
+    this.store.dispatch(new LoadLabor());
+  }
+
+  loadTotalLabor() {
+    this.store.dispatch(new LoadTotalLabor());
+  }
+
+
+  saveLabor(laborPayloadModel: LaborPayloadModel) {
+    this.store.dispatch(new CreateLaborPayloadModel(laborPayloadModel));
+  }
+  //END LABOR
+
+  //BEGIN EQUIPMENT
+  loadEquipment() {
+    this.store.dispatch(new LoadEquipment());
+  }
+  
+  equipmentLoadErrorDispatch(error: string){
+    this.store.dispatch(new EquipmentLoadError(error));
+  }
+
+  saveEquipment(equipmentPayloadModel: EquipmentPayloadModel) {
+    this.store.dispatch(new CreateEquipmentPayloadModel(equipmentPayloadModel));
+  }
+  //END EQUIPMENT
+
+  //BEGIN GENERAL EXPENSE
+  loadGeneralExpense() {
+    this.store.dispatch(new LoadGeneralExpense());
+  }
+
+  saveGeneralExpense(generalExpensePayloadModel: GeneralExpensePayloadModel) {
+    this.store.dispatch(new CreateGeneralExpensePayloadModel(generalExpensePayloadModel));
+  }
+
+  //END GENERAL EXPENSE
+
+ 
+
+  //BEGIN SUBCONTRACTORS
+  loadSub() {
+    this.store.dispatch(new LoadSub());
+  }
+
+  saveSub(subPayloadModel: ContractPayloadModel) {
+    this.store.dispatch(new CreateSubPayloadModel(subPayloadModel));
+  }
+
+  updateSub(data: SubContractorGroup) {
+    this.store.dispatch(new UpdateSubPayloadModel(data));
+  }
+
+  updateQuote(subContractor: SubContractor) {
+    this.store.dispatch(new UpdateQuoteSubPayloadModel(subContractor));
+  }
+  //END SUBCONTRACTORS
+ 
+
+  //BEGIN FINAL PRICING
+  loadFinalPricing() {
+    this.store.dispatch(new LoadFinalPricing());
+  }
+
+  resetFinalPricing() {
+    this.store.dispatch(new ResetFinalPricing());
+  }
+
+  updateTotals(data: FinalPricingPayloadModel) {
+    this.store.dispatch(new UpdateTotals(data));
+  }
+
+  saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
+    this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
+  }
+
+  updateMaterial(data: MaterialPricingModel) {
+    this.store.dispatch(new UpdateMaterialPricingModel(data));
+  }
+
+  updateLabor(data: LaborPricingModel) {
+    this.store.dispatch(new UpdateLaborPricingModel(data));
+  }
+
+  updateRentalEquipment(data: RentalEquipmentPricingModel){
+    this.store.dispatch(new UpdateRentalEquipmentPricingModel(data));
+  }
+
+  updateGeneralExpense(data: GeneralExpensePricingModel){
+    this.store.dispatch(new UpdateGeneralExpensePricingModel(data));
+  }
+
+  updateSubContractors(data: SubContractorsPricingModel){
+    this.store.dispatch(new UpdateSubContractorsPricingModel(data));
+  }
+  //END FINAL PRICING
+
+  //BEGIN BREAKDOWN
+  loadBreakdown() {
+    this.store.dispatch(new LoadBreakdown());
+  }
+
+  saveBreakdown(breakdownPayloadModel: BreakdownPayloadModel) {
+    this.store.dispatch(new CreateBreakdownPayloadModel(breakdownPayloadModel));
+  }
+
+  updateGlobalFactors(data: GlobalFactors[]) {
+    this.store.dispatch(new UpdateGlobalFactorsModel(data));
+  }
+
+  updateSystemBreakdowns(data: Breakdown[]) {
+    this.store.dispatch(new UpdateSystemsBreakdownsModel(data));
+  }
+
+  updateDrawingBreakdowns(data: Breakdown[]) {
+    this.store.dispatch(new UpdateDrawingsBreakdownsModel(data));
+  }
+  //END BREAKDOWN
+
+  //used by all closeout effects when api call fails
+  raiseApiError(errorMessage: any){
+    this.store.dispatch(new ApiErrorCloseout(errorMessage));
+  }
+}

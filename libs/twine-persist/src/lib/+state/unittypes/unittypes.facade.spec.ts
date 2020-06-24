@@ -14,7 +14,7 @@ import { UnittypesFacade } from './unittypes.facade';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { LoadUnittypes, UnittypesLoaded, ClearUnitTypes } from './unittypes.actions';
 import { UnittypesState, initialStateUnitType, unitTypeReducer } from './unittypes.reducer';
-import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
+import { UnitTypeDto } from 'libs/twine-persist/src/lib/units/models/dto/unittype';
 import { HttpClientModule } from '@angular/common/http';
 
 interface TestSchema {

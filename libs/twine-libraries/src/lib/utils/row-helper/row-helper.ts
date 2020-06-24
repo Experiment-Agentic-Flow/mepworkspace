@@ -1,6 +1,6 @@
 import { Injectable, EventEmitter } from "@angular/core"
 import { ItemRow } from "../../components/costlibraries/ItemRowContainer/item-row";
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 
 export enum RowHelperColors {
     hilite = "#ECF3F8",

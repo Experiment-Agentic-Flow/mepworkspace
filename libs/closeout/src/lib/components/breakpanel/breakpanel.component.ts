@@ -1,9 +1,15 @@
 import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators'
 import * as _ from 'lodash';
-import { BreakdownType } from '@hcworkspace/data-models/estimate-models';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+
+export class LocalizedBreakdownType {
+  text: string;
+  value: string;
+}
 @Component({
   selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',
@@ -12,17 +18,20 @@ import { BreakdownType } from '@hcworkspace/data-models/estimate-models';
 export class BreakpanelComponent implements OnInit, OnDestroy {
   @Output() showBreakdownType: EventEmitter<string> = new EventEmitter();
   @Output() hideBreakdownType: EventEmitter<string> = new EventEmitter();
-  breakdownType: BreakdownType[] = [...Object.values(BreakdownType)];
+  breakdownType: LocalizedBreakdownType[] = []
   @ViewChild(DxFormComponent, { static: false }) panelform: DxFormComponent;
   breakdownTypeSelected: string;
+  translator: any;
   alive = true;
   showDefine: boolean;
   enableTrashIcon: boolean;
   enableDropdown: boolean;
   selectedBreakdownVal: string;
-  constructor(private closeoutFacade: CloseoutFacade) {
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) {
     this.onValueChanged = this.onValueChanged.bind(this);
+    this.translator = translocoService.translateObject('breakdownFactoring');
 
+    this.breakdownType = this.getBreakdownTypes();
   }
 
   ngOnInit() {
@@ -41,16 +50,25 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
           this.enableDropdown = true;
           this.enableTrashIcon = true;
           this.closeoutFacade.BreakdownDefineDDLShow(true);
-          // else { don't believe used
-          //   this.closeoutFacade.BreakdownDefineDDLShow(false);
-          //   this.enableTrashIcon = false;
-          // }
         }
         else {
           this.enableDropdown = true;
         }
       }
     });
+  }
+
+  getBreakdownTypes(): LocalizedBreakdownType[] {
+    return [
+      {
+        value: BreakdownType.System.toString(),
+        text: this.translator[BreakdownType.System.toLowerCase()]
+      },
+      {
+        value: BreakdownType.Drawing.toString(),
+        text: this.translator[BreakdownType.Drawing.toLowerCase()]
+      }
+    ]
   }
 
   initShowDefineBreakdownDDL() {

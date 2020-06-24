@@ -18,7 +18,7 @@ import { WbsService } from '../../wbses/services/wbs.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsItem } from './wbs-items.reducer';
 import { JsonPatch } from '../../CrudService';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
 
 describe('WbsItemsEffects', () => {
   let actions: Observable<any>;

@@ -146,5 +146,6 @@ export enum CANVAS_CALLBACK {
 export enum CANVAS_CALLBACK_TYPE {
   data = 'data',
   input = 'input',
-  notify = 'notify'
+  notify = 'notify',
+  other = 'other'
 }

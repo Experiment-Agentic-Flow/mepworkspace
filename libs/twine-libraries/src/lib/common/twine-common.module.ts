@@ -15,6 +15,7 @@ import { AutoCompleteComponent } from './AutoCompleteComponent';
 import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
+import { BsHierarchicalComboBoxComponent } from './BsHierarchicalComboBoxComponent';
 import { BsCheckBoxComboBoxComponent } from './BsCheckBoxComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
@@ -59,8 +60,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpinnerComponent } from './spinner/spinner.component';
 import { BsComponentModalComponent } from './modals/bs-component-modal.component';
 import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
-import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent-combobox.component';
 import { NonDeletedPipe } from './pipes/pipe';
+import { SearchComponent } from './search/search.component';
+import { FieldListDropdownComponent } from './FieldListDropdownComponent';
+import { FieldListComponent } from './field-list/field-list.component';
+import { SearchPipe } from './pipes/search.pipe';
 
 @NgModule({
   imports: [
@@ -82,6 +86,7 @@ import { NonDeletedPipe } from './pipes/pipe';
     BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     AutoCompleteComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
@@ -126,8 +131,11 @@ import { NonDeletedPipe } from './pipes/pipe';
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    BscomponentComboboxComponent,
-    NonDeletedPipe
+    NonDeletedPipe,
+    SearchComponent,
+    FieldListDropdownComponent,
+    FieldListComponent,
+    SearchPipe
    ],
   exports: [
     ChipLiteModule,
@@ -140,6 +148,7 @@ import { NonDeletedPipe } from './pipes/pipe';
     BreadcrumbComponent,
     AutoCompleteComponent,
     BsComboBoxComponent,
+    BsHierarchicalComboBoxComponent,
     BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
     BsSimpleModalComponent,
@@ -183,8 +192,11 @@ import { NonDeletedPipe } from './pipes/pipe';
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    BscomponentComboboxComponent,
-    NonDeletedPipe
+    NonDeletedPipe,
+    SearchComponent,
+    FieldListDropdownComponent,
+    FieldListComponent,
+    SearchPipe
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

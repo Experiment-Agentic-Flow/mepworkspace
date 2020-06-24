@@ -125,7 +125,7 @@ describe("Items page - Settings panel", () => {
     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     common.borderBottomBlue(itemsAssemblies.settingsPanelCLNameFieldBorderBottom);
   });
-
+ 
   it("Clicking on the cost library name should change to display its edit status", () => {
     itemsAssemblies.settingsPanelLastModifiedText.click();
     itemsAssemblies.settingsPanelCLNameField.click();

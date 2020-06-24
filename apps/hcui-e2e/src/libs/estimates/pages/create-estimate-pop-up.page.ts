@@ -1,5 +1,5 @@
 import { browser, by, protractor, ElementArrayFinder, ExpectedConditions } from 'protractor';
-import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
 import { EstimatesPage } from './estimates.page';
 
 export enum EstimateLaborUnits {
@@ -17,18 +17,18 @@ export enum EstimateMeasurementUnits {
 export class CreateEstimatePopUpPage {
     estimateNameInput = browser.element(by.css('[name="name"]'));
     estimateIdInput = browser.element(by.css('input[name="estimateid"]'));
-    saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create estimate'));
+    saveEstimateButton = browser.element(by.id('btnCreateNewEstimate'));
     duplicateEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Duplicate'));
     saveEstimateAfterEditButton = browser.element(by.cssContainingText('span.dx-button-text', 'Save estimate'));
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
     createEstimateForm = browser.element(by.id('formEstimate'));
-    selectedLaborUnit = this.createEstimateForm.element(by.css('div[class^="dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor-button-visible"]')).element(by.css('input[name="laborUnits"]'));
+    selectedLaborUnit = this.createEstimateForm.element(by.css('div[class^="dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor-button-visible"]')).element(by.css('input[name="laborUnits"]'));
     metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
-    laborUnitsComboBox = browser.element(by.css("div[class^='dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor']"));
+    laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
     cancelDuplicateEstimateButton = browser.element(by.css('[ng-reflect-text="Cancel"]'));
     measurementUnitsText = browser.element(by.cssContainingText('span.dx-field-item-label-text', 'Measurement Units'));
-    submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(3);
+    submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(2);
     submitByDateAndTimeInput = browser.element(by.css("input[id$='_dueDate']"));
     estimateNameMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(0);
     estimateIDMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(1);
@@ -36,7 +36,7 @@ export class CreateEstimatePopUpPage {
     estimateNameValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(0);
     estimateIDValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(1);
     getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
-    getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[class="dx-item dx-radiobutton"]')) }
+    getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[role="radio"]')) }
     
     async getSelectedLaborUnit(): Promise<string> {
         return await this.selectedLaborUnit.getAttribute('value');
@@ -105,14 +105,14 @@ export class CreateEstimatePopUpPage {
 
     async saveEstimate(): Promise<void> {
         await this.saveEstimateButton.click();
-        await browser.wait(ExpectedConditions.or(
-            ExpectedConditions.urlIs(browser.baseUrl + '/drawings'),
-            ExpectedConditions.urlIs(browser.baseUrl + '/estimate-setup/drawings')), 120000);
+        const withEstimateSetupUrl = ExpectedConditions.urlIs(browser.baseUrl + '/estimate-setup/drawings');
+        const withoutEstimateSetupUrl = ExpectedConditions.urlIs(browser.baseUrl + '/drawings');
+        await browser.wait(ExpectedConditions.or(withEstimateSetupUrl, withoutEstimateSetupUrl), 120000);
     }
 
     async saveEstimateAfterEdit(estimateName: string): Promise<void> {
         const estimatesPage = new EstimatesPage();
-        await this.saveEstimateAfterEditButton.click();
+        await this.saveEstimateButton.click();
         await browserWaitUntilElementIsClickable(estimatesPage.getEstimateMenuLinkElement(estimateName), 120000);
     }
 

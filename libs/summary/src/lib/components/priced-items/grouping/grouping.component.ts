@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, combineLatest, Subscription } from 'rxjs';
-import { map, tap, mapTo, distinctUntilChanged } from 'rxjs/operators';
+import { map, tap, distinctUntilChanged } from 'rxjs/operators';
 
 interface Column {
   name: string,
@@ -25,6 +25,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   availableColumns$ = new BehaviorSubject<Column[]>([]);
   selectedColumns$ = new BehaviorSubject<Column[]>([]);
   models$: Observable<SelectModel[]>;
+  quoteDataField: string = 'sendQuoteModelSubject';
 
   selectedColumnsSubscription: Subscription;
 
@@ -38,7 +39,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
         return selected.map((col, i) => {
           const taken = selected.slice(0, i);
           if (col) {
-            if (col.name === 'Quote') {
+            if (col.dataField === this.quoteDataField) {
               // available.filter(x => x.name === 'Quote')
               quoteSelected = true;
             }
@@ -52,7 +53,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
           }
           else if (!quoteSelected) {
             availCols = available.filter(c => !taken.includes(c));
-            const quoteIndex = availCols.findIndex(x => x.name === 'Quote');
+            const quoteIndex = availCols.findIndex(x => x.dataField === this.quoteDataField);
             availCols.splice(quoteIndex, 1);
           }
           return { selectedColumn: col, availableColumns: availCols }

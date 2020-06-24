@@ -3,7 +3,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { FinallaborcalculatorComponent } from './finallaborcalculator.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { LaborPricingModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';

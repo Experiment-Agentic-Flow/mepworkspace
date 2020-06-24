@@ -33,4 +33,9 @@ describe("Estimate Confirm Delete modal Button validations", () => {
     expect(await estimateLandingPage.getListOfEstimates()).toContain(EstimateCreationGlobals.estimateName);
   });
 
+  it("Test02 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await estimateLandingPage.getListOfEstimates()).toContain(EstimateCreationGlobals.estimateName);
+  });
+
 });

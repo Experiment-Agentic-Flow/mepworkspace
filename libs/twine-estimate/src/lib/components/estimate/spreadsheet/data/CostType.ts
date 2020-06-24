@@ -1,0 +1,456 @@
+import { EstimatingEntity } from './TwineRec'
+import { Estimate } from './Estimate'
+import { CostItem } from './CostItem'
+import { ViewRecParent } from '../view/ViewRec'
+import { FieldInfo, FieldValueRec } from '../field/FieldInfo'
+import { EstimateFieldsLoader } from './EstimateFieldsLoader'
+import { RepositoryById } from '../util/RepositoryById'
+import { TypeId } from './TypeId'
+import { CostTypeFlags } from '@hcworkspace/twine-libraries';
+import { CostTypeDto  } from '@hcworkspace/twine-persist';
+import { FieldPath } from "../field/FieldPath";
+import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
+import { DxToastComponent } from 'devextreme-angular'
+import { CostType as CostTypeVM } from "@hcworkspace/twine-libraries";
+
+// This is just an idea of how to direct recalc and generate field display names
+// NOTE: IsDefaultCost is for when we are pushing grand total changes into the costItem totals and we need a default place
+// export enum CostTypeFlags {
+//     None = 0x00000000,
+//     IsDefaultCostType = 1 << 0, 
+//     //HasRate = 1 << 1,
+//     //HasProdAndHours = 1 << 2,
+//     //HasMaterialQuantity = 1 << 3,
+//     //TotalizableQuantity = 1 << 4,
+//     //IsLaborCostType = 1 << 8, 
+//     //IsEquipmentCostType = 1 << 16, 
+//     //IsMaterialCostType = 1 << 32, 
+//     //IsSubcontractorCostType = 1 << 64, 
+//     //IsOtherCostType = 1 << 128, 
+
+// }
+
+export class CostTypeBase extends EstimatingEntity {
+    public name: string;
+    public code: string;
+    public conversionFlags: number; // need to rename to costTypeFlags
+    
+    public quantityAdjustmentMethod: number;
+    public costAdjustmentMethod: number;
+    
+    public displayNameConversion: string;
+    public displayNameConversionAdjusted: string;
+    public displayNameQuantity: string;
+    public displayNameQuantityAdjustment: string;
+    public displayNameQuantityAdjustmentMethod: string;
+    public displayNameQuantityAdjusted: string;
+    public displayNameUnit: string;
+    public displayNameRate: string;
+    public displayNameCostAdjustment: string;
+    public displayNameCostAdjustmentMethod: string;
+    public displayNameRateAdjusted: string;
+    public displayNameUnitCost: string;
+    public displayNameUnitCostAdjusted: string;
+    public displayNameTotal: string;
+    public displayNameTotalAdjusted: string;
+
+    public iconName: string;    
+}
+
+export class CostType extends CostTypeBase implements FieldValueRec, ViewRecParent {
+    static typeId = TypeId.CostType;
+    static nameof = (name: keyof CostType) => name; // safe way of referencing field names as strings - Intellisense and compiler will complain if name not valid
+    static typeDisplayName = "Cost Type"; // TODO: nomenclature
+    //static serverRoute = "estimating/estimatecosttypes";
+
+    public costItems: RepositoryById<CostItem>;
+
+    public estimate: Estimate;
+
+    constructor(estimateOrEstimateId: string | Estimate, id: string, name: string, code: string, costTypeFlags?: CostTypeFlags) {
+        super(estimateOrEstimateId, CostType.typeId, id);
+
+        this.name = name || "";
+        this.code = code ? code : name.toIdentifier();
+        this.costTypeFlags = costTypeFlags;
+
+        this.initialize();
+    }
+
+    private initialize() {
+        //DVRBCB if (!this.costItems)
+            this.costItems = new RepositoryById<CostItem>(ci => this.addCostItem(this, ci), ci => this.removeCostItem(this, ci));
+
+        // TODO: move iconName into CostType so we don't need to go to the template
+        if (!this.iconName) {
+            let dto = this.toDto() as CostTypeDto;
+            let template = CostTypeTemplates.matchTemplate(dto);
+            if (template && template.iconName)
+                this.iconName = template.iconName
+        }
+    }
+
+    // static promoteJSONRec(record: object, estimate: Estimate | undefined): CostType {
+    //     let costType = record as CostType;
+
+    //     if (typeof (record["id"]) == "number")
+    //         record["id"] = record["id"].toString();
+        
+    //     Object.setPrototypeOf(costType, CostType.prototype);
+
+    //     if (estimate != undefined) {
+    //         costType.estimate = estimate;
+    //         costType.estimateId = estimate.id;
+    //     }
+
+    //     costType.typeId = CostType.typeId;
+    //     //costType.groupType = ViewRecGroupType.None;
+
+    //     costType.initialize()
+
+    //     return costType;
+    // }
+
+    // The default record has all basic fields (number, boolean, string, Date) assigned with a default value.
+    // The main point of this is so that we can enumerate the basic fields of a record.
+    // This is easy to do in C# since the fields are queryable properties of the class, but not so in Typescript/Javascript.
+    // So defaultObjectKeys() uses the defaultRecord to get a list of field names.
+    static defaultRecord(): CostType {
+        let defaultRec = EstimatingEntity.defaultRecord() as CostType;
+
+        Object.setPrototypeOf(defaultRec, CostType.prototype);
+
+        defaultRec.id = "";
+        defaultRec.estimateId = "";
+
+        defaultRec.name = "";
+        defaultRec.code = "";
+        defaultRec.conversionFlags = 0;
+
+        defaultRec.quantityAdjustmentMethod = 0;
+        defaultRec.costAdjustmentMethod = 0;
+
+        defaultRec.iconName = "";
+        defaultRec.order = 0;
+
+        defaultRec.displayNameConversion = "";
+        defaultRec.displayNameConversionAdjusted = "";
+        defaultRec.displayNameQuantity = "";
+        defaultRec.displayNameQuantityAdjustment = "";
+        defaultRec.displayNameQuantityAdjustmentMethod = "";
+        defaultRec.displayNameQuantityAdjusted = "";
+        defaultRec.displayNameUnit = "";
+        defaultRec.displayNameRate = "";
+        defaultRec.displayNameCostAdjustment = "";
+        defaultRec.displayNameCostAdjustmentMethod = "";
+        defaultRec.displayNameRateAdjusted = "";
+        defaultRec.displayNameUnitCost = "";
+        defaultRec.displayNameUnitCostAdjusted = "";
+        defaultRec.displayNameTotal = "";
+        defaultRec.displayNameTotalAdjusted = "";
+
+        return defaultRec;
+    }
+
+    public defaultObjectKeys(): string[] {
+        return Object.keys(CostType.defaultRecord());
+    }
+
+    // return a CostType that is safe for calling JSON.stringify, that has just
+    // the basic properties with no object references, privates, getter/setters etc.
+    // jsonAble(): CostType {
+    //     return EstimatingEntity.cloneFromDefaultKeys(this) as CostType;
+    // }
+
+    /*
+    static createBlankItem(estimate: Estimate, parentOpt?: EstimatingEntity): EstimatingEntity {
+        const costType = new CostType(estimate, estimate.getNextNewRecordId(), "(new cost type)", "", 0);  // TODO: nomenclature
+        estimate.setCostType(costType);
+        return costType;
+    }
+    */
+
+    toDto(sparse: boolean = false): object {
+        let dto: any = {};
+        let defaultCostType = CostType.defaultRecord();
+        Object.keys(defaultCostType).forEach(key => {
+            if (this[key] != undefined)
+                dto[key] = this[key];
+            else if (!sparse)
+                dto[key] = defaultCostType[key];
+        });
+            
+        return dto;
+    }
+    
+    fromDto(dto: object, sparse: boolean = false): void {
+        let defaultCostType = CostType.defaultRecord();
+
+        Object.keys(defaultCostType).forEach(key => {
+            if (dto[key] != undefined)
+                this[key] = dto[key];
+            else if (!sparse)
+                this[key] = defaultCostType[key];
+        });
+
+        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
+        if ( this.displayNameCostAdjustment == "Adjustment") {
+            this.displayNameCostAdjustment = "Cost Adjustment";
+        }
+        
+        // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
+        if (this.isMaterialCostType && (this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) == 0) {
+            this.conversionFlags = this.conversionFlags | CostTypeFlags.QuantityIsNotTotalizable;
+        }
+    }
+
+
+    public getAllChildren(typeId: string): CostItem[] {
+        return this.costItems.getAll();
+    }
+
+    // Does this record satisfy the rules that would allow it to be created in the DB?  If not,
+    // then this record will go in a "pending" list and will get created when it is no longer incomplete
+    // public get isIncomplete(): boolean {
+    //     const noCode = this.code === undefined || this.code === null || this.code === "";
+
+    //     return noCode;
+    // }
+
+    // transitional until we fix some names
+    get costTypeFlags() {
+         return this.conversionFlags;
+    }
+
+    set costTypeFlags(value: number) {
+         this.conversionFlags = value;
+    }
+
+    get typeDisplayName(): string {
+        return CostType.typeDisplayName;
+    }
+
+    // get serverRoute(): string {
+    //     return CostType.serverRoute;
+    // }
+
+    get isDefaultType(): boolean {
+        return (this.costTypeFlags & CostTypeFlags.IsDefaultCostType) != 0;
+    }
+
+    set isDefaultType(value: boolean) {
+        if (value)
+            this.costTypeFlags |= CostTypeFlags.IsDefaultCostType;
+        else
+            this.costTypeFlags &= ~CostTypeFlags.IsDefaultCostType;
+    }
+
+    private addCostItem(costType: CostType, costItem: CostItem): void {
+        costItem.costType = costType;
+        costItem.costTypeId = costType.id;
+        costItem.estimate = costType.estimate;
+        costItem.estimateId = costType.estimate.id;
+    }
+
+    public removeCostItem(costType: CostType, costItem: CostItem): void {
+    }
+
+    // still trying to avoid this
+    get isLaborCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Labor; 
+    }
+
+    get isEquipmentCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Equipment; 
+    }
+
+    get isMaterialCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Material;
+    }
+
+    get isSubcontractorCostType(): boolean {
+         return this.iconName == CostTypeVM.iconNames.Subcontractor; 
+     }
+
+    get isOtherCostType(): boolean {
+        return this.iconName == CostTypeVM.iconNames.Other;
+    }
+
+    get tag(): string {
+        if (this.isLaborCostType)
+            return "labor"; 
+
+        if (this.isMaterialCostType)
+            return "material"; 
+        
+        if (this.isEquipmentCostType)
+            return "equipment"; 
+        
+        if (this.isSubcontractorCostType)
+            return "subcontractor"; 
+        
+        if (this.isOtherCostType)
+            return "other"; 
+        
+        return "";
+    }
+
+    // public getDefaultDescriptionOrName(): { fieldName: string, value: string } | undefined {
+    //     let name = "(new Cost Type item)";// TODO: nomenclature
+    //     return { fieldName: CostType.nameof("name"), value: name };
+    // } 
+
+    // Under SQL, records were given a negative pseudo-id when created on the client and then when pushed up to SQL we would
+    // exclude the id in the sent data and wait for the returned actually id SQL assigned.  We did this for performance reasons mainly
+    // on the costItem, which was a separate record under SQL and we could not afford to make the user wait for record creation.
+    // Then when SQL returned with tha actual id, idChanged would be called to convert our pseudo-id to the actual SQL id assigned.
+    // Not sure if we will need this under Mongo, assuming we can just create our own guid as the id using 'guid-typescript'.  
+    // public idChanged(idOriginal: string, idNew: string) {
+    //     // if (idNew != idOriginal) {
+    //     //     if (this.estimate) {
+    //     //         this.estimate.costTypes.forEach(ct => {
+    //     //             ct.costItems.forEach(ci => {
+    //     //                 if (ci.costTypeId == idOriginal)
+    //     //                     ci.costTypeId = idNew;
+    //     //             });
+    //     //         });
+
+    //     //         this.estimate.costTypes.removeById(idOriginal);
+    //     //         this.id = idNew;
+    //     //         this.estimate.costTypes.add(this);
+    //     //     }
+    //     // }
+    // }
+
+    // This can be called before a record field is changed by the user to make sure that the change does not cause a
+    // the records unique key fields(s) to be identical to another record, in which case the change can be rejected.
+    // public uniqueCollisionOnFieldChange(fieldName: string, value: any): boolean {
+    //     let collision = false;
+    //     if (!this.estimate)
+    //         return false;
+
+    //     let allCostTypes = this.estimate.costTypes.getAll();
+
+    //     if (fieldName != CostType.nameof("code"))
+    //         return false;
+
+    //     let code = value;
+
+    //     if (code == "")
+    //         return false;
+
+    //     collision = allCostTypes.any(costType => { return costType.id !== this.id && costType.code == code; });
+
+    //     return collision;
+    // }
+
+    //connectCostItemsToEstimateItem(estimateItem: EstimateItem) {
+    //    if (!estimateItem.costItems)
+    //        estimateItem.costItems = {};
+
+    //    for (let costItemProp in this._costItems) {
+    //        let costItem = this._costItems[costItemProp] as CostItem;
+
+    //        if (costItem.costType == null)
+    //            continue;
+
+    //        if (costItem.itemId === estimateItem.id) {
+    //            costItem.estimateItem = estimateItem;
+    //            estimateItem.costItems[costItem.costType.code] = costItem;
+    //        }
+    //    }
+    //}
+
+    public recalcOnFieldChange(fieldNameChanged: string): object {
+        // nothing to do
+        return {};
+    }
+
+    // get hasHours(): boolean {
+    //     return (this.costTypeFlags & CostTypeFlags.HasProdAndHours) != 0;
+    // }
+
+    //get hasProductivities(): boolean {
+    //    return (this.costTypeFlags & CostTypeFlags.HasProdAndHours) != 0;
+    //}
+
+    // get hasRates(): boolean {
+    //     return (this.costTypeFlags & CostTypeFlags.HasRate) != 0;
+    // }
+
+    // get hasMaterialQuantity(): boolean {
+    //     return (this.costTypeFlags & CostTypeFlags.HasMaterialQuantity) != 0;
+    // }
+
+    // get hasTotalizableQuantity(): boolean {
+    //      return (this.costTypeFlags & CostTypeFlags.QuantityIsTotalizable) != 0;
+    // }
+    //DVRBCB
+    // get isLaborCostType(): boolean {
+    //     if (this.code == "Labor")// TODO: remove, this is temp
+    //         return true;
+
+    //     return (this.costTypeFlags & CostTypeFlags.IsLaborCostType) != 0;
+    // }
+    // get isMaterialCostType(): boolean {
+    //     if (this.code == "Material")// TODO: remove, this is temp
+    //         return true;
+
+    //     return (this.costTypeFlags & CostTypeFlags.IsMaterialCostType) != 0;
+    // }
+    // get isEquipmentCostType(): boolean {
+    //     if (this.code == "Equipment")// TODO: remove, this is temp
+    //         return true;
+    //     return (this.costTypeFlags & CostTypeFlags.IsEquipmentCostType) != 0;
+    // }
+    // get isSubcontractorCostType(): boolean {
+    //     if (this.code == "Subcontractor") // TODO: remove, this is temp
+    //         return true;
+    //     return (this.costTypeFlags & CostTypeFlags.IsSubcontractorCostType) != 0;
+    // }
+    // get isOtherCostType(): boolean {
+    //     if (this.code == "Other" || this.code == "User")// TODO: remove, this is temp
+    //         return true;
+    //     return (this.costTypeFlags & CostTypeFlags.IsOtherCostType) != 0;
+    // }
+
+    // satisfy IFieldValueRec
+    setFieldValue(fieldName: string, value: any): any {
+        //return FieldUtils.setValueFromPropertyPath(this, fieldName, value);
+        this[fieldName] = value;
+        return value;
+    }
+
+    // satisfy IFieldValueRec
+    getFieldValue(fieldName: string): any {
+        //return FieldUtils.getValueFromPropertyPath(this, fieldName);
+        return this[fieldName];
+    }
+
+    // // satisfy ViewRecParent
+    // getFieldInfoList(typeId: string): FieldInfo[] {
+
+    //     if (typeId == CostItem.typeId)
+    //         return this.getTypeFieldInfos();
+
+    //     return [];
+    // }
+
+    // // return a list of fields that this type of record has - this is mainly for view editing and also error message nomanclature
+    // getTypeFieldInfos(): FieldInfo[] {
+    //     return EstimateFieldsLoader.getCostTypeFieldInfos(this.estimate.getFieldInfoTemplatesByTypeId(TypeId.CostType));
+    // }
+
+    // // is the given field on this item in the incomplete state
+    // isFieldIncomplete(fieldName: string): boolean {
+    //     if (fieldName === CostType.nameof("code")) {
+    //         if (this.isIncomplete) {
+    //             if (!this.code)
+    //                 return true;
+    //         }
+    //     }
+
+    //     return false;
+    // }
+}
+

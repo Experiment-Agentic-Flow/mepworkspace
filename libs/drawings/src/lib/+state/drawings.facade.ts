@@ -43,18 +43,9 @@ export class DrawingsFacade {
       })
     ))
   );
-
-
-  allScales$ = this.stateService.isSelectedEstimateImperial$.pipe(
-    combineLatest(this.selectedId$),
-    switchMap(([isImperial, selectedId]) => this.store.select(drawingsQuery.getAllScales).pipe(
-      map(scales => {
-        return scales.filter(scales => scales.drawingUoM.isMetric !== isImperial  && !scales.drawingId || scales.drawingUoM.isMetric !== isImperial && 
-        scales.drawingId === selectedId);
-      })
-    ))
-  );
-
+  
+  allScales$ = this.store.select(drawingsQuery.getAllScales);
+ 
   convertingDrawings$ = this.stateService.selectedEstimateId$.pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {

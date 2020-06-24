@@ -1,6 +1,6 @@
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
-import { AdjustmentMethod, ConversionFlags } from "apps/twineui/src/app/viewModel/cost";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostTypeDto } from "@hcworkspace/twine-persist";
+import { AdjustmentMethod, CostTypeFlags } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
 
 export type CostTypeTemplate = CostTypeDto;
 
@@ -22,7 +22,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Crew",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -32,7 +32,7 @@ export class CostTypeTemplates {
       displayNameQuantityAdjusted: "Hours - Adjusted",
       displayNameUnit: "Productivity Unit",
       displayNameRate: "Rate",
-      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustment: "Cost Adjustment",
       displayNameCostAdjustmentMethod: "",
       displayNameRateAdjusted: "Rate - Adjusted",
       displayNameUnitCost: "Unit Cost",
@@ -51,7 +51,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Fleet",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -61,7 +61,7 @@ export class CostTypeTemplates {
       displayNameQuantityAdjusted: "Hours - Adjusted",
       displayNameUnit: "Productivity Unit",
       displayNameRate: "Rate",
-      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustment: "Cost Adjustment",
       displayNameCostAdjustmentMethod: "",
       displayNameRateAdjusted: "Rate - Adjusted",
       displayNameUnitCost: "Unit Cost",
@@ -80,7 +80,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.ZeroIsOne | ConversionFlags.DoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -90,7 +90,7 @@ export class CostTypeTemplates {
       displayNameQuantityAdjusted: "Quantity - Adjusted",
       displayNameUnit: "Unit",
       displayNameRate: "Price",
-      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustment: "Cost Adjustment",
       displayNameCostAdjustmentMethod: "",
       displayNameRateAdjusted: "Price - Adjusted",
       displayNameUnitCost: "Unit Cost",
@@ -109,7 +109,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -119,7 +119,7 @@ export class CostTypeTemplates {
       displayNameQuantityAdjusted: "Hours - Adjusted",
       displayNameUnit: "Productivity Unit",
       displayNameRate: "",
-      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustment: "Cost Adjustment",
       displayNameCostAdjustmentMethod: "",
       displayNameRateAdjusted: "",
       displayNameUnitCost: "Unit Cost",
@@ -138,7 +138,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "",
       displayNameConversion: "",
       displayNameConversionAdjusted: "",
@@ -148,7 +148,7 @@ export class CostTypeTemplates {
       displayNameQuantityAdjusted: "",
       displayNameUnit: "",
       displayNameRate: "",
-      displayNameCostAdjustment: "Adjustment",
+      displayNameCostAdjustment: "Cost Adjustment",
       displayNameCostAdjustmentMethod: "",
       displayNameRateAdjusted: "",
       displayNameUnitCost: "Unit Cost",
@@ -172,7 +172,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Crew",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -201,7 +201,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Crew",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -230,7 +230,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.ZeroIsOne | ConversionFlags.DoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -259,7 +259,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.ZeroIsOne | ConversionFlags.DoNotRecalc,
+      conversionFlags: CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable,
       displayNameCode: "Price Link",
       displayNameConversion: "Conversion",
       displayNameConversionAdjusted: "Conversion - Adjusted",
@@ -288,7 +288,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "Fleet",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -317,7 +317,7 @@ export class CostTypeTemplates {
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
-      conversionFlags: ConversionFlags.None,
+      conversionFlags: CostTypeFlags.None,
       displayNameCode: "",
       displayNameConversion: "Productivity",
       displayNameConversionAdjusted: "Productivity - Adjusted",
@@ -348,10 +348,11 @@ export class CostTypeTemplates {
   }
 
   static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
-    const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified", /* for now: */ "conversionFlags" ];
+    //const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified", /* for now: */ "conversionFlags" ];
 
     for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
       const costTypeTemplate = CostTypeTemplates.templates[index];
+      /*
       let match = true;
       Object.keys(costTypeTemplate).forEach(key => {
         if (!dontMatch.includes(key)) {
@@ -364,7 +365,8 @@ export class CostTypeTemplates {
           }
         }
       });
-
+      */
+      let match = costTypeTemplate.iconName == costType.iconName;
       if (match) {
         return costTypeTemplate;
       }
@@ -381,7 +383,7 @@ export class CostTypeTemplates {
       CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
       costType.name = costTypeTemplate.name;
       costType.code = costType.name.toIdentifier();
-      costType.id = "~" + `${order}${order}${order}`; // dummy id
+      costType.id = "" + order;
       costType.order = order++;
       mock.push(costType);
     });
@@ -397,7 +399,7 @@ export class CostTypeTemplates {
       CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
       costType.name = costTypeTemplate.name;
       costType.code = costType.name.toIdentifier();
-      costType.id = "~" + `${order}${order}${order}`; // dummy id
+      costType.id = "" + order;
       costType.order = order++;
       mock.push(costType);
     });
@@ -406,7 +408,7 @@ export class CostTypeTemplates {
   }
 
   static copyTemplate(costType: Object, costTypeTemplate: CostTypeTemplate) {
-    const dontCopy: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
+    const dontCopy: string[] = ["code", "name", "order", "id", "lastModified"];
     Object.keys(costTypeTemplate).forEach(key => {
       const value = costTypeTemplate[key];
       let copy = true;

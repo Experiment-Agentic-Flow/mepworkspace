@@ -1,7 +1,8 @@
 import { async, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { GetabComponent } from './getab.component';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -319,4 +320,59 @@ describe('GetabComponent', () => {
 
 
   });
+
+  describe('determineColumnWidths()', () => {
+    it('should use the object for English as a default', () => {
+      const fixture = TestBed.createComponent(GetabComponent);
+      const component = fixture.componentInstance;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.getabColumnWidths.en);
+    })
+
+    it('should use the object for German if Swiss German', () => {
+      const fixture = TestBed.createComponent(GetabComponent);
+      const component = fixture.componentInstance;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("de-CH");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.getabColumnWidths.de);
+    })
+
+    it('should use the object for French if French', () => {
+      const fixture = TestBed.createComponent(GetabComponent);
+      const component = fixture.componentInstance;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr-FR");
+      const result = component.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.getabColumnWidths.fr);
+    })
+
+    it('should set currentColumnWidths.initialTotal to 1 if language is English', () => {
+      const fixture = TestBed.createComponent(GetabComponent);
+      const component = fixture.componentInstance;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
+      component.getabColumnWidths.en.initialTotal = 1;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.getabColumnWidths.en);
+      expect(component.currentColumnWidths.initialTotal).toEqual(1);
+    })
+
+    it('should set currentColumnWidths.initialTotal to 2 if language is French', () => {
+      const fixture = TestBed.createComponent(GetabComponent);
+      const component = fixture.componentInstance;
+      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr");
+      component.getabColumnWidths.fr.initialTotal = 2;
+      const result = component.determineColumnWidths();
+      component.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(component.getabColumnWidths.fr);
+      expect(component.currentColumnWidths.initialTotal).toEqual(2);
+    })
+
+  });
+
 });

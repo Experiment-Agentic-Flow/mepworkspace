@@ -48,6 +48,7 @@ export const environment = {
 
   logRocketProjectId: "zszmdn/twine-prod",
   companySettingsURI:  "https://services.trimbleplatform.ninja/companysettings",
+  applicationSettingsURI: "https://services.trimbleplatform.ninja/applicationsettings",
   contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api",
   contractManagementAppURI: "https://test.mep-jasper.com",
 

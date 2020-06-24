@@ -1,6 +1,6 @@
 <div class="button-holder" *transloco="let t; read: 'takeoff'">
   <div id="btnRotateLeftHolder">
-    <button [ngClass]="{'btn-disabled' : !canRotate}" id="btnRotateLeft" type="button" class="btn btn-light" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="onRotationChanged(-90)">
+    <button [ngClass]="{'btn-disabled' : !canRotate}" id="btnRotateLeft" [title]="canRotate ? t('footer.rotateLeft') : ''" type="button" class="btn btn-light" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="onRotationChanged(-90)">
       <i class="ticons ticons-rotate_left_alt"></i>
     </button>
     <dx-tooltip *ngIf="!canRotate" showEvent="mouseenter" hideEvent="mouseleave" position="top" target="#btnRotateLeftHolder">
@@ -8,7 +8,7 @@
     </dx-tooltip>
   </div>
   <div id="btnRotateRightHolder">
-    <button [ngClass]="{'btn-disabled' : !canRotate}" id="btnRotateRight" type="button" class="btn btn-light" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="onRotationChanged(90)">
+    <button [ngClass]="{'btn-disabled' : !canRotate}" id="btnRotateRight" [title]="canRotate ? t('footer.rotateRight') : ''" type="button" class="btn btn-light" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="onRotationChanged(90)">
       <i class="ticons ticons-rotate_right_alt"></i>
     </button>
     <dx-tooltip *ngIf="!canRotate" showEvent="mouseenter" hideEvent="mouseleave" position="top" target="#btnRotateRightHolder">

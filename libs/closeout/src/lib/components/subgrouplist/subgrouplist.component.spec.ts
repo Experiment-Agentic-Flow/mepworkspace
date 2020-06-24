@@ -5,8 +5,8 @@ import { MockComponent } from 'ng-mocks';
 import { SubaddgroupComponent } from '../subaddgroup/subaddgroup.component';
 import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { SubContractorGroup, SubContractor } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
@@ -261,5 +261,30 @@ describe('SubgrouplistComponent', () => {
     component.handleMouseup(testEl);
     expect(component.cancelEdit).toHaveBeenCalled();
   });
+
+  describe('subContractorGroups()', () => {
+    it('should set values for subGroupState, subContractorGroupsModels, subContractorGroupDataSource', () => {
+      // Arrange
+      const mockContractorGroupArray: SubContractorGroup[] = [ 
+        { ...new SubContractorGroupMock(), id: 'abc123' },
+        { ...new SubContractorGroupMock(), id: 'def456' }
+      ];
+      const validSpy = spyOn<any>(component, 'isSubContractorGroupEditValid').and.returnValue(true);
+      component.currentlyEditingSubContractorGroup = { ...new SubContractorGroupMock(), id: 'def456' };
+      component.subContractorGroupDataSource = null;
+
+      // Act
+      component.subContractorGroups = mockContractorGroupArray;
+      fixture.detectChanges;
+
+      // Assert
+      expect(component.subGroupState.length).toEqual(2);
+      expect(component.subGroupState[0].id).toEqual('abc123');
+      expect(validSpy).toHaveBeenCalled();
+      expect(component.subContractorGroupsModels.length).toEqual(2);
+      expect(component.subContractorGroupsModels[1].id).toEqual('def456');
+      expect(component.subContractorGroupDataSource).toBeTruthy();
+    })    
+  })
 
 });

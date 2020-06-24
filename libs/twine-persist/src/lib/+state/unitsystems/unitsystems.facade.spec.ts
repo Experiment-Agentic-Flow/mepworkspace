@@ -12,7 +12,7 @@ import { UnitsystemsFacade } from './unitsystems.facade';
 
 import { LoadUnitsystems, UnitsystemsLoaded, ClearUnitSystems } from './unitsystems.actions';
 import { UnitsystemsState, initialStateUnitSystems, unitSystemReducer } from './unitsystems.reducer';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
+import { UnitSystemDto } from 'libs/twine-persist/src/lib/units/models/dto/unitsystem';
 import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 

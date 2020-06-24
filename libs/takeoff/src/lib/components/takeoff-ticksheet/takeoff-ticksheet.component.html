@@ -95,7 +95,7 @@
                    [selectedItem]="selectedItem$ | async"
                    [selectedSize]="selectedSize$ | async"
                    [newRun]="newRun$ | async"
-                   [busy]="isGettingPricing$ | async"
+                   [busy]="(isGettingPricing$ | async) || (takeoffSaving$  | async)"
 
                    (onStartNewTakeoff)="startNewTakeoff()"
                    (onCancelNewTakeoff)="cancelNewTakeoff()"
@@ -454,7 +454,7 @@
                       <i
                           class="ticons ticons-trash_outline"
                           id="deleteTakeoffImage"
-                          title="Delete Takeoff"
+                          title="{{ t('deleteTakeoff') }}"
                         ></i>
                     </div>
                   </div>
@@ -573,7 +573,7 @@
     <div *ngIf="!(ticksheetCollapsed$ | async)" style="position: absolute; bottom: 1px; left: 0px;">
       <div *ngIf="enableOST">
         <button id="delete-selected-row" *ngIf="editIndex >= 0 && pendingRunTakeoffId == null" class="t-button delete-button --small" (click)="deleteSelectedRow()">
-          Delete
+          {{ 'ticksheet.delete' | transloco }}
         </button>
 
         <div id="input_container" *transloco="let t; read:'ticksheet'">
@@ -594,7 +594,7 @@
   </div>
 </div>
 
-<dx-popup
+<dx-popup *featureToggleWhenDisabled="'TruEst_ContentSearch'"
   [width]="1050"
   [height]="538"
   [showTitle]="true"
@@ -606,7 +606,7 @@
   (onInitialized)="onInitialized($event)"
 >
   <div *dxTemplate="let data of 'content'">
-    <mep-search-item></mep-search-item>
+      <mep-search-item data-test="old-item-search"></mep-search-item>
   </div>
   <div *dxTemplate="let data of 'searchTitle'">
     <div class="popup-center-title">Let's see if this item already exists</div>
@@ -615,7 +615,7 @@
 
 <dx-popup
   [width]="400"
-  [height]="483"
+  [height]="'auto'"
   [showTitle]="true"
   titleTemplate="titleTemp"
   [dragEnabled]="true"
@@ -631,7 +631,7 @@
       (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)"
       [sizeLov]="sizeLov"
-      [currencySymbol$]="currencySymbol$"
+      [currencySymbol$]="currency$"
     ></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
@@ -657,11 +657,37 @@
       (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)"
       [sizeLov]="sizeLov"
-      [currencySymbol$]="currencySymbol$"
+      [currencySymbol$]="currency$"
     ></mep-new-size>
   </div>
   <div *dxTemplate="let data of 'titleTemp2'">
     <div class="popup-center-title">{{ 'ticksheet.customItem.createSize' | transloco }}</div>
+  </div>
+</dx-popup>
+
+<dx-popup *featureToggle="'TruEst_ContentSearch'"
+  [width]="1050"
+  [height]="538"
+  [showTitle]="true"
+  titleTemplate="searchTitle"
+  [resizeEnabled]="true"
+  [shading]="true"
+  [dragEnabled]="true"
+  [visible]="isSearchVisible$ | async"
+  (onInitialized)="onInitialized($event)"
+>
+  <div *dxTemplate="let data of 'searchTitle'">
+    <div class="popup-center-title">Let's see if this item already exists</div>
+  </div>
+  <div *dxTemplate="let data of 'content'">
+    <div class="content-search-dialog-container">
+      <div class="content-main">
+        <mep-content-search data-test="new-content-search"></mep-content-search>
+      </div>
+      <div class="content-footer">
+        <dx-button class="content-footer-button" text="Cancel" id="btnCancel" (onClick)="onCancelContentSearch()"></dx-button>
+      </div>
+    </div>
   </div>
 </dx-popup>
 </feature-toggle-provider>

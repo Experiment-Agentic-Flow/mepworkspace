@@ -1,0 +1,11 @@
+import { browser } from 'protractor/built';
+
+export class StateHandler {
+  constructor() {}
+
+  public async GetEstimatePropertyValue(key: string, index = 0) {
+    return await browser.executeScript(
+      "return JSON.parse(window.localStorage.getItem('estimates')).estimateList[" + index + "]." + key + ";"
+    );
+  }
+}

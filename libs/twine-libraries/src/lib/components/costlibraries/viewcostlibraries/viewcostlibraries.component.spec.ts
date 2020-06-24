@@ -10,11 +10,12 @@ import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persi
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -74,7 +75,8 @@ describe(ViewCostLibrariesComponent.name, () => {
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
-      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
+      let costLibrary:CostLibraryDto[]=[{id:'1',isOnline:true,name:'cost1'},{id:'2',isOnline:true,name:'cost2'}];
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -84,6 +86,11 @@ describe(ViewCostLibrariesComponent.name, () => {
   });
 
   it('should display more menu items', () => {
+    component.getMoreItems(library);
+    fixture.detectChanges();
+    expect(component.moreMenuItems).toBeTruthy();
+
+    library.isOnline=true;
     component.getMoreItems(library);
     fixture.detectChanges();
     expect(component.moreMenuItems).toBeTruthy();
@@ -100,11 +107,16 @@ describe(ViewCostLibrariesComponent.name, () => {
     component.moreClicked('Enable Library Sharing', library);
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
+
+    library.isOnline = false;
+    component.moreClicked('Disable Library Sharing', library);
+    fixture.detectChanges();
+    expect(editCostTypeSpy).toHaveBeenCalled();
   });
 
   it('should display the delete popup', () => {
-    const elem = document.getElementById("dialog-box") as HTMLElement;
-    expect(elem).toBeNull();
+    // const elem = document.getElementById("dialog-box") as HTMLElement;
+    // expect(elem).toBeNull();
 
     const spy = spyOn(component, 'showDeletePopup');
     component.moreClicked('delete', library);
@@ -115,10 +127,20 @@ describe(ViewCostLibrariesComponent.name, () => {
   });
 
   it('should delete cost library', () => {
+    component.costLibraryDeleteConfirmModal=new BsConfirmModalComponent();
     const spy = spyOn(component, 'showCostLibraryDeleteConfirmModal')
     component.showDeletePopup(library);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should delete cost library', () => {
+    component.costLibraryDeleteConfirmModal=undefined;
+    component.showCostLibraryDeleteConfirmModal();
+
+    component.costLibraryDeleteConfirmModal=new BsConfirmModalComponent();
+    component.showCostLibraryDeleteConfirmModal();
+    fixture.detectChanges();
   });
 
   it('on Tab by space key should navigate to respective Cost Library page', () => {
@@ -128,12 +150,18 @@ describe(ViewCostLibrariesComponent.name, () => {
     fixture.detectChanges();
     expect(routerSpy).toHaveBeenCalled();
 
+    component.onTabCostLibraryNavigation({ keyCode: 15 } as KeyboardEvent, library);
+    fixture.detectChanges();
+
     component.onTabCostLibraryNavigation({ keyCode: 13 } as KeyboardEvent, library);
     fixture.detectChanges();
     expect(routerSpy).toHaveBeenCalled();
   });
 
   it('should call deleteCostLibrary with the object in the facade that particular cost library should be deleted when clicking confirmOk()', () => {
+    component.deleteCostLibraryDto=undefined;
+    component.confirmOk();
+    
     const costLibrariesFacade = TestBed.get(CostLibrariesFacade);
 
     spyOn(costLibrariesFacade, 'deleteCostLibrary').and.callFake((costLibraryDto: CostLibraryDto) => expect(costLibraryDto === library));

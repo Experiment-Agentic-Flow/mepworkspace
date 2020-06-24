@@ -2,7 +2,7 @@ import { combineLatest, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { filter, switchMap } from 'rxjs/operators';
+import { filter, switchMap, tap } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { MepFeatureApi } from './../../lib/publicapi/MepFeatureApi';
 import { MepFeatureService } from './rest-feature.service';
@@ -20,12 +20,13 @@ export class MepFeatureGuard implements CanActivate {
     );
   }
 
-  waitForSessionAndRegion(): Observable<boolean> {
+  waitForSessionLicenseAndRegion(): Observable<boolean> {
     // wait for session and region
-    return combineLatest([this.appApi.sessionAcquired$, this.appApi.region$]).pipe(
+    return combineLatest([this.appApi.sessionAcquired$, this.appApi.region$, this.appApi.licenseCheckedOut$]).pipe(
       watch('session acquired for fetch feature flags', 60),
-      filter(([sessionAcquired, region]) => sessionAcquired && region != null),
+      filter(([sessionAcquired, region, licenseCheckedOut]) => sessionAcquired && licenseCheckedOut && region != null ),
       switchMap(([, region]) => {
+
         //if region is set, fetch feature flags based on region
         if (region && region.length > 0) {
           this.mepFeatureAPI.fetchFeatureFlagsByGroup(region);
@@ -39,6 +40,6 @@ export class MepFeatureGuard implements CanActivate {
   }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return this.waitForSessionAndRegion();
+    return this.waitForSessionLicenseAndRegion();
   }
 }

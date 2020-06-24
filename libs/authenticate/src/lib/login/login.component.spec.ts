@@ -28,23 +28,7 @@ describe('LoginComponent', () => {
     }
   }
 
-  const token : SessionToken = {
-    uuid: '',
-    expires: '',
-    accessToken: '',
-    idToken: '',
-    name: '',
-    email: '',
-    roles: null,
-    jwt: ''
-  }
-
-  const credentialServicewMock =<any> {
-    tpassUrl: () => {},
-    isSessionValid: () => {},
-    loginAuthViaTpass: () => {}
-  }
-   
+  const credentialServiceMock = jasmine.createSpyObj( 'CredentialService', [ 'tpassUrl', 'isSessionValid', 'loginAuthViaTpass' ] );   
 
   const cookieServiceMock = {
     get: () => { }
@@ -67,7 +51,7 @@ describe('LoginComponent', () => {
       imports: [RouterTestingModule],
       declarations: [LoginComponent],
       providers: [
-        { provide: CredentialService, useFactory: ()=> credentialServicewMock },
+        { provide: CredentialService, useValue: credentialServiceMock },
         { provide: Store, useFactory: () => storeStub },
         { provide: CookieService, useFactory :()=> cookieServiceMock},
         { provide: ActivatedRoute, useValue : activatedRouteMock},
@@ -83,5 +67,41 @@ describe('LoginComponent', () => {
     component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
+
+  it('isUserAuthenticated() should return true if sessionToken is not null', () => {
+    // Arrange
+    fixture = TestBed.createComponent(LoginComponent);
+    component = fixture.componentInstance;
+    const sessionToken : SessionToken = { uuid: '', expires: '', accessToken: '', idToken: '', name: '', email: '', roles: null, jwt: '' }
+    const credServiceStub = TestBed.get(CredentialService);
+    credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
+  
+    // Act
+    const result = component.isUserAuthenticated();
+    fixture.detectChanges();
+  
+    // Assert
+    expect(credServiceStub.isSessionValid).toHaveBeenCalled();
+    expect(result).toBeTruthy();
+  })
+    
+  it('isUserAuthenticated() should return false if sessionToken is null', () => {
+    // Arrange
+    fixture = TestBed.createComponent(LoginComponent);
+    component = fixture.componentInstance;
+    const sessionToken : SessionToken = null;
+    const credServiceStub = TestBed.get(CredentialService);
+    credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
+    credServiceStub.loginAuthViaTpass.and.returnValue(of(sessionToken));
+  
+    // Act
+    const result = component.isUserAuthenticated();
+    fixture.detectChanges();
+  
+    // Assert
+    expect(credServiceStub.isSessionValid).toHaveBeenCalled();
+    expect(credServiceStub.loginAuthViaTpass).toHaveBeenCalled();
+    expect(result).toBeFalsy();
+  })
 
 });

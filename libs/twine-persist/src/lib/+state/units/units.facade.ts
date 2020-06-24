@@ -4,8 +4,8 @@ import { select, Store } from '@ngrx/store';
 
 import { UnitsPartialState } from './units.reducer';
 import { unitsQuery } from './units.selectors';
-import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits, ClearCreatedUnit } from './units.actions';
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits, ClearCreatedUnit, ClearUpdatedUnit } from './units.actions';
+import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
 
 @Injectable()
@@ -14,6 +14,7 @@ export class UnitsFacade {
   allUnits$ = this.store.pipe(select(unitsQuery.getAllUnits));
   getCreated$ = this.store.pipe(select(unitsQuery.getCreated));
   createdId$ = this.store.pipe(select(unitsQuery.getCreatedId));
+  getUpdated$ = this.store.pipe(select(unitsQuery.getUpdated));
   deletedUnit$ = this.store.pipe(select(unitsQuery.getDeletedUnit));
   unitsError$ = this.store.pipe(select(unitsQuery.getUnitsError));
   restoredUnit$ = this.store.pipe(select(unitsQuery.getRestoredUnit));
@@ -38,6 +39,10 @@ export class UnitsFacade {
 
   clearCreatedUnit(){
     this.store.dispatch(new ClearCreatedUnit());
+  }
+
+  clearUpdatedUnit(){
+    this.store.dispatch(new ClearUpdatedUnit());
   }
 
   restoreUnit(id: string) {

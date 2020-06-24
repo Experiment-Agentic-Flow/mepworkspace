@@ -1,9 +1,9 @@
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { CostType as CostTypeVM } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
 import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
 import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
 import { CostTypeTemplates, CostTypeTemplate } from "./cost-type-templates";
 import { Pipe, PipeTransform } from "@angular/core";
-import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
+import { CostTypeDto } from "@hcworkspace/twine-persist";
 
 export class EditingCostTypeRow {
   costType: CostTypeVM;

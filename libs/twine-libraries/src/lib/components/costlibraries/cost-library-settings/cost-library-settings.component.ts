@@ -1,16 +1,16 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
 import { HttpErrorResponse } from "@angular/common/http";
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+import { LibraryDataDto } from "@hcworkspace/twine-persist";
+import { WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
+import { CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
+import { CostCenterService } from '@hcworkspace/twine-persist';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Key } from '@grapecity/wijmo';
 import { BaseModalData } from "../../../common/modals/bs-base-modal"
@@ -73,7 +73,7 @@ export class CostLibrarySettingsComponent {
 
     public myTl(key: string): string {
         return this.translation.translate('costLibrarySetting.' + key);
-      }
+    }
 
     ngOnInit() {
         this.service.get().subscribe(
@@ -292,18 +292,18 @@ export class CostLibrarySettingsComponent {
     // CC chip removal
     private centerToRemove: CostCenterVM;
 
-    private onRemoveCostCenter(center: CostCenterVM) {
+    onRemoveCostCenter(center: CostCenterVM) {
         if (this.centerName.hasError) {
             // Don't popup if rename has error
             return;
         }
-
+        
         this.sendModalChanged(true);
         this.centerToRemove = center;
         if (this.library.costCenters.length >= 2) {
             this.showRemoveCenterPopup();
             return;
-        }
+        }   
         this.showRemoveLastCenterPopup();
     }
 
@@ -369,7 +369,7 @@ export class CostLibrarySettingsComponent {
     // WBS chip removal
     private wbsTypeToRemove: WbsTypeVM;
 
-    private onRemoveWbsType(type: WbsTypeVM) {
+    onRemoveWbsType(type: WbsTypeVM) {
         this.sendModalChanged(true);
         this.wbsTypeToRemove = type;
 
@@ -507,7 +507,8 @@ export class CostLibrarySettingsComponent {
         // Turn it on to avoid calling applyChanges and onEditorFocusOut twice
         this.updating = true;
         // Focus on side panel so that it won't close prematurely upon hitting Enter
-        document.getElementById('panel').focus();
+        const elem = document.getElementById('panel');
+        if (elem) elem.focus();
 
         if (!this.centerName.hasChanges) {
             this.updating = false;

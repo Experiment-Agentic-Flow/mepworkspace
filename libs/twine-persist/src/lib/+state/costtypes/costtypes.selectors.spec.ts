@@ -1,6 +1,6 @@
 import { CosttypesState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from 'libs/twine-persist/src/lib/costtypes/models/dto/costtype';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('Costtypes Selectors', () => {
@@ -261,7 +261,7 @@ describe('Costtypes Selectors', () => {
   });
 
   it("getRestoredCosttype() should return the current 'RestoredCosttypeId' storeState", () => {
-    let result = costtypesQuery.getRestoredCostType(storeState);
+    let result = costtypesQuery.getRestoredCostTypeId(storeState);
     expect(result).toBeUndefined();
     storeState = {
       costtypes: {
@@ -269,7 +269,7 @@ describe('Costtypes Selectors', () => {
         restoredCostTypeId: storeState.costtypes.list[1].id
       }
     };
-    result = costtypesQuery.getRestoredCostType(storeState);
+    result = costtypesQuery.getRestoredCostTypeId(storeState);
     expect(result).toBe('PRODUCT-BBB');
   });
 });

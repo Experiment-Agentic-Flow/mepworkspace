@@ -10,7 +10,7 @@ import { InputLabelComponent } from "./inputlabel/InputLabelComponent";
 import { ErrorMessagesComponent } from "./errormessages/ErrorMessagesComponent";
 import { TextInputLogic } from "./textinput/TextInputLogic";
 import { UnitSearchProvider, ISearchType } from "./autoComplete/SearchProviders"
-import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { UnitDto } from '@hcworkspace/twine-persist';
 import { TestHelper } from "../../test/TestHelper"
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
@@ -173,11 +173,11 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.inputDivHeight).toBe("30");
   });
 
-  it('should selecte suggesion and hide dropdown with onTabSelectItem', () => {
+  it('should select suggestion and hide dropdown with onKeyDownItem', () => {
     let item: ISearchType;
-    component.onTabSelectItem({ keyCode: Key.End } as KeyboardEvent, item);
+    component.onKeyDownItem({ keyCode: Key.End } as KeyboardEvent, item);
     const spy = spyOn(component, 'selectSuggestion')
-    component.onTabSelectItem(({ keyCode: Key.Enter } || { keyCode: Key.Space }) as KeyboardEvent, item);
+    component.onKeyDownItem(({ keyCode: Key.Enter } || { keyCode: Key.Space }) as KeyboardEvent, item);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });

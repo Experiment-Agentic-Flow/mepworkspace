@@ -1,0 +1,68 @@
+import { by, element } from 'protractor/built';
+import { EventHandler } from '../../common/handlers/event-handler';
+import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
+
+export class ItemManagerPage {
+  constructor() {
+    this.BrowserWaitHelper = new BrowserWaitHelper();
+    this.EventHandler = new EventHandler();
+  }
+
+  BrowserWaitHelper: BrowserWaitHelper;
+  EventHandler: EventHandler;
+
+  // TODO: Remove this variable once the issue has been resolved
+  AddNewButtonOldId = element(by.id('itemMgrAddNew'));
+  AddNewButton = element(by.id('itemMgrAddNewDropDown'));
+  AddNewFolderButton = element(by.id('addNewFolderOption'));
+  AddNewItemListButton = element(by.id('addNewItemListOption'));
+  AddNewTakeoffListButton = element(by.id('Takeoff Lists'));
+  EditNameButton = element(by.id('editNameButton'));
+
+  // TODO: Remove method once element id for addNewButton is resolved
+  public async ClickAddNewButtonOldId() {
+    await this.EventHandler.Click(this.AddNewButtonOldId);
+  }
+
+  public async ClickAddNewButton() {
+    await this.EventHandler.Click(this.AddNewButton);
+  }
+
+  public async ClickAddNewFolderButton() {
+    await this.EventHandler.Click(this.AddNewFolderButton);
+  }
+
+  public async ClickAddNewItemListButton() {
+    await this.EventHandler.Click(this.AddNewItemListButton);
+  }
+
+  public async ClickAddNewTakeoffListButton() {
+    await this.EventHandler.Click(this.AddNewTakeoffListButton);
+  }
+
+  public async IsAddNewButtonDisplayed() {
+    return await this.AddNewButton.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+
+  public async IsAddNewFolderButtonDisplayed() {
+    return await this.AddNewFolderButton.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+
+  public async WaitForEditNameButtonToBeClickable() {
+    await this.BrowserWaitHelper.BrowserWaitForElementToBeClickable(this.EditNameButton);
+  }
+}

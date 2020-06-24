@@ -4,6 +4,8 @@ import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('HttpinterceptService', () => {
 
@@ -19,9 +21,12 @@ describe('HttpinterceptService', () => {
     }
     
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()],
       providers: [
         HttpinterceptService, 
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: AuthFacade, useFactory: () => authFacade},
         { provide: LogsFacade, useFactory: () => logsFacade}
@@ -49,11 +54,17 @@ describe('HttpinterceptService', () => {
       clone(request) { return ({...request}); } 
     };
 
+    let translation: TranslocoService = TestBed.get(TranslocoService);
+    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('fr-CH');
+
     const subject = TestBed.get(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
-
+    
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
-      setHeaders: { Authorization: 'auth-token' }
+      setHeaders: { 
+        Authorization: 'auth-token', 
+        'Accept-Language': 'fr-CH' }
     }));
   });
 
@@ -70,13 +81,18 @@ describe('HttpinterceptService', () => {
       clone(request) { return ({...request}); } 
     };
 
+    let translation: TranslocoService = TestBed.get(TranslocoService);
+    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('de-CH');
+
     const subject = TestBed.get(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
 
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
       setHeaders: { 
         ['x-licenseid']: 'license-id', 
-        Authorization: 'auth-token'
+        Authorization: 'auth-token',
+        'Accept-Language': 'de-CH'
       } 
     }));
   });

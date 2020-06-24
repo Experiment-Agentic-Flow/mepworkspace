@@ -10,11 +10,12 @@ import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { DataPersistence } from '@nrwl/nx';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
 import { ProductSetupService } from './services/product-setup.service';
+import * as specLocalization from 'devextreme/localization';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -75,10 +76,10 @@ describe('AppComponent', () => {
       }
     };
     const productSetupStub: ProductSetupService = <any>{
-      setFavicon() {},
-      getHeaderIcon() {},
-      setGenericPage() {},
-      getProduct() {}
+      setFavicon() { },
+      getHeaderIcon() { },
+      setGenericPage() { },
+      getProduct() { }
     };
 
     TestBed.configureTestingModule({
@@ -233,4 +234,29 @@ describe('AppComponent', () => {
       expect(productSetupServiceSpy).toHaveBeenCalledWith(product, subject.isMenuHidden);
     });
   });
+
+  it('should check loadDxMessage', () => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    let loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
+    let translation: TranslocoService = TestBed.get(TranslocoService);
+    let todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
+    todaySpyOn.and.returnValue('today');
+
+    subject.loadDxMessages();
+    let result = {};
+    result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
+    expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
+
+    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('de');
+    subject.loadDxMessages();
+    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'de': { 'dxCalendar-todayButtonText': 'today' } });
+
+    activeLangSpyOn.and.returnValue(' ');
+    subject.loadDxMessages();
+    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
+  })
 });

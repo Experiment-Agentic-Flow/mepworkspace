@@ -39,7 +39,12 @@ describe("Blank project size validations", () => {
     expect(await estimateCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
-  it("Test03 - The user should be allowed to tab out from the Project Size field by leaving it blank", async () => {
+  it("Test03 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await estimateCreationPage.isCreateButtonEnabled()).toBe(true);
+  });
+
+  it("Test04 - The user should be allowed to tab out from the Project Size field by leaving it blank", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await estimateCreationPage.isCreateButtonEnabled()).toBe(true);
   });

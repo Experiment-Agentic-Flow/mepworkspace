@@ -1,0 +1,16 @@
+<!-- Used in filter-combobox
+  style="width: 100%; border: 1px solid rgba(0,0,0,.2); padding: 0.750em 1.0em; margin-bottom:1px; margin-left: 1px;"
+-->
+<div id="{{id}}" class="row centerVertical" [ngStyle]="style">
+  <div id="{{id}}-icon" class="col-auto">
+    <i class="ticons ticons-search" [style.font-size]="iconFontSize" [style.color]="iconColor"></i>
+  </div>
+  <div class="col" style="margin: 0 8px">
+    <input style="border: none; outline: none; width: 100%; font-size: 14px" id="{{id}}-input" [(ngModel)]="input" [maxlength]="maxLength" 
+      [placeholder]="placeholder"/>
+  </div>
+  <!-- hidden may not render icon in 2nd popup; needed to clear text input -->
+  <div [hidden]="!input.length" id="{{id}}-clear" tabindex="0" class="col-auto" style="cursor: pointer" (click)="clearAndFocus()" click-on-enter-or-space>
+    <i class="ticons ticons-cancel" [style.font-size]="iconFontSize" [style.color]="rightIconColor"></i>
+  </div>
+</div>

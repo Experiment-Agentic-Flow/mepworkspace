@@ -21,7 +21,8 @@
       "tags": []
     },
     "takeoff": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+      ]
     },
     "drawings": {
       "tags": []
@@ -30,7 +31,10 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": []
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "closeout": {
       "tags": []
@@ -59,12 +63,6 @@
     "twine-persist": {
       "tags": []
     },
-    "oldtwine": {
-      "tags": []
-    },
-    "oldtwine-e2e": {
-      "tags": []
-    },
     "twine-libraries": {
       "tags": []
     },
@@ -77,9 +75,6 @@
     "logger": {
       "tags": []
     },
-    "command-broker": {
-      "tags": []
-    },
     "luckinsmodule": {
       "tags": []
     },
@@ -90,7 +85,8 @@
       "tags": []
     },
     "canvas": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+      ]
     },
     "meplicense": {
       "tags": []
@@ -126,16 +122,116 @@
       "tags": []
     },
     "symbol-points": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+      ]
     },
     "livecountcustomelements": {
       "tags": ["custom-elements"]
+    },
+    "settings-service": {
+      "tags": []
     },
     "work-breakdown-structures": {
       "tags": []
     },
     "teklalicense": {
       "tags": []
+    },
+    "units": {
+      "tags": []
+    },
+    "teklamep-shared-utils-nameof": {
+      "tags": []
+    },
+    "teklamep-shared-utils-helpers": {
+      "tags": []
+    },
+    "teklamep-shared-utils-pipes-virtual-array": {
+      "tags": []
+    },
+    "teklamep-shared-user-info": {
+      "tags": []
+    },
+    "teklamep-shared-gainsight": {
+      "tags": []
+    },
+    "teklamep-shared-loading-screen": {
+      "tags": []
+    },
+    "teklamep-elementselector-gainsight": {
+      "tags": []
+    },
+    "teklamep-shared-utils-user-config": {
+      "tags": []
+    },
+    "teklamep-shared-data-access-msds": {
+      "tags": []
+    },
+    "teklamep-elementselector-util": {
+      "tags": []
+    },
+    "teklamep-shared-devextreme-test-doubles": {
+      "tags": []
+    },
+    "teklamep-shared-buttons": {
+      "tags": []
+    },
+    "teklamep-shared-utils-error-config": {
+      "tags": []
+    },
+    "teklamep-shared-error": {
+      "tags": []
+    },
+    "teklamep-elementselector-shell": {
+      "tags": []
+    },
+    "teklamep-shared-state": {
+      "tags": []
+    },
+    "elementselector": {
+      "tags": []
+    },
+    "elementselector-e2e": {
+      "tags": []
+    },
+    "shared-content-providers": {
+      "tags": []
+    },
+    "shared-content-search-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-search-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-content-search-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
+    },
+    "productselector": {
+      "tags": []
+    },
+    "productselector-e2e": {
+      "tags": []
+    },
+    "teklamep-productselector-shell": {
+      "tags": []
+    },
+    "teklamep-productselector-util": {
+      "tags": []
+    },
+    "teklamep-productselector-gainsight": {
+      "tags": []
+    },
+    "teklamep-shared-utils-pipes-mark-text": {
+      "tags": []
+    },
+    "teklamep-shared-devextreme-imports": {
+      "tags": []
+    },
+    "hcui-closeout-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }

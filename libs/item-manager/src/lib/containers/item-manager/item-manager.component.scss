@@ -1,5 +1,4 @@
-@import '../../../../../../trimbleStyles/font.scss';
-@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../styles.scss';
 
 ::ng-deep .item-manager-navigation-bar .nav-settings .settings-icon-holder {
   height: 56px;
@@ -9,8 +8,8 @@
 }
 
 .item-manager {
-  height:100%;
-  width:100%;
+  height: calc(100% - 56px);
+  width: 100%;
   position: fixed;
   top: 56px;
   left: 0;
@@ -18,7 +17,7 @@
 }
 
 .item-manager-action-bar {
-  height:56px;
+  height: 56px;
   border-bottom: 1px solid $col_gray_2;
   width: 100%;
   display: flex;
@@ -29,8 +28,8 @@
   border-radius: 0;
   padding-top: 8px;
   padding-bottom: 8px;
-  box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
-  
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
+
   & .dropdown-item {
     font-size: 12px;
     height: 32px;
@@ -82,21 +81,32 @@
 .item-manager-content {
   display: flex;
   width: 100%;
-  height: 100%;
+  height: calc(100% - 56px);
 }
 
 .nav-sidebar {
-  width:175px;
+  width: 175px;
   border-right: 1px solid $col_gray_2;
   height: 100%;
 }
 
 .nav-pane {
-  margin-bottom: 112px;
+  width: 100%;
+  flex: 10;  
   overflow-y: auto;
-  flex: 10;
 }
 
 .breadcrumbs {
   width: 100%;
+}
+
+.item-header {
+  top: 0px;
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+  font-size: 20px;
+  padding-top: 14px;
+  position: absolute;
+  z-index: -1;
 }

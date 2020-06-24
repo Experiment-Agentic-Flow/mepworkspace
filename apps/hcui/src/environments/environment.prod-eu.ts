@@ -26,11 +26,8 @@ export const environment = {
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   picklistURI: 'https://euservices.trimbleplatform.com/estimates/picklist',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
-  takeoffURI: 'https://euservices.trimbleplatform.com/takeoffs',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
-  summaryURI: 'https://euservices.trimbleplatform.com/summaries/summary',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
-  useTakeoffV2: true,
 
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   drawingsURI: 'https://euservices.trimbleplatform.com/drawings',
@@ -46,6 +43,7 @@ export const environment = {
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
+  applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",
   contractManagementAppURI: 'https://contractmanagement.trimble.com',
   contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
 

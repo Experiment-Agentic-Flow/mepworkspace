@@ -8,15 +8,8 @@
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "target": "es5",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2017",
-      "dom",
-      "esnext.intl",
-      "es2018.promise"
-    ],
+    "typeRoots": ["node_modules/@types"],
+    "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
     "baseUrl": ".",
     "paths": {
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
@@ -39,7 +32,6 @@
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
-      "@hcworkspace/command-broker": ["libs/command-broker/src/index.ts"],
       "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"],
       "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
       "@hcworkspace/mepauthenticate": ["libs/mepauthenticate/src/index.ts"],
@@ -54,12 +46,44 @@
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/symbol-points": ["libs/symbol-points/src/index.ts"],
+      "@hcworkspace/settings-service": ["libs/settings-service/src/index.ts"],
       "@hcworkspace/work-breakdown-structures": ["libs/work-breakdown-structures/src/index.ts"],
-      "@hcworkspace/teklalicense": ["libs/teklalicense/src/index.ts"]
+      "@hcworkspace/teklalicense": ["libs/teklalicense/src/index.ts"],
+      "@hcworkspace/units": ["libs/units/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/nameof": ["libs/teklamep/shared/utils/nameof/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/helpers": ["libs/teklamep/shared/utils/helpers/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/pipes/virtual-array": [
+        "libs/teklamep/shared/utils/pipes/virtual-array/src/index.ts"
+      ],
+      "@hcworkspace/teklamep/shared/user-info": ["libs/teklamep/shared/user-info/src/index.ts"],
+      "@hcworkspace/teklamep/shared/gainsight": ["libs/teklamep/shared/gainsight/src/index.ts"],
+      "@hcworkspace/teklamep/shared/loading-screen": ["libs/teklamep/shared/loading-screen/src/index.ts"],
+      "@hcworkspace/teklamep/elementselector/gainsight": ["libs/teklamep/elementselector/gainsight/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/user-config": ["libs/teklamep/shared/utils/user-config/src/index.ts"],
+      "@hcworkspace/teklamep/shared/data-access-msds": ["libs/teklamep/shared/data-access-msds/src/index.ts"],
+      "@hcworkspace/teklamep/elementselector/util": ["libs/teklamep/elementselector/util/src/index.ts"],
+      "@hcworkspace/teklamep/shared/devextreme-test-doubles": [
+        "libs/teklamep/shared/devextreme-test-doubles/src/index.ts"
+      ],
+      "@hcworkspace/teklamep/shared/buttons": ["libs/teklamep/shared/buttons/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/error-config": ["libs/teklamep/shared/utils/error-config/src/index.ts"],
+      "@hcworkspace/teklamep/shared/error": ["libs/teklamep/shared/error/src/index.ts"],
+      "@hcworkspace/teklamep/elementselector/shell": ["libs/teklamep/elementselector/shell/src/index.ts"],
+      "@hcworkspace/teklamep/shared/state": ["libs/teklamep/shared/state/src/index.ts"],
+      "@hcworkspace/teklamep/shared/set-extend": [
+        "libs/teklamep/shared/data-access-msds/src/lib/set-extend/set-extend.ts"
+      ],
+      "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
+      "@hcworkspace/shared/content-search/data-access": ["libs/shared/content-search/data-access/src/index.ts"],
+      "@hcworkspace/shared/content-search/feature": ["libs/shared/content-search/feature/src/index.ts"],
+      "@hcworkspace/teklamep/productselector/shell": ["libs/teklamep/productselector/shell/src/index.ts"],
+      "@hcworkspace/teklamep/productselector/util": ["libs/teklamep/productselector/util/src/index.ts"],
+      "@hcworkspace/teklamep/productselector/gainsight": ["libs/teklamep/productselector/gainsight/src/index.ts"],
+      "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"],
+      "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"],
+      "@hcworkspace/shared/content-search/ui": ["libs/shared/content-search/ui/src/index.ts"],
+      "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"]
     }
   },
-  "exclude": [
-    "node_modules",
-    "tmp"
-  ]
+  "exclude": ["node_modules", "tmp"]
 }

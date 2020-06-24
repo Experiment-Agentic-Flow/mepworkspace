@@ -7,7 +7,7 @@ import { ComboBoxComponent, BaseComboComponent } from "./ComboBoxComponent";
 import { EventEmitter, SimpleChange } from "@angular/core";
 import { TestHelper } from "libs/twine-libraries/src/test/TestHelper";
 import { Key } from '@grapecity/wijmo';
-import { UnitDeleted } from "libs/twine-persist/src/lib/+state/units/units.actions";
+import { UnitDeleted } from "@hcworkspace/twine-persist";
 import { ComboHelper } from "./BaseComboComponent";
 
 describe(ComboBoxComponent.name, () => {

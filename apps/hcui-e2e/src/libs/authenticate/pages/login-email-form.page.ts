@@ -4,7 +4,7 @@ import { LogInPasswordFormPage } from './login-password-form.page';
 
 export class LogInEmailFormPage {
     email = browser.driver.findElement(by.id('tsl-email-form')).findElement(by.id('email'));
-    nextButton = browser.driver.findElement(by.css('input[value="Next"]'));
+    nextButton = browser.driver.findElement(by.id('next'));
 
     async enterEmail(name: string) {
         await this.email.click();

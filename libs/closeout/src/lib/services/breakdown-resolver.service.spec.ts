@@ -1,41 +1,87 @@
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade, BreakdownLoaded, BreakdownLoadError } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownResolverService } from './breakdown-resolver.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
  
-let breakdownResolverService: BreakdownResolverService;
 describe('BreakdownResolverService', () => {
-  const actions$: Observable<any> = <any>{};
+  let actions$: Subject<any>;
 
   beforeEach(() =>  { 
-  const closeoutFacade: CloseoutFacade = <any>{
-    loadBreakdown() { },
-    get loadedBreakdown$() { return; },
-  };
-  const storeStub = {
-    dispatch() {}
-  }
+    actions$ = new Subject();    
+    const closeoutFacade: CloseoutFacade = <any>{
+      loadBreakdown() { },
+      loadedBreakdown$: new BehaviorSubject(false)
+    };
+    const storeStub = {
+      dispatch() {}
+    }
 
-
-  TestBed.configureTestingModule({
-    imports: [
-      HttpClientTestingModule,
-    ],
-    providers: [
-      BreakdownResolverService,
-      { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-      { provide: Store, useFactory: () => storeStub },
-      provideMockActions(() => actions$)
-    ],
+    TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule,
+      ],
+      providers: [
+        BreakdownResolverService,
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        { provide: Store, useFactory: () => storeStub },
+        provideMockActions(() => actions$)
+      ],
+    });
   });
-  breakdownResolverService = TestBed.get(BreakdownResolverService);
-});
 
   it('should be created', () => {
     const service: BreakdownResolverService = TestBed.get(BreakdownResolverService);
     expect(service).toBeTruthy();
   });
+
+  it('should call loadBreakdown()', () => {
+    // Arrange
+    const service = TestBed.get(BreakdownResolverService);
+    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const loadSpy = spyOn(closeoutFacadeStub, 'loadBreakdown');
+
+    // Act
+    service.resolve();
+
+    // Assert
+    expect(loadSpy).toHaveBeenCalled();
+  });
+
+  it('should provide true on action BreakdownLoaded', () => {
+    // Arrange
+    const service = TestBed.get(BreakdownResolverService);
+    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    let hasLoaded = false;
+    service.resolve().subscribe(
+      () => { hasLoaded = true; },
+    );
+
+    // Act
+    actions$.next(new BreakdownLoaded(<any>{}));
+    closeoutFacadeStub.loadedBreakdown$.next(true);
+
+    // Assert
+    expect(hasLoaded).toEqual(true);
+  });
+
+  it('should provide error on action BreakdownLoadError', () => {
+    // Arrange
+    const service = TestBed.get(BreakdownResolverService);
+    let hasError = false;
+    service.resolve().subscribe(
+      () => { },
+      () => { hasError = true; }
+    );
+
+    // Act
+    actions$.next(new BreakdownLoadError(<any>{}));
+
+    // Assert
+    expect(hasError).toEqual(true);
+  });
+
+
 });

@@ -2,8 +2,9 @@ import { async, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject } from 'rxjs';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
-import { RateType } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -298,5 +299,86 @@ describe('EquipmenttabComponent', () => {
     fakeEvent.event.keyCode = 46;
     subject.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
+  });
+
+  it('should call gridService.addRow on addEquipment call', () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    let eqSpy = spyOn(gridServiceStub, 'addRow');
+    subject.addEquipment();
+    expect(eqSpy).toHaveBeenCalled();
+  });
+
+  describe('determineColumnWidths()', () => {
+    it('should use the object for English as a default', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+
+      const languageSpy = spyOn(subject, '_getBrowserCultureLang').and.returnValue("");
+      const result = subject.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(subject.rentalEquipmentColumnWidths.en);
+    });
+
+    it('should use the object for French if French', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+      
+      const languageSpy = spyOn(subject, '_getBrowserCultureLang').and.returnValue("fr-FR");
+      const result = subject.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(subject.rentalEquipmentColumnWidths.fr);
+    });
+
+    it('should use the object for German if Swiss German', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+
+      const languageSpy = spyOn(subject, '_getBrowserCultureLang').and.returnValue("de-CH");
+      const result = subject.determineColumnWidths();
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(subject.rentalEquipmentColumnWidths.de);
+    });
+
+    it('should set currentColumnWidths.tax to 9001 if language is English', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+
+      const languageSpy = spyOn(subject, '_getBrowserCultureLang').and.returnValue("en");
+      subject.rentalEquipmentColumnWidths.en.tax = 9001;
+      const result = subject.determineColumnWidths();
+      subject.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(subject.rentalEquipmentColumnWidths.en);
+      expect(subject.currentColumnWidths.tax).toEqual(9001);
+    });
+
+    it('should set currentColumnWidths.tax to 9002 if language is French', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+
+      const languageSpy = spyOn(subject, '_getBrowserCultureLang').and.returnValue("fr");
+      subject.rentalEquipmentColumnWidths.fr.tax = 9002;
+      const result = subject.determineColumnWidths();
+      subject.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(subject.rentalEquipmentColumnWidths.fr);
+      expect(subject.currentColumnWidths.tax).toEqual(9002);
+    });
+
+    it('should set currentColumnWidths.tax to 9003 if language is German', () => {
+      const fixture = TestBed.createComponent(EquipmenttabComponent);
+      const subject = fixture.componentInstance;
+
+      const languageSpy = spyOn(subject, '_getBrowserCultureLang').and.returnValue("de");
+      subject.rentalEquipmentColumnWidths.de.tax = 9003;
+      const result = subject.determineColumnWidths();
+      subject.currentColumnWidths = result;
+      expect(languageSpy).toHaveBeenCalled();
+      expect(result).toEqual(subject.rentalEquipmentColumnWidths.de);
+      expect(subject.currentColumnWidths.tax).toEqual(9003);
+    });
   });
 });

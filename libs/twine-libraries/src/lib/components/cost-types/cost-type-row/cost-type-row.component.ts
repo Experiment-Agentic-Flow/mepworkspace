@@ -1,14 +1,14 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { CostTypeDto } from '../../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { JsonPatch } from '@hcworkspace/twine-persist';
 import { CostTypeTemplates, CostTypeTemplate } from "./cost-type-templates";
 import { BsComboBoxComponent } from '../../../common/BsComboBoxComponent';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
+import { CosttypeService } from '@hcworkspace/twine-persist';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';

@@ -1,0 +1,67 @@
+<div class="list-container" *transloco="let t">
+  <div class="filter-label">
+    {{ t(isPumpSelector ? 'availablePumps' : 'availableValves') }}
+  </div>
+  <hcworkspace-data-grid-loading-screen
+    *ngIf="showLoadingScreen"
+    class="loading-screen-container"
+    [numberOfOccurences]="availableElementsDisplayedNumber"
+  >
+  </hcworkspace-data-grid-loading-screen>
+
+  <dx-data-grid
+    #gridContainer
+    id="gridContainer"
+    [dataSource]="customStore"
+    [columnAutoWidth]="true"
+    [showBorders]="false"
+    rowTemplate="rowTemplateName"
+    [showRowLines]="true"
+    [showColumnHeaders]="false"
+    [remoteOperations]="true"
+    [noDataText]="t(isPumpSelector ? 'noPumpsFound' : 'noValvesFound')"
+    (onRowClick)="selectItem($event)"
+    (onContentReady)="preselectElementInEditMode($event)"
+  >
+    <dxi-column
+      dataField="data.image"
+      [allowFiltering]="false"
+      [allowSorting]="false"
+      [width]="88"
+      cellTemplate="cellTemplate"
+    >
+    </dxi-column>
+    <dxi-column dataField="Property"></dxi-column>
+    <dxi-column dataField="Value"></dxi-column>
+
+    <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
+      <tr>
+        <td rowspan="5">
+          <img [src]="product.data.image" alt="" />
+        </td>
+      </tr>
+      <ng-container *ngFor="let property of properties">
+        <tr>
+          <td>{{ t(property.propertyName) }}</td>
+          <td
+            class="productListDetail"
+            [ngClass]="{
+              grayColor: product.data.type === 'unknown'
+            }"
+          >
+            {{
+              product.data[property.productProperty] === 'unknown'
+                ? t(product.data[property.productProperty])
+                : product.data[property.productProperty]
+            }}
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
+    <dxo-scrolling showScrollbar="always" mode="infinite" preloadEnabled="false"></dxo-scrolling>
+    <dxo-sorting mode="none"></dxo-sorting>
+    <dxo-paging [pageSize]="11"></dxo-paging>
+  </dx-data-grid>
+</div>

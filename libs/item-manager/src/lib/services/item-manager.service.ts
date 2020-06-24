@@ -1,11 +1,26 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ItemManagerConfig } from '../config/item-manager.config';
+import { mapTo, map, catchError, tap } from 'rxjs/operators';
+import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerObject, Discriminator, Origin } from '../models/item-manager.model';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 @Injectable( )
 export class ItemManagerService {
+
+  mockTakeoffListData: TakeoffList[] = [
+      { id: "1", name: "PVC, DWV, SCH 40, Solvent Cement" },
+      { id: "2", name: "Cast Iron, DWV, Service Weight, Gasket" },
+      { id: "3", name: "Copper, Type L, 95/5 Solder" },
+      { id: "4", name: "Cast Iron, DWV, Class 100, No-Hub" },
+      { id: "5", name: "ABS, DWV, SCH 40, Solvent Cement" },
+      { id: "6", name: "Cast Iron, Black, 250#, Thread" },
+      { id: "7", name: "Carbon Steel, Galv, Std Wt, Groove" },
+      { id: "8", name: "PVC, DWV, SDR35, Gasket" },
+      { id: "9", name: "Copper, Type L, Press" },
+      { id: "10", name: "Malleable Iron, Black, 150#, Thread, Galv, Std Wt, Groove" }
+  ];
 
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }
 
@@ -22,8 +37,25 @@ export class ItemManagerService {
     return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, editFolder);
   }
 
-  loadTakeoffLists(): Observable<ItemManagerObject> {
+  loadTakeoffLists(): Observable<TakeoffList[]> {
     const url = `${this.config.itemManagerURI}/takeofflists`;
+    return this.httpClient.get<any>(url).pipe(
+      catchError(()=> of(this.mockTakeoffListData)),
+    );
+  }
+
+  loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
+    const url = `${this.config.itemManagerURI}/navigation/${discriminator}/${origin}/${listId}`;
     return this.httpClient.get<ItemManagerObject>(url);
+  }
+
+  saveTakeoffList(takeoffListName: string, region?: string): Observable<ItemManagerObject> {
+    let takeOffListObject: ItemManagerObject = new ItemManagerObject(region);
+    takeOffListObject = {...takeOffListObject, name: takeoffListName, origin: Origin.TakeoffList, isItemList: true };
+    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, takeOffListObject);
+  }
+
+  editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
+    return this.httpClient.put<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
   }
 }

@@ -51,6 +51,11 @@ describe('License Selectors', () => {
       expect(result).toBe(true);
     });
 
+    it("getFlagsLoaded() should return the current 'flagsLoaded' status", () => {
+      const result = licenseQuery.getFlagsLoaded(storeState);
+      expect(result).toBe(false);
+    });
+
     it("getError() should return the current 'error' storeState", () => {
       const result = licenseQuery.getError(storeState);
 
