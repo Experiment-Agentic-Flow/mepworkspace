@@ -14,6 +14,7 @@ import * as contactsActions from './contacts.actions';
 describe("ContactsFacade", () => {
   const initialState: ContactsState = {
     contactsOverviews: [],
+    loadedContactsOverviewsStatus: false,
     error: ''
   };
 
@@ -62,6 +63,19 @@ describe("ContactsFacade", () => {
     let contactsOverviews = [];
     facade.contactsOverviews$.subscribe(receivedContactsOverviews => contactsOverviews = receivedContactsOverviews);
     expect(contactsOverviews).toEqual(dummyContactOverviews);
+  });
+
+  it('loadedContactsOverviews$ should return true if contacts overview are loaded', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if(selector === contactsQuery.getLoadedContactsOverviewsStatus) {
+        return(of(true));
+      }
+      return EMPTY;
+    });
+    const facade = new ContactsFacade(store);
+    let loadedContactsOverviewsStatus;
+    facade.loadedContactsOverviewsStatus$.subscribe(receivedLoadedContactsOverviewsStatus => loadedContactsOverviewsStatus = receivedLoadedContactsOverviewsStatus);
+    expect(loadedContactsOverviewsStatus).toEqual(true);
   });
 
   it('loadContactsOverviews should dispatch a LoadContactsOverviews action', () => {

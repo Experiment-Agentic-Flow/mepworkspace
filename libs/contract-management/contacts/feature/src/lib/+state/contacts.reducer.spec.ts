@@ -9,6 +9,7 @@ describe("Contacts Reducer", () => {
   beforeEach(() => {
     initialState = {
       contactsOverviews: [],
+      loadedContactsOverviewsStatus: false,
       error: ''
     }
   });
@@ -22,7 +23,7 @@ describe("Contacts Reducer", () => {
 
     const newState = contactsReducer(initialState, loadContactsOverviewsSuccessAction({payload: loadedContanctsOverviews}));
 
-    expect(newState).toEqual({...initialState, contactsOverviews: loadedContanctsOverviews})
+    expect(newState).toEqual({...initialState, contactsOverviews: loadedContanctsOverviews, loadedContactsOverviewsStatus: true})
   });
 
   it('should fail the load of contacts overview', () => {
@@ -30,7 +31,7 @@ describe("Contacts Reducer", () => {
     const loadContactsOverviewFailureAction = createAction(ContactsActionTypes.LoadContactsOverviewsFailure, props<{payload: string}>());
 
     const newState = contactsReducer(initialState, loadContactsOverviewFailureAction({payload: error.message}));
-    expect(newState).toEqual({...initialState, error: error.message});
+    expect(newState).toEqual({...initialState, loadedContactsOverviewsStatus: false, error: error.message});
   });
 
 });

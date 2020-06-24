@@ -8,6 +8,7 @@ Injectable()
 export class ContactsFacade {
   error$ = this.store.select(contactsQuery.getError);
   contactsOverviews$ = this.store.select(contactsQuery.getContactsOverviews);
+  loadedContactsOverviewsStatus$ = this.store.select(contactsQuery.getLoadedContactsOverviewsStatus);
 
   constructor(private store: Store<ContactsPartialState>) {}
 

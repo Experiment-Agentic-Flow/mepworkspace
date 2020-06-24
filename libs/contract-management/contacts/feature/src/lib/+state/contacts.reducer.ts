@@ -6,11 +6,13 @@ export const CONTACTS_FEATURE_KEY = "contacts";
 
 export interface ContactsState {
   contactsOverviews: ContactOverview[];
+  loadedContactsOverviewsStatus: boolean,
   error: any;
 }
 
 export const initialContactsState: ContactsState = {
   contactsOverviews: [],
+  loadedContactsOverviewsStatus: false,
   error: ''
 }
 
@@ -23,10 +25,12 @@ const reducer = createReducer(
   on(contactsActions.loadContactsOverviewsSuccess, (state, action) => ({
     ...state,
     contactsOverviews: action.payload,
+    loadedContactsOverviewsStatus: true,
     error: ''
   })),
   on(contactsActions.loadContactsOverviewFailure, (state, action) => ({
     ...state,
+    loadedContactsOverviewsStatus: false,
     error: action.payload
   }))
 );
