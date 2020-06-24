@@ -7,7 +7,7 @@ import { SharedContentProvidersLuckinsDataAccessModule } from '../shared-content
 export const HTTP_LUCKINS_INTERCEPTORS = new InjectionToken<HttpInterceptor[]>('HTTP_LUCKINS_INTERCEPTORS');
 
 @Injectable({
-  providedIn: SharedContentProvidersLuckinsDataAccessModule
+  providedIn: 'root'
 })
 export class LuckinsHttpClientService extends HttpClient {
   private interceptors = [];
@@ -25,10 +25,9 @@ export class LuckinsHttpClientService extends HttpClient {
 
   // Override the original method to wire interceptors when triggering the request.
   request(method?: any, url?: any, options?: any): any {
-  
+    console.log("luckins client making request")
     const handler = this.interceptors.reduceRight(
-      (next, interceptor) => new LuckinsHttpInterceptorHandlerService(next, interceptor),
-      this.backend
+      (next, interceptor) => new LuckinsHttpInterceptorHandlerService(next, interceptor), this.backend
     );
     return new HttpClient(handler).request(method, url, options);
   }
