@@ -9,6 +9,11 @@
   height: 32px;
 }
 
+.container-fluid{
+  width: calc(100% + 48px);
+  margin-left: -24px;
+}
+
 ::ng-deep #gridContacts{
   margin-top: 16px;
 }
