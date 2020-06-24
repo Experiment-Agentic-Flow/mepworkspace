@@ -25,10 +25,6 @@ export class LuckinsSearchService {
   private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);
   error$ = this.errorSource.asObservable();
 
-  setError(error: any) {
-    this.errorSource.next(error);
-  }
-
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
     return this.luckinsHttpClient
       .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/luckins/itemdetail/' + itemId)
@@ -112,6 +108,9 @@ export class LuckinsSearchService {
     ]);
   }
 
+  setError(error: any) {
+    this.errorSource.next(error);
+  }
   private handleError(operation, error): Observable<any> {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);

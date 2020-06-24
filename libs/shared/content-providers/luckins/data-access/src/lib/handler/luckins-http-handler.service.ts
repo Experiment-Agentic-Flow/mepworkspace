@@ -15,10 +15,12 @@ export class LuckinsHttpHandlerService  implements HttpHandler {
 
   handle(req: HttpRequest<any>): Observable<HttpEvent<any>> {
     if (this.chain === null) {
+      console.log("setting chain");
       const interceptors = this.injector.get(this.interceptorToken, []);
       this.chain = interceptors.reduceRight(
         (next, interceptor) => new LuckinsHttpInterceptorHandlerService(next, interceptor), this.backend);
     }
+    console.log("LuckinsHandler: handling request");
     return this.chain.handle(req);
   }
 }

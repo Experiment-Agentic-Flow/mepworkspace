@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
 import { Observable, throwError, combineLatest } from 'rxjs';
 import { UKSettings } from '@hcworkspace/data-models/estimate-models';
+import { SharedContentProvidersLuckinsDataAccessModule } from '../shared-content-providers-luckins-data-access.module';
 
 
 @Injectable({
