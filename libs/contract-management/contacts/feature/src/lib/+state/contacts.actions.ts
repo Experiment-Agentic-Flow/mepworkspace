@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ContactOverview } from '@hcworkspace/contract-management/contacts/data-access';
+import { ContactDetails } from '@hcworkspace/contract-management/contacts/data-access';
 
 export enum ContactsActionTypes {
   LoadContactsOverviews = '[Contacts] Load Contacts Overviews',
@@ -13,7 +13,7 @@ export const loadContactsOverviews = createAction(
 
 export const loadContactsOverviewsSuccess = createAction(
   ContactsActionTypes.LoadContactsOverviewsSuccess,
-  props<{payload: ContactOverview[]}>()
+  props<{payload: ContactDetails[]}>()
 )
 
 export const loadContactsOverviewFailure = createAction(

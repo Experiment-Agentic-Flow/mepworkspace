@@ -2,7 +2,7 @@ import { TestBed, getTestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { ContactsService } from './contacts.service';
-import { ContactOverview } from './models/contact-overview';
+import { ContactDetails } from './models/contact-details';
 
 describe('ContactsService', () => {
   let injector: TestBed;
@@ -25,7 +25,7 @@ describe('ContactsService', () => {
 
   describe('get contacts overview', () => {
     it('should return an Observable<ContactOverview>', () => {
-      const dummyContactOverviews: ContactOverview[] =
+      const dummyContactOverviews: ContactDetails[] =
         [
           {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
           {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}

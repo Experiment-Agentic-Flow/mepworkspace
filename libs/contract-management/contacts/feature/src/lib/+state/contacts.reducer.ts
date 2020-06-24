@@ -1,11 +1,11 @@
 import * as contactsActions from './contacts.actions';
-import { ContactOverview } from '@hcworkspace/contract-management/contacts/data-access';
+import { ContactDetails } from '@hcworkspace/contract-management/contacts/data-access';
 import { on, createReducer, Action } from '@ngrx/store';
 
 export const CONTACTS_FEATURE_KEY = "contacts";
 
 export interface ContactsState {
-  contactsOverviews: ContactOverview[];
+  contactsOverviews: ContactDetails[];
   loadedContactsOverviewsStatus: boolean,
   error: any;
 }
