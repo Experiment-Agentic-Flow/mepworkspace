@@ -129,19 +129,19 @@ describe('AttributeComponent', () => {
       expect(component.title == "test1").toBeTruthy();
 
       //click your heels together three times and say 'there's no place like home'
-      component.clickWbs(0);
-      component.clickWbs(0);
-      expect(component.title == "test1: > W11 WBS 11").toBeTruthy();
-
-      component.clickWbs(0);
+      component.clickWbs(1);
+      component.clickWbs(1);
       expect(component.title == "test1: > W11 WBS 11").toBeTruthy();
 
       component.clickWbs(1);
+      expect(component.title == "test1: > W11 WBS 11").toBeTruthy();
+
+      component.clickWbs(2);
       expect(component.title == "test1: > W12 WBS 12").toBeTruthy();
     });
 
     it('should get breadcrumb', () => {
-      component.clickWbs(0);
+      component.clickWbs(1);
       expect(component.breadcrumbs.length).toBe(1);
     });
 
@@ -149,7 +149,7 @@ describe('AttributeComponent', () => {
       expect(component.attribute.wbsItemsList.length).toBe(3);
 
       component.filterText = "W1";
-      component.onKeyUpTextEdit();
+      component.onKeyUpTextEdit(null);
       expect(component.attribute.drilledWbsItems).toBeTruthy();
       expect(component.attribute.wbsItemsList.length).toBe(1);
 
@@ -166,50 +166,52 @@ describe('AttributeComponent', () => {
     });
 
     it('should select wbs item', () => {
-      component.clickWbs(0);
-      component.clickWbs(0);
+      component.clickWbs(1);
+      component.clickWbs(1);
+      console.log("RDK1", component.attribute.drilledWbsItems);
+      console.log("RDK2", component.title);
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.title.endsWith("WBS 11")).toBeTruthy();
     });
 
     it('should unselect (unassign) wbs item', () => {
-      component.clickWbs(0);
+      component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
-      component.clickWbs(-1);
+      component.clickWbs(0);
       expect(component.attribute.drilledWbsItems.length).toBe(0);
     });
 
     it('should drill down', () => {
-      component.clickWbs(0);
+      component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
     });
 
     it('should select bottom level', () => {
-      component.clickWbs(0);
+      component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
-      component.clickWbs(0);
+      component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
     });
 
     it('should stay at bottom level when click again', () => {
-      component.clickWbs(0);
+      component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(1);
       expect(component.attribute.wbsItemsList.length).toBe(2);
-      component.clickWbs(0);
+      component.clickWbs(1);
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
-      component.clickWbs(1);
+      component.clickWbs(2);
       expect(component.attribute.drilledWbsItems[component.attribute.drilledWbsItems.length - 1].code).toBe("W12");
       expect(component.attribute.drilledWbsItems.length).toBe(2);
       expect(component.attribute.wbsItemsList.length).toBe(2);
     });
 
     it('should click breadcrumb', () => {
-      component.clickWbs(0);
-      component.clickWbs(0);
+      component.clickWbs(1);
+      component.clickWbs(1);
       expect(component.breadcrumbs.length).toBe(2);
       component.clickBreadcrumb(1);
       expect(component.breadcrumbs.length).toBe(1);
