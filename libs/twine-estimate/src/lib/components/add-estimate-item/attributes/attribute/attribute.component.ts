@@ -38,20 +38,22 @@ export class AttributeComponent implements OnInit {
             if (this.expanded) {
                 window.setTimeout(()=>{
                     let filterTextInput = document.getElementById(this.attribute.wbsType.name + "FilterText");
-                    filterTextInput.focus();
+                    if (filterTextInput)
+                        filterTextInput.focus();
                 }, 5);
             }
         }
     }
 
     onKeyUpTextEdit(event: KeyboardEvent) {
-        if (event.code == "ArrowDown") {
+        if (event && event.code == "ArrowDown") {
             this.keyDownWbsList(event, -1);
         }
-        else if (event.code == "ArrowUp") {
+        else if (event && event.code == "ArrowUp") {
             window.setTimeout(()=>{
                 let title = document.getElementById(this.attribute.wbsType.name + "Title");
-                title.focus();
+                if (title)
+                    title.focus();
             }, 5);
         }
         else {
@@ -151,7 +153,8 @@ export class AttributeComponent implements OnInit {
             if (index == 0) {
                 window.setTimeout(()=>{
                     let filterTextInput = document.getElementById(this.attribute.wbsType.name + "FilterText");
-                    filterTextInput.focus();
+                    if (filterTextInput)
+                        filterTextInput.focus();
                 }, 200);
             }
             else if (index > 0) {
@@ -169,7 +172,8 @@ export class AttributeComponent implements OnInit {
 
     clickWbs(index: number) {
         let filterTextInput = document.getElementById(this.attribute.wbsType.name + "FilterText");
-        filterTextInput.focus();
+        if (filterTextInput)
+            filterTextInput.focus();
 
         if (index == 0) {
             //TODO: unassign from takeoff item
