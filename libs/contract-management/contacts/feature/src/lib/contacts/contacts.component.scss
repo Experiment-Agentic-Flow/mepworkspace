@@ -1,7 +1,7 @@
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 @import 'libs/ui-common/src/lib/styles/font.scss';
 
-::ng-deep #btnCreateNewContact {  
+::ng-deep #createNewContact {  
      .dx-button-content {
         background-color: $col_blue;
         border-radius: 2px;
