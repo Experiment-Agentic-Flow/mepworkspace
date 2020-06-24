@@ -1,14 +1,14 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
-import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
+import { CostType as CostTypeVM } from '../../models/viewmodel/costtype';
 import 'rxjs/add/operator/map';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { Subject, combineLatest } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { EditingCostTypeRow } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { TranslocoService } from '@ngneat/transloco';
@@ -31,7 +31,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   showSettingsPanel = false;
 
   duplicatedCostTypeId: string;
-
+  loadDataOnlyForTheFirstTime: Subscription;
   disableRowsExceptEditRow(costType: CostTypeVM) {
     return this.allCostTypes.any(ct => ct.costType.id !== costType.id);
   }
@@ -43,16 +43,40 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     private router: Router,
     public costtypefacade: CosttypesFacade,
     private readonly _snackbarService: SnackbarService,
-    private translation: TranslocoService
-  ) {
+    private translation: TranslocoService) {
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
   }
 
   ngOnInit() {
-    this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
+    this.loadDataOnlyForTheFirstTime = this.costtypefacade.allCosttypes$.subscribe(allCostTypes => {
       this.setUpCostTypes([...allCostTypes]);
       this.allCostTypes = [...this.allCostTypes];
+      if (allCostTypes && allCostTypes.length > 0) {
+        this.loadDataOnlyForTheFirstTime.unsubscribe();
+      }
+    });
+
+    this.costtypefacade.getCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(created => {
+      if (created) {
+        let draftRecord = this.allCostTypes.find(x => x.isNewCostType);
+        if (draftRecord) {
+          this.allCostTypes.remove(draftRecord);
+          let createdRecord = this.setUpCostTypeItem(created);
+          this.allCostTypes = [...this.allCostTypes, createdRecord];
+        }
+      }
+    });
+
+    this.costtypefacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updated => {
+      if (updated) {
+        let existingData = this.allCostTypes.findIndex(x => x.costType.id === updated.id);
+        if (existingData >= 0) {
+          let updatedRecord = this.setUpCostTypeItem(updated);
+          this.allCostTypes[existingData] = updatedRecord;
+          this.allCostTypes = [...this.allCostTypes];
+        }
+      }
     });
 
     this.costtypefacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe(createdId => {
@@ -66,9 +90,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       this.costtypefacade.clearCreatedCostType();
     });
 
-    this.costtypefacade.duplicatedCostTypeId$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+    this.costtypefacade.getDuplicatedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
       if (result) {
-        this.duplicatedCostTypeId = result;
+        this.duplicatedCostTypeId = result.id;
+        let duplicatedRecord = this.setUpCostTypeItem(result);
+        this.allCostTypes = [...this.allCostTypes, duplicatedRecord];
         let costType = this.allCostTypes.find(ct => ct.costType.id === this.duplicatedCostTypeId);
         if (costType) {
           setTimeout(() => {
@@ -97,16 +123,18 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
             costType,
             this.onUndoDelete.bind(this)
           );
+          this.allCostTypes.remove(costType);
+          this.allCostTypes = [...this.allCostTypes];
         }
-
         this.costtypefacade.clearDeletedCostType();
       }
     });
 
-    this.costtypefacade.restoredCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
-      if (id) {
-        let costType = this.allCostTypes.find(costType => costType.costType.id === id);
-
+    this.costtypefacade.restoredCostType$.pipe(takeUntil(this.unsubscribe)).subscribe(restored => {
+      if (restored) {
+        let restoredRecord = this.setUpCostTypeItem(restored);
+        this.allCostTypes = [...this.allCostTypes, restoredRecord];
+        let costType = this.allCostTypes.find(costType => costType.costType.id === restored.id);
         if (costType && !costType.costType.isDeleted) {
           costType.pendingRestore = false;
           costType.applyVMChanges(true);
@@ -234,10 +262,19 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     }
   }
 
+  setUpCostTypeItem(costType: CostTypeDto): EditingCostTypeRow {
+    if (costType) {
+      let costTypeVM = new CostTypeVM();
+      costTypeVM.loadFromDto(costType);
+      return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
+    }
+    else {
+      return null;
+    }
+  }
+
   onUndoDelete(data: EditingCostTypeRow) {
     if (data) {
-      let costType = this.allCostTypes.find(costType => costType.costType.id === data.costType.id);
-      costType.pendingRestore = true;
       this.costtypefacade.restoreCostType(data.costType.id);
     }
   }

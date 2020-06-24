@@ -7,7 +7,7 @@ import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation
 import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 
-describe('New Menu Items', () => {
+describe('Spec02 - New Menu Items', () => {
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
   const ticksheetPage = new TicksheetPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();

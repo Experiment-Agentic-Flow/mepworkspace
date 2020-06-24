@@ -5,8 +5,8 @@ import { WbsTypeService } from './wbstype.service';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
 
 const config: TwinePersistConfig = <any>{ wbsURI: 'https://dev-wbsTest' };
 
@@ -25,7 +25,9 @@ describe(WbsTypeService.name, () => {
     isOnline: boolean = true,
     wbses: WbsDto[] = [],
     created: Date = undefined,
-    createdBy: string = ''): WbsTypeDto => ({
+    createdBy: string = '',
+    isDefault: boolean = true
+    ): WbsTypeDto => ({
       id,
       code: code || `code-${id}`,
       name: name || `name-${id}`,
@@ -39,7 +41,8 @@ describe(WbsTypeService.name, () => {
       isOnline,
       wbses,
       created,
-      createdBy
+      createdBy,
+      isDefault
     })
 
   beforeEach(() => TestBed.configureTestingModule({

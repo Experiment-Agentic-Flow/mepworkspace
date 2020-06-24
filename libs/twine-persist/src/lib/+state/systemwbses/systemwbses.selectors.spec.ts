@@ -1,6 +1,6 @@
 import { WbsTypeEntities, SystemwbsesPartialState, WbsTypeEntity, WbsEntities, SYSTEMWBSES_FEATURE_KEY } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 // TODO: Fix it
 describe('Systemwbses Selectors', () => {
@@ -25,14 +25,15 @@ describe('Systemwbses Selectors', () => {
       isOnline: boolean,
       wbses: WbsEntities,
       lastModifiedBy: string,
-      wbsHierarchyId: string
+      wbsHierarchyId: string,
+      isDefault: boolean
     ): WbsTypeEntity => ({
-      id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses, lastModified, createdBy, created, isOnline, lastModifiedBy, wbsHierarchyId
+      id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses, lastModified, createdBy, created, isOnline, lastModifiedBy, wbsHierarchyId,isDefault
     });
 
     storeState = {
       systemwbses: {
-        wbsTypeList: [createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(), 'x', new Date(), false, sampleWbses, 'y', '1'),
+        wbsTypeList: [createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(), 'x', new Date(), false, sampleWbses, 'y', '1',true),
         ], error: ERROR_MSG,
         loaded: true,
         updated: undefined,

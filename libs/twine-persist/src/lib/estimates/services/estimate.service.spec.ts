@@ -5,7 +5,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateService } from './estimate.service';
-import { EstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/estimate';
 
 const config: TwinePersistConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
@@ -18,7 +18,7 @@ describe(EstimateService.name, () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true
-  ): EstimateDto => ({
+  ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
     estimatorName,

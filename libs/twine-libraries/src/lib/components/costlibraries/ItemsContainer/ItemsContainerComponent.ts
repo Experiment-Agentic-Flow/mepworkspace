@@ -1,27 +1,27 @@
 import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from "@angular/core"
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+// import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { Item } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Cost as CostItem } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostType } from "libs/twine-libraries/src/lib/models/viewmodel/costtype";
+import { CostCenter, CostCenter as CostCenterVM } from "libs/twine-libraries/src/lib/models/viewmodel/costcenter";
+import { WbsType, WbsType as WbsTypeVM } from "@hcworkspace/work-breakdown-structures";
+import { Wbs as WbsItem } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
 import { LocalizationManager } from "../../../common/localization/LocalizationManager"
 import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { CostLibraryItemService } from '@hcworkspace/twine-persist';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostDto } from "apps/twineui/src/app/dto/cost";
+import { JsonPatch } from '@hcworkspace/twine-persist';
+import { CostDto } from "@hcworkspace/twine-persist";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";
-import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
+import { ItemFieldNames } from "@hcworkspace/twine-persist";
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({

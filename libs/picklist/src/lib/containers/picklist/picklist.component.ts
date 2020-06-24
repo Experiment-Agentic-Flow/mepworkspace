@@ -162,6 +162,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.picklistFacade.setIsModifyingSystem(false);
     this.alive = false;
   }
 }

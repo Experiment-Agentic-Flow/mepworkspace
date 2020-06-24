@@ -1,12 +1,13 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
-import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-crewrate',
@@ -15,6 +16,7 @@ import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcwork
 })
 export class CrewrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
+  @Input() getValidValue: (newValue: any) => number;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   updatedLaborPayload: LaborPayloadModel;
   dataSource;
@@ -23,6 +25,8 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   gridDisabled: boolean;
   alive = true;
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+  isUkLicense: boolean;
+  isChLicense: boolean;
 
 
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { }
@@ -42,6 +46,11 @@ export class CrewrateComponent implements OnInit, OnDestroy {
       });
 
       this.dataSource.load().done(() => { });
+    });
+
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+        this.isUkLicense = featureFlagData.TruEst_UKLicense;
+        this.isChLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 
@@ -96,7 +105,17 @@ export class CrewrateComponent implements OnInit, OnDestroy {
    }
   }
 
+  ensureValidCost = (newData, newValue) => {
+    newData.cost = this.getValidValue(newValue);
+  }
 
+  ensureValidBurden = (newData, newValue) => {
+    newData.burden = this.getValidValue(newValue);
+  }
+
+  ensureValidFringe = (newData, newValue) => {
+    newData.fringe = this.getValidValue(newValue);
+  }
 
   onKeyPress(e) {
     if (e.event.keyCode === 46) {
@@ -109,14 +128,12 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.licenseFacade.isUkLicenseFlag$.pipe(
-      take(1)).
-      subscribe( flag => {
-        if(flag) {
-          this.dataGrid.instance.columnOption("burden", "visible", false);
-          this.dataGrid.instance.columnOption("fringe", "visible", false);
-          this.dataGrid.instance.columnOption("total", "visible", false)
-        }
-      });
+    if(this.isUkLicense) {
+      this.dataGrid.instance.columnOption("burden", "visible", false);
+      this.dataGrid.instance.columnOption("fringe", "visible", false);
+      this.dataGrid.instance.columnOption("total", "visible", false);
+    } else if(this.isChLicense) {
+        this.dataGrid.instance.columnOption("fringe", "visible", false);
+    }
   }
 }

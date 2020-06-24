@@ -1,7 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "types": ["jasmine"]
-  },
-  "include": ["**/*.ts", "../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats.ts", "../../libs/twine-libraries/src/lib/common/services/CommandInfo.ts", "../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonItemComponent.ts", "../../libs/twine-libraries/src/lib/common/ribbonbar/ToolGroupComponent.ts", "../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonColorComponent.ts", "../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonDropDownComponent.ts", "../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonCommands.ts", "../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonButtonComponent.ts", "../../libs/twine-libraries/src/lib/common/UiCommand.ts", "../../libs/twine-libraries/src/lib/common/services/TwineException.ts", "../../libs/twine-libraries/src/lib/common/services/CommandExecuter.ts", "../../libs/twine-libraries/src/lib/common/services/CommandRouter.ts", "../../libs/twine-libraries/src/lib/common/WaitingTextLogic.ts", "../../libs/twine-libraries/src/lib/common/WaitingTextComponent.ts", "../../libs/twine-libraries/src/lib/common/UserAvatarComponent.ts", "../../libs/twine-libraries/src/lib/common/AutoCompleteComponent.ts"]
-}

@@ -31,7 +31,7 @@ export class CloseoutDirectLaborPage {
 
     // Rate table dropdown fields
     averageCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Average crew rate"]'));
-    calculatedCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Calculated crew rate"]'));
+    calculatedCrewRateDropdown = element(by.css('.ng-option-label'));
     
     
     // Direct Labor Foreman text boxes
@@ -77,9 +77,14 @@ export class CloseoutDirectLaborPage {
     totallabourCostTitle = browser.element.all(by.css('.closeout-footer-title')).last();
     totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
     estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
+    quantityTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Quantity"]'));
+    costTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Cost"]'));
     burdenTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Burden"]'));
     fringeTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Fringe"]'));
     totalTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Total"]'));
+    descriptionTextBoxes = browser.element.all(by.css('[data-test-field="description"]'));
+    quantityTextBoxes = browser.element.all(by.css('[data-test-field="quantity"]'));
+    costTextBoxes = browser.element.all(by.css('[data-test-field="cost"]'));
     burdenTextBoxes = browser.element.all(by.css('[data-test-field="burden"]'));
     fringeTextBoxes = browser.element.all(by.css('[data-test-field="fringe"]'));
     totalTextBoxes = browser.element.all(by.css('[data-test-field="total"]'));
@@ -538,6 +543,30 @@ export class CloseoutDirectLaborPage {
         return await this.laborButton.getText();
     }
 
+    async isDescriptionColumnTitleDisplayed(): Promise<boolean> {
+        return this.descriptionTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    async isQuantityColumnTitleDisplayed(): Promise<boolean> {
+        return this.quantityTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
+    async isCostColumnTitleDisplayed(): Promise<boolean> {
+        return this.costTitle.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        });
+    }
+
     async isBurdenColumnTitleDisplayed(): Promise<boolean> {
         return this.burdenTitle.isDisplayed().then(() => {
             return true;
@@ -560,6 +589,24 @@ export class CloseoutDirectLaborPage {
         }, () => {
             return false;
         })
+    }
+
+    async isDescriptionColumnTextboxesDisplayed(): Promise<number> {
+        return this.descriptionTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isQuantityColumnTextboxesDisplayed(): Promise<number> {
+        return this.quantityTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
+    }
+
+    async isCostColumnTextboxesDisplayed(): Promise<number> {
+        return this.costTextBoxes.count().then((cnt) => {
+            return cnt;
+        });
     }
 
     async isBurdenColumnTextboxesDisplayed(): Promise<number> {

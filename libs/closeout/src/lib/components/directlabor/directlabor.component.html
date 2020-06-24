@@ -16,7 +16,7 @@
         <div class="rate-select-label">{{t('rateTable')}}</div>
 
         <ng-select [items]="typeOptions" bindLabel="name" bindValue="value" [(ngModel)]="laborModel.rateType"
-          id="rateTypeSelect" (change)="switchLaborRate($event)" [clearable]='false' [hideSelected]="true">
+          id="rateTypeSelect" (change)="switchLaborRate($event)" [clearable]='false' [hideSelected]="true" lang="{{getLanguage()}}">
           <!-- <ng-template ng-option-tmp let-item="item">
             <div class="system-select-option">
               <span class="system-select-name">{{item.name}}</span>
@@ -36,9 +36,18 @@
       </div>
 
 
-      <mep-blendedrate *ngIf="laborModel.rateType == 1" [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
+      <mep-blendedrate
+        *ngIf="laborModel.rateType == 1"
+        [currencySymbol$]="currencySymbol$"
+        [currency$]="currency$"
+        (saveLabor)="onSaveLabor($event)"
+        [getValidValue]="onGetValidValue"></mep-blendedrate>
 
-    <mep-crewrate *ngIf="laborModel.rateType == 0" [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-crewrate>
+      <mep-crewrate
+        *ngIf="laborModel.rateType == 0"
+        [currencySymbol$]="currencySymbol$"
+        (saveLabor)="onSaveLabor($event)"
+        [getValidValue]="onGetValidValue"></mep-crewrate>
 
     </div>
 

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { SystemwbsesFacade, WbsItemsFacade, CostLibraryService, JsonPatch } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { Subject } from 'rxjs';

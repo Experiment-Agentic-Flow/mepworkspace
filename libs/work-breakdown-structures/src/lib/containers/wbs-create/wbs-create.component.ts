@@ -15,9 +15,9 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { WbsCreationComponentConsts, WbsCreateHierarchyLevel } from '../../models/wbs-model';
 import { PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
-import { FocusHelper } from 'libs/twine-libraries/src/lib/utils/focus-helper/focus-helper';
+import { FocusHelper } from '@hcworkspace/twine-libraries';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 
 export const enum StepIndicators {
   none = 0,
@@ -77,7 +77,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
     //this.title = 1;
-    this.wbsCreateURL = '/libraries/wbs/create';
+    this.wbsCreateURL = '/wbs/create';
     this.numberOfLevelsLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.numberOfLevelsLogic.setInitialValue(1);
     this.name.validateKey = () => this.validateNameKey();
@@ -117,7 +117,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
           this.systemWbsesFacade.clearSelectedWbsTypes();
           if (this.isAutoGenerateName(parentWbsType.name)) delay = 10000;
 
-          setTimeout(() => this.router.navigate([`/libraries/wbs/${parentWbsType.rootWorkBreakDownTypeId}`]), delay);
+          setTimeout(() => this.router.navigate([`/wbs/${parentWbsType.rootWorkBreakDownTypeId}`]), delay);
         }
       }
     });

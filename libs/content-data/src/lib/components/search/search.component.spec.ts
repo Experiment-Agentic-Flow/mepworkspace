@@ -5,7 +5,7 @@ import { SearchComponent } from './search.component';
 import { of } from 'rxjs';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { ContentDataFacade } from '../../+state/content-data.facade';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { StateService } from '../../application-services/state.service';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -39,7 +39,8 @@ describe('SearchComponent', () => {
     setIsSearchingStatus() {},
     showNoItemDetails() {
       return of();
-    }
+    },
+    resetPageOnSearch() {}
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
@@ -68,8 +69,11 @@ describe('SearchComponent', () => {
     cancelLoadItemDetails() {}
   };
 
-  const licenseFacadeStub = {
-    get isUkLicenseFlag$() {
+  const contentDataStateServiceStub = <any>{
+    get isUkLicense$() {
+      return of(true);
+    },
+    get isEUContent$() {
       return of(true);
     }
   };
@@ -81,7 +85,7 @@ describe('SearchComponent', () => {
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataService },
         { provide: ContentDataFacade, useFactory: () => contentDataFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: StateService, useFactory: () => contentDataStateServiceStub }
       ]
     }).compileComponents();
   }));
@@ -127,6 +131,7 @@ describe('SearchComponent', () => {
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const showNoItemDetailsSpy = spyOn(service, 'showNoItemDetails');
+    const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
 
     component.resetForm();
 
@@ -140,6 +145,7 @@ describe('SearchComponent', () => {
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
     expect(showNoItemDetailsSpy).toHaveBeenCalledWith(false);
     expect(spy).toHaveBeenCalled();
+    expect(resetPageOnSearchSpy).toHaveBeenCalledWith(true);
   });
 
   it('should clear content data results in the grid', () => {
@@ -151,11 +157,11 @@ describe('SearchComponent', () => {
     expect(clearContentDataSpy).toHaveBeenCalled();
   });
 
-  it('should hide imperial checkbox when isUkLicenseFlag$ is true', () => {
-    expect(component.isUkLicenseFlag$).toBeDefined;
+  it('should hide imperial checkbox when isEUContent$ is true', () => {
+    expect(component.isEUContent$).toBeDefined;
 
     const emits = [];
-    component.isUkLicenseFlag$.subscribe(data => {
+    component.isEUContent$.subscribe(data => {
       emits.push(data);
     });
 
@@ -175,15 +181,17 @@ describe('SearchComponent', () => {
     expect(noDataGridTextSpy).toHaveBeenCalledWith('');
   });
 
-  it('should call showGridSpinner and setIsSearchingStatus with true when onSearch is called', () => {
+  it('should call showGridSpinner, setIsSearchingStatus and resetPageOnSearchSpy with true when onSearch is called', () => {
     const service = TestBed.get(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
 
     component.onSearch();
 
     expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
     expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(true);
+    expect(resetPageOnSearchSpy).toHaveBeenCalledWith(true);
   });
 
   it('should call showItemDetails, showDetailsSpinner and showNoItemDetails with false when onSearch is called', () => {
@@ -232,5 +240,49 @@ describe('SearchComponent', () => {
     component.triggerClickOnSearchBtn();
 
     expect(searcBtnClickSpy).toHaveBeenCalled();
+  });
+
+  it('should set searchItem.searchTerm when an item is searched', () => {
+    const itemToSearch = 'pipe';
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'onItemToSearch$').and.returnValue(of(itemToSearch));
+
+    fixture = TestBed.createComponent(SearchComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.searchItem.searchTerm).toEqual(itemToSearch);
+  });
+
+  it('should focus search window when an item is searched', (done) => {
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'searchItemStatus$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(SearchComponent);
+    component = fixture.componentInstance;
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
+    const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
+    fixture.detectChanges();
+
+    setTimeout(() => {
+      expect(focusSpy).toHaveBeenCalled();
+      done();
+    }, 1000);
+  });
+
+  it('should not focus search window when an item is not searched', (done) => {
+    const service = TestBed.get(ContentDataService);
+    spyOnProperty(service, 'searchItemStatus$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(SearchComponent);
+    component = fixture.componentInstance;
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
+    const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
+    fixture.detectChanges();
+
+    setTimeout(() => {
+      expect(focusSpy).not.toHaveBeenCalled();
+      done();
+    }, 1000);
   });
 });

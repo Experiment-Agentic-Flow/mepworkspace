@@ -18,7 +18,7 @@ import {
 } from './wbs-items.actions';
 import { mergeMap, mapTo, map } from 'rxjs/operators';
 import { WbsService } from '../../wbses/services/wbs.service';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
 
 @Injectable()
 export class WbsItemsEffects {

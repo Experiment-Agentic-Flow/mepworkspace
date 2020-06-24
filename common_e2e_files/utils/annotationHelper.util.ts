@@ -1,20 +1,12 @@
-import {browser,by,element,$,$$, protractor, Ptor} from 'protractor/built';
+import { browser,by,element, protractor } from 'protractor/built';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 
-
-
-
 export class AnnotationHelper {
-
-
 
     endRunButton = element(by.id('btnEndRun'));
     annotationCanvas = element(by.id('canvasContainer'));
 
-
-
-    static timeout = 10000;
-
+    static timeout = 60000;
 
     public async clickAndDragMouseFromOneLocationToAnother(xStart, xEnd, yStart, yEnd): Promise<any> {        
 

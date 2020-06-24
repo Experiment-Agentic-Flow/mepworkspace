@@ -1,5 +1,5 @@
 import { DrawingsFacade } from './drawings.facade';
-import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder } from './drawings.actions';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, empty, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -103,79 +103,80 @@ describe('DrawingsFacade', () => {
 
 
   describe('allScales$', () => {
-   it('should provide all scales for the estimate', (done) => {
+    it('should provide all scales for the estimate', (done) => {
 
-    const calculatedScale1 = {
-      identifier: {},
-      screenLength: 0,
-      drawingLength: 0,
-      screenUoM: { id: '', name: '', abbreviation: '', isMetric: true },
-      drawingUoM: { id: '', name: '', abbreviation: '', isMetric: true },
-      name: '',
-      id: '',
-      drawingId: '123',
-      order: 0,
-      scaleType: 1
-    }
+      const calculatedScale1 = {
+        identifier: {},
+        screenLength: 0,
+        drawingLength: 0,
+        screenUoM: { id: '', name: '', abbreviation: '', isMetric: true },
+        drawingUoM: { id: '', name: '', abbreviation: '', isMetric: true },
+        name: '',
+        id: '',
+        drawingId: '123',
+        order: 0,
+        scaleType: 1
+      }
 
-    let scalelist: Scale[] = new Array<Scale>();
+      let scalelist: Scale[] = new Array<Scale>();
 
-    scalelist.push(calculatedScale1);
+      scalelist.push(calculatedScale1);
 
       stateService.selectedEstimateId$ = of('estimate-id-1');
       stateService.isSelectedEstimateImperial$ = of(false);
-     
+      
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if (selector === drawingsQuery.getAllScales) {
           return of(scalelist)
         }
         if (selector === drawingsQuery.getSelectedId) {
           return of('123')
-         }
+          }
 
         return EMPTY;
       });
 
-    const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub, stateService);
 
-    subject.allScales$.subscribe(scales => {
-      expect(scales).toEqual(<Scale[]>(scalelist));
+      subject.allScales$.subscribe(scales => {
+        expect(scales).toEqual(<Scale[]>(scalelist));
 
-      done()
+        done()
+      });
     });
   });
  
+  describe('LoadAll', () => {
+    it('should dispatch a load drawings action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
 
-describe('LoadAll', () => {
-  it('should dispatch a load drawings action', () => {
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.isSelectedEstimateImperial$ = of(true);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService)
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new DrawingsFacade(storeStub, stateService)
+      subject.loadAll();
+      const action = dispatchSpy.calls.first().args[0];
 
-    subject.loadAll();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(jasmine.any(LoadDrawings));
+      expect(action).toEqual(jasmine.any(LoadDrawings));
+    });
   });
-});
 
-describe('convertDrawing', () => {
-  it('should dispatch a ConvertDrawing action', () => {
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.isSelectedEstimateImperial$ = of(true);
+  describe('convertDrawing', () => {
+    it('should dispatch a ConvertDrawing action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new DrawingsFacade(storeStub, stateService)
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService)
 
-    subject.convertDrawing('convert-id', 'filename.pdf');
+      subject.convertDrawing('convert-id', 'filename.pdf');
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(ConvertDrawing));
-    expect((<ConvertDrawing>action).convertId).toEqual('convert-id');
-    expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
-    expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(ConvertDrawing));
+      expect((<ConvertDrawing>action).convertId).toEqual('convert-id');
+      expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
+      expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
+    });
   });
 
   describe('deleteDrawing', () => {
@@ -193,35 +194,145 @@ describe('convertDrawing', () => {
       expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id');
     });
   });
-});
 
-describe('editDrawingName', () => {
-  it('should dispatch an EditDrawingName action', () => {
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.isSelectedEstimateImperial$ = of(true);
+  describe('editDrawingName', () => {
+    it('should dispatch an EditDrawingName action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-    const subject = new DrawingsFacade(storeStub, stateService);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
 
-    subject.editDrawingName('drawing-id', 'new name', 'old name');
+      subject.editDrawingName('drawing-id', 'new name', 'old name');
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+    });
   });
-});
 
-describe('editDrawingOrder', () => {
-  it('should dispatch an EditDrawingOrder action', () => {
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.isSelectedEstimateImperial$ = of(true);
+  describe('editDrawingOrder', () => {
+    it('should dispatch an EditDrawingOrder action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
-    const subject = new DrawingsFacade(storeStub, stateService);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new DrawingsFacade(storeStub, stateService);
 
-    subject.editDrawingOrder('drawing-id', 2, 1);
+      subject.editDrawingOrder('drawing-id', 2, 1);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
+      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
+    });
   });
+
+  describe('loadAllScales', () => {
+    it('should dispatch a LoadDrawingScales action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.loadAllScales();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadDrawingScales());
+    });
+  });
+
+  describe('selectDrawing', () => {
+    it('should dispatch a SelectDrawing action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.selectDrawing('abc123');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new SelectDrawing('abc123'));
+    });
+  });
+
+  describe('clearSelectedDrawing', () => {
+    it('should dispatch a ClearSelectedDrawing action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.clearSelectedDrawing();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearSelectedDrawing());
+    });
+  });
+
+  describe('editDrawingRotation', () => {
+    it('should dispatch a EditDrawingRotation action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.editDrawingRotation('','','');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingRotation('','',''));
+    });
+  });
+
+  describe('editDrawingScale', () => {
+    it('should dispatch a EditDrawingScale action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.editDrawingScale('','','');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingScale('','',''));
+    });
+  });
+
+  describe('selectDrawingScale', () => {
+    it('should dispatch a SelectDrawingScale action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.selectDrawingScale('abc123');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new SelectDrawingScale('abc123'));
+    });
+  });
+
+  describe('setCalibratedDrawingScale', () => {
+    it('should dispatch a SetCalibratedDrawingScale action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.setCalibratedDrawingScale({id: 'abc123'});
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new SetCalibratedDrawingScale({id: 'abc123'}));
+    });
+  });
+
+  describe('saveCalibratedDrawingScale', () => {
+    it('should dispatch a SaveCalibratedDrawingScale action', () => {
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      stateService.isSelectedEstimateImperial$ = of(true);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const subject = new DrawingsFacade(storeStub, stateService);
+
+      subject.saveCalibratedDrawingScale({id: 'abc123'});
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({id: 'abc123'}));
+    });
+  });
+
 });
-});
-});
- 

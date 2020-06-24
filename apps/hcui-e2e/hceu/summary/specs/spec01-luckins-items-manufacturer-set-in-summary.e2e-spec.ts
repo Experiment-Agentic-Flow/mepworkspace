@@ -13,10 +13,11 @@ import { PricedItemsGridColumns } from "../../../src/libs/summary/pricedItems/pa
 describe('Verify UK Login Create Estimate,Systems and Search', () => {
 
   const pickListArray = [searchData.searchInputData.picklistitem, searchData.searchInputData.picklistitem];
-  const itemArray = [searchData.searchInputData.bend, searchData.searchInputData.abd];
-  const itemManufacturerArray = [searchData.searchInputData.abdManufacturer, searchData.searchInputData.bendManufacturer];
-  const itemSizeArray = [searchData.searchInputData.bendSz, searchData.searchInputData.abdSz];
-  const itemQuantityArray = [searchData.searchInputData.bendQuantity, searchData.searchInputData.adbQuantity];
+  const itemArray = [searchData.searchInputData.spotlightDescription, searchData.searchInputData.reducerDescription];
+  const itemCatalogueArray = [searchData.searchInputData.spotlightCatalogue, searchData.searchInputData.reducerCatalogue];
+  const itemManufacturerArray = [searchData.searchInputData.spotlightManufacturer, searchData.searchInputData.reducerManufacturer];
+  const itemSizeArray = [searchData.searchInputData.spotlightSize, searchData.searchInputData.reducerSize];
+  const itemQuantityArray = [searchData.searchInputData.spotlightQuantity, searchData.searchInputData.reducerQuantity];
   const estimateName = generateUniqueName('Luckins Items Manufacturer In Summary e2e');
   const drawingsPage = new DrawingsPage();
   const tickSheetPage = new TicksheetPage();
@@ -27,8 +28,8 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff();
-    await addItemsToPicklist(pickListArray, itemArray, itemSizeArray, itemQuantityArray);
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
+    await addItemsToPicklist(pickListArray, itemCatalogueArray, itemSizeArray, itemQuantityArray);
     done();
   });
 
@@ -65,7 +66,7 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     expect(await summaryPage.getGroupedManufaturerValues(1)).toContain(itemManufacturerArray[1]);
   });
   afterAll(async (done) => {
-    await deleteEstimate(estimateName);
+    //await deleteEstimate(estimateName);
     done();
   });
 

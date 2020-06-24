@@ -33,6 +33,7 @@ describe("Units Table navigation from System Tables", () => {
   });
 
   it("Test02 - Units header row should remain to be in the expanded state upon navigating back to the System Level Table page from the Units page by clicking on the Units breadcrumb", async () => {
+    await browser.sleep(12000);
     await unitsTablePage.clickBreadcrumb();
     expect(await systemLevelTablePage.isUnitsRowExpanded()).toBe(true);
   });
@@ -47,12 +48,14 @@ describe("Units Table navigation from System Tables", () => {
 
   it("Test05 - Units Table submenu should have the tab focus upon navigating back to the System Level Table page from the Units page by clicking on the Units breadcrumb", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await browser.sleep(12000);
     await browserWaitUntilVisibilityOf(unitsTablePage.bcrumbUnitsTableName, SystemLevelTablePage.timeout);
     expect(await unitsTablePage.getUnitsTableNameFromTheBreadcrumb()).toBe(jsonUnitsTableData.expectedText.breadcrumbUnitsTableText);
   });
 
   it("Test06 - Expanding the WBS header row should not collapse the Units header row which is in the expanded state", async () => {
     await unitsTablePage.clickBreadcrumb();
+    await browser.sleep(2000);
     await systemLevelTablePage.expandWBS();
     expect(await systemLevelTablePage.isUnitsRowExpanded()).toBe(true);
   });

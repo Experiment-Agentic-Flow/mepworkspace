@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakremoveComponent } from './breakremove.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
@@ -8,6 +8,9 @@ describe('BreakremoveComponent', () => {
   let component: BreakremoveComponent;
   let fixture: ComponentFixture<BreakremoveComponent>;
   const closeoutFacade = <any>{
+    breakdown$: of({selectedBreakdown: 0}), // Defaults to System
+    onshowDefineBreakdownDDL: of(),
+    BreakdownDefineDDLShow: function() {}
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -53,5 +56,26 @@ describe('BreakremoveComponent', () => {
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('onCancel() should emit', () => {
+    const emitSpy = spyOn(component.cancelRemove, 'emit');
+    component.onCancel(null);
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('onRemoveBreakdown() should call BreakdownDefineDDLShow() and emit', () => {
+    // Arrange
+    component.showSystem = false;
+    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+    const emitSpy = spyOn(component.removeBreakdownType, 'emit');
+
+    // Act
+    component.onRemoveBreakdown(null);
+
+    // Assert
+    expect(breakSpy).toHaveBeenCalledWith(false);
+    expect(emitSpy).toHaveBeenCalled();
   });
 });

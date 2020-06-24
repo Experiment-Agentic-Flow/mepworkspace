@@ -35,7 +35,8 @@ describe("Cannot delete WBS hierarchy modal validations", () => {
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing(WBSGlobals.wbsName);
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
-    await itemsPage.associateOrDissociateACLItemToAWBS(0, 1);
+    await itemsPage.clickWBSTab();
+    await itemsPage.attributeACLItemToWBS(WBSGlobals.wbsName, 3, 1);
     await itemsPage.clickBreadCrumb();
     await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.clickAWBSTable(WBSGlobals.wbsName);

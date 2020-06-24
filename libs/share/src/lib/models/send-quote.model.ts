@@ -1,5 +1,7 @@
 import { VendorInfo } from "./vendor-info.model";
 import { TakeoffSummary } from "libs/summary/src/lib/models/takeoff-summary.model";
+import { Estimate, PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { Drawing } from "@hcworkspace/drawings";
 
 
 export interface MantaEmailRequest
@@ -19,7 +21,8 @@ export interface MantaEmailRequest
         id: string;//guid estimateid
         estimateId: string; //end user defined value
         dueDate: Date;
-        //attachedFiles: File[];
+        estimate: Estimate;
+        drawings: Drawing[];  
     }
 
     export class MantaEmailRequestModel implements MantaEmailRequest {
@@ -38,7 +41,8 @@ export interface MantaEmailRequest
         id: string;
         estimateId: string;
         dueDate: Date;
-        //attachedFiles: File[];
+        estimate: Estimate;
+        drawings: Drawing[];
     }
 
 export interface AttachedFile

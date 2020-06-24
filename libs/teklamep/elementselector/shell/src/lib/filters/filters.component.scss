@@ -1,0 +1,266 @@
+@import '../../../../../shared/styles/colors.scss';
+
+.margin-bt-4 {
+  margin-bottom: 4px !important;
+}
+.dx-field {
+  margin: 0;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-height: 0px;
+
+  ::ng-deep.dx-selectbox {
+    width: 224px;
+    height: 24px;
+  }
+
+  ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-dropdowneditor-active) {
+    border-color: $col_trimble_blue_light !important;
+  }
+
+  ::ng-deep.dx-dropdowneditor {
+    .dx-dropdowneditor-icon {
+      background-color: $col_white;
+      border: none;
+      color: $col_trimble_gray;
+      width: 10px;
+      height: 5px;
+      text-align: center;
+      font-weight: 1000;
+    }
+
+    .dx-dropdowneditor-icon:hover {
+      background-color: $col_white;
+      border: none;
+    }
+
+    .dx-dropdowneditor-icon:before {
+      height: 5px;
+      width: 10px;
+    }
+  }
+
+  ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon {
+    background-color: $col_white !important;
+  }
+
+  ::ng-deep.dx-field-label {
+    height: 100%;
+    width: 50px;
+    color: $col_trimble_gray;
+    font-family: 'Segoe UI', 'Open Sans', sans-serif;
+    font-size: 12px;
+    line-height: 18px;
+    padding: 0px;
+  }
+
+  ::ng-deep.texteditor-input-container {
+    width: 200px !important;
+  }
+
+  ::ng-deep .input .dx-texteditor-input {
+    min-height: 16px !important;
+    float: left;
+    align-self: center;
+    font-size: 12px;
+    background-color: $col_white;
+    color: $col_trimble_gray;
+    padding: 3px 8px 3px;
+  }
+}
+
+::ng-deep.dx-popup-wrapper .dx-overlay-content {
+  border-radius: 0 !important;
+  min-height: 24px !important;
+
+  .dx-popup-content {
+    padding: 0;
+  }
+
+  .dx-item {
+    font-family: 'Segoe UI', 'Open Sans', sans-serif;
+    font-size: 12px;
+    background-color: $col_white;
+  }
+
+  .dx-item:hover {
+    background-color: $col_trimble_blue_light;
+    color: $col_white;
+  }
+}
+
+::ng-deep.dx-dropdownlist-popup-wrapper {
+  .dx-list {
+    min-height: 24px !important;
+  }
+
+  .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
+    padding: 3px 8px;
+  }
+}
+
+::ng-deep.dx-dropdownlist-popup-wrapper.dx-popup-wrapper {
+  .dx-empty-message:last-of-type {
+    border-bottom: none;
+    width: inherit;
+    height: 14px !important;
+    align-self: center;
+    font-weight: normal;
+  }
+
+  .dx-overlay-content {
+    transition: none !important;
+    border-color: $col_trimble_blue_mid;
+    border-top: none;
+    box-shadow: none;
+    max-height: 400px !important;
+  }
+}
+
+::ng-deep.dx-empty-collection {
+  font-weight: lighter;
+  padding-top: 0px;
+  font-size: 12px !important;
+  font-style: italic;
+}
+
+::ng-deep.dx-texteditor-input-container {
+  width: calc(100% - 22px);
+  height: 22px;
+  font-size: 12px;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
+  align-self: center;
+  align-content: center;
+
+  .dx-texteditor-input {
+    font-family: inherit;
+  }
+}
+
+::ng-deep.dx-placeholder:before {
+  padding: 0px 0px 0px 8px;
+}
+
+::ng-deep.dx-searchbox .dx-icon-search {
+  position: absolute;
+  top: 50%;
+  margin-top: -17px;
+  width: 34px;
+  height: 34px;
+  background-position: 8px 8px;
+  background-size: 0px 0px;
+  padding: 8px 0px 0px 0px;
+  text-align: center;
+  line-height: 18px;
+  font-size: 12px;
+  color: $col_gray_9;
+}
+
+::ng-deep.dx-searchbox .dx-texteditor-input,
+.dx-searchbox .dx-placeholder:before {
+  padding-left: 24px;
+}
+
+::ng-deep.dx-field-label {
+  align-content: center;
+  align-self: center;
+  width: 100px !important;
+  min-width: 100px;
+  font-size: 12px;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
+}
+
+::ng-deep .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
+  width: 100%;
+}
+
+::ng-deep .dx-field-value:not(.dx-widget)::after > .dx-widget::after {
+  margin: 0;
+  border-color: $col_trimble_blue_mid;
+}
+
+::ng-deep.dx-texteditor.dx-dropdowneditor-active:not(.red-margins) {
+  border: 1px solid $col_trimble_blue_mid !important ;
+  border-bottom: none !important;
+  padding-bottom: 1px !important;
+}
+
+::ng-deep.dx-texteditor.dx-state-focused {
+  border-color: $col_trimble_blue_mid;
+}
+
+::ng-deep.red-margins {
+  border: 1px solid $col_trimble_red !important;
+
+  ::ng-deep.dx-dropdowneditor-icon {
+    line-height: 18px !important;
+  }
+}
+
+::ng-deep.dx-field-value {
+  .dx-selectbox.red-margins.dx-dropdowneditor-active {
+    border-bottom: 1px solid transparent !important;
+  }
+}
+
+::ng-deep.no-top-margin {
+  border-top: none !important;
+}
+
+.dx-texteditor.dx-editor-outlined {
+  background: $col_white;
+  border-radius: 0px;
+}
+
+.dx-texteditor.dx-editor-outlined:not(.dx-state-focused) {
+  border: 1px solid $col_gray_1;
+}
+
+::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) {
+  .dx-list-item {
+    color: $col_trimble_gray;
+  }
+
+  .dx-list-item.dx-state-focused {
+    background-color: $col_trimble_blue_light;
+    color: $col_white;
+  }
+
+  .dx-list-item.dx-state-hover {
+    background-color: $col_trimble_blue_light;
+    color: $col_white;
+  }
+
+  .dx-list-item.dx-list-item-selected {
+    background-color: $col_trimble_blue_mid;
+    color: $col_white;
+    font-weight: bold;
+  }
+
+  .dx-list-item.dx-state-focused.dx-list-item-selected {
+    background-color: $col_trimble_blue_mid;
+    color: $col_white;
+  }
+
+  .dx-list-item.dx-list-item-selected.dx-state-hover:not(.dx-state-focused) {
+    background-color: $col_trimble_blue_mid;
+    color: $col_white;
+  }
+}
+
+.text-disabled {
+  opacity: 0.5;
+}
+
+::ng-deep.dx-dropdowneditor-button {
+  width: 22px;
+  min-width: 0px;
+  padding: 10px;
+  border-radius: 0px;
+}
+
+::ng-deep.dx-texteditor-buttons-container {
+  width: 44px;
+  display: contents;
+}

@@ -35,7 +35,8 @@ describe("WBS Hierarchy associated with CL Delete validation 2", () => {
     await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing(WBSGlobals.wbsName);
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await itemsPage.addItem(0);
-    await itemsPage.associateOrDissociateACLItemToAWBS(0, 1);
+    await itemsPage.clickWBSTab();
+    await itemsPage.attributeACLItemToWBS(WBSGlobals.wbsName, 3, 1);
     await itemsPage.clickBreadCrumb();
   });
 
@@ -55,5 +56,4 @@ describe("WBS Hierarchy associated with CL Delete validation 2", () => {
     await wbsItemsPage.clickWBSHierarchyDeleteConfModalDeleteButton();
     expect(await wbsItemsPage.retrieveCount()).toBe(1);
   });
-
 });

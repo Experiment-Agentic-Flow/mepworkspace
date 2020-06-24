@@ -1,0 +1,129 @@
+<div class="filters-container" *transloco="let t">
+  <div class="dx-field">
+    <div class="filter-label">
+      {{ t(isPumpSelector ? 'searchPumps' : 'searchValves') }}
+    </div>
+    <div class="search-container">
+      <dx-autocomplete
+        placeholder="{{ t('search') }}"
+        [dataSource]="suggestionsList"
+        (onValueChanged)="onSearch($event)"
+        showClearButton="true"
+        [value]="searchInput"
+        [disabled]="disabledFilters"
+      >
+        <div *dxTemplate="let data of 'item'">
+          <div [innerHTML]="data | markText: searchInput"></div>
+        </div>
+        <dxi-button name="clear"></dxi-button>
+        <dxi-button name="searchIcon" location="after" [options]="searchButton"></dxi-button>
+      </dx-autocomplete>
+    </div>
+  </div>
+  <div class="dx-field">
+    <div class="filter-label">{{ t('category') }}</div>
+    <div>
+      <dx-select-box
+        *ngIf="!showCategoriesLoadingScreen"
+        #category
+        id="category"
+        class="input"
+        [dataSource]="categories"
+        valueExpr="id"
+        displayExpr="name"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDropdowns($event, categories)"
+        noDataText="{{ t('noResults') }}"
+        showClearButton="true"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(category)"
+        (onClosed)="resetSearchTextOnCloseDropdown(category)"
+        (onKeyUp)="openList($event)"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [value]="currentCategory"
+        (onValueChanged)="selectCategory($event)"
+        [ngClass]="{ 'red-margins': displayRedBorder(category) }"
+        [disabled]="disabledFilters"
+      >
+      </dx-select-box>
+      <div *ngIf="showCategoriesLoadingScreen" class="filter-loading-screen-container">
+        <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">
+        </hcworkspace-dropdown-loading-screen>
+      </div>
+    </div>
+  </div>
+  <div class="dx-field">
+    <div class="filter-label">{{ t('manufacturers') }}</div>
+    <div>
+      <dx-tag-box
+        *ngIf="!showManufacturersLoadingScreen"
+        #manufacturer
+        id="manufacturer"
+        [dataSource]="manufacturers"
+        displayExpr="name"
+        valueExpr="id"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDropdowns($event, manufacturers)"
+        noDataText="{{ t('noResults') }}"
+        showClearButton="true"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(manufacturer)"
+        (onClosed)="resetSearchTextOnCloseDropdown(manufacturer)"
+        (onKeyUp)="openList($event)"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [multiline]="true"
+        [showSelectionControls]="true"
+        [showDropDownButton]="true"
+        [value]="currentManufacturers"
+        (onValueChanged)="selectManufacturers($event)"
+        [ngClass]="{ 'red-margins': displayRedBorder(manufacturer) }"
+        [disabled]="disabledFilters"
+      ></dx-tag-box>
+      <div *ngIf="showManufacturersLoadingScreen" class="filter-loading-screen-container">
+        <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">
+        </hcworkspace-dropdown-loading-screen>
+      </div>
+    </div>
+  </div>
+  <div class="dx-field">
+    <div class="filter-label">{{ t('diameter') }}</div>
+    <div>
+      <dx-select-box
+        *ngIf="!showDiametersLoadingScreen"
+        #diameter
+        id="diameter"
+        [dataSource]="groupedDiameters"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDiameters($event)"
+        noDataText="{{ t('noResults') }}"
+        showClearButton="true"
+        (onClosed)="resetSearchTextOnCloseDropdown(diameter)"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(diameter)"
+        (onKeyUp)="openList($event)"
+        [searchEnabled]="true"
+        [searchMode]="searchModeOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [value]="currentDiameter"
+        (onValueChanged)="selectDiameter($event)"
+        [grouped]="true"
+        displayExpr="displayValue"
+        [ngClass]="{ 'red-margins': displayRedBorder(diameter) }"
+        [disabled]="disabledFilters"
+      ></dx-select-box>
+      <div *ngIf="showDiametersLoadingScreen" class="filter-loading-screen-container">
+        <hcworkspace-dropdown-loading-screen loadingPhrase="Loading" class="filter-loading-screen">
+        </hcworkspace-dropdown-loading-screen>
+      </div>
+    </div>
+  </div>
+  <button class="reset-filters-button" (click)="resetFilters()" [disabled]="disableResetButton()">
+    Reset filters
+  </button>
+</div>

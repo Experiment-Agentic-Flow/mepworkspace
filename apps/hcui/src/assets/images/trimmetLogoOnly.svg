@@ -1,26 +1,32 @@
-<?xml version="1.0" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 20010904//EN"
- "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
-<svg version="1.0" xmlns="http://www.w3.org/2000/svg"
- width="120.000000pt" height="120.000000pt" viewBox="0 0 120.000000 120.000000"
- preserveAspectRatio="xMidYMid meet">
-
-<g transform="translate(0.000000,120.000000) scale(0.100000,-0.100000)"
-fill="#FFFFFF" stroke="none">
-<path d="M673 1077 c-78 -45 -142 -84 -143 -87 0 -6 141 -86 149 -83 9 2 282
-160 288 166 5 6 -131 87 -144 86 -4 0 -72 -37 -150 -82z"/>
-<path d="M860 894 c-91 -53 -170 -98 -177 -101 -7 -3 -41 12 -75 33 -35 20
--78 46 -95 56 l-33 20 0 -89 0 -88 93 -52 c52 -29 97 -53 102 -53 16 0 347
-194 352 205 2 7 3 46 1 88 l-3 76 -165 -95z"/>
-<path d="M202 688 c-40 -23 -69 -45 -65 -49 5 -4 83 -51 176 -104 l167 -97 0
--109 c0 -60 3 -109 7 -109 4 0 37 18 75 40 l68 41 0 112 0 113 -137 79 c-76
-43 -156 89 -178 102 l-41 22 -72 -41z"/>
-<path d="M825 586 l-90 -52 -3 -206 -2 -207 69 -40 c38 -23 72 -41 75 -41 3 0
-6 91 6 203 l0 202 95 53 c52 30 95 56 95 58 0 5 -138 84 -147 84 -4 -1 -48
--25 -98 -54z"/>
-<path d="M82 464 l3 -86 145 -84 145 -84 3 82 c2 44 -1 85 -5 89 -9 9 -283
-169 -290 169 -2 0 -2 -39 -1 -86z"/>
-<path d="M1048 424 l-78 -45 0 -169 c0 -94 3 -170 6 -170 3 0 36 18 74 40 l68
-40 7 164 c4 90 6 169 4 175 -2 6 -38 -10 -81 -35z"/>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 24.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Trimble_Metrics" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px"
+	 y="0px" viewBox="0 0 105 112.6" style="enable-background:new 0 0 105 112.6;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#FFFFFF;}
+</style>
+<g>
+	<g>
+		<g>
+			<g>
+				<g>
+					<polygon class="st0" points="60,54.8 95,34.6 95,17.3 60,37.5 40,26 40,43.3"/>
+				</g>
+			</g>
+			<g>
+				<g>
+					<polygon class="st0" points="65,63.5 65,103.9 80,112.6 80,72.2 100,60.6 85,52"/>
+				</g>
+			</g>
+			<g>
+				<g>
+					<polygon class="st0" points="55,63.5 20,43.3 5,52 40,72.2 40,95.3 55,86.6"/>
+				</g>
+			</g>
+		</g>
+		<polygon class="st0" points="90,78 90,112.6 105,104 105,69.3 		"/>
+		<polygon class="st0" points="30,77.9 0,60.6 0,77.9 30,95.3 		"/>
+		<polygon class="st0" points="60,26 90,8.7 75,0 45,17.3 		"/>
+	</g>
 </g>
 </svg>

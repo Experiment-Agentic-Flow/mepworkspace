@@ -2,21 +2,20 @@
   *transloco="let t; read:'summary.warningBox'"
   [boxType]="'warning'"
   [visible]="showWarning$ | async"
-  [headerText]= "t('warning')"  >
-    <div>
-      <span> {{ t('takeoffMissingMessage') }}</span>
-      <div class="indent" *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
-        <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{(missingNetPriceCount$ | async) | translocoDecimal}} {{ t('missingMaterialPrice') }}</span></ng-template>
-        <ng-template ngPluralCase="other"><span data-test="net-price-plural-warning">{{(missingNetPriceCount$ | async) | translocoDecimal}} {{ t('missingMaterialPrices') }}</span></ng-template>
-      </div>
-      <div class="indent" *ngIf="missingLaborCount$ | async" [ngPlural]="missingLaborCount$ | async">
-        <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{(missingLaborCount$ | async) | translocoDecimal}} {{ t('missingLabor1') }}</span></ng-template>
-        <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{(missingLaborCount$ | async) | translocoDecimal}} {{ t('missingLabor2') }}</span></ng-template>
-      </div>
+  [headerText]="t('warning')">
+  <div>
+    <span>{{ t('takeoffMissingMessage') }}</span>
+    <div class="indent" *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
+      <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{(missingNetPriceCount$ | async) | translocoDecimal}} {{ t('missingMaterialPrice') }}</span></ng-template>
+      <ng-template ngPluralCase="other"><span data-test="net-price-plural-warning">{{(missingNetPriceCount$ | async) | translocoDecimal}} {{ t('missingMaterialPrices') }}</span></ng-template>
     </div>
-    <div class="indent info-footer">
-      <a class="action-link" *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">{{ t('viewTheseItems') }}</a>
-      <a class="action-link" *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">{{ t('backToAllItems') }}</a>
+    <div class="indent" *ngIf="missingLaborCount$ | async" [ngPlural]="missingLaborCount$ | async">
+      <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{(missingLaborCount$ | async) | translocoDecimal}} {{ t('missingLabor1') }}</span></ng-template>
+      <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{(missingLaborCount$ | async) | translocoDecimal}} {{ t('missingLabor2') }}</span></ng-template>
     </div>
-
+  </div>
+  <div class="indent info-footer">
+    <a class="action-link" *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">{{ t('viewTheseItems') }}</a>
+    <a class="action-link" *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">{{ t('backToAllItems') }}</a>
+  </div>
 </trimble-info-box>

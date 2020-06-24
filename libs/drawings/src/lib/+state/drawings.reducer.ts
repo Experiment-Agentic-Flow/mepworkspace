@@ -180,7 +180,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       const newScalesList = [...oldScales, action.calibratedScale];
       state = {
         ...state,
-        scales: newScalesList
+        scales: newScalesList,
+        selectedDrawingScaleId: action.calibratedScale.id
       };
       break;
     }

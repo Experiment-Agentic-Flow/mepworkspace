@@ -1,0 +1,1 @@
+export drawingName1 = 'TestDrawing1'

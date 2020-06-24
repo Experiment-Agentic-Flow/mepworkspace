@@ -16,7 +16,7 @@
       <!-- Column Definitions-->
 
       <dxi-column dataField="initialHours" headerCellTemplate="initialHoursHeader" cellTemplate="initHrs"
-        [allowEditing]="false" [width]="90">
+        [allowEditing]="false" [width]="currentColumnWidths.initialHours">
         <div style="padding-left: 8px" *dxTemplate="let mkc of 'initHrs'" [attr.data-test-row]="mkc.rowIndex"
           [attr.data-test-field]="mkc.column.dataField">
           <label> {{ (mkc.data.initialHours) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }} </label>
@@ -24,18 +24,18 @@
       </dxi-column>
 
       <dxi-column dataField="globalFactor" headerCellTemplate="globalFactorHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{step:0, format: '#,##0.###'}">
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="currentColumnWidths.globalFactor" [editorOptions]="{step:0, format: '#,##0.###'}">
         <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
           message="{{ t('factorGrids.validationMessage') }}"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader"
-        cellTemplate="defaultCell" [allowEditing]="false" [width]="130" alignment="right">
+        cellTemplate="defaultCell" [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
       </dxi-column>
 
       <dxi-column dataField="totalGlobalHours" headerCellTemplate="totalGlobalHoursHeader" cellTemplate="defaultCell"
-        [allowEditing]="false" [width]="130">
+        [allowEditing]="false" [width]="currentColumnWidths.totalGlobalHours">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
       </dxi-column>
 

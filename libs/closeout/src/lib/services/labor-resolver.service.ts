@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { CloseoutFacade, CloseoutActionTypes } from '@hcworkspace/persist';
+import { CloseoutFacade, CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { switchMapTo, filter, switchMap, take } from 'rxjs/operators';
 import { throwError, merge } from 'rxjs';
@@ -15,16 +15,16 @@ export class LaborResolverService implements Resolve<any>  {
   resolve() {
 
     //devnote: our resolver here is holding off the rendering of the labor component until this is loaded
-    this.closeoutFacade.loadLabor();
+    this.closeoutFacade.loadTotalLabor();
     
 
     const success$ = this.actions$.pipe(
-      ofType(CloseoutActionTypes.LaborLoaded),
+      ofType(CloseoutActionTypes.TotalLaborLoaded),
       switchMapTo(this.closeoutFacade.loadedLabor$),
       filter(loaded => loaded === true),
     );
 
-    const error$ = this.actions$.pipe(ofType(CloseoutActionTypes.EquipmentLoadError), switchMap((error) => throwError(error)));
+    const error$ = this.actions$.pipe(ofType(CloseoutActionTypes.LaborLoadError), switchMap((error) => throwError(error)));
     return merge(success$, error$).pipe(take(1));
   }
 }

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="21" viewBox="0 0 16 21">
-  <defs>
-    <path id="user-defined-role-a" d="M22,13 L21,13 L21,11 C21,8.24 18.76,6 16,6 C13.24,6 11,8.24 11,11 L11,13 L10,13 C8.9,13 8,13.9 8,15 L8,25 C8,26.1 8.9,27 10,27 L22,27 C23.1,27 24,26.1 24,25 L24,15 C24,13.9 23.1,13 22,13 Z M16,22 C14.9,22 14,21.1 14,20 C14,18.9 14.9,18 16,18 C17.1,18 18,18.9 18,20 C18,21.1 17.1,22 16,22 Z M19.1,13 L12.9,13 L12.9,11 C12.9,9.29 14.29,7.9 16,7.9 C17.71,7.9 19.1,9.29 19.1,11 L19.1,13 Z"/>
-  </defs>
-  <g fill="none" fill-rule="evenodd" transform="translate(-8 -6)">
-    <rect width="32" height="32"/>
-    <use fill="#000" fill-rule="nonzero" xlink:href="#user-defined-role-a"/>
-  </g>
-</svg>

@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { CrudService } from '../../CrudService';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { Observable } from 'rxjs';
 
 @Injectable({

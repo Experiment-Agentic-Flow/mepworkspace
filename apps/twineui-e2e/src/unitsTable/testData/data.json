@@ -10,12 +10,12 @@
     ],
     "unitType": [
       "Count",
-      "Weight",
       "Length",
+      "Weight",
       "Money",
+      "Time",
       "Area",
-      "Volume",
-      "Time"
+      "Volume"
     ],
     "system": [
       "US Customary",
@@ -37,8 +37,8 @@
     "aliasBeginWithNonNumber": "Alias must begin with a non-number",
     "unsupportedCharactersAlias": "Alias contains an unsupported character (+-/^*;<>(){}[])",
     "aliasMaxlength": "Alias exceeds the maximum supported character (15) limit",
-    "duplicateAlias": " ",
-    "aliasAlreadyDefinedAsAnUnit": " "
+    "duplicateAlias": "Alias is already defined in another unit",
+    "aliasAlreadyDefinedAsAnUnit": "Alias is already defined as a unit"
   },
 
   "userInput": {

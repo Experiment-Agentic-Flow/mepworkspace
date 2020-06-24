@@ -12,7 +12,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { EstimatesEffects } from './estimates.effects';
 import { LoadEstimates, EstimatesLoaded, EstimatesLoadError, SelectEstimate, EstimateSelected, SelectEstimateError, CreateEstimate, CreateEstimateError, EstimateCreated, UpdateEstimate, EstimateUpdated, UpdateEstimateError, DeleteEstimate, EstimateDeleted, DeleteEstimateError } from './estimates.actions';
 import { EstimateService } from '../../estimates/services/estimate.service';
-import { EstimateDto, CreateEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 describe('EstimatesEffects', () => {
   let actions: Observable<any>;
@@ -56,7 +56,7 @@ describe('EstimatesEffects', () => {
   describe('selectEstimate$', () => {
     it('should work', () => {
       const serviceStub = TestBed.get(EstimateService);
-      const data = new EstimateDto();
+      const data = new MEPEstimateDto();
       spyOn(serviceStub, 'getById').and.callFake(id =>{
         if(id === '1'){
           return of(data);
@@ -79,10 +79,10 @@ describe('EstimatesEffects', () => {
   describe('createEstimate$', () => {
     it('should work', () => {
       const serviceStub = TestBed.get(EstimateService);
-      const input = new CreateEstimateDto('estimatorName', 'name', 'size', 'unitId');
-      const data = new EstimateDto();
-      spyOn(serviceStub, 'add').and.callFake(createEstimateDto =>{
-        if(createEstimateDto === input){
+      const input = new CreateMEPEstimateDto('estimatorName', 'name', 'size', 'unitId');
+      const data = new MEPEstimateDto();
+      spyOn(serviceStub, 'add').and.callFake(createMEPEstimateDto =>{
+        if(createMEPEstimateDto === input){
           return of(data);
         }
       })
@@ -95,7 +95,7 @@ describe('EstimatesEffects', () => {
       const response = cold("#", null, { error: 'Error' })
       spyOn(serviceStub, 'add').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new CreateEstimate(new CreateEstimateDto('', '', '', '')) });
+      actions = hot('-a-|', { a: new CreateEstimate(new CreateMEPEstimateDto('', '', '', '')) });
       expect(effects.createEstimate$).toBeObservable(hot('-a-|', { a: new CreateEstimateError({ error: 'Error' }) }));
     });
   });
@@ -103,7 +103,7 @@ describe('EstimatesEffects', () => {
   describe('updateEstimate$', () => {
     it('should work', () => {
       const serviceStub = TestBed.get(EstimateService);
-      const data = new EstimateDto();
+      const data = new MEPEstimateDto();
       data.id = '1'
       spyOn(serviceStub, 'update').and.callFake(estimateDto =>{
         if(estimateDto.id === '1'){
@@ -119,7 +119,7 @@ describe('EstimatesEffects', () => {
       const response = cold("#", null, { error: 'Error' })
       spyOn(serviceStub, 'update').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new UpdateEstimate(new EstimateDto()) });
+      actions = hot('-a-|', { a: new UpdateEstimate(new MEPEstimateDto()) });
       expect(effects.updateEstimate$).toBeObservable(hot('-a-|', { a: new UpdateEstimateError({ error: 'Error' }) }));
     });
   });

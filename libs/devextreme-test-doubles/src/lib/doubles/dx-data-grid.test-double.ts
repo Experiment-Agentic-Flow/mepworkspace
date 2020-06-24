@@ -3,6 +3,7 @@ import { Component, Input } from "@angular/core";
 @Component({ selector: 'dx-data-grid', template: '' })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
+  @Input() columns;
   @Input() allowColumnReordering;
   @Input() allowColumnResizing;
   @Input() rowAlternationEnabled;
@@ -15,6 +16,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() disabled;
   @Input() noDataText;
   @Input() showRowLines;
+  @Input() showColumnLines;
   @Input() focusedRowEnabled;
   @Input() columnMinWidth;
   @Input() showColumnHeaders;
@@ -30,6 +32,7 @@ export class DxDataGridTestDoubleComponent {
     clearGrouping() { },
     getDataSource() { return { load() { } } },
     saveEditData() { },
+    hasEditData() { return false },
     totalCount() { },
     getVisibleRows() { return [ { row: {rowIndex: null}, rowIndex: null } ] }
   }
@@ -44,7 +47,8 @@ export class DxoHeaderFilterTestDoubleComponent {
 
 @Component({ selector: 'dxo-load-panel', template: '' })
 export class DxoLoadPanelTestDoubleComponent {
-  @Input() enabled
+  @Input() enabled;
+  @Input() text;
 }
 
 @Component({ selector: 'dxo-pager', template: '' })
@@ -196,6 +200,7 @@ export class DxoScrollingTestDoubleComponent {
 @Component({ selector: 'dxo-sorting', template: '' })
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
+  @Input() showSortIndexes: any;
 };
 
 @Component({ selector: 'dxo-state-storing', template: '' })

@@ -5,7 +5,7 @@ export class CompanySettings {
   regionSettings: RegionalSettings;
 }
 
-export type Region = 'UK' | 'US' | 'CA';
+export type Region = 'UK' | 'US' | 'CA' | 'CH';
 export type RegionRecord =  Record<Region, string>;
 
 export class RegionalSettings {}
@@ -18,3 +18,8 @@ export class UKSettings extends RegionalSettings {
 export class USSettings extends RegionalSettings {}
 
 export class CASettings extends RegionalSettings {}
+
+export class CHSettings extends RegionalSettings {
+  luckinsIdentifier: string;
+  contractManagementEnabled: boolean;
+}

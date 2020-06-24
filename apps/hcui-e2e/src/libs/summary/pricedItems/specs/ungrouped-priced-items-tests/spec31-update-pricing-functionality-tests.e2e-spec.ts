@@ -10,6 +10,7 @@ import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navi
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../../common/utils/browser-wait-helper.util";
 import { EstimatesPage } from "../../../../../../src/libs/estimates/pages/estimates.page";
+import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 
 describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
@@ -20,6 +21,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const secondaryNavigationPage = new SecondaryNavigationPage();
+    const estimateSetupPage = new EstimateSetupPage();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const dataArray = [
         {
@@ -35,7 +37,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.045,
             netPrice: 11.54,
-            catalog: 'e2e'
         },
         {
             fittingEntryId: '2711',
@@ -50,7 +51,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.428,
             netPrice: 1.10,
-            catalog: 'e2e'
         },
         {
             fittingEntryId: "2729",
@@ -65,7 +65,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.510,
             netPrice: 263.90,
-            catalog: 'e2e'
         },
     ]
 
@@ -94,9 +93,9 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
         await pricingUpdatePage.clickShowDetailsLink();
         await pricingUpdatePage.clickUpdatePricesButton();
 
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.54']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['222.00']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.53']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['19.67']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['241.30']);
     })
 
     it('Test03 ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
@@ -107,7 +106,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     it('Test04 ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['19.67']);
     })
 
     it('Test05 ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {
@@ -131,7 +130,8 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     })
 
     it('Test09 ensure that when user clicks on to another page (Closeout, Takeoff, etc.) and return to Summary page, the indicator is no longer there', async () => {
-        await secondaryNavigationPage.clickSystemsLink();
+        await secondaryNavigationPage.clickEstimateSetupLink();
+        await estimateSetupPage.clickSystemsLink();
         await browserWaitUntilElementIsClickable(systemsPage.beginTakeoffButton, 120000);
         await secondaryNavigationPage.clickSummaryLink();
         await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 120000);

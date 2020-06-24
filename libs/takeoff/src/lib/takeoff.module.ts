@@ -7,7 +7,6 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { takeoffReducer, TakeoffEffects } from '@hcworkspace/persist';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -27,11 +26,18 @@ import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
 import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
+import { takeoffReducer } from './+state/takeoff.reducer';
+import { TakeoffEffects } from './+state/takeoff.effects';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { MockProviderModule } from '@hcworkspace/shared/content-providers';
 
 export const takeoffRoutes: Route[] = [
-  {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
+  { path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }
 ];
 
+export const ticksheetRoutes: Route[] = [
+  { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard] }
+];
 
 @NgModule({
   imports: [
@@ -59,9 +65,11 @@ export const takeoffRoutes: Route[] = [
     NgSelectModule,
     LuckinsModule,
     ContentDataModule,
+    SharedContentSearchFeatureModule,
     TranslocoModule,
     FeatureToggleModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    MockProviderModule
   ],
   declarations: [
     TakeoffComponent,
@@ -72,9 +80,8 @@ export const takeoffRoutes: Route[] = [
     NewSizeComponent,
     TakeoffinstructComponent,
     AddTakeoffComponent
-
   ],
   providers: [SettingsService, MEPCanvasProvider],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
-export class TakeoffModule {}
+export class TakeoffModule { }

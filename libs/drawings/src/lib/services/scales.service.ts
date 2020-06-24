@@ -15,8 +15,9 @@ export class ScalesService {
     private httpClient: HttpClient
   ) { }
 
-  getScalesForTenant() : Observable<Scale[]> {
-    return this.httpClient.get<Scale[]>(this.config.drawingScalesURI + "/scale/list")
+  getScalesForTenant(isMetric: boolean, selectedDrawingId: string) : Observable<Scale[]> {
+    const url = `${this.config.drawingScalesURI}/scale/list/${isMetric}/${selectedDrawingId}`;
+    return this.httpClient.get<Scale[]>(url)
     .pipe(
       catchError(this.handleError('getScales', []))
     );

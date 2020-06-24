@@ -2,17 +2,19 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, combineLatest } from 'rxjs/operators';
-import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
-         CloseoutActionTypes, TakeoffActionTypes, LicenseFacade } from '@hcworkspace/persist';
+import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LoadEstimate,
+         LicenseFacade } from '@hcworkspace/persist';
+import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
+import { TakeoffActionTypes } from '@hcworkspace/takeoff';
 
 
 @Injectable()
 export class OrchestrationEffects {
   constructor(private actions$: Actions, private router: Router,
-    private authFacade: AuthFacade, 
+    private authFacade: AuthFacade,
     private credentialsService: MepCredentialService,
     private licenseFacade: LicenseFacade) { }
 
@@ -22,7 +24,7 @@ export class OrchestrationEffects {
     filter((action) => action.type === EstimatesActionTypes.EstimateSelected),
     tap((action) => {
       this.router.navigate(['drawings'], { state: { waitForResolver: true } })
-    })   
+    })
   );
 
   @Effect({ dispatch: false })
@@ -30,7 +32,7 @@ export class OrchestrationEffects {
 
     filter((action) => action.type === EstimatesActionTypes.EstimateCreated ||
     action.type === EstimatesActionTypes.EstimateDuplicated),
-    switchMapTo(this.licenseFacade.featureScheduleItems$),    
+    switchMapTo(this.licenseFacade.featureScheduleItems$),
     tap((scheduleItemsFeatureFlag) => {
       if (scheduleItemsFeatureFlag){
         this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } })
@@ -38,7 +40,7 @@ export class OrchestrationEffects {
       else{
         this.router.navigate(['drawings'], { state: { waitForResolver: false } })
       }
-    }) 
+    })
   );
 
   @Effect({ dispatch: false })
@@ -106,8 +108,8 @@ export class OrchestrationEffects {
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
     map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload)))
 
- 
- 
+
+
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });

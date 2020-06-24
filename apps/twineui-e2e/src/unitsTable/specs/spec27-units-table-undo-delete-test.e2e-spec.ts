@@ -4,6 +4,7 @@ import { UnitsTablePage } from "../pages/units-table.page";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { async } from "q";
+import { browser } from "protractor";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
@@ -35,6 +36,11 @@ describe("Undo delete unit", () => {
 
   it("Test02 - Clicking UNDO button should retrieve back the deleted unit", async () => {
     await unitsTablePage.clickUndoOption();
+    expect(await unitsTablePage.getUnitsNameList()).toContain(UnitsTableGlobals.unit.toLocaleLowerCase());
+  });
+
+  it("Test03 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
     expect(await unitsTablePage.getUnitsNameList()).toContain(UnitsTableGlobals.unit.toLocaleLowerCase());
   });
 

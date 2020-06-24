@@ -27,7 +27,8 @@ import {
   SaveCalibratedDrawingScale,
   CalibratedScaleSaved,
   EditDrawingRotation,
-  EditDrawingRotationError
+  EditDrawingRotationError,
+  SaveCalibratedDrawingScaleError
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
 import { StateService } from '../application-services/state.service';
@@ -140,7 +141,6 @@ export class DrawingsEffects {
     })
   );
 
-  //Uncomment when api deployed
   @Effect()
   editDrawingRotation$ = this.actions$.pipe(
     ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
@@ -157,9 +157,11 @@ export class DrawingsEffects {
 
   @Effect()
   loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
-    run: (action: LoadDrawingScales, state: DrawingsState) => {
-        return this.scalesService.getScalesForTenant()
-                                  .pipe(map(data => new DrawingScalesLoaded(data)));
+    run: (action: LoadDrawingScales, state: any) => {   
+      const isMetric: boolean = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId).measurementSystem.startsWith("Metric");
+      const selectedDrawingId = state.drawings.selectedId;
+        return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId)
+          .pipe(map(data => new DrawingScalesLoaded(data)));
     },
     onError: (action: LoadDrawingScales, error) => {
       console.error('Error', error);
@@ -175,7 +177,7 @@ export class DrawingsEffects {
     },
     onError: (action: SaveCalibratedDrawingScale, error) => {
       console.error('Error', error);
-      return new DrawingScalesLoadError(error);
+      return new SaveCalibratedDrawingScaleError(error);
     }
   });
 

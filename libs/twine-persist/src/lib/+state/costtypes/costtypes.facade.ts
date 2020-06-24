@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType } from './costtypes.actions';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType, ClearUpdatedCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeDto } from '../../costtypes/models/dto/costtype';
 import { JsonPatch } from '../../CrudService';
 
 @Injectable()
@@ -14,8 +14,11 @@ export class CosttypesFacade {
   error$ = this.store.pipe(select(costtypesQuery.getError));
   getCreated$ = this.store.pipe(select(costtypesQuery.getCreated));
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
+  getUpdated$ = this.store.pipe(select(costtypesQuery.getUpdated));
   updateError$ = this.store.pipe(select(costtypesQuery.getUpdatedError));
   duplicatedCostTypeId$ = this.store.pipe(select(costtypesQuery.getDuplicatedCostTypeId));
+  getDuplicatedCostType$ = this.store.pipe(select(costtypesQuery.getDuplicatedCostType));
+  restoredCostTypeId$ = this.store.pipe(select(costtypesQuery.getRestoredCostTypeId));
   restoredCostType$ = this.store.pipe(select(costtypesQuery.getRestoredCostType));
   deletedCostType$ = this.store.pipe(select(costtypesQuery.getDeletedCostType));
 
@@ -72,6 +75,10 @@ export class CosttypesFacade {
 
   clearCreatedCostType(){
     this.store.dispatch(new ClearCreatedCostType());
+  }
+
+  clearUpdatedCostType(){
+    this.store.dispatch(new ClearUpdatedCostType());
   }
 
 }

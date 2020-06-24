@@ -16,7 +16,7 @@ let logsFacade: LogsFacade = <any>{
 };
 
 let licenseFacadeStub: LicenseFacade = <any>{
-  isUkLicenseFlag$: of()
+  isEUContent$: of()
 };
 
 describe('ItemService', () => {
@@ -38,7 +38,8 @@ describe('ItemService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isEUContent$ = of(true);
+
       const discriminator = Discriminator.UK;
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
@@ -65,7 +66,7 @@ describe('ItemService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       const discriminator = Discriminator.US;
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
@@ -94,7 +95,7 @@ describe('ItemService', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       const estimateRequestUri = config.systemURI + '/systemsetup/' + Discriminator.US;
@@ -123,7 +124,7 @@ describe('ItemService', () => {
 
       const id = "1234UK";
       const discriminator = Discriminator.UK;
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isEUContent$ = of(true);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -151,7 +152,7 @@ describe('ItemService', () => {
 
       const id = "1234US";
       const discriminator = Discriminator.US;
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -179,7 +180,7 @@ describe('ItemService', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       const id = '1234'
@@ -209,7 +210,7 @@ describe('ItemService', () => {
 
       const id = "1234UK";
       const discriminator = Discriminator.UK;
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isEUContent$ = of(true);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
@@ -237,7 +238,7 @@ describe('ItemService', () => {
 
       const id = "1234US";
       const discriminator = Discriminator.US;
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       let data: PickListSetupViewModel[];
@@ -265,7 +266,7 @@ describe('ItemService', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
 
       const id = '1234'
@@ -293,7 +294,7 @@ describe('ItemService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isEUContent$ = of(true);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -322,7 +323,7 @@ describe('ItemService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       let data: SystemSetupViewModel[];
@@ -353,7 +354,7 @@ describe('ItemService', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
 
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isEUContent$ = of(false);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       const estimateRequestUri = config.systemURI  + '/systemsetup';

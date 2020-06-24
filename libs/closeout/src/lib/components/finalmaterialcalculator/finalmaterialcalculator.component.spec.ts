@@ -3,7 +3,7 @@ import { FinalmaterialcalculatorComponent } from './finalmaterialcalculator.comp
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { MaterialPricingModel } from '@hcworkspace/data-models/estimate-models';
+import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';

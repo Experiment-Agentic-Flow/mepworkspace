@@ -1,8 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubaddquoteComponent } from './subaddquote.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { SubContractorGroup, SubContractor } from '@hcworkspace/data-models/estimate-models'
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access'
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -17,6 +17,12 @@ describe('SubaddquoteComponent', () => {
     saveSub() {},
     updateQuote() {}
   };
+
+  const dummyContractPayload: NewContractPayloadModel = {
+    id: null,
+    estimateId: null,
+    groups: []
+  }
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
@@ -50,6 +56,38 @@ describe('SubaddquoteComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('ngOnInit()', ()=>{
+    it('contractPayLoadModelAsync.subscribe should set a value on contractPayloadModel', ()=>{
+      // Arrange
+      const expected = 'def456';
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: expected };
+
+      // Act
+      component.contractPayLoadModelAsync = of(dummyContractPayloadWithId);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.contractPayloadModel.id).toEqual(expected);
+    });
+
+    it('contractPayLoadModelAsync.subscribe should NOT set a new value on contractPayloadModel', ()=>{
+      // Arrange
+      const expected = 'ghi789';
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: expected };
+      component.contractPayloadModel = dummyContractPayloadWithId;
+
+      // Act
+      component.contractPayLoadModelAsync = of(null);
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.contractPayloadModel.id).toEqual(expected);
+    });
+
+  })
 
   it('should update/save on addSubContractor call', () => {
     class SubContractorGroupListMock implements SubContractorGroup{

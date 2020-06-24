@@ -1,0 +1,28 @@
+<div id="results-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
+  <dx-data-grid
+    id="contentSearchResultsGrid"
+    height="100%"
+    [dataSource]="searchResults"
+    [columns]="config.columnDefinitions"
+    [columnAutoWidth]="true"
+    [allowColumnReordering]="true"
+    [allowColumnResizing]="true"
+    [hoverStateEnabled]="true"
+    noDataText="{{ t('noResultsText') }}"
+    [showRowLines]="true"
+    [showColumnLines]="true"
+    [showBorders]="true"
+  >
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-header-filter [visible]="false" [allowSearch]="false"> </dxo-header-filter>
+    <dxo-sorting mode="single"></dxo-sorting>
+    <dxo-filter-panel [visible]="false"></dxo-filter-panel>
+    <dxo-paging [pageSize]="pageSize" [pageIndex]="0"> </dxo-paging>
+    <dxo-pager [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
+    <div style="height:38px" *dxTemplate="let data of 'imageTemplate'">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)" />
+    </div>
+  </dx-data-grid>
+</div>

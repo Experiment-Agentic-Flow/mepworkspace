@@ -224,6 +224,16 @@ export class CloseoutBreakdownFactoringPage {
     async getLabourButtonText(): Promise<string>{
         return await this.laborButton.getText();
     }
+
+    public async clickLaborButton(): Promise<any> {
+
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.laborButton);
+       
+        await this.laborButton.click();
+        await browser.sleep(5000);
+
+    };
     
  
 }; // end CloseoutBreakdownFactoringPage

@@ -1,0 +1,5 @@
+{
+  "EmailAddress": "test@test.com",
+  "ExpectedResult": "You have been temporarily locked out of the system due to repeated login failure. Please try after 30 minutes.\n\nYou may also click on the forgot password link to reactivate.",
+  "Password": "test"
+}

@@ -53,10 +53,13 @@ describe("Cost type dropdown validations", () => {
     expect(await costTypeTablePage.getCostTypeIcon()).toBe(jsonCostTypeTableData.expectedText.equipmentAttributeText);
   });
 
-  it("Test07 - The user should be allowed to change the type of the cost category which is not currently being referenced by any of the cost library items", async () => {
+  it("Test07 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await costTypeTablePage.getCostTypeIcon()).toBe(jsonCostTypeTableData.expectedText.equipmentAttributeText);
+  });
+
+  it("Test08 - The user should be allowed to change the type of the cost category which is not currently being referenced by any of the cost library items", async () => {
     await costTypeTablePage.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[0], 1);
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
-
-
 })

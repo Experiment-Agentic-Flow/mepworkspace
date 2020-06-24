@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -9,19 +8,14 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 import { ContentDataService } from '../../services/content-data.service';
 import { ContentDataFacade } from '../../+state/content-data.facade';
+import { StateService } from '../../application-services/state.service';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
   let fixture: ComponentFixture<SearchItemComponent>;
 
-  const featureToggleData: any = {
-    TruEst_UKLicense: true
-  };
-
-  const licenseFacadeStub = {
-    get featureFlagData$() {
-      return of(featureToggleData);
-    }
+  const contentDataStateServiceStub = <any>{
+    isEUContent$: of()
   };
 
   const contentDataFacadeStub = {
@@ -61,7 +55,7 @@ describe('SearchItemComponent', () => {
       providers: [
         { provide: ContentDataService, useFactory: () => contentDataService },
         { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: StateService, useFactory: () => contentDataStateServiceStub }
       ]
     }).compileComponents();
   }));
@@ -76,22 +70,30 @@ describe('SearchItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render <mep-item-details> when featureFlagData$ is true', () => {
-    expect(component.featureFlagData$).toBeDefined;
-
-    const emits = [];
-    component.featureFlagData$.subscribe(data => {
-      emits.push(data);
-    });
-
-    expect(emits.length).toBe(1);
-    expect(emits[0]).toEqual({ TruEst_UKLicense: true });
+  it('should render <mep-item-details> when isEUContent is true', () => {
+    fixture = TestBed.createComponent(SearchItemComponent);
+    component = fixture.componentInstance;
+    component.isEUContent$ = of(true);
+    fixture.detectChanges();
 
     const compiledElement = fixture.debugElement.nativeElement;
     const itemDetailsComponent = compiledElement.querySelector('mep-item-details');
 
     expect(itemDetailsComponent).toBeDefined();
-    expect(itemDetailsComponent).not.toBe(null);
+    expect(itemDetailsComponent).not.toEqual(null);
+  });
+
+  it('should not render <mep-item-details> when isEUContent is false', () => {
+    fixture = TestBed.createComponent(SearchItemComponent);
+    component = fixture.componentInstance;
+    component.isEUContent$ = of(false);
+    fixture.detectChanges();
+
+    const compiledElement = fixture.debugElement.nativeElement;
+    const itemDetailsComponent = compiledElement.querySelector('mep-item-details');
+
+    expect(itemDetailsComponent).toBeDefined();
+    expect(itemDetailsComponent).toEqual(null);
   });
 
   it('should set selectedItemDetails and set showNoItemDetails to false when showItemDetails is called ', () => {

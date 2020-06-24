@@ -8,8 +8,9 @@ import { DrawingsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/dra
 import { addSystems } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/utils/add-system-helper.util";
 import { setDrawingScale } from "../../../../../../../../apps/hcui-e2e/src/libs/takeoff/utils/set-drawing-scale-helper.util";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/utils/navigation-helper.util";
-import { addTakeoffItem, addMultipleTakeoffItems } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
+import { addMultipleTakeoffItems } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
 import { SystemsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/pages/systems.page";
+import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 const takeoffItems = [
     {
         takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)',
@@ -35,6 +36,7 @@ describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const systemsPage = new SystemsPage();
     const drawingsPage = new DrawingsPage();
+    const estimateSetupPage = new EstimateSetupPage();
     const drawingName = 'E1.1 - Trimble WCO';
     const estimateName = generateUniqueName('PricedItemsPageFooterTests');
 
@@ -42,7 +44,7 @@ describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
         await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
-        await drawingsPage.clickSelectSystemButton();
+        await estimateSetupPage.clickSystemsLink();
         await addSystems(['Heating Hot Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);

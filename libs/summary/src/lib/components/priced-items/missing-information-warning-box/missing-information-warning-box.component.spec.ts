@@ -6,45 +6,45 @@ import { SummaryFacade } from '../../../+state/summary.facade';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { TranslocoModule, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 // tslint:disable-next-line: component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
-  class InfoBoxTestDoubleComponent {
-    @Input() boxType: 'info' | 'warning' = 'info';
-    @Input() headerText;
-    @Input() visible;
-    @Input() actionText;
-    @Output() actionClicked = new EventEmitter<any>();
+class InfoBoxTestDoubleComponent {
+  @Input() boxType: 'info' | 'warning' = 'info';
+  @Input() headerText;
+  @Input() visible;
+  @Input() actionText;
+  @Output() actionClicked = new EventEmitter<any>();
 }
 
 describe('MissingInformationWarningBoxComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoModule, TranslocoLocaleModule.init()],
-      declarations: [ MissingInformationWarningBoxComponent, InfoBoxTestDoubleComponent],
+      declarations: [MissingInformationWarningBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: SummaryFacade, useValue: {  } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SummaryFacade, useValue: {} }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   describe('template', () => {
     it('should show the warning box if there are any items with a zero net price', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
-        { netPrice: 10, laborHours: 1 }, { netPrice:0, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
+        { netPrice: 10, laborHours: 1 }, { netPrice: 0, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
       ]);
 
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
       const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .queryAll(By.directive(InfoBoxTestDoubleComponent))
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
     });
@@ -59,8 +59,8 @@ describe('MissingInformationWarningBoxComponent', () => {
       fixture.detectChanges();
 
       const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .queryAll(By.directive(InfoBoxTestDoubleComponent))
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
     });
@@ -75,8 +75,8 @@ describe('MissingInformationWarningBoxComponent', () => {
       fixture.detectChanges();
 
       const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .queryAll(By.directive(InfoBoxTestDoubleComponent))
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
     });
@@ -84,15 +84,15 @@ describe('MissingInformationWarningBoxComponent', () => {
     it('should show the warning box if there are any items with zero labor', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
-        { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours:0 }, { netPrice: 10, laborHours: 2 }
+        { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours: 0 }, { netPrice: 10, laborHours: 2 }
       ]);
 
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
       const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .queryAll(By.directive(InfoBoxTestDoubleComponent))
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
     });
@@ -107,8 +107,8 @@ describe('MissingInformationWarningBoxComponent', () => {
       fixture.detectChanges();
 
       const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .queryAll(By.directive(InfoBoxTestDoubleComponent))
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
     });
@@ -123,8 +123,8 @@ describe('MissingInformationWarningBoxComponent', () => {
       fixture.detectChanges();
 
       const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .queryAll(By.directive(InfoBoxTestDoubleComponent))
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeTruthy();
     });
@@ -139,8 +139,8 @@ describe('MissingInformationWarningBoxComponent', () => {
       fixture.detectChanges();
 
       const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+        .queryAll(By.directive(InfoBoxTestDoubleComponent))
+        .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
 
       expect(infoBoxStub.visible).toBeFalsy();
     });
@@ -162,7 +162,9 @@ describe('MissingInformationWarningBoxComponent', () => {
       it('should display net price plural warning message if more than one item is missing a net price', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
-          { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          { netPrice: 10, laborHours: 1, fittingId: 'fit-1', size: '10' },
+          { laborHours: 1, fittingId: 'fit-2', size: '20' },
+          { laborHours: 1, fittingId: 'fit-3', size: '30' }
         ]);
 
         const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
@@ -172,7 +174,7 @@ describe('MissingInformationWarningBoxComponent', () => {
         expect(message.innerText).toBe('2 en.summary.warningBox.missingMaterialPrices');
       });
 
-      it('should NOT display if all items have net prices but some have no labor', ()=> {
+      it('should NOT display if all items have net prices but some have no labor', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1 }, { netPrice: 12 }, { netPrice: 2 }
@@ -186,10 +188,28 @@ describe('MissingInformationWarningBoxComponent', () => {
 
         expect(netPriceMesages.length).toBe(0);
       });
+
+      it('should skip duplicate items when counting items without net prices', () => {
+        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        summaryFacade.pricedItems$ = of(<any>[
+          { fittingId: 'fit-1', size: '10', netPrice: 0, laborHours: 1 },
+          { fittingId: 'fit-1', size: '10', netPrice: 0, laborHours: 1 },
+          { fittingId: 'fit-2', size: '10', netPrice: 9, laborHours: 1 },
+          { fittingId: 'fit-3', size: '10', netPrice: 0, laborHours: 1 }
+        ]);
+
+        const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+
+        const emits = [];
+        component.missingNetPriceCount$.subscribe(count => emits.push(count));
+        expect(emits[0]).toBe(2);
+      });
     });
 
-    describe('labor warning', ()=> {
-      it('should display labor singular warning message if an item is missing labour.', () => {
+    describe('labor warning', () => {
+      it('should display labor singular warning message if an item is missing labor.', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1 }, { netPrice: 12 }, { netPrice: 10, laborHours: 2 }
@@ -202,10 +222,12 @@ describe('MissingInformationWarningBoxComponent', () => {
         expect(message.innerText).toBe('1 en.summary.warningBox.missingLabor1');
       });
 
-      it('should display labour plural warning message if more than one item is missing labor.', () => {
+      it('should display labor plural warning message if more than one item is missing labor.', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
-          { netPrice: 10, laborHours: 1 }, { netPrice: 12 }, { netPrice: 2 }
+          { netPrice: 10, laborHours: 1, fittingId: 'fit-1', size: '10' },
+          { netPrice: 12, fittingId: 'fit-2', size: '20' },
+          { netPrice: 2, fittingId: 'fit-3', size: '30' }
         ]);
 
         const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
@@ -215,7 +237,7 @@ describe('MissingInformationWarningBoxComponent', () => {
         expect(message.innerText).toBe('2 en.summary.warningBox.missingLabor2');
       });
 
-      it('should NOT display if all items have labour but some have no net prices', ()=> {
+      it('should NOT display if all items have labor but some have no net prices', () => {
         const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
@@ -224,10 +246,28 @@ describe('MissingInformationWarningBoxComponent', () => {
         const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
         fixture.detectChanges();
 
-        const labourMesages = fixture.debugElement.queryAll(By.css(
+        const laborMesages = fixture.debugElement.queryAll(By.css(
           '[data-test="labor-singular-warning"],[data-test="labor-plural-warning"]'));
 
-        expect(labourMesages.length).toBe(0);
+        expect(laborMesages.length).toBe(0);
+      });
+
+      it('should skip duplicate items when counting items without labor hour', () => {
+        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        summaryFacade.pricedItems$ = of(<any>[
+          { fittingId: 'fit-1', size: '10', netPrice: 1, laborHours: 0 },
+          { fittingId: 'fit-1', size: '10', netPrice: 1, laborHours: 0 },
+          { fittingId: 'fit-2', size: '10', netPrice: 1, laborHours: 9 },
+          { fittingId: 'fit-3', size: '10', netPrice: 1, laborHours: 0 }
+        ]);
+
+        const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+        fixture.detectChanges();
+        const component = fixture.componentInstance;
+
+        const emits = [];
+        component.missingLaborCount$.subscribe(count => emits.push(count));
+        expect(emits[0]).toBe(2);
       });
     });
 
@@ -343,7 +383,7 @@ describe('MissingInformationWarningBoxComponent', () => {
 
           expect(fixture.debugElement.query(By.css('[data-test="show-items-link"]'))).not.toBe(null);
         });
-        });
+      });
     });
   })
 });

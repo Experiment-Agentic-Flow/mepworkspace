@@ -45,13 +45,11 @@
 <!-- Select or create a new scale -->
 <div *transloco="let t; read: 'takeoff'">
   <!-- presets -->
-  <div *ngIf="!customScale" class="row align-items-start">
-    <div class="col-8">
-      <dx-select-box #scaleSelectBox [dataSource]="scales$ | async" displayExpr="name" valueExpr="id"
+  <div *ngIf="!customScale">
+    <div class="scale-select">
+      <dx-select-box #scaleSelectBox [dataSource]="scales$ | async" displayExpr="name" valueExpr="id" id="btnScaleSelector"
         placeholder="{{ t('drawingScale.chooseAScale') }}" [value]="activeDrawing?.scaleId" (onValueChanged)="onScaleChanged($event)">
       </dx-select-box>
-    </div>
-    <div class="col-4">
       <button class="btn btn-secondary btn-block --small" id="btnSetScale2" (click)="setScale()">{{ t('drawingScale.setScale') }}</button>
     </div>
   </div>
@@ -75,7 +73,6 @@
   <div class="row py-2" *ngIf="!customScale"><div class="col text-center">{{ t('drawingScale.or') }}</div></div>
   <div class="row">
     <div class="col">
-
       <button *ngIf="customScale" class="btn btn-primary btn-block --small" id="btnSetCalibratedScale2"
         [disabled]="!calculatedScale || (knownLength.value <= 0)" (click)="setCalibratedScale()">{{ t('drawingScale.setScale')}}</button>
 

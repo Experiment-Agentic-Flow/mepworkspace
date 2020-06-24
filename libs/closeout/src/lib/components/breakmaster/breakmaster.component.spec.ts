@@ -2,31 +2,34 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { BreakmasterComponent } from './breakmaster.component';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { BreakdownType } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { BreakdownType, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from '../breakglobal/breakglobal.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
 import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
   let closeoutFacadeStub: CloseoutFacade;
+
+  let dummyPayload: BreakdownPayloadModel = {
+    id: "-1",
+    estimateId: "-1",
+    selectedBreakdown: BreakdownType.Drawing,
+    globalFactors: [],
+    systemBreakdowns: [],
+    drawingBreakdowns: [],
+    unfactoredLaborHours: 0,
+    totalLaborFactor: 0,
+    totalLaborHours: 0
+  }
+
   closeoutFacadeStub = <any> {
-    breakdown$: of({
-      id: "-1",
-      estimateId: "-1",
-      selectedBreakdown: BreakdownType.Drawing,
-      globalFactors: [],
-      systemBreakdowns: [],
-      drawingBreakdowns: [],
-      unfactoredLaborHours: 0,
-      totalLaborFactor: 0,
-      totalLaborHours: 0
-    }),
+    breakdown$: of(dummyPayload),
     updateGlobalFactors: function() {},
     updateSystemBreakdowns: function() {},
     updateDrawingBreakdowns: function() {},
@@ -61,14 +64,40 @@ describe('BreakmasterComponent', () => {
   }));
 
   beforeEach(() => {
-
     fixture = TestBed.createComponent(BreakmasterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
+  
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit()', ()=>{
+    it('closeoutFacade.breakdown$.subscribe should set a value on breakdownPayloadModelCopy', ()=>{
+      // Values already set during component onInit
+      let expected = "-1";
+      expect(component.breakdownPayloadModelCopy.id).toEqual(expected);
+      expect(component.breakdownPayloadModelCopy.estimateId).toEqual(expected);
+    });
+  
+    it('closeoutFacade.breakdown$.subscribe should set booleans false if selectedBreakdown null ', ()=>{
+      // Arrange
+      component.showSystemBreakdown = true;
+      component.showDrawingBreakdown = true;
+      let mockNewBreakdown = {...dummyPayload, selectedBreakdown: null};
+      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+  
+      // Act
+      closeoutFacadeStub.breakdown$ = of(mockNewBreakdown);
+      component.ngOnInit();
+      fixture.detectChanges();
+  
+      // Assert
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(false);
+    });
   });
 
   it('should call closeoutFacade on changes', () => {
@@ -84,6 +113,39 @@ describe('BreakmasterComponent', () => {
     component.onDrawingBreakdownsChanged({});
     expect(closeoutFacadeStub.updateDrawingBreakdowns).toHaveBeenCalled();
   });
+
+  describe('onShowBreakdownType()', ()=>{
+    it('should set correct booleans if existingSelectedBreakdown is Drawing ', ()=>{
+      // Arrange
+      component.showSystemBreakdown = true;
+      component.showDrawingBreakdown = false;
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
+
+      // Act
+      component.onShowBreakdownType('Drawing');
+      fixture.detectChanges();
+  
+      // Assert
+      expect(component.showSystemBreakdown).toEqual(false);
+      expect(component.showDrawingBreakdown).toEqual(true);
+    });
+
+    it('should set correct booleans if existingSelectedBreakdown is System ', ()=>{
+      // Arrange
+      component.showSystemBreakdown = false;
+      component.showDrawingBreakdown = true;
+      component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
+
+      // Act
+      component.onShowBreakdownType('System');
+      fixture.detectChanges();
+  
+      // Assert
+      expect(component.showSystemBreakdown).toEqual(true);
+      expect(component.showDrawingBreakdown).toEqual(false);
+    });
+
+  })
 
   it('should show/hide correct breakdown types (System)', () => {
     spyOn(closeoutFacadeStub, 'saveBreakdown');

@@ -9,18 +9,20 @@
   <!-- Column Definitions-->
   <div *transloco="let t; read:'closeout'">
     <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="precisionTwoCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'">
+      [allowEditing]="true" [cssClass]="'editable-cell'"
+      [setCellValue]="ensureValidCost">
     </dxi-column>
 
     <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'">
+      [allowEditing]="true" [cssClass]="'editable-cell'"
+      [setCellValue]="ensureValidBurden">
       <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
         message="{{t('laborTab.burdenMessage')}}"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="{{t('laborTab.burdenRequired')}}"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="fringe" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="precisionTwoCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'">
+      [allowEditing]="true" [cssClass]="'editable-cell'"
+      [setCellValue]="ensureValidFringe">
     </dxi-column>
 
     <dxi-column dataField="total" headerCellTemplate="totalGlobalHoursHeader" cellTemplate="totalCell"
@@ -47,7 +49,7 @@
   <!-- Cell Templates-->
   <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
     [attr.data-test-field]="cell.column.dataField">
-    {{currencySymbol$ | async}}{{cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+    {{cell.text | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
   </div>
 
   <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"

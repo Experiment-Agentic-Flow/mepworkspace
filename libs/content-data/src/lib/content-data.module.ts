@@ -17,7 +17,7 @@ import { ContentDataService } from './services/content-data.service';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { DxiItemModule } from 'devextreme-angular/ui/nested/item-dxi';
+import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 

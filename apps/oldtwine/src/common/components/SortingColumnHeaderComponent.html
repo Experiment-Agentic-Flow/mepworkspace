@@ -1,7 +1,0 @@
-<div id="{{id}}" [ngClass]="[ 'sort-div', (isCssMedium) ? 'sort-div-font-medium':'sort-div-font']" tabindex="0" (keydown)="onKeyDown($event)" (click)="onClick()" (focus)="onFocus()" (blur)="onFocusOut()">
-    <span style="vertical-align:middle; height: 32px;">{{label}}</span>
-    <!-- can't solve annoying height issue when there is no arrow, so we display an icon and set opacity=0 if we want to hide the arrow -->
-    <mat-icon *ngIf="showSortArrow" style="vertical-align:middle; height:32px; width: 32px" [svgIcon]="sortingDescending ? 'common:sortdes' : 'common:sortasc'" inline="true"></mat-icon>
-    <mat-icon *ngIf="!showSortArrow" style="vertical-align:middle; height:32px; width: 32px; opacity: 0" svgIcon="common:sortdes" inline="true"></mat-icon>
-</div>
-

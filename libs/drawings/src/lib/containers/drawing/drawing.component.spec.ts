@@ -198,6 +198,34 @@ describe('DrawingComponent', () => {
       expect(uploadComponentStub.httpHeaders).toEqual({ Authorization: 'Bearer -accessToken-' });
     });
 
+    it('showSelectSystems$ should return false if there are no digital drawings', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{isDigitalDrawing: false}]);
+      
+      const testFixture = TestBed.createComponent(DrawingComponent);
+      testFixture.detectChanges();
+      const component = testFixture.componentInstance;
+
+      const emissions = [];
+      component.showSelectSystems$.subscribe(v => emissions.push(v));
+
+      expect(emissions[0]).toEqual(false);
+    });
+
+    it('showSelectSystems$ should return true if there are digital drawings', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = <any>of([{isDigitalDrawing: true}]);
+      
+      const testFixture = TestBed.createComponent(DrawingComponent);
+      testFixture.detectChanges();
+      const component = testFixture.componentInstance;
+
+      const emissions = [];
+      component.showSelectSystems$.subscribe(v => emissions.push(v));
+
+      expect(emissions[0]).toEqual(true);
+    });
+
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
       const configStub = TestBed.get(DrawingsConfig);
       configStub.drawingsConvertURI = 'www.convert.com';

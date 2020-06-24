@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { EstimateDto, CreateEstimateDto } from '../../models/dto/estimate';
+import { MEPEstimateDto, CreateMEPEstimateDto } from '../../estimates/models/dto/estimate';
 
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
@@ -19,7 +19,8 @@ export enum EstimatesActionTypes {
   DeleteEstimate = '[Estimate] Delete Estimate',
   EstimateDeleted = '[Estimate] Estimate Deleted',
   ClearDeletedEstimate = '[Estimate] Clear Deleted Estimate',
-  DeleteEstimateError = '[Estimate] Delete Estimate Error'
+  DeleteEstimateError = '[Estimate] Delete Estimate Error',
+  ClearUpdatedEstimate = '[Estimate] Clear Updated Estimate'
 }
 
 export class LoadEstimates implements Action {
@@ -33,7 +34,7 @@ export class EstimatesLoadError implements Action {
 
 export class EstimatesLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimatesLoaded;
-  constructor(public payload: EstimateDto[]) { }
+  constructor(public payload: MEPEstimateDto[]) { }
 }
 
 export class SelectEstimate implements Action {
@@ -48,17 +49,17 @@ export class SelectEstimateError implements Action {
 
 export class EstimateSelected implements Action {
   readonly type = EstimatesActionTypes.EstimateSelected;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: CreateEstimateDto) { }
+  constructor(public payload: CreateMEPEstimateDto) { }
 }
 
 export class EstimateCreated implements Action {
   readonly type = EstimatesActionTypes.EstimateCreated;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class CreateEstimateError implements Action {
@@ -68,12 +69,12 @@ export class CreateEstimateError implements Action {
 
 export class UpdateEstimate implements Action {
   readonly type = EstimatesActionTypes.UpdateEstimate;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class EstimateUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateUpdated;
-  constructor(public payload: EstimateDto) { }
+  constructor(public payload: MEPEstimateDto) { }
 }
 
 export class UpdateEstimateError implements Action {
@@ -93,6 +94,10 @@ export class EstimateDeleted implements Action {
 
 export class ClearDeletedEstimate implements Action {
   readonly type = EstimatesActionTypes.ClearDeletedEstimate;
+}
+
+export class ClearUpdatedEstimate implements Action {
+  readonly type = EstimatesActionTypes.ClearUpdatedEstimate;
 }
 
 export class DeleteEstimateError implements Action {
@@ -120,8 +125,9 @@ UpdateEstimateError |
 DeleteEstimate |
 EstimateDeleted |
 DeleteEstimateError |
-ClearDeletedEstimate |
-ClearEstimatesState;
+ClearEstimatesState |
+ClearUpdatedEstimate |
+ClearDeletedEstimate;
 
 export const fromEstimatesActions = {
   LoadEstimates,
@@ -140,5 +146,6 @@ export const fromEstimatesActions = {
   EstimateDeleted,
   DeleteEstimateError,
   ClearDeletedEstimate,
-  ClearEstimatesState
+  ClearEstimatesState,
+  ClearUpdatedEstimate
 };

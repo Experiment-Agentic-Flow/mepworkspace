@@ -2,11 +2,11 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntil } from "rxjs/operators";
 import { TranslocoService } from '@ngneat/transloco';
-import { TextInputLogic, TextInputValidator } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
-import { UnitSearchProvider, SuggestionSelection } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
+import { TextInputLogic, TextInputValidator } from '@hcworkspace/twine-libraries';
+import { UnitSearchProvider, SuggestionSelection } from '@hcworkspace/twine-libraries';
 import { AuthFacade } from '@hcworkspace/persist';
-import { UnitsFacade, EstimateDto, CreateEstimateDto } from '@hcworkspace/twine-persist';
-import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
+import { UnitsFacade, MEPEstimateDto, CreateMEPEstimateDto } from '@hcworkspace/twine-persist';
+import { EstimatesFacade } from '@hcworkspace/twine-persist';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -16,8 +16,8 @@ import { Subject } from 'rxjs';
 })
 export class CreateEstimateComponent implements OnInit, OnDestroy {
   consts = {
-    name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength },
-    projectSize: { maxLength: EstimateDto.constraints.size.maxLength }
+    name: { minLength: MEPEstimateDto.constraints.name.minLength, maxLength: MEPEstimateDto.constraints.name.maxLength },
+    projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
   };
 
   name: TextInputLogic = new TextInputLogic();
@@ -49,7 +49,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   untitled: string;
-  estimates: EstimateDto[] = [];
+  estimates: MEPEstimateDto[] = [];
   private userName: string;
 
   ngOnInit() {
@@ -58,7 +58,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.unitLogic.value = 'sqft';
 
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
-      if (estimates) {
+      if (estimates && !this.creating) {
         this.estimates = estimates;
 
         let temp: string;
@@ -109,7 +109,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
 
     this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimateId => {
       if (estimateId) {
-        this.creating = false;
         this.router.navigate([`/estimates/${estimateId}`]);
       }
     })
@@ -142,7 +141,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
     const unit = this.unitLogic.value; // It's UnitDto.unit
-    const createDto = new CreateEstimateDto(this.userName, this.name.value, this.size.value, unit);
+    const createDto = new CreateMEPEstimateDto(this.userName, this.name.value, this.size.value, unit);
     this.estimatesFacade.createEstimate(createDto);
   }
 

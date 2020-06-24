@@ -28,24 +28,19 @@
   </div>
 </div>
 
-<dx-popup
-[width]="400"
-[height]="'auto'"
-[showTitle]="true"
-title="{{'estimates.createEstimate' | transloco}}"
-[dragEnabled]="false"
-[closeOnOutsideClick]="false"
-[visible]="isEstimatePopupVisible$ | async"
-id="popupCreateEstimate"
-[showCloseButton]="false">
-
+<dx-popup *ngIf="isEstimatePopupVisible$ | async"
+  [width]="400"
+  [height]="'auto'"
+  [showTitle]="true"
+  title="{{'estimates.createEstimate' | transloco}}"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  [visible]="isEstimatePopupVisible$ | async"
+  id="popupCreateEstimate"
+  [showCloseButton]="false"
+>
   <div id="createEstimateContent" *dxTemplate="let data of 'content'">
-    <dx-scroll-view [useNative]="false">
-      <mep-newestimate
-        [estimateViewModel]="estimateViewModel"
-        (saved)="onEstimateCreated($event)"
-        (canceled)="onEstimateSaveCanceled()"
-      ></mep-newestimate>
-    </dx-scroll-view>
+    <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated($event)"
+      (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>

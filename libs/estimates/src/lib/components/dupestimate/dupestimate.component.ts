@@ -5,6 +5,7 @@ import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { Estimate, DuplicateEstimateViewModel, LaborUnits, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-dupestimate',
@@ -25,11 +26,12 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   hasMcaaMcaaToken$: BehaviorSubject<boolean>;
   disableLabor$: Observable<boolean>;
   isUkLicense: boolean;
+  isCHLicense: boolean;
   isMCaaAuthenticated = false;
 
   featureFlagData$ = this.licenseFacade.featureFlagData$;
 
-  constructor(private estimateFacade: EstimatesFacade, private licenseFacade: LicenseFacade, private authFacade: AuthFacade) {
+  constructor(private estimateFacade: EstimatesFacade, private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private estimateStateService: StateService) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
@@ -40,6 +42,9 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
+
+    estimateStateService.isCHLicense$.pipe(
+      take(1)).subscribe(result => this.isCHLicense = result);
 
     this.authFacade.mcaaAuthDetails$.pipe(
       takeWhile(() => this.alive)).subscribe(mcaaDetail => {

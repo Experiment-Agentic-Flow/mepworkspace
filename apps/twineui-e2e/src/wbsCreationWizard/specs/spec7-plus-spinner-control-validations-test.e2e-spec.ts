@@ -60,7 +60,13 @@ describe("Plus spinner control validations", () => {
     expect(await WBSGlobals.wbsHierarchyLevels).toEqual(7);
   });
 
-  it("Test09 - Create button should get enabled once the user rectifies the max supported levels reached error", async () => {
+  it("Test9 - Create button should get enabled once the user rectifies the max supported levels reached error", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(true);
+  });
+
+  it("Test10 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    await wbsCreationPage.getWBSHierarchyLevels();
+    expect(await WBSGlobals.wbsHierarchyLevels).toEqual(1);
   });
 })

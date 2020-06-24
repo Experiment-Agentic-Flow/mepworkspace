@@ -1,5 +1,5 @@
 import { UnittypesAction, UnittypesActionTypes } from './unittypes.actions';
-import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
+import { UnitTypeDto } from 'libs/twine-persist/src/lib/units/models/dto/unittype';
 
 export const UNITTYPES_FEATURE_KEY = 'unittypes';
 

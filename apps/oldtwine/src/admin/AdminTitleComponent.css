@@ -1,9 +1,0 @@
-.admin-header-text {
-    color: #005F9E;
-    font-size: 24px;
-    font-weight: normal;
-    height: 32px;
-    /* Don't set fixed width since others may need wider
-    width: 72px;*/
-    line-height: 32px;
-}
