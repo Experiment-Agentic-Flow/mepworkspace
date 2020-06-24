@@ -16,22 +16,6 @@ const getUpdated = createSelector(
   (state: UnitsState) => state.updated
 );
 
-// const getUnitsLoaded = createSelector(
-//   getUnitsState,
-//   (state: UnitsState) => state.unitsLoaded
-// );
-// const getUnitsError = createSelector(
-//   getUnitsState,
-//   (state: UnitsState) => state.unitsError
-// );
-// const getAllUnits = createSelector(
-//   getUnitsState,
-//   getUnitsLoaded,
-//   (state: UnitsState, isLoaded) => {
-//     return isLoaded ? state.unitsList : [];
-//   }
-// );
-
 const getUnitOfMeasureAndMetadataLoaded = createSelector(
   getUnitsState,
   (state: UnitsState) => state.unitOfMeasureAndMetadataLoaded
@@ -61,56 +45,13 @@ const getRestoredUnit = createSelector(
   }
 );
 
-const getUnitSystemsLoaded = createSelector(
-  getUnitsState,
-  (state: UnitsState) => state.unitSystemsLoaded
-);
-const getUnitSystemsError = createSelector(
-  getUnitsState,
-  (state: UnitsState) => state.unitSystemsError
-);
-
-const getAllUnitSystems = createSelector(
-  getUnitsState,
-  getUnitSystemsLoaded,
-  (state: UnitsState, isLoaded) => {
-    return isLoaded ? state.unitSystemsList : [];
-  }
-);
-
-const getUnitTypesLoaded = createSelector(
-  getUnitsState,
-  (state: UnitsState) => state.unitTypesLoaded
-);
-const getUnitTypesError = createSelector(
-  getUnitsState,
-  (state: UnitsState) => state.unitTypesError
-);
-
-const getAllUnitTypes = createSelector(
-  getUnitsState,
-  getUnitTypesLoaded,
-  (state: UnitsState, isLoaded) => {
-    return isLoaded ? state.unitTypesList : [];
-  }
-);
-
 export const unitsQuery = {
-  // getUnitsLoaded,
-  // getUnitsError,
-  // getAllUnits,
+  getUnitOfMeasureAndMetadataLoaded,
+  getUnitOfMeasureAndMetadataError,
+  getAllUnitOfMeasureAndMetadata,
   getDeletedUnit,
   getRestoredUnit,
   getCreatedId,
   getCreated,
-  getUpdated,
-  getUnitSystemsLoaded,
-  getUnitSystemsError,
-  getAllUnitSystems,
-  getUnitTypesLoaded,
-  getUnitTypesError,
-  getAllUnitTypes,
-  getUnitOfMeasureAndMetadataLoaded,
-  getUnitOfMeasureAndMetadataError,
-  getAllUnitOfMeasureAndMetadata
+  getUpdated
 };

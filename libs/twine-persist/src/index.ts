@@ -57,6 +57,7 @@ export * from './lib/costlibraries/models/dto/librarydata';
 export * from './lib/units/models/dto/unit-dto';
 export * from './lib/units/models/dto/unitsystem';
 export * from './lib/units/models/dto/unittype';
+export * from './lib/units/models/dto/unitOfMeasureAndMetadata';
 export * from './lib/wbses/models/dto/wbs';
 export * from './lib/wbses/models/dto/wbshierarchy';
 export * from './lib/wbses/models/dto/wbstype';

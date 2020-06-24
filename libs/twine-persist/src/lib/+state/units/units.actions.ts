@@ -1,14 +1,9 @@
 import { Action } from '@ngrx/store';
 import { JsonPatch } from '../../CrudService';
 import { UnitDto } from '../../units/models/dto/unit-dto';
-import { UnitSystemDto } from '../../units/models/dto/unitsystem';
-import { UnitTypeDto } from '../../units/models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../../units/models/dto/unitOfMeasureAndMetadata';
 
 export enum UnitsActionTypes {
-  // LoadUnits = '[Units] Load Units',
-  // UnitsLoaded = '[Units] Units Loaded',
-  // UnitsError = '[Units] Units Error',
   LoadUnitOfMeasureAndMetadata = '[Units] Load Unit of measure and Meta data',
   UnitOfMeasureAndMetadataLoaded = '[Units] Unit of measure and Meta data Loaded',
   UnitOfMeasureAndMetadataError = '[Units] Unit of measure and Meta data Error',
@@ -25,33 +20,8 @@ export enum UnitsActionTypes {
   ClearUnits = '[Units] Clear Units',
   ClearUnitsError = '[Units] Clear Units Error',
   ClearDeletedUnit = '[Units] Clear Deleted Unit',
-  ClearRestoredUnit = '[Units] Clear Restored Unit',
-
-  LoadUnitSystems = '[Units] Load Unit Systems',
-  UnitSystemsLoaded = '[Units] Unit Systems Loaded',
-  UnitSystemsLoadError = '[Units] Unit Systems Load Error',
-  ClearUnitSystems = '[Units] Clear Unit Systems',
-
-  LoadUnitTypes = '[Units] Load Unit Types',
-  UnitTypesLoaded = '[Units] Unit Types Loaded',
-  UnitTypesLoadError = '[Units] Unit Types Load Error',
-  ClearUnitTypes = '[Units] Clear Unit Types'
+  ClearRestoredUnit = '[Units] Clear Restored Unit'
 }
-
-// export class LoadUnits implements Action {
-//   readonly type = UnitsActionTypes.LoadUnits;
-// }
-
-// export class UnitsError implements Action {
-//   readonly type = UnitsActionTypes.UnitsError;
-//   constructor(public payload: { id: string; message: string; type: string }) {}
-// }
-
-// export class UnitsLoaded implements Action {
-//   readonly type = UnitsActionTypes.UnitsLoaded;
-//   constructor(public payload: UnitDto[]) {}
-// }
-
 // Load Unit of measure and Meta data
 export class LoadUnitOfMeasureAndMetadata implements Action {
   readonly type = UnitsActionTypes.LoadUnitOfMeasureAndMetadata;
@@ -128,52 +98,15 @@ export class ClearCreatedUnit implements Action {
 export class ClearUpdatedUnit implements Action {
   readonly type = UnitsActionTypes.ClearUpdatedUnit;
 }
+
 export class ClearRestoredUnit implements Action {
   readonly type = UnitsActionTypes.ClearRestoredUnit;
 }
 
-// Unit systems
-// export class LoadUnitSystems implements Action {
-//   readonly type = UnitsActionTypes.LoadUnitSystems;
-// }
-
-// export class UnitSystemsLoadError implements Action {
-//   readonly type = UnitsActionTypes.UnitSystemsLoadError;
-//   constructor(public payload: any) {}
-// }
-
-// export class UnitSystemsLoaded implements Action {
-//   readonly type = UnitsActionTypes.UnitSystemsLoaded;
-//   constructor(public payload: UnitSystemDto[]) {}
-// }
-
-export class ClearUnitSystems implements Action {
-  readonly type = UnitsActionTypes.ClearUnitSystems;
-}
-
-// Unit types
-// export class LoadUnitTypes implements Action {
-//   readonly type = UnitsActionTypes.LoadUnitTypes;
-// }
-
-// export class UnitTypesLoadError implements Action {
-//   readonly type = UnitsActionTypes.UnitTypesLoadError;
-//   constructor(public payload: any) {}
-// }
-
-// export class UnitTypesLoaded implements Action {
-//   readonly type = UnitsActionTypes.UnitTypesLoaded;
-//   constructor(public payload: UnitTypeDto[]) {}
-// }
-
-export class ClearUnitTypes implements Action {
-  readonly type = UnitsActionTypes.ClearUnitTypes;
-}
-
 export type UnitsAction =
-  // | LoadUnits
-  // | UnitsLoaded
-  // | UnitsError
+  | LoadUnitOfMeasureAndMetadata
+  | UnitOfMeasureAndMetadataLoaded
+  | UnitOfMeasureAndMetadataError
   | CreateUnit
   | UnitCreated
   | UnitEdit
@@ -182,28 +115,17 @@ export type UnitsAction =
   | UnitDeleted
   | RestoreUnit
   | UnitRestored
+  | ClearUnitsError
   | ClearCreatedUnit
   | ClearUpdatedUnit
-  | ClearUnitsError
   | ClearDeletedUnit
   | ClearRestoredUnit
-  | ClearUnits
-  // | LoadUnitSystems
-  // | UnitSystemsLoaded
-  // | UnitSystemsLoadError
-  | ClearUnitSystems
-  // | LoadUnitTypes
-  // | UnitTypesLoaded
-  // | UnitTypesLoadError
-  | ClearUnitTypes
-  | LoadUnitOfMeasureAndMetadata
-  | UnitOfMeasureAndMetadataLoaded
-  | UnitOfMeasureAndMetadataError;
+  | ClearUnits;
 
 export const fromUnitsActions = {
-  // LoadUnits,
-  // UnitsLoaded,
-  // UnitsError,
+  LoadUnitOfMeasureAndMetadata,
+  UnitOfMeasureAndMetadataLoaded,
+  UnitOfMeasureAndMetadataError,
   CreateUnit,
   UnitCreated,
   UnitEdit,
@@ -212,21 +134,10 @@ export const fromUnitsActions = {
   UnitDeleted,
   RestoreUnit,
   UnitRestored,
+  ClearUnitsError,
   ClearCreatedUnit,
   ClearUpdatedUnit,
-  ClearUnitsError,
   ClearDeletedUnit,
   ClearRestoredUnit,
-  ClearUnits,
-  // LoadUnitSystems,
-  // UnitSystemsLoaded,
-  // UnitSystemsLoadError,
-  ClearUnitSystems,
-  // LoadUnitTypes,
-  // UnitTypesLoaded,
-  // UnitTypesLoadError,
-  ClearUnitTypes,
-  LoadUnitOfMeasureAndMetadata,
-  UnitOfMeasureAndMetadataLoaded,
-  UnitOfMeasureAndMetadataError
+  ClearUnits
 };

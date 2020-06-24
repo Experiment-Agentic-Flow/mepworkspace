@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { TwineCommonModule, SnackbarService, TextInputComponent } from '@hcworkspace/twine-libraries';
 import { StoreModule, Store } from '@ngrx/store';
-import { UnitsFacade } from '@hcworkspace/twine-persist';
+import { UnitsFacade, UnitOfMeasureAndMetadata } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { Unit as UnitVM } from '../models/viewmodel/unit';
 import { UnitDto } from '@hcworkspace/twine-persist';
@@ -19,7 +19,6 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EditingUnitRow } from '../models/units-model';
 import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/units';
-import { UnitOfMeasureAndMetadata } from 'libs/twine-persist/src/lib/units/models/dto/unitOfMeasureAndMetadata';
 
 describe('UnitComponent', () => {
   let component: UnitComponent;
@@ -138,25 +137,7 @@ describe('UnitComponent', () => {
       clearUnitsError: () => {},
       clearRestoredUnit: () => {},
       clearUnits: () => {},
-      clearCreatedUnit: () => {},
-
-      get allUnitTypes$() {
-        return of(undefined);
-      },
-      get unitTypesLoaded$() {
-        return of(true);
-      },
-      loadAllUnitTypes: () => {},
-      clearUnitTypes: () => {},
-
-      get allUnitSystems$() {
-        return of(undefined);
-      },
-      get unitSystemsLoaded$() {
-        return of(true);
-      },
-      loadAllUnitSystems: () => {},
-      clearUnitSystems: () => {}
+      clearCreatedUnit: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -222,7 +203,7 @@ describe('UnitComponent', () => {
       uom: [...allUnitDtos],
       unitType: unitTypes,
       unitSystem: unitSystems
-    }
+    };
     let unitsFacade = TestBed.get(UnitsFacade);
     let allUnits = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
     allUnits.and.returnValue(of(unitOfMeasureAndMetadata));
@@ -385,22 +366,6 @@ describe('UnitComponent', () => {
     unitOfMeasureAndMetadataLoaded.and.returnValue(of(false));
     component.ngOnInit();
     expect(component.unitsLoaded).toBeFalsy();
-  });
-
-  it('should check ngOnInit calls - UnitTypes', () => {
-    let unitTypesFacade = TestBed.get(UnitsFacade);
-    let allUnitTypes = spyOnProperty(unitTypesFacade, 'allUnitTypes$', 'get');
-    allUnitTypes.and.returnValue(of(unitTypes));
-    component.ngOnInit();
-    expect(component.unitTypes.length).toBe(unitTypes.length);
-  });
-
-  it('should check ngOnInit calls - UnitSystems', () => {
-    let unitSystemsFacade = TestBed.get(UnitsFacade);
-    let allUnitSystems = spyOnProperty(unitSystemsFacade, 'allUnitSystems$', 'get');
-    allUnitSystems.and.returnValue(of(unitSystems));
-    component.ngOnInit();
-    expect(component.unitSystems.length).toBe(unitSystems.length);
   });
 
   it('should check new row delete', () => {
