@@ -19,7 +19,7 @@ import {
   EstimatesFacade,
   PicklistsFacade
 } from '@hcworkspace/persist';
-import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
+import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
 import { LogsFacade } from '@hcworkspace/logger';
 import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
@@ -38,6 +38,7 @@ import { TakeoffFacade } from '../../+state/takeoff.facade';
 import { ContentSearchService, ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
+import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -164,6 +165,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   featureFlagData$ = this.ticksheetStateService.featureFlagData$;
   estimateId: string;
   isEUContent = false;
+  isCHLicense = false;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -340,6 +342,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.getContentProvider()
       .subscribe((provider) => {
         this.contentSearchService.addContentProvider(provider);
+    });
+
+    this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
+      if (isCHLicense) {
+        this.isCHLicense = isCHLicense;
+      }
     });
   }
 
@@ -1402,6 +1410,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancelContentSearch() {
     this.contentDataService.setSearchItemStatus(false);
+  }
+
+  ngAfterViewInit() {
+    if(this.isCHLicense) {
+      this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
+    }
   }
 
   @HostListener('window:mouseup', ['$event'])

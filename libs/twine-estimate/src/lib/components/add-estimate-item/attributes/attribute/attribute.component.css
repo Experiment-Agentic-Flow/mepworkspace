@@ -3,11 +3,18 @@
     padding: 0px;
     margin: 0px;
     margin-left: 0px;
-    margin-bottom: -8px;
+    margin-bottom: 0px;
     width: 100%;
     color: #403f4e;
     border-bottom: 1px solid silver;
-  }
+}
+
+.attribute-title {
+    outline: none;
+}
+.attribute-title:focus {
+    outline: none;
+}
 
 .attribute-chevron {
     margin: 0px;
@@ -35,11 +42,12 @@
     padding-top: 0px;
     color: #007bff;
     font-weight: 600;
+    display: inline-block;
 }
 
 .text {
     outline: none;
-    border: 1px solid #444444;
+    border: 1px solid gray;
     margin: 0px;
     padding: 4px;
     font-size: 14px;
@@ -47,14 +55,14 @@
 }
 .text:focus {
     outline: none;
-    border: 1px solid #444444;
+    border: 1px solid gray;
 }
 
 .attribute-drill-wbs-items {
     padding: 0px;
     margin-top: 3px;
     background-color: #ffffff;
-    border: 1px solid #444444;
+    border: 1px solid gray;
 }
 
 .attribute-drill-wbs-item {

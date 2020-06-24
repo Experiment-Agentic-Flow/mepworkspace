@@ -1,35 +1,29 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallabordetailComponent } from './finallabordetail.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { of } from 'rxjs';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { of, BehaviorSubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-
-class MockRouter {
-  navigate() {}
-}
-
-const mockRouter = new MockRouter();
 
 describe('FinallabordetailComponent', () => {
   let component: FinallabordetailComponent;
   let fixture: ComponentFixture<FinallabordetailComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  closeoutFacadeStub = <any> {
-    subGroups$: of(),
-    updateSub() {}
-  }
 
   beforeEach(async(() => {
+    closeoutFacadeStub = <any> {
+      closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
+      setCloseoutNavModel(arg: any) {
+        this.closeoutNavModel$.next((arg))
+      }
+    }
+  
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      imports: [ TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinallabordetailComponent ],
        providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        { provide: Router, useValue: mockRouter }
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
     })
     .compileComponents();
@@ -46,20 +40,23 @@ describe('FinallabordetailComponent', () => {
   });
 
   it('should navigate correctly with onViewBreakdownFactoring', () => {
-    spyOn(mockRouter, 'navigate');
+    const facadeStub = TestBed.get(CloseoutFacade);
+    const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewBreakdownFactoring();
-    expect(mockRouter.navigate).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalled();
   });
 
   it('should navigate correctly with onViewDirectLabor', () => {
-    spyOn(mockRouter, 'navigate');
+    const facadeStub = TestBed.get(CloseoutFacade);
+    const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewDirectLabor();
-    expect(mockRouter.navigate).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalled();
   });
 
   it('should navigate correctly with onViewIndirectLabor', () => {
-    spyOn(mockRouter, 'navigate');
+    const facadeStub = TestBed.get(CloseoutFacade);
+    const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewIndirectLabor();
-    expect(mockRouter.navigate).toHaveBeenCalled();
+    expect(setSpy).toHaveBeenCalled();
   });
 });

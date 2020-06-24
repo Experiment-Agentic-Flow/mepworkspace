@@ -44,13 +44,6 @@
       </div>
     </div>
 
-    <div class="row estimate-tab-row">
-      <div class="col-2 estimate-tab rounded-top"
-        style="background-color: white; height: 30px; border-top-right-radius: .5rem!important;">
-        <div id="estimate-name" class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
-      </div>
-    </div>
-
     <!-- Chip List -->
     <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white"
       cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropChip($event)" >
@@ -203,7 +196,7 @@
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       [class]="['h-100', 'p-4']" #estimateAddItemPopup>
-      <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [attributeWbsTypeIds]="attributeWbsTypeIds"
+      <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [attributeWbsTypeIds]="attributeWbsTypeIds" [estimateId]="estimate?.id"
         (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
         (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
     </hcworkspace-bs-component-modal>

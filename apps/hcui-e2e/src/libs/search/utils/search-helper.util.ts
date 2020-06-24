@@ -1,16 +1,13 @@
 import { browser } from 'protractor';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
-import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { SystemsPage } from '../../systems/pages/systems.page';
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { addSystems } from "../../../../src/libs/systems/utils/add-system-helper.util";
 import { SearchPage } from '../pages/search.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
-import { CreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
-import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../src/libs/common/utils/navigation-helper.util";
+import { CreateNewItemPopUpPage } from '../../takeoff-ticksheet/pages/createNewItemPopUp.page';
+import { SearchAndCreateNewItemPopUpPage } from '../../takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
-const drawingsPage = new DrawingsPage();
 const systemsPage = new SystemsPage();
 const takeoffPage = new TakeoffPage();
 const ticksheetPage = new TicksheetPage();
@@ -45,13 +42,16 @@ export async function addItemsToPicklist(pickListContent: string[],itemsContent:
 
 export async function createNewCustomItem(dataArray):Promise<void>{
   await openSearchWindow();
-  await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
+  await searchPage.clickCreateNewItemButton();
   await createNewItemPopUpPage.enterItemName(dataArray.itemName);
-  await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
-  browser.sleep(2000);
-  await createNewItemPopUpPage.enterSizeTwoValue(dataArray.sizeTwo);
-  browser.sleep(2000);
-  await createNewItemPopUpPage.enterSizeThreeValue(dataArray.sizeThree);
+  if(dataArray.sizeOne != "")
+  {
+    await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
+    browser.sleep(2000);
+    await createNewItemPopUpPage.enterSizeTwoValue(dataArray.sizeTwo);
+    browser.sleep(2000);
+    await createNewItemPopUpPage.enterSizeThreeValue(dataArray.sizeThree);
+  }
   await createNewItemPopUpPage.enterPrice(dataArray.price);
   await createNewItemPopUpPage.enterLabour(dataArray.labour);
   await createNewItemPopUpPage.clickItemIsLengthBasedCB(dataArray.lengthBased);
@@ -61,12 +61,14 @@ export async function createNewCustomItem(dataArray):Promise<void>{
 
 export async function addCustomItemToTakeoff(dataArray):Promise<void>{
   browser.sleep(5000);
-  await ticksheetPage.selectSize(dataArray.size);
+  if(dataArray.size != "")
+  {
+    await ticksheetPage.selectSize(dataArray.size);
+  }
   await ticksheetPage.enterQuantity(dataArray.quantity);
 }
 
 export async function addLuckinsItemToTakeoff(pickListContent: string[],itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void>{
-  const ticksheetPage = new TicksheetPage();
     for(let i=0;i<pickListContent.length;i++){
     await ticksheetPage.clickStartTakeoffButton();
     await ticksheetPage.selectTakeoffListItem(pickListContent[i]);
@@ -77,7 +79,6 @@ export async function addLuckinsItemToTakeoff(pickListContent: string[],itemsCon
 }
 
 export async function addExistingCustomItemToTakeoff(dataArray):Promise<void>{
-  const ticksheetPage = new TicksheetPage();
   await ticksheetPage.clickStartTakeoffButton();
   await ticksheetPage.selectTakeoffListItem(dataArray.picklistitem);
   await ticksheetPage.selectExistingItem(dataArray.itemName);

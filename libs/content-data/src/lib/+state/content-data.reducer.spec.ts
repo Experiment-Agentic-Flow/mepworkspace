@@ -1,4 +1,3 @@
-import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
 import {
   ContentDataLoaded,
   RowItemSelected,
@@ -11,7 +10,7 @@ import {
   UnloadPricing
 } from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
-import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsFittingViewModel, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('ContentData Reducer', () => {
   describe('valid ContentData actions ', () => {

@@ -1,4 +1,4 @@
-import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing, LaborStarted, LaborStartedError, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved, CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, GeneralExpenseLoaded, GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError, CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError } from './closeout.actions';
+import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing, LaborStarted, LaborStartedError, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved, CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, GeneralExpenseLoaded, GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError, CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
 import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -15,13 +15,13 @@ describe('Closeout Reducer', () => {
       id: id,
       estimateId: null,
       rateType: null,
-      crewItemList:  null,
-      indirectLaborCrewItemList:  null,
+      crewItemList: null,
+      indirectLaborCrewItemList: null,
       blended: null,
-      crewCostPerHour:  null,
+      crewCostPerHour: null,
       directLaborTotalHours: null,
       directLaborCostTotal: null,
-      indirectLaborCostTotal:null,
+      indirectLaborCostTotal: null,
       indirectLaborHoursTotal: null,
       totalHours: null,
       laborCostTotal: null,
@@ -121,7 +121,7 @@ describe('Closeout Reducer', () => {
     });
 
     it('TotalLaborLoaded should set labor, breakdown, and set loaded true', () => {
-      const mockTotalLabor = { 
+      const mockTotalLabor = {
         labor: createLabor('BBB'),
         breakdown: createBreakdown('AAA')
       }
@@ -176,13 +176,11 @@ describe('Closeout Reducer', () => {
       expect(result.equipment.id).toEqual('CCC');
     });
 
-    // Not ready yet: CreateEquipmentPayloadModelSaveError seems to have a bug
-    // setting laborLoaded instead of equipmentLoaded
-    // it('CreateEquipmentPayloadModelSaveError should set equipmentLoaded to false', () => {
-    //   const action = new CreateEquipmentPayloadModelSaveError('error');
-    //   const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
-    //   expect(result.equipmentLoaded).toEqual(false);
-    // });
+    it('CreateEquipmentPayloadModelSaveError should set equipmentLoaded to false', () => {
+      const action = new CreateEquipmentPayloadModelSaveError('error');
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.equipmentLoaded).toEqual(false);
+    });
 
     // General expense
     it('GeneralExpenseLoaded should set general expense and generalExpenseLoaded true', () => {
@@ -295,56 +293,61 @@ describe('Closeout Reducer', () => {
     });
 
     // Updates
+    it('UpdateRentalEquipmentPricingModel should set rentalEquipmentAdjusted to false', () => {
+      const action = new UpdateRentalEquipmentPricingModel(<any>{});
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.rentalEquipmentAdjusted).toEqual(false);
+    });
+
     it('should update state after adjusting rental equipment', () => {
-      const payload : FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100};
+      const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
       const action = new RentalEquipmentUpdated(payload);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricing.rentalEquipmentPricing.adjustment).toEqual(1);
     });
 
     it('should update state after adjusting general expense', () => {
-      const payload : FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100};
+      const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
       const action = new GeneralExpenseUpdated(payload);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricing.generalExpensePricing.adjustment).toEqual(1);
     });
 
     it('should update state after adjusting subcontractor', () => {
-      const payload : FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100};
+      const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
       const action = new SubContractorUpdated(payload);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricing.subContractorsPricing.adjustment).toEqual(1);
     });
 
     it('should update state after adjusting final material', () => {
-      const payload : FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100};
+      const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
       const action = new MaterialPricingUpdated(payload);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricing.materialPricing.total).toEqual(10);
     });
 
     it('should update state after adjusting final labor', () => {
-      const payload : FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100};
+      const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
       const action = new LaborPricingUpdated(payload);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricing.laborPricing.total).toEqual(10);
     });
 
     it('should update state after adjusting final totals', () => {
-      const payload : FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100};
+      const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
       const action = new FinalPricingTotalsUpdated(payload);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricing.footerProjectTotal).toEqual(100);
     });
 
     it('should update state after performing a reset of final pricing data', () => {
-      const mockState = {...initialCloseoutState, finalPricing: {} as FinalPricingPayloadModel, finalTotalsUpdated: true}
+      const mockState = { ...initialCloseoutState, finalPricing: {} as FinalPricingPayloadModel, finalTotalsUpdated: true }
       const action = new ResetFinalPricing();
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing).toBeNull();
       expect(result.finalTotalsUpdated).toEqual(false);
     });
-
   });
 
   describe('unknown action', () => {

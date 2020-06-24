@@ -67,7 +67,12 @@
     "statusLabel": "Status",
     "WonTransferred": "Won (transferred)",
     "finalPricingNotification1": "But first, please complete the ",
-    "finalPricingNotification2": "Final Pricing section."
+    "finalPricingNotification2": "Final Pricing section.",
+    "editEstimateStatus": "The estimate has been successfully updated",
+    "transferWonEstimate": "The estimate has been successfully transferred",
+    "estimateTransferError": "The estimate has not been transferred",
+    "estimateUpdated": "Estimate updated",
+    "estimateCreated": "Estimate created"
   },
   "menu": {
     "drawings": "Drawings",
@@ -189,7 +194,12 @@
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
-    }
+    },
+    "saveSummary": "Unable to save summary information",
+    "requestVendorQuote": "Quote request sent.",
+    "unableRequestVendorQuote": "Unable to request vendor quote",
+    "loadSummary": "Error loading priced items",
+    "applyPricingUpdate": "Error applying price updates"
   },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
@@ -208,7 +218,14 @@
     "deleteDrawing": "Delete drawing",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "removeDrawing": "Remove Drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?"
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
+    "loadDrawings": "Error loading drawings",
+    "convertDrawing": "Failed to process drawing",
+    "deleteDrawingError": "Failed to delete drawing:",
+    "editDrawingName": "Failed to update the drawing name to ",
+    "editDrawingOrder": "Failed to update the drawing order",
+    "editDrawingScale": "Failed to update the drawing scale to ",
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -240,9 +257,9 @@
     "picklist": "Item list",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
-    "picklistInUseValidation": "This Material is in use. Enter a unique Material.",
+    "picklistInUseValidation": "This Item list is in use. Enter a unique Item list.",
     "systemRequired": "System is required",
-    "picklistRequired": "Material is required",
+    "picklistRequired": "Item list is required",
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
@@ -627,7 +644,9 @@
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
-    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name."
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+  	"createFolder": "Create Folder",
+  	"createItemList": "Create Item List"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -639,7 +658,7 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {
