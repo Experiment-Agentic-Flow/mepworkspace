@@ -19,6 +19,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EditingUnitRow } from '../models/units-model';
 import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/units';
+import { UnitOfMeasureAndMetadata } from 'libs/twine-persist/src/lib/units/models/dto/unitOfMeasureAndMetadata';
 
 describe('UnitComponent', () => {
   let component: UnitComponent;
@@ -125,7 +126,7 @@ describe('UnitComponent', () => {
       get deletedUnit$() {
         return of(undefined);
       },
-      get unitsError$() {
+      get unitOfMeasureAndMetadataError$() {
         return of(undefined);
       },
       get restoredUnit$() {
@@ -217,12 +218,19 @@ describe('UnitComponent', () => {
   it('should check ngOnInit calls - allUnitOfMeasureAndMetadata', () => {
     component.allUnits = [];
     component.allUnitsDto = [];
+    const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
+      uom: [...allUnitDtos],
+      unitType: unitTypes,
+      unitSystem: unitSystems
+    }
     let unitsFacade = TestBed.get(UnitsFacade);
     let allUnits = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
-    allUnits.and.returnValue(of([...allUnitDtos]));
+    allUnits.and.returnValue(of(unitOfMeasureAndMetadata));
     component.ngOnInit();
     expect(component.allUnits.length).toBe(allUnitDtos.length);
     expect(component.allUnitsDto.length).toBe(allUnitDtos.length);
+    expect(component.unitTypes.length).toBe(unitTypes.length);
+    expect(component.unitSystems.length).toBe(unitSystems.length);
   });
 
   it('should check ngOnInit calls - deletedUnit 1', () => {
@@ -252,7 +260,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 1', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'restore' }));
     spyOn(component.unitCantDeleteModal, 'show');
     component.ngOnInit();
@@ -261,7 +269,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 2', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }));
     spyOn(component.unitCantDeleteModal, 'show');
     component.ngOnInit();
@@ -270,7 +278,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 3', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: '424-UnitDeleteError', type: 'delete' }));
     component.unitCantDeleteModal = undefined;
     component.ngOnInit();
@@ -279,7 +287,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 4', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: 'UnitDeleteError', type: 'delete' }));
     component.allUnits[1].pendingDelete = true;
     component.ngOnInit();
@@ -288,7 +296,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 5', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }));
     component.allUnits[1].pendingRestore = true;
     component.ngOnInit();
@@ -298,7 +306,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 6', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'restore' }));
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
@@ -307,7 +315,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 7', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '102', message: 'UnitRestoreError', type: 'restore' }));
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
@@ -316,7 +324,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 8', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: 'UnitRestoreError', type: 'create' }));
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
@@ -325,7 +333,7 @@ describe('UnitComponent', () => {
 
   it('should check ngOnInit calls - errorUnit 9', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsError = spyOnProperty(unitsFacade, 'unitsError$', 'get');
+    let unitsError = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataError$', 'get');
     unitsError.and.returnValue(of({ id: '2', message: undefined, type: 'create' }));
     spyOn(unitsFacade, 'clearUnitsError');
     component.ngOnInit();
