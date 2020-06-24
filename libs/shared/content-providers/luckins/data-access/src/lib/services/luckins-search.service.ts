@@ -1,7 +1,6 @@
 import { catchError } from 'rxjs/operators';
-import { LuckinsHttpClientService } from '../httpclient/luckins-http-client.service';
+import { LuckinsHttpClientService } from '../http-client/luckins-http-client.service';
 import { Injectable, Inject } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of, throwError, BehaviorSubject } from 'rxjs';
 import { LuckinsConfig } from '../config/luckins.config';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
@@ -10,6 +9,7 @@ import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root'
@@ -43,7 +43,7 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get more Luckins ContentData', error)));
   }
 
-  fetchDataPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
+  getItemPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
     return this.luckinsHttpClient
       .get<string>(this.luckinsConfig.luckinsURI + '/luckins/fetchDataPrice/' + itemId)
       .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));

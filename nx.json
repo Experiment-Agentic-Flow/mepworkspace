@@ -90,7 +90,7 @@
       "tags": []
     },
     "ipaddress": {
-      "tags": ["scope:shared"]
+      "tags": ["scope:shared","type:util"]
     },
     "gainsight": {
       "tags": []

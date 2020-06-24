@@ -295,7 +295,7 @@ describe('LuckinsSearchService', () => {
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const contentDataUri = config.luckinsURI + '/luckins/fetchDataPrice/' + id;
 
-      const result = service.fetchDataPrice(id);
+      const result = service.getItemPrice(id);
       expect(result).toBeTruthy();
 
       result.subscribe();
@@ -315,7 +315,7 @@ describe('LuckinsSearchService', () => {
       const contentDataUri = config.luckinsURI + '/luckins/fetchDataPrice/' + id;
 
       let priceResult: any;
-      service.fetchDataPrice(id).subscribe(result => (priceResult = result));
+      service.getItemPrice(id).subscribe(result => (priceResult = result));
 
       const testRequest = httpTestingController.expectOne(contentDataUri);
 
@@ -341,7 +341,7 @@ describe('LuckinsSearchService', () => {
       const contentDataUri = config.luckinsURI + '/luckins/fetchDataPrice/' + id;
 
       const errors = [];
-      service.fetchDataPrice(id).subscribe({ error: result => errors.push(result) });
+      service.getItemPrice(id).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(contentDataUri);
 
