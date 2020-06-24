@@ -1,23 +1,33 @@
 import { browser } from 'protractor/built';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
-
-export var _logonPage: LogonPage = new LogonPage();
+import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 
 export class LogonHelper {
-  public async Logon(email, password): Promise<any> {
-    await _logonPage.EnterEmail(email);
-    await _logonPage.ClickNextButton();
+  constructor() {
+    this.LogonPage = new LogonPage();
+  }
+
+  LogonPage: LogonPage;
+
+  public async Logon(email: string, password: string) {
+    await this.LogonPage.EnterEmail(email);
+    await this.LogonPage.ClickNextButton();
     await browser.sleep(1000);
 
-    await _logonPage.EnterPassword(password);
-    await _logonPage.ClickSignIn();
+    await this.LogonPage.EnterPassword(password);
+    await this.LogonPage.ClickSignIn();
   }
 
-  public async VerifyInvalidLogon(): Promise<any> {
-    return await _logonPage.ReturnFailedLogonMessage();
+  public async LogonTest(email: string, password: string) {
+    await this.Logon(email, password);
+    await new EstimatesPage().ClickAcceptEULA();
   }
 
-  public async VerifyLogon(): Promise<any> {
+  public async VerifyInvalidLogon() {
+    return await this.LogonPage.ReturnFailedLogonMessage();
+  }
+
+  public async VerifyLogon() {
     return await browser.getTitle();
   }
 } // End of LogonHelper

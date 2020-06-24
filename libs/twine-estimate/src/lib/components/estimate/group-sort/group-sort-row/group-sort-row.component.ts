@@ -126,6 +126,7 @@ export class GroupSortRowComponent implements OnInit {
       this.assignGroupHeaderDescDetails(this.editingViewSortInfo.viewSortInfo);
     }
     this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
+    this.restrictFocusOut();
   }
 
   onToggleGroupKeyup(event: KeyboardEvent) {
@@ -140,6 +141,7 @@ export class GroupSortRowComponent implements OnInit {
       this.editingViewSortInfo.viewSortInfo.descending = this.editingViewSortInfo.descending;
       this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
     }
+    this.restrictFocusOut();
   }
 
   //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid. 

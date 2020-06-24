@@ -19,6 +19,7 @@ export class SearchAndCreateNewItemPopUpPage {
 
   contentSearchResultsGrid = browser.element(by.id('contentSearchResultsGrid'));
   contentSearchDataTable = this.contentSearchResultsGrid.element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.tagName('table')).element(by.tagName("tbody"));
+  allDataRows= this.contentSearchDataTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
 
   headerRowTable = this.contentSearchResultsGrid.element(by.css('[class^="dx-datagrid-headers"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   headerRow = this.headerRowTable.element(by.css('tr[class^="dx-row dx-column-lines"]'));
@@ -26,8 +27,12 @@ export class SearchAndCreateNewItemPopUpPage {
 
   noResultsFound = browser.element(by.cssContainingText('span.dx-datagrid-nodata','No results found'));
 
-  getGridCell(rowIndex: number, column): ElementFinder {
-    return this.contentSearchResultsGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
+  getGridCell(rowNumber: number, column): ElementFinder {
+    return this.contentSearchResultsGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
+  }
+
+  getColumnElementsForAllRows(column): ElementArrayFinder {
+    return this.contentSearchResultsGrid.all(by.css('[data-test-field="' + column + '"]'));
   }
 
   async enterSearchText(searchString: string): Promise<void> {
