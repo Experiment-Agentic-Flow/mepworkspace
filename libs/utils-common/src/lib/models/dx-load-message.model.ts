@@ -15,7 +15,7 @@ export class DxLoadMessages {
   }
 
   get messages(): { [key: string]: { [key: string]: string } } {
-    let result = {};
+    const result = {};
     result[this._lang] = this._messages;
     return result;
   }

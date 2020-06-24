@@ -20,7 +20,7 @@ export class LoggerService {
   }
 
   saveLog(type: string, message: string): Observable<Log> {
-    let log: Log = {
+    const log: Log = {
       id: type+Date.now(),
       type: type,
       message: type + ': ' + message,
@@ -41,7 +41,7 @@ export class LoggerService {
 
  // put this one in to handle the 'remove from takeoff' which is different from what's happening in saveLog
   saveShowMessage(type: string, message: string): Observable<Log> {
-    let log: Log = {
+    const log: Log = {
       id: type + Date.now(),
       type: type,
       message: type + ': ' + message,

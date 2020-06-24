@@ -2089,35 +2089,6 @@
         }
       }
     },
-    "teklamep-shared-devextreme-test-doubles": {
-      "projectType": "library",
-      "root": "libs/teklamep/shared/devextreme-test-doubles",
-      "sourceRoot": "libs/teklamep/shared/devextreme-test-doubles/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/teklamep/shared/devextreme-test-doubles/tsconfig.lib.json"],
-            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/devextreme-test-doubles/**"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/teklamep/shared/devextreme-test-doubles/src/test.ts",
-            "tsConfig": "libs/teklamep/shared/devextreme-test-doubles/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/shared/devextreme-test-doubles/karma.conf.js",
-            "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
-          }
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "teklamep-shared-buttons": {
       "projectType": "library",
       "root": "libs/teklamep/shared/buttons",
