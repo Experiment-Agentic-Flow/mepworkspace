@@ -14,7 +14,7 @@
   <div class="col-2">
     <div class="final-pricing-subtotal">
       <div>{{ t('subTotal') }}</div>
-      <p> {{ currencySymbol$ | async }}{{ subContractorsPricingModel.subtotal | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
+      <p> {{ subContractorsPricingModel.subtotal | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}} </p>
     </div>
   </div>
 
@@ -33,7 +33,7 @@
   <div class="col-3">
     <div class="final-pricing-total">
       <div>{{ 'total' | transloco }}</div>
-      <p style="font-weight: bold"> {{ currencySymbol$ | async }}{{ subContractorsPricingModel.total | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
+      <p style="font-weight: bold"> {{ subContractorsPricingModel.total | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currencySymbol$ | async)}}</p>
     </div>
   </div>
 </div>

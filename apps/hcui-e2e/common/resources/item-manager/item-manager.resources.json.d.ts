@@ -1,0 +1,15 @@
+interface Resource {
+  AlphaNumericLong: string;
+  DuplicateNameError: string;
+  Folder: string;
+  ItemList: string;
+  ListLower: string;
+  ModalLabel: string;
+  ModalSubmitButton: string;
+  ModalTextboxMaxLength: string;
+  ModalTitle: string;
+  Takeoff: string;
+  TakeoffList: string;
+}
+declare const value: Resource;
+export = value;

@@ -76,7 +76,7 @@ describe('DrawingListItemComponent', () => {
   describe('Preview drawing',async () => {
     it('should emit the drawing model on the preview event when the drawing thumbnail has been selected', async () => {
 
-      component.drawing = <any>{ name: 'drawing-name', createdDate: '01-01-1971', isConverting:false };
+      component.drawing = <any>{ name: 'drawing-name', createdDate: 'Jan 01, 1971', isConverting:false };
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -98,7 +98,7 @@ describe('DrawingListItemComponent', () => {
 
     it('should emit deleteDrawing when the delete icon is clicked', async () => {
 
-      component.drawing = <any>{ id: 'drawing-id', createdDate: '01-01-1971' };
+      component.drawing = <any>{ id: 'drawing-id', createdDate: 'Jan 01, 1971' };
       fixture.detectChanges();
       await fixture.whenStable();
       const emits=[];

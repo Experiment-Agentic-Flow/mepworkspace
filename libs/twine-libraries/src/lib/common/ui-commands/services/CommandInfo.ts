@@ -1,7 +1,24 @@
 import { Injectable } from '@angular/core'
+import { TranslocoService } from "@ngneat/transloco";
+import { takeUntil, filter } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Injectable({ providedIn: "root" })
 export class CommandInfo {
+   private unsubscribe = new Subject<void>();
+
+    constructor(private translation: TranslocoService){
+        this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+            this.createEntries();
+          });
+      
+          this.translation.events$
+            .pipe(filter(e => e.type === 'translationLoadSuccess'))
+            .pipe(takeUntil(this.unsubscribe))
+            .subscribe(() => {
+              this.createEntries();
+            });
+    }
     entries: CommandInfoEntry[] = [];
 
     private findEntry(commandName: string): CommandInfoEntry | undefined {
@@ -37,51 +54,51 @@ export class CommandInfo {
     createEntries() {
         this.entries = [{
             commandName: "estimateItems.InsertColumnLeft",
-            menuLabel: "Insert Column Left",
-            buttonLabel: "Insert Column Left",
-            tooltip: "Insert Column Left"
+            menuLabel: this.translation.translate('estimates.contextMenu.insertColumnLeft'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.insertColumnLeft'),
+            tooltip: this.translation.translate('estimates.contextMenu.insertColumnLeft')
         },
         {
             commandName: "estimateItems.InsertColumnRight",
-            menuLabel: "Insert Column Right",
-            buttonLabel: "Insert Column Right",
-            tooltip: "Insert Column Right"
+            menuLabel: this.translation.translate('estimates.contextMenu.insertColumnRight'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.insertColumnRight'),
+            tooltip: this.translation.translate('estimates.contextMenu.insertColumnRight')
         },
         {
             commandName: "estimateItems.HideColumn",
-            menuLabel: "Hide Column",
-            buttonLabel: "Hide Column",
-            tooltip: "Hide Column"
+            menuLabel: this.translation.translate('estimates.contextMenu.hideColumn'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.hideColumn'),
+            tooltip: this.translation.translate('estimates.contextMenu.hideColumn')
         },
         {
             commandName: "estimateItems.RemoveColumn",
-            menuLabel: "Remove Column",
-            buttonLabel: "Remove Column",
-            tooltip: "Remove Column"
+            menuLabel: this.translation.translate('estimates.contextMenu.removeColumn'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.removeColumn'),
+            tooltip: this.translation.translate('estimates.contextMenu.removeColumn')
         },
         {
             commandName: "estimateItems.SortColumnAZ",
-            menuLabel: "Sort Column A-Z",
-            buttonLabel: "Sort Column A-Z",
-            tooltip: "Sort Column A-Z"
+            menuLabel: this.translation.translate('estimates.contextMenu.sortColumnAZ'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.sortColumnAZ'),
+            tooltip: this.translation.translate('estimates.contextMenu.sortColumnAZ')
         },
         {
             commandName: "estimateItems.SortColumnZA",
-            menuLabel: "Sort Column Z-A",
-            buttonLabel: "Sort Column Z-A",
-            tooltip: "Sort Column Z-A"
+            menuLabel: this.translation.translate('estimates.contextMenu.insertColumnLeft'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.insertColumnLeft'),
+            tooltip: this.translation.translate('estimates.contextMenu.insertColumnLeft')
         },
         {
             commandName: "estimateItems.UnhideColumnLeft",
-            menuLabel: "Unhide Column Left",
-            buttonLabel: "Unhide Column Left",
-            tooltip: "Unhide Column Left"
+            menuLabel: this.translation.translate('estimates.contextMenu.unhideColumnLeft'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.unhideColumnLeft'),
+            tooltip: this.translation.translate('estimates.contextMenu.unhideColumnLeft')
         },
         {
             commandName: "estimateItems.UnhideColumnRight",
-            menuLabel: "Unhide Column Right",
-            buttonLabel: "Unhide Column Right",
-            tooltip: "Unhide Column Right"
+            menuLabel: this.translation.translate('estimates.contextMenu.unhideColumnRight'),
+            buttonLabel: this.translation.translate('estimates.contextMenu.unhideColumnRight'),
+            tooltip:this.translation.translate('estimates.contextMenu.unhideColumnRight')
         }];
     }
 }

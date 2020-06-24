@@ -57,5 +57,4 @@ describe("Deleting a cost category which is in use by a CL item and its impact",
     expect(await ItemsPageGlobals.costCategoryDropdownListItems).not.toContain(CostTypeTableGlobals.costCategoryName);
   });
 
-
 })

@@ -32,7 +32,7 @@ export class AuthEffects {
   getSession$ = this.dataPersistence.pessimisticUpdate(AuthActionTypes.GetSession, {
     run: (action: GetSession, state: any) => {
       const authState = { ...state[AUTH_FEATURE_KEY] };
-      return this.credentialSerivce.isSessionValid(authState.accessToken).pipe(map(data => {
+      return this.credentialSerivce.isSessionValid().pipe(map(data => {
         return new SessionAcquired();
       }));
     },

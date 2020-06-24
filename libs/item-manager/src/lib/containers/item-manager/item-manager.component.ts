@@ -1,13 +1,14 @@
-import { ActiveArea } from '../../models/active-area';
-import { ItemManagerObject } from './../../models/item-manager.model';
+import { AreaType } from '../../models/area-type';
+import { ItemManagerObject, BreadCrumb } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, EventEmitter, Output } from '@angular/core';
-import { takeWhile } from 'rxjs/operators';
+import { Component, OnInit, HostListener } from '@angular/core';
+import { takeWhile, map, delay,  filter, tap } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
-import { Observable } from 'rxjs';
+import {Observable, combineLatest, fromEvent} from 'rxjs';
+import { ActiveArea } from '../../models/active-area';
 
 @Component({
   selector: 'mep-item-manager',
@@ -16,92 +17,119 @@ import { Observable } from 'rxjs';
 })
 export class ItemManagerComponent implements OnInit {
   alive = true;
-  activeElement: string;  
   listIdFromRoute: string = null;
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  showAddNewButton = false;
+  showAddNewButtonNoDropDown$: Observable<boolean>;
+  showAddNewButtonWithDropDown$: Observable<boolean>;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
-  activeArea: ActiveArea;
+  activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
+  selectedItemId$: Observable<string>;
+  header$: Observable<string>;
+  breadCrumbs$: Observable<BreadCrumb[]>;
+  itemFilters: string[] = [];
+  selectedFilter: string;
+  _navDataItems: NavigationElement[] = [
+    {
+      path: '/itemmanager',
+      name: this.translocoService.translate('sidebar.itemLibrary'),
+      area: AreaType.ItemLibrary,
+      childElements: []
+    },
+    {
+      path: 'takeofflists',
+      name: this.translocoService.translate('sidebar.takeoffLists'),
+      area: AreaType.TakeoffLists,
+      childElements: []
+    }
+  ];
+  private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
-    this.navDataItems = [
-      {
-        path: "/itemmanager",
-        name: this.translocoService.translate('sidebar.itemLibrary'),
-        area: ActiveArea.ItemLibrary,
-        childElements: []
-      },
-      {
-        path: "takeofflists",
-        name: this.translocoService.translate('sidebar.takeoffLists'),
-        area: ActiveArea.TakeoffLists,
-        childElements: []
-      }
-    ]
+    // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
+    // The reason looks to be transloco delaying the initilization process until the translations are loaded. It then kicks of the change detection cycle itself.
+    // This differs from the default angular initalization process where all child components are constructed before the change detection cycle is kicked off.
+    //
+    // The delay added below works around this by allowing the cycle to have completed before propgating additional updates. 
+    // To avoid having to do this we would need to move the setting of the active area out of the child constructor and base it on the route instead so it feeds in from the top level.
+    this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
+      filter(activeArea => !!activeArea),
+      delay(5)
+    );
+    this.showAddNewButtonNoDropDown$ = this.activeArea$.pipe(
+      map((activeArea) => activeArea.type === AreaType.TakeoffLists),
+    );
+    this.showAddNewButtonWithDropDown$ = this.activeArea$.pipe(
+      map((activeArea) => activeArea.type === AreaType.ItemLibrary));
+
+    this.navDataItems = this._navDataItems;
+    this.selectedItemId$ = itemManagerFacade.selectedItemId$;
+    this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(
+      filter(breadcrumbs => !!breadcrumbs),
+      delay(5)
+    );
+
+    this.header$ = itemManagerFacade.header$;
   }
 
-  ngOnInit() {
-    this.itemManagerFacade.currentFolderInfo$
+  ngOnInit() {  
+
+    this.itemManagerFacade.selectedItemFilters$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(ItemManagerObject => {
-        this.populateBreadcrumbs(ItemManagerObject);
+      .subscribe(selectedItemFilters => {
+        if (selectedItemFilters && selectedItemFilters.length > 0) {
+          this.navDataItems = [];
+          this.itemFilters = selectedItemFilters;
+        }
+        else {
+          this.navDataItems = this._navDataItems;
+          this.itemFilters = [];
+        }
       });
 
-    this.itemManagerFacade.activeArea$.pipe(
-      takeWhile(() => this.alive))
-      .subscribe((activeArea) => {
-        this.showAddNewButton = activeArea !== ActiveArea.ItemLists;
+    this.itemManagerFacade.selectedItemFilter$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(selectedItemFilter => {
+        this.selectedFilter = selectedItemFilter;
       });
+  }
+
+  ngAfterViewInit(): void {
   }
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
-    componentReference.itemSelected.pipe(
-      takeWhile(() => this.alive)
-    )
-    .subscribe((selectedItem) => {
-      this.activeElement = selectedItem;
-    });
   }
 
   ngOnDestroy() {
     this.alive = false;
   }
 
-  populateBreadcrumbs(ItemManagerObject: ItemManagerObject) {
-    let crumbs = [];
-    for (let i = ItemManagerObject.parentFolders.length - 1; i >= 0; i--) {
-      crumbs.push({
-        name: ItemManagerObject.parentFolders[i].name,
-        path: (i == ItemManagerObject.parentFolders.length - 1) ? '/itemmanager/' : '/itemmanager/' + ItemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
-      })
-    }
-
-    this.breadcrumbArray = crumbs;
-  }
-
   editButtonClick() {
     this.activeComponent.editItem();
+  }
+
+  addNewClicked(addOption?: string) {
+    this.activeComponent.addItem(addOption);
+  }
+
+  setSelectedFilter($event) {
+    this.itemManagerFacade.setSelectedItemFilter($event);
   }
 
   deleteButtonClick() {
     this.activeComponent.deleteItem();
   }
 
-  newFolderButtonClick() {
-    this.activeComponent.addItem("folder");
-  }
-
-  newItemListButtonClick() {
-    this.activeComponent.addItem("itemList");
-  }
-
-  setSelectedNavSideBarItem($event) {
-    this.itemManagerFacade.setSelectedArea($event);
+  @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
+  mousedown(event) {
+    if(event && event.value === 'selected') {
+      this.itemManagerFacade.setSelectedItem(undefined);
+      this.activeComponent.clearSelectedItem();
+    }
   }
 }

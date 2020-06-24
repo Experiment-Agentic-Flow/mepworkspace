@@ -13,4 +13,5 @@ export class DxSelectBoxTestDoubleComponent {
     @Input() readOnly;
     @Input() deferRendering;
     @Input() opened;
+    @Input() placeholder;
 }

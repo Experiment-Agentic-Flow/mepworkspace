@@ -35,7 +35,7 @@ export class MoreComponent {
     }
 
     // Move groups to menu
-    moveGroups(groups: MenuGroup[]) {
+    moveGroups(groups: MenuGroup[] = []) {
         this.moreGroups.forEach(g => {
             groups.push(g);
             this.markDropDowns(g, false);

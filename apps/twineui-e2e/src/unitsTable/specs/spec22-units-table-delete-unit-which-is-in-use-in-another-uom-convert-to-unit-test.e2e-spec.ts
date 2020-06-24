@@ -13,14 +13,14 @@ const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
-describe("Edit unit which is being used as a convert to unit in another UOM", () => {
+describe("Delete unit which is in use in another UOM as Convert To Unit", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.expandUnits();
     await systemLevelTablePage.clickUnitsTable();
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[1]);
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[0]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[1]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[0]);
     await unitsTablePage.getUnitRowsCount();
     await unitsTablePage.getUnitText(UnitsTableGlobals.unitRowsCount - 2);
     await unitsTablePage.selectConvertToUnit(UnitsTableGlobals.unit);
@@ -28,7 +28,7 @@ describe("Edit unit which is being used as a convert to unit in another UOM", ()
 
   afterEach(async () => {
     await unitsTablePage.clickUndoOption();
-    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[2]);
+    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[1]);
     await unitsTablePage.selectConvertToUnit(UnitsTableGlobals.unit);
   });
 
@@ -38,7 +38,7 @@ describe("Edit unit which is being used as a convert to unit in another UOM", ()
   });
 
   it("Test01 - Upon changing the dependant unit's type the user should be allowed to delete the primary unit", async () => {
-    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[1]);
+    await unitsTablePage.selectUnitType(jsonUnitsTableData.expectedText.unitType[2]);
     await unitsTablePage.clickMoreDeleteButton(UnitsTableGlobals.unitRowsCount - 2);
     expect(await unitsTablePage.getDeleteSnackbarText()).toBe(jsonUnitsTableData.snackbarText.deleteUnit);
   });

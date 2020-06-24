@@ -1,0 +1,45 @@
+<div class="grid-view-container" *ngIf="items?.length > 0">
+  <div id="gridTitle" class="grid-title" *ngIf="title">
+    {{ title }}
+  </div>
+  
+  <div id="gridItems" class="grid-items">
+    <ng-container *ngIf="isCardView">
+      <div *ngFor="let item of items"
+        class="grid-item grid-item-card"
+        [class.active]="item.id === selectedItemId"
+        id="{{item.id}}"
+        title="{{item[displayName]}}"
+        mepScrollIntoView [isActive]="item.id === selectedItemId && scrollToSelectedElement"
+        (click)="itemSelected(item)"
+      >
+        <div class="item-icon item-icon-card" >
+          <i *ngIf="iconClass && !iconTemplateRef" class="ticons ticons-{{iconClass}}" data-test="grid-item-icon"></i>
+          <!-- Project custom icon if specified (looks for ng-template reference with #itemIcon) -->
+          <ng-container *ngIf="iconTemplateRef" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
+        </div>
+        <div class="item-text item-text-card" [attr.data-test-item-text]="item[displayName]">{{item[displayName]}}</div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="isTileView">
+      <div *ngFor="let item of items"
+         class="grid-item grid-item-tile"
+         [class.active]="item.id === selectedItemId"
+         id="{{item.id}}"
+         mepScrollIntoView [isActive]="item.id === selectedItemId && scrollToSelectedElement"
+         title="{{item[displayName]}}"
+         (click)="itemSelected(item)"
+      >
+        <div class="item-icon item-icon-tile">
+          <i *ngIf="iconClass" class="ticons ticons-{{iconClass}}" data-test="grid-item-icon"></i>
+          <!-- Project custom icon if specified (looks for ng-template reference with #itemIcon) -->
+          <ng-container *ngIf="iconTemplateRef && !iconClass" [ngTemplateOutlet]="iconTemplateRef"></ng-container>
+        </div>
+        <div class="item-text item-text-tile" [attr.data-test-item-text]="item[displayName]">
+          {{item[displayName]}}
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

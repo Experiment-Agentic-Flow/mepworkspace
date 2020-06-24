@@ -1,25 +1,28 @@
-import { Component, OnInit, ViewChild, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ItemManagerObject, Origin } from '../../models/item-manager.model';
 import { ItemManagerFacade } from '../../+state/item-manager/item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take, distinctUntilChanged } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
-import { ActiveArea } from '../../models/active-area';
+import { AreaType } from '../../models/area-type';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { ActiveArea } from '../../models/active-area';
 
 @Component({
   selector: 'mep-item-library',
   templateUrl: './item-library.component.html',
   styleUrls: ['./item-library.component.scss']
 })
-export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
-  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
+export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
+  @ViewChild("ItemLibraryModal", { static: false }) modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
-
+  activeElement$ : Observable<string>;
+  activeArea: ActiveArea;
   alive = true;
   activeElement: string;
   activeElementUpdated: boolean;
@@ -37,31 +40,44 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   folderIdFromRoute: string = null;
   listIdFromRoute: string = null;
   region: string;
-
+  currentFolderInfo$: Observable<ItemManagerObject>;
+ 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private translocoService: TranslocoService,
     private router: Router,
     private regionService: MepFeatureApi,
     private route: ActivatedRoute) {
-  }
+
+      this.activeElement$ = this.itemManagerFacade.selectedItemId$;
+      this.activeArea = {id:'', isItemList: false, type: AreaType.ItemLibrary }
+      this.itemManagerFacade.setSelectedArea(this.activeArea);
+      this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$
+      .pipe(takeWhile( () => this.alive),
+      distinctUntilChanged((previous, current) => {
+        return previous.parentFolders === current.parentFolders &&
+          previous.isItemList === current.isItemList &&
+          previous.name === current.name && previous.childFolders === current.childFolders &&
+          previous.id === current.id
+        }));
+    }
 
   ngOnInit() {
 
-     // where am I?
+    this.currentFolderInfo$
+    .subscribe((folderData) => {
+      this.currentFolderId = folderData.id;
+      this.populateChildFolders(folderData.childFolders);
+      this.populateNavItems(folderData);
+    });
+
+ 
      this.regionService.region$
       .pipe(takeWhile( () => this.alive))
       .subscribe(region => {
       this.region = region;
     });
-
-    this.itemManagerFacade.currentFolderInfo$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(ItemManagerObject => {
-        this.currentFolderId = ItemManagerObject.id;
-        this.populateChildFolders(ItemManagerObject);
-      });
-
+         
     this.route.paramMap.subscribe(pMap => {
       this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
       this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
@@ -75,14 +91,14 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
       else {
         this.itemManagerFacade.loadFolder("", Origin.ItemManager, this.region);
       }
-    })
+    });
 
     window.addEventListener("click", this.handleWindowClick)
   }
 
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.setSelectedArea(ActiveArea.ItemLibrary);
+
   }
 
   ngOnDestroy() {
@@ -91,15 +107,31 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
   }
 
   handleWindowClick = (event) => {
-    if (!this.modal.visible) {
+    if (this.modal && !this.modal.visible) {
       this.isWindowClick = true;
       this.resetActiveElement();
     }
     event.stopPropagation();
+  };
+
+  populateNavItems(folderInfo: ItemManagerObject) {
+    let crumbs = [];
+    this.itemManagerFacade.setHeader(folderInfo.isItemList ? folderInfo.name : "");
+    for (let i = folderInfo.parentFolders.length - 1; i >= 0; i--) {
+      crumbs.push({
+        name: folderInfo.parentFolders[i].name,
+        path:
+          i == folderInfo.parentFolders.length - 1  
+            ? '/itemmanager/' 
+            : '/itemmanager/' + folderInfo.parentFolders[i].id // Path to root uses base path instead of id path
+      });
+    }
+  
+    this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
-  populateChildFolders(ItemManagerObject: ItemManagerObject) {
-    this.childFolders = _.cloneDeep(ItemManagerObject.childFolders);
+  populateChildFolders(childFolders: ItemManagerObject[]) {
+    this.childFolders = _.cloneDeep(childFolders);
 
     // Determine the folders vs item lists
     this.folders = this.childFolders.filter(folder => !folder.isItemList);
@@ -153,6 +185,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
         }
         if (this.getActiveElementType() === "itemList") {
           this.resetActiveElement(true);
+          this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
           this.router.navigate(['/itemmanager/lists', id]);
           return;
         }
@@ -166,6 +199,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
     }
 
     this.activeElement = id;
+    this.itemManagerFacade.setSelectedItem(id);
     this.itemSelected.emit(this.activeElement);
   }
 
@@ -174,6 +208,7 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
 
     if (force || !this.activeElementUpdated && !this.isBenignClick) {
       this.activeElement = undefined;
+      this.itemManagerFacade.setSelectedItem(undefined);
     }
     this.activeElementUpdated = false;
     this.isBenignClick = false;
@@ -344,5 +379,9 @@ export class ItemLibraryComponent implements OnInit, ItemManagerChildComponent {
 
   deleteItem() {
     this.isBenignClick = true;
+  }
+
+  clearSelectedItem() {
+    this.resetActiveElement(true);
   }
 }

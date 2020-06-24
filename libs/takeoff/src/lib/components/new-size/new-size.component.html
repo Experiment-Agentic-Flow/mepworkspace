@@ -18,7 +18,7 @@
       #sizeThreeDDL [editorOptions]="{ items: sizeLov, placeholder: '', width:'90' }"></dxi-item>
     <div *transloco="let t; read:'ticksheet.customItem'">
       <dxi-item dataField="unitPrice" [label]="{text: t('price')}" editorType="dxNumberBox"
-        [editorOptions]="{ format:( currencySymbol$ | async)+'#,##0.00;(#,##0.00)', placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }"
+        [editorOptions]="{ format:{ style: 'currency', currency: currencySymbol$ | async, useGrouping: true}, placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }"
         colSpan="5">
       </dxi-item>
       <dxi-item dataField="laborHours" [label]="{text: t('labor')}" editorType="dxNumberBox"

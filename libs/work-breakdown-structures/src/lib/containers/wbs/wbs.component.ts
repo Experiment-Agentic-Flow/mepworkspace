@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,6 +8,10 @@ import { ActivatedRoute } from '@angular/router';
 import { EditingWbsRow, WbsSettingsVM } from '../../models/wbs-model';
 import { SidePanelComponent, SnackbarService } from '@hcworkspace/twine-libraries';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
+import { SortInfo, SortCompareMode } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/SortInfo';
+import { DataType } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/DataType';
+import { FieldPath } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/FieldPath';
+import { FieldUtils } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/FieldUtils';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -25,6 +29,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsSettings = new WbsSettingsVM();
   showSettings = false;
   wbsLoaded = false;
+  private sortInfos: SortInfo[];
   private unsubscribe = new Subject<void>();
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
@@ -33,7 +38,11 @@ export class WbsComponent implements OnInit, OnDestroy {
   constructor(private systemWbsesFacade: SystemwbsesFacade,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
-    private route: ActivatedRoute) { }
+    private route: ActivatedRoute) { 
+    let sortInfoCode: SortInfo = { fieldName: FieldPath.nameof<WbsVM>("code"), fieldDisplayName: "Code", dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal }
+    let sortInfoName: SortInfo = { fieldName: FieldPath.nameof<WbsVM>("name"), fieldDisplayName: "Name", dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal }
+    this.sortInfos = [sortInfoCode, sortInfoName];
+    }
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
@@ -143,16 +152,18 @@ export class WbsComponent implements OnInit, OnDestroy {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
       .sort((a, b) => {
-        if (a.code > b.code)
-          return 1;
-        else if (a.code < b.code)
-          return -1
-        else if (a.name > b.name)
-          return 1;
-        else if (a.name < b.name)
-          return -1;
+        // use FieldUtils.compareFields because it is locale-smart, and can handle smart numeric sorting
+        return FieldUtils.compareFields(a, b, this.sortInfos);
+        // if (a.code > b.code)
+        //   return 1;
+        // else if (a.code < b.code)
+        //   return -1
+        // else if (a.name > b.name)
+        //   return 1;
+        // else if (a.name < b.name)
+        //   return -1;
 
-        return 0;
+        // return 0;
       })
       .forEach(wbs => {
         const wbsVM = new WbsVM();

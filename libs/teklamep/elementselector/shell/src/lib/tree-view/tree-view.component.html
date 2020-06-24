@@ -1,0 +1,51 @@
+<div class="form tree-view" *transloco="let t">
+  <label id="productLineLabel" class="property-label">{{ t(productline) }}</label>
+  <dx-text-box
+    id="treeview-text-box"
+    *ngIf="!selectedProductLine.id"
+    class="dx-list-search"
+    [ngClass]="{
+      'border-red': noResultsDisplayed()
+    }"
+    valueChangeEvent="keyup"
+    [showClearButton]="true"
+    (onEnterKey)="tryToSelect(treeView)"
+    [(value)]="searchValue"
+    (onFocusOut)="tryToSelect(treeView, true)"
+    (onKeyDown)="keyDownEvent($event)"
+    placeholder="{{ t('search/select') }}"
+    [disabled]="noProductLines()"
+  ></dx-text-box>
+  <dx-text-box
+    placeholder="{{ t('search/select') }}"
+    *ngIf="selectedProductLine.id"
+    class="dx-list-select dx-list-search"
+    [showClearButton]="true"
+    [value]="selectedProductLine.name"
+    valueChangeEvent="keyup"
+    (onValueChanged)="onRemove($event)"
+    (onKeyDown)="keyDownEvent($event)"
+  ></dx-text-box>
+  <dx-tree-view
+    id="tree-view-list"
+    class="tree"
+    #treeView
+    [items]="manufacturers"
+    [animationEnabled]="false"
+    [searchValue]="searchValue"
+    searchMode="contains"
+    itemsExpr="productLineList"
+    selectionMode="single"
+    displayExpr="name"
+    [searchExpr]="['name', 'tags']"
+    (onItemClick)="onItemClick($event)"
+    (onContentReady)="onContentReady($event)"
+    (onItemRendered)="onItemRendered($event)"
+    (onItemExpanded)="onItemExpanded($event)"
+    (searchValueChange)="onSearchValueChange()"
+    [noDataText]="showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)"
+    (onContentReady)="setTreeViewFocusState(treeView)"
+  ></dx-tree-view>
+  <hcworkspace-list-loading-screen *ngIf="showLoadingScreenOnTreeView" class="show-loading-tree">
+  </hcworkspace-list-loading-screen>
+</div>

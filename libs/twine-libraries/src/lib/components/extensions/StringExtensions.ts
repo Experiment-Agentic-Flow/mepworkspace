@@ -29,6 +29,7 @@ interface String {
   trimRight(): string;
   removeDiacritics(): string;
   toIdentifier(): string;
+  toTitleCase(): string;
 }
 
 interface StringConstructor {
@@ -228,6 +229,22 @@ String.prototype.toIdentifier = function() {
   }
 
   return identifier;
+};
+
+String.prototype.toTitleCase = function() {
+    const me = <string>this;
+    let parts = me.split(" ");
+    let result = "";
+    parts.forEach(part => {
+        if (part.length) {
+            let first = part.substr(0, 1);
+            let rest = part.substr(1);
+            result += first.toUpperCase() + result + " ";
+        }
+    });
+
+
+  return result.trim();
 };
 
 String.prototype.removeDiacritics = function() {

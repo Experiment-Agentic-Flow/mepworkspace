@@ -3,8 +3,9 @@ import { CrewrateComponent } from './crewrate.component';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
-import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/data-models/estimate-models';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -38,13 +39,18 @@ describe('CrewrateComponent', () => {
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
     LaborLandingShow(x: boolean) {}
-  }
+  };
+
+  const featureToggleData: any = {
+    TruEst_UKLicense: true,
+    TruEst_SwissLicense: false
+  };
 
   const licenseFacadeStub = <any> {
-    get isUkLicenseFlag$() {
-      return of(true);
+    get featureFlagData$() {
+      return of(featureToggleData);
     }
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -69,6 +75,7 @@ describe('CrewrateComponent', () => {
         columnOption: jasmine.createSpy('columnOption')
       }
     }
+    component.getValidValue = (value: any) => 42;
     fixture.detectChanges();
   });
 
@@ -133,6 +140,35 @@ describe('CrewrateComponent', () => {
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
   });
 
+  it('should not add function to element with onEditorPreparing call', () => {
+    const fakeEl = {
+      parentType: 'invalid',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeFalsy();
+  });
+
+  it('should select element onEditorPreparing', () => {
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
+    mockParentEl.appendChild(mockEl);
+    spyOn(mockEl, 'select');
+
+    const fakeEl = {
+      parentType: 'dataRow',
+      editorOptions: {onFocusIn: mockParentEl}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
+    expect(mockEl.selectionStart).toEqual(8);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
+
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
     const fakeEvent = {
       event: {
@@ -167,7 +203,7 @@ describe('CrewrateComponent', () => {
 
     it('should display "Burden" and "Fringe" columns for US license', () => {
       const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: false, TruEst_UKLicense: false }));
 
       fixture = TestBed.createComponent(CrewrateComponent);
       component = fixture.componentInstance;
@@ -180,5 +216,68 @@ describe('CrewrateComponent', () => {
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+
+    it('should hide "Fringe" column for CH license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: true, TruEst_UKLicense: false }));
+
+      fixture = TestBed.createComponent(CrewrateComponent);
+      component = fixture.componentInstance;
+      component.dataGrid = <any> {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
+      };
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
   });
+
+  it('ensureValidCost() should call getValidValue() and set cost', () => {
+    // Arrange
+    const newValue = 42;
+    const mockData = { cost: -1 }
+    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+
+    // Act
+    component.ensureValidCost(mockData, newValue);
+    fixture.detectChanges();
+
+    // Assert
+    expect(validSpy).toHaveBeenCalledWith(newValue);
+    expect(mockData.cost).toEqual(newValue);
+  });
+
+  it('ensureValidBurden() should call getValidValue() and set burden', () => {
+    // Arrange
+    const newValue = 42;
+    const mockData = { burden: -1 }
+    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+
+    // Act
+    component.ensureValidBurden(mockData, newValue);
+    fixture.detectChanges();
+
+    // Assert
+    expect(validSpy).toHaveBeenCalledWith(newValue);
+    expect(mockData.burden).toEqual(newValue);
+  });
+
+  it('ensureValidFringe() should call getValidValue() and set fringe', () => {
+    // Arrange
+    const newValue = 42;
+    const mockData = { fringe: -1 }
+    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+
+    // Act
+    component.ensureValidFringe(mockData, newValue);
+    fixture.detectChanges();
+
+    // Assert
+    expect(validSpy).toHaveBeenCalledWith(newValue);
+    expect(mockData.fringe).toEqual(newValue);
+  });
+
 });

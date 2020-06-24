@@ -14,7 +14,7 @@ module.exports = function(config) {
       thresholds: {
         emitWarning: false,
         global: {
-          functions: 60,
+          functions: 75,
         }
       }
     }

@@ -4,6 +4,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { of } from 'rxjs';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
@@ -20,9 +21,10 @@ describe('MepCustomerComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ MepCustomerComponent ],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       providers: [
-        { provide: MepLicenseApi, useFactory: () => appApi } 
+        { provide: MepLicenseApi, useFactory: () => appApi },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
       ]
 
     })

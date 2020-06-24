@@ -1,4 +1,4 @@
-import { CloseoutFacade, CloseoutActionTypes } from '@hcworkspace/persist';
+import { CloseoutFacade, CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { Injectable } from '@angular/core';
 import { Resolve} from '@angular/router';
 import { take, switchMapTo, filter, switchMap } from 'rxjs/operators';

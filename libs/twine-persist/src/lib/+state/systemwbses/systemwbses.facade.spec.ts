@@ -13,8 +13,8 @@ import { SystemwbsesFacade } from './systemwbses.facade';
 
 
 import { SystemwbsesState, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbs';
+import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { LoadSystemwbses, ClearSelectedWbsTypes, ClearWbsTypeError, ClearDeletedWbsType, DeleteWbsType, UpdateWbsType, CreateWbsType, SelectWbsTypes, ClearWbsTypeUpdateError, ClearUpdatedWbsType } from './systemwbses.actions';
 import { JsonPatch } from '../../CrudService';
 
@@ -44,6 +44,7 @@ describe('WbsItemsFacade', () => {
       wbses: WbsDto[],
       created: Date,
       createdBy: string,
+      isDefault: boolean
     ): WbsTypeDto => ({
       id,
       code: null,
@@ -59,6 +60,7 @@ describe('WbsItemsFacade', () => {
       wbses,
       created: new Date(),
       createdBy: null,
+      isDefault
     });
   });
 

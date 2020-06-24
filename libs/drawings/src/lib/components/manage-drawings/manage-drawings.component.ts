@@ -6,6 +6,8 @@ import { Guid } from 'guid-typescript';
 import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-manage-drawings',
@@ -16,7 +18,6 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number;
-  isValid = true;
 
   public dataSource$: Observable<PhysicalDrawing[]>;
   public showBusy$: BehaviorSubject<boolean>;
@@ -31,11 +32,15 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   @Output() onSave = new EventEmitter<PhysicalDrawing[]>();
   @Output() onClose = new EventEmitter<void>();
 
-  constructor(private stateService: StateService) {
+  constructor(private stateService: StateService, private translocoService: TranslocoService) {
     this.selectedEstimateId = new BehaviorSubject('');
     this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
     this.localPhysicalDrawings$ = new BehaviorSubject(undefined);
-    this.stateService.physicalDrawings$.pipe(takeWhile(() => this.alive)).subscribe(pd => {
+    this.stateService.physicalDrawings$.pipe(
+      takeWhile(() => this.alive), 
+      map(items => { return _.cloneDeep(items); })
+    )
+    .subscribe(pd => {
       this.localPhysicalDrawings$.next(pd);
     });
     this.showBusy$ = new BehaviorSubject(true);
@@ -66,13 +71,11 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
     if (matched.length > 0) {
       e.isValid = false;
-      e.errorText = "This drawing Name & Code have already been used";
+      e.errorText = this.translocoService.translate('takeoff.drawingPopup.uniqueDrawingName');
     }
     else if (name === '') {
       e.isValid = false;
     }
-
-    this.isValid = e.isValid;
   }
 
   ngOnInit(): void {
@@ -124,7 +127,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   async save() {
     // Try to commit the current cell edit before saving
     return this.dataGrid.instance.saveEditData().then(async () => {
-      if (this.isValid && !(await this.anyDeletedDrawingsInUse())) {
+      if (!this.dataGrid.instance.hasEditData() && !(await this.anyDeletedDrawingsInUse())) {
         this.onSave.emit(this.localPhysicalDrawings$.value);
         this.onClose.emit();
       }
@@ -132,24 +135,21 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   cancel() {
+    //this.dataGrid.instance.cancelEditData();
     this.onClose.emit();
   }
 
-  async deleteRow(data, event) {
-    event.stopPropagation();
+  async deleteRow(e: any, event) {
+    this.dataGrid.instance.saveEditData(); // Commit any changes to the current row first
 
-    // Commit any changes to the current row first
-    this.dataGrid.instance.saveEditData();
+    if (!await this.checkIfDrawingInUse(e.row.data, false)) {
+      const localDrawings = this.localPhysicalDrawings$.value;
+      const targetIndex = localDrawings.findIndex(drawing => drawing.id === e.row.data.id);
+      localDrawings.splice(targetIndex, 1);
+      this.localPhysicalDrawings$.next([...localDrawings]);
 
-    const rowIndex = data.row.rowIndex;
-    const drawing: PhysicalDrawing = this.localPhysicalDrawings$.value[rowIndex];
-    if (!await this.checkIfDrawingInUse(drawing, false)) {
-      const pd = this.localPhysicalDrawings$.value;
-      pd.splice(rowIndex, 1);
-      this.localPhysicalDrawings$.next([...pd]);
-
-      this.dataGrid.instance.deleteRow(rowIndex);
-      this.deletedDrawings.push(drawing);
+      this.dataGrid.instance.deleteRow(e.row.rowIndex);
+      this.deletedDrawings.push(e.row.data);
     }
   }
 
@@ -189,12 +189,12 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
         if (drawingInUse) {
           if (saving) {
-            alert('You cannot remove drawing "' + drawing.name + '" because there are takeoffs already associated with it.',
-              'Remove Drawing');
+            alert(this.translocoService.translate('takeoff.drawingPopup.removeSavedDrawingFirstPart') + ` "${drawing.name}" ` +
+            this.translocoService.translate('takeoff.drawingPopup.removeSavedDrawingSecondPart'),
+            this.translocoService.translate('takeoff.drawingPopup.removeDrawing'));
           }
           else {
-            alert('You cannot remove this drawing because there are takeoffs already associated with it.',
-              'Remove Drawing');
+            alert(this.translocoService.translate('takeoff.drawingPopup.removeInUseDrawing'), this.translocoService.translate('takeoff.drawingPopup.removeDrawing'));
           }
         }
       }

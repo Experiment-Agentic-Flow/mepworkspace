@@ -14,7 +14,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { TwinePersistConfig } from '../../config/models/TwinePersistConfig';
 import { HttpClientModule } from '@angular/common/http';
 import { SelectEstimateItems, AddEstimateItem, ClearEstimateItemsState } from './estimate-items.actions';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../estimate-items/models/dto/estimate-item';
 
 interface TestSchema {
   estimateItems: EstimateItemsState;
@@ -34,7 +34,7 @@ describe('EstimateItemsFacade', () => {
     auditType: string = 'Takeoff',
     primaryPayload: string = '[]',
     secondaryPayload: string = ''
-  ): EstimateItemDto => ({
+  ): MEPAuditViewEstimateItemDto => ({
     groupId,
     groupOrder,
     itemId,

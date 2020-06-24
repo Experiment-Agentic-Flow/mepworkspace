@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectlaborComponent } from './directlabor.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
+import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import {CommonModule} from '@angular/common';
@@ -43,9 +43,9 @@ describe('DirectlaborComponent', () => {
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
     config: {
-      availableLangs: ['en-GB', 'en-US'],
+      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: true
     },
     getActiveLang() {},
     langChanges$: of()
@@ -53,12 +53,15 @@ describe('DirectlaborComponent', () => {
 
   @Component({ template: '', selector: 'mep-blendedrate' })
   class BlendedRateMockComponent {
-    @Input() currencySymbol$;;
+    @Input() currencySymbol$;
+    @Input() getValidValue: (newValue: any) => number;
+    @Input() currency$: Observable<string>;
   }
 
   @Component({ template: '', selector: 'mep-crewrate' })
   class CrewRateMockComponent {
     @Input() currencySymbol$;
+    @Input() getValidValue: (newValue: any) => number;
   }
 
   closeoutFacadeStub = <any> {
@@ -102,6 +105,10 @@ describe('DirectlaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('getLanguage should return en-US when set as current language', () => {
+    expect(component.getLanguage()).toEqual("en-US");
+  });
+
   it('should emit with switchLaborRate', () => {
 
     spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake( (e, p) => {});
@@ -109,6 +116,16 @@ describe('DirectlaborComponent', () => {
     spyOn(component.saveLabor, 'emit');
 
     component.switchLaborRate( {value: 1} );
+    expect(component.saveLabor.emit).toHaveBeenCalled();
+  });
+
+  it('should still emit with switchLaborRate if value is not 1', () => {
+
+    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake( (e, p) => {});
+    component.laborModel = dummyPayload;
+    spyOn(component.saveLabor, 'emit');
+
+    component.switchLaborRate( {value: -1} );
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
@@ -162,6 +179,38 @@ describe('DirectlaborComponent', () => {
     fixture.detectChanges();
 
     expect(translationSpy).toHaveBeenCalledTimes(2);
+  });
+
+  describe('onGetValidValue()', () => {
+
+    it('should return 0 if input is null', () => {
+      const mockInputValue = null;
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(0);
+    });
+
+    it('should return 0 if input is non-numeric', () => {
+      const mockInputValue = 'string';
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(0);
+    });
+
+    it('should return 0 if input is negative', () => {
+      const mockInputValue = -42;
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(0);
+    });
+
+    it('should return valid value if input is valid', () => {
+      const mockInputValue = 12;
+      const result = component.onGetValidValue(mockInputValue);
+      fixture.detectChanges();
+      expect(result).toEqual(12);
+    });
+
   });
 
 });

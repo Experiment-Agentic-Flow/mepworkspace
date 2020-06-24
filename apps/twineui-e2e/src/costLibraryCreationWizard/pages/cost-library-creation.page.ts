@@ -375,7 +375,6 @@ export class CostLibraryCreationPage {
   };
 
   public async addNewCC(newName: string = generateUniqueName(4)) {
-    await browser.sleep(3000);
     await this.costCenterInputText.sendKeys(newName);
     await this.getCCTextInputBar();
     await this.clickAddCostCenterOption();
@@ -414,8 +413,6 @@ export class CostLibraryCreationPage {
   };
 
   public async getCostCenterErrorString(): Promise<string> {
-    // await this.costCenterInputText.click();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     return await this.costCenterError.getText();
   };
 

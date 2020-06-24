@@ -22,7 +22,7 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "1",
+            fittingEntryId: "081",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
@@ -31,14 +31,15 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 34.00,
-            unitPrice: 17.80,
+            unitPrice: 2999.99,
             discountMultiplier: 1.000,
-            unitLabor: 1.185,
-            netPrice: 17.80
+            unitLabor: 1.027,
+            netPrice: 2999.99,
+            catalog: 'e2e'
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: "081",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -47,14 +48,15 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 129.00,
-            unitPrice: 17.80,
+            unitPrice: 2999.99,
             discountMultiplier: 1.000,
-            unitLabor: 1.185,
-            netPrice: 17.80
+            unitLabor: 1.027,
+            netPrice: 2999.99,
+            catalog: 'e2e'
         },
         {
             id: '2',
-            fittingEntryId: "1",
+            fittingEntryId: "081",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
@@ -63,14 +65,15 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             itemName: 'CS 90 LR Elbow STD',
             sizeId: '4',
             quantity: 129.00,
-            unitPrice: 60.65,
-            unitLabor: 3.630,
+            unitPrice: 4589.99,
+            unitLabor: 2.333,
             discountMultiplier: 1.000,
-            netPrice: 60.65
+            netPrice: 4589.99,
+            catalog: 'e2e'
         },
         {
             id: '3',
-            fittingEntryId: "3",
+            fittingEntryId: "082",
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
@@ -82,7 +85,8 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
             unitPrice: 120.50,
             unitLabor: 0.683,
             discountMultiplier: 1.000,
-            netPrice: 120.50
+            netPrice: 120.50,
+            catalog: 'e2e'
         },
     ]
 

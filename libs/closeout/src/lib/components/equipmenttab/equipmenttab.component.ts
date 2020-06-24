@@ -1,11 +1,13 @@
-import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
-import { LicenseFacade, CloseoutFacade } from '@hcworkspace/persist';
+import { Component, Output, EventEmitter, Input, ViewChild, OnInit } from '@angular/core';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/data-models/estimate-models';
+import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/hcui/closeout/data-access';
+import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-equipmenttab',
@@ -13,12 +15,13 @@ import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspac
   styleUrls: ['./equipmenttab.component.scss'],
   providers: [GridRowManagerService]
 })
-export class EquipmenttabComponent {
+export class EquipmenttabComponent implements OnInit {
 
   @ViewChild('equipmentGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
-  
+  @Input() currency$: Observable<string>;
+
   private _payloadModel: EquipmentPayloadModel;
   @Input() set payloadModel(updatedPayload) {
     if (!this._payloadModel){
@@ -38,12 +41,20 @@ export class EquipmenttabComponent {
   }
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
-  rateTypesData: string[] = [...Object.values(RateType)];
+  rateTypesData: {key: RateType; value: string}[];
+
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+  rentalEquipmentColumnWidths = {
+    en: { initialTotal: 100, tax: 60, overhead: 100, markup: 85, total: 100 },
+    de: { initialTotal: 132, tax: 71, overhead: 123, markup: 95, total: 123 },
+    fr: { initialTotal: 100, tax: 72, overhead: 100, markup: 102, total: 100 }
+  };
+  currentColumnWidths;
 
   constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade,
-    private gridService: GridRowManagerService<EquipmentViewModel>) {
+    private gridService: GridRowManagerService<EquipmentViewModel>, private translocoService: TranslocoService) {
 
-    // Multiple users editing the same list of items will keep overwiting each others changes as we only 
+    // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapshot of state without updating from the server.
     this.gridService.rowAdded$.subscribe((addedItem) => {
       this.save.emit(this.generatePayload(addedItem));
@@ -55,11 +66,22 @@ export class EquipmenttabComponent {
       deletedItem.delete = true;
       this.save.emit(this.generatePayload(deletedItem));
     });
+
+    this.setRateTypes();
   }
+
+  private setRateTypes() {
+​    this.rateTypesData = [
+​      { key: RateType.Hourly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.hours') },
+​      { key: RateType.Daily, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.days')},
+      { key: RateType.Weekly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.weeks')},
+      { key: RateType.Monthly, value: this.translocoService.translate('closeout.rentalEquipmentTab.rateTypeList.months')},
+​    ];
+  ​}
 
   private generatePayload(item: EquipmentViewModel) {
     const targetIndex = this._payloadModel.equipmentList.findIndex(x => x.id == item.id);
-    
+
     if (targetIndex === -1) {
       this._payloadModel.equipmentList.push(item);
     }
@@ -67,6 +89,10 @@ export class EquipmenttabComponent {
       this._payloadModel.equipmentList[targetIndex] = item;
     }
     return this._payloadModel;
+  }
+
+  ngOnInit() {
+    this.currentColumnWidths = this.determineColumnWidths();
   }
 
   ngAfterViewInit() {
@@ -94,7 +120,7 @@ export class EquipmenttabComponent {
       adjustedTotal: 0,
       delete: false
     }
-    
+
     this.gridService.initialize(this.dataGrid, config, this._payloadModel.equipmentList);
   }
 
@@ -115,5 +141,18 @@ export class EquipmenttabComponent {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
     }
+  }
+
+  determineColumnWidths(): object {
+    const language = this._getBrowserCultureLang().toLowerCase();
+    let dashIndex = language.indexOf('-');
+
+    let baseLang = dashIndex == -1 ? language : language.substr(0,dashIndex);
+    let currentLangWidths = this.rentalEquipmentColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
+
+    if(currentLangWidths == null || currentLangWidths == undefined) {
+      currentLangWidths = this.rentalEquipmentColumnWidths.en; // english default
+    }
+    return currentLangWidths;
   }
 }

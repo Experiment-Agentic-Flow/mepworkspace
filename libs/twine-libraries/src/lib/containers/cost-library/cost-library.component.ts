@@ -3,23 +3,23 @@ import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 // TODO: Add common to paths
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { LibraryDto } from "apps/twineui/src/app/dto/library";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { CostVM } from "apps/twineui/src/app/viewModel/cost";
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
-import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
-import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { LibraryData as LibraryDataVM } from "libs/twine-libraries/src/lib/models/viewmodel/librarydata";
+import { LibraryDataDto } from "@hcworkspace/twine-persist";
+import { LibraryDto } from "@hcworkspace/twine-persist";
+import { CostCenterDto } from "@hcworkspace/twine-persist";
+import { Cost as CostVM } from "libs/twine-libraries/src/lib/models/viewmodel/cost";
+import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costcenter';
+import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
+import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
+import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
+import { WbsTypeDto } from "@hcworkspace/twine-persist"
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
+import { JsonPatch } from '@hcworkspace/twine-persist';
+import { WbsTypeService } from '@hcworkspace/twine-persist';
+import { WbsService } from '@hcworkspace/twine-persist';
+import { CostLibraryService } from '@hcworkspace/twine-persist';
+import { CosttypeService } from '@hcworkspace/twine-persist';
+import { CostCenterService } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
 import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
@@ -28,12 +28,12 @@ import { forkJoin, throwError } from 'rxjs';
 import { catchError } from "rxjs/operators";
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { WbsDto } from '@hcworkspace/twine-persist';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
-import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
+import { ItemFieldNames } from '@hcworkspace/twine-persist';
+import { UnitDto } from "@hcworkspace/twine-persist";
+import { UnitService } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -797,7 +797,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   onModalChanged(open: boolean) {
     this.focusOutHideSidePanel = !open;
     if (!open) {
-      document.getElementById("closeButton").focus();
+      const elem = document.getElementById("closeButton");
+      if (elem)
+        elem.focus();
     }
   }
 }

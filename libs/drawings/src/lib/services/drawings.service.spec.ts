@@ -161,6 +161,60 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateDrawingOrder', () => {
+      it('should send a patch request to replace drawing order', () => {
+        const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+        const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const subject: DrawingsService = TestBed.get(DrawingsService);
+        subject.updateDrawingOrder('drawing-1', 5).subscribe(drawings => { });
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/order', value: 5 }]);
+
+        req.flush([]);
+      });
+    });
+
+    describe('updateDrawingScale', () => {
+      it('should send a patch request to replace drawing scale', () => {
+        const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+        const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const subject: DrawingsService = TestBed.get(DrawingsService);
+        subject.updateDrawingScale('drawing-1', 5).subscribe(drawings => { });
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/scaleId', value: 5 }]);
+
+        req.flush([]);
+      });
+    });
+
+    describe('updateDrawingRotation', () => {
+      it('should send a patch request to replace drawing rotation', () => {
+        const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+        const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
+        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+        const subject: DrawingsService = TestBed.get(DrawingsService);
+        subject.updateDrawingRotation('drawing-1', 5).subscribe(drawings => { });
+
+        const req = httpTestingController.expectOne('http://service/drawings/drawing/drawing-1');
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/rotation', value: 5 }]);
+
+        req.flush([]);
+      });
+    });
+
     describe('deleteDrawing', () => {
       it('should call the delete drawing endpoint using the DELETE request method', () => {
         const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);

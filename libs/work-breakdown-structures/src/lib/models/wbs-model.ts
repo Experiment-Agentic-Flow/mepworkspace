@@ -1,8 +1,8 @@
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
+import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
 import { TextInputLogic, TextInputComponent } from "@hcworkspace/twine-libraries";
-import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
-import { WbsHierarchyDto } from "apps/twineui/src/app/dto/wbshierarchy";
-import { WbsTypeDto } from "apps/twineui/src/app/dto/wbstype";
+import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
+import { WbsHierarchyDto } from "@hcworkspace/twine-persist";
+import { WbsTypeDto } from "@hcworkspace/twine-persist";
 
 export class EditingWbsRow {
   wbs: WbsVM;

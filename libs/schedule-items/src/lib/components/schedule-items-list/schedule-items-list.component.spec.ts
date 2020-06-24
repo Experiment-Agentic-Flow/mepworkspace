@@ -26,7 +26,8 @@ describe('ScheduleItemsListComponent', () => {
       initialize: () => { },
       setDataSource: () => { },
       deleteRow: null,
-      addRow: null
+      addRow: null, 
+      setCellToFocus: () => {}
     };
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return {}; },
@@ -185,7 +186,19 @@ describe('ScheduleItemsListComponent', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
-      const creatingArgs = { customItem: null, text: ' new item  ' };
+      const creatingArgs = { 
+        customItem: null, 
+        text: ' new item  ', 
+        element: {
+          closest: (x) => { 
+            return { 
+              getAttribute: (x) => {
+                return 0; 
+              } 
+            }
+          }
+        } 
+      };
       subject.lookupColumnOptions.onCustomItemCreating(creatingArgs);
 
       expect(subject.itemTypes[1].name).toEqual('new item');
@@ -198,7 +211,19 @@ describe('ScheduleItemsListComponent', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
-      const creatingArgs = { customItem: null, text: '' };
+      const creatingArgs = { 
+        customItem: null, 
+        text: '',
+        element: {
+          closest: (x) => { 
+            return { 
+              getAttribute: (x) => {
+                return 0; 
+              } 
+            }
+          }
+        }  
+      };
       subject.lookupColumnOptions.onCustomItemCreating(creatingArgs);
 
       expect(subject.itemTypes.length).toEqual(1);
@@ -215,7 +240,19 @@ describe('ScheduleItemsListComponent', () => {
       const subject = fixture.componentInstance;
 
       // Act
-      subject.lookupColumnOptions.onCustomItemCreating({ text: 'new-item-type' }) // Mock the selection of a new item type.
+      subject.lookupColumnOptions.onCustomItemCreating(
+        { text: 'new-item-type', 
+          element: {
+            closest: (x) => { 
+              return { 
+                getAttribute: (x) => {
+                  return 0; 
+                } 
+              }
+            }
+          }  
+      });
+       // Mock the selection of a new item type.
       const newItemTypeId = subject.itemTypes[0].id;
       gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item', itemTypeId: newItemTypeId });
 

@@ -4,7 +4,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, Input } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LaborPricingModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('FinallaborComponent', () => {
   let component: FinallaborComponent;
@@ -32,5 +32,11 @@ describe('FinallaborComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit on onLaborChanged', () => {
+    let laborSpy = spyOn(component.laborChanged, 'emit');
+    component.onLaborChanged(null);
+    expect(laborSpy).toHaveBeenCalledWith(null);
   });
 });

@@ -12,6 +12,7 @@ import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper
 import { PricedItemsGridColumns, PricedItemsPage } from "../../summary/pricedItems/pages/priced-items.page";
 import { GroupingDropDownList } from "../../summary/pricedItems/pages/grouping-drop-down-list.page";
 import { browser } from "protractor";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec02 - Systems - Edit Predefined System Tests', () => {
     const estimateName = generateUniqueName('EditPredefinedSystemTests');
@@ -20,13 +21,14 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
     const ticksheetPage = new TicksheetPage();
     const groupingDropDownList = new GroupingDropDownList();
     const pricedItemsPage = new PricedItemsPage();
+    const estimateSetupPage = new EstimateSetupPage();
     const drawingName = 'E1.1 - Trimble WCO';
 
     beforeAll(async (done) => {
         await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
-        await drawingsPage.clickSelectSystemButton();
+        await estimateSetupPage.clickSystemsLink();
         await addSystems(['Chilled Water (Return)']);
         done();
     })

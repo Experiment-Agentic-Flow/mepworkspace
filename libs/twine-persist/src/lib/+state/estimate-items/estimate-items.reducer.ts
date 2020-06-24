@@ -15,6 +15,7 @@ export const ESTIMATEITEMS_FEATURE_KEY = 'estimateItems';
 export interface EstimateItemsState {
   item: any;
   error?: EstimateError; // last none error (if any)
+  deletedEstimateItemId?: string;
 }
 
 export interface EstimateItemsPartialState {
@@ -62,7 +63,24 @@ export function estimateItemsReducer(state: EstimateItemsState = initialEstimate
     case EstimateItemsActionTypes.ClearEstimateItemsState: {
       state = {
         ...initialEstimateItemsState
-      }
+      };
+      break;
+    }
+
+    case EstimateItemsActionTypes.EstimateItemDeleted: {
+      state = {
+        ...state,
+        deletedEstimateItemId: action.payload.itemId
+      };
+      break;
+    }
+
+    case EstimateItemsActionTypes.DeleteEstimateItemError: {
+      state = {
+        ...state,
+        error: new EstimateError('delete', action.payload.error)
+      };
+      break;
     }
   }
   return state;

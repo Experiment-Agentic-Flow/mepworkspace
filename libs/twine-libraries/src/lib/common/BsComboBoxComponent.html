@@ -5,7 +5,7 @@
         <div [id]="id" class="dropdown" (focusout)="onFocusOut()" [style.backgroundColor]="backgroundColor"
             (keyup)="onKeyUp($event)">
             <button id="{{id}}Button" class="dropdown-toggle bs-combo"
-                [ngClass]="['comboClass', disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
+                [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
                 [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
                 [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
                 (click)="onClick()" (focus)="onFocus()">
@@ -63,7 +63,7 @@
                             </div>{{item.text}} <span *ngIf="item?.childList?.length > 0">:</span>
                             <span *ngIf="isHierarchyAvailable && item?.childList?.length <= 0" class="flexColumnStatic"
                                 style="height: 20px; width: 25px;">
-                                <mat-icon [hidden]="item != parent_Selected" svgIcon="wizard:tickmark"
+                                <mat-icon [hidden]="item != selectedItem" svgIcon="wizard:tickmark"
                                     class="dropdown-selectedTick"></mat-icon>
                             </span>
                         </a>
@@ -88,7 +88,7 @@
                                         <i [ngClass]="'ticons ticons-library_books'"></i>
                                     </div>{{child.text}}
                                     <span class="flexColumnStatic" style="height: 20px; width: 25px;">
-                                        <mat-icon [hidden]="child != child_Selected" svgIcon="wizard:tickmark"
+                                        <mat-icon [hidden]="child != childSelectedItem" svgIcon="wizard:tickmark"
                                             class="dropdown-selectedTick"></mat-icon>
                                     </span>
                                 </a>

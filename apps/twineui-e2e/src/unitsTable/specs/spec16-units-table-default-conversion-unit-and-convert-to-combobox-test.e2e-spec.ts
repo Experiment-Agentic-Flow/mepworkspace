@@ -19,8 +19,8 @@ describe("Unit type and system combobox and its impact on conversion section", (
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.expandUnits();
     await systemLevelTablePage.clickUnitsTable();
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[1]);
-    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[2], jsonUnitsTableData.expectedText.system[0]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[1]);
+    await unitsTablePage.addNewUnitWithDesiredTypeAndSystem(generateUniqueName(4), jsonUnitsTableData.expectedText.unitType[1], jsonUnitsTableData.expectedText.system[0]);
     await unitsTablePage.getUnitRowsCount();
     await unitsTablePage.getUnitTypeSelectedValue();
     await unitsTablePage.getUnitSystemSelectedValue();

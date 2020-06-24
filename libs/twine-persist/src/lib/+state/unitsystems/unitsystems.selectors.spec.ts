@@ -1,5 +1,5 @@
 import { unitsystemsQuery } from './unitsystems.selectors';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
+import { UnitSystemDto } from 'libs/twine-persist/src/lib/units/models/dto/unitsystem';
 
 describe('Unitsystems Selectors', () => {
   const ERROR_MSG = 'No Error Available';

@@ -42,8 +42,15 @@ describe('Sample advanced API performance test', () => {
     beforeAll(async () => {
         
         // 1st API call
-        let username1 = 'richo_hcui@mailinator.com';
-        let password1 = 'Trimble*1';
+        //let username1 = 'richo_hcui@mailinator.com';
+        //let password1 = 'Trimble*1';
+
+        // get the data from the json file
+        let json = await require('../../../common_e2e_files/test-data/logonTestData.json');
+            
+        // read the data from json file
+        let username1 = await json.HCUI_validLogon.HCUI_emailAddress;
+        let password1 = await json.HCUI_validLogon.HCUI_password;
 
         let url1 = E2E_API_URL + '/authentications/Authentication';
 

@@ -17,7 +17,7 @@ describe('Spec07 - Ungrouped Priced Items - Labor change total labor calculation
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "14",
+            fittingEntryId: "211",
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Carbon Steel',
@@ -32,7 +32,7 @@ describe('Spec07 - Ungrouped Priced Items - Labor change total labor calculation
             netPrice: 0.00,
         }, {
             id: '1',
-            fittingEntryId: "14",
+            fittingEntryId: "212",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
@@ -47,7 +47,7 @@ describe('Spec07 - Ungrouped Priced Items - Labor change total labor calculation
         },
         {
             id: '2',
-            fittingEntryId: "14",
+            fittingEntryId: "212",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
@@ -62,7 +62,7 @@ describe('Spec07 - Ungrouped Priced Items - Labor change total labor calculation
         },
         {
             id: '3',
-            fittingEntryId: "14",
+            fittingEntryId: "213",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
@@ -76,7 +76,7 @@ describe('Spec07 - Ungrouped Priced Items - Labor change total labor calculation
             netPrice: 9.34,
         }, {
             id: '4',
-            fittingEntryId: "22",
+            fittingEntryId: "214",
             systemName: 'Chilled Water (Return)',
             materialName: 'Wrot Copper',
             manufacturerName: 'Nibco',

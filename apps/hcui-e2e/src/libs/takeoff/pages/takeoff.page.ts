@@ -2,6 +2,7 @@ import { browser, by, promise, protractor, element } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
@@ -22,6 +23,8 @@ export class TakeoffPage {
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     takeoffMaterial = browser.element.all(by.css('.total-value')).last();
     takeoffLabour = browser.element.all(by.css('.total-title')).first();
+    takeoffLabourHrs =browser.element.all(by.css('.total-value')).first();
+    estimateSetupLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
     async enterDrawingName(drawingName: string): Promise<void> {
         await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
@@ -61,6 +64,10 @@ export class TakeoffPage {
         await this.menuButton.click();
     }
 
+    async clickEstimateSetupLink(): Promise<void> {
+        await this.estimateSetupLink.click();
+    }
+
     async clickDrawingsLink(waitForLoad = true) {
         await browser.actions().mouseMove(this.drawingsDropDownLink).perform();
         await this.drawingsDropDownLink.click();
@@ -98,8 +105,11 @@ export class TakeoffPage {
     }
 
     async navigateToDrawingsPage(): Promise<void> {
+        const estimateSetupPage = new EstimateSetupPage();
+        
         await this.clickMenuButton();
-        await this.clickDrawingsLink();
+        await this.clickEstimateSetupLink();
+        await estimateSetupPage.clickDrawingsLink();
     }
 
     async navigateToCloseoutPage(): Promise<void> {
@@ -117,6 +127,15 @@ export class TakeoffPage {
 
     async getTakeoffLabour(): Promise<string> {
         return await this.takeoffLabour.getText();
+    }
+
+    async getTakeoffLabourHrs(): Promise<string> {
+        return await this.takeoffLabourHrs.getText();
+    }
+
+    async validateTotalPriceLabourInTakeoff(totalPrice,totalLabour){
+        expect(await this.getTakeoffMaterial()).toContain(totalPrice);
+        expect(await this.getTakeoffLabourHrs()).toContain(totalLabour);
     }
 }
 

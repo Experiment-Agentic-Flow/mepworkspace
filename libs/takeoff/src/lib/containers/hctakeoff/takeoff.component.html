@@ -26,7 +26,7 @@
           (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);"
           [showTakeoffInstructions]="showTakeoffInstructions$ | async"
           [showScaleInstructions]="showScaleInstructions$ | async"
-          [currencySymbol$]="currencySymbol$" (currentlyEditingTicksheet)="onEditingTicksheet($event)">
+          [currencySymbol$]="currencySymbol$" [currency$]="currency$" (currentlyEditingTicksheet)="onEditingTicksheet($event)">
         </mep-takeoff-ticksheet>
 
         <div *ngIf="collapseVisible" class="ticksheetfooter">
@@ -102,11 +102,11 @@
 <div class="footer" *transloco="let t; read: 'takeoff.footer'">
   <div class="ticksheet-footer-controls">
     <div class="control-section section-totals">
-      <mep-ticksheet-totals [fullScreenTicksheet]="false" [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
+      <mep-ticksheet-totals [fullScreenTicksheet]="false" [currencySymbol$]="currency$" [align]="'horizontal'"></mep-ticksheet-totals>
     </div>
     <div class="control-section current-drawing-select">
       <div class="inner-container" style="width:260px;">
-        <div class="control-section-title">Current Drawing</div>
+        <div class="control-section-title">{{ t('currentDrawing') }}</div>
         <mep-drawing-select
           [manageDrawings]="false"
           [showUploadDrawing]="true"

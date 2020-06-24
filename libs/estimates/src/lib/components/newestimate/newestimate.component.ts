@@ -9,7 +9,8 @@ import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
 import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade, AuthFacade, LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-newestimate',
@@ -41,11 +42,19 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   estimates: Estimate[];
   buttonText: string;
   isUkLicense: boolean;
+  isCHLicense: boolean;
 
   translationEstimates: any;
   localizationLanguage = "en-US";
 
   region: Region;
+
+  measurementLookup = {
+    'US': MeasurementSystem.UsScale,
+    'UK': MeasurementSystem.MetricScale,
+    'CA': undefined,
+    'CH': MeasurementSystem.MetricScale
+  };
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -61,10 +70,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     parser: (value) => {
       const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
     }
-  }
+  };
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
+    private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
     private customerFacade: CustomerFacade) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
@@ -72,10 +81,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
-    this.mcaaLaborFeatureFlag$ = licenseFacade.featureMCAALabor$;
+    this.mcaaLaborFeatureFlag$ = estimateStateService.featureMCAALabor$;
 
-    licenseFacade.isUkLicenseFlag$.pipe(
+    estimateStateService.isUkLicense$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
+
+    estimateStateService.isCHLicense$.pipe(
+      take(1)).subscribe(result => this.isCHLicense = result);
 
     customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
 
@@ -85,7 +97,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.showDisabledMcaaLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
 
-        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense) {
+        if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense && !this.isCHLicense) {
           return true;
         }
         return false;
@@ -100,12 +112,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-              this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-            } else {
-              this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+            } else if(this.isCHLicense) {
+                this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+              } else {
+                this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
           }
-        };
+        }
 
         const showMcaaLaborUnits =
           (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaToken && !this.isExistingEstimate) || // new estimate and user has the feature flag and a token (expired or otherwise - expired token shows as disabled HON-1926)
@@ -117,7 +130,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (laborUnit === LaborUnits.MCAALabor && !showMcaaLaborUnits) {
             return false;
           }
-          if (laborUnit === LaborUnits.UKLabour) {
+          if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
             return false;
           }
           return true;
@@ -132,7 +145,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.estimateViewModelClone = { ...this.estimateViewModel };
     this.isExistingEstimate = this.estimateViewModelClone.id !== undefined;
-    this.isExistingEstimate ? this.buttonText = this.translationEstimates.saveEstimateButton : this.buttonText = this.translationEstimates.createEstimateButton;
+    this.buttonText = this.isExistingEstimate
+      ? this.translationEstimates.saveEstimateButton
+      : this.translationEstimates.createEstimateButton;
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile(() => this.alive)
@@ -143,10 +158,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-        this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+      } else if(this.isCHLicense) {
+        this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
+      this.estimateViewModel.measurementSystem = this.getMeasurementSystemFromRegion(this.region);
     }
 
     this.spyCreateEstimatePopupVisible();
@@ -216,13 +233,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
 
-    if (this.isUkLicense) {
-      this.estimateViewModel.currency = Currency.GBP;
-      this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
-    } else {
-      this.estimateViewModel.currency = Currency.USD;
-    }
+    this.setEstimateBasedOnRegion();
 
     if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
       this.estimateViewModel.mcaaLaborChosen = true;
@@ -289,12 +300,28 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     })
   }
 
+  setEstimateBasedOnRegion() {
+    if (this.isUkLicense) {
+      this.estimateViewModel.currency = Currency.GBP;
+      this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+    } else if (this.isCHLicense) {
+      this.estimateViewModel.currency = Currency.CHF;
+      this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+    } else {
+      this.estimateViewModel.currency = Currency.USD;
+    }
+    this.estimateViewModel.measurementSystem = this.estimateViewModel.measurementSystem || this.getMeasurementSystemFromRegion(this.region);
+  }
+
+  getMeasurementSystemFromRegion = (region: string) => this.measurementLookup[region];
+
+
   ngOnDestroy() {
     this.alive = false;
   }
 
   ngAfterViewInit() {
-    if (this.isUkLicense) {
+    if (this.isUkLicense || this.isCHLicense) {
       this.estimateForm.instance.itemOption("laborUnits", "visible", false);
       this.estimateForm.instance.itemOption("measurementSystem", "visible", false);
     }

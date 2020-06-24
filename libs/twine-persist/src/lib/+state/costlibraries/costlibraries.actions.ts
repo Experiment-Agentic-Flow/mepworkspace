@@ -1,7 +1,7 @@
 import { Action } from '@ngrx/store';
 import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
 import { JsonPatch } from '../../CrudService';
-import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
+import { LibraryDataDto } from 'libs/twine-persist/src/lib/costlibraries/models/dto/librarydata';
 
 export enum CostLibrariesActionTypes {
   LoadCostLibraries = '[Costlibraries] Load Costlibraries',

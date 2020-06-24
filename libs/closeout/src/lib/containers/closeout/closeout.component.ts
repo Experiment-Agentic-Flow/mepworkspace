@@ -1,6 +1,6 @@
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -9,7 +9,8 @@ import { Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
-import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
+import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
+import { watch } from 'rxjs-watcher';
 
 @Component({
   selector: 'mep-closeout',
@@ -72,7 +73,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute, private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService, private aptrinsic: AptrinsicService ) { }
 
   ngOnInit() {
-    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive),
+    watch('equipment', 900)
+    ).subscribe(x => {
+
       this.updatedEquipmentPayload = _.cloneDeep(x);
       this.equipmentState = x;
     });
@@ -192,7 +196,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'ge':
-        this.nextButtonText = 'Sub-contractors';
+        this.nextButtonText = this.translocoService.translate('closeout.header.subContractors');
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = true;
@@ -201,7 +205,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'subContractors':
-        this.nextButtonText = 'Final Pricing';
+        this.nextButtonText = this.translocoService.translate('closeout.header.finalPricing');
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -210,7 +214,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'final':
-        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonText = this.translocoService.translate('closeout.backToAllEstimates');
         this.nextButtonVisible = false;
         this.showLabor = false;
         this.showEquipment = false;
@@ -236,7 +240,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     const selectedPanel = this.selectedPanel;
     switch (selectedPanel) {
       case 'equipment':
-        this.nextButtonText = 'Sub-contractors';
+        this.nextButtonText = this.translocoService.translate('closeout.header.subContractors');
         this.selectedPanel = 'ge';
         this.showLabor = false;
         this.showEquipment = false;
@@ -246,7 +250,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'ge':
-        this.nextButtonText = 'Final Pricing';
+        this.nextButtonText = this.translocoService.translate('closeout.header.finalPricing');
         this.selectedPanel = 'subContractors';
         this.showLabor = false;
         this.showEquipment = false;
@@ -256,7 +260,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         break;
 
       case 'subContractors':
-        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonText = this.translocoService.translate('closeout.backToAllEstimates');
         this.nextButtonVisible = false;
         this.selectedPanel = 'final';
         this.showLabor = false;
@@ -298,7 +302,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   onDataChange(e) {
     this.aptriniscHandleDataChange(e);
-    this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
+    this.closeoutFacade.updateTotals(this.finalPricingPayloadModel);
   }
 
   onFocusInAction(e: any) {
@@ -496,6 +500,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   // ** end aptrinsic
 
   ngOnDestroy() {
+    // Ensure pricing data is not preserved on state when going estimate1 -> estimates -> new estimate
+    this.closeoutFacade.resetFinalPricing();
     this.alive = false;
   }
 

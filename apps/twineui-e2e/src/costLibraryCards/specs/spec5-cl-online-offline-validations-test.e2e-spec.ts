@@ -16,7 +16,7 @@ describe("CL online/offline validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
     await itemsPage.clickBreadCrumb();
   });
 
@@ -33,7 +33,12 @@ describe("CL online/offline validations", () => {
     expect(await costLibraryCardsPage.getMoreMenuOptions(0)).toEqual(jsonCostLibraryCardsData.libraryMoreMenu.online);
   });
 
-  it("Test03 - The user can take a Cost Library offline by clicking on the Disable Library Sharing option from the more menu ", async () => {
+  it("Test03 - User should still stay in the current page on refreshing the application", async () => {
+    await browser.refresh();
+    expect(await costLibraryCardsPage.getMoreMenuOptions(0)).toEqual(jsonCostLibraryCardsData.libraryMoreMenu.online);
+  });
+
+  it("Test04 - The user can take a Cost Library offline by clicking on the Disable Library Sharing option from the more menu ", async () => {
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);
     expect(await costLibraryCardsPage.isStatusOfANewlyCreatedCLOnline()).toBe(false);

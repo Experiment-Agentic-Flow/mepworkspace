@@ -116,5 +116,6 @@ export const drawingsQuery = {
   getAllUoMs,
   getSelectedUoMId,
   getSelectedUoM,
-  getIsDigitalDrawing
+  getIsDigitalDrawing,
+  getLoadedUoMs
 };

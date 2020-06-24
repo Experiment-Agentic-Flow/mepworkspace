@@ -11,14 +11,14 @@ import { WbsComponent } from './wbs.component';
 import { TwineCommonModule, TextInputComponent, SidePanelComponent } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
+import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { EditingWbsRow } from '../../models/wbs-model';
 import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsTypeDto } from '@hcworkspace/twine-persist';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -416,97 +416,97 @@ describe('WbsComponent', () => {
      { id: '2', parentWorkBreakDownTypeId: '1', name: 'Account Codes', lastModified: new Date(), lastModifiedBy: 'user 1' } as WbsTypeEntity];
 
     wbs = {
-      id: '1', 
-      libraryId: '1', 
-      code: "0102", 
-      name: "Test1", 
-      quantity: '', 
-      unit: '', 
-      parentWorkBreakDownId: null, 
-      workBreakDownTypeId: '2', 
-      lastModified: new Date(), 
-      lastModifiedBy: 'me', 
-      createdBy: 'me', 
+      id: '1',
+      libraryId: '1',
+      code: "0102",
+      name: "Test1",
+      quantity: '',
+      unit: '',
+      parentWorkBreakDownId: null,
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      createdBy: 'me',
       created: new Date()
     } as WbsEntity;
     all.push(wbs);
 
     wbs = {
-      id: '2', 
-      libraryId: '1', 
-      code: "0101", 
-      name: "Test2", 
-      quantity: '', 
-      unit: '', 
-      parentWorkBreakDownId: null, 
-      workBreakDownTypeId: '2', 
-      lastModified: new Date(), 
-      lastModifiedBy: 'me', 
-      createdBy: 'me', 
+      id: '2',
+      libraryId: '1',
+      code: "0101",
+      name: "Test2",
+      quantity: '',
+      unit: '',
+      parentWorkBreakDownId: null,
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      createdBy: 'me',
       created: new Date()
     } as WbsEntity;
     all.push(wbs);
 
     wbs = {
-      id: '3', 
-      libraryId: '1', 
-      code: "010A", 
-      name: "Test3", 
-      quantity: '', 
-      unit: '', 
-      parentWorkBreakDownId: null, 
-      workBreakDownTypeId: '2', 
-      lastModified: new Date(), 
-      lastModifiedBy: 'me', 
-      createdBy: 'me', 
+      id: '3',
+      libraryId: '1',
+      code: "010A",
+      name: "Test3",
+      quantity: '',
+      unit: '',
+      parentWorkBreakDownId: null,
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      createdBy: 'me',
       created: new Date()
     } as WbsEntity;
     all.push(wbs);
 
     wbs = {
-      id: '4', 
-      libraryId: '1', 
-      code: "0103", 
-      name: "Test4", 
-      quantity: '', 
-      unit: '', 
-      parentWorkBreakDownId: null, 
-      workBreakDownTypeId: '2', 
-      lastModified: new Date(), 
-      lastModifiedBy: 'me', 
-      createdBy: 'me', 
+      id: '4',
+      libraryId: '1',
+      code: "0103",
+      name: "Test4",
+      quantity: '',
+      unit: '',
+      parentWorkBreakDownId: null,
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      createdBy: 'me',
       created: new Date()
     } as WbsEntity;
     all.push(wbs);
 
     wbs = {
-      id: '5', 
-      libraryId: '1', 
-      code: "", 
-      name: "Test6", 
-      quantity: '', 
-      unit: '', 
-      parentWorkBreakDownId: null, 
-      workBreakDownTypeId: '2', 
-      lastModified: new Date(), 
-      lastModifiedBy: 'me', 
-      createdBy: 'me', 
+      id: '5',
+      libraryId: '1',
+      code: "",
+      name: "Test6",
+      quantity: '',
+      unit: '',
+      parentWorkBreakDownId: null,
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      createdBy: 'me',
       created: new Date()
     } as WbsEntity;
     all.push(wbs);
 
     wbs = {
-      id: '6', 
-      libraryId: '1', 
-      code: "", 
-      name: "Test5", 
-      quantity: '', 
-      unit: '', 
-      parentWorkBreakDownId: null, 
-      workBreakDownTypeId: '2', 
-      lastModified: new Date(), 
-      lastModifiedBy: 'me', 
-      createdBy: 'me', 
+      id: '6',
+      libraryId: '1',
+      code: "",
+      name: "Test5",
+      quantity: '',
+      unit: '',
+      parentWorkBreakDownId: null,
+      workBreakDownTypeId: '2',
+      lastModified: new Date(),
+      lastModifiedBy: 'me',
+      createdBy: 'me',
       created: new Date()
     } as WbsEntity;
     all.push(wbs);
@@ -519,9 +519,9 @@ describe('WbsComponent', () => {
     //component.wbses.forEach(w => console.log(w.code + " " + w.name));
     expect(component.wbses[0].wbs.id).toBe("6");
     expect(component.wbses[1].wbs.id).toBe("5");
-    expect(component.wbses[2].wbs.id).toBe("2");
-    expect(component.wbses[3].wbs.id).toBe("1");
-    expect(component.wbses[4].wbs.id).toBe("4");
-    expect(component.wbses[5].wbs.id).toBe("3");
+    expect(component.wbses[2].wbs.id).toBe("3");
+    expect(component.wbses[3].wbs.id).toBe("2");
+    expect(component.wbses[4].wbs.id).toBe("1");
+    expect(component.wbses[5].wbs.id).toBe("4");
   });
 });

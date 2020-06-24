@@ -27,6 +27,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       isPriceUpdateAvailable$: of(),
       datePriceUpdateAvailable$: of(),
       isUKLicense$: of(false),
+      isEUContent$: of(false),
       luckinsDatePriceUpdateAvailable$: of(false),
       isLuckinsPriceUpdateAvailable$: of(false),
       isLuckinsPriceUpdateSuccess$: of(false),
@@ -70,7 +71,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     it('should always display the price update notification box once a pricing update has occured for a US license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
-      stateService.isUKLicense$ = of(false);
+      stateService.isEUContent$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -94,10 +95,10 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(infoBoxStub.visible).toBeTruthy();
     });
 
-    it('should always display the price update notification box if a price update is available for a UK license', () => {
+    it('should always display the price update notification box if a price update is available for a UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
-      stateService.isUKLicense$ = of(true);
+      stateService.isEUContent$ = of(true);
       stateService.isLuckinsPriceUpdateAvailable$ = of(true);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -138,7 +139,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
       stateService.luckinsDatePriceUpdateAvailable$ = of(null);
-      stateService.isUKLicense$ = of(false);
+      stateService.isEUContent$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
@@ -155,7 +156,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
       stateService.luckinsDatePriceUpdateAvailable$ = of(null);
-      stateService.isUKLicense$ = of(false);
+      stateService.isEUContent$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
@@ -183,7 +184,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
-      stateService.isUKLicense$ = of(false);
+      stateService.isEUContent$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
@@ -199,7 +200,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
     it('should display a message that the prices are up to date when the price update was succesfull for luckins items', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(true);
+      stateService.isEUContent$ = of(true);
       stateService.isLuckinsPriceUpdateAvailable$ = of(true);
       stateService.luckinsDatePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
       stateService.isLuckinsPriceUpdateSuccess$ = of(true);
@@ -254,7 +255,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
     it('should display a message that the prices failed to update when the price update fails for luckins items', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(true);
+      stateService.isEUContent$ = of(true);
       stateService.isLuckinsPriceUpdateAvailable$ = of(true);
       stateService.luckinsDatePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
       stateService.isLuckinsPriceUpdateFailed$ = of(true);
@@ -332,7 +333,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
     it('should return datePriceUpdateAvailable if it is a US license', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(false);
+      stateService.isEUContent$ = of(false);
       const expectedDate = new Date("12/12/12");
       stateService.datePriceUpdateAvailable$ = of(expectedDate);
       stateService.luckinsDatePriceUpdateAvailable$ = of(null);
@@ -351,9 +352,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(resultDate).toEqual(expectedDate);
     });
 
-    it('should return luckinsDatePriceUpdateAvailable if it is a UK license', () => {
+    it('should return luckinsDatePriceUpdateAvailable if it is a UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(true);
+      stateService.isEUContent$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(null);
       const expectedDate = new Date("12/12/12");
       stateService.luckinsDatePriceUpdateAvailable$ = of(expectedDate);
@@ -374,7 +375,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
     it('should return isPriceUpdateAvailable if it is a US license', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(false);
+      stateService.isEUContent$ = of(false);
       const expected = true;
       stateService.isPriceUpdateAvailable$ = of(expected);
       stateService.isLuckinsPriceUpdateAvailable$ = of(null);
@@ -393,9 +394,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(isPriceUpdateAvailable).toEqual(expected);
     });
 
-    it('should return isLuckinsPriceUpdateAvailable if it is a UK license', () => {
+    it('should return isLuckinsPriceUpdateAvailable if it is a UK/CH license', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isUKLicense$ = of(true);
+      stateService.isEUContent$ = of(true);
       const expected = true;
       stateService.isPriceUpdateAvailable$ = of(null);
       stateService.isLuckinsPriceUpdateAvailable$ = of(expected);

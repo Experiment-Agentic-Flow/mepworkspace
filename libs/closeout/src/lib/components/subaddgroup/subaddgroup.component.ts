@@ -1,8 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { NewContractPayloadModel, SubContractorGroup, ContractPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { NewContractPayloadModel, SubContractorGroup, ContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-subaddgroup',
@@ -31,15 +31,6 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
     overhead: 0,
     calculated: false,
     subContractors: null,
-    // subContractors: [
-    //   {
-    //     id: null,
-    //     name: '[Add Quote]',
-    //     using: false,
-    //     lumpSum: 0,
-    //     deleted: false
-    //   }
-    // ],
     total: 0,
     deleted: false
   }

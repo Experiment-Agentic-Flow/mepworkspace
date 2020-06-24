@@ -1,0 +1,140 @@
+<div class="row" *transloco="let t; read: 'estimates.viewManager'">
+  <div class="col">
+    <div [id]="id" class="dropdown" style="border: 1px solid #E2E2E7; background-color: white" (focusout)="onFocusOut($event)">
+
+      <button id="{{id}}Button" class="dropdown-toggle bs-combo pl-3 pr-3 bs-combo-no-border" data-toggle="dropdown"
+        style="background-color: white; color: #363545" [style.border-bottom]="borderBottom" 
+        [style.width]="width" [style.height]="height" (focus)="onFocus()" (click)="toggleMenu()">
+
+        <div class="centerVertical row">
+          <!-- Text -->
+          <div id="{{id}}Sel" class="useEllipses col" style="font-size: 14px; text-align: left; width: 100%; padding-left: 0">
+            <span *ngIf="!selectedItem" class="placeholder-text">{{placeholder}}</span>
+            <span *ngIf="selectedItem" class="selected-text" [title]="selectedItem.text">{{selectedItem.text}}</span>
+          </div>
+
+          <span *ngIf="edited" id='edited' class="col-auto">{{t('edited')}}</span>
+
+          <!-- Right icon -->
+          <div id="tick-icon" style="cursor: pointer;">
+            <i [ngClass]="'ticons ticons-' + icon" class="vm-icon"></i>
+          </div>
+        </div>
+      </button>
+
+      <!-- For some reason, dropdown-list, or overflow-y:hidden, widens the menu to contain sub-menu! -->
+      <!-- Set text sizes to itemFontSize except a few places [style.height]="menuHeight" -->
+      <ul id="{{id}}List" class="dropdown-menu" role="menu"
+        [style.width]="menuWidth" [style.font-size]="itemFontSize">
+
+        <div id="manage-view" tabindex="0" class="dropdown-item dropdown-submenu row centerVertical" style="cursor: pointer;"
+          (click)="restrictDropDownClose($event); toggleSubMenu($event)" click-on-enter-or-space>
+          
+          <div class="col pl-3" style="color: #363545; font-size: 14px; font-weight: 600; line-height: 19px;">{{t('manageCurrentView')}}</div>
+          <div class="col-auto pr-2" style="cursor: pointer"><!--(focusout)="toggleButtonFocusOut($event)"-->
+            <i class="ticons ticons-chevron_right vm-icon"></i>
+          </div>
+
+          <ul class="dropdown-menu" id="subMenu">
+            <li *ngFor="let subItem of visibleSubItems; let i = index" class="dropdown-Row">
+              <a class="dropdown-item useEllipses centerVertical" [ngClass]="shouldDisable(subItem)? 'disabled' : ''"
+                id="{{subItem.key}}" style="height: 100% !important; line-height: 19px;" 
+                href="javascript:void(0)" tabindex="0" (click)="subMenuClicked(subItem.key)">
+                <span>{{subItem.text}}</span>
+                <div class="item-icon ml-1" style="width: 22px;" *ngIf="shouldDisable(subItem)">
+                  <i class="ticons ticons-check vm-icon"></i>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Tall div w/ v-scroll to wrap others under above 
+        <div class='dropdown-list-li'></div>-->
+        <div id="available-views" class="row pl-3 pt-2 my-2" style="user-select: none; border-top: 1px solid #D8D8D8;"
+          (click)="restrictDropDownClose($event)">
+          <div class="col">{{t('totalViews')}}: {{visibleItems?.length}}</div>
+          <!--DEV only-->
+          <button class="col-auto" (click)="resetViews()">DEBUG: Reset Views</button>
+        </div>
+
+        <!-- height and padding overwrite dropdown-item's; search must have tapindex to focus -->
+        <search tabindex="0" class="dropdown-item" style="height: 37px; padding: 0"
+          [id]="'search'" #search [placeholder]="t('search')" [maxLength]="consts.name.maxLength"
+          [iconFontSize]="'24px'" [iconColor]="'#7B7A86'" [rightIconColor]="'#AEAEB6'" [style]="searchStyle"
+          (searching)="onSearching($event)" (searchCleared)="onSearchCleared()" (click)="restrictDropDownClose($event)"
+          (keyup)="onKeyUpSearch($event)">
+        </search>
+
+        <!-- Search results -->
+        <div *ngIf="isSearching" id="search-result">
+          <div *ngFor="let item of visibleItems" class="dropdown-Row">
+            <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;"
+              [title]="item.text" href="javascript:void(0)" tabindex="0"
+              (click)="itemClicked(item)" (keyup)="onKeyUpItem($event, item)" (keypress)="onKeyPress($event)">
+
+              <div *ngIf="itemFontIcon" class="iconPadding">
+                <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
+              </div>
+              <span style="padding-left: 28px">{{item.text}}</span>
+              <div class="item-icon ml-1" style="width: 22px;">
+                <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div *ngIf="takeoffItem && !isSearching">
+          <a class="dropdown-item centerVertical" style="height: 37px; font-weight: 600; padding-left: 14px;"
+            id="takeoff-list" href="javascript:void(0)" tabindex="0" 
+            (click)="itemClicked(takeoffItem)" (keyup)="onKeyUpItem($event, takeoffItem)" (keypress)="onKeyPress($event)">
+
+            <i ngClass="ticons ticons-view_column vm-icon" style="padding-right: 8px;"></i>
+            <span>{{takeoffItem.text}}</span>
+            
+            <div *ngIf="takeoffItem?.key === selectedItem?.key" class="item-icon ml-1" style="width: 22px;">
+              <i class="ticons ticons-check vm-icon"></i>
+            </div>
+          </a>
+        </div>
+          
+        <ng-container *ngIf="!isSearching">
+          <div *ngFor="let section of viewSections"
+            [ngClass]="section.isExpanded ? 'dropdown-expanded': 'dropdown-collapsed'">
+
+            <ng-container *ngIf="section.items.length > 0">
+              <!-- dropdown-item includes section title to up/down nav -->
+              <div id="{{section.viewType}}-view" class="row centerVertical section-header dropdown-item" tabindex="0"
+                click-on-enter-or-space style="height: 37px" (click)="toggleExpandView(section, $event)"
+                [style.background-color]="section.backColor" (focus)="section.focused=true" (focusout)="section.focused=false"
+                (mouseenter)="section.hovering=true" (mouseleave)="section.hovering=false">
+
+                <i id="{{section.viewType}}-expand-collapse-icon" class="vm-icon" style="padding-right: 8px;"
+                  [ngClass]="section.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'">
+                </i>
+                <span class="dropdown-text mr-1">{{section.title}} ({{section.items.length}})</span>
+              </div>
+
+              <div id="{{section.viewType}}-list" tabindex="-1" *ngIf="section.isExpanded" class="dropdown-Row">
+                <ng-container *ngFor="let item of section.items">
+                  <a class="dropdown-item useEllipses centerVertical" style="height: 100% !important; line-height: 19px;"
+                    [title]="item.text" href="javascript:void(0)" tabindex="0"
+                    (click)="itemClicked(item)" (keyup)="onKeyUpItem($event, item)" (keypress)="onKeyPress($event)">
+
+                    <div *ngIf="itemFontIcon" class="iconPadding">
+                      <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
+                    </div>
+                    <span style="padding-left: 28px">{{item.text}}</span>
+                    <div class="item-icon ml-1" style="width: 22px;">
+                      <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
+                    </div>
+                  </a>
+                </ng-container>
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -7,12 +7,14 @@ import { addSystems, addNewCustomSystem } from "../utils/add-system-helper.util"
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec01 - Add new system Tests', () => {
   const estimateName = generateUniqueName('addNewSystemTests');
   const systemsPage = new SystemsPage();
   const drawingsPage = new DrawingsPage();
   const ticksheetPage = new TicksheetPage();
+  const estimateSetupPage = new EstimateSetupPage();
 
   beforeAll(async (done) => {
     await login();
@@ -26,7 +28,7 @@ describe('Spec01 - Add new system Tests', () => {
   })
 
   it('Test01 ensure that a pre-defined system can be added successfully', async () => {
-    await drawingsPage.clickSelectSystemButton();
+    await estimateSetupPage.clickSystemsLink();
     await addSystems(['Sanitary Vent']);
     expect(await systemsPage.isSystemSavedAndDisplayed('Sanitary Vent')).toBe(true);
   })

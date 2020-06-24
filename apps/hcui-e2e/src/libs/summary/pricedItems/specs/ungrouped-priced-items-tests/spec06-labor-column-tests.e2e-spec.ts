@@ -19,7 +19,7 @@ describe('Spec06 - Ungrouped Priced Items - Labor column Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "14",
+            fittingEntryId: "201",
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Carbon Steel',
@@ -34,7 +34,7 @@ describe('Spec06 - Ungrouped Priced Items - Labor column Tests', () => {
             netPrice: 0.00,
         }, {
             id: '1',
-            fittingEntryId: "14",
+            fittingEntryId: "202",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
@@ -49,7 +49,7 @@ describe('Spec06 - Ungrouped Priced Items - Labor column Tests', () => {
         },
         {
             id: '2',
-            fittingEntryId: "14",
+            fittingEntryId: "202",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
@@ -64,7 +64,7 @@ describe('Spec06 - Ungrouped Priced Items - Labor column Tests', () => {
         },
         {
             id: '3',
-            fittingEntryId: "14",
+            fittingEntryId: "203",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
@@ -79,7 +79,7 @@ describe('Spec06 - Ungrouped Priced Items - Labor column Tests', () => {
         },
         {
             id: '4',
-            fittingEntryId: "22",
+            fittingEntryId: "204",
             systemName: 'Chilled Water (Return)',
             materialName: 'Wrot Copper',
             manufacturerName: 'Nibco',

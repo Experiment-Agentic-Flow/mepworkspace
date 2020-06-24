@@ -94,3 +94,26 @@
     margin-top: 24px;
     padding-bottom: 96px;
 }
+
+// Note: padding-bottom has been added and on the item's hover reduced by 2px.
+// This is to compensate for the border-bottom of 2px on the btn-link which is global in nature.
+// The height of the menu item is set to auto instead of a fixed size to allow longer text to be displayed on the next line
+
+.menu-container {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.menu-item.btn.btn-link {
+  height: auto;
+  padding-bottom: 8px;
+
+  &.active:hover {
+    //Need to keep the padding-bottom same as menu item as the border already exists.
+    padding-bottom: 8px;
+  }
+
+  &:hover {
+    padding-bottom: 6px
+  }
+}

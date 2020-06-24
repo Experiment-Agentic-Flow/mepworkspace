@@ -4,7 +4,6 @@ import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import {
-  TakeoffFacade,
   PicklistsFacade,
   EstimatesFacade
 } from '@hcworkspace/persist';
@@ -17,8 +16,9 @@ import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
-import { TicksheetService } from '../../services/ticksheet.service';
+import { InstructionsService } from '../../services/instructions.service';
 import { CanvasCommand, AuditTrailRecord, TOOL_CATEGORY, TakeoffViewModel, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-takeoff',
@@ -119,6 +119,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   runValid$ = this.takeoffFacade.runValid$;
   collapseVisible = true;
   isUkLicense: boolean;
+  isEUContent: boolean;
 
   constructor(
     private settingsService: SettingsService,
@@ -126,7 +127,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private router: Router,
-    private ticksheetService: TicksheetService,
+    private ticksheetService: InstructionsService,
     private picklistFacade: PicklistsFacade,
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
@@ -161,6 +162,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.takeoffStateService.isUkLicense$.pipe(
       take(1)
     ).subscribe(result => this.isUkLicense = result);
+
+    this.takeoffStateService.isEUContent$.pipe(
+      take(1)
+    ).subscribe(result => this.isEUContent = result);
   }
 
   private streamActiveScale() {
@@ -174,7 +179,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         const defaultScale = {
           id: 'defaultscale',
           identifier: {},
-          name: 'No Scale',
+          name: this.translocoService.translate('takeoff.drawingScale.noScale'),
           scaleType: 'NoScale',
           screenLength: 1,
           order: 0,
@@ -452,9 +457,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
         const count = this.countRun(event.data.currentRun);
-        this.takeoffFacade.updateNewRunQuantity(count, this.isUkLicense);
+        this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent);
         const rawShapes = this.extractRawShape(this.activeRun);
-        this.takeoffFacade.updateRun(null, rawShapes, this.isUkLicense);
+        this.takeoffFacade.updateRun(null, rawShapes, this.isEUContent);
         break;
       default:
         break;
@@ -571,7 +576,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
       case COMMAND.updateRun:
-        this.takeoffFacade.updateRun(request.commandArgs, null, this.isUkLicense);
+        this.takeoffFacade.updateRun(request.commandArgs, null, this.isEUContent);
         break;
       case COMMAND.endRun:
         this.takeoffFacade.endNewRun(true, {

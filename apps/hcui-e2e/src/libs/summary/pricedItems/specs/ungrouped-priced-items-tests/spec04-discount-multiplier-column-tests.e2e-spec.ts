@@ -17,7 +17,7 @@ describe('Spec04 - Ungrouped Priced Items - Discount Multiplier Column Tests', (
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "22",
+            fittingEntryId: "181",
             systemName: 'Chilled Water (Return)',
             materialName: 'Wrot Copper',
             manufacturerName: 'Nibco',
@@ -32,7 +32,7 @@ describe('Spec04 - Ungrouped Priced Items - Discount Multiplier Column Tests', (
         },
         {
             id: '1',
-            fittingEntryId: "17",
+            fittingEntryId: "182",
             systemName: 'Potable Water, Cold',
             materialName: 'Copper',
             manufacturerName: 'Viega',
@@ -47,7 +47,7 @@ describe('Spec04 - Ungrouped Priced Items - Discount Multiplier Column Tests', (
         },
         {
             id: '2',
-            fittingEntryId: "5",
+            fittingEntryId: "183",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -62,7 +62,7 @@ describe('Spec04 - Ungrouped Priced Items - Discount Multiplier Column Tests', (
         },
         {
             id: '3',
-            fittingEntryId: "5",
+            fittingEntryId: "183",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',

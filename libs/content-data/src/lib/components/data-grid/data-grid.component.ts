@@ -1,20 +1,20 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
-import { map, switchMap, take } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { map, switchMap, take, takeWhile } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { LuckinsSearchResultsViewModel } from '../../models/luckins-search-view.model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-data-grid',
   templateUrl: './data-grid.component.html',
   styleUrls: ['./data-grid.component.scss']
 })
-export class DataGridComponent implements OnInit {
+export class DataGridComponent implements OnInit, OnDestroy {
   @ViewChild('bdGridView', { static: true }) dataGrid: DxDataGridComponent;
   @Output() itemDetailsEvent = new EventEmitter<LuckinsFittingViewModel>();
   showGridSpinner$: Observable<boolean>;
@@ -26,17 +26,19 @@ export class DataGridComponent implements OnInit {
   itemDetails: LuckinsFittingViewModel;
   firstInit: boolean = true;
   searchResult: any[];
-  isUkLicense = false;
+  isEUContent = false;
   showRowAndColumnLines: boolean;
   enableHeaderFilterAndSearch = true;
   sortingMode = 'single';
   readonly pageSize: number = 5;
+  isAlive = true;
+  isPageChanged = true;
 
   constructor(
     public sanitizer: DomSanitizer,
     private contentDataFacade: ContentDataFacade,
     private contentDataService: ContentDataService,
-    private licenseFacade: LicenseFacade
+    private contentDataStateService: StateService
   ) {}
 
   ngOnInit() {
@@ -44,9 +46,9 @@ export class DataGridComponent implements OnInit {
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
     this.searchingGrid$ = this.contentDataService.isSearchingStatus$;
 
-    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => {
-      this.isUkLicense = result;
-      if (this.isUkLicense) {
+    this.contentDataStateService.isEUContent$.pipe(take(1)).subscribe(result => {
+      this.isEUContent = result;
+      if (this.isEUContent) {
         this.sortingMode = 'none';
         this.enableHeaderFilterAndSearch = false;
       }
@@ -54,6 +56,7 @@ export class DataGridComponent implements OnInit {
 
     this.searchResults$
       .pipe(
+        takeWhile(() => this.isAlive),
         map(results => {
           if (!this.firstInit) {
             this.contentDataService.showGridSpinner(false);
@@ -64,6 +67,9 @@ export class DataGridComponent implements OnInit {
 
             //used for UK paging
             this.searchResult = results;
+
+            //used to execute onOptionChanged when the page is changed from UI pager
+            this.isPageChanged = true;
           }
 
           if (results == null || results.length == 0) {
@@ -95,6 +101,7 @@ export class DataGridComponent implements OnInit {
 
     this.contentDataFacade.itemDetails$
       .pipe(
+        takeWhile(() => this.isAlive),
         map(result => {
           if (!(result == null)) {
             this.itemDetails = result;
@@ -118,6 +125,16 @@ export class DataGridComponent implements OnInit {
         )
       )
       .subscribe();
+
+    combineLatest([this.contentDataService.isPageResetOnSearch$, this.contentDataStateService.isEUContent$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([isPageResetOnSearch, isEUContent]) => {
+        if (isPageResetOnSearch && isEUContent) {
+          //used to not execute onOptionChanged when the page is reset between searches
+          this.isPageChanged = false;
+          this.dataGrid.instance.pageIndex(0);
+        }
+      });
   }
 
   rowClicked(event) {
@@ -131,12 +148,12 @@ export class DataGridComponent implements OnInit {
   }
 
   onOptionChanged(event) {
-    if (event.fullName === 'paging.pageIndex') {
+    if (event.fullName === 'paging.pageIndex' && this.isPageChanged) {
       //deselect rows when switching pages
       const keys = this.dataGrid.instance.getSelectedRowKeys();
       this.dataGrid.instance.deselectRows(keys);
 
-      if (this.isUkLicense) {
+      if (this.isEUContent) {
         //cancel previous request
         this.contentDataFacade.cancelLoadPaging();
 
@@ -182,5 +199,10 @@ export class DataGridComponent implements OnInit {
       }
     }
     return isLoaded;
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+    this.contentDataService.resetPageOnSearch(false);
   }
 }

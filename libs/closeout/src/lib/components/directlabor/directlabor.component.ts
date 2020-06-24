@@ -1,10 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-directlabor',
@@ -13,6 +13,7 @@ import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 })
 export class DirectlaborComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
+  @Input() currency$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
 
   currentRateType: number;
@@ -30,6 +31,10 @@ export class DirectlaborComponent implements OnInit {
     });
   }
 
+  getLanguage() {
+    return getBrowserCultureLang();
+  }
+
   switchLaborRate(e) {
     this.aptrinsicSwitchLabor(e);
 
@@ -38,6 +43,15 @@ export class DirectlaborComponent implements OnInit {
 
   onSaveLabor(e) {
     this.saveLabor.emit(e);
+  }
+
+  onGetValidValue(newValue): number {
+    // handle bad input values https://jira.trimble.tools/browse/HON-3628
+    let validValue = newValue;
+    if ( !newValue || typeof(newValue) !== 'number' || newValue < 0 ) {
+      validValue = 0;
+    }
+    return validValue;
   }
 
   //  ** begin aptrinsic

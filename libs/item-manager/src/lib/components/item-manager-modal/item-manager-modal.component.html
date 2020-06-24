@@ -1,0 +1,41 @@
+<div id="modalContainer" *transloco="let t;">
+  <form id="modalForm" >
+    <div id="modalHeader">
+      <h1 id="modalTitle">
+        {{ data.title }}
+      </h1>
+    </div>
+    <div id="modalBody">
+      <div class="form-group">
+        <label id="modalSubTitle" class="modalLabel" for="itemMgrInput">
+          {{ data.label }}
+        </label>
+        <input
+          #itemName="ngModel"
+          id="modalInput"
+          maxlength="100"
+          type="text"
+          class="t-input"
+          id="itemMgrInput"
+          name="itemMgrInput"
+          placeholder="{{ data.placeholder }}"
+          value="{{ data.input }}"
+          [(ngModel)]="data.input"
+          [uniqueItemName]="data.input"
+          [sourceListToCompare]="data?.list$"
+        />
+        <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.duplicateNameErrorMessage}}</div>
+      </div>
+
+
+    </div>
+    <div id="modalFooter">
+      <button id="modalCancel" type="button" class="btn btn-secondary modalButton" (click)="data.secondaryCallback(data)">
+        {{ data.cancel }}
+      </button>
+      <button id="modalSubmit" type="submit" class="btn btn-primary modalButton" (click)="data.primaryCallback(data)" [disabled]="!data.submitButtonIsEnabled(data.input) || itemName.errors">
+        {{ data.submit }}
+      </button>
+    </div>
+  </form>
+</div>

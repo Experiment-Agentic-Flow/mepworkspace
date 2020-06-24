@@ -11,7 +11,7 @@ import { hot } from '@nrwl/nx/testing';
 
 import { UnitsystemsEffects } from './unitsystems.effects';
 import { LoadUnitsystems, UnitsystemsLoaded, UnitsystemsLoadError } from './unitsystems.actions';
-import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
+import { UnitSystemDto } from 'libs/twine-persist/src/lib/units/models/dto/unitsystem';
 import { UnitSystemService } from '../../units/service/unitsystem.service';
 import { cold } from 'jasmine-marbles';
 import { HttpClientModule } from '@angular/common/http';

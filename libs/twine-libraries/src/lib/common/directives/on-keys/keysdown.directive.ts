@@ -38,7 +38,7 @@ export class KeysDownDirective {
     onKeyDown(event: KeyboardEvent) {
         for (let i = 0; i < this._keys.length; i++) {
             if (this._keys[i].isMatch(event)) {
-                console.log("keysdown", this._hostElement.nativeElement.id, this._keys[i]);
+                //console.log("keysdown", this._hostElement.nativeElement.id, this._keys[i]);
                 this.keysDown.emit();
                 return;
             }

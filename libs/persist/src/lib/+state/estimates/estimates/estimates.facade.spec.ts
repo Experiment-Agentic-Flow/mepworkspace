@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -24,6 +24,7 @@ import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem, Estimate, draft, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '../../../application-services/state.service';
 
 
 interface TestSchema {
@@ -58,7 +59,8 @@ describe('EstimatesFacade', () => {
           currency: null,
       mcaaLaborChosen: false,
       region: 'US',
-      status: draft
+      status: draft,
+      isFinalPricingLoaded: true
     });
   });
 
@@ -69,18 +71,24 @@ describe('EstimatesFacade', () => {
       saveLog(op, msg) {}
     }
 
+    const stateServiceStub: StateService = <any>{
+      getFinalPricing: () => {},
+      createLuckinsCustomer: () => {},
+      createContractManagementDb: () => {}
+    }
+
     beforeEach(() => {
       @NgModule({
         imports: [HttpClientTestingModule,
           StoreModule.forFeature('estimates', estimatesReducer, {
             initialState:
               initialStateEst
-          }),
-          EffectsModule.forFeature([EstimatesEffects])
+          })
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
           { provide: PersistConfigService, useValue: {} },
-          { provide: LogsFacade, useFactory: () => logsFacade }
+          { provide: LogsFacade, useFactory: () => logsFacade },
+          { provide: StateService, useFactory: () => stateServiceStub },
         ]
       })
       class CustomFeatureModule { }
@@ -324,7 +332,7 @@ describe('EstimatesFacade', () => {
     it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.transferWonEstimate('estimateId');
+      facade.transferWonEstimate(<any>{ id: 'estimateId', status: 'Won' }, 'Pending');
 
       const action = dispatchSpy.calls.first().args[0];
 
@@ -357,6 +365,44 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits[0]).toEqual('Draft');
+    });
+
+    it('editEstimateStatus should dispatch a EditEstimateStatus action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.editEstimateStatus(<any>{ id: 'estimateId' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(EditEstimateStatus));
+    });
+
+    it('loadEstimateFinalPricing should dispatch a LoadEstimateFinalPricing action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.loadEstimateFinalPricing('estimateId');
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(LoadEstimateFinalPricing));
+    });
+
+    it('isFinalPricingLoaded$ should return the value for the specified estimate id', () => {
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === estimatesQuery.getIsFinalPricingLoaded) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+      const emits = [];
+
+      subject.isFinalPricingLoaded$.subscribe(result => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(true);
     });
   });
 });

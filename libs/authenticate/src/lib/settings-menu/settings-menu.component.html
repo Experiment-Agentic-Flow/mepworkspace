@@ -44,6 +44,9 @@
       </div>
 
       <div class="settings-menu">
+        <div *featureToggle="'TRUEST_ITEMMANAGER'">
+          <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
+        </div>
         <div *ngIf="isTrimbleAdmin$ | async">
           <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
         </div>

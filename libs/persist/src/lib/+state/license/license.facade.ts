@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags, FeatureFlagSuccess } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, FeatureFlagSuccess } from './license.actions';
 import { map } from 'rxjs/operators';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
@@ -13,6 +13,7 @@ import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/
 })
 export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLoaded);
+  flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
   licenseSelected$ = this.store.select(licenseQuery.licenseSelected);
@@ -26,10 +27,15 @@ export class LicenseFacade {
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
+  isCHLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_SwissLicense));
   featureMCAALabor$ = this.featureFlagData$.pipe(map(data => data.TruEst_MCAA_Labor));
   featureScheduleItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Schedule_Items));
   featureItemManager$ = this.featureFlagData$.pipe(map(data => data.TRUEST_ITEMMANAGER));
   featureTakeoffListMgmt$ = this.featureFlagData$.pipe(map(data => data.TruEst_TakeoffListMgmt));
+  featureAppSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Application_Settings));
+  showSwissRegion$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_ShowSwissRegion));
+  isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
+  featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
 
   constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
 
@@ -68,7 +74,7 @@ export class LicenseFacade {
     this.store.dispatch(new RequestTrial());
   }
 
-  fetchFeatureFlags() {
-    this.store.dispatch(new RequestFeatureFlags());
+  fetchInitialFeatureFlags() {
+    this.store.dispatch(new RequestInitialFeatureFlags());
   }
 }

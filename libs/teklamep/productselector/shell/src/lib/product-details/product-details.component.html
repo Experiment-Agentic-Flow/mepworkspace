@@ -1,0 +1,106 @@
+<div class="list-height details-container" *transloco="let t">
+  <div class="selected-label">
+    <label>{{ t(isPumpSelector ? 'selectedPump' : 'selectedValve') }}</label>
+  </div>
+  <dx-tab-panel
+    #tabPanel
+    class="tab-panel"
+    [dataSource]="tabs"
+    [(selectedIndex)]="selectedIndex"
+    [loop]="false"
+    [animationEnabled]="false"
+    [swipeEnabled]="false"
+    (onSelectionChanged)="tabPanelSectionChanged()"
+  >
+    <div *dxTemplate="let tab of 'title'" id="tab-title">
+      <span>{{ t(tab.name) }}</span>
+    </div>
+
+    <div *dxTemplate="let tab of 'item'">
+      <div class="prod-container">
+        <div class="border-b-1 no-margin">
+          <div *ngIf="!entity" class="no-selection-container">
+            <span class="no-select-text">{{
+              t(isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
+            }}</span>
+          </div>
+          <div
+            class="col-12 valid-selection-container"
+            [ngClass]="{ 'hide-selection-container': !entity }"
+            draggable="false"
+          >
+            <div class="wrapper">
+              <div *ngIf="entity" [hidden]="!showImage" role="tabpanel">
+                <div id="component-image" draggable="false">
+                  <div class="img-div">
+                    <img
+                      [width]="200"
+                      [height]="200"
+                      draggable="false"
+                      class="component-view"
+                      alt="{{ entity.id }}"
+                      [src]="entity.image"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div role="tabpanel" [ngClass]="{ hide3d: hideWebGlViewer }">
+                <div [ngClass]="{ hide3d: hideWebGlViewer }">
+                  <div
+                    id="webgl-viewer-comp"
+                    class="component-view"
+                    [ngClass]="{ hide3d: hideWebGlViewer }"
+                    #viewerParent
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <dx-scroll-view
+          *ngIf="entity"
+          class="properties-scroll"
+          showScrollbar="always"
+        >
+          <div class="row no-margin properties-div">
+            <div class="col-12 no-padding" *transloco="let t">
+              <div
+                *ngFor="let propertyGroup of properties"
+                class="grouped-properties"
+              >
+                <ng-container *ngFor="let property of propertyGroup">
+                  <div
+                    *ngIf="
+                      isPumpSelector
+                        ? property.pumpDisplayed
+                        : property.valveDisplayed
+                    "
+                    class="property-row-container"
+                  >
+                    <div class="col-6 property-label-padding label-text">
+                      {{ t(property.propertyName) }}
+                    </div>
+                    <div
+                      class="col-6 no-padding text-overflow align-to-bottom"
+                      [ngClass]="{
+                        grayColor: entity[property.productProperty] === unknown
+                      }"
+                      placement="left"
+                    >
+                      {{
+                        entity[property.productProperty] === unknown ||
+                        property.propertyName === 'category'
+                          ? t(entity[property.productProperty])
+                          : entity[property.productProperty]
+                      }}
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </dx-scroll-view>
+      </div>
+    </div>
+  </dx-tab-panel>
+</div>

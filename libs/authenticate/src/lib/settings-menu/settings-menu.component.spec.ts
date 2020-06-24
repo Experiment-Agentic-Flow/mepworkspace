@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
 import { of, BehaviorSubject } from 'rxjs';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
@@ -39,7 +39,9 @@ describe('SettingsMenuComponent', () => {
       { path: 'takeoff', component: FakeComponent },
       { path: 'estimates', component: FakeComponent },
       { path: 'other', component: FakeComponent },
-      { path: 'mcaaauthentication', component: FakeComponent }
+      { path: 'mcaaauthentication', component: FakeComponent },
+      { path: 'itemmanager', component: FakeComponent },
+      
     ];
 
     const authFacadeStub = {
@@ -121,6 +123,24 @@ describe('SettingsMenuComponent', () => {
     expect(component.popupVisible).toBeTruthy();
   });
 
+  it('clickItemManagerLink() should trigger a router navigation to /itemmanager ', fakeAsync(async () => {
+    // Arrange
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigateByUrl');
+    const fakeEvent = { stopImmediatePropagation(){} } as Event;
+  
+    // Act
+    component.clickItemManagerLink(fakeEvent);
+    flush();
+    fixture.detectChanges();
+  
+    // Assert
+    expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
+    expect(component.popupVisible).toBeFalsy();
+  }));
+
   describe('MCAA Settings', () => {
     it('should call router.navigate when  "addMcaaToken()" is called', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
@@ -201,7 +221,7 @@ describe('SettingsMenuComponent', () => {
 
       const result = authQuery.isTrimbleAdmin(storeState);
       expect(result).toBeTruthy();
-    });
+    });      
   });
 });
 

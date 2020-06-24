@@ -53,7 +53,7 @@ describe('Spec21 - Ungrouped Priced Items - Adding priced items from takeoff tes
         expect(await pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
     })
 
-    it('Test02 ensure that a new item can be added successfully from takeoff', async () => {
+    it('Test02 ensure that a new item is added successfully from takeoff', async () => {
         const newPricedItem = [{
             id: '6',
             systemName: 'Chilled Water (Return)',
@@ -64,10 +64,10 @@ describe('Spec21 - Ungrouped Priced Items - Adding priced items from takeoff tes
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '4',
             quantity: 189.00,
-            unitPrice: 63.85,
+            unitPrice: 60.92,
             unitLabor: 0.150,
             discountMultiplier: 1.000,
-            netPrice: 63.85
+            netPrice: 60.92
         }]
 
         const expectedNetPrice = formatNumber(newPricedItem[0].discountMultiplier * newPricedItem[0].unitPrice, localisation, '1.2-2');

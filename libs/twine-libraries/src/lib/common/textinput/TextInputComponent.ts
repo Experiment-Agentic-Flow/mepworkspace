@@ -43,6 +43,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   // Icons
   @Input() icon: string;
   @Input() iconIsMaterial: boolean;
+  @Input() leftIcon: string;
+  @Input() leftIconFontSize: number;
   @Input() rightIcon: string;
   @Input() rightIconIsMaterial: boolean;
   @Input() iconSize: string;

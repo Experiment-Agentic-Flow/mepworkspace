@@ -24,7 +24,8 @@ describe('ContentDataService', () => {
     };
 
     contentDataStateServiceStub = <any>{
-      isUkLicense$: of()
+      isUkLicense$: of(),
+      isEUContent$: of()
     };
 
     ticksheetServiceStub = <any>{
@@ -74,11 +75,11 @@ describe('ContentDataService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should getContentData() from TicksheetService when NOT using a UK license', () => {
+  it('should getContentData() from TicksheetService when NOT using a UK/CH license', () => {
     const ticksheetService = TestBed.get(TicksheetService);
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(false);
+    stateService.isEUContent$ = of(false);
 
     const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
     const emits = [];
@@ -93,11 +94,11 @@ describe('ContentDataService', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('should getContentData() from LuckinsSearchService when using a UK license', () => {
+  it('should getContentData() from LuckinsSearchService when using a UK/CH license', () => {
     const luckinsSearch = TestBed.get(LuckinsSearchService);
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     const luckinsSearchSpy = spyOn(luckinsSearch, 'getContentData').and.returnValue(of(true));
     const emits = [];
 
@@ -110,12 +111,12 @@ describe('ContentDataService', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('should getGridColumns() from LuckinsSearchService when using a UK license', () => {
+  it('should getGridColumns() from LuckinsSearchService when using a UK/CH license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const luckinsService = TestBed.get(LuckinsSearchService);
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     const luckinsSearchSpy = spyOn(luckinsService, 'getColumns').and.returnValue(
       of([{ caption: 'col1', dataField: 'field1' }, { caption: 'col2', dataField: 'field2' }])
     );
@@ -128,13 +129,13 @@ describe('ContentDataService', () => {
     expect(columns.length).toBe(2);
   });
 
-  it('should getGridColumns() from TicksheetService when using a non-UK license', () => {
+  it('should getGridColumns() from TicksheetService when using a non-UK/CH license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const luckinsService = TestBed.get(LuckinsSearchService);
     const ticksheetService = TestBed.get(TicksheetService);
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(false);
+    stateService.isEUContent$ = of(false);
 
     const luckinsSearchSpy = spyOn(luckinsService, 'getColumns');
     const ticksheetServiceSpy = spyOn(ticksheetService, 'getColumns').and.returnValue(
@@ -150,11 +151,11 @@ describe('ContentDataService', () => {
     expect(columns.length).toBe(1);
   });
 
-  it('should getItemDetails() from LuckinsSearchService when using a UK license', () => {
+  it('should getItemDetails() from LuckinsSearchService when using a UK/CH license', () => {
     const luckinsService = TestBed.get(LuckinsSearchService);
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(of(true));
 
     const service: ContentDataService = TestBed.get(ContentDataService);
@@ -174,7 +175,7 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.isUkLicense$ = of(false);
+    stateService.isEUContent$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
 
     const emits = [];
@@ -192,7 +193,7 @@ describe('ContentDataService', () => {
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error' };
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(throwError(errorMessage));
@@ -217,7 +218,7 @@ describe('ContentDataService', () => {
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Error when trying to get the columns' };
     const luckinsServiceSpy = spyOn(luckinsService, 'getColumns').and.returnValue(throwError(errorMessage));
@@ -242,7 +243,7 @@ describe('ContentDataService', () => {
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error message' };
     const luckinsServiceSpy = spyOn(luckinsService, 'getContentData').and.returnValue(throwError(errorMessage));
@@ -355,7 +356,7 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.isUkLicense$ = of(false);
+    stateService.isEUContent$ = of(false);
     const id = 'US123';
 
     service.setItemEntryId(id);
@@ -366,11 +367,11 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('should emit a new value for tsiItemCodeSource when there is a UK license', () => {
+  it('should emit a new value for tsiItemCodeSource when there is a UK/CH license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
     const id = 'UK123';
 
     service.setItemEntryId(id);
@@ -381,12 +382,12 @@ describe('ContentDataService', () => {
     });
   });
 
-  it('should getDataSourceItems() when using a UK license', () => {
+  it('should getDataSourceItems() when using a UK/CH license', () => {
     const luckinsSearch = TestBed.get(LuckinsSearchService);
     const stateService: StateService = TestBed.get(StateService);
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const luckinsSearchSpy = spyOn(luckinsSearch, 'getMore').and.returnValue(of([<any>{ tsiItemCode: '1234' }]));
 
@@ -404,7 +405,7 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.isUkLicense$ = of(false);
+    stateService.isEUContent$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'getMore');
 
     const emits = [];
@@ -422,7 +423,7 @@ describe('ContentDataService', () => {
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error' };
     const luckinsServiceSpy = spyOn(luckinsService, 'getMore').and.returnValue(throwError(errorMessage));
@@ -453,12 +454,12 @@ describe('ContentDataService', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should fetchDataPrice() when using a UK license', () => {
+  it('should fetchDataPrice() when using a UK/CH license', () => {
     const luckinsSearch = TestBed.get(LuckinsSearchService);
     const stateService: StateService = TestBed.get(StateService);
     const service: ContentDataService = TestBed.get(ContentDataService);
 
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const luckinsSearchSpy = spyOn(luckinsSearch, 'fetchDataPrice').and.returnValue(
       of(<any>{
@@ -488,7 +489,7 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
 
-    stateService.isUkLicense$ = of(false);
+    stateService.isEUContent$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'fetchDataPrice');
 
     const emits = [];
@@ -506,7 +507,7 @@ describe('ContentDataService', () => {
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
     const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
+    stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error' };
     const luckinsServiceSpy = spyOn(luckinsService, 'fetchDataPrice').and.returnValue(throwError(errorMessage));
@@ -536,5 +537,18 @@ describe('ContentDataService', () => {
       emits.push(message);
     });
     expect(emits[0]).toEqual(item);
+  });
+
+  it('should set value to isPageResetOnSearch$ when resetPageOnSearch is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const status = true;
+
+    service.resetPageOnSearch(status);
+
+    const emits = [];
+    service.isPageResetOnSearch$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(status);
   });
 });

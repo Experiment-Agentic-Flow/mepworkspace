@@ -1,0 +1,299 @@
+@import '../../../../../shared/styles/colors.scss';
+.no-margin {
+  margin: 0;
+}
+.no-wrap {
+  height: inherit;
+  flex-wrap: nowrap;
+
+  .padding-left-8 {
+    padding-left: 8px;
+  }
+  .no-padding-right {
+    padding-right: 0;
+  }
+  .minw-130 {
+    min-width: 120px;
+  }
+  .minw-260 {
+    min-width: 250px;
+  }
+
+  ::ng-deep .dx-list-item,
+  .dx-list .dx-empty-message {
+    border-top: 0;
+  }
+
+  .dx-empty-collection {
+    height: 100% !important;
+    font-style: normal !important;
+    padding-left: 0px !important;
+  }
+}
+
+::ng-deep.property-container {
+  height: inherit;
+  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  .dx-list.dx-state-focused .dx-scrollable-wrapper {
+    border: 1px solid $col_trimble_blue_mid;
+  }
+}
+
+.property-flex {
+  flex: 1;
+}
+
+.property-label {
+  line-height: 16px;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
+  font-size: 12px;
+  margin-bottom: 4px;
+  text-overflow: ellipsis;
+  color: $col_trimble_gray;
+
+  .center-icon {
+    text-align: center;
+    display: inline-block;
+    width: 16px;
+    padding-top: 0;
+  }
+}
+::ng-deep.dx-clear-button-area {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 0 !important;
+
+  .dx-icon-clear {
+    width: 22px;
+    height: 22px;
+    color: $col_trimble_gray;
+    font-size: 9.5px;
+    font-weight: bold;
+    top: 0;
+    padding: 0;
+    margin: 0;
+    line-height: 22px;
+
+    &::before {
+      content: '\f00a';
+    }
+
+    &:hover {
+      color: $col_trimble_blue_light;
+    }
+  }
+}
+
+::ng-deep .selectable-property {
+  .dx-state-hover:not(.dx-scrollbar-vertical) {
+    border: 1px solid $col_trimble_blue_mid;
+  }
+
+  .dx-texteditor-empty {
+    &:not(.dx-state-hover) {
+      border: 1px solid $col_gray_1 !important;
+    }
+
+    &.dx-state-hover {
+      border: 1px solid $col_trimble_blue_mid !important;
+    }
+  }
+
+  .dx-scrollable-wrapper {
+    border: 1px solid $col_gray_1;
+
+    .dx-list-item-content {
+      padding: 0 0;
+    }
+
+    .dx-scrollable-content {
+      background-color: $col_white !important;
+      .dx-scrollview-content {
+        transform: none !important;
+      }
+    }
+
+    .dx-list-item {
+      padding: 0 0;
+      line-height: 18px;
+      font-size: 12px;
+      font-family: 'Segoe UI', 'Open Sans', sans-serif;
+      display: flex;
+      color: $col_trimble_gray;
+
+      &.dx-state-disabled {
+        opacity: 1;
+        color: $col_gray_3;
+      }
+
+      &.dx-state-focused {
+        .soft-selection {
+          background: $col_trimble_blue_light !important;
+          color: $col_white !important;
+        }
+      }
+
+      &:hover {
+        background: $col_trimble_blue_light;
+        border: none;
+      }
+
+      &:active {
+        background: $col_trimble_blue_mid;
+        color: $col_white;
+      }
+
+      .soft-selection {
+        &:not(.dx-state-focused) {
+          background-color: $col_gray_light;
+          color: $col_trimble_gray;
+        }
+
+        &:hover {
+          background: $col_trimble_blue_light;
+          color: $col_white;
+        }
+      }
+    }
+  }
+
+  .dx-empty-message {
+    position: absolute;
+    font-style: italic;
+    text-align: center;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    white-space: normal;
+    color: $col_gray_3;
+    font-family: Arial, 'Segoe UI', sans-serif;
+    font-size: 12px;
+    line-height: 14px;
+    border: 0 !important;
+  }
+}
+
+::ng-deep.dx-list-search {
+  max-height: 24px;
+  min-height: 24px;
+  border-radius: 0 !important;
+  line-height: 18px;
+  border: 1px solid $col_gray_1 !important;
+  margin-bottom: 4px;
+
+  .dx-texteditor-input {
+    padding: 0px 8px;
+    min-height: 0 !important;
+    width: 100% !important;
+    font-size: 12px;
+    color: $col_trimble_gray;
+  }
+
+  .dx-placeholder {
+    color: $col_gray_3;
+    &::before {
+      font-family: 'Segoe UI', 'Open Sans', sans-serif;
+      font-size: 12px;
+      padding: 0px 8px;
+    }
+  }
+
+  .dx-texteditor-buttons-container {
+    width: 22px;
+  }
+}
+
+::ng-deep.dx-list-select {
+  .dx-texteditor-input {
+    font-weight: bold !important;
+  }
+}
+
+.dx-list-search {
+  &.dx-state-hover:not(.border-red) {
+    border: 1px solid $col_trimble_blue_light !important;
+  }
+  &.dx-state-focused:not(.border-red) {
+    border: 1px solid $col_trimble_blue_mid !important;
+  }
+}
+
+::ng-deep.dx-scrollable {
+  .dx-list-item {
+    .dx-item-content > div {
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+  }
+  .dx-list-node-container {
+    .dx-list-node {
+      line-height: 18px;
+    }
+  }
+  .dx-scrollable-scroll {
+    padding: 0;
+    .dx-scrollable-scroll-content {
+      background-color: rgba(191, 191, 191, 1);
+    }
+  }
+}
+
+::ng-deep .dx-list-item-content,
+.dx-list .dx-empty-message {
+  white-space: normal;
+  width: 100%;
+}
+
+.loading-selectable-properties {
+  position: absolute !important;
+  z-index: 1;
+  width: 100%;
+  top: 50px;
+  left: 2px;
+}
+
+::ng-deep.border-red {
+  border: 1px solid $col_trimble_red !important;
+}
+
+::ng-deep.dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover {
+  width: 0px !important;
+}
+
+::ng-deep.dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-vertical .dx-scrollable-content,
+.dx-scrollable-scrollbars-alwaysvisible.dx-scrollable-both .dx-scrollable-content {
+  padding-right: 0px !important;
+}
+
+::ng-deep .diameter-tooltip {
+  .dx-popover-arrow {
+    width: 0 !important;
+    display: none;
+    height: 4px !important;
+  }
+
+  .dx-overlay-content {
+    .tooltip-style {
+      padding: 4px 8px;
+      color: $col_trimble_gray;
+      height: 24px;
+      width: 77px;
+      box-shadow: 0 0 5px 0 $col_trimble_gray;
+      box-sizing: border-box;
+      border: 1px solid $col_gray_1;
+      background-color: $col_white;
+
+      .tooltip-text {
+        font-size: 12px;
+        font-family: 'Segoe UI', sans-serif;
+        text-align: center;
+        line-height: 16px;
+      }
+    }
+  }
+}

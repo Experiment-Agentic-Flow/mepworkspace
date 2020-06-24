@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="32" height="32" viewBox="0 0 32 32">
-  <defs>
-    <path id="tile-view-a" d="M8,16 L13,16 L13,10 L8,10 L8,16 Z M8,23 L13,23 L13,17 L8,17 L8,23 Z M14,23 L19,23 L19,17 L14,17 L14,23 Z M20,23 L25,23 L25,17 L20,17 L20,23 Z M14,16 L19,16 L19,10 L14,10 L14,16 Z M20,10 L20,16 L25,16 L25,10 L20,10 Z"/>
-  </defs>
-  <use xlink:href="#tile-view-a"/>
-</svg>

@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
-import { EstimateItemDto } from '../../models/dto/estimate-item';
+import { MEPAuditViewEstimateItemDto } from '../../estimate-items/models/dto/estimate-item';
+import { JsonPatch } from '../../CrudService';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',
@@ -9,7 +10,13 @@ export enum EstimateItemsActionTypes {
 
   AddEstimateItem = '[EstimateItem] Add Estimate Item',
   EstimateItemAdded = '[EstimateItem] Estimate Item Added',
-  AddEstimateItemError = '[EstimateItem] Add Estimate Item Error'
+  AddEstimateItemError = '[EstimateItem] Add Estimate Item Error',
+  DeleteEstimateItem = '[EstimateItem] Delete Estimate Item',
+  EstimateItemDeleted = '[EstimateItem] Estimate Item Deleted',
+  DeleteEstimateItemError = '[EstimateItem] Delete Estimate Item Error',
+  UpdateEstimateItem = '[EstimateItem] Update Estimate Item',
+  EstimateItemUpdated = '[EstimateItem] Estimate Item Updated',
+  UpdateEstimateItemError = '[EstimateItem] Update Estimate Item Error'
 }
 
 export class SelectEstimateItems implements Action {
@@ -29,7 +36,7 @@ export class SelectEstimateItemsError implements Action {
 
 export class AddEstimateItem implements Action {
   readonly type = EstimateItemsActionTypes.AddEstimateItem;
-  constructor(public payload: EstimateItemDto) { }
+  constructor(public payload: MEPAuditViewEstimateItemDto) { }
 }
 
 export class EstimateItemAdded implements Action {
@@ -46,6 +53,40 @@ export class ClearEstimateItemsState implements Action {
   readonly type = EstimateItemsActionTypes.ClearEstimateItemsState;
 }
 
+export interface EstiateItemDeleteRequest {
+  itemId: string;
+  estimateId: any;
+}
+
+export class DeleteEstimateItem implements Action {
+  readonly type = EstimateItemsActionTypes.DeleteEstimateItem;
+  constructor(public payload: EstiateItemDeleteRequest) { }
+}
+
+export class EstimateItemDeleted implements Action {
+  readonly type = EstimateItemsActionTypes.EstimateItemDeleted;
+  constructor(public payload: EstiateItemDeleteRequest) { }
+}
+
+export class DeleteEstimateItemError implements Action {
+  readonly type = EstimateItemsActionTypes.DeleteEstimateItemError;
+  constructor(public payload: any) { }
+}
+
+export class UpdateEstimateItem implements Action {
+  readonly type = EstimateItemsActionTypes.UpdateEstimateItem;
+  constructor(public id: string, public patch: JsonPatch) {}
+}
+
+export class EstimateItemUpdateError implements Action {
+  readonly type = EstimateItemsActionTypes.UpdateEstimateItemError;
+  constructor(public payload: any) {}
+}
+
+export class EstimateItemUpdated implements Action {
+  readonly type = EstimateItemsActionTypes.EstimateItemUpdated;
+}
+
 export type EstimateItemsAction = 
 SelectEstimateItems | 
 EstimateItemsSelected | 
@@ -53,7 +94,13 @@ SelectEstimateItemsError |
 AddEstimateItem |
 EstimateItemAdded |
 AddEstimateItemError |
-ClearEstimateItemsState;
+ClearEstimateItemsState |
+DeleteEstimateItem |
+EstimateItemDeleted |
+DeleteEstimateItemError |
+UpdateEstimateItem |
+EstimateItemUpdated |
+EstimateItemUpdateError;
 
 export const fromEstimateItemsActions = {
   SelectEstimateItems,
@@ -62,5 +109,11 @@ export const fromEstimateItemsActions = {
   AddEstimateItem,
   EstimateItemAdded,
   AddEstimateItemError,
-  ClearEstimateItemsState
+  ClearEstimateItemsState,
+  DeleteEstimateItem,
+  EstimateItemDeleted,
+  DeleteEstimateItemError,
+  UpdateEstimateItem,
+  EstimateItemUpdated,
+  EstimateItemUpdateError
 };

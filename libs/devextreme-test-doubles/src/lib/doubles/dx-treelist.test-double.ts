@@ -1,0 +1,14 @@
+import { Component, Input } from "@angular/core";
+
+@Component({ selector: 'dx-tree-list', template: '' })
+export class DxTreeListTestDoubleComponent {
+  @Input() dataSource;
+  @Input() showRowLines;
+  @Input() showBorders;
+  @Input() onDragChange;
+
+  instance = {
+    getDataSource() { return { load() { } } },
+    getVisibleRows() { return [{ row: { rowIndex: null }, rowIndex: null }] }
+  }
+}

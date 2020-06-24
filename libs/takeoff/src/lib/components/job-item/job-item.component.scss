@@ -4,12 +4,17 @@
 }
 
 .create-item-buttons dx-button {
-    width: 168px;
     height: 40px;
 }
 
 #buttonJobItemSave {
-    margin-left: auto;
+    width: auto; 
+    min-width: 168px;
+}
+
+#buttonCancelJobItemSave {
+    flex-grow: 1; 
+    margin-right: 16px;
 }
 
 .labelX {
