@@ -28,7 +28,7 @@ export class ModalPage {
     await this.EventHandler.Click(this.SubmitButton);
   }
 
-  public async EnterValueInTextbox(name, isClear?: boolean, isPrepend?: boolean) {
+  public async EnterValueInTextbox(name: string, isClear?: boolean, isPrepend?: boolean) {
     await this.EventHandler.Click(this.Textbox);
     if (isClear) {
       await this.EventHandler.ClearAndClick(this.Textbox);
@@ -36,7 +36,7 @@ export class ModalPage {
     isPrepend ? await this.EventHandler.SendKeysPrepend(name) : await this.EventHandler.SendKeys(name);
   }
 
-  public async EnterValueInTextboxAndRemoveFocus(name) {
+  public async EnterValueInTextboxAndRemoveFocus(name: string) {
     await this.EnterValueInTextbox(name);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
@@ -107,7 +107,7 @@ export class ModalPage {
     return await this.IsNewFolderModalDisplayed();
   }
 
-  public async PrependNameInTextbox(value) {
+  public async PrependNameInTextbox(value: string) {
     await this.EnterValueInTextbox(value, false, true);
   }
 }

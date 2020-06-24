@@ -4,7 +4,6 @@ import { ResultsPanelComponent } from './results-panel.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { MockComponent } from 'ng-mocks';
 
 describe('ResultsPanelComponent', () => {
   let component: ResultsPanelComponent;
@@ -49,7 +48,7 @@ describe('ResultsPanelComponent', () => {
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
     contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
 
-    let componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(EMPTY);
 
     component.ngOnInit();
@@ -75,14 +74,10 @@ describe('ResultsPanelComponent', () => {
         .createSpy('loadComponent')
         .and.returnValue(of(componentInstanceStub));
 
-      const emits = [];
-
       component.ngOnInit();
 
       expect(componentInstanceStub.searchResults).toBeDefined();
-      componentInstanceStub.searchResults.subscribe(result => emits.push(result));
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toEqual([]);
+      expect(componentInstanceStub.searchResults).toEqual([]);
     });
   });
 });

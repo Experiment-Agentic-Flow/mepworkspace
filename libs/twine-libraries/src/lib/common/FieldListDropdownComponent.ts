@@ -71,7 +71,7 @@ export class FieldListDropdownComponent {
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedItem: string;
   // Copied from combo-box
-  focused = false;
+  focused = true;
   hoverErrorIcon = false;
   disabledMembers: string[];
   searchTextLogic: TextInputLogic = new TextInputLogic();
@@ -172,6 +172,10 @@ export class FieldListDropdownComponent {
   onSelectedFieldIds(selectedIds: string) {
     //will get the selected option string
     this.selectedItem = selectedIds;
+  }
+
+  onFocus() {
+    this.focused = true;
   }
 }
 const SEARCH_TEXT_MIN_LENGTH = 1;

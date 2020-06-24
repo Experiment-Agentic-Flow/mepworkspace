@@ -32,5 +32,9 @@ export const gainsightConfig: GainsightConfig = {
 
   SI_MoveScheduleItems: "Schedule List Assign To System",
   Action: "Action",
-  ListNum: "# Lists"
+  ListNum: "# Lists",
+
+  // Drawing Upload
+  DU_FileType: "DrawingFileType",
+  DU_InvalidFileType: "Non-PDF Drawing Uploaded"
 }
