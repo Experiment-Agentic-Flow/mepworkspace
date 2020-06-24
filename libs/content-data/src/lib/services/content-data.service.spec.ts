@@ -1,14 +1,13 @@
-import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
 import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
-import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { of, throwError } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;

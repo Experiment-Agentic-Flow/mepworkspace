@@ -1,46 +1,42 @@
 import { browser, protractor } from 'protractor/built';
-
-export var _until = protractor.ExpectedConditions;
-export var _timeout = 10000;
+import * as ErrorsResources from '../../../common/resources/errors/errors.resources.json';
 
 export class BrowserWaitHelper {
-  public async BrowserWaitForElementToBeClickable(elementName, timeout = _timeout) {
+  constructor() {
+    this.Timeout = 10000;
+  }
+
+  Timeout: number;
+
+  public async BrowserWaitForElementToBeClickable(element: any, timeout: number = this.Timeout) {
     await browser.wait(
-      protractor.ExpectedConditions.elementToBeClickable(elementName),
+      protractor.ExpectedConditions.elementToBeClickable(element),
       timeout,
-      'Element taking too long to appear in the DOM - elementToBeClickable for element:' +
-        elementName.locator().toString() +
-        '!!!'
+      ErrorsResources.BrowserWait.replace('{param1}', 'elementToBeClickable') + element.locator().toString()
     );
   }
 
-  public async BrowserWaitUntilPresenceOf(elementName, timeout = _timeout) {
+  public async BrowserWaitUntilPresenceOf(element: any, timeout: number = this.Timeout) {
     await browser.wait(
-      _until.presenceOf(elementName),
+      protractor.ExpectedConditions.presenceOf(element),
       timeout,
-      'Element taking too long to appear in the DOM - presenceOf for element:' +
-        elementName.locator().toString() +
-        '!!!'
+      ErrorsResources.BrowserWait.replace('{param1}', 'presenceOf') + element.locator().toString()
     );
   }
 
-  public async BrowserWaitUntilInvisibilityOf(elementName, timeout = _timeout) {
+  public async BrowserWaitUntilInvisibilityOf(element: any, timeout: number = this.Timeout) {
     await browser.wait(
-      _until.invisibilityOf(elementName),
+      protractor.ExpectedConditions.invisibilityOf(element),
       timeout,
-      'Element taking too long to appear in the DOM - invisibilityOf for element:' +
-        elementName.locator().toString() +
-        '!!!'
+      ErrorsResources.BrowserWait.replace('{param1}', 'invisibilityOf') + element.locator().toString()
     );
   }
 
-  public async BrowserWaitUntilVisibilityOf(elementName, timeout = _timeout) {
+  public async BrowserWaitUntilVisibilityOf(element: any, timeout: number = this.Timeout) {
     await browser.wait(
-      _until.visibilityOf(elementName),
+      protractor.ExpectedConditions.visibilityOf(element),
       timeout,
-      'Element taking too long to appear in the DOM - visibilityOf for element:' +
-        elementName.locator().toString() +
-        '!!!'
+      ErrorsResources.BrowserWait.replace('{param1}', 'visibilityOf') + element.locator().toString()
     );
   }
 } // end BrowserWaitHelper

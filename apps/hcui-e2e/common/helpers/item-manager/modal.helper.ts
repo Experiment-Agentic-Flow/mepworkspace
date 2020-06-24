@@ -13,20 +13,20 @@ export class ModalHelper {
     await this.AddNewItem(name);
   }
 
-  public async AddNewItem(name) {
+  public async AddNewItem(name: string) {
     await this.ModalPage.EnterValueInTextbox(name);
     await this.ModalPage.ClickSubmitButton();
   }
 
-  public async AddNewItemList(name) {
+  public async AddNewItemList(name: string) {
     await this.AddNewItem(name);
   }
 
-  public async AddNewTakeoffList(name) {
+  public async AddNewTakeoffList(name: string) {
     await this.AddNewItem(name);
   }
 
-  public async DisplayAddNewTakeoffListDuplicateError(name) {
+  public async DisplayAddNewTakeoffListDuplicateError(name: string) {
     await this.AddNewTakeoffList(name);
     await new ItemManagerPage().WaitForEditNameButtonToBeClickable();
     await new ItemManagerHelper().DisplayAddNewTakeoffListModal();
