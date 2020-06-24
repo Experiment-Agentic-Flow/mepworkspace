@@ -23,6 +23,8 @@ import {
   RestoreUnit,
   UnitRestored,
   UnitOfMeasureAndMetadataError,
+  LoadUnitOfMeasureAndMetadata,
+  UnitOfMeasureAndMetadataLoaded
   // LoadUnitTypes,
   // UnitTypesLoaded,
   // UnitTypesLoadError
@@ -40,6 +42,7 @@ import {
   UnitTypeService,
   UnitTypeDto
 } from '@hcworkspace/twine-persist';
+import { UnitOfMeasureAndMetadata } from '../../units/models/dto/unitOfMeasureAndMetadata';
 
 describe('UnitsEffects', () => {
   let actions: Observable<any>;
@@ -51,7 +54,8 @@ describe('UnitsEffects', () => {
       add() {},
       update() {},
       delete() {},
-      restore() {}
+      restore() {},
+      getUnitsMetaData() {}
     };
 
     const unitSystemServiceStub: UnitSystemService = <any>{
@@ -97,6 +101,30 @@ describe('UnitsEffects', () => {
   //     );
   //   });
   // });
+
+  describe('loadUnitOfMeasureAndMetadata$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const unitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
+      spyOn(serviceStub, 'getUnitsMetaData').and.returnValue(of(unitOfMeasureAndMetadata));
+
+      actions = hot('-a-|', { a: new LoadUnitOfMeasureAndMetadata() });
+      expect(effects.loadUnitOfMeasureAndMetadata$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataLoaded(unitOfMeasureAndMetadata) })
+      );
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const response = cold('#', null, { error: 'Error' });
+      spyOn(serviceStub, 'getUnitsMetaData').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new LoadUnitOfMeasureAndMetadata() });
+      expect(effects.loadUnitOfMeasureAndMetadata$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: undefined, message: 'Error', type: 'load' }) })
+      );
+    });
+  });
 
   describe('createUnit$', () => {
     it('should work', () => {
