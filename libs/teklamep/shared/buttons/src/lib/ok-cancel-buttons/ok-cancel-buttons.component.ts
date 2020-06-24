@@ -5,7 +5,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
-  selector: 'app-ok-cancel-buttons',
+  selector: 'hcworkspace-app-ok-cancel-buttons',
   templateUrl: './ok-cancel-buttons.component.html',
   styleUrls: ['./ok-cancel-buttons.component.scss']
 })

@@ -1,5 +1,5 @@
 <div class="body-class">
-  <app-filters class="filter-list"></app-filters>
+  <hcworkspace-app-filters class="filter-list"></hcworkspace-app-filters>
   <div
     class="selectable-properties"
     [ngClass]="{
@@ -7,24 +7,24 @@
       'height-flowpath': this.isPipeSelector
     }"
   >
-    <app-tree-view
+    <hcworkspace-app-tree-view
       class="minw-250 tree-view no-padding-left no-padding-right"
       [ngClass]="{
         'col-3': this.numberOfColumns > this.totalColumnsNumberRef,
         'col-4': this.numberOfColumns === this.totalColumnsNumberRef,
         'col-5': !(this.numberOfColumns >= this.totalColumnsNumberRef)
       }"
-    ></app-tree-view>
-    <app-properties-table
+    ></hcworkspace-app-tree-view>
+    <hcworkspace-app-properties-table
       class="properties-table no-padding-left no-padding-right"
       [ngClass]="{
         'col-9': this.numberOfColumns > this.totalColumnsNumberRef,
         'col-8': this.numberOfColumns === this.totalColumnsNumberRef,
         'col-7': !(this.numberOfColumns >= this.totalColumnsNumberRef)
       }"
-    ></app-properties-table>
+    ></hcworkspace-app-properties-table>
   </div>
-  <app-ok-cancel-buttons
+  <hcworkspace-app-ok-cancel-buttons
     class="selector-buttons"
     [primaryButtonTextName]="primaryButtonTextName | transloco"
     [secondaryButtonTextName]="secondaryButtonTextName | transloco"
@@ -36,5 +36,5 @@
     (primaryMethod)="primaryButtonMethod()"
     (secondaryMethod)="secondaryButtonMethod()"
   >
-  </app-ok-cancel-buttons>
+  </hcworkspace-app-ok-cancel-buttons>
 </div>

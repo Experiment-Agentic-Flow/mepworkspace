@@ -10,6 +10,8 @@ import { BehaviorSubject, of } from 'rxjs';
   providedIn: 'root'
 })
 export class EstimatesFacade {
+
+  constructor(private store: Store<{ estimates: EstimatesState }>) {}
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
 
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
@@ -53,7 +55,8 @@ export class EstimatesFacade {
   private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
 
-  constructor(private store: Store<{ estimates: EstimatesState }>) {}
+  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
 
   loadAll() {
     this.store.dispatch(new LoadEstimates());
@@ -110,9 +113,6 @@ export class EstimatesFacade {
   setEstimateDuplicatePopupVisibleStatus(status: boolean) {
     this.EstimateDuplicatePopupVisible.next(status);
   }
-
-  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
 
   setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
     this.EstimateDuplicateSpinnerVisible.next(status);

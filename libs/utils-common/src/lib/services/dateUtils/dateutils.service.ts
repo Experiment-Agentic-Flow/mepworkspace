@@ -11,10 +11,10 @@ export class DateutilsService {
     // With Date object we can compare dates them using the >, <, <= or >=.
     // The ==, !=, ===, and !== operators require to use date.getTime(),
     // so we need to create a new instance of Date with 'new Date()'
-    let d1 = new Date(date1); let d2 = new Date(date2);
+    const d1 = new Date(date1); const d2 = new Date(date2);
 
     // Check if the dates are equal
-    let same = d1.getTime() === d2.getTime();
+    const same = d1.getTime() === d2.getTime();
     if (same) return 0;
 
     // Check if the first is greater than second

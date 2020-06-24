@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListComponent } from './product-list.component';
-import { TeklamepSharedDevextremeTestDoublesModule } from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
@@ -71,7 +71,7 @@ describe('ProductListComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ProductListComponent],
       imports: [
-        TeklamepSharedDevextremeTestDoublesModule,
+        DevextremeTestDoublesModule,
         HttpClientTestingModule,
         TranslocoTestingModule,
         TeklamepSharedLoadingScreenModule

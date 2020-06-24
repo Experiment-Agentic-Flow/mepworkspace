@@ -28,7 +28,7 @@ import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
 
 @Component({
-  selector: 'app-tree-view',
+  selector: 'hcworkspace-app-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss']
 })

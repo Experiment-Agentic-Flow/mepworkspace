@@ -23,7 +23,7 @@ import {
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 @Component({
-  selector: 'app-properties-table',
+  selector: 'hcworkspace-app-properties-table',
   templateUrl: './properties-table.component.html',
   styleUrls: ['./properties-table.component.scss']
 })
