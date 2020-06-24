@@ -20,7 +20,7 @@ export class RegionPage {
     await this.EventHandler.Click(this.RegionComboboxArrow);
   }
 
-  public async SelectValueFromRegionCombobox(region) {
+  public async SelectValueFromRegionCombobox(region: string) {
     await this.EventHandler.SelectValueFromElement(this.RegionsList, region);
   }
 } // end RegionPage

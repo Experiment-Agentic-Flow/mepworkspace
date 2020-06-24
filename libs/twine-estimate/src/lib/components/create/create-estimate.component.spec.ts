@@ -236,6 +236,7 @@ describe('CreateEstimateComponent', () => {
     unit.unit = "m";
     let allUnits = [new UnitDto(), unit]
     spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
+    spyOn(component.unitSearchProvider,'findItem').and.returnValue(undefined);
     component.ngOnInit();
     component.onSuggestionEntered('test');
     expect(component.unitLogic.errorCode).toBe('noMatchesFound');

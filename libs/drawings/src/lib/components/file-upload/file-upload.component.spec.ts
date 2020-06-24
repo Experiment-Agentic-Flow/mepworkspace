@@ -22,8 +22,10 @@ class DevExtremeFileUploaderStubComponent {
   @Output() onUploaded = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploadError = new EventEmitter<Event>();
-// tslint:disable-next-line: no-output-on-prefix
+  // tslint:disable-next-line: no-output-on-prefix
   @Output() onUploadAborted = new EventEmitter<Event>();
+  // tslint:disable-next-line: no-output-on-prefix
+  @Output() onUploadInvalidType = new EventEmitter<Event>();
 
 }
 
@@ -181,6 +183,28 @@ describe('UploadComponent', () => {
       subject.uploadAborted.pipe(take(1)).subscribe(v => subscribeCheck.push('subscribe'));
       dxUploadStub.onUploadAborted.emit();
       expect(subscribeCheck).toEqual(['subscribe']);
+
+    });
+
+    it('should emit an uploaded invalid type event when upload has invalid type', () => {
+
+      const event = { value: [{name: 'filename.png'}], component: { option: (arg0: string) => ['.pdf'] } };
+      const invalidSpy = spyOn(subject.uploadInvalidType, "emit");
+
+      subject.onValueChanged(event);
+
+      expect(invalidSpy).toHaveBeenCalledWith({fileType: ".png"});
+
+    });
+
+    it('should NOT emit an uploaded invalid type event when upload has valid type', () => {
+
+      const event = { value: [{name: 'filename.pdf'}], component: { option: (arg0: string) => ['.pdf'] } };
+      const invalidSpy = spyOn(subject.uploadInvalidType, "emit");
+
+      subject.onValueChanged(event);
+
+      expect(invalidSpy).not.toHaveBeenCalled();
 
     });
 

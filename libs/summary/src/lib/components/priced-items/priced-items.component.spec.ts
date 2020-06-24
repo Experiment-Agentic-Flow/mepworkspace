@@ -1344,7 +1344,7 @@ describe('Priced items component', () => {
       const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'clearFilter');
 
       subject.clearFilter();
-    
+
       expect(subject.missingInformationFilterApplied).toEqual(false);
     });
   });
@@ -1358,7 +1358,7 @@ describe('Priced items component', () => {
       const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
 
       subject.applyMissingInformationFilter();
-      
+
       expect(subject.missingInformationFilterApplied).toEqual(true);
     });
   });
@@ -1790,5 +1790,57 @@ describe('Priced items component', () => {
     const itemTypeInfo = { "dataField": "itemType" };
 
     expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(itemTypeInfo));
+  });
+
+  it('should hide "itemType" column when CH license is true', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemTypeColumnVisible = fixture.debugElement.query(By.css('.item-type')).attributes['ng-reflect-visible'];
+
+    expect(itemTypeColumnVisible).toEqual('false');
+  });
+
+  it('should not hide "itemType" column when CH license is false', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const itemTypeColumnVisible = fixture.debugElement.query(By.css('.item-type')).attributes['ng-reflect-visible'];
+
+    expect(itemTypeColumnVisible).toEqual('true');
+  });
+
+  it('should hide "size" column when CH license is true', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const sizeColumnVisible = fixture.debugElement.query(By.css('.size')).attributes['ng-reflect-visible'];
+
+    expect(sizeColumnVisible).toEqual('false');
+  });
+
+  it('should not hide "size" column when CH license is false', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isCHLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const sizeColumnVisible = fixture.debugElement.query(By.css('.size')).attributes['ng-reflect-visible'];
+
+    expect(sizeColumnVisible).toEqual('true');
   });
 });

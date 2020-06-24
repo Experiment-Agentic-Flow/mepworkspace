@@ -1,8 +1,6 @@
 import { ContentDataAction, ContentDataActionTypes } from './content-data.actions';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
-import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
-import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
+import { LuckinsSearchResultsViewModel, LuckinsFittingViewModel, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 function isLuckinsSearchViewModel(data: any[]): data is LuckinsSearchResultsViewModel[] {
   return data[0].tsiItemCode !== undefined;
