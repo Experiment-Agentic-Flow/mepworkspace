@@ -103,7 +103,7 @@
                 <div id="estimate-takeoff-items-card" (drop)="drop($event)" (dragover)="allowDrop($event)"
                   class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
                   <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
-                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item"
+                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item" [items]="takeOffList"
                     (keydown)="onKeyDownSelectedTakeOffItems($event, i)" [index]="i">
                   </hcworkspace-takeoff-items>
                 </div>

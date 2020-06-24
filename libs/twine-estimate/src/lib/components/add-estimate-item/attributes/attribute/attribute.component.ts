@@ -49,12 +49,8 @@ export class AttributeComponent implements OnInit {
         if (event && event.code == "ArrowDown") {
             this.keyDownWbsList(event, -1);
         }
-        else if (event && event.code == "ArrowUp") {
-            window.setTimeout(()=>{
-                let title = document.getElementById(this.attribute.wbsType.name + "Title");
-                if (title)
-                    title.focus();
-            }, 5);
+        else if (event && (event.code == "ArrowUp" || event.code == "Tab" || event.key == "Shift")) {
+            //trap these and don't do anything
         }
         else {
             this.doFilterList(this.filterText);
@@ -75,7 +71,7 @@ export class AttributeComponent implements OnInit {
                 w => w.workBreakDownTypeId == wbsType.id &&
                 (!parentWbs || w.parentWorkBreakDownId == parentWbs.id) &&
                 (!searchText || w.code.toLowerCase().startsWith(searchText) || w.name.toLowerCase().includes(searchText) ||
-                    (w.code + " " + w.name).startsWith(searchText)))
+                    (w.code + " " + w.name).toLowerCase().startsWith(searchText)))
             .sort((a,b) => {
                 if (a.code > b.code) return 1;
                 else if (a.code < b.code) return -1;
