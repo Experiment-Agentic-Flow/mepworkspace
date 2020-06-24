@@ -667,6 +667,19 @@
       "searchResults": {
         "noResultsText": "No results found"
       }
+    },
+    "contractManagement": {
+      "searchBar": {
+        "searchTextPlaceholder" :"Type to search"
+      },
+      "contacts": {
+        "createNew" :"Neu Erstellen",
+        "person":"Person",
+        "company":"Unternehmen",
+        "name":"Name",
+        "email":"Email",
+        "category":"Category"
+      }
     }
   }
 }

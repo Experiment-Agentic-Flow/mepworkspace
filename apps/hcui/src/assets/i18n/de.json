@@ -668,5 +668,18 @@
         "noResultsText": "[Keine ergebnisse gefunden]"
       }
     }
+  },
+  "contractManagement": {
+    "searchBar": {
+      "searchTextPlaceholder" :"[Typ zum suchen]"
+    },
+    "contacts": {
+      "createNew" :"Neu Erstellen",
+      "person":"Person",
+      "company":"Unternehmen",
+      "name":"Name",
+      "email":"Email",
+      "category":"Kategorie"
+    }
   }
 }
