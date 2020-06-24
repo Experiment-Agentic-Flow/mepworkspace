@@ -9,10 +9,10 @@ import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 describe('Add Folder', () => {
-  let _navigationHelper = new NavigationHelper();
-  let _itemLibraryPage = new ItemLibraryPage();
-  let _modalPage = new ModalPage();
-  let _modalHelper = new ModalHelper();
+  const _itemLibraryPage = new ItemLibraryPage();
+  const _modalPage = new ModalPage();
+  const _modalHelper = new ModalHelper();
+  const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
@@ -31,48 +31,48 @@ describe('Add Folder', () => {
   });
 
   describe('Modal Window - Element Requirements Scenarios', () => {
-    it('Test01 Modal window - Folder Name textbox character length', async () => {
+    it('Folder Name textbox character length', async () => {
       expect(await _modalPage.GetTextboxLength()).toBe(itemManagerResources.ModalTextboxMaxLength);
     });
 
-    it('Test02 Modal window - Cancel button is enabled', async () => {
+    it('Cancel button is enabled', async () => {
       await _modalPage.ClickCancelButton();
       expect(_modalPage.IsNewFolderModalDisplayed()).toBe(false);
     });
 
-    it('Test03 Modal window - Add Folder button is disabled', async () => {
+    it('Add Folder button is disabled', async () => {
       await _modalPage.ClickSubmitButton();
       expect(_modalPage.IsNewFolderModalDisplayed()).toBe(true);
     });
   });
 
   describe('Add Folder - Folder Name Scenarios', () => {
-    it('Test04 Add Folder - single alpha character', async () => {
-      let alphaSingle = commonResources.AlphaSingle;
+    it('Single alpha', async () => {
+      const alphaSingle = commonResources.AlphaSingle;
       await _modalHelper.AddNewFolder(alphaSingle);
       expect(await _itemLibraryPage.GetActiveFolderName()).toBe(alphaSingle);
     });
 
-    it('Test05 Add Folder - single numeric character', async () => {
-      let numericSingle = commonResources.NumericSingle;
+    it('Single numeric', async () => {
+      const numericSingle = commonResources.NumericSingle;
       await _modalHelper.AddNewFolder(numericSingle);
       expect(await _itemLibraryPage.GetActiveFolderName()).toBe(numericSingle);
     });
 
-    it('Test06 Add Folder - special characters', async () => {
-      let specialCharacters = commonResources.SpecialCharacters;
+    it('Special characters', async () => {
+      const specialCharacters = commonResources.SpecialCharacters;
       await _modalHelper.AddNewFolder(specialCharacters);
       expect(await _itemLibraryPage.GetActiveFolderName()).toBe(specialCharacters);
     });
 
-    it('Test07 Add Folder - alphanumeric characters - short', async () => {
-      let alphaNumericShort = commonResources.AlphaNumericShort;
+    it('Alphanumeric short', async () => {
+      const alphaNumericShort = commonResources.AlphaNumericShort;
       await _modalHelper.AddNewFolder(alphaNumericShort);
       expect(await _itemLibraryPage.GetActiveFolderName()).toBe(alphaNumericShort);
     });
 
-    it('Test08 Add Folder - alphanumeric characters - long', async () => {
-      let alphaNumericLong = itemManagerResources.AlphaNumericLong.replace(
+    it('Alphanumeric long', async () => {
+      const alphaNumericLong = itemManagerResources.AlphaNumericLong.replace(
         '{param1}',
         commonResources.NumericSingle
       ).replace('{param2}', itemManagerResources.Folder);

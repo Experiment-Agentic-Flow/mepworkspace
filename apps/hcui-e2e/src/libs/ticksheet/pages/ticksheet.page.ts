@@ -6,6 +6,7 @@ import { ManageDrawingListPage } from './manageDrawingList.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
 import { NavigationMenuPage } from '../../takeoff-ticksheet/pages/navigation-menu.page';
+import { openSearchAndCreateItemPopUp } from '../../takeoff-ticksheet/utils/content-search.util';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -131,7 +132,7 @@ export class TicksheetPage {
 
   async clickMenuButton(): Promise<void> {
     await this.menuButton.click();
-    await browserWaitUntilElementIsClickable(this.navigationMenu.estimateSetUpLink, 120000);
+    await browserWaitUntilElementIsClickable(this.navigationMenu.summaryLink, 120000);
   }
 
   async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
@@ -241,6 +242,7 @@ export class TicksheetPage {
 
   async clickBackToEstimateButton(estimateName: string): Promise<void> {
     const menuPage = new NavigationMenuPage();
+    await this.clickMenuButton();
     await menuPage.clickBackToEstimates(estimateName);
   }
 
@@ -349,5 +351,8 @@ export class TicksheetPage {
     })
   }
 
+  async openSearchAndCreateItemPopUp(): Promise<void> {
+    await openSearchAndCreateItemPopUp();
+  }
 }
 

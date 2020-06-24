@@ -27,7 +27,8 @@ describe('AssignScheduleComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
   }
   ]
 
@@ -44,7 +45,8 @@ describe('AssignScheduleComponent', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   }
 
   let previouslySelectedMockItem: PickListViewModel={
@@ -60,7 +62,8 @@ describe('AssignScheduleComponent', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
 }
 
   beforeEach(async(() => {

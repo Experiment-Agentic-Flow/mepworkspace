@@ -57,6 +57,7 @@ export class AuthEffects {
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
       userFields.RegionNameCustom = customerState.companySettings.region;
+      userFields.IndustryNameCustom = customerState.companySettings.industry;
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;

@@ -33,4 +33,22 @@ describe('LuckinsHttpHandlerService', () => {
   it('should be defined', () => {
     expect(subject).toBeDefined();
   });
+
+  it('should call the Luckins interceptor on the first handling of request', () => {
+    const luckinsInterceptorMock = { intercept: jasmine.createSpy('intercept')  };
+    injector.get = () => [luckinsInterceptorMock];
+    service.handle(<any>{});
+
+    expect(luckinsInterceptorMock.intercept).toHaveBeenCalled();
+  });
+
+  it('should call the existing Luckins interceptor on subsequent handlings of a request', () => {
+    const luckinsInterceptorMock = { intercept: jasmine.createSpy('intercept')  };
+    injector.get = jasmine.createSpy('get').and.returnValue([luckinsInterceptorMock]);
+    service.handle(<any>{});
+    service.handle(<any>{});
+
+    expect(injector.get).toHaveBeenCalledTimes(1);
+    expect(luckinsInterceptorMock.intercept).toHaveBeenCalledTimes(2);
+  });
 });

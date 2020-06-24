@@ -3,11 +3,13 @@ import { createNewEstimate, editEstimate, deleteEstimate, openDuplicateEstimate,
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
+import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { stringLocalisationData } from '../../../test-data/localisation/string-localisation-data';
 
-describe('Verify Estimate ID for UK specific user', () => {
+describe('Verify Estimate ID & Duplicate Estimate options for UK specific user', () => {
   const estimateName = generateUniqueName('UK Estimate ID');
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
+  const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
@@ -18,7 +20,7 @@ describe('Verify Estimate ID for UK specific user', () => {
     done();
   });
 
-  it('Test 001 Ensure Estimate Name, Estimate ID, Estimator Name are mandatory fields for UK user in Create Estimate UI', async () => {
+  it('Test 001 Ensure Estimate Name, Estimate ID are mandatory fields for UK user in Create Estimate UI', async () => {
     expect(await createEstimatePopUpPage.isEstimateNameMandatoryDisplayed()).toBe(true);
     expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);
   });
@@ -30,7 +32,7 @@ describe('Verify Estimate ID for UK specific user', () => {
     await createEstimatePopUpPage.cancelEstimate();
   });
 
-  it('Test 003 Ensure Estimate Name, Estimate ID, Estimator Name are mandatory fields for UK user in Edit Estimate UI', async () => {
+  it('Test 003 Ensure Estimate Name, Estimate ID are mandatory fields for UK user in Edit Estimate UI', async () => {
     await editEstimate(estimateName);
     expect(await createEstimatePopUpPage.isEstimateNameMandatoryDisplayed()).toBe(true);
     expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);
@@ -43,7 +45,7 @@ describe('Verify Estimate ID for UK specific user', () => {
     await createEstimatePopUpPage.cancelEstimate();
   });
 
-  it('Test 005 Ensure Estimate Name, Estimate ID, Estimator Name are mandatory fields for UK user in Duplicate Estimate UI', async () => {
+  it('Test 005 Ensure Estimate Name, Estimate ID are mandatory fields for UK user in Duplicate Estimate UI', async () => {
     await openDuplicateEstimate(estimateName);
     expect(await createEstimatePopUpPage.isEstimateNameMandatoryDisplayed()).toBe(true);
     expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);

@@ -5,7 +5,7 @@ import { ModalValidation } from '../../../common/validation/item-manager/modal.v
 import { HeaderPage } from '../../../page-models/common/header.page';
 
 describe('Visual Elements: Add New Takeoff List Modal', () => {
-  let _navigationHelper = new NavigationHelper();
+  const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
