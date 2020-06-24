@@ -95,9 +95,12 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       const unitsList = [...state.unitOfMeasureAndMetadata.uom];
       unitsList[targetUnitsIndex] = updatedUnit;
 
-      state.unitOfMeasureAndMetadata.uom = unitsList;
       state = {
         ...state,
+        unitOfMeasureAndMetadata: {
+          ...state.unitOfMeasureAndMetadata,
+          uom: unitsList
+        },
         updated: action.payload
       };
       break;
@@ -115,18 +118,24 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       const unitsList = [...state.unitOfMeasureAndMetadata.uom];
       unitsList[targetUnitsIndex] = updatedUnit;
 
-      state.unitOfMeasureAndMetadata.uom = unitsList;
       state = {
         ...state,
+        unitOfMeasureAndMetadata: {
+          ...state.unitOfMeasureAndMetadata,
+          uom: unitsList
+        },
         deletedUnitId: action.payload
       };
       break;
     }
 
     case UnitsActionTypes.UnitCreated: {
-      state.unitOfMeasureAndMetadata.uom = [...state.unitOfMeasureAndMetadata.uom, action.payload]
       state = {
         ...state,
+        unitOfMeasureAndMetadata: {
+          ...state.unitOfMeasureAndMetadata,
+          uom: [...state.unitOfMeasureAndMetadata.uom, action.payload]
+        },
         createdId: action.payload.id,
         created: action.payload
       };
@@ -146,9 +155,12 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
       const unitsList = [...state.unitOfMeasureAndMetadata.uom];
       unitsList[targetUnitsIndex] = updatedUnit;
 
-      state.unitOfMeasureAndMetadata.uom = unitsList;
       state = {
         ...state,
+        unitOfMeasureAndMetadata: {
+          ...state.unitOfMeasureAndMetadata,
+          uom: unitsList
+        },
         restoredUnitId: action.payload.id
       };
       break;

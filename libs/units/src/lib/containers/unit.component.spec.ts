@@ -113,13 +113,13 @@ describe('UnitComponent', () => {
 
   beforeEach(async(() => {
     const unitsFacadeStub = <any>{
-      get unitsLoaded$() {
+      get unitOfMeasureAndMetadataLoaded$() {
         return of(true);
       },
       get createdId$() {
         return of(undefined);
       },
-      get allUnits$() {
+      get allUnitOfMeasureAndMetadata$() {
         return of(undefined);
       },
       get deletedUnit$() {
@@ -131,7 +131,7 @@ describe('UnitComponent', () => {
       get restoredUnit$() {
         return of(undefined);
       },
-      loadAllUnits: () => {},
+      loadAllUnitOfMeasureAndMetadata: () => {},
       restoreUnit: () => {},
       clearDeletedUnit: () => {},
       clearUnitsError: () => {},
@@ -214,11 +214,11 @@ describe('UnitComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should check ngOnInit calls - allunits', () => {
+  it('should check ngOnInit calls - allUnitOfMeasureAndMetadata', () => {
     component.allUnits = [];
     component.allUnitsDto = [];
     let unitsFacade = TestBed.get(UnitsFacade);
-    let allUnits = spyOnProperty(unitsFacade, 'allUnits$', 'get');
+    let allUnits = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get');
     allUnits.and.returnValue(of([...allUnitDtos]));
     component.ngOnInit();
     expect(component.allUnits.length).toBe(allUnitDtos.length);
@@ -370,11 +370,11 @@ describe('UnitComponent', () => {
     expect(unitsFacade.clearRestoredUnit).toHaveBeenCalled();
   });
 
-  it('should check ngOnInit calls - unitsLoaded', () => {
+  it('should check ngOnInit calls - unitOfMeasureAndMetadataLoaded', () => {
     let unitsFacade = TestBed.get(UnitsFacade);
-    let unitsLoaded = spyOnProperty(unitsFacade, 'unitsLoaded$', 'get');
+    let unitOfMeasureAndMetadataLoaded = spyOnProperty(unitsFacade, 'unitOfMeasureAndMetadataLoaded$', 'get');
     component.unitsLoaded = false;
-    unitsLoaded.and.returnValue(of(false));
+    unitOfMeasureAndMetadataLoaded.and.returnValue(of(false));
     component.ngOnInit();
     expect(component.unitsLoaded).toBeFalsy();
   });
