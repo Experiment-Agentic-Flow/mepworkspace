@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import * as contactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
-import { ContactsService, ContactOverview } from '@hcworkspace/contract-management/contacts/data-access';
+import { ContactsService, ContactDetails } from '@hcworkspace/contract-management/contacts/data-access';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
@@ -29,7 +29,7 @@ describe('Contacts effects', () => {
 
   describe("loadContactsOverview$", () => {
     it('should return a stream with contacts overviews', () => {
-      const dummyContactOverviews: ContactOverview[] =
+      const dummyContactOverviews: ContactDetails[] =
       [
         {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
         {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}

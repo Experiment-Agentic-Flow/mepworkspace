@@ -8,7 +8,7 @@ import { of } from "rxjs";
 import { contactsQuery } from "./contacts.selectors";
 
 import { EMPTY } from 'rxjs';
-import { ContactOverview } from "@hcworkspace/contract-management/contacts/data-access";
+import { ContactDetails } from "@hcworkspace/contract-management/contacts/data-access";
 import * as contactsActions from './contacts.actions';
 
 describe("ContactsFacade", () => {
@@ -48,7 +48,7 @@ describe("ContactsFacade", () => {
   });
 
   it('contactsOverviews$ should return the contacts overview loaded', () => {
-    const dummyContactOverviews: ContactOverview[] =
+    const dummyContactOverviews: ContactDetails[] =
     [
       {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
       {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}

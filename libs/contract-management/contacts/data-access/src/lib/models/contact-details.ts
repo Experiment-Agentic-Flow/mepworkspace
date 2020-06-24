@@ -1,4 +1,4 @@
-export interface ContactOverview {
+export interface ContactDetails {
   name: string;
   email: string;
   companies: string[];

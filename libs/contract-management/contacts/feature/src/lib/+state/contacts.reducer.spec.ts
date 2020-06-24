@@ -1,5 +1,5 @@
 import { ContactsState, contactsReducer } from "./contacts.reducer";
-import { ContactOverview } from "@hcworkspace/contract-management/contacts/data-access";
+import { ContactDetails } from "@hcworkspace/contract-management/contacts/data-access";
 import { ContactsActionTypes } from "./contacts.actions";
 import { createAction, props } from '@ngrx/store';
 
@@ -15,11 +15,11 @@ describe("Contacts Reducer", () => {
   });
 
   it('should load successul the contacts overviews', () => {
-    const loadedContanctsOverviews: ContactOverview[] = [
+    const loadedContanctsOverviews: ContactDetails[] = [
       {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
       {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
     ];
-    const loadContactsOverviewsSuccessAction = createAction(ContactsActionTypes.LoadContactsOverviewsSuccess, props<{payload: ContactOverview[]}>());
+    const loadContactsOverviewsSuccessAction = createAction(ContactsActionTypes.LoadContactsOverviewsSuccess, props<{payload: ContactDetails[]}>());
 
     const newState = contactsReducer(initialState, loadContactsOverviewsSuccessAction({payload: loadedContanctsOverviews}));
 

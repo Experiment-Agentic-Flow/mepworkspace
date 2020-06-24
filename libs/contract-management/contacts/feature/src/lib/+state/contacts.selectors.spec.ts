@@ -1,5 +1,5 @@
 import { contactsQuery } from "./contacts.selectors";
-import { ContactOverview } from "@hcworkspace/contract-management/contacts/data-access";
+import { ContactDetails } from "@hcworkspace/contract-management/contacts/data-access";
 
 describe("Contacts Selectors", () => {
   let storeState: any = null;
@@ -21,7 +21,7 @@ describe("Contacts Selectors", () => {
   });
 
   it('getContactsOverviews() should return the current loaded contacts overview', () => {
-    const dummyContactsOverviews: ContactOverview[] = [
+    const dummyContactsOverviews: ContactDetails[] = [
       {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
       {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
     ];
