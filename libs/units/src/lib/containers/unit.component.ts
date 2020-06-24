@@ -197,6 +197,13 @@ export class UnitComponent implements OnInit, OnDestroy {
         this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
       }
     });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+      });
   }
 
   ngOnDestroy() {
