@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { filter, switchMap, tap } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { MepFeatureApi } from './../../lib/publicapi/MepFeatureApi';
-import { MepFeatureService } from './rest-feature.service';
+import { MepFeatureService } from './mep-feature.service';
 
 @Injectable({
   providedIn: 'root'
