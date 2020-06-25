@@ -101,7 +101,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
         this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
         this.costTypeService.getAllCostTypes(),
-        this.unitService.get<UnitDto[]>()
+        this.unitService.getUnitsMetaData()
       ])
       .pipe(
         catchError(error => {
@@ -121,7 +121,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
           const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-          instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
+          instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units.uom);
           this.itemsContainerComponent.libraryLoaded(instance.library);
           this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
           instance.setBreadcrumbs(instance.library.name);
