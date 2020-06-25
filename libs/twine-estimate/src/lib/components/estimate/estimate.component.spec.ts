@@ -309,8 +309,7 @@ describe('EstimateComponent', () => {
 
   // Grid has some columns
   it('should hide and unhide column to left', () => {
-    // TODO: Fix it
-    //expect(component.columnIsLastVisible(component.flexGrid.columns.length - 1)).toBeTruthy();
+    expect(component.columnIsLastVisible(component.spreadsheet.flexGrid.columns.length - 1)).toBeTruthy();
     expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
     // Use cmd executer to increase coverage
     expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
