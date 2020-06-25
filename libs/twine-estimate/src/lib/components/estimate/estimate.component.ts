@@ -74,7 +74,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   deleteSortedChip: EditingViewSortInfo;
   removeNewRow: string = "false";
 
-  @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
+  @ViewChild('flex', { static: false }) flexGrid: FlexGrid; // TODO: Remove when ready
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
   @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
@@ -297,21 +297,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // setTimeout(() => {
     //   this.menuItems = this.getMenuItems();
     // }, 1);
-  }
-
-  clickCell(event: MouseEvent, cell: any) {
-    if (this.flexGrid.selection.isSingleCell &&
-        this.flexGrid.selection.row == cell.row.index &&
-        this.flexGrid.selection.col == cell.col.index) {
-          //console.log("click", cell.row.index, cell.col.index);
-          event.preventDefault();
-          event.stopPropagation();
-        }
-  }
-
-  dblClickCell(event: MouseEvent, cell: any) {
-    //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
-    this.flexGrid.startEditing();
   }
 
   showEstimateAddItemPopup() {
@@ -575,54 +560,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
     return text;
   */
-  }
-
-  public toggleCollapseExpand(row: GroupRow | Row, flex: FlexGrid) {
-    if (row instanceof GroupRow) {
-      row.isCollapsed = !row.isCollapsed;
-
-      let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
-      if (groupRows.length > 0) {
-
-        if (groupRows.last().dataItem.id == row.dataItem.id) {
-          let paddingRows = flex.rows.filter(x => {
-            let isViewRow = x instanceof ViewRow;
-            if (isViewRow) {
-              let viewRowtoCheckForPadding = x as ViewRow;
-              if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
-                return true;
-              }
-            }
-            return false;
-          });
-
-          let originalCountOfRecords = flex.rows.length - paddingRows.length;
-          let emptyRow = 1;
-          if (originalCountOfRecords < this._numberOfPaddingRows) {
-
-            if (row.isCollapsed) {
-              for (let rowIndex = originalCountOfRecords; rowIndex <= this._numberOfPaddingRows + emptyRow; rowIndex++) {
-                let row = ViewRow.createPaddingRow();
-                this.flexGrid.rows.push(row);
-              }
-            }
-            else {
-              let noOfRowsToDelete = flex.rows.length - (this._numberOfPaddingRows + emptyRow);
-              if (noOfRowsToDelete < 0) {
-                noOfRowsToDelete = (-noOfRowsToDelete);
-              }
-              for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
-                if (flex.rows.last() instanceof ViewRow) {
-                  if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
-                    this.flexGrid.rows.pop();
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
   }
 
   public filterClicked() {
