@@ -22,7 +22,7 @@ export class LuckinsHttpClientService extends HttpClient {
   request(method?: any, url?: any, options?: any): any {
     return this.generateLuckinsHeader().pipe(
       switchMap(luckinsHeader => {
-        options.headers = new HttpHeaders(luckinsHeader);
+        options.headers = new HttpHeaders( { 'Content-Type': 'application/json', ...luckinsHeader });
         return super.request(method, url, options);
        })
     );
