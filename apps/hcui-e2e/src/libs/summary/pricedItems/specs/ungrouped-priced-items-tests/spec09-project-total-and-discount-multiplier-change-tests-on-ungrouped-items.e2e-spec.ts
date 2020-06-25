@@ -14,7 +14,7 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO';
-    let expectedProjectTotal, totalPriceForRow1, totalPriceForRow2, totalPriceForRow3 = '';
+    let expectedProjectTotal, totalPriceForRow1, totalPriceForRow3 = '';
     let rolledUpQuantityForRow1, rolledUpQuantityForRow3 = 0;
     const localisation = 'en-US';
 
@@ -103,14 +103,8 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
         rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;
         totalPriceForRow1 = formatNumber(rolledUpQuantityForRow1 * dataArray[0].netPrice, '' + localisation, '1.2-2');
 
-        totalPriceForRow2 = formatNumber(dataArray[2].quantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
-
         rolledUpQuantityForRow3 = dataArray[3].quantity + dataArray[4].quantity;
         totalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * dataArray[3].netPrice, '' + localisation, '1.2-2');
-
-        const projectTotal = parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow2.replace(/,/g, '')) + parseFloat(totalPriceForRow3.replace(/,/g, ''));
-
-        expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -125,8 +119,7 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
     it('Test01 ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.333');
 
-        const newNetPriceForRow2 = formatNumber(dataArray[2].unitPrice * 99.333, '' + localisation, '1.2-2');
-        const newTotalPriceForRow2 = formatNumber(dataArray[2].quantity * parseFloat(newNetPriceForRow2.replace(/,/g, '')), '' + localisation, '1.2-2');
+        const newTotalPriceForRow2 = formatNumber(dataArray[2].unitPrice * 99.333 * dataArray[2].quantity, '' + localisation, '1.2-2');
 
         const projectTotal = parseFloat(newTotalPriceForRow2.replace(/,/g, '')) + parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow3.replace(/,/g, ''));
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
@@ -136,7 +129,7 @@ describe('Spec09 - Ungrouped Priced Items - Project total when Discount multipli
         expect(calculatedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('FAILING!!! - Test02 ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', async () => {
+    it('Test02 ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', async () => {
         const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
