@@ -40,7 +40,7 @@
 .attribute-breadcrumb {
     padding: 8px;
     padding-top: 0px;
-    color: #007bff;
+    /*color: #007bff;*/
     font-weight: 600;
     display: inline-block;
 }
