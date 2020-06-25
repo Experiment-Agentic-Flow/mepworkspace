@@ -49,6 +49,8 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
   }
 
+
+
   checkForPriceUpdate(pricedItems: LuckinsItemPriceUpdate[]): Observable<LuckinsItemPriceUpdate[]> {
     return this.luckinsHttpClient
       .post(this.luckinsConfig.luckinsURI + '/luckins/checkForPriceUpdate', pricedItems)
@@ -61,11 +63,11 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('apply price updates for Luckins items', error)));
   }
 
+  // Luckins customer doesn't need id. 
+  // This is the Company name.
+  // This will happend when UK and potentially Swiss region is selected.
   createCustomer(customerName: string): Observable<string> {
     const headers = {
-      headers: new HttpHeaders({
-        'Content-Type': 'application/json'
-      }),
       responseType: 'text' as 'json'
     };
     return this.luckinsHttpClient
@@ -73,11 +75,14 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('Luckins createCustomer', error)));
   }
 
+  // Create Jasper database
+  // 
   createContractManagementDb(): Observable<boolean> {
     return this.luckinsHttpClient
     .post<string>(this.luckinsConfig.contractManagementURI + '/createdatabase', null)
     .pipe(catchError(error => this.handleError('create Contract Management database', error)));
   }
+
 
   getColumns(): Observable<{ dataField: string, caption:string }[]> {
     return of([
