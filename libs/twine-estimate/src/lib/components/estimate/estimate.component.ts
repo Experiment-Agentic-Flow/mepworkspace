@@ -51,7 +51,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   views: ViewInfo[] = [];
   selectedEstimateView: string;
-  //takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
   showAddItemScreen: boolean;
   isSidePanel: boolean = false;
@@ -75,8 +74,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
-    //TODO: Drop PreMep
-    public viewStatePreMep: ViewState,
+    public viewState: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     private translation: TranslocoService,
     public readonly snackbarService: SnackbarService,
@@ -150,7 +148,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((params: Params) => {
         this.takeoffLoading = true;
-        this.viewStatePreMep.clearGridRows();
+        this.viewState.clearGridRows();
         this.gotEstimate(params['estimateId']);
       });
   }
@@ -268,7 +266,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
+    this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     // commented below lines since they are added on contructors- for translation
     //this._commandInfo.createEntries();
     //this.menu.createItems();
@@ -359,7 +357,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   public get viewHasBeenEdited(): boolean {
-    return this.viewStatePreMep.viewHasBeenEdited;
+    return this.viewState.viewHasBeenEdited;
   }
 
   /*
@@ -474,7 +472,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   //}
 
   public filterClicked() {
-    this.viewStatePreMep.filterClicked();
+    this.viewState.filterClicked();
   }
 
   // Views
@@ -494,7 +492,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     data.width = "460px";
 
     data.title = this.translation.translate('estimates.estimate.saveViewTitle');
-    data.paragraphs = [this.translation.translate('estimates.estimate.saveViewPara', {name: this.viewStatePreMep.getViewInfo().name})];
+    data.paragraphs = [this.translation.translate('estimates.estimate.saveViewPara', {name: this.viewState.getViewInfo().name})];
     data.cancelText = this.translation.translate('cancel');
     data.okText = this.translation.translate('ok');
     data.confirmText = '';
@@ -522,12 +520,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (this.viewToChange) {
         let view = this.views.firstOrDefault(ev => ev.id == this.viewToChange);
         if (view) {
-          this.viewStatePreMep.setViewInfo(view);
+          this.viewState.setViewInfo(view);
           //On View changes, the Sort/Group applied should be removed
           this.allViewSortInfo = [];
           this.chipItems = [];
           //assign the saved sort/group details for the selected view
-          this.allViewSortInfo = this.viewStatePreMep.sorts;
+          this.allViewSortInfo = this.viewState.sorts;
 
           // For MEPTW-1824, uncomment to see the difference
           /*if (view.name != "empty") {
@@ -544,7 +542,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   confirmSaveOk() {
-    const view = this.viewStatePreMep.getViewInfo();
+    const view = this.viewState.getViewInfo();
     if (view.type === ViewInfoType.TrimbleSupplied) {
       this.viewPopup.init(ViewInfoKeys.SaveAs, view, this.views);
       this.viewModal.show();
@@ -555,7 +553,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   confirmSaveCancel() {
-    this.restoreView(this.viewStatePreMep.getViewInfo());
+    this.restoreView(this.viewState.getViewInfo());
     this.changeViewOrDeactivate();
   }
 
@@ -575,7 +573,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private restoreView(view: ViewInfo): ViewInfo {
     let index = this.views.indexOf(this.views.mustFind(uv => uv.id === view.id));
-    let found = this.viewStatePreMep.restoreView(view);
+    let found = this.viewState.restoreView(view);
     this.views[index] = found;
     return found;
   }
@@ -589,7 +587,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // Handler for view menu cmds
   onViewMenu(op: string) {
-    const view = this.viewStatePreMep.getViewInfo();
+    const view = this.viewState.getViewInfo();
 
     switch (op) {
       case ViewInfoKeys.Save:
@@ -617,7 +615,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       if (this.deactivating) {
         // For TV Save As
-        this.restoreView(this.viewStatePreMep.getViewInfo());
+        this.restoreView(this.viewState.getViewInfo());
         this.doneDeactivating();
       }
       else if (this.viewToChange) {
@@ -640,7 +638,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         break;
       case ViewInfoKeys.Rename:
         // Edited view won't have Rename
-        this.viewInfoLoader.updateViewInfo(this.viewStatePreMep.getViewInfo());
+        this.viewInfoLoader.updateViewInfo(this.viewState.getViewInfo());
         this.viewMenuResult = data;
         this.showSnackbar(this.translation.translate('estimates.snackbar.viewUpdateSuccess'), SnackbarEntryActionType.None);
         break;
@@ -696,7 +694,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   //Event function get triggers whenever there is any change in Manage Sort/Grouping panel
   updateViewSortInfo(allViewSortInfo: ViewSortInfo[]) {
     this.allViewSortInfo = [...allViewSortInfo];
-    this.viewStatePreMep.sorts = this.allViewSortInfo;
+    this.viewState.sorts = this.allViewSortInfo;
   }
 
   displayViewSortInfoChip(viewSortInfo: EditingViewSortInfo) {

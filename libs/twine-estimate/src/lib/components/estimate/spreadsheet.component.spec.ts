@@ -12,7 +12,7 @@ import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { ViewInfo, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
-import { ViewRow } from './spreadsheet/view/ViewRow';
+//import { ViewRow } from './spreadsheet/view/ViewRow';
 // TODO: Find a way not to use these two
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { Estimate } from "./spreadsheet/data/Estimate";
