@@ -26,6 +26,9 @@ export class CloseoutRentalEquipmentPage {
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
   overheadsButton = element(by.id('btnNext'));
+
+  closeoutRentalEquipmentGrid = browser.element(by.id('gridRentalEquipment'));
+  
   rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
   deleteEquipmentImage = browser.element(by.id('deleteEquipmentImage'));
