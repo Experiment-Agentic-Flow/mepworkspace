@@ -9,6 +9,9 @@ import { EstimatesHelper } from '../../../../common/helpers/estimates/estimates.
 import * as CompanySettingsResources from '../../../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../../page-models/common/header.page';
+import { SystemsValidation } from '../../../../common/validation/estimates/estimate-setup/systems/systems.validation';
+import { MechanicalSystems } from '../../../../common/data-setup/estimates/estimate-setup/systems/mechanical-systems';
+import { ElectricalSystems } from '../../../../common/data-setup/estimates/estimate-setup/systems/electrical-systems';
 
 describe('Systems', () => {
   const _companySettingsHelper = new CompanySettingsHelper();
@@ -48,15 +51,16 @@ describe('Systems', () => {
         CompanySettingsResources.Electrical,
         _estimate
       );
+      await new SystemsValidation().System(CompanySettingsResources.Electrical, new ElectricalSystems().Systems);
     });
 
-    it('Mechanical', async () => {
-      const companySettings = new CompanySettings(
+    fit('Mechanical', async () => {
+      await new SystemsHelper().EstimateSetupForNewSystem(
         CompanySettingsResources.Canada,
         CompanySettingsResources.Mechanical,
-        CompanySettingsResources.CC_CA
+        _estimate
       );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
+      await new SystemsValidation().System(CompanySettingsResources.Mechanical, new MechanicalSystems().Systems);
     });
   });
 

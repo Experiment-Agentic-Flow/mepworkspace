@@ -28,6 +28,10 @@ export class EventHandler {
     return await element.getText();
   }
 
+  public async CountOfElements(element: any) {
+    return await element.count();
+  }
+
   public async GetElementAttribute(element: any, attribute: string) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
     return await element.getAttribute(attribute);
