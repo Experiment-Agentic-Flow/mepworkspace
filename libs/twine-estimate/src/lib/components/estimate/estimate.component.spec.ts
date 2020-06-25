@@ -1,26 +1,28 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateComponent } from './estimate.component';
-import { AddEstimateItemComponent } from '../add-estimate-item/add-estimate-item.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
 import { StoreModule, Store } from '@ngrx/store';
+import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
+import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
+import { CellRange } from "@grapecity/wijmo.grid";
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import * as $ from 'jquery';
+
+import { EstimateComponent } from './estimate.component';
+import { AddEstimateItemComponent } from '../add-estimate-item/add-estimate-item.component';
+import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
+// Long path
 import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
-import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade } from '@hcworkspace/twine-persist';
-import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
-import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { CellRange } from "@grapecity/wijmo.grid";
-import { Key, DataType } from '@grapecity/wijmo';
-//import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
-//import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
-import { of } from 'rxjs';
-//import { CostDto } from '@hcworkspace/twine-persist';
+import { 
+  SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, 
+  TwinePersistConfigService, CostLibraryService, WbsItemsFacade 
+} from '@hcworkspace/twine-persist';
 import { AddEstimateTakeOffItem } from "../../models/estimate-model";
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import {
@@ -36,9 +38,8 @@ import { ViewPopupComponent } from '../view-popup/view-popup.component';
 import { TranslocoHelper } from './spreadsheet/data/WbsItem.spec';
 import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-row.component';
-import * as $ from 'jquery';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
-import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
+import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto } from './spreadsheet/view/ViewInfo';
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { ViewRow } from './spreadsheet/view/ViewRow';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -291,7 +292,7 @@ describe('EstimateComponent', () => {
   // View UTs
   describe('Views', () => {
     it('hide column and edit view', () => {
-      expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
+      expect(component.viewState.getViewInfo()).toBeDefined();
   
       expect(component.spreadsheet.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
       component.spreadsheet.commandExecuter.executeHideColumn(2);
@@ -301,13 +302,13 @@ describe('EstimateComponent', () => {
     it('changeView - no change', () => {
       // Setup
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
-      component.viewStatePreMep.setViewInfo(vi);
+      component.viewState.setViewInfo(vi);
       component.views = [vi, ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
 
       component.changeView('2');
       fixture.detectChanges();
 
-      expect(component.viewStatePreMep.getViewInfo().id).toBe(component.views[1].id);
+      expect(component.viewState.getViewInfo().id).toBe(component.views[1].id);
       expect(component.selectedEstimateView).toBe(component.views[1].id);
 
       expect(component.chipItems.length).toBe(0);
@@ -329,7 +330,7 @@ describe('EstimateComponent', () => {
     it('changeView - confirmOk', () => {
       // Setup
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
-      component.viewStatePreMep.setViewInfo(vi);
+      component.viewState.setViewInfo(vi);
 
       component.confirmSaveOk();
       fixture.detectChanges();
@@ -343,7 +344,7 @@ describe('EstimateComponent', () => {
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
       let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
       component.views = [uv];
-      component.viewStatePreMep.setViewInfo(uv);
+      component.viewState.setViewInfo(uv);
       uv.changedByUser = true;
 
       component.confirmSaveCancel();
@@ -375,7 +376,7 @@ describe('EstimateComponent', () => {
     });
     it(ViewInfoKeys.Default, () => {
       expect(component.viewInfoLoader.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
-      component.viewStatePreMep.setViewInfo(ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
+      component.viewState.setViewInfo(ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
       component.onViewMenu(ViewInfoKeys.Default);
       expect(component.viewInfoLoader.getDefaultViewId()).toBe('2');
     });
@@ -384,7 +385,7 @@ describe('EstimateComponent', () => {
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
       let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
       component.views = [uv];
-      component.viewStatePreMep.setViewInfo(uv);
+      component.viewState.setViewInfo(uv);
       uv.changedByUser = true;
 
       component.onViewMenu(ViewInfoKeys.Save);
@@ -419,7 +420,7 @@ describe('EstimateComponent', () => {
 
       let data = new ViewOperationData(ViewInfoKeys.Rename);
       data.view = ViewInfo.create(ViewInfoType.User, 'User1', '1');
-      component.viewStatePreMep.setViewInfo(data.view);
+      component.viewState.setViewInfo(data.view);
       spyOn(component.snackbarService.onShow, 'emit');
 
       component.closeViewModal(data);
@@ -437,14 +438,14 @@ describe('EstimateComponent', () => {
       expect(component.viewMenuResult).toBeDefined();
       expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
       expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
-      expect(component.viewStatePreMep.getViewInfo().id).toBe(ViewInfoKeys.Takeoff);
+      expect(component.viewState.getViewInfo().id).toBe(ViewInfoKeys.Takeoff);
     });
 
     it(ViewInfoKeys.SaveAs, () => {
       // Add 1 UV
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
       component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
-      component.viewStatePreMep.setViewInfo(component.views[0]);
+      component.viewState.setViewInfo(component.views[0]);
 
       let data = new ViewOperationData(ViewInfoKeys.SaveAs);
       data.view = component.views[0];
@@ -468,7 +469,7 @@ describe('EstimateComponent', () => {
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
 
       component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
-      component.viewStatePreMep.setViewInfo(component.views[0]);
+      component.viewState.setViewInfo(component.views[0]);
     });
 
     it('canDeactivate', () => {
@@ -536,7 +537,7 @@ describe('EstimateComponent', () => {
       component.gotEstimate('1');
     }
 
-    // TODO: Move to SP
+    // TODO: Move to SP when row setup is ready
     it('Delete, copy and paste w/ real rows', () => {
       setupGrid();
       let estimateItems: EstimateItem[] = [];
@@ -549,13 +550,13 @@ describe('EstimateComponent', () => {
 
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
-      expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(3);
+      expect(component.viewState.viewStateRows.rowCount).toBe(3);
       expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
       expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
 
       // Select 1st row
-      component.viewStatePreMep.viewStateRows.selectRows(0, 0);
-      expect(component.viewStatePreMep.grid.getSelectedRows().length).toBe(1);
+      component.viewState.viewStateRows.selectRows(0, 0);
+      expect(component.viewState.grid.getSelectedRows().length).toBe(1);
       expect(component.spreadsheet.rowHeaderBackgroundColor(0)).toBe("#DDDDDD");
       expect(component.spreadsheet.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
 
@@ -564,17 +565,17 @@ describe('EstimateComponent', () => {
       expect(component.spreadsheet.commandExecuter.executeClipboardDelete()).toBeTruthy();
       expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
       expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows - 1])).toBeTruthy();
-      expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(numRows - 1);
+      expect(component.viewState.viewStateRows.rowCount).toBe(numRows - 1);
 
       // Select 2 rows 
-      component.viewStatePreMep.viewStateRows.selectRows(0, 1);
+      component.viewState.viewStateRows.selectRows(0, 1);
       expect(component.spreadsheet.commandExecuter.queryClipboardCopy(undefined)).toBeTruthy();
       expect(component.spreadsheet.commandExecuter.executeClipboardCopy()).toBeTruthy();
 
       // Then paste them
       expect(component.spreadsheet.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
       expect(component.spreadsheet.commandExecuter.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(numRows+1);
+      expect(component.viewState.viewStateRows.rowCount).toBe(numRows+1);
     });
 
     // TODO: Move to SP
