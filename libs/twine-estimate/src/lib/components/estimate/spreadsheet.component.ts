@@ -30,6 +30,7 @@ export class SpreadsheetComponent {
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
     @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
     commandExecuter: EstimateItemsExecuter;
+    // TODO: Strange thing is More may not show up after changing view
     hoveringColumnFieldName: string;
     readonly numberOfPaddingRows = 100;
 
@@ -85,7 +86,7 @@ export class SpreadsheetComponent {
     }
 
     isHovering(fieldName: string): boolean {
-        return fieldName == this.hoveringColumnFieldName;
+        return fieldName === this.hoveringColumnFieldName;
     }
 
     // Context menu

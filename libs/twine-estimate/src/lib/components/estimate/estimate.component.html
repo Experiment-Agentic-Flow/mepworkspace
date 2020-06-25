@@ -16,19 +16,18 @@
       </div>
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
-          tabindex="0" (click)="clipboardDelete()" (keyup)="onKeyUpDelete($event)"></i>
+          tabindex="0" (click)="spreadsheet.clipboardDelete()" (keyup)="spreadsheet.onKeyUpDelete($event)"></i>
       </div>
       <div class="col-auto pr-3" style="font-size:24px" *ngIf="devConfig.showFilter">
         <i ngClass="ticons ticons-filter" (click)="filterClicked()"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="clipboardCopy()" (keyup)="onKeyUpCopy($event)">
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="spreadsheet.clipboardCopy()" (keyup)="spreadsheet.onKeyUpCopy($event)">
         <i ngClass="ticons ticons-content_copy"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="clipboardPaste()"
-        (keyup)="onKeyUpPaste($event)">
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="spreadsheet.clipboardPaste()" (keyup)="spreadsheet.onKeyUpPaste($event)">
         <!-- TODO: Enable paste by copiedItemIds -->
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>

@@ -209,26 +209,6 @@ describe('EstimateComponent', () => {
     TranslocoHelper.translationEstimateFieldsLoader();
     fixture = TestBed.createComponent(EstimateComponent);
     component = fixture.componentInstance;
-    // let commandRouter = new CommandRouter();
-    // let commandInfo = new CommandInfo();
-    // let column = new EstimateItemColumn;
-    // column.binding = 'estimate';
-    // component.estimateColumns = [column, new EstimateItemColumn(), new EstimateItemColumn()];
-    // commandInfo.getMenuLabel;
-    // component.menu = new TwineContextMenu(commandRouter, commandInfo);
-    // component.commandExecuter = new EstimateItemsExecuter(component);
-    // commandRouter.addCommandExecuter(new CommandExecuter('estimateItems', new Object));
-    // component.data = [new EstimateItem];
-    // component.data[0].id = '123';
-    // component.takeoffLoading = false;
-    // let menuCommands = [new ContextMenuCommand('estimateItems.HideColumn', 'test', new CommandRouter(), 2)];
-    // component.menuItems = menuCommands;
-    // component.menu.menuItems = menuCommands;
-    // component.getMenuItems;
-    // component.menu.menuItems = [new ContextMenuCommand('estimateItems.RemoveColumn', 'test', new CommandRouter(), 2)];
-    // component.estimateAddItemPopup = new BsComponentModalComponent();
-    // component.estimateAddItemPopup.id = '1234'
-    // component.estimateAddItemPopup.hide();
     fixture.detectChanges();
   });
 
@@ -313,8 +293,8 @@ describe('EstimateComponent', () => {
     it('hide column and edit view', () => {
       expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
   
-      expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
-      component.commandExecuter.executeHideColumn(2);
+      expect(component.spreadsheet.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
+      component.spreadsheet.commandExecuter.executeHideColumn(2);
       expect(component.viewHasBeenEdited).toBeTruthy();
     });
 
@@ -581,20 +561,20 @@ describe('EstimateComponent', () => {
       expect(component.spreadsheet.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
 
       // Delete 1st row
-      expect(component.commandExecuter.queryClipboardDelete(undefined)).toBeTruthy();
-      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.queryClipboardDelete(undefined)).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.executeClipboardDelete()).toBeTruthy();
       expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
       expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows - 1])).toBeTruthy();
       expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(numRows - 1);
 
       // Select 2 rows 
       component.viewStatePreMep.viewStateRows.selectRows(0, 1);
-      expect(component.commandExecuter.queryClipboardCopy(undefined)).toBeTruthy();
-      expect(component.commandExecuter.executeClipboardCopy()).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.queryClipboardCopy(undefined)).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.executeClipboardCopy()).toBeTruthy();
 
       // Then paste them
-      expect(component.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
-      expect(component.commandExecuter.executeClipboardPaste()).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.executeClipboardPaste()).toBeTruthy();
       expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(numRows+1);
     });
 
@@ -611,7 +591,7 @@ describe('EstimateComponent', () => {
       expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('U210');
 
       // Delete description
-      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.executeClipboardDelete()).toBeTruthy();
       expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('');
     });
   });
@@ -721,20 +701,6 @@ describe('EstimateComponent', () => {
   //   component.ngOnInit();
   //   expect(costTypesSpy).toHaveBeenCalled();
   // })
-
-  // it('remove column with context menu', () => {
-  //   let column_index = 2;
-  //   let menuCommand = new ContextMenuCommand('estimateItems.RemoveColumn', 'test', new CommandRouter(), 2)
-  //   component.columnFilter(column_index, menuCommand);
-  //   expect(component.estimateColumns[column_index].hidden).toBe(false);
-  // });
-
-  // it('else part of column filter', () => {
-  //   let column_index = 2;
-  //   let menuCommand = new ContextMenuCommand('test.column', 'test', new CommandRouter(), 2)
-  //   component.columnFilter(column_index, menuCommand);
-  //   expect(component.columnFilter(column_index, menuCommand)).toBe(true);
-  // });
 
   // Side panel
   it('onOpenSidePanel', () => {
