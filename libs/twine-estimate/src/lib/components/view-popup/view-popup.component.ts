@@ -184,7 +184,7 @@ export class ViewPopupComponent {
       return false;
     }
 
-    if (this.operation == ViewInfoKeys.SaveAs || this.operation == MoreKeys.Duplicate) {
+    if (this.operation == ViewInfoKeys.SaveAs || this.operation == MoreKeys.Duplicate || this.operation == ViewInfoKeys.Rename) {
       if (!this.checkNames(this.name.value.toLocaleLowerCase())) {
         return false;
       }
