@@ -35,6 +35,7 @@ import { Storage } from './+state/app.reducer';
 import { SpinnerComponent } from 'libs/twine-libraries/src/lib/common/spinner/spinner.component';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { TeklaLicenseApi } from '@hcworkspace/teklalicense';
 
 interface TestSchema {
   app: AppState;
@@ -48,20 +49,20 @@ const featureToggleData: any = {
 const menuItems: any = [];
 const featureMenuItems: any = [
   {
-    text: 'en.estimates.title',
-    link: '/estimates',
-    icon: 'folder_project',
-    selected: false,
-    featureName: 'Twine_Estimate',
-    id: 'left-nav-menu-item-estimate'
-  },
-  {
     text: 'en.libraries.costLibraries.title',
     link: '/libraries',
     icon: 'monetization_on',
     selected: false,
     featureName: 'Twine_CostLib',
     id: 'left-nav-menu-item-cost-library'
+  },
+  {
+    text: 'en.estimates.title',
+    link: '/estimates',
+    icon: 'folder_project',
+    selected: false,
+    featureName: 'Twine_Estimate',
+    id: 'left-nav-menu-item-estimate'
   }
 ];
 const featureFacadeStub = {
@@ -95,6 +96,12 @@ const customerFacadeStub = {
     return of();
   }
 };
+
+const teklaLicenseAPIStub = {
+  get validAuthentication$(){
+    return of();
+  }
+}
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -185,7 +192,8 @@ describe('AppComponent', () => {
         { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: TeklaLicenseApi, useFactory: () => teklaLicenseAPIStub }
       ]
     }).compileComponents();
     store = TestBed.get(Store);
@@ -308,9 +316,12 @@ describe('AppComponent', () => {
     let featureFacade = TestBed.get(FeatureFacade);
     let featureFlagsAcquired = spyOnProperty(featureFacade, 'featureFlagsAcquired$', 'get');
     let featureFlagData = spyOnProperty(featureFacade, 'featureFlagData$', 'get');
+    let licenseApi= TestBed.get(TeklaLicenseApi);
+    let validAuthentication = spyOnProperty(licenseApi, 'validAuthentication$', 'get');
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
 
+    validAuthentication.and.returnValue(of(true));
     featureFlagsAcquired.and.returnValue(of(true));
     featureFlagData.and.returnValue(of(featureToggleData));
 
@@ -324,6 +335,7 @@ describe('AppComponent', () => {
     };
 
     let path = spyOn(router.url, 'includes');
+    validAuthentication.and.returnValue(of(true));
     featureFlagsAcquired.and.returnValue(of(true));
     featureFlagData.and.returnValue(of(featureToggleFlags));
     path.and.returnValue(of(true));
@@ -335,6 +347,7 @@ describe('AppComponent', () => {
       Twine_CostLib: false
     };
 
+    validAuthentication.and.returnValue(of(true));
     featureFlagsAcquired.and.returnValue(of(true));
     featureFlagData.and.returnValue(of(featureToggleFlags));
     component.ngOnInit();
@@ -345,6 +358,7 @@ describe('AppComponent', () => {
       Twine_CostLib: false
     };
 
+    validAuthentication.and.returnValue(of(true));
     featureFlagsAcquired.and.returnValue(of(true));
     featureFlagData.and.returnValue(of(featureToggleFlags));
     component.ngOnInit();

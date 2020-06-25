@@ -71,7 +71,7 @@ export class FieldListDropdownComponent {
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedItem: string;
   // Copied from combo-box
-  focused = false;
+  focused = true;
   hoverErrorIcon = false;
   disabledMembers: string[];
   searchTextLogic: TextInputLogic = new TextInputLogic();
@@ -120,7 +120,7 @@ export class FieldListDropdownComponent {
 
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter) {
-      this.focused = true;
+      if (this.focused) {
       let dropdown = document.getElementById(this.id + 'List');
       if (dropdown && !dropdown.classList.contains('show')) {
         dropdown.classList.add('show');
@@ -129,6 +129,7 @@ export class FieldListDropdownComponent {
       }
       let element = document.getElementById('searchTextInput') as HTMLElement;
       element.focus();
+    }
     } else if (event.keyCode === Key.Up || event.keyCode === Key.Down) {
       if (this.focused) {
         let dropdownElements = document.getElementsByClassName('field-row');
@@ -172,6 +173,10 @@ export class FieldListDropdownComponent {
   onSelectedFieldIds(selectedIds: string) {
     //will get the selected option string
     this.selectedItem = selectedIds;
+  }
+
+  onFocus() {
+    this.focused = true;
   }
 }
 const SEARCH_TEXT_MIN_LENGTH = 1;

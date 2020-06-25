@@ -1,6 +1,7 @@
 interface Errors {
   BidDateMaxRange: string;
   BidDateMinRange: string;
+  BrowserWait: string;
   DuplicateValue: string;
   ExceedsMaxLength: string;
   InvalidDateFormat: string;
