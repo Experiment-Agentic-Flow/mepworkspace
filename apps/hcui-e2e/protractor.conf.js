@@ -27,7 +27,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
-    './src/**/copy-spec01-add-rental-equipment-tests.e2e-spec.ts'
+    './src/**/copy-spec02-edit-rental-equipment-tests.e2e-spec copy.ts'
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!

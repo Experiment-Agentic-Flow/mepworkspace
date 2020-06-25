@@ -1,4 +1,5 @@
 import { browser, by, element, protractor, ElementFinder } from 'protractor/built';
+import { CommonGridsPage } from '../../common/pages/commonGridsPage.page';
 
 export enum RentalEquipmentGridColumns {
   Description = "equipment",
@@ -12,6 +13,58 @@ export enum RentalEquipmentGridColumns {
   Markup = "markup",
   Total = "adjustedTotal",
 }
+declare interface GridColumnsx {
+  USRentalEquipmentGridColumns: {
+    Description: "equipment",
+    Quantity: "quantity",
+    RentalLength: "rentalLength",
+    RateType: "rateType",
+    RentalRate: "rentalRate",
+    SubTotal: "initialTotal",
+    Tax: "tax",
+    Overhead: "overhead",
+    Markup: "markup",
+    Total: "adjustedTotal",
+  },
+  UKRentalEquipmentGridColumns: {
+    Description: "equipment",
+    Quantity: "quantity",
+    Duration: "rentalLength",
+    RateType: "rateType",
+    RentalRate: "rentalRate",
+    SubTotal: "initialTotal",
+    Markup: "markup",
+    Total: "adjustedTotal",
+  }
+}
+
+
+
+export class UKGridColumns {
+  Description = "equipment";
+  Quantity = "quantity";
+  Duration = "rentalLength";
+  RateType = "rateType";
+  RentalRate = "rentalRate";
+  SubTotal = "initialTotal";
+  Markup = "markup";
+  Total = "adjustedTotal";
+}
+
+export class USGridColumns {
+  Description = "equipment";
+  Quantity = "quantity";
+  RentalLength = "rentalLength";
+  RateType = "rateType";
+  RentalRate = "rentalRate";
+  SubTotal = "initialTotal";
+  Tax = "tax";
+  Overhead = "overhead";
+  Markup = "markup";
+  Total = "adjustedTotal";
+}
+
+
 export class CloseoutRentalEquipmentPage {
   addPrelimsButton = browser.element(by.id('btnAddEquipment'));
   newAddPrelimsDescription = browser.element(by.css('[aria-rowindex="1"]')).element(by.css('input[role="textbox"]'));
@@ -28,7 +81,7 @@ export class CloseoutRentalEquipmentPage {
   overheadsButton = element(by.id('btnNext'));
 
   closeoutRentalEquipmentGrid = browser.element(by.id('gridRentalEquipment'));
-  
+
   rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
   deleteEquipmentImage = browser.element(by.id('deleteEquipmentImage'));
@@ -36,6 +89,22 @@ export class CloseoutRentalEquipmentPage {
   overheadTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Overhead"]'));
   taxTextBoxes = browser.element.all(by.css('[data-test-field="tax"]'));
   overheadTextBoxes = browser.element.all(by.css('[data-test-field="overhead"]'));
+
+  get grid() {
+    let commonGridsPage;
+    if(this.region === "UK"){
+      commonGridsPage = new CommonGridsPage<UKGridColumns>('gridRentalEquipment', new UKGridColumns());
+    }
+    else{
+      commonGridsPage = new CommonGridsPage<USGridColumns>('gridRentalEquipment', new USGridColumns());    
+    }
+    return commonGridsPage;
+  }
+
+  region;
+  constructor(region) {
+    this.region = region;
+  }
 
   getDeleteEquipmentImage(rowNumber: number): ElementFinder {
     return this.getRequiredRow(rowNumber).element(by.id('deleteEquipmentImage'));
@@ -164,29 +233,29 @@ export class CloseoutRentalEquipmentPage {
 
   async isTaxColumnTitleDisplayed(): Promise<boolean> {
     return this.taxTitle.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     })
   }
 
   async isOverheadColumnTitleDisplayed(): Promise<boolean> {
     return this.overheadTitle.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     })
   }
 
   async isTaxColumnTextboxesDisplayed(): Promise<number> {
     return this.taxTextBoxes.count().then((cnt) => {
-        return cnt;
+      return cnt;
     });
   }
 
   async isOverheadColumnTextboxesDisplayed(): Promise<number> {
     return this.overheadTextBoxes.count().then((cnt) => {
-        return cnt;
+      return cnt;
     });
   }
 
