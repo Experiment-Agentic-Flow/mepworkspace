@@ -109,9 +109,11 @@
     </div>
 
     <div *ngIf="indirectLaborVisible" class="row">
-      <div class="col-12 center-content">
+      <div *ngIf="indirectLabourGridPaddingColumns_Css" [class]="indirectLabourGridPaddingColumns_Css"></div>
+      <div class = "{{indirectLabourGridMainContent_Css}} center-content">
         <mep-indirectlabor [currencySymbol$]="currencySymbol$" [payloadModel]="laborAsync | async" (save)="onSaveLabor($event)"></mep-indirectlabor>
       </div>
+      <div *ngIf="indirectLabourGridPaddingColumns_Css" [class]="indirectLabourGridPaddingColumns_Css"></div>
     </div>
 
   </div>
