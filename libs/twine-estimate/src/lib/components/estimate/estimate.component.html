@@ -156,13 +156,6 @@
       </div>
     </div>
 
-    <!-- TODO: Move to spreadsheet -->
-    <hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"
-      [style]="insertColumnModalStyle" #insertColumnModal>
-      <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
-      </hcworkspace-insert-column>
-    </hcworkspace-bs-component-modal>
-
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       [class]="['h-100', 'p-4']" #estimateAddItemPopup>
       <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [attributeWbsTypeIds]="attributeWbsTypeIds" [estimateId]="estimate?.id"

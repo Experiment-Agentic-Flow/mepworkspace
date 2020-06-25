@@ -173,8 +173,8 @@ describe('EstimateComponent', () => {
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         AttributeComponent, EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent,
-        SpreadsheetComponent],
+        WjFlexGridCellTemplate, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent,
+        SpreadsheetComponent, InsertColumnComponent],
       providers: [
         { provide: Store },
         {
@@ -549,7 +549,6 @@ describe('EstimateComponent', () => {
 
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
-      console.log("XXX", component.spreadsheet.flexGrid.rows.length)
       expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(3);
       expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
       expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
@@ -672,14 +671,7 @@ describe('EstimateComponent', () => {
   //   fixture.detectChanges();
   // });
 
-  // TODO: Move to SP
   // Column UTs
-  it('showInsertColumnModal', () => {
-    const spy1 = spyOn(component.insertColumnModal, 'show');
-    component.showInsertColumnModal();
-    expect(spy1).toHaveBeenCalled();
-  });
-
   // it('should sort column on clicking Sort ColumnA-Z from Context Menu', () => {
   //   let column_index = 2;
   //   let isAscending = true;
