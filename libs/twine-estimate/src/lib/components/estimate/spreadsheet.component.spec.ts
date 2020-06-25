@@ -1,16 +1,16 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconModule } from "@angular/material/icon";
-import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key, DataType } from '@grapecity/wijmo';
+import { CellRange, SelectionMode } from "@grapecity/wijmo.grid";
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
+import { of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SpreadsheetComponent } from './spreadsheet.component';
-import { ViewSettingsDto } from './spreadsheet/view/ViewInfo';
-// import { EstimateItem } from './estimate.component';
+import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
 
 describe(SpreadsheetComponent.name, () => {
     let component: SpreadsheetComponent;
@@ -28,8 +28,7 @@ describe(SpreadsheetComponent.name, () => {
             imports: [
                 MatIconModule,
                 StoreModule.forRoot({}),
-                TranslocoTestingModule,
-                TranslocoLocaleModule.init()
+                TranslocoTestingModule
             ],
             declarations: [
                 SpreadsheetComponent,
@@ -52,6 +51,7 @@ describe(SpreadsheetComponent.name, () => {
     it('should create', () => {
        expect(component).toBeTruthy();
        expect(component.flexGrid).toBeDefined();
+       expect(component.selectionMode).toBe(SelectionMode.MultiRange);
     });
 
 //   it('can resolve binding', () => {
@@ -60,4 +60,43 @@ describe(SpreadsheetComponent.name, () => {
 //     const item = { ItemDescription: "Item 1", TakeoffQuantity: 1, Unit: "sqft"} as EstimateItem;
 //     expect(component.bindingResolver(item, "ItemDescription")).toBe(item.ItemDescription);
 //   });
+
+    // Background color tests
+    it('columnHeaderBackgroundColor', () => {
+        component.flexGrid.selection = new CellRange(0, 2, 0, 2);
+        expect(component.columnHeaderBackgroundColor(2)).toBe("#DDDDDD");
+        expect(component.columnHeaderBackgroundColor(3)).toBe("#EEEEEE");
+    });
+
+    // Column tests
+    it('onMouseEnterColumnHeader', () => {
+        let column1 = new ViewColumnInfo("code", "Code", DataType.String);
+        let column2 = new ViewColumnInfo("description", "Description", DataType.String);
+        let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
+        let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
+        component.viewState.getViewInfo().columns = [column1, column2, column3, column4];
+        component.onMouseEnterColumnHeader(column2.fieldName);
+        expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
+    
+        component.onMouseLeaveColumnHeader(column2.fieldName);
+        expect(this.hoveringColumnFieldName).toBeFalsy;
+    });
+
+    it('is hovering', () => {
+        let column1 = new ViewColumnInfo("code", "Code", DataType.String);
+        let column2 = new ViewColumnInfo("description", "Description", DataType.String);
+        let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
+        let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
+        component.viewState.getViewInfo().columns = [column1, column2, column3, column4];
+        component.onMouseEnterColumnHeader(column2.fieldName);
+        expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
+        expect(component.isHovering(column2.fieldName)).toBeTruthy;
+    });
+
+    it('should click menu item', () => {
+        const sender = component.ctxMenu;
+        sender.selectedIndex = 0;
+        fixture.detectChanges();
+        component.menuItemClicked(sender);
+    })
 });

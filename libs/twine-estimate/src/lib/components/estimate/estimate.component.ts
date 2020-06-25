@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy, Output, ElementRef, ChangeDetectorRef, HostBinding, EventEmitter } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy, ElementRef, ChangeDetectorRef, EventEmitter } from "@angular/core";
 // Remember to add DragDropModule to your module
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ActivatedRoute, Params } from "@angular/router";
@@ -7,17 +7,16 @@ import { AppconfigFacade, CostTypeDto, MEPEstimateDto } from "@hcworkspace/twine
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
-import { FlexGrid, Row, GroupRow, CellRangeEventArgs, SelectionMode, KeyAction } from "@grapecity/wijmo.grid";
+import { FlexGrid, Row, GroupRow } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
-import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { AddEstimateTakeOffItem } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
 import {
-  BsComponentModalComponent, CommandRouter, CommandInfo, MoreKeys, SidePanelComponent, FilterChipConfig,
+  BsComponentModalComponent, CommandRouter, MoreKeys, SidePanelComponent, FilterChipConfig,
   SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, BsConfirmModalComponent, ConfirmModalData
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
@@ -66,7 +65,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   //takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
   commandExecuter: EstimateItemsExecuter;
-  menuItems: Array<ContextMenuCommand> = [];
   showAddItemScreen: boolean;
   isSidePanel: boolean = false;
   chipItems: EditingViewSortInfo[] = [];
@@ -92,12 +90,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
-    //public _viewState: ViewState,
+    //TODO: Drop PreMep
     public viewStatePreMep: ViewState,
     public viewInfoLoader: ViewInfoLoader,
     private _commandRouter: CommandRouter,
     private translation: TranslocoService,
-    private _commandInfo: CommandInfo,
     public readonly snackbarService: SnackbarService,
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
@@ -111,7 +108,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     this.clipboard = new SpreadsheetClipboard();
     //this.viewState.initialize(this.flexGrid)
-    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
     this.commandExecuter = new EstimateItemsExecuter(this.viewStatePreMep, this.clipboard);
     this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
 
@@ -141,15 +137,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
     // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
     this.initialize();
-    this.initializeMenuItems();
-  }
-
-  get selectionMode(): SelectionMode {
-    return SelectionMode.MultiRange;
-  }
-
-  get keyActionTab(): KeyAction {
-    return KeyAction.MoveAcross;
   }
 
   initialize() {
@@ -251,18 +238,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  //the below set of lines are called in two places, so created a method instead of repeating the code.
-  initializeMenuItems() {
-    this._commandInfo.createEntries();
-    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-    this.menuItems = [];
-    this.menu.createItems();
-    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
-    setTimeout(() => {
-      this.menuItems = this.getMenuItems();
-    }, 1);
-  }
-
   onOpenSidePanel() {
     if (this.sidePanel) {
       this.sidePanel.show();
@@ -324,28 +299,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // }, 1);
   }
 
-  menu: TwineContextMenu;
-
-  getMenuItems(): Array<ContextMenuCommand> {
-    return this.menu.items;/*.filter(it => {
-      // sorting columns is currently disabled while we work on view-editing stories */
-      //return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      //if (this.selectedEstimateView === Views.TakeOffView) {
-      //  return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
-      //}
-      //return true;
-    //});
-  }
-
-  menuInit(sender: Menu) {
-    this.menu.initialize(sender);
-  }
-
-  menuItemClicked(sender: Menu) {
-    this.menu.itemClicked(sender);
-  }
-
+  // TODO: Delete since SP has them
   hoveringColumnFieldName: string; //made public for unit test
+
   onMouseEnterColumnHeader(fieldName: string) {
     this.hoveringColumnFieldName = fieldName;
     // this._viewState.estimateColumns.forEach(column => {
@@ -549,24 +505,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     return columns[index].hidden;
     */
-  }
-
-  public columnHeaderBackgroundColor(columnIndex: number): string {
-    let c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
-    let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
-    if (columnIndex >= c1 && columnIndex <= c2)
-      return "#DDDDDD";
-
-    return "#EEEEEE";
-  }
-
-  public rowHeaderBackgroundColor(rowIndex: number): string {
-    let r1 = Math.min(this.flexGrid.selection.row, this.flexGrid.selection.row2);
-    let r2 = Math.max(this.flexGrid.selection.row, this.flexGrid.selection.row2);
-    if (rowIndex >= r1 && rowIndex <= r2)
-      return "#DDDDDD";
-
-    return "#EEEEEE";
   }
 
   public columnIsLastVisible(columnIndex: number) {
@@ -890,8 +828,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
             });
           }*/
         }
-
-        this.menuItems = this.getMenuItems();
       }
     }
   }
