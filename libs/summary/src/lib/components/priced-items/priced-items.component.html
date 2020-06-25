@@ -12,6 +12,7 @@
     <div class="grid-container" *transloco="let t; read:'summary.grid'">
       <dx-data-grid id="priced-items-grid" #pricedItemsGrid [dataSource]="dataSource$ | async" showRowLines="true"
         [showBorders]="true" [allowColumnReordering]="true" [allowColumnResizing]="true"
+        noDataText="No data"
         (onExporting)="onExporting($event)" (onExported)="onExported($event)" (onRowExpanding)="onRowExpanding($event)"
         (onRowCollapsing)="onRowCollapsing($event)" (onContentReady)="onContentReady($event)"
         (onOptionChanged)="onOptionChanged($event)" (onRowPrepared)="onRowPrepared($event)"
