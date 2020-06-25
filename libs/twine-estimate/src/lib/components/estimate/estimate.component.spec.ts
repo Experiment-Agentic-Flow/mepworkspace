@@ -21,7 +21,6 @@ import { Key, DataType } from '@grapecity/wijmo';
 //import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { of } from 'rxjs';
 //import { CostDto } from '@hcworkspace/twine-persist';
-//import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
 import { AddEstimateTakeOffItem } from "../../models/estimate-model";
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import {
@@ -753,45 +752,6 @@ describe('EstimateComponent', () => {
   //   fixture.detectChanges();
   // });
 
-  // it('should get context menu items', () => {
-  //   component.selectedEstimateView = Views.AllDetailsView;
-  //   component.getMenuItems();
-  //   expect(component.selectedEstimateView).toBe(2);
-  // });
-
-  // it('onContextMenu', () => {
-  //   let column1 = new EstimateItemColumn();
-  //   column1.binding = 'sno'
-  //   column1.disableSorting = true;
-  //   column1.allowSorting = false;
-
-  //   let column2 = new EstimateItemColumn();
-  //   column2.binding = 'description';
-  //   column2.disableSorting = false;
-  //   column2.allowSorting = false;
-
-  //   let column3 = new EstimateItemColumn();
-  //   column3.binding = 'takeoffquantity';
-  //   column3.disableSorting = false;
-  //   column3.allowSorting = false;
-
-  //   component.estimateColumns = [column1, column2, column3];
-  //   component.selectedEstimateView = Views.AllDetailsView;
-
-  //   let colIndex = 0;
-  //   component.onContextMenu(colIndex);
-  //   expect(component.estimateColumns[colIndex].allowSorting).toBe(false);
-
-  //   colIndex = 1;
-  //   component.onContextMenu(colIndex);
-  //   expect(component.estimateColumns[colIndex].allowSorting).toBe(true);
-
-  //   colIndex = 2;
-  //   component.selectedEstimateView = Views.TakeOffView;
-  //   component.onContextMenu(colIndex);
-  //   expect(component.estimateColumns[colIndex].allowSorting).toBe(false);
-  // });
-
   // TODO: Move to SP
   // Column UTs
   it('showInsertColumnModal', () => {
@@ -812,17 +772,6 @@ describe('EstimateComponent', () => {
   //   let column_index = 1;
   //   component.sortColumn(column_index, isAscending);
   //   expect(component.flexGrid.columns[column_index].currentSort).toBe('-');
-  // });
-
-  // it('dragged column', () => {
-  //   component.contextMenuOpen(event);
-
-  //   component.draggedColumn(event);
-  //   expect(component._gridWrapper).toBeFalsy();
-
-  //   component._gridWrapper = new FlexGridUpdatableWrapper(component.flexGrid);
-  //   component.draggedColumn(event);
-  //   expect(component._gridWrapper).toBeTruthy();
   // });
 
   // it('get all cost types using facade in ngOninit()', () => {
