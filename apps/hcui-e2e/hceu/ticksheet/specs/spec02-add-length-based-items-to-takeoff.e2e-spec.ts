@@ -70,7 +70,7 @@ describe('Add length based luckins Items to takeoff', () => {
     await summaryPage.validateSummaryGrid(2,lengthBasedItemData.lengthBasedSearch1);
   });
   afterAll(async (done) => {
-    //await deleteEstimate(estimateName);
+    await deleteEstimate(estimateName);
     done();
   });
 
