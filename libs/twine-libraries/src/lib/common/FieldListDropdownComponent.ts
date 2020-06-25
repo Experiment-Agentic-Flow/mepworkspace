@@ -120,7 +120,7 @@ export class FieldListDropdownComponent {
 
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter) {
-      this.focused = true;
+      if (this.focused) {
       let dropdown = document.getElementById(this.id + 'List');
       if (dropdown && !dropdown.classList.contains('show')) {
         dropdown.classList.add('show');
@@ -129,6 +129,7 @@ export class FieldListDropdownComponent {
       }
       let element = document.getElementById('searchTextInput') as HTMLElement;
       element.focus();
+    }
     } else if (event.keyCode === Key.Up || event.keyCode === Key.Down) {
       if (this.focused) {
         let dropdownElements = document.getElementsByClassName('field-row');

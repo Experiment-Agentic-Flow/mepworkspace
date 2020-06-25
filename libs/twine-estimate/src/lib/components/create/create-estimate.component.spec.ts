@@ -40,8 +40,8 @@ describe('CreateEstimateComponent', () => {
     }
 
     const unitsFacadeStub = <any>{
-      get allUnits$() { return of(null); },
-      loadAllUnits() { },
+      get allUnitOfMeasureAndMetadata$() { return of(null); },
+      loadAllUnitOfMeasureAndMetadata() { },
       clearUnits() { },
     }
 
@@ -215,14 +215,14 @@ describe('CreateEstimateComponent', () => {
 
     let unit = new UnitDto();
     unit.unit = "sqft";
-    let allUnits = [new UnitDto(), unit]
-    spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
+    let allUnitOfMeasureAndMetadata = [new UnitDto(), unit]
+    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(allUnitOfMeasureAndMetadata));
     component.ngOnInit();
     component.onSuggestionEntered('test');
-    expect(component.unitLogic.errorCode).toBe('');
+    expect(component.unitLogic.errorCode).toBe('noMatchesFound');
   });
 
-  it('should check error with estimatesFacade and negative check for allUnits', () => {
+  it('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => {
     const estimatesFacade = TestBed.get(EstimatesFacade);
     const unitsFacade = TestBed.get(UnitsFacade);
 
@@ -234,8 +234,8 @@ describe('CreateEstimateComponent', () => {
 
     let unit = new UnitDto();
     unit.unit = "m";
-    let allUnits = [new UnitDto(), unit]
-    spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
+    let allUnitOfMeasureAndMetadata = [new UnitDto(), unit]
+    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(allUnitOfMeasureAndMetadata));
     spyOn(component.unitSearchProvider,'findItem').and.returnValue(undefined);
     component.ngOnInit();
     component.onSuggestionEntered('test');
