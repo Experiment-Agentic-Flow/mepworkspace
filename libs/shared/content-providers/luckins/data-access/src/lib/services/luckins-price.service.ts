@@ -1,10 +1,10 @@
-import { LuckinsItemPriceUpdate, LuckinsConfig } from "../..";
 import { Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { Inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { LuckinsHttpClientService } from "../http-client/luckins-http-client.service";
 import { LogsFacade } from "@hcworkspace/logger";
+import { LuckinsConfig } from "../config/luckins.config";
 
 export class LuckinsPriceUpdateService {
   constructor(
