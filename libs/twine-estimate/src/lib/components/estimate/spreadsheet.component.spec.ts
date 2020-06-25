@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from "@angular/material/icon";
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -10,11 +11,13 @@ import { of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SpreadsheetComponent } from './spreadsheet.component';
-import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
+import { ViewInfo, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
 import { ViewRow } from './spreadsheet/view/ViewRow';
 // TODO: Find a way not to use these two
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { Estimate } from "./spreadsheet/data/Estimate";
+import { InsertColumnComponent } from './insert-column/insert-column.component';
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe(SpreadsheetComponent.name, () => {
     let component: SpreadsheetComponent;
@@ -31,11 +34,13 @@ describe(SpreadsheetComponent.name, () => {
         TestBed.configureTestingModule({
             imports: [
                 MatIconModule,
+                RouterTestingModule,
+                TwineCommonModule,
                 StoreModule.forRoot({}),
                 TranslocoTestingModule
             ],
             declarations: [
-                SpreadsheetComponent,
+                SpreadsheetComponent, InsertColumnComponent,
                 WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate
             ],
             providers: [
@@ -215,6 +220,12 @@ describe(SpreadsheetComponent.name, () => {
             component.flexGrid.rows.endUpdate();
             fixture.detectChanges();
         }*/
+    });
+
+    it('showInsertColumnModal', () => {
+        const spy1 = spyOn(component.insertColumnModal, 'show');
+        component.showInsertColumnModal();
+        expect(spy1).toHaveBeenCalled();
     });
 
     // Helpers

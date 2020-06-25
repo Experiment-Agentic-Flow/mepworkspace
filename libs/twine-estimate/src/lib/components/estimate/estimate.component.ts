@@ -7,7 +7,6 @@ import { AppconfigFacade, CostTypeDto, MEPEstimateDto } from "@hcworkspace/twine
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "@hcworkspace/twine-persist";
 import { takeUntil, filter } from "rxjs/operators";
 import { Subject, forkJoin } from "rxjs";
-import { Menu } from "@grapecity/wijmo.input";
 import { Key } from '@grapecity/wijmo';
 import { AddEstimateTakeOffItem } from "../../models/estimate-model";
 import { TakeoffServiceEstimateItem } from "../../models/viewmodel/takeoffservice-estimateitem";
@@ -15,7 +14,6 @@ import {
   BsComponentModalComponent, MoreKeys, SidePanelComponent, FilterChipConfig,
   SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, BsConfirmModalComponent, ConfirmModalData
 } from "@hcworkspace/twine-libraries";
-import { InsertColumnComponent } from "./insert-column/insert-column.component";
 import { SpreadsheetComponent } from "./spreadsheet.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
@@ -68,9 +66,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
-  @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
-  @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
-  @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
   @ViewChild('sidePanel', { static: false }) sidePanel: SidePanelComponent;
   @ViewChild('viewModal', { static: false }) viewModal: BsComponentModalComponent;
   @ViewChild('viewPopup', { static: false }) viewPopup: ViewPopupComponent;
@@ -96,7 +91,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   ) {
 
     //this.viewState.initialize(this.flexGrid)
-    this.viewStatePreMep.showInsertColumnModal = this.showInsertColumnModal.bind(this);
+    //this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this);
 
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
     
@@ -273,6 +268,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
     // commented below lines since they are added on contructors- for translation
     //this._commandInfo.createEntries();
     //this.menu.createItems();
@@ -360,23 +356,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
         estimateDataAccess.batchAddEnd();
       }
     }
-  }
-
-  showInsertColumnModal() {
-    this.insertColumn.init(this.viewStatePreMep.insertColumnManager);
-    this.insertColumnModal.show();
-  }
-
-  get insertColumnModalStyle(): { [key: string]: string } {
-    let style = { 'width': '374px', 'left': 'calc(50% - 187px)' };
-
-    // if(this.flexGrid && this.flexGrid.hostElement){
-    //   let element = this.flexGrid.hostElement;
-    //   style['height'] = Math.round(element.clientHeight) + 'px';
-    //   style['top'] = Math.round(element.getBoundingClientRect().top) + 'px';
-    // }
-
-    return style;
   }
 
   public get viewHasBeenEdited(): boolean {

@@ -6,7 +6,7 @@ import { Subject } from "rxjs";
 import { takeUntil, filter } from "rxjs/operators";
 import { TranslocoService } from "@ngneat/transloco";
 
-import { CommandInfo, CommandRouter } from "@hcworkspace/twine-libraries"
+import { CommandInfo, CommandRouter, BsComponentModalComponent } from "@hcworkspace/twine-libraries"
 import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { ViewState } from "./spreadsheet/view/ViewState";
@@ -15,6 +15,7 @@ import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
+import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -29,6 +30,8 @@ export class SpreadsheetComponent {
     // Public for UT
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
     @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+    @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
+    @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
     commandExecuter: EstimateItemsExecuter;
     // TODO: Strange thing is More may not show up after changing view
     hoveringColumnFieldName: string;
@@ -394,5 +397,22 @@ export class SpreadsheetComponent {
     clipboardDelete() {
         if (this.queryClipboardDelete())
             this.commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
+    }
+
+    showInsertColumnModal() {
+        this.insertColumn.init(this.viewState.insertColumnManager);
+        this.insertColumnModal.show();
+    }
+
+    get insertColumnModalStyle(): { [key: string]: string } {
+        let style = { 'width': '374px', 'left': 'calc(50% - 187px)' };
+
+        // if(this.flexGrid && this.flexGrid.hostElement){
+        //   let element = this.flexGrid.hostElement;
+        //   style['height'] = Math.round(element.clientHeight) + 'px';
+        //   style['top'] = Math.round(element.getBoundingClientRect().top) + 'px';
+        // }
+
+        return style;
     }
 }
