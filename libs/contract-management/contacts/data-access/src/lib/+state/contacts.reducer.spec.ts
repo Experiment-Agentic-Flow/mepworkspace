@@ -1,5 +1,5 @@
 import { ContactsState, contactsReducer } from "./contacts.reducer";
-import { ContactDetails } from "@hcworkspace/contract-management/contacts/data-access";
+import { ContactDetails } from "../models/contact-details";
 import { ContactsActionTypes } from "./contacts.actions";
 import { createAction, props } from '@ngrx/store';
 
