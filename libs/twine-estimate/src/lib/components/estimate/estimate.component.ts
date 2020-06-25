@@ -20,6 +20,7 @@ import {
   SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, BsConfirmModalComponent, ConfirmModalData
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
+import { SpreadsheetComponent } from "./spreadsheet.component";
 
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
 import { Estimate } from "./spreadsheet/data/Estimate";
@@ -85,7 +86,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   @ViewChild('estimateGrid', { static: false }) estimateGrid: ElementRef;
   @ViewChild('chipListRow', { static: false }) chipListRow: ElementRef;
   @ViewChild('confirmModal', { static: false }) confirmModal: BsConfirmModalComponent;
-
+  @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
+  
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
     //TODO: Drop PreMep
@@ -666,7 +668,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.flexGrid.startEditing();
         }
         break;
-
     }
   }
 

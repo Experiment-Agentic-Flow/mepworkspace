@@ -61,14 +61,13 @@ describe(SpreadsheetComponent.name, () => {
 //     expect(component.bindingResolver(item, "ItemDescription")).toBe(item.ItemDescription);
 //   });
 
-    // Background color tests
     it('columnHeaderBackgroundColor', () => {
+        // To have some columns, it needs logic similar to EC.gotEstimate
         component.flexGrid.selection = new CellRange(0, 2, 0, 2);
         expect(component.columnHeaderBackgroundColor(2)).toBe("#DDDDDD");
         expect(component.columnHeaderBackgroundColor(3)).toBe("#EEEEEE");
     });
 
-    // Column tests
     it('onMouseEnterColumnHeader', () => {
         let column1 = new ViewColumnInfo("code", "Code", DataType.String);
         let column2 = new ViewColumnInfo("description", "Description", DataType.String);
