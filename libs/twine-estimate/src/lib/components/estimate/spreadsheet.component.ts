@@ -7,7 +7,6 @@ import { takeUntil, filter } from "rxjs/operators";
 import { TranslocoService } from "@ngneat/transloco";
 
 import { CommandInfo, CommandRouter, BsComponentModalComponent } from "@hcworkspace/twine-libraries"
-import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { ViewState } from "./spreadsheet/view/ViewState";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
@@ -315,27 +314,7 @@ export class SpreadsheetComponent {
     }
 
     getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-        let displayText = "";
-        if (column && column.fieldName === this.viewState.descriptionOrNameFieldName) {
-  
-            const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
-            if (translatedString)
-                displayText = translatedString;
-        } else {
-            displayText = this.viewState.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
-        }
-  
-        return displayText;
-    }
-
-    private includeFieldOnTotalsBar(fieldName: string): boolean {
-        let include = false;
-        if (this.viewState.viewRecManager) {
-            const estimateViewManager = this.viewState.viewRecManager as EstimateViewManager;
-            include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
-        }
-    
-        return include;
+        return this.viewState.getFormattedGridFooterTextWithTrans(row, column, this.translation.translate('estimates.views.footerText.totals_for_this_view'));
     }
 
     getRowHeaderText(row: Row | GroupRow): string {
