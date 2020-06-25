@@ -55,11 +55,7 @@
     <div #estimateGrid id="estimateGrid" class="row">
       <div class="col h-100">
 
-        <!-- Context menu 
-        <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'" [dropDownCssClass]="'ctx-menu'"
-          (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
-        </wj-menu>
-
+        <!-- TODO: Remove
         <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid()"
           [autoRowHeights]="false" [selectionMode]="selectionMode" 
           [keyActionTab]="keyActionTab" [allowSorting]="false" 
@@ -146,7 +142,8 @@
               [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)">
               {{getRowHeaderText(cell.row)}}</div>
           </ng-template>
-        </wj-flex-grid>-->
+        </wj-flex-grid>
+        -->
         <twine-spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"

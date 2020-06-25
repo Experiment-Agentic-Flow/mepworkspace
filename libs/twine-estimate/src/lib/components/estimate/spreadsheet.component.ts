@@ -28,6 +28,7 @@ import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
 export class SpreadsheetComponent {
     // Public for UT
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
+    @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
     commandExecuter: EstimateItemsExecuter;
     hoveringColumnFieldName: string;
 
@@ -37,7 +38,7 @@ export class SpreadsheetComponent {
     private gridWrapper: FlexGridUpdatableWrapper;
     private menu: TwineContextMenu;
     
-    constructor(private viewState: ViewState,
+    constructor(public viewState: ViewState,
         private translation: TranslocoService,
         private commandRouter: CommandRouter,
         private commandInfo: CommandInfo) {
