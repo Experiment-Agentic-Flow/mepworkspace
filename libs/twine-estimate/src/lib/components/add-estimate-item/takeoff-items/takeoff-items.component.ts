@@ -81,7 +81,8 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   selectSingleItem(item: AddEstimateTakeOffItem) {
-    this.items.forEach(i => {if (i.isRowSelected) i.isRowSelected = false;});
+    if (this.items)
+      this.items.forEach(i => {if (i.isRowSelected) i.isRowSelected = false;});
     item.isRowSelected = true;
   }
 
@@ -91,6 +92,7 @@ export class TakeoffItemsComponent implements OnInit {
 
   onItemRowFocus() {
     //this.item.isRowSelected = true;
+    this.selectSingleItem(this.item);
 
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
