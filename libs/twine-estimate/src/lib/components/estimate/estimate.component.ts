@@ -21,12 +21,10 @@ import {
 } from "@hcworkspace/twine-libraries";
 import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
-import { CostItem } from "./spreadsheet/data/CostItem";
 import { EstimateItem } from "./spreadsheet/data/EstimateItem";
 import { Estimate } from "./spreadsheet/data/Estimate";
 import { ViewState } from "./spreadsheet/view/ViewState";
 
-import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
 import { ViewInfoType, ViewInfoKeys, ViewInfo, ViewSortInfo, ViewOperationData } from './spreadsheet/view/ViewInfo';
 import { ViewInfoLoader } from "./spreadsheet/services/ViewInfoLoader";
 import { Transition } from "./view/transition";
@@ -299,48 +297,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // }, 1);
   }
 
-  // TODO: Delete since SP has them
-  hoveringColumnFieldName: string; //made public for unit test
-
-  onMouseEnterColumnHeader(fieldName: string) {
-    this.hoveringColumnFieldName = fieldName;
-    // this._viewState.estimateColumns.forEach(column => {
-    //   column.hovering = (column.binding === fieldName);
-    //})
-  }
-
-  onMouseLeaveColumnHeader(fieldName: string) {
-    this.hoveringColumnFieldName = undefined;
-    // const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
-    // col.hovering = false;
-  }
-
-  isHovering(fieldName: string): boolean {
-    return fieldName == this.hoveringColumnFieldName;
-    // const col = this._viewState.estimateColumns.mustFind(c => c.binding === fieldName);
-    // return col.hovering;
-  }
-
-  onMoreClicked(event: MouseEvent) {
-
-    this.flexGrid.hostElement.dispatchEvent(
-      new MouseEvent('contextmenu', {
-        bubbles: true,
-        cancelable: false,
-        view: window,
-        button: 2,
-        buttons: 0,
-        clientX: event.x,
-        clientY: event.y
-      })
-    );
-  }
-
-  onContextMenu(index: number) {
-    // sorting on columsn is not allowed at the moment while we work on view UI */
-    //this._viewState.estimateColumns[index].allowSorting = false;//(!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
-  }
-
   clickCell(event: MouseEvent, cell: any) {
     if (this.flexGrid.selection.isSingleCell &&
         this.flexGrid.selection.row == cell.row.index &&
@@ -355,8 +311,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
     this.flexGrid.startEditing();
   }
-
-  _gridWrapper: FlexGridUpdatableWrapper;
 
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
