@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitService } from './units.service';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import { UnitDto } from '../models/dto/unit-dto';
 import { of } from 'rxjs';
+import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 
 describe(UnitService.name, () => {
   beforeEach(() =>
@@ -24,6 +25,15 @@ describe(UnitService.name, () => {
     spyOn(service, 'get').and.returnValue(of(units));
     service.getUnits().subscribe(result =>{
       expect(result).toBe(units);
+    })
+  });
+
+  it('should check getUnitsAndMetadata', () => {
+    const service: UnitService = TestBed.get(UnitService);
+    const unitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
+    spyOn(service, 'get').and.returnValue(of(unitOfMeasureAndMetadata));
+    service.getUnitsMetaData().subscribe(result =>{
+      expect(result).toBe(unitOfMeasureAndMetadata);
     })
   });
 });

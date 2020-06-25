@@ -25,8 +25,7 @@ describe('Verify Estimate Status for UK specific user', () => {
     await createNewEstimate(estimateNameWithFinalPricing, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.clickSelectSystemButton();
     await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-    await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.itemName], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-    await tickSheetPage.clickMenuButton();
+    await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
     await tickSheetPage.clickBackToEstimateButton(estimateName);
     done();
   });
