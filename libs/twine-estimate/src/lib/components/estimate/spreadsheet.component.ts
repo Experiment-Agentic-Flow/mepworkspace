@@ -31,10 +31,10 @@ export class SpreadsheetComponent {
     @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
     commandExecuter: EstimateItemsExecuter;
     hoveringColumnFieldName: string;
+    readonly numberOfPaddingRows = 100;
 
     private unsubscribe = new Subject<void>();
     private clipboard: SpreadsheetClipboard;
-    private numberOfPaddingRows = 100;
     private gridWrapper: FlexGridUpdatableWrapper;
     private menu: TwineContextMenu;
     
