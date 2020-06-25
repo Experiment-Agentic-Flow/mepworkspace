@@ -12,10 +12,19 @@ export class SystemsPage {
   EventHandler: EventHandler;
 
   AddNewSystemButton = element(by.id('btnAddSystem'));
+  allSystems = element.all(by.css('.system-select-name'));
 
-  public async ClickAddNewSystemButton(): Promise<any> {
+  public async ClickAddNewSystemButton() {
     await this.EventHandler.Click(this.AddNewSystemButton);
-  }
+  };
+
+  public async ReturnSpecificSystemName(index) {
+    return await this.allSystems.get(index).getText();
+  };
+
+  public async ReturnCountOfAllSystems() {
+    return await this.EventHandler.CountOfElements(this.allSystems);
+  };
 
   // MepBusySpinner = element(by.css('[ng-reflect-mep-busy="true"]'));
   // SystemColorIndicator = element(by.id('trigger'));
