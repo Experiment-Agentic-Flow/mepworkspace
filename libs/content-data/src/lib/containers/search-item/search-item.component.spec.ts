@@ -5,10 +5,10 @@ import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DevExtremeModule } from 'devextreme-angular';
-import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
 import { ContentDataService } from '../../services/content-data.service';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { StateService } from '../../application-services/state.service';
+import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;

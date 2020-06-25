@@ -1,6 +1,7 @@
 {
   "BidDateMaxRange": "Bid date must be within 1 year of today",
   "BidDateMinRange": "Bid date must be the estimate create date or later",
+  "BrowserWait": "Element taking too long to appear in the DOM - {param1} for element:",
   "DuplicateValue": "This is in use. Enter a unique {param1}.",
   "ExceedsMaxLength": "{param1} cannot exceed {param2} characters",
   "InvalidDateFormat": "The date must have the following format: {param1}",

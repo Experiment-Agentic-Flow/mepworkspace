@@ -1,4 +1,4 @@
-import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
+
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
@@ -16,15 +16,13 @@ import {
   UnloadPricing
 } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
-import {
-  FittingDataFilter,
-  ContentDataService,
-  contentDataQuery,
-  LuckinsFittingViewModel
-} from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
+import { LuckinsItemPriceViewModel, LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { ContentDataService } from '../services/content-data.service';
+import { contentDataQuery } from './content-data.selectors';
+import { FittingDataFilter } from '../models/fitting-data-filter.model';
 
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {

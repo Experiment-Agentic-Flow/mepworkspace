@@ -367,15 +367,22 @@ export class Transition {
                         if (wbsType[key] == undefined && wbsTypeDto[key] != undefined)
                             wbsType[key] = wbsTypeDto[key];
                     });
-
+                    
                     if (wbsType.parentWbsTypeId) {
                         let wbsHierachy = this.wbsTypeDtos.firstOrDefault(wth => !wth.parentWorkBreakDownTypeId && wth.rootWorkBreakDownTypeId == wbsTypeDto.rootWorkBreakDownTypeId)
-                        if (wbsHierachy)
+                        if (wbsHierachy) {
                             wbsType.wbsHierarchyId = wbsHierachy.id;
-                    }
-                    
-                    wbsTypes.push(wbsType);
 
+                            if (wbsHierachy.isOnline) {
+                                wbsTypes.push(wbsType);
+                            }
+                        }
+                    }
+                    else {
+                        if (wbsTypeDto.isOnline) {
+                            wbsTypes.push(wbsType);
+                        }
+                    }                
                 });
 
             } catch (error) {

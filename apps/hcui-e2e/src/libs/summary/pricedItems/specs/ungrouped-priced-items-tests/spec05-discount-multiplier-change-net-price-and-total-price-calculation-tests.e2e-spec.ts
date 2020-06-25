@@ -173,8 +173,8 @@ describe('Spec05 - Ungrouped Priced Items - Changing Discount Multiplier Tests',
         const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalPrice);
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333, '' + localisation, '1.2-2').replace(/,/g, '');
-        const expectedTotalPrice = formatNumber(rolledUpQuantity * parseFloat(expectedNetPrice), '' + localisation, '1.2-2')
+        //changed the totalPrice calcaulation formaula to use full value and not rounded value of netPrice - HON-4334
+        const expectedTotalPrice = formatNumber(rolledUpQuantity * dataArray[2].unitPrice * 2.333, '' + localisation, '1.2-2')
 
         expect(displayedTotalPrice).toEqual(expectedTotalPrice);
     })
