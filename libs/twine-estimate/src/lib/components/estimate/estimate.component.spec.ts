@@ -524,21 +524,6 @@ describe('EstimateComponent', () => {
 
   // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
   describe('Row management', () => {
-    it('Navigate up/down', () => {
-      expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-      expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-      expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-
-      component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-      component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-
-      component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-      component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-
-      component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-      component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    });
-
     function setupGrid() {
       let estimate = new MEPEstimateDto();
       estimate.id = '1';
@@ -567,11 +552,12 @@ describe('EstimateComponent', () => {
 
       // REQUIRED or VS will have null grid wrapper
       component.initializeGrid();
+      component.spreadsheet.initializeGrid();
       component.gotEstimate('1');
     }
 
-    // TODO: Move to SP?
-    xit('Delete, copy and paste w/ real rows', () => {
+    // TODO: Move to SP
+    it('Delete, copy and paste w/ real rows', () => {
       setupGrid();
       let estimateItems: EstimateItem[] = [];
 
@@ -581,21 +567,24 @@ describe('EstimateComponent', () => {
         estimateItems.push(ei);
       }
 
-
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
+      console.log("XXX", component.spreadsheet.flexGrid.rows.length)
       expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(3);
-      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
+      expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
 
+      // Select 1st row
       component.viewStatePreMep.viewStateRows.selectRows(0, 0);
       expect(component.viewStatePreMep.grid.getSelectedRows().length).toBe(1);
+      expect(component.spreadsheet.rowHeaderBackgroundColor(0)).toBe("#DDDDDD");
+      expect(component.spreadsheet.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
 
       // Delete 1st row
       expect(component.commandExecuter.queryClipboardDelete(undefined)).toBeTruthy();
       expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
-      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows - 1])).toBeTruthy();
+      expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows - 1])).toBeTruthy();
       expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(numRows - 1);
 
       // Select 2 rows 
@@ -607,18 +596,10 @@ describe('EstimateComponent', () => {
       expect(component.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
       expect(component.commandExecuter.executeClipboardPaste()).toBeTruthy();
       expect(component.viewStatePreMep.viewStateRows.rowCount).toBe(numRows+1);
-       
-    //   expect(ViewRow.isDummyRow(component.flexGrid.rows[numRows - 1])).toBeFalsy();
-    //   expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
-
-    //   // Row header color
-    //   component.flexGrid.selection = new CellRange(0, 2, 0, 2);
-    //   expect(component.rowHeaderBackgroundColor(0)).toBe("#DDDDDD");
-    //   expect(component.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
     });
 
-    // TODO: Move to SP?
-    xit('Delete cells', () => {
+    // TODO: Move to SP
+    it('Delete cells', () => {
       setupGrid();
 
       let ei = new EstimateItem(component.estimate, "ei1");
@@ -626,20 +607,14 @@ describe('EstimateComponent', () => {
       ei.description = 'U210';
       component.transition.addEstimateItems(component.estimate, [ei]);
 
-      component.flexGrid.select(new CellRange(0, 1, 0, 1));
-      expect(component.flexGrid.rows[0].dataItem.description).toBe('U210');
+      component.spreadsheet.flexGrid.select(new CellRange(0, 1, 0, 1));
+      expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('U210');
 
       // Delete description
       expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
-      expect(component.flexGrid.rows[0].dataItem.description).toBe('');
+      expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('');
     });
   });
-
-  // it('should display the menu items', () => {
-  //   component.menu = new TwineContextMenu(new CommandRouter(), new CommandInfo());
-  //   component.menuItems;
-  //   expect(component.menu.items).toBeTruthy();
-  // });
 
   it('should display add item modal popup', () => {
     const spy1 = spyOn(component.estimateAddItemPopup, 'show');
