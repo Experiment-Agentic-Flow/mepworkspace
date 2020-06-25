@@ -48,13 +48,13 @@ describe("Inserting columns", () => {
     });
 
     it("Test01 - Apply button should get enabled as soon as the user selects a field from the insert column modal", async () => {
-        await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.insertColumnModal.flatListOfFields[0]);
+        await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
         expect(await estimateGridPage.isApplyButtonInsertColumnModalEnabled()).toBe(true);
     });
 
     it("Test02 - Clicking the apply button should insert the selected column to the left of the current column upon selecting Insert Column Left option", async () => {
         await estimateGridPage.clickApplyButtonInsertColumnModal();
-        await arr.splice(1, 0, jsonEstimateGridData.insertColumnModal.flatListOfFields[0].toString());
+        await arr.splice(1, 0, jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0].toString());
         expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
     });
 
@@ -68,11 +68,11 @@ describe("Inserting columns", () => {
         await estimateGridPage.rightClickOnLaborConversionColumnHeader();
         await estimateGridPage.clickContextMenuOption(1);
         await estimateGridPage.expandFieldHeaderInsertColumnModal("Labor");
-        expect(await estimateGridPage.isNewlyAddedColumnFieldDisabledInTheInserColumnModal(jsonEstimateGridData.insertColumnModal.flatListOfFields[0])).toBe(true);
+        expect(await estimateGridPage.isNewlyAddedColumnFieldDisabledInTheInserColumnModal(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0])).toBe(true);
     });
 
     it("Test05 - The user should be able to insert multiple columns to the right of the current column upon selecting Insert Column Right option", async () => {
-        const multipleFields: string[] = jsonEstimateGridData.insertColumnModal.multipleFieldsToBeInserted;
+        const multipleFields: string[] = jsonEstimateGridData.costTypesAndWBSFields.multipleFieldsToBeInserted;
         await estimateGridPage.selectMultipleFieldsAndClickApplyButtonInsertColumnModal(multipleFields);
         await arr.splice(6, 0, multipleFields[1]);
         await arr.splice(7, 0, multipleFields[0]);
