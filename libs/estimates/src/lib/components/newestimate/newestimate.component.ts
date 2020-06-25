@@ -49,6 +49,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   translationEstimates: any;
   localizationLanguage = "en-US";
+  contentLanguages: string[] = ["De", "Fr"];
 
   region: Region;
   industry: Industry;
