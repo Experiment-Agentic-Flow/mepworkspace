@@ -5,5 +5,6 @@ export abstract class MepFeatureApi {
   abstract licenseCheckedOut$: Observable<boolean>;
   region$: Observable<string>;
 
-  abstract logout();
+  
 }
+
