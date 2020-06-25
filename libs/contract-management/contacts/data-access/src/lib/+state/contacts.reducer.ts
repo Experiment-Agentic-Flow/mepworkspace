@@ -1,5 +1,5 @@
 import * as contactsActions from './contacts.actions';
-import { ContactDetails } from '@hcworkspace/contract-management/contacts/data-access';
+import { ContactDetails } from '../models/contact-details';
 import { on, createReducer, Action } from '@ngrx/store';
 
 export const CONTACTS_FEATURE_KEY = "contacts";

@@ -8,7 +8,7 @@ import { of } from "rxjs";
 import { contactsQuery } from "./contacts.selectors";
 
 import { EMPTY } from 'rxjs';
-import { ContactDetails } from "@hcworkspace/contract-management/contacts/data-access";
+import { ContactDetails } from "../models/contact-details";
 import * as contactsActions from './contacts.actions';
 
 describe("ContactsFacade", () => {

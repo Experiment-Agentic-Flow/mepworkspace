@@ -1,7 +1,8 @@
 import { Observable } from 'rxjs';
 import * as contactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
-import { ContactsService, ContactDetails } from '@hcworkspace/contract-management/contacts/data-access';
+import { ContactDetails } from '../models/contact-details';
+import { ContactsService } from '../contacts.service';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
