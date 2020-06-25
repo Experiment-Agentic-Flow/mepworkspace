@@ -270,9 +270,10 @@ exports.config = {
 
         /***************************** Manage Group/sort *****************************/
 
-        // './src/**/specs/manageGroupSort/spec1-manage-group-sort-button-test.e2e-spec.ts',
+        './src/**/specs/manageGroupSort/spec1-manage-group-sort-button-test.e2e-spec.ts',
         './src/**/specs/manageGroupSort/spec2-add-group-sort-button-test.e2e-spec.ts',
-        './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts'
+        './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts',
+        './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts'
 
         /***************************** Views *****************************/
 
