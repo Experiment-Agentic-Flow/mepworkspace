@@ -1,13 +1,19 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
-import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
-import { UnitSystem as UnitSystemVM } from 'libs/units/src/lib/models/viewmodel/unitsystem';
-import { UnitType as UnitTypeVM } from 'libs/units/src/lib/models/viewmodel/unittype';
+import { Unit as UnitVM } from '../models/viewmodel/unit';
+import { UnitsFacade } from '@hcworkspace/twine-persist';
+import { UnitSystem as UnitSystemVM } from '../models/viewmodel/unitsystem';
+import { UnitType as UnitTypeVM } from '../models/viewmodel/unittype';
 import { UnitDto } from '@hcworkspace/twine-persist';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { BsSimpleModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, BaseModalData } from '@hcworkspace/twine-libraries';
+import {
+  BsSimpleModalComponent,
+  SnackbarService,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType,
+  BaseModalData
+} from '@hcworkspace/twine-libraries';
 import { EditingUnitRow } from '../models/units-model';
 
 @Component({
@@ -23,25 +29,33 @@ export class UnitComponent implements OnInit, OnDestroy {
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
   unitsLoaded = false;
-  unitSystemsLoaded = false;
-  unitTypesLoaded = false;
   unsubscribe = new Subject<void>();
   getElementText = this.translation.translate;
 
   constructor(
     public unitsFacade: UnitsFacade,
-    private unitTypesFacade: UnittypesFacade,
-    private unitSystemsFacade: UnitsystemsFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit() {
-    this.unitsFacade.allUnits$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
+    this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       if (results) {
-        this.setUpUnits([...results]);
+        this.setUpUnits([...results.uom]);
         this.allUnits = [...this.allUnits];
-        this.allUnitsDto = [...results];
+        this.allUnitsDto = [...results.uom];
+
+        this.unitSystems = results.unitSystem.map(dto => {
+          const unitSystem = new UnitSystemVM();
+          unitSystem.loadFromDto(dto);
+          return unitSystem;
+        });
+
+        this.unitTypes = results.unitType.map(dto => {
+          const unitType = new UnitTypeVM();
+          unitType.loadFromDto(dto);
+          return unitType;
+        });
       }
     });
 
@@ -81,7 +95,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.unitsError$
+    this.unitsFacade.unitOfMeasureAndMetadataError$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((error: { id: string; message: string; type: string }) => {
         if (error) {
@@ -118,82 +132,38 @@ export class UnitComponent implements OnInit, OnDestroy {
           unit.applyVMChanges(this.allUnitsDto, true);
           setTimeout(() => {
             unit.divUnitRow.scrollIntoView();
-          }, 0)
+          }, 0);
         }
         this.unitsFacade.clearRestoredUnit();
       }
     });
 
-    this.unitsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+    this.unitsFacade.unitOfMeasureAndMetadataLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
       if (loaded) {
         this.unitsLoaded = true;
-
-        this.unitTypesFacade.loadAllUnitTypes();
-        this.unitSystemsFacade.loadAllUnitSystems();
       }
     });
 
-    this.unitTypesFacade.allUnittypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
-      if (allTypes) {
-        this.unitTypes = allTypes.map(dto => {
-          const unitType = new UnitTypeVM();
-          unitType.loadFromDto(dto);
-          return unitType;
-        });
+    this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
+
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+      if (this.unitsLoaded) {
+        this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
       }
     });
-
-    this.unitTypesFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
-      if (loaded) {
-        this.unitTypesLoaded = true;
-      }
-    });
-
-    this.unitSystemsFacade.allUnitsystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
-      if (allSystems) {
-        this.unitSystems = allSystems.map(dto => {
-          const unitSystem = new UnitSystemVM();
-          unitSystem.loadFromDto(dto);
-          return unitSystem;
-        });
-      }
-    });
-
-    this.unitSystemsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
-      if (loaded) {
-        this.unitSystemsLoaded = true;
-      }
-    });
-
-    this.unitsFacade.loadAllUnits();
-
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-        if (this.unitsLoaded) {
-          this.unitTypesFacade.loadAllUnitTypes();
-          this.unitSystemsFacade.loadAllUnitSystems();
-        }
-      });
 
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-        if (this.unitsLoaded) {
-          this.unitTypesFacade.loadAllUnitTypes();
-          this.unitSystemsFacade.loadAllUnitSystems();
-        }
       });
   }
 
   ngOnDestroy() {
     this._snackbarService.clearEntry();
     this.unitsFacade.clearUnits();
-    this.unitTypesFacade.clearUnitTypes();
-    this.unitSystemsFacade.clearUnitSystems();
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }

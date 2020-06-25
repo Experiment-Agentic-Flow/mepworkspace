@@ -48,12 +48,12 @@ describe("Verify the content of insert column modal", () => {
     });
 
     it("Test01 - Verify the flat list of fields that are displayed at the top of the insert column modal", async () => {
-        expect(await estimateGridPage.getTheFlatListOfFieldsFromTheInsertColumnModal()).toEqual(jsonEstimateGridData.insertColumnModal.flatListOfFields);
+        expect(await estimateGridPage.getTheFlatListOfWBSAndCostTypesFields()).toEqual(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields);
     });
 
     it("Test02 - WBS section should contain the list of online WBS type code and name fields sorted in ascending order", async () => {
-        await estimateGridPage.expandAllTheInsertColumnFieldHeaders();
-        expect(await estimateGridPage.getFieldsListedUnderAHeaderInsertColModal(jsonEstimateGridData.insertColumnModal.wbsFieldsHeaderText)).toEqual(WBSGlobals.onlineWBSTypeCodeAndDesList)
+        await estimateGridPage.expandAllWBSAndCostTypesSectionHeaders();
+        expect(await estimateGridPage.getFieldsListedUnderWBSCostTypeHeader(jsonEstimateGridData.costTypesAndWBSFields.wbsFieldsHeaderText)).toEqual(WBSGlobals.onlineWBSTypeCodeAndDesList)
     });
 
     it("Test03 - Make sure that the appropriate fields are displayed under each cost type section", async () => {
