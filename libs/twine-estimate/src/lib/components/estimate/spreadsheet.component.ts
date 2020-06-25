@@ -222,6 +222,23 @@ export class SpreadsheetComponent {
     // trying to move complex logic out of the HTML and put some better error checking in
     columnToLeftIsHidden(which: number | ColumnInfo): boolean {
         return this.viewState.columnToLeftIsHidden(which);
+        /*
+        let columns = this.viewStatePreMep.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+        index = which;
+        else
+        index = this.columnToIndex(which as ColumnInfo);
+
+        // to left
+        index--;
+
+        if (index < 0 || index >= columns.length)
+        return false;
+
+        return columns[index].hidden;
+        */
     }
 
     columnIsLastVisible(columnIndex: number) {
@@ -245,6 +262,23 @@ export class SpreadsheetComponent {
     // trying to move complex logic out of the HTML and put some better error checking in
     columnToRightIsHidden(which: number | ColumnInfo): boolean {
         return this.viewState.columnToRightIsHidden(which);
+        /*
+        let columns = this.viewStatePreMep.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+        index = which;
+        else
+        index = this.columnToIndex(which as ColumnInfo);
+
+        // to right
+        index++;
+
+        if (index < 0 || index >= columns.length)
+        return false;
+
+        return columns[index].hidden;
+        */
     }
 
     unhideColumnLeft(columnIndex: number): number {
@@ -257,6 +291,27 @@ export class SpreadsheetComponent {
 
     getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
         return this.viewState.getFormattedGridText(row, column);
+        /*
+        let text = "";
+        try {
+        if (row != undefined && column != undefined) {
+            if (!(ViewRow.isDummyRow(row) || ViewRow.isEmptyBottomRow(row)))
+            text = this.viewStatePreMep.getFormattedGridText(row.dataItem, column.fieldName, column.dataType, column.format);
+        }
+        else {
+            if (row == undefined && column == undefined)
+            console.log("getFormattedGridText had undefined row and column");
+            else if (row == undefined)
+            console.log("getFormattedGridText had undefined row");
+            else if (column == undefined)
+            console.log("getFormattedGridText had undefined column");
+        }
+        } catch {
+        alert("getFormattedGridText")
+        }
+
+        return text;
+        */
     }
 
     getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
@@ -285,6 +340,18 @@ export class SpreadsheetComponent {
 
     getRowHeaderText(row: Row | GroupRow): string {
         return this.viewState.getRowHeaderText(row);
+        /*
+        let text = "";
+        if (row && !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row)) {
+        if (row instanceof GroupRow)
+            text += row.isCollapsed ? "  +    " : "  -    ";
+        else
+            text += "       ";
+
+        text += (row.index + 1).toString();
+        }
+        return text;
+        */
     }
 
     clickCell(event: MouseEvent, cell: any) {
