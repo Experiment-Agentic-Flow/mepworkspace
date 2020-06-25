@@ -308,51 +308,17 @@ describe('EstimateComponent', () => {
   });
 
   // Grid has some columns
-  it('should hide and unhide column to left', () => {
-    expect(component.columnIsLastVisible(component.spreadsheet.flexGrid.columns.length - 1)).toBeTruthy();
-    expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
-    // Use cmd executer to increase coverage
-    expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
-
-    component.commandExecuter.executeHideColumn(2);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
-    expect(component.viewHasBeenEdited).toBeTruthy();
-
-    expect(component.commandExecuter.queryUnhideColumnLeft(undefined, 3)).toBeTruthy();
-    component.unhideColumnLeft(3);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
-
-    component.commandExecuter.executeHideColumn(2);
-    expect(component.commandExecuter.executeUnhideColumnLeft(3)).toBeTruthy();
-  });
-
-  it('should hide and unhide column to right', () => {
-    component.viewStatePreMep.viewStateColumns.hideColumn(2);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
-    expect(component.columnToRightIsHidden(1)).toBeTruthy();
-
-    expect(component.commandExecuter.queryUnhideColumnRight(undefined, 1)).toBeTruthy();
-    component.commandExecuter.executeUnhideColumnRight(1);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
-  });
-
-  it('remove column', () => {
-    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-
-    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
-    expect(component.commandExecuter.queryRemoveColumn(undefined)).toBeTruthy();
-
-    component.commandExecuter.executeRemoveColumn(1);
-    expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
-    expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
-  });
-
   // View UTs
-  describe('changeView', () => {
-    it('no change', () => {
+  describe('Views', () => {
+    it('hide column and edit view', () => {
+      expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
+  
+      expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
+      component.commandExecuter.executeHideColumn(2);
+      expect(component.viewHasBeenEdited).toBeTruthy();
+    });
+
+    it('changeView - no change', () => {
       // Setup
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
@@ -367,7 +333,7 @@ describe('EstimateComponent', () => {
       expect(component.chipItems.length).toBe(0);
     });
 
-    it('onPromptSave', () => {
+    it('changeView - onPromptSave', () => {
       let helper = new TestHelper(fixture.debugElement);
       expect(component.confirmModal).toBeDefined();
       expect($('#bs-confirm').hasClass('show')).toBeFalsy();
@@ -380,7 +346,7 @@ describe('EstimateComponent', () => {
       helper.cantHaveIds(['logic-bs-confirm']);
     });
 
-    it('confirmOk', () => {
+    it('changeView - confirmOk', () => {
       // Setup
       let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
       component.viewStatePreMep.setViewInfo(vi);
@@ -392,7 +358,7 @@ describe('EstimateComponent', () => {
       expect(component.viewPopup.operation).toBe(ViewInfoKeys.SaveAs);
     });
 
-    it('confirmCancel', () => {
+    it('changeView - confirmCancel', () => {
       // Add 1 UV
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
       let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
@@ -651,7 +617,7 @@ describe('EstimateComponent', () => {
     //   expect(component.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
     });
 
-    // TODO: Remove
+    // TODO: Move to SP?
     xit('Delete cells', () => {
       setupGrid();
 

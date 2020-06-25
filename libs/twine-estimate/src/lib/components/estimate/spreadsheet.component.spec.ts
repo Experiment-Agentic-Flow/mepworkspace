@@ -62,31 +62,62 @@ describe(SpreadsheetComponent.name, () => {
 //   });
 
     it('columnHeaderBackgroundColor', () => {
-        // To have some columns, it needs logic similar to EC.gotEstimate
         component.flexGrid.selection = new CellRange(0, 2, 0, 2);
         expect(component.columnHeaderBackgroundColor(2)).toBe("#DDDDDD");
         expect(component.columnHeaderBackgroundColor(3)).toBe("#EEEEEE");
     });
 
+    it('should hide and unhide column to left', () => {
+        // This is 1 way to have some columns, w/o logic similar to EC.gotEstimate
+        setupView();
+        expect(component.columnIsLastVisible(viewColumns.length - 1)).toBeTruthy();
+        // Use cmd executer to increase coverage
+        expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
+    
+        component.commandExecuter.executeHideColumn(2);
+        expect(component.viewState.viewStateColumns.columns[2].hidden).toBe(true);
+    
+        expect(component.commandExecuter.queryUnhideColumnLeft(undefined, 3)).toBeTruthy();
+        component.unhideColumnLeft(3);
+        expect(component.viewState.viewStateColumns.columns[2].hidden).toBe(false);
+    
+        component.commandExecuter.executeHideColumn(2);
+        expect(component.commandExecuter.executeUnhideColumnLeft(3)).toBeTruthy();
+    });
+
+    it('should hide and unhide column to right', () => {
+        setupView();
+        component.viewState.viewStateColumns.hideColumn(2);
+        expect(component.viewState.viewStateColumns.columns[2].hidden).toBe(true);
+        expect(component.columnToRightIsHidden(1)).toBeTruthy();
+    
+        expect(component.commandExecuter.queryUnhideColumnRight(undefined, 1)).toBeTruthy();
+        component.commandExecuter.executeUnhideColumnRight(1);
+        expect(component.viewState.viewStateColumns.columns[2].hidden).toBe(false);
+    });
+
+    it('remove column', () => {
+        setupView();
+        expect(component.commandExecuter.queryRemoveColumn(undefined)).toBeTruthy();
+    
+        component.commandExecuter.executeRemoveColumn(1);
+        expect(component.viewState.getViewInfo().columns.length).toBe(3);
+        expect(component.viewState.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
+    });
+
     it('onMouseEnterColumnHeader', () => {
-        let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-        let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-        let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-        let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-        component.viewState.getViewInfo().columns = [column1, column2, column3, column4];
+        setupView();
+        let column2 = viewColumns[1];
         component.onMouseEnterColumnHeader(column2.fieldName);
         expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
-    
+            
         component.onMouseLeaveColumnHeader(column2.fieldName);
         expect(this.hoveringColumnFieldName).toBeFalsy;
     });
 
     it('is hovering', () => {
-        let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-        let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-        let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-        let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-        component.viewState.getViewInfo().columns = [column1, column2, column3, column4];
+        setupView();
+        let column2 = viewColumns[1];
         component.onMouseEnterColumnHeader(column2.fieldName);
         expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
         expect(component.isHovering(column2.fieldName)).toBeTruthy;
@@ -98,4 +129,18 @@ describe(SpreadsheetComponent.name, () => {
         fixture.detectChanges();
         component.menuItemClicked(sender);
     })
+
+    // Helpers
+    function setupView() {
+        let column1 = new ViewColumnInfo("code", "Code", DataType.String);
+        let column2 = new ViewColumnInfo("description", "Description", DataType.String);
+        let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
+        let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
+
+        view = component.viewState.getViewInfo();
+        viewColumns = view.columns = [column1, column2, column3, column4];
+    }
+
+    let view: ViewInfo;
+    let viewColumns: ViewColumnInfo[];
 });
