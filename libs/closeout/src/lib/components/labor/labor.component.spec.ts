@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
@@ -35,7 +36,7 @@ describe('LaborComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
-  }
+  };
 
   @Component({ template: '', selector: 'mep-directlabor' })
   class DirectLaborMockComponent {
@@ -58,7 +59,11 @@ describe('LaborComponent', () => {
     onShowDirectLaborTotals: of(dummyBoolean),
     DirectLaborTotalsShow(x : boolean) {},
     sectionStarted(x : any) {},
-  }
+  };
+
+  let licenceFacadeStub = <any> {
+    featureFlagData$: of({TruEst_UKLicense: true, TruEst_SwissLicense: false } )
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -71,7 +76,8 @@ describe('LaborComponent', () => {
        ],
        providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: LicenseFacade, useFactory : () => licenceFacadeStub }
       ],
     })
     .compileComponents();
@@ -152,7 +158,7 @@ describe('LaborComponent', () => {
       expect(setSpy).toHaveBeenCalledWith('mep-indirectlabor');
       expect(checkSpy).toHaveBeenCalled();
     });
-  
+
   });
 
   it('onUpdateFooterNav() should emit', ()=>{
