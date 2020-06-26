@@ -104,6 +104,7 @@
                   class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
                   <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
                     (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item" [items]="takeOffList"
+                    (takeOffItemSelectedEvent)="onSelectedTakeOffItem($event)"
                     (keydown)="onKeyDownSelectedTakeOffItems($event, i)" [index]="i">
                   </hcworkspace-takeoff-items>
                 </div>
@@ -137,7 +138,7 @@
             <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
               <div class="col-100 attribute-container">
                 <ng-container *ngFor="let attribute of attributes" style="padding: 8px">
-                  <wbs-attribute *ngIf="attribute.included" [attribute]="attribute" [allWbsDtos]="allWbsDtos" [takeoffItems]="takeOffList"></wbs-attribute>
+                  <wbs-attribute *ngIf="attribute.included" [attribute]="attribute" [allWbsDtos]="allWbsDtos" [takeoffItems]="takeOffList" [selectedTakeOffItemIndex]="selectedTakeOffItemIndex"></wbs-attribute>
                 </ng-container>
               </div>
             </div>
