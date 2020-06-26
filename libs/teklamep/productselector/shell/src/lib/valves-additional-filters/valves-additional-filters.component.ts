@@ -4,7 +4,7 @@
 
 import { Component, OnInit } from '@angular/core';
 @Component({
-  selector: 'app-valves-additional-filters',
+  selector: 'hcworkspace-valves-additional-filters',
   templateUrl: './valves-additional-filters.component.html',
   styleUrls: []
 })
