@@ -126,14 +126,14 @@ export class EstimateGridPage {
   cancelButtonInsertColumnModal = element(by.id('insertColumnCancel'));
   insertColumnModalFieldHeadersExpandCollapseIcon = element.all(by.id('field-expand-collapse-icon'));
   insertColumnFieldHeaders = element.all(by.className('col-auto pl-2 text-truncate field-header-label'));
-  insertColumnModalFields = element.all(by.id('field-row-title'));
+  flatListOfFields = element.all(by.id('field-row-title'));
   searchTextInputInsertColumnSortGroupBy = element.all(by.id('searchTextInput'));
   searchTextInputBarInsertColSortGroupBy = element.all(by.id('searchTextInputBar'));
   confirmSaveCancelButton = element(by.id('cancel-bs-confirmButton'));
   sortAscendingIcon = element.all(by.css("div[id='sortAscending'] i"));
   sortDescendingIcon = element.all(by.css("div[id='sortDescending'] i"));
   groupByToggle = element.all(by.css("div[id*='toggleGroupingSwitch-'] i"));
-  expandCollapseIcon = element.all(by.id('expandCollapseIcon'));
+  expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -576,7 +576,7 @@ export class EstimateGridPage {
     return await results.every(result => result === true);
   }
 
-  public async expandAllTheInsertColumnFieldHeaders() {
+  public async expandAllWBSAndCostTypesSectionHeaders() {
     await this.insertColumnModalFieldHeadersExpandCollapseIcon.each(async icon => {
       await browser.driver
         .actions()
@@ -604,7 +604,7 @@ export class EstimateGridPage {
 
     await this.rightClickOnItemDescriptionColumnHeader();
     await this.clickContextMenuOption(0);
-    await this.expandAllTheInsertColumnFieldHeaders();
+    await this.expandAllWBSAndCostTypesSectionHeaders();
 
     for (let i = 0; i <= arr.length - 1; i++) {
       const insertColumnField = element(by.xpath("//div[@title='" + arr[i] + "']//parent::div[@id='field-row']"));
@@ -642,9 +642,9 @@ export class EstimateGridPage {
     }
   }
 
-  public async getTheFlatListOfFieldsFromTheInsertColumnModal(): Promise<string[]> {
+  public async getTheFlatListOfWBSAndCostTypesFields(): Promise<string[]> {
     const arr = await [];
-    await this.insertColumnModalFields.each(async field => {
+    await this.flatListOfFields.each(async field => {
       await browser.driver
         .actions()
         .mouseMove(field)
@@ -655,7 +655,7 @@ export class EstimateGridPage {
     return await arr;
   }
 
-  public async getFieldsListedUnderAHeaderInsertColModal(headerName: string): Promise<string[]> {
+  public async getFieldsListedUnderWBSCostTypeHeader(headerName: string): Promise<string[]> {
     const arr = await [];
     const fieldHeaderName = await headerName;
     const fieldsList = element.all(
@@ -696,47 +696,57 @@ export class EstimateGridPage {
 
     for (let i = 0; i < CostTypeTableGlobals.ccAlongWithItsTypeList.length; i++) {
       let arr = await [];
-      arr = await this.getFieldsListedUnderAHeaderInsertColModal(CostTypeTableGlobals.ccAlongWithItsTypeList[i][0]);
+      arr = await this.getFieldsListedUnderWBSCostTypeHeader(CostTypeTableGlobals.ccAlongWithItsTypeList[i][0]);
 
       if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Labor') {
-        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.laborFields));
+        await results.push(
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.laborFields)
+        );
       } else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Equipment') {
         await results.push(
-          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.equipmentFields)
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.equipmentFields)
         );
       } else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Material') {
         await results.push(
-          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.materialFields)
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.materialFields)
         );
       } else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Subcontractor') {
         await results.push(
-          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.subcontractorFields)
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.subcontractorFields)
         );
       } else {
-        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.othersFields));
+        await results.push(
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.othersFields)
+        );
       }
     }
     return await results.every(result => result === true);
   }
 
-  public async getInsertColumnSuggestionsForGivenSearchTerm(
+  public async getWBSAndCostTypesSuggestionsForGivenSearchTerm(
     entireListOfItems: string[],
     searchTerm: string
   ): Promise<string[]> {
-    EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm = await [];
-    EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm = await entireListOfItems.filter(x =>
-      x.toString().includes(searchTerm)
+    EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm = await [];
+    EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm = await entireListOfItems.filter(
+      x =>
+        x.toString().includes(searchTerm) ||
+        x.toString().includes(searchTerm.toLocaleUpperCase()) ||
+        x.toString().includes(searchTerm.toLocaleLowerCase())
     );
-    return await EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm;
+    return await EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm;
   }
 
   public async clickSearchTextInputInsertColumnSortGroupBy(index: number) {
     await this.searchTextInputInsertColumnSortGroupBy.get(index).click();
   }
 
-  public async enterSearchTermInsertColumnModal(index: number, searchTerm: string) {
+  public async enterSearchTermWBSAndCostTypeFields(index: number, searchTerm: string) {
     await this.clearSearchTermInsertColumnSortGroupBy(index);
-    await this.searchTextInputInsertColumnSortGroupBy.sendKeys(searchTerm);
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(searchTerm);
   }
 
   public async clearSearchTermInsertColumnSortGroupBy(index: number) {
@@ -1843,7 +1853,7 @@ export class EstimateGridPage {
   }
 
   public async isNewlyAddedSortGroupRowExpanded(index: number): Promise<boolean> {
-    const result = await this.expandCollapseIcon.get(index).getAttribute('class');
+    const result = await this.expandCollapseIconSortGroupByRow.get(index).getAttribute('class');
 
     if (result === 'cursor-pointer ticons ticons-chevron_down') {
       return true;

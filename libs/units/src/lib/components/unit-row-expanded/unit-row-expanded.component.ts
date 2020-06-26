@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
+import { Unit as UnitVM } from '../../models/viewmodel/unit';
 import { EditingUnitRow } from '../../models/units-model';
 
 @Component({

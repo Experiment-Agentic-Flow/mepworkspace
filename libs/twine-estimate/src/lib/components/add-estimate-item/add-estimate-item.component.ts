@@ -38,6 +38,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
+  @Output() selectedTakeOffItemEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   loaded = false;
   costLibraryItems: AddEstimateTakeOffItem[] = [];
@@ -65,6 +66,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
   allWbsDtos$: Observable<WbsDto[]>;
+  selectedTakeOffItemIndex: number = -1;
 
   //---------for Drag and Drop---------
   draggedData: AddEstimateTakeOffItem;
@@ -604,8 +606,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   getRemovedTakeOffItem(item: AddEstimateTakeOffItem) {
     if (item) {
+      //if you delete the selected row, there is no row selected
+      if (item.isRowSelected)
+        this.selectedTakeOffItemIndex = -1;
       this.takeOffList.remove(item);
     }
+  }
+
+  onSelectedTakeOffItem(item: AddEstimateTakeOffItem) {
+      if (item) {
+        this.selectedTakeOffItemIndex = this.takeOffList.indexOf(item);
+      }
+      else {
+        this.selectedTakeOffItemIndex = -1;
+      }
   }
 
   onKeyDownSelectedTakeOffItems(event: KeyboardEvent, index: number) {
