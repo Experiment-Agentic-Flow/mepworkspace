@@ -483,6 +483,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   showInsertColumnModal() {
     this.insertColumn.init(this.viewStatePreMep.insertColumnManager);
     this.insertColumnModal.show();
+    document.getElementById("searchTextInput").focus();
   }
 
   get insertColumnModalStyle(): { [key: string]: string } {
