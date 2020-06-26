@@ -1,12 +1,16 @@
-::ng-deep #searchTextBox {
-  border-radius: 0px;
-  border-left: none;
-  border-right: none;
-  margin-bottom: 16x;
-  margin-top: 58px;
-  left: 1065px;
-  width: 311px;
-  height: 32px;
+#contacts-title{
+  font-family: Open Sans;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 27px;
+  margin-top: 16px;
+  color: #3E3D4C;
+}
+
+#contacts-header-section{
+ padding-right: 24px;
+ padding-left: 24px;
 }
 
 .container-fluid{
@@ -20,16 +24,17 @@
 
  ::ng-deep #gridContacts .dx-datagrid .dx-row> td{
   background-color: #fff;
-
 }
+
+::ng-deep #gridContacts .dx-datagrid .dx-header-row{
+  height: 40px;
+}
+
 ::ng-deep #gridContacts .dx-row{
   height: 48px;
+  font-family: Open Sans;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 19px;
 }
-::ng-deep #gridContacts .dx-header-row{
-  height: 40px;
-
-}
-::ng-deep #icon{
-  background-color:#fff;
-}
-

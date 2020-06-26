@@ -674,6 +674,7 @@
       "searchTextPlaceholder" :"[Typ zum suchen]"
     },
     "contacts": {
+      "title":"Kontakte",
       "createNew" :"Neu Erstellen",
       "person":"Person",
       "company":"Unternehmen",
