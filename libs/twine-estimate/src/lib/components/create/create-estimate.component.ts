@@ -77,12 +77,12 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       }
     })
 
-    this.unitsFacade.allUnits$.subscribe(units => {
+    this.unitsFacade.allUnitOfMeasureAndMetadata$.subscribe(units => {
       if (units) {
-        this.unitSearchProvider.setItems(units);
+        this.unitSearchProvider.setItems(units.uom);
         this.unitSearchProvider.reloadSuggestions();
 
-        const sqft = units.firstOrDefault(u => u.unit == "sqft");
+        const sqft = units.uom.firstOrDefault(u => u.unit === "sqft");
         if (sqft) {
           this.unitLogic.value = sqft.unit;
         }
@@ -114,7 +114,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     })
 
     this.estimatesFacade.loadAll();
-    this.unitsFacade.loadAllUnits();
+    this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
   }
 
   ngOnDestroy() {
