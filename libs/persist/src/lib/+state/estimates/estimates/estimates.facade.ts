@@ -75,8 +75,7 @@ export class EstimatesFacade {
   private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
 
-  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
+  constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll() {
     this.store.dispatch(new LoadEstimates());
@@ -130,6 +129,9 @@ export class EstimatesFacade {
   setEstimateDuplicatePopupVisibleStatus(status: boolean) {
     this.EstimateDuplicatePopupVisible.next(status);
   }
+
+  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
 
   setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
     this.EstimateDuplicateSpinnerVisible.next(status);
