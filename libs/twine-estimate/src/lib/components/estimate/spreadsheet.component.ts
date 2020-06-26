@@ -461,4 +461,12 @@ export class SpreadsheetComponent {
 
         return style;
     }
+
+    contextMenu(event) {
+        let ht = this.flexGrid.hitTest(event);    
+        if (ht.panel) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+    }
 }
