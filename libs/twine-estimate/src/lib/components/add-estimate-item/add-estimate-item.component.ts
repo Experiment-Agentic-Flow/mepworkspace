@@ -105,7 +105,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null && (
         // Include all estimate WBSes for now; project-specific only in the future
-        wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate
+        // Commented out estimate type for 6/29 release to staging
+        // BP team: Please use feature flag when picking up Estimate WBS story
+        wt.wbsTypeClient == WbsTypeClients.system //|| wt.wbsTypeClient == WbsTypeClients.estimate
       ));
       this.allWbsTypes = allWbsTypes;
 
