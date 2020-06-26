@@ -1,0 +1,27 @@
+.panel-toolbar {
+    background-color: #F3F3F7;
+    width: 40px;
+    height:100%;
+    -webkit-box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
+    -moz-box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
+    box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
+}
+
+i.columnIcon {
+    display: block;
+    padding: 12px 0 11px 8px;
+    cursor: pointer;
+    color: #6A6976;
+    font-size: 24px;
+}
+
+i.chevron {
+    padding: 12px 0 11px 7px;
+    color: #AFAFB7;
+    cursor: pointer;
+}
+
+i.selected {
+    /*background-color: #005F9E;*/
+    color: #D5E4EF;
+}
