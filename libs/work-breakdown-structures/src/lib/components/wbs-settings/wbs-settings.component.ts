@@ -5,7 +5,15 @@ import { Key } from '@grapecity/wijmo';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { PlusMinusTextInputComponent, TextInputComponent, BsSimpleModalComponent, TextInputLogic, TextInputLogicMode, DateTimeFormats, BaseModalData } from '@hcworkspace/twine-libraries';
+import {
+  PlusMinusTextInputComponent,
+  TextInputComponent,
+  BsSimpleModalComponent,
+  TextInputLogic,
+  TextInputLogicMode,
+  DateTimeFormats,
+  BaseModalData
+} from '@hcworkspace/twine-libraries';
 import { WbsSettingsVM, HierarchyLevel, WbsCreationComponentConsts } from '../../models/wbs-model';
 
 @Component({
@@ -47,7 +55,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       });
     }
 
-    if(isValidateBlur){
+    if (isValidateBlur) {
       this.validateNameBlur();
     }
   }
@@ -129,7 +137,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     this.ngUnsubscrbe.complete();
     this.systemWbsesFacade.clearUpdatedWbsType();
     this.wbsItemsFacade.clearUpdatedWbsItem();
- 
+
     this.systemWbsesFacade.clearWbsTypeUpdateError();
   }
 
@@ -223,8 +231,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           this.saveSettings();
         }
       });
-    }
-    else {
+    } else {
       this.saveSettings();
     }
   }
@@ -242,7 +249,9 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       data.width = '560px';
 
       data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineTitle');
-      data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineDescription')];
+      data.paragraphs = [
+        this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineDescription')
+      ];
 
       data.okText = this.translation.translate('ok');
 
@@ -260,12 +269,12 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   }
 
   saveSettings() {
-    if (this.name.hasError || this.getHierarchyError) return;
-
-    const patch = new JsonPatch();
-    patch.replace('/name', this.name.value.trim());
-    patch.replace('/isOnline', this.wbsType.isOnline);
-    this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
+    if (!this.name.hasError) {
+      const patch = new JsonPatch();
+      patch.replace('/name', this.name.value.trim());
+      patch.replace('/isOnline', this.wbsType.isOnline);
+      this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
+    }
 
     for (let level of this.levels.filter(level => level.nameLogic.dirty)) {
       const patchLevel = new JsonPatch();
