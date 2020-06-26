@@ -21,7 +21,7 @@ describe(UnitSystemService.name, () => {
   it('should check getUnitSystems', () => {
     const service: UnitSystemService = TestBed.get(UnitSystemService);
     let unitSystems = [new UnitSystemDto('1', 'US Customery')];
-    spyOn(service, 'get').and.returnValue(of(unitSystems));
+    spyOn(service, 'getUnitSystems').and.returnValue(of(unitSystems));
     service.getUnitSystems().subscribe(result => {
       expect(result).toBe(unitSystems);
     })
