@@ -17,7 +17,7 @@
         (mouseenter)="onMouseEnterColumnHeader(column.fieldName)"
         (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)"
         [style.backgroundColor]="columnHeaderBackgroundColor(i)">
-        <div *ngIf="!column.hidden && columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
+        <div *ngIf="!column.hidden && columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'" (contextmenu)="contextMenu($event)"
           (click)="unhideColumnLeft(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
           style="background-color: #0085c7; width: 8px; cursor: pointer;">
           <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
@@ -39,7 +39,7 @@
             class="more-icon"></mat-icon>
         </div>
         <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)"
-          [id]="column.fieldName + 'unhideright'" (click)="unhideColumnRight(i)"
+          [id]="column.fieldName + 'unhideright'" (click)="unhideColumnRight(i)" (contextmenu)="contextMenu($event)"
           [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
           style="background-color: #0085c7; width: 8px;  cursor: pointer;">
           <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
