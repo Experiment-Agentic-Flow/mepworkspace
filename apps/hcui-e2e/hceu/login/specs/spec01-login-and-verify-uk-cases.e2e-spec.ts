@@ -1,15 +1,17 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
-import { createNewEstimate, deleteEstimate,clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate, openDuplicateEstimate, clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
-import { CreateEstimatePopUpPage,EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
+import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
+import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";
 import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 
 describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
@@ -19,6 +21,8 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   const systemsPage = new SystemsPage();
   const searchPage = new SearchPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
+  const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
   const takeoffPage = new TakeoffPage();
   const groupingDropDownList = new GroupingDropDownList();
   
@@ -63,6 +67,16 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
     expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(6);
     expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Item Type', 'Manufacturer', 'Vendor','Quote']);
   }); 
+
+  it('Test 06 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
+    await secondaryNavigationPage.clickEstimateLink(estimateName);
+    await openDuplicateEstimate(estimateName);
+    expect(await duplicateEstimatePopUpPage.isScheduleItemsBoxDisplayed()).toBe(true);
+    expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
+    expect(await duplicateEstimatePopUpPage.isCloseoutBoxDisplayed()).toBe(true);
+    expect(await duplicateEstimatePopUpPage.isLaborUnitsBoxDisplayed()).toBe(false);
+    await createEstimatePopUpPage.cancelDuplicateEstimate();
+  });
 
   afterAll(async (done) => {
     await deleteEstimate(estimateName);

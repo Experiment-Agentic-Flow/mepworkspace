@@ -67,7 +67,8 @@ describe('SearchItemComponent', () => {
       delete: false,
       originalSeedSystemId: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {
@@ -90,7 +91,8 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }];
     subject.currentKey = 11;
     subject.manufacturers = [{
@@ -117,7 +119,8 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }
     subject.selectedPicklist = foo;
     const event = { 'rowType': 'data', 'key': 11,
@@ -146,7 +149,8 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }
     subject.selectedPicklist = foo;
     subject.allpicklists = [ foo ];

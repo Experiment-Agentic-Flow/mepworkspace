@@ -234,7 +234,6 @@ export class EstimateDataAccess {
                                 console.log("UpdateItem error: " + JSON.stringify(error));
                         }
                     );
-
                 });
 
             }
@@ -288,7 +287,7 @@ export class EstimateDataAccess {
         if (!this.estimateItemService)
             return;
  
-        if (this._pendingDeletes) {
+        if (pendingDeletes) {
             
             // TODO: if and when we have a batch delete available, change this code
             

@@ -16,19 +16,18 @@
       </div>
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
-          tabindex="0" (click)="clipboardDelete()" (keyup)="onKeyUpDelete($event)"></i>
+          tabindex="0" (click)="spreadsheet.clipboardDelete()" (keyup)="spreadsheet.onKeyUpDelete($event)"></i>
       </div>
       <div class="col-auto pr-3" style="font-size:24px" *ngIf="devConfig.showFilter">
         <i ngClass="ticons ticons-filter" (click)="filterClicked()"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="clipboardCopy()" (keyup)="onKeyUpCopy($event)">
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="spreadsheet.clipboardCopy()" (keyup)="spreadsheet.onKeyUpCopy($event)">
         <i ngClass="ticons ticons-content_copy"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="clipboardPaste()"
-        (keyup)="onKeyUpPaste($event)">
+      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="spreadsheet.clipboardPaste()" (keyup)="spreadsheet.onKeyUpPaste($event)">
         <!-- TODO: Enable paste by copiedItemIds -->
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
@@ -44,13 +43,6 @@
       </div>
     </div>
 
-    <div class="row estimate-tab-row">
-      <div class="col-2 estimate-tab rounded-top"
-        style="background-color: white; height: 30px; border-top-right-radius: .5rem!important;">
-        <div id="estimate-name" class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
-      </div>
-    </div>
-
     <!-- Chip List -->
     <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white"
       cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropChip($event)" >
@@ -61,156 +53,24 @@
 
     <div #estimateGrid id="estimateGrid" class="row">
       <div class="col h-100">
+        <twine-spreadsheet #spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
-        <!-- Context menu -->
-        <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'"
-          (initialized)="menuInit(ctxMenu)" [dropDownCssClass]="'ctx-menu'" (itemClicked)="menuItemClicked(ctxMenu)">
-        </wj-menu>
-
-        <!-- Estimate grid -->
-        <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <!-- <wj-flex-grid #flex class="grid" [itemsSource]="_viewState.data" [wjContextMenu]="ctxMenu"
-          (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          [autoRowHeights]="true"> 
-          [allowDragging]="false" 
-        -->
-
-        <wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid()"
-          [autoRowHeights]="false" [selectionMode]="selectionMode" 
-          [keyActionTab]="keyActionTab" [allowSorting]="false" 
-          (keydown)="onKeyDownGrid($event)" >
-
-          <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
-            [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
-            [allowDragging]="true" [width]="column.width" [wordWrap]="false">
-
-            <!-- Column headers -->
-            <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-              <div class="row align-items-center" [id]="'header' + column.fieldName"
-                (mouseenter)="onMouseEnterColumnHeader(column.fieldName)"
-                (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)"
-                [style.backgroundColor]="columnHeaderBackgroundColor(i)">
-                <div *ngIf="!column.hidden && columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'"
-                  (click)="unhideColumnLeft(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
-                  style="background-color: #0085c7; width: 8px; cursor: pointer;">
-                  <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
-                </div>
-
-                <div [id]="'headerName' + column.fieldName" [title]="column?.fieldDisplayName"
-                  [ngClass]="['col-auto', 'headerText', 'centerVertical', 'align-items-center', 'text-truncate']"
-                  [ngStyle]="{'justify-content': 'center',
-                  'text-align': 'center',
-                  'cursor': 'default',
-                  'padding-left': '0px',
-                  'width': 'calc(100% - ' + (26 + ((columnToLeftIsHidden(i) || columnToRightIsHidden(i)) ? 8 : 0) + 'px')}">
-                  {{ column?.label }}
-                </div>
-                <div [id]="column.fieldName + 'menu'" style="width: 26px;" class="centerVertical"
-                  (click)="onMoreClicked($event);" (mouseleave)="onContextMenu(i)">
-                  <mat-icon *ngIf="isHovering(column.fieldName)"
-                    style="font-size: 15px; color: #6A6976; cursor:pointer;" [svgIcon]="'common:moreicon'"
-                    class="more-icon"></mat-icon>
-                </div>
-                <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)"
-                  [id]="column.fieldName + 'unhideright'" (click)="unhideColumnRight(i)"
-                  [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
-                  style="background-color: #0085c7; width: 8px;  cursor: pointer;">
-                  <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
-                </div>
-
-              </div>
-            </ng-template>
-
-            <!-- Grid cells -->
-            <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
-              <div class="row" [id]="'cell' + column.fieldName">
-                <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
-                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}"
-                  (mousedown)="clickCell($event, cell)"
-                  (dblclick)="dblClickCell($event, cell)">
-                  {{getFormattedGridText(cell.row, column)}}
-                </div>
-              </div>
-            </ng-template>
-
-            <!-- Column footer -->
-            <!-- Footer types: pair, single, and empty -->
-            <!-- <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-              <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
-                <ng-container [ngSwitch]="column.footer.type">
-                  <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
-                    <span [ngStyle]="column.footer.value.style">{{column.footer.value.text}}</span>
-                  </div>
-                  <ng-container *ngSwitchCase="'pair'">
-                    <div class="grid-footer-label">{{column.footer.label}}</div>
-                    <div class="grid-footer-value" [ngStyle]="column.footer.value.style">{{column.footer.value.text}}
-                    </div>
-                  </ng-container>
-                </ng-container>
-              </div>
-            </ng-template> -->
-
-            <!-- Column footer -->
-            <!-- just using basic display like oldtwine for now -->
-            <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-              <div class="row" [id]="'cell' + column.fieldName">
-                <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
-                  [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}">
-                  {{getFormattedGridFooterText(cell.row, column)}}
-                </div>
-              </div>
-            </ng-template>
-
-          </wj-flex-grid-column>
-          <!-- Grid top left arow dropdown -->
-          <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
-            <div class="row h-50">
-              <div class="col">
-                <i class="ticons ticons-arrow_drop_up" style="font-size: 21px;"></i>
-              </div>
-            </div>
-            <div class="row h-50">
-              <div class="col">
-                <i class="ticons ticons-arrow_drop_down" style="font-size: 21px;"></i>
-              </div>
-            </div>
-          </ng-template>
-          <!-- Grid row headers -->
-          <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell"
-            let-isGroupRow="cell.row.level != null">
-            <div (click)="toggleCollapseExpand(cell.row, flex)"
-              style="padding-top:9px; padding-bottom:30px"
-              [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)">
-              {{getRowHeaderText(cell.row)}}</div>
-          </ng-template>
-
-        </wj-flex-grid>
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
           title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [isFocusedClosedButton]="false" [focusOutHide]="true">
           <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
-            (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"[deleteSortedChip]="deleteSortedChip"
-            [removeEmptyRow]="removeNewRow">
+            (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
+            [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
           </hcworkspace-group-sort-panel>
         </side-panel>
       </div>
     </div>
-
-    <!-- Work in progress
-    <div class="row">
-      <twine-spreadsheet [data]="data">Loading Spreadsheet...</twine-spreadsheet>
-    </div>-->
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       [class]="['h-100', 'p-4']" #estimateAddItemPopup>
       <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [attributeWbsTypeIds]="attributeWbsTypeIds" [estimateId]="estimate?.id"
         (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
         (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
-    </hcworkspace-bs-component-modal>
-    <hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"
-      [style]="insertColumnModalStyle" #insertColumnModal>
-      <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
-      </hcworkspace-insert-column>
     </hcworkspace-bs-component-modal>
   </div>
 </div>

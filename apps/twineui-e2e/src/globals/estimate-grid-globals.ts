@@ -30,7 +30,7 @@ export class EstimateGridGlobals {
   static extractedMaterialItems = [];
   static extractedSubcontractorItems = [];
   static extractedIncompleteTakeoffItems = [];
-  static insertColumnSuggestionsForGivenSearchTerm = [];
+  static costTypesAndWBSSuggestionsForGivenSearchTerm = [];
   static listOfTakeoffItemDescription = [];
   static availableTwineViews = [];
   static listOfItemsInTheTakeoffOrder = [];

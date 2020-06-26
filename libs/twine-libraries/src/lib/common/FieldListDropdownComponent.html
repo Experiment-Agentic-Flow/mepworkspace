@@ -4,7 +4,7 @@
   <div class="col" (focusout)="onFocusOut($event)">
     <div [id]="id" class="dropdown" [style.backgroundColor]="backgroundColor" (keyup)="onKeyUp($event)">
       <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']"
-        attr.data-toggle="{{disabled? '' : 'dropdown'}}">
+        attr.data-toggle="{{disabled? '' : 'dropdown'}}" (click)="onFocus()">
       <text-input #fieldListButton [id]="'searchTextInput'" tabindex="-1" [placeHolder]="placeholder" [style.width]="width"
           [style.height]="height" [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
           [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true" [leftIconFontSize]="20">

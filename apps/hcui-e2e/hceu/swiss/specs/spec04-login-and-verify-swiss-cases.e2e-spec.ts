@@ -1,7 +1,7 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
-import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate, openDuplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
-import { EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
+import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
@@ -21,6 +21,7 @@ import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
+import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
 describe('Verify Swiss Login', () => {
@@ -41,6 +42,8 @@ describe('Verify Swiss Login', () => {
   const groupingDropDownList = new GroupingDropDownList();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
+  const createEstimatePopUpPage = new CreateEstimatePopUpPage();
+  const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
   
   beforeAll(async (done) => {
     await login();
@@ -141,6 +144,16 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutIndirectLabourPage.isFringeColumnTextboxesDisplayed()).toBe(0);
     expect(await closeoutIndirectLabourPage.isHourlyCostColumnTextboxesDisplayed()).toBe(3);
     expect(await closeoutIndirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
+    await secondaryNavigationPage.clickEstimateLink(estimateName);
+  });
+
+  it('Test 011 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
+    await openDuplicateEstimate(estimateName);
+    expect(await duplicateEstimatePopUpPage.isScheduleItemsBoxDisplayed()).toBe(false);
+    expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
+    expect(await duplicateEstimatePopUpPage.isCloseoutBoxDisplayed()).toBe(true);
+    expect(await duplicateEstimatePopUpPage.isLaborUnitsBoxDisplayed()).toBe(false);
+    await createEstimatePopUpPage.cancelDuplicateEstimate();
   });
 
   afterAll(async (done) => {

@@ -22,7 +22,8 @@ describe('SearchPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() { }
+      updateSearchTerm() { },
+      cancelSearch() {}
     };
 
     TestBed.configureTestingModule({
@@ -84,10 +85,10 @@ describe('SearchPanelComponent', () => {
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.cancelSearch = jasmine.createSpy('cancelSearch');
 
-      const mockComponent= { searchTermChange: new EventEmitter<string>(), clearSearch: new EventEmitter<void>() }
+      const mockComponent = { searchTermChange: new EventEmitter<string>(), clearSearch: new EventEmitter<void>() };
       componentCreatorService.loadComponent = () => of(<any>mockComponent);
       component.ngOnInit();
-      
+
       mockComponent.clearSearch.emit();
 
       expect(contentSearchFacade.cancelSearch).toHaveBeenCalled();
