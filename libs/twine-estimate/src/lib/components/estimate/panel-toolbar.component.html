@@ -1,0 +1,8 @@
+<div class="flexRowFill panel-toolbar">
+    <!-- TODO: Use this ticons-menu_close, but the open icon in the sheet looks like close -->
+    <i class="material-icons chevron" (click)="toolbarClick('toggle')">chevron_left</i>
+    <!--<i class="columnIcon material-icons" [ngClass]="{'selected': item.visible}" (click)="toolbarClick(item.name, $event)" *ngFor="let item of items">
+        {{ item.icon }}
+    </i>-->
+    <i *ngFor="let item of items" class="columnIcon" [ngClass]="'ticons ticons-' + item.icon" (click)="toolbarClick(item.name)"></i>
+</div>
