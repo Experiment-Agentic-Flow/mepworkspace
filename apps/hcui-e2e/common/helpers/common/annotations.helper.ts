@@ -2,8 +2,6 @@ import { browser, by, element } from 'protractor/built';
 import { protractor } from 'protractor/built/ptor';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 
-export var _timeout = 10000;
-
 export class AnnotationHelper {
   endRunButton = element(by.id('btnEndRun'));
   annotationCanvas = element(by.id('canvasContainer'));

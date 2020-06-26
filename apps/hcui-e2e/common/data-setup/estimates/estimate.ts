@@ -8,6 +8,7 @@ export class Estimate {
       this.BidDate = estimate.BidDate;
       this.EstimateId = estimate.EstimateId;
       this.EstimateName = estimate.EstimateName;
+      this.Industry = estimate.Industry;
       this.LaborUnits = estimate.LaborUnits;
       this.MeasurementUnits = estimate.MeasurementUnits;
     }
@@ -16,6 +17,7 @@ export class Estimate {
   BidDate = new DateHandler().GetDate(1);
   EstimateId = Guid.create().toString();
   EstimateName = Guid.create().toString();
+  Industry: any;
   LaborUnits = CommonResources.TrimbleLabor;
   MeasurementUnits = CommonResources.USCustomaryUnits;
 }

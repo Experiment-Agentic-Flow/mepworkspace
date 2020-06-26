@@ -113,7 +113,8 @@ describe('PicklistPartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
 
@@ -137,7 +138,8 @@ describe('PicklistPartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     const spy = spyOn(component.deleteSelectedPicklist, 'emit');
@@ -161,7 +163,8 @@ describe('PicklistPartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     const spy = spyOn(component.picklistNameUniqueEmit, 'emit');
@@ -191,7 +194,8 @@ describe('PicklistPartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     const spy = spyOn(component.reorderParts, 'emit');

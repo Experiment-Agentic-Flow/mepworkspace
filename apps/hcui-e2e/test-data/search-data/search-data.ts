@@ -28,6 +28,7 @@ export const searchData = {
     "searchInputData": {
       "abd": "abd",
       "bend": "bend",
+      "bendSearchKey": "ACONLED/FBEND",
       "system": "Circuit Protection",
       "picklistitem": "Circuit Breakers-Circuit Protection",
       "picklist": "Hot water picklist - UK",

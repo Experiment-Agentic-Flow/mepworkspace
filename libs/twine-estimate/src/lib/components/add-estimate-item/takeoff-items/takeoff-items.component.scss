@@ -1,6 +1,7 @@
 .takeoff-item-row {
   line-height: 19px;
   flex-wrap: nowrap;
+  outline: none;
 
   &:hover, &:focus {
     background-color: #cfe1ee;
@@ -8,6 +9,7 @@
 }
 
 .row-focused {
+  outline: none;
   background-color: #cfe1ee;
 }
 

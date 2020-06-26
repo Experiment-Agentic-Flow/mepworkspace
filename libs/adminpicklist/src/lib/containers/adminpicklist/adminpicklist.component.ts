@@ -117,7 +117,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onPublishPicklists(e) {
     this.picklistService.picklistsCheckPublished(true);
-    this.picklistService.publishPicklists(e.discriminator).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.picklistService.publishPicklists(e.discriminator.region).pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.picklistService.picklistsCheckPublished(false);
@@ -130,7 +130,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onDiscardDirtyPicklists(e) {
     this.picklistService.picklistsCheckRevertChanges(true);
-    this.picklistService.discardDirtyPicklists(ContextSetting.Seed, e.discriminator).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed, e.discriminator.region).pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.picklistService.picklistsCheckRevertChanges(false);

@@ -11,6 +11,18 @@ if (result.error) {
   throw result.error
 }
 
+let baseTestUrl;
+switch (process.env.TEST_ENV) {
+  case 'STG':
+    baseTestUrl = process.env.STG_BASE_URL;
+    break;
+  case 'DEV':
+    baseTestUrl = process.env.DEV_BASE_URL;
+    break;
+  default:
+    baseTestUrl = process.env.QA_BASE_URL;
+    break;
+}
 
 exports.config = {
   allScriptsTimeout: 90000,
@@ -50,7 +62,7 @@ exports.config = {
     },
   },
   directConnect: true,
-  baseUrl: process.env.E2E_BASE_URL,
+  baseUrl: baseTestUrl,
   framework: 'jasmine',
 
   SELENIUM_PROMISE_MANAGER: false,
