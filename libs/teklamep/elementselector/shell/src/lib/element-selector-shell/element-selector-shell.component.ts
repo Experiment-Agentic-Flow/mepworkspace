@@ -17,7 +17,7 @@ import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
 
 @Component({
-  selector: 'hcworkspace-app-element-selector-shell',
+  selector: 'hcworkspace-element-selector-shell',
   templateUrl: './element-selector-shell.component.html',
   styleUrls: ['./element-selector-shell.component.scss']
 })
