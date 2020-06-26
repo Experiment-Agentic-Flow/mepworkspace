@@ -462,6 +462,7 @@ export class SpreadsheetComponent {
         return style;
     }
 
+    //To disable the context menu on right clicking the hiden column blue bar
     contextMenu(event) {
         let ht = this.flexGrid.hitTest(event);    
         if (ht.panel) {
