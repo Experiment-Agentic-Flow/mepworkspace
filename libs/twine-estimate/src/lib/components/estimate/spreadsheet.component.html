@@ -113,3 +113,9 @@
       {{getRowHeaderText(cell.row)}}</div>
   </ng-template>
 </wj-flex-grid>
+
+<hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"
+  [style]="insertColumnModalStyle" #insertColumnModal>
+  <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
+  </hcworkspace-insert-column>
+</hcworkspace-bs-component-modal>

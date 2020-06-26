@@ -6,8 +6,7 @@ import { Subject } from "rxjs";
 import { takeUntil, filter } from "rxjs/operators";
 import { TranslocoService } from "@ngneat/transloco";
 
-import { CommandInfo, CommandRouter } from "@hcworkspace/twine-libraries"
-import { EstimateViewManager } from "./spreadsheet/data/EstimateViewManager";
+import { CommandInfo, CommandRouter, BsComponentModalComponent } from "@hcworkspace/twine-libraries"
 import { ColumnInfo } from "./spreadsheet/field/ColumnInfo";
 import { ViewState } from "./spreadsheet/view/ViewState";
 import { FlexGridUpdatableWrapper } from "./spreadsheet/view/FlexGridUpdatableWrapper";
@@ -15,6 +14,7 @@ import { ViewRow, ViewGroupRow } from "./spreadsheet/view/ViewRow";
 import { SpreadsheetClipboard } from "./spreadsheet-clipboard";
 import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
+import { InsertColumnComponent } from "./insert-column/insert-column.component";
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -29,6 +29,8 @@ export class SpreadsheetComponent {
     // Public for UT
     @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
     @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+    @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
+    @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
     commandExecuter: EstimateItemsExecuter;
     // TODO: Strange thing is More may not show up after changing view
     hoveringColumnFieldName: string;
@@ -219,6 +221,23 @@ export class SpreadsheetComponent {
     // trying to move complex logic out of the HTML and put some better error checking in
     columnToLeftIsHidden(which: number | ColumnInfo): boolean {
         return this.viewState.columnToLeftIsHidden(which);
+        /*
+        let columns = this.viewStatePreMep.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+        index = which;
+        else
+        index = this.columnToIndex(which as ColumnInfo);
+
+        // to left
+        index--;
+
+        if (index < 0 || index >= columns.length)
+        return false;
+
+        return columns[index].hidden;
+        */
     }
 
     columnIsLastVisible(columnIndex: number) {
@@ -242,6 +261,23 @@ export class SpreadsheetComponent {
     // trying to move complex logic out of the HTML and put some better error checking in
     columnToRightIsHidden(which: number | ColumnInfo): boolean {
         return this.viewState.columnToRightIsHidden(which);
+        /*
+        let columns = this.viewStatePreMep.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+        index = which;
+        else
+        index = this.columnToIndex(which as ColumnInfo);
+
+        // to right
+        index++;
+
+        if (index < 0 || index >= columns.length)
+        return false;
+
+        return columns[index].hidden;
+        */
     }
 
     unhideColumnLeft(columnIndex: number): number {
@@ -254,34 +290,47 @@ export class SpreadsheetComponent {
 
     getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
         return this.viewState.getFormattedGridText(row, column);
+        /*
+        let text = "";
+        try {
+        if (row != undefined && column != undefined) {
+            if (!(ViewRow.isDummyRow(row) || ViewRow.isEmptyBottomRow(row)))
+            text = this.viewStatePreMep.getFormattedGridText(row.dataItem, column.fieldName, column.dataType, column.format);
+        }
+        else {
+            if (row == undefined && column == undefined)
+            console.log("getFormattedGridText had undefined row and column");
+            else if (row == undefined)
+            console.log("getFormattedGridText had undefined row");
+            else if (column == undefined)
+            console.log("getFormattedGridText had undefined column");
+        }
+        } catch {
+        alert("getFormattedGridText")
+        }
+
+        return text;
+        */
     }
 
     getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
-        let displayText = "";
-        if (column && column.fieldName === this.viewState.descriptionOrNameFieldName) {
-  
-            const translatedString = this.translation.translate('estimates.views.footerText.totals_for_this_view');
-            if (translatedString)
-                displayText = translatedString;
-        } else {
-            displayText = this.viewState.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
-        }
-  
-        return displayText;
-    }
-
-    private includeFieldOnTotalsBar(fieldName: string): boolean {
-        let include = false;
-        if (this.viewState.viewRecManager) {
-            const estimateViewManager = this.viewState.viewRecManager as EstimateViewManager;
-            include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
-        }
-    
-        return include;
+        return this.viewState.getFormattedGridFooterTextWithTrans(row, column, this.translation.translate('estimates.views.footerText.totals_for_this_view'));
     }
 
     getRowHeaderText(row: Row | GroupRow): string {
         return this.viewState.getRowHeaderText(row);
+        /*
+        let text = "";
+        if (row && !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row)) {
+        if (row instanceof GroupRow)
+            text += row.isCollapsed ? "  +    " : "  -    ";
+        else
+            text += "       ";
+
+        text += (row.index + 1).toString();
+        }
+        return text;
+        */
     }
 
     clickCell(event: MouseEvent, cell: any) {
@@ -394,5 +443,22 @@ export class SpreadsheetComponent {
     clipboardDelete() {
         if (this.queryClipboardDelete())
             this.commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
+    }
+
+    showInsertColumnModal() {
+        this.insertColumn.init(this.viewState.insertColumnManager);
+        this.insertColumnModal.show();
+    }
+
+    get insertColumnModalStyle(): { [key: string]: string } {
+        let style = { 'width': '374px', 'left': 'calc(50% - 187px)' };
+
+        // if(this.flexGrid && this.flexGrid.hostElement){
+        //   let element = this.flexGrid.hostElement;
+        //   style['height'] = Math.round(element.clientHeight) + 'px';
+        //   style['top'] = Math.round(element.getBoundingClientRect().top) + 'px';
+        // }
+
+        return style;
     }
 }
