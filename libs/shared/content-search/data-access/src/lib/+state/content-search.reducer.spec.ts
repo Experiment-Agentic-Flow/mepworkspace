@@ -2,7 +2,6 @@ import { ContentSearchState, contentSearchReducer, initialState as reducerInitia
 import * as ContentSearchActions from './content-search.actions';
 
 describe('Content Search Reducer', () => {
-
   beforeEach(() => {
   });
 
@@ -48,18 +47,26 @@ describe('Content Search Reducer', () => {
 
   describe('updateSearchTerm', () => {
     it('should update the existing search term in state', () => {
-        const initialState: ContentSearchState = <any> { searchTerm: 'search-term-1' };
-        const action = ContentSearchActions.updateSearchTerm('search-term-2');
-        const newState: ContentSearchState = contentSearchReducer(initialState, action);
+      const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
+      const action = ContentSearchActions.updateSearchTerm('search-term-2');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-        expect(newState.searchTerm).not.toBe(initialState.searchTerm);
-        expect(newState.searchTerm).toEqual('search-term-2');
+      expect(newState.searchTerm).not.toBe(initialState.searchTerm);
+      expect(newState.searchTerm).toEqual('search-term-2');
+    });
+
+    it('should set the isSearching flag while performing the search', () => {
+      const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
+      const action = ContentSearchActions.updateSearchTerm('search-term-2');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeTruthy();
     });
   })
 
   describe('cancelSearch', () => {
     it('should clear the existing search term in state', () => {
-      const initialState: ContentSearchState = <any> { searchTerm: 'search-term-1' };
+      const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
       const action = ContentSearchActions.cancelSearch();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 

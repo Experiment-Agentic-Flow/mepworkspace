@@ -1,11 +1,10 @@
-import { ReplaySubject, of, throwError, BehaviorSubject } from "rxjs";
+import { ReplaySubject, of, throwError } from "rxjs";
 import { delay } from "rxjs/operators";
 import { ContentSearchEffects } from "./content-search.effects";
 import { TestBed, tick, fakeAsync } from "@angular/core/testing";
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ContentProviderFacade } from "./content-provider.facade";
-import { ContentSearchFacade } from "./content-search.facade";
 import * as ContentSearchActions from '../+state/content-search.actions';
 
 describe('Content Search Effects', () => {
@@ -18,13 +17,11 @@ describe('Content Search Effects', () => {
       }
     };
     const contentProviderFacade = {};
-    const contentSearchFacade = { isSearchBusy$: new BehaviorSubject(false) };
 
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         { provide: ContentProviderFacade, useFactory: () => contentProviderFacade },
-        { provide: ContentSearchFacade, useFactory: () => contentSearchFacade },
         ContentSearchEffects,
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
@@ -107,23 +104,5 @@ describe('Content Search Effects', () => {
       // Assert
       expect(emits.length === 0).toBeTruthy();
     }));
-
-    it('should set the busy spinner while performing the search', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-      const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } }
-      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-      subject.loadSearchResults$.subscribe(() => { }, () => { })
-
-      const searchFacade: ContentSearchFacade = TestBed.get(ContentSearchFacade);
-      const emits = [];
-      searchFacade.isSearchBusy$.subscribe(flag => emits.push(flag));
-
-      // Act
-      actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
-
-      // Assert
-      expect(emits[1]).toBeTruthy();
-    });
   });
 });
