@@ -1,4 +1,13 @@
-import { Component } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Key } from '@grapecity/wijmo';
+
+export class PanelToolbarItem {
+    name: string;
+    caption: string;
+    icon: string;
+    disabled: boolean = false;
+    selected: boolean = false;
+}
 
 @Component({
     selector: "panel-toolbar",
@@ -8,36 +17,26 @@ import { Component } from "@angular/core";
     ]
 })
 export class PanelToolbarComponent {
-    // TODO: Input
-    items = [
-        {
-            "name": "columnsPanel",
-            "caption": "Columns Panel",
-            "order": 7,
-            "icon": "info",
-            "target": "viewEditor",
-            "visible": false
-        }
-    ];
+    @Input() items: PanelToolbarItem[] = [];
+    @Output() itemClicked = new EventEmitter<string>();
+    expanded: boolean = false;
 
     toolbarClick(name: string): void {
         if (name == 'toggle') {
-            console.log("TODO: Expand/collapse")
+            this.expanded = !this.expanded;
         } else {
-            let ind = 0;
-            for (; ind < this.items.length; ind++) {
-                if (this.items[ind].name == name) {
-                    break;
-                }
-            }
-
-            if (ind != this.selectedIndex) {
-                this.selectedIndex = ind;
-                //this.items[ind].visible = true;
-                console.log(`TODO: De/select ${name} at ${ind}`)
-            }
+            let item = this.items.firstOrDefault(it => it.selected);
+            if (item) item.selected = false;
+            
+            item = this.items.mustFind(it => it.name == name);
+            item.selected = true;
+            this.itemClicked.emit(name);
         }
     }
 
-    private selectedIndex = -1;
+    onKeyUpItem(event: KeyboardEvent, name: string) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.toolbarClick(name);
+        }
+    }
 }

@@ -34,6 +34,7 @@
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
+      <!-- TODO: Remove -->
       <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
         (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
         <div id="add-sort-button" class="row align-items-center">
@@ -58,16 +59,21 @@
         <twine-spreadsheet #spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
-          title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
+          [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [isFocusedClosedButton]="false" [focusOutHide]="true">
-          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
-            (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
-            [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
-          </hcworkspace-group-sort-panel>
+          <ng-container [ngSwitch]="selectedPanelToolbarName">
+            <div *ngSwitchCase="'estimateInfo'">TODO: Estimate Info</div>
+            <div *ngSwitchCase="'estimateWbs'">TODO: Estimate WBS</div>
+
+            <hcworkspace-group-sort-panel *ngSwitchCase="'groupSort'" [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
+              (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
+              [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
+            </hcworkspace-group-sort-panel>
+          </ng-container>
         </side-panel>
       </div>
       <div class="col-auto">
-        <panel-toolbar></panel-toolbar>
+        <panel-toolbar [items]="panelToolbarItems" (itemClicked)="onPanelTooblarItem($event)"></panel-toolbar>
       </div>
     </div>
 

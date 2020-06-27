@@ -1,8 +1,10 @@
-<div class="flexRowFill panel-toolbar">
-    <!-- TODO: Use this ticons-menu_close, but the open icon in the sheet looks like close -->
-    <i class="material-icons chevron" (click)="toolbarClick('toggle')">chevron_left</i>
-    <!--<i class="columnIcon material-icons" [ngClass]="{'selected': item.visible}" (click)="toolbarClick(item.name, $event)" *ngFor="let item of items">
-        {{ item.icon }}
-    </i>-->
-    <i *ngFor="let item of items" class="columnIcon" [ngClass]="'ticons ticons-' + item.icon" (click)="toolbarClick(item.name)"></i>
+<div class="panel-toolbar" [style.width]="expanded?'160px':'40px'">
+    <i class="material-icons chevron" (click)="toolbarClick('toggle')" tabindex="0" click-on-enter-or-space>{{expanded? 'chevron_right':'chevron_left'}}</i>
+    <!-- TODO: Use this after UX team fixes menu expand/open which are the same as collapse/close -->
+    <!--<i class="chevron" [ngClass]="'ticons ticons-' + (expanded? 'menu_close':'menu_open')" (click)="toolbarClick('toggle')"></i>-->
+    <div *ngFor="let item of items" class="centerVertical" [style.outline]="item.disabled?'0':'inherit'" tabindex="{{item.disabled?-1:0}}" 
+        (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
+        <i [ngClass]="['ticons ticons-' + item.icon, item.disabled? 'columnIcon-disabled':'columnIcon', item.selected? 'selected': '']"></i>
+        <div *ngIf="expanded" [ngClass]="item.disabled?'panel-toolbar-text-disabled':'panel-toolbar-text'">{{item.caption}}</div>
+    </div>
 </div>
