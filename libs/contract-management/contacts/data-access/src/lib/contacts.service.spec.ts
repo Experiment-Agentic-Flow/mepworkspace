@@ -34,13 +34,15 @@ describe('ContactsService', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
+      let emits = [];
       contactsService.getContactsOverviews().subscribe(data => {
-        expect(data.length).toBe(2);
-        expect(data).toEqual(dummyContactOverviews);
+        emits = data;
       });
 
       const req = httpTestingController.expectOne('./data.json');
       req.flush(dummyContactOverviews);
+      expect(emits.length).toBe(2);
+      expect(emits).toEqual(dummyContactOverviews);
       httpTestingController.verify();
     });
 
