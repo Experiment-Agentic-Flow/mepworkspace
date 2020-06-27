@@ -22,7 +22,7 @@ export class PanelToolbarComponent {
     @Output() itemClicked = new EventEmitter<string>();
     expanded: boolean = false;
 
-    get visibleItems() { return this.items.filter(it=>it.visible); }
+    get visibleItems() { return this.items.filter(it => it.visible); }
 
     toolbarClick(name: string): void {
         if (name == 'toggle') {
