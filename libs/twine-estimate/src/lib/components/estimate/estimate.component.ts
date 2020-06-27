@@ -38,6 +38,7 @@ import { DevConfig } from './spreadsheet/util/dev-config';
 import { EditingViewSortInfo } from "./group-sort/group-sort-model";
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
+import { PanelToolbarItem } from './panel-toolbar.component';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -90,10 +91,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     //this.viewState.initialize(this.flexGrid)
     //this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this);
-
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
     
-    //this.initialize()
+    this.createPanelToolbarItems()
     // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.gotLanguage();
@@ -117,6 +117,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
     // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
     this.initialize();
+    this.updatePanelToolbarTexts();
   }
 
   initialize() {
@@ -611,5 +612,58 @@ export class EstimateComponent implements OnInit, OnDestroy {
       temp.push(vm);
     });
     this.updateViewSortInfo(temp);
+  }
+
+  // Panel toolbar
+  panelToolbarItems: PanelToolbarItem[] = [];
+  sidePanelTitle: string;
+  selectedPanelToolbarName: string;
+
+  private createPanelToolbarItems() {
+    let item = new PanelToolbarItem();
+    item.name = 'estimateInfo';
+    item.caption = 'Estimate Info';
+    item.icon = 'info';
+    this.panelToolbarItems.push(item)
+
+    // TODO: Feature flag: featureFlagData.Twine_Attribute_Section true
+    item = new PanelToolbarItem();
+    item.name = 'estimateWbs';
+    item.caption = 'Estimate WBS';
+    item.icon = 'wbs_type';
+    // TODO: Make grid narrower
+    item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
+    this.panelToolbarItems.push(item)
+
+    item = new PanelToolbarItem();
+    item.name = 'groupSort';
+    item.caption = 'Group / Sort';
+    item.icon = 'add_circle';
+    this.panelToolbarItems.push(item)
+  }
+
+  onPanelTooblarItem(name: string) {
+    const prefix = 'estimates.estimate.panelToolbar.'
+    switch (name) {
+      case 'estimateInfo':
+        this.sidePanelTitle = this.translation.translate(prefix + 'estimateInfo.panelTitle');
+        break;
+      case 'estimateWbs':
+        this.sidePanelTitle = this.translation.translate(prefix + 'estimateWbs.panelTitle');
+        break;
+      case 'groupSort':
+        this.sidePanelTitle = this.translation.translate(prefix + 'groupSort.panelTitle');
+        this.removeEmptyRow();
+        break;
+    }
+    this.selectedPanelToolbarName = this.panelToolbarItems.mustFind(it => it.selected).name;
+    this.onOpenSidePanel();
+  }
+
+  private updatePanelToolbarTexts() {
+    const prefix = 'estimates.estimate.panelToolbar.'
+    this.panelToolbarItems.mustFind(it => it.name == 'estimateInfo').caption = this.translation.translate(prefix + 'estimateInfo.itemCaption');
+    this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').caption = this.translation.translate(prefix + 'estimateWbs.itemCaption'); // TODO: Feature flag
+    this.panelToolbarItems.mustFind(it => it.name == 'groupSort').caption = this.translation.translate(prefix + 'groupSort.itemCaption');
   }
 }
