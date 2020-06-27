@@ -27,6 +27,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { EstimateFieldsLoader } from './spreadsheet/data/EstimateFieldsLoader';
 
 import { StopWatch } from './spreadsheet/view/StopWatch';
+import { FeatureFacade } from '@hcworkspace/twine-persist';
 import { EstimateService } from '@hcworkspace/twine-persist';
 import { EstimateItemService } from '@hcworkspace/twine-persist';
 import { CosttypeService } from '@hcworkspace/twine-persist';
@@ -86,7 +87,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly wbsItemsService: WbsService,
     public readonly devConfig: DevConfig,
     private changeDetectionRef: ChangeDetectorRef,
-    public readonly transition: Transition
+    public readonly transition: Transition,
+    private featureFacade: FeatureFacade
   ) {
 
     //this.viewState.initialize(this.flexGrid)
@@ -106,6 +108,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         EstimateFieldsLoader.translation = this.translation;
         this.gotLanguage();
+      });
+
+      this.featureFacade.featureFlagsAcquired$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(flag => {
+        this.featureFacade.featureFlagData$
+          .pipe(takeUntil(this.unsubscribe))
+          .subscribe(data => {
+            if (flag && data != null) {
+              this.attributeFeatureEnabled = data['Twine_Attribute_Section'];
+              this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').visible = this.attributeFeatureEnabled;
+            }
+          })
       });
   }
 
@@ -619,28 +634,30 @@ export class EstimateComponent implements OnInit, OnDestroy {
   panelToolbarItems: PanelToolbarItem[] = [];
   sidePanelTitle: string;
   selectedPanelToolbarName: string;
+  private attributeFeatureEnabled = false;
 
   private createPanelToolbarItems() {
     let item = new PanelToolbarItem();
     item.name = 'estimateInfo';
     item.caption = 'Estimate Info';
     item.icon = 'info';
-    this.panelToolbarItems.push(item)
+    this.panelToolbarItems.push(item);
 
-    // TODO: Feature flag: featureFlagData.Twine_Attribute_Section true
+    // Hide it later
     item = new PanelToolbarItem();
     item.name = 'estimateWbs';
     item.caption = 'Estimate WBS';
     item.icon = 'wbs_type';
     // TODO: Make grid narrower
     item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
-    this.panelToolbarItems.push(item)
+    this.panelToolbarItems.push(item);
+    item.visible = this.attributeFeatureEnabled;
 
     item = new PanelToolbarItem();
     item.name = 'groupSort';
     item.caption = 'Group / Sort';
     item.icon = 'add_circle';
-    this.panelToolbarItems.push(item)
+    this.panelToolbarItems.push(item);
   }
 
   onPanelTooblarItem(name: string) {
@@ -664,7 +681,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private updatePanelToolbarTexts() {
     const prefix = 'estimates.estimate.panelToolbar.'
     this.panelToolbarItems.mustFind(it => it.name == 'estimateInfo').caption = this.translation.translate(prefix + 'estimateInfo.itemCaption');
-    this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').caption = this.translation.translate(prefix + 'estimateWbs.itemCaption'); // TODO: Feature flag
+    this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').caption = this.translation.translate(prefix + 'estimateWbs.itemCaption');
     this.panelToolbarItems.mustFind(it => it.name == 'groupSort').caption = this.translation.translate(prefix + 'groupSort.itemCaption');
   }
 }
