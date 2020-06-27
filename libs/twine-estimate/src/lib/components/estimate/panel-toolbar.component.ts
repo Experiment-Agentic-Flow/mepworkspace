@@ -7,6 +7,7 @@ export class PanelToolbarItem {
     icon: string;
     disabled: boolean = false;
     selected: boolean = false;
+    visible: boolean = true;
 }
 
 @Component({
@@ -20,6 +21,8 @@ export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];
     @Output() itemClicked = new EventEmitter<string>();
     expanded: boolean = false;
+
+    get visibleItems() { return this.items.filter(it=>it.visible); }
 
     toolbarClick(name: string): void {
         if (name == 'toggle') {

@@ -21,7 +21,7 @@ import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-ite
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
 import { 
   SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, 
-  TwinePersistConfigService, CostLibraryService, WbsItemsFacade 
+  TwinePersistConfigService, CostLibraryService, WbsItemsFacade, FeatureFacade
 } from '@hcworkspace/twine-persist';
 import { AddEstimateTakeOffItem } from "../../models/estimate-model";
 import { InsertColumnComponent } from './insert-column/insert-column.component';
@@ -54,6 +54,19 @@ describe('EstimateComponent', () => {
 
   beforeEach(async(() => {
 
+    const featureToggleData: any = {
+      Twine_Estimate: true,
+      Twine_CostLib: true,
+      Twine_Attribute_Section: true
+    };
+    const featureFacadeStub = {
+      get featureFlagData$() {
+        return of(featureToggleData);
+      },
+      get featureFlagsAcquired$() {
+        return of();
+      }
+    };
     const wbsTypeServiceStub =<any>{
       get() { return of([]); },
       getWbsTypes() { return of([]) }
@@ -202,7 +215,8 @@ describe('EstimateComponent', () => {
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ]
     }).compileComponents();
   }));
