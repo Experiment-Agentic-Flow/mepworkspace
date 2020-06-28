@@ -3,7 +3,7 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { ContactDetails } from '../models/contact-details';
 import { ContactsService } from '../contacts.service';
 import * as contactsActions from './contacts.actions';
-import { mergeMap, map, catchError } from 'rxjs/operators';
+import { switchMap, map, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -16,7 +16,7 @@ export class ContactsEffects {
   loadContactsOverviews$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contactsActions.ContactsActionTypes.LoadContactsOverviews),
-      mergeMap(action =>
+      switchMap(action =>
         this.contactsService.getContactsOverviews().pipe(
           map((contactsOverviews: ContactDetails[]) => contactsActions.loadContactsOverviewsSuccess({payload: contactsOverviews})),
           catchError(error => of(contactsActions.loadContactsOverviewFailure({payload: error})))
