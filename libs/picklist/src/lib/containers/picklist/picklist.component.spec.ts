@@ -1,5 +1,5 @@
 import { async, TestBed } from '@angular/core/testing';
-import { PicklistsFacade, SystemSetupViewModel }  from '@hcworkspace/persist';
+import { PicklistsFacade, SystemSetupViewModel, EstimatesFacade }  from '@hcworkspace/persist';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
@@ -12,13 +12,14 @@ import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
   @Input() tenantPicklistsForEstimate;
   @Input() nextAvailableColor;
-
+  @Input() estimateIndustry;
 }
 
 @Component({ selector: 'mep-systemhostlist', template: '' })
@@ -27,6 +28,7 @@ class MepSystemHostListDoubleComponent {
   @Input() tenantPicklistsForEstimate;
   @Input() inAddMode;
   @Input() selectedScheduleItems;
+  @Input() estimateIndustry;
 }
 
 @Component({ selector: 'mep-assign-schedule', template: '' })
@@ -103,7 +105,15 @@ describe('PicklistComponent', () => {
             menuItems$: of([])
           }
         },
-        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
+        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        {
+          provide: EstimatesFacade,
+          useValue: {
+            selectedEstimates$: of({
+              industry: DiscriminatorIndustry.Mechanical
+            })
+          }
+        }
       ],
       declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
     }).compileComponents();
