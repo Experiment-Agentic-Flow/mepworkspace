@@ -21,7 +21,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   };
 
   name: TextInputLogic = new TextInputLogic();
-  // Uncomment when ready
   size: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
 
   unitLogic: TextInputLogic;

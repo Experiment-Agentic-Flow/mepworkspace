@@ -1,7 +1,7 @@
 <div class="panel-toolbar" [style.width]="expanded?'160px':'40px'">
-    <i class="material-icons chevron" (click)="toolbarClick('toggle')" tabindex="0" click-on-enter-or-space>{{expanded? 'chevron_right':'chevron_left'}}</i>
-    <!-- TODO: Use this after UX team fixes menu expand/open which are the same as collapse/close -->
-    <!--<i class="chevron" [ngClass]="'ticons ticons-' + (expanded? 'menu_close':'menu_open')" (click)="toolbarClick('toggle')"></i>-->
+    <!-- TODO: Use icon button -->
+    <i class="chevron" [ngClass]="'ticons ticons-' + (expanded? 'chevron_right':'chevron_left')" tabindex="0" 
+        (click)="toolbarClick('toggle')" click-on-enter-or-space></i>
     <div *ngFor="let item of visibleItems" class="centerVertical" tabindex="{{item.disabled?-1:0}}" [style.outline]="item.disabled?'0':'1'"
         (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
         <i [ngClass]="['ticons ticons-' + item.icon, item.disabled? 'columnIcon-disabled':'columnIcon', item.selected? 'selected': '']"></i>

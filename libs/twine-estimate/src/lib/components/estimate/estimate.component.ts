@@ -182,7 +182,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     .subscribe(([ct, wt, wi, es, ei]) => {
       // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
       StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
-
+      
       this.gotEstimateData([ct, wt, wi, es, ei]);
       watch.end();
     });
@@ -195,9 +195,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.setWbsTypes(data[1]);
     this.transition.setWbsItems(data[2]);
 
-    this.estimate = new Estimate(data[3].id, data[3].name);
+    const mepEst = data[3];
+    this.estimate = new Estimate(data[3].id, mepEst.name);
     this.transition.estimate = this.estimate;
-    this.transition.mepEstimate = data[3];
+    this.transition.mepEstimate = mepEst;
+
+    // Copy some props for others like est info
+    this.estimate.lastModifiedBy = mepEst.estimatorName;
+    this.estimate.lastModifiedOn = mepEst.modifiedDate;
+    this.estimate.createdOn = mepEst.createdDate;
     
     this.estimateItemsLoaded(data[4]);
 
@@ -683,5 +689,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.panelToolbarItems.mustFind(it => it.name == 'estimateInfo').caption = this.translation.translate(prefix + 'estimateInfo.itemCaption');
     this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').caption = this.translation.translate(prefix + 'estimateWbs.itemCaption');
     this.panelToolbarItems.mustFind(it => it.name == 'groupSort').caption = this.translation.translate(prefix + 'groupSort.itemCaption');
+  }
+
+  updateEstimate(prop: string) {
+    if (prop == 'name') {
+      this.transition.updateMepEstimateName();
+    } else {
+      this.transition.updateMepEstimatePayload();
+    }
   }
 }
