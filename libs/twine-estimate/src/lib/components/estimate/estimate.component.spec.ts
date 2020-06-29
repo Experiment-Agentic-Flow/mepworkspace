@@ -21,7 +21,7 @@ import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-ite
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
 import { 
   SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, 
-  TwinePersistConfigService, CostLibraryService, WbsItemsFacade, FeatureFacade
+  TwinePersistConfigService, CostLibraryService, WbsItemsFacade, FeatureFacade, UnitsFacade
 } from '@hcworkspace/twine-persist';
 import { AddEstimateTakeOffItem } from "../../models/estimate-model";
 import { InsertColumnComponent } from './insert-column/insert-column.component';
@@ -88,17 +88,24 @@ describe('EstimateComponent', () => {
       delete(request: any) { return of(); },
       add(item: any) { return of(item); }
     }
+    const unitsFacadeStub = <any>{
+      get allUnitOfMeasureAndMetadata$() { return of(null); },
+      loadAllUnitOfMeasureAndMetadata() { },
+      clearUnits() { },
+    }
 
     const appConfigFacadeStub = {
       setNavMenuExpand() { }
     };
     const estimateFacadeStub = {
+      get allEstimates$() { return of(null); },
       get seletedEstimate$() {
         return of(undefined);
       },
       get error$() {
         return of(undefined);
       },
+      loadAll() { },
       selectEstimate: () => { },
       clearEstimatesState: () => { },
     }
@@ -217,7 +224,8 @@ describe('EstimateComponent', () => {
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub }
+        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -713,11 +721,38 @@ describe('EstimateComponent', () => {
 
   // Side panel
   it('onOpenSidePanel', () => {
-    const spy1 = spyOn(component.sidePanel, 'show');
+    const spy = spyOn(component.sidePanel, 'show');
     component.onOpenSidePanel();
-    expect(spy1).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
 
     component.onCloseSidePanel();
+  });
+
+  it('onPanelTooblarItem', () => {
+    expect(component.panelToolbarItems.length).toBe(3);
+
+    component.estimate = new Estimate("1", "test");
+    component.estimate.info.projectSize = 1000;
+    component.estimate.info.projectUnit = 'm2';
+
+    const spy = spyOn(component.sidePanel, 'show');
+    component.panelToolbarItems[0].selected = true;
+    component.onPanelTooblarItem('estimateInfo');
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.selectedPanelToolbarName).toBe('estimateInfo');
+    component.onCloseSidePanel();
+
+    component.panelToolbarItems[0].selected = false;
+    component.panelToolbarItems[2].selected = true;
+    component.onPanelTooblarItem('groupSort');
+    fixture.detectChanges();
+
+    expect(component.selectedPanelToolbarName).toBe('groupSort');
+    component.onCloseSidePanel();
+
+    // TODO: Est Wbs
   });
 
   /*describe('group/sort', () => {

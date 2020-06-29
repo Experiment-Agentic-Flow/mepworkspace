@@ -39,7 +39,7 @@ describe(EstimateInfoComponent.name, () => {
             providers: [
                 { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
                 { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-                { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+                { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
             ]
         }).compileComponents();
     }));
