@@ -15,8 +15,8 @@ describe('EstimatesResolverService', () => {
 
   beforeEach(() => {
     const contactsFacade: ContactsFacade = <any>{
-      loadContactsOverviews() {},
-      get loadedContactsOverviewsStatus$() { return; }
+      loadContacts() {},
+      get loadedContactsStatus$() { return; }
     };
     const storeStub = {
       dispatch() {}
@@ -37,28 +37,28 @@ describe('EstimatesResolverService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should load a list of contacts overviews', () => {
+  it('should load a list of contacts', () => {
     const contactsFacade = TestBed.get(ContactsFacade);
-    const contactsFacadeSpy = spyOn(contactsFacade, 'loadContactsOverviews').and.callFake(() => {});
+    const contactsFacadeSpy = spyOn(contactsFacade, 'loadContacts').and.callFake(() => {});
 
-    const contactsOverviewsLoaded = contactsActions.loadContactsOverviewsSuccess({payload: []});
-    actions$ = hot('a', {a: contactsOverviewsLoaded});
+    const contactsLoaded = contactsActions.loadContactsSuccess({payload: []});
+    actions$ = hot('a', {a: contactsLoaded});
 
-    spyOnProperty(contactsFacade, 'loadedContactsOverviewsStatus$').and.returnValue(hot('-bc', {b: false, c: true}));
+    spyOnProperty(contactsFacade, 'loadedContactsStatus$').and.returnValue(hot('-bc', {b: false, c: true}));
     const expected$ = hot('--(d|))', {d: true });
 
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
     expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should emit an error if there is an error loading contacts overviews', () => {
+  it('should emit an error if there is an error loading contacts', () => {
     const contactsFacade = TestBed.get(ContactsFacade);
-    const contactsFacadeSpy = spyOn(contactsFacade, 'loadContactsOverviews').and.callFake(() => {});
+    const contactsFacadeSpy = spyOn(contactsFacade, 'loadContacts').and.callFake(() => {});
 
-    const contactsOverviewLoadError = contactsActions.loadContactsOverviewFailure({payload: 'error'});
-    actions$ = hot('a', { a: contactsOverviewLoadError });
+    const contactsLoadError = contactsActions.loadContactsFailure({payload: 'error'});
+    actions$ = hot('a', { a: contactsLoadError });
 
-    const expected$ = hot('#', null, contactsOverviewLoadError);
+    const expected$ = hot('#', null, contactsLoadError);
 
     expect(subject.resolve(<any> {}, <any>{})).toBeObservable(expected$);
     expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);

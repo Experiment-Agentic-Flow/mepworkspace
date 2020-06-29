@@ -1,14 +1,14 @@
 import { contactsQuery } from "./contacts.selectors";
-import { ContactDetails } from "../models/contact-details";
+import { Contact } from "../models/contact";
 
 describe("Contacts Selectors", () => {
   let storeState: any = null;
   beforeEach(() => {
     storeState = {
       contacts: {
-        contactsOverviews : [],
-        loadedContactsOverviewsStatus: false,
-        error: ''
+        contacts : [],
+        loadedContactsStatus: false,
+        error: null
       }
     }
   });
@@ -20,19 +20,20 @@ describe("Contacts Selectors", () => {
     expect(result).toEqual(errorMessage);
   });
 
-  it('getContactsOverviews() should return the current loaded contacts overview', () => {
-    const dummyContactsOverviews: ContactDetails[] = [
-      {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
-      {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
+  it('getContacts() should return the current loaded contacts', () => {
+    const dummyContacts: Contact[] =
+    [
+      {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
+      {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
     ];
-    storeState.contacts.contactsOverviews = dummyContactsOverviews;
-    const result = contactsQuery.getContactsOverviews(storeState);
-    expect(result).toEqual(dummyContactsOverviews);
+    storeState.contacts.contacts = dummyContacts;
+    const result = contactsQuery.getContacts(storeState);
+    expect(result).toEqual(dummyContacts);
   });
 
-  it('getLoadedContactsOverviewsStatus should return the current loaded contacts overviews status', () => {
-    storeState.contacts.loadedContactsOverviewsStatus = true;
-    const result = contactsQuery.getLoadedContactsOverviewsStatus(storeState);
+  it('getLoadedContactsStatus should return the current loaded contacts status', () => {
+    storeState.contacts.loadedContactsStatus = true;
+    const result = contactsQuery.getLoadedContactsStatus(storeState);
     expect(result).toEqual(true);
   });
 });

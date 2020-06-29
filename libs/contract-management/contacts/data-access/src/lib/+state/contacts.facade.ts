@@ -7,12 +7,12 @@ import * as contactsActions from './contacts.actions';
 Injectable()
 export class ContactsFacade {
   error$ = this.store.select(contactsQuery.getError);
-  contactsOverviews$ = this.store.select(contactsQuery.getContactsOverviews);
-  loadedContactsOverviewsStatus$ = this.store.select(contactsQuery.getLoadedContactsOverviewsStatus);
+  contacts$ = this.store.select(contactsQuery.getContacts);
+  loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
 
   constructor(private store: Store<ContactsPartialState>) {}
 
-  loadContactsOverviews() {
-    this.store.dispatch(contactsActions.loadContactsOverviews());
+  loadContacts() {
+    this.store.dispatch(contactsActions.loadContacts());
   }
 }
