@@ -125,7 +125,7 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('navigateToDrawings$', () => {
+  describe('navigateFromEstimateSelectedToDrawings$', () => {
     it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
@@ -138,7 +138,7 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
 
-      subject.navigateToDrawings$.subscribe();
+      subject.navigateFromEstimateSelectedToDrawings$.subscribe();
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
@@ -156,7 +156,7 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
 
-      subject.navigateToDrawings$.subscribe();
+      subject.navigateFromEstimateSelectedToDrawings$.subscribe();
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
