@@ -52,7 +52,7 @@
           [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [isFocusedClosedButton]="false" [focusOutHide]="true">
           <ng-container [ngSwitch]="selectedPanelToolbarName">
-            <estimate-info *ngSwitchCase="'estimateInfo'" [estimate]="estimate"></estimate-info>
+            <estimate-info *ngSwitchCase="'estimateInfo'" [estimate]="estimate" (updated)="updateEstimate($event)"></estimate-info>
             <div *ngSwitchCase="'estimateWbs'">TODO: Estimate WBS</div>
 
             <hcworkspace-group-sort-panel *ngSwitchCase="'groupSort'" [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
