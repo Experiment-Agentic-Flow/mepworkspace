@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import * as contactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
-import { ContactDetails } from '../models/contact-details';
+import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -19,7 +19,7 @@ describe('Contacts effects', () => {
         provideMockActions(() => actions$), {
           provide: ContactsService,
           useValue: {
-            getContactsOverviews: jasmine.createSpy()
+            getContacts: jasmine.createSpy()
           }
         }
       ]
@@ -28,36 +28,36 @@ describe('Contacts effects', () => {
     contactsService = TestBed.get(ContactsService);
   });
 
-  describe("loadContactsOverview$", () => {
-    it('should return a stream with contacts overviews', () => {
-      const dummyContactOverviews: ContactDetails[] =
+  describe("loadContacts$", () => {
+    it('should return a stream with contacts', () => {
+      const dummyContacts: Contact[] =
       [
-        {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
-        {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
+        {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
+        {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
       ];
 
-      const action = contactsActions.loadContactsOverviews();
-      const outcome = contactsActions.loadContactsOverviewsSuccess({payload: dummyContactOverviews});
+      const action = contactsActions.loadContacts();
+      const outcome = contactsActions.loadContactsSuccess({payload: dummyContacts});
 
       actions$ = hot('-a', {a: action});
-      const response = cold('-a|', {a: dummyContactOverviews });
-      contactsService.getContactsOverviews.and.returnValue(response);
+      const response = cold('-a|', {a: dummyContacts });
+      contactsService.getContacts.and.returnValue(response);
 
       const expected = cold('--b', {b: outcome});
-      expect(effects.loadContactsOverviews$).toBeObservable(expected);
+      expect(effects.loadContacts$).toBeObservable(expected);
     });
 
-    it('should return error on contacts overview loading', () => {
+    it('should return error on contacts loading', () => {
       const error = 'Network communication error';
-      const action = contactsActions.loadContactsOverviews();
-      const outcome = contactsActions.loadContactsOverviewFailure({payload: error});
+      const action = contactsActions.loadContacts();
+      const outcome = contactsActions.loadContactsFailure({payload: error});
 
       actions$ = hot('-a', {a: action});
       const response = cold('-#|', {}, error);
-      contactsService.getContactsOverviews.and.returnValue(response);
+      contactsService.getContacts.and.returnValue(response);
 
       const expected = cold('--b', {b:outcome});
-      expect(effects.loadContactsOverviews$).toBeObservable(expected);
+      expect(effects.loadContacts$).toBeObservable(expected);
     });
   });
 });

@@ -12,16 +12,16 @@ export class ContactsResolverService implements Resolve<boolean> {
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | import("rxjs").Observable<boolean> | Promise<boolean> {
-    this.contactsFacade.loadContactsOverviews();
+    this.contactsFacade.loadContacts();
 
     const success$ = this.actions$.pipe(
-      ofType(ContactsActionTypes.LoadContactsOverviewsSuccess),
-      switchMapTo(this.contactsFacade.loadedContactsOverviewsStatus$),
+      ofType(ContactsActionTypes.LoadContactsSuccess),
+      switchMapTo(this.contactsFacade.loadedContactsStatus$),
       filter(loaded => loaded === true)
     );
 
     const error$ = this.actions$.pipe(
-      ofType(ContactsActionTypes.LoadContactsOverviewsFailure),
+      ofType(ContactsActionTypes.LoadContactsFailure),
       switchMap((error) => throwError(error))
     );
 

@@ -1,19 +1,19 @@
 import * as contactsActions from './contacts.actions';
-import { ContactDetails } from '../models/contact-details';
+import { Contact } from '../models/contact';
 import { on, createReducer, Action } from '@ngrx/store';
 
 export const CONTACTS_FEATURE_KEY = "contacts";
 
 export interface ContactsState {
-  contactsOverviews: ContactDetails[];
-  loadedContactsOverviewsStatus: boolean,
+  contacts: Contact[];
+  loadedContactsStatus: boolean,
   error: any;
 }
 
 export const initialContactsState: ContactsState = {
-  contactsOverviews: [],
-  loadedContactsOverviewsStatus: false,
-  error: ''
+  contacts: [],
+  loadedContactsStatus: false,
+  error: null
 }
 
 export interface ContactsPartialState {
@@ -22,15 +22,15 @@ export interface ContactsPartialState {
 
 const reducer = createReducer(
   initialContactsState,
-  on(contactsActions.loadContactsOverviewsSuccess, (state, action) => ({
+  on(contactsActions.loadContactsSuccess, (state, action) => ({
     ...state,
-    contactsOverviews: action.payload,
-    loadedContactsOverviewsStatus: true,
-    error: ''
+    contacts: action.payload,
+    loadedContactsStatus: true,
+    error: null
   })),
-  on(contactsActions.loadContactsOverviewFailure, (state, action) => ({
+  on(contactsActions.loadContactsFailure, (state, action) => ({
     ...state,
-    loadedContactsOverviewsStatus: false,
+    loadedContactsStatus: false,
     error: action.payload
   }))
 );

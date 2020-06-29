@@ -8,14 +8,14 @@ import { of } from "rxjs";
 import { contactsQuery } from "./contacts.selectors";
 
 import { EMPTY } from 'rxjs';
-import { ContactDetails } from "../models/contact-details";
+import { Contact } from "../models/contact";
 import * as contactsActions from './contacts.actions';
 
 describe("ContactsFacade", () => {
   const initialState: ContactsState = {
-    contactsOverviews: [],
-    loadedContactsOverviewsStatus: false,
-    error: ''
+    contacts: [],
+    loadedContactsStatus: false,
+    error: null
   };
 
   let store: MockStore<ContactsPartialState>;
@@ -47,45 +47,45 @@ describe("ContactsFacade", () => {
     expect(error).toEqual(errorToReturn);
   });
 
-  it('contactsOverviews$ should return the contacts overview loaded', () => {
-    const dummyContactOverviews: ContactDetails[] =
+  it('contacts$ should return the contacts loaded', () => {
+    const dummyContacts: Contact[] =
     [
-      {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
-      {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
+      {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
+      {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
     ];
     spyOn(store, 'select').and.callFake(selector => {
-      if(selector === contactsQuery.getContactsOverviews) {
-        return of(dummyContactOverviews)
+      if(selector === contactsQuery.getContacts) {
+        return of(dummyContacts)
       }
       return EMPTY;
     });
     const facade = new ContactsFacade(store);
-    let contactsOverviews = [];
-    facade.contactsOverviews$.subscribe(receivedContactsOverviews => contactsOverviews = receivedContactsOverviews);
-    expect(contactsOverviews).toEqual(dummyContactOverviews);
+    let contacts = [];
+    facade.contacts$.subscribe(receivedContacts => contacts = receivedContacts);
+    expect(contacts).toEqual(dummyContacts);
   });
 
-  it('loadedContactsOverviews$ should return true if contacts overview are loaded', () => {
+  it('loadedContacts$ should return true if contacts are loaded', () => {
     spyOn(store, 'select').and.callFake(selector => {
-      if(selector === contactsQuery.getLoadedContactsOverviewsStatus) {
+      if(selector === contactsQuery.getLoadedContactsStatus) {
         return(of(true));
       }
       return EMPTY;
     });
     const facade = new ContactsFacade(store);
-    let loadedContactsOverviewsStatus;
-    facade.loadedContactsOverviewsStatus$.subscribe(receivedLoadedContactsOverviewsStatus => loadedContactsOverviewsStatus = receivedLoadedContactsOverviewsStatus);
-    expect(loadedContactsOverviewsStatus).toEqual(true);
+    let loadedContactsStatus;
+    facade.loadedContactsStatus$.subscribe(receivedLoadedContactsStatus => loadedContactsStatus = receivedLoadedContactsStatus);
+    expect(loadedContactsStatus).toEqual(true);
   });
 
-  it('loadContactsOverviews should dispatch a LoadContactsOverviews action', () => {
+  it('loadContacts should dispatch a LoadContacts action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const facade = new ContactsFacade(store);
 
-    facade.loadContactsOverviews();
+    facade.loadContacts();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(contactsActions.loadContactsOverviews());
+    expect(action).toEqual(contactsActions.loadContacts());
   });
 });

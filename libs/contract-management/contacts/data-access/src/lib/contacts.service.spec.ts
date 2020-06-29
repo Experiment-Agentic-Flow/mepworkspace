@@ -2,7 +2,7 @@ import { TestBed, getTestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { ContactsService } from './contacts.service';
-import { ContactDetails } from './models/contact-details';
+import { Contact } from './models/contact';
 
 describe('ContactsService', () => {
   let injector: TestBed;
@@ -23,45 +23,45 @@ describe('ContactsService', () => {
     expect(contactsService).toBeTruthy();
   });
 
-  describe('get contacts overview', () => {
-    it('should return an Observable<ContactOverview>', () => {
-      const dummyContactOverviews: ContactDetails[] =
-        [
-          {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
-          {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
-        ];
+  describe('get contacts', () => {
+    it('should return an Observable<Contact>', () => {
+      const dummyContacts: Contact[] =
+      [
+        {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
+        {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
+      ];
 
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       let emits = [];
-      contactsService.getContactsOverviews().subscribe(data => {
+      contactsService.getContacts().subscribe(data => {
         emits = data;
       });
 
       const req = httpTestingController.expectOne('./data.json');
-      req.flush(dummyContactOverviews);
+      req.flush(dummyContacts);
       expect(emits.length).toBe(2);
-      expect(emits).toEqual(dummyContactOverviews);
+      expect(emits).toEqual(dummyContacts);
       httpTestingController.verify();
     });
 
-    it('should be a GET call to contacts overview uri', () => {
+    it('should be a GET call to contacts uri', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      contactsService.getContactsOverviews().subscribe();
+      contactsService.getContacts().subscribe();
 
       const req = httpTestingController.expectOne('./data.json');
       expect(req.request.method).toEqual('GET');
       httpTestingController.verify();
     });
 
-    it('should get an error on getting contacts overview', () => {
+    it('should get an error on getting contacts', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      contactsService.getContactsOverviews().subscribe((data) => {}, (error) => {});
+      contactsService.getContacts().subscribe((data) => {}, (error) => {});
 
       const req = httpTestingController.expectOne('./data.json').error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();

@@ -1,5 +1,5 @@
 import { ContactsState, contactsReducer } from "./contacts.reducer";
-import { ContactDetails } from "../models/contact-details";
+import { Contact } from "../models/contact";
 import { ContactsActionTypes } from "./contacts.actions";
 import { createAction, props } from '@ngrx/store';
 
@@ -8,30 +8,31 @@ describe("Contacts Reducer", () => {
 
   beforeEach(() => {
     initialState = {
-      contactsOverviews: [],
-      loadedContactsOverviewsStatus: false,
-      error: ''
+      contacts: [],
+      loadedContactsStatus: false,
+      error: null
     }
   });
 
-  it('should load successul the contacts overviews', () => {
-    const loadedContanctsOverviews: ContactDetails[] = [
-      {"type":"Company","name":"ErrataImpex","email":"errataImpex@ei.ro","categories":["client","supplier"], "companies": null},
-      {"companies":["trimble","stabiplan"],"type":"Person","name":"Dummy","email":"dummy.dummy@dummy.dummy","categories":["client","supplier"]}
+  it('should load successul the contacts', () => {
+    const dummyContacts: Contact[] =
+    [
+      {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
+      {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
     ];
-    const loadContactsOverviewsSuccessAction = createAction(ContactsActionTypes.LoadContactsOverviewsSuccess, props<{payload: ContactDetails[]}>());
+    const loadContactsSuccessAction = createAction(ContactsActionTypes.LoadContactsSuccess, props<{payload: Contact[]}>());
 
-    const newState = contactsReducer(initialState, loadContactsOverviewsSuccessAction({payload: loadedContanctsOverviews}));
+    const newState = contactsReducer(initialState, loadContactsSuccessAction({payload: dummyContacts}));
 
-    expect(newState).toEqual({...initialState, contactsOverviews: loadedContanctsOverviews, loadedContactsOverviewsStatus: true})
+    expect(newState).toEqual({...initialState, contacts: dummyContacts, loadedContactsStatus: true})
   });
 
-  it('should fail the load of contacts overview', () => {
+  it('should fail the load of contacts', () => {
     const error = new Error('Internal server error');
-    const loadContactsOverviewFailureAction = createAction(ContactsActionTypes.LoadContactsOverviewsFailure, props<{payload: string}>());
+    const loadContactsFailureAction = createAction(ContactsActionTypes.LoadContactsFailure, props<{payload: string}>());
 
-    const newState = contactsReducer(initialState, loadContactsOverviewFailureAction({payload: error.message}));
-    expect(newState).toEqual({...initialState, loadedContactsOverviewsStatus: false, error: error.message});
+    const newState = contactsReducer(initialState, loadContactsFailureAction({payload: error.message}));
+    expect(newState).toEqual({...initialState, loadedContactsStatus: false, error: error.message});
   });
 
 });

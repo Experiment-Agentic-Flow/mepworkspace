@@ -1,22 +1,22 @@
 import { createAction, props } from '@ngrx/store';
-import { ContactDetails } from '../models/contact-details';
+import { Contact } from '../models/contact';
 
 export enum ContactsActionTypes {
-  LoadContactsOverviews = '[Contacts] Load Contacts Overviews',
-  LoadContactsOverviewsSuccess = '[Contacts] Load Contacts Overviews Success',
-  LoadContactsOverviewsFailure = '[Contacts] Load Contacts Overviews Failure'
+  LoadContacts = '[Contacts] Load Contacts',
+  LoadContactsSuccess = '[Contacts] Load Contacts Success',
+  LoadContactsFailure = '[Contacts] Load Contacts Failure'
 }
 
-export const loadContactsOverviews = createAction(
-  ContactsActionTypes.LoadContactsOverviews
+export const loadContacts = createAction(
+  ContactsActionTypes.LoadContacts
 );
 
-export const loadContactsOverviewsSuccess = createAction(
-  ContactsActionTypes.LoadContactsOverviewsSuccess,
-  props<{payload: ContactDetails[]}>()
+export const loadContactsSuccess = createAction(
+  ContactsActionTypes.LoadContactsSuccess,
+  props<{payload: Contact[]}>()
 )
 
-export const loadContactsOverviewFailure = createAction(
-  ContactsActionTypes.LoadContactsOverviewsFailure,
+export const loadContactsFailure = createAction(
+  ContactsActionTypes.LoadContactsFailure,
   props<{payload: any}>()
 )
