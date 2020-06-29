@@ -3,11 +3,12 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from "rxjs/operators";
 
-import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '@hcworkspace/twine-libraries';
+import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
 import { UnitSearchProvider, SuggestionSelection } from '@hcworkspace/twine-libraries';
 import { UnitsFacade, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/twine-persist';
 import { Estimate } from "./spreadsheet/data/Estimate";
 import { DateTimeFormats } from "../../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats";
+import { EstimateValidator } from '../create/create-estimate.component';
 
 @Component({
     selector: "estimate-info",
@@ -138,44 +139,14 @@ export class EstimateInfoComponent {
     }
 
     validateNameKey(): boolean {
-        if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength)) {
-            return false;
-        }
-        return TextInputValidator.clearErrorCode(this.name);
+        return EstimateValidator.validateNameKey(this.name, this.consts.name.maxLength);
     }
 
     validateNameBlur(): boolean {
-        if (!TextInputValidator.validateRequired(this.name)) {
-            return false;
-        }
-
-        this.name.value = this.name.value.trim();
-
-        if (this.estimates && this.name.dirty) {
-            const lower = this.name.value.toLocaleLowerCase();
-            if (this.estimates.any(p => p.name.toLocaleLowerCase() === lower)) {
-                this.name.errorCode = 'estimateAlreadyExists';
-                return false;
-            }
-        }
-        return true;
+        return EstimateValidator.validateNameBlur(this.name, this.estimates);
     }
 
-    //Assumption of project size field validation because its pretty similar to the project fields
     validateProjectSizeKey(): boolean {
-        if (this.size && this.size.hasChanges && this.size.value && this.size.value.length > 0) {
-            // Allow digits, commas, periods only
-            // TODO: LOC , and . for EU
-            if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
-                this.size.errorCode = "fieldMustBeNumeric";
-                return false;
-            }
-            if (this.size.value.length > this.consts.projectSize.maxLength) {
-                this.size.errorCode = "fieldMustBeFewerChars";
-                this.size.errorArgs = { maxLength: this.consts.projectSize.maxLength };
-                return false;
-            }
-        }
-        return TextInputValidator.clearErrorCode(this.size);
+        return EstimateValidator.validateProjectSizeKey(this.size, this.consts.projectSize.maxLength);
     }
 }
