@@ -55,8 +55,8 @@ describe('Content Search Reducer', () => {
       expect(newState.searchTerm).toEqual('search-term-2');
     });
 
-    it('should set the isSearching flag while performing the search', () => {
-      const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
+    it('should flag the search as being in progress', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: false };
       const action = ContentSearchActions.updateSearchTerm('search-term-2');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
