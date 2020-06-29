@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import * as contactsActions from './contacts.actions';
+import * as ContactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
 import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
@@ -36,8 +36,8 @@ describe('Contacts effects', () => {
         {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
       ];
 
-      const action = contactsActions.loadContacts();
-      const outcome = contactsActions.loadContactsSuccess({payload: dummyContacts});
+      const action = ContactsActions.loadContacts();
+      const outcome = ContactsActions.loadContactsSuccess({payload: dummyContacts});
 
       actions$ = hot('-a', {a: action});
       const response = cold('-a|', {a: dummyContacts });
@@ -49,8 +49,8 @@ describe('Contacts effects', () => {
 
     it('should dispatch an action which contains an error as payload', () => {
       const error = 'Network communication error';
-      const action = contactsActions.loadContacts();
-      const outcome = contactsActions.loadContactsFailure({payload: error});
+      const action = ContactsActions.loadContacts();
+      const outcome = ContactsActions.loadContactsFailure({payload: error});
 
       actions$ = hot('-a', {a: action});
       const response = cold('-#|', {}, error);
