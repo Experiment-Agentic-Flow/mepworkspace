@@ -6,7 +6,7 @@ import { MepFeatureConfig } from '../config/MepFeatureConfig';
 import { BehaviorSubject, throwError, of } from 'rxjs';
 import { catchError, switchMap, retryWhen, flatMap, delay, take, concat } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MepFeatureApi } from '../publicapi/MepFeatureApi';
+import { MepFeatureAuthApi } from "../publicapi/MepFeatureAuthApi";
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +25,7 @@ export class MepFeatureService {
     @Inject(MepFeatureConfigService) private env: MepFeatureConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade,
-    private appApi: MepFeatureApi
+    private authApi: MepFeatureAuthApi
   ) {}
 
   fetchFeatureFlags() {
@@ -79,7 +79,7 @@ export class MepFeatureService {
 
     //in case of 5 retry requests to feature flags service, force user to logout
     if (error.message === this.flagUnavailableError) {
-      this.appApi.logout();
+      this.authApi.logout();
     }
     return throwError(error);
   }

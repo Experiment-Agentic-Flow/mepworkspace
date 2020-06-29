@@ -1,15 +1,15 @@
 import { MepFeatureConfigService } from '../config/MepFeatureConfigService';
 import { TestBed, inject } from '@angular/core/testing';
-import { MepFeatureService } from './rest-feature.service';
+import { MepFeatureService } from './mep-feature.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfig } from '../config/MepFeatureConfig';
-import { MepFeatureApi } from '../publicapi/MepFeatureApi';
+import { MepFeatureAuthApi } from "../publicapi/MepFeatureAuthApi";
 
 const config: MepFeatureConfig = <any>{};
 
-describe('RestFeatureService', () => {
+describe('MepFeatureService', () => {
   beforeEach(() => {
     const logsFacadeStub = <any>{
       saveLog() {
@@ -17,7 +17,7 @@ describe('RestFeatureService', () => {
       }
     };
 
-    const appApi: MepFeatureApi = <any>{
+    const appApi: MepFeatureAuthApi = <any>{
       logout() {}
     };
 
@@ -27,7 +27,7 @@ describe('RestFeatureService', () => {
         MepFeatureService,
         { provide: MepFeatureConfigService, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: MepFeatureApi, useFactory: () => appApi }
+        { provide: MepFeatureAuthApi, useFactory: () => appApi }
       ]
     });
   });
