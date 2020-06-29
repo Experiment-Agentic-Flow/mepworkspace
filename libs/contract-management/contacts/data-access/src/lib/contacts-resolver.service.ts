@@ -4,14 +4,14 @@ import { ContactsFacade } from "./+state/contacts.facade";
 import { Actions, ofType } from "@ngrx/effects";
 import { ContactsActionTypes } from "./+state/contacts.actions";
 import { switchMapTo, filter, take, switchMap } from "rxjs/operators";
-import { merge, throwError } from "rxjs";
+import { merge, throwError, Observable } from "rxjs";
 
 @Injectable()
 export class ContactsResolverService implements Resolve<boolean> {
 
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) { }
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | import("rxjs").Observable<boolean> | Promise<boolean> {
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
     this.contactsFacade.loadContacts();
 
     const success$ = this.actions$.pipe(
