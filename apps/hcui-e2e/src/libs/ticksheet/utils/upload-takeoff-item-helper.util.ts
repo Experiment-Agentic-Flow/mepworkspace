@@ -23,6 +23,18 @@ export async function addTakeoffItem(takeoffListItem: string, itemDescription: s
   await ticksheetPage.enterQuantity(quantity);
 }
 
+export async function addTakeoffItemWithoutSize(takeoffListItem: string, itemDescription: string, quantity: number): Promise<void> {
+  const ticksheetPage = new TicksheetPage();
+
+  await ticksheetPage.clickStartTakeoffButton();
+
+  await ticksheetPage.selectTakeoffListItem(takeoffListItem);
+
+  await ticksheetPage.selectItem(itemDescription);
+
+  await ticksheetPage.enterQuantity(quantity);
+}
+
 export async function addCustomItem(itemName: string, price: string, labour: string): Promise<void> {
   const ticksheetPage = new TicksheetPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();

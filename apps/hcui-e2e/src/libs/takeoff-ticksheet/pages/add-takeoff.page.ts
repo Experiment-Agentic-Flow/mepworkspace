@@ -1,6 +1,7 @@
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { browser, by, ElementFinder, protractor } from "protractor";
 import { SearchAndCreateNewItemPopUpPage } from "./searchAndCreateNewItemPopUp.page";
+import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
 
 export class AddTakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
@@ -24,6 +25,7 @@ export class AddTakeoffPage {
     backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
     estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
     itemsDropDownOptions = this.itemSelectCell.element(by.tagName('ng-dropdown-panel')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1).all(by.css('div[class^="ng-option ng-option-child"]'));
+    sizeWarningTooltip = browser.element(by.id('sizeWarningVisible'));
 
     async getAllItemsInDropDownList(): Promise<string[]> {
         const allItemDescriptions: string[] = [];
@@ -178,4 +180,9 @@ export class AddTakeoffPage {
             return false;
         });
     }
+
+    async WaitForTooltipToBeVisible(): Promise<void> {
+        const browserWaitHelper = new BrowserWaitHelper();
+        await browserWaitHelper.browserWaitUntilVisibilityOf(2000, this.sizeWarningTooltip,);
+      }
 }

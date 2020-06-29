@@ -85,10 +85,3 @@ export async function addExistingCustomItemToTakeoff(dataArray):Promise<void>{
   await ticksheetPage.selectSize(dataArray.size);
   await ticksheetPage.enterQuantity(dataArray.quantity);
 }
-
-export async function addExistingCustomItemToTakeoffWithoutSelectingSize(dataArray):Promise<void>{
-  await ticksheetPage.clickStartTakeoffButton();
-  await ticksheetPage.selectTakeoffListItem(dataArray.picklistitem);
-  await ticksheetPage.selectExistingItem(dataArray.itemName);
-  await ticksheetPage.enterQuantity(dataArray.quantity);
-}
