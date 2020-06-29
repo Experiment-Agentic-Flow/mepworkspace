@@ -43,6 +43,22 @@ describe('Content Search Reducer', () => {
       expect(newState.searchResults).not.toBe(initialState.searchResults);
       expect(newState.searchResults).toEqual(['search-b-result-1', 'search-b-result-2']);
     });
+
+    it('should flag the search as no longer being in progress when the search completes', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: true };
+      const action = ContentSearchActions.loadSearchResultsSuccess(['search-b-result-1', 'search-b-result-2']);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeFalsy();
+    });
+
+    it('should flag the search as no longer being in progress when the search fails', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: true };
+      const action = ContentSearchActions.loadSearchResultsFailed();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeFalsy();
+    });
   })
 
   describe('updateSearchTerm', () => {
@@ -72,6 +88,14 @@ describe('Content Search Reducer', () => {
 
       expect(newState.searchTerm).not.toBe(initialState.searchTerm);
       expect(newState.searchTerm).toEqual('');
+    });
+
+    it('should flag the search as no longer being in progress when the search is cancelled', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: true };
+      const action = ContentSearchActions.cancelSearch();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeFalsy();
     });
   })
 });
