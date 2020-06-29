@@ -448,6 +448,7 @@ export class SpreadsheetComponent {
     showInsertColumnModal() {
         this.insertColumn.init(this.viewState.insertColumnManager);
         this.insertColumnModal.show();
+        document.getElementById("searchTextInput").focus();
     }
 
     get insertColumnModalStyle(): { [key: string]: string } {
