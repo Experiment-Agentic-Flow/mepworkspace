@@ -6,7 +6,8 @@ import { delay } from 'rxjs/operators';
 
 @Injectable({ providedIn: SharedContentProvidersMockContentFeatureModule })
 export class MockContentSearchAdapter implements ContentSearchProvider {
-  constructor(private mockContentService: MockContentService) {}
+  constructor(private mockContentService: MockContentService) { }
+
   runSearchQuery(searchParams: SearchParams) {
     return this.mockContentService.searchProducts(searchParams.searchTerm).pipe(delay(2000));
   }
