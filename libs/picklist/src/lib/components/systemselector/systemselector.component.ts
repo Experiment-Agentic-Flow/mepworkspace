@@ -1,8 +1,8 @@
 import { take, tap } from 'rxjs/operators';
-import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
 import { SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
-import { System, ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { System, ContextSetting, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
 import { StateService } from '@hcworkspace/content-data';
@@ -18,6 +18,7 @@ export class SystemselectorComponent implements OnInit {
 
   @ViewChild(NgSelectComponent, { static: true }) selectBox: NgSelectComponent;
   @ViewChild(DxFormComponent, { static: false }) form: DxFormComponent;
+  @Input() estimateIndustry: DiscriminatorIndustry;
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
 
   systems$;
@@ -28,6 +29,7 @@ export class SystemselectorComponent implements OnInit {
   defaultMeasurementSystem: MeasurementSystem;
   uoms: string[];
   translationSystems: { saveSystem: any, selectSystem: any, createSystem: any, addSystem: any };
+  estimateIndustry$
 
   submitButtonOptions: any = {
     type: 'default',
@@ -45,8 +47,8 @@ export class SystemselectorComponent implements OnInit {
 
   ngOnInit() {
     this.initUomOptions();
-
-    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x => {
+    
+    this.systems$ = this.itemsService.getEstimateSystemSetup(this.estimateIndustry).pipe(tap(x => {
       this.defaultMeasurementSystem = x[0].measurementSystem;
          this.selectBox.open();
     }));

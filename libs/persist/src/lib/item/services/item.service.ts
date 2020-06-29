@@ -8,7 +8,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { catchError, take, map } from 'rxjs/operators';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { SystemViewModel, PickListViewModel, FittingDetail, CatalogFolder, ScheduleFittings, SeedSystemPayload,
-  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
+  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig, Discriminator, Industry, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -197,7 +197,7 @@ export class ItemService {
       ));
   }
 
-  getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
+  getEstimateSystemSetup(industry: DiscriminatorIndustry = DiscriminatorIndustry.Mechanical): Observable<SystemSetupViewModel[]> {
     return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
@@ -210,7 +210,7 @@ export class ItemService {
     }));
   }
 
-  getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
+  getEstimateSystemSetupForEstimate(id: string, industry: DiscriminatorIndustry = DiscriminatorIndustry.Mechanical): Observable<SystemSetupViewModel[]> {
     return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
