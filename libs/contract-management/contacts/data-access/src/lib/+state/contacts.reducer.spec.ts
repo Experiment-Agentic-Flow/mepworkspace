@@ -14,7 +14,7 @@ describe("Contacts Reducer", () => {
     }
   });
 
-  it('should load successul the contacts', () => {
+  it('LoadContactsSuccess - should load successul the contacts', () => {
     const dummyContacts: Contact[] =
     [
       {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
@@ -27,7 +27,7 @@ describe("Contacts Reducer", () => {
     expect(newState).toEqual({...initialState, contacts: dummyContacts, loadedContactsStatus: true})
   });
 
-  it('should fail the load of contacts', () => {
+  it('LoadContactsFailure - should fail the load of contacts', () => {
     const error = new Error('Internal server error');
     const loadContactsFailureAction = createAction(ContactsActionTypes.LoadContactsFailure, props<{payload: string}>());
 
