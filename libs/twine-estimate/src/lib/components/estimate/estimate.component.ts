@@ -47,7 +47,7 @@ import { ViewPopupComponent } from '../view-popup/view-popup.component';
 })
 export class EstimateComponent implements OnInit, OnDestroy {
 
-  public estimate: Estimate;
+  estimate: Estimate;
   private unsubscribe = new Subject<void>();
   views: ViewInfo[] = [];
   selectedEstimateView: string;
@@ -252,10 +252,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
   calculateHeight() {
     if (!this.estimateGrid) return;
     if (!this.isChipRow) {
-      this.estimateGrid.nativeElement.style.height = `calc(100% - 66px)`;
+      // 65=title bar height (131=66+65)
+      this.estimateGrid.nativeElement.style.height = `calc(100% - 131px)`;
     } else {
       if (this.isChipRow && this.chipListRow) {
-        this.estimateGrid.nativeElement.style.height = `calc(100% - ${this.chipListRow.nativeElement.offsetHeight + 71}px)`;
+        this.estimateGrid.nativeElement.style.height = `calc(100% - ${this.chipListRow.nativeElement.offsetHeight + 136}px)`;
       }
     }
   }
@@ -309,10 +310,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (type === 'ok') {
       let addEstimateTakeOffItems = event[0] as AddEstimateTakeOffItem[];
       this.processAddedEstimateItems(addEstimateTakeOffItems);
-      
-      this.estimate.info.attributeWbsTypeIds = event[1];
-      this.transition.updateMepEstimatePayload();
     }
+
+    //save selected wbs attributes even if cancel the dialog
+    this.estimate.info.attributeWbsTypeIds = event[1];
+    this.transition.updateMepEstimatePayload();
 
     if (this.estimateAddItemPopup) {
       this.estimateAddItemPopup.hide();

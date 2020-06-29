@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef } from '
 import { /*InsertEstimateItemColumn, InsertColumnCategory, KnownCategory, */ SEARCH_TEXT_MIN_LENGTH } from '../../../models/estimate-model';
 //import { ViewState } from '../view/ViewState';
 //import * as $ from "jquery";
-import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, TextInputComponent } from '@hcworkspace/twine-libraries';
+import { FieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode } from '@hcworkspace/twine-libraries';
 import { TextInputLogic } from '@hcworkspace/twine-libraries';
 import { DisplayCategory } from '../spreadsheet/util/displaycategory';
 import { CdkDrag } from '@angular/cdk/drag-drop';
@@ -18,7 +18,6 @@ export class InsertColumnComponent implements OnInit {
 
   }
   @ViewChild('insertColumnContainer', { static: false }) insertColumnContainer: ElementRef;
-  @ViewChild('searchTextInput', { static: false }) searchTextInput: TextInputComponent;
   //insertColumns: { [key: string]: InsertEstimateItemColumn[] } = {};
   //allcolumns = [];//allcolumns: InsertEstimateItemColumn[] = [];
   //nonCategoryColumns: InsertEstimateItemColumn[] = [];
@@ -38,7 +37,6 @@ export class InsertColumnComponent implements OnInit {
 
   init(insertColumnManager: InsertColumnManager) {
     this.searchTextLogic.setInitialValue('');
-    this.searchTextInput.input.nativeElement.focus();
     // let knownCategories = ['', KnownCategory.visibleColumns().title, KnownCategory.wbsType().title]
     // this.allcolumns = [...this._viewState.insertColumns.sort((c1, c2) => {
     //   let index1 = knownCategories.indexOf((c1.category || '').trim());
