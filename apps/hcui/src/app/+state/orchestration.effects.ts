@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, combineLatest } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, combineLatest, switchMap } from 'rxjs/operators';
 import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LoadEstimate,
          LicenseFacade } from '@hcworkspace/persist';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -9,6 +9,7 @@ import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summ
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { TakeoffActionTypes, CollapseTicksheetPanel } from '@hcworkspace/takeoff';
+import { of } from 'rxjs';
 
 
 @Injectable()
@@ -19,16 +20,17 @@ export class OrchestrationEffects {
     private licenseFacade: LicenseFacade) { }
 
 
-  @Effect()
-  navigateToDrawings$ = this.actions$.pipe(
-    filter((action) => action.type === EstimatesActionTypes.EstimateSelected),
-    map(() => {
-      return new CollapseTicksheetPanel(false);
-     }),
-    tap(() => {
-      this.router.navigate(['drawings'], { state: { waitForResolver: true } })
-    })
-  );
+    @Effect()
+    navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
+      ofType(EstimatesActionTypes.EstimateSelected),
+      switchMap(() => {
+        return of(new CollapseTicksheetPanel(false));
+      }),
+      tap(() => {
+        this.router.navigate(['drawings'], { state: { waitForResolver: true } });
+      })
+    );
+
 
   @Effect({ dispatch: false })
   navigateToEstimateSetup$ = this.actions$.pipe(

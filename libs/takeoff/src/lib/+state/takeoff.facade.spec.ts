@@ -9,12 +9,14 @@ import { TakeoffFacade } from './takeoff.facade';
 import { TakeoffRecordsLoaded } from './takeoff.actions';
 import { takeoffReducer } from './takeoff.reducer';
 import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TakeoffState, initialTakeoffState, TakeoffDataModel, AuditTrailRecord, TakeoffView, CanvasObject,
   CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { takeoffQuery } from './takeoff.selectors';
+import { DateutilsService } from '@hcworkspace/utils-common';
 
 
 
@@ -169,16 +171,25 @@ describe('TakeoffFacade', () => {
       }
     });
 
-    it('collapseTicksheetPanel() should return isTickSheetCollapsed', async done => {
-      try {
-        facade.collapseTicksheetPanel(true);
-        const isTicksheetCollapsed: boolean = await readFirst(facade.isTicksheetCollapsed$);
+    it('collapseTicksheetPanel() should return isTickSheetCollapsed', () => {
+      const datautilsService: DateutilsService = <any>{};
 
-        expect(isTicksheetCollapsed).toBe(true);
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === takeoffQuery.getIsTicksheetCollapsed) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = new TakeoffFacade(store, datautilsService);
+      subject.collapseTicksheetPanel(true);
+
+      const emits = [];
+      subject.isTicksheetCollapsed$.subscribe((status: boolean) => {
+        emits.push(status);
+      });
+
+      expect(emits[0]).toEqual(true);
     });
   });
 });
