@@ -448,6 +448,7 @@ export class SpreadsheetComponent {
     showInsertColumnModal() {
         this.insertColumn.init(this.viewState.insertColumnManager);
         this.insertColumnModal.show();
+        document.getElementById("searchTextInput").focus();
     }
 
     get insertColumnModalStyle(): { [key: string]: string } {
@@ -460,5 +461,14 @@ export class SpreadsheetComponent {
         // }
 
         return style;
+    }
+
+    //To disable the context menu on right clicking the hiden column blue bar
+    contextMenu(event) {
+        let ht = this.flexGrid.hitTest(event);    
+        if (ht.panel) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
     }
 }

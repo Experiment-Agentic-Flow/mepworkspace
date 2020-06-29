@@ -2,7 +2,7 @@
   <text-input [id]="'wbsTypeLevel'" #textInput [textInput]="hierarchyLevel?.nameLogic"
     [includeMagicLabel]="true" label="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}"
     placeHolder="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}" [isCssTextInput]="true"
-    [maxLength]="consts.maxLengths.wbsTypeName + 1" (focusout)="hierarchyLevelFocusOut($event)"
+    [maxLength]="consts.maxLengths.wbsTypeName + 1" (editingComplete)="hierarchyLevelFocusOut()"
     [restoreFocusOnError]="false" (editingCompleted)="hierarchyLevel?.nameLogic.dirty = true"
     [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true" [title]="hierarchyLevel?.name">
   </text-input>
