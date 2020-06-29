@@ -3,16 +3,15 @@ import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsSearchService } from './luckins-search.service';
-import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { take } from 'rxjs/operators';
 import { HttpResponse } from '@angular/common/http';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
-import { LuckinsConfig } from '../config/luckins.config';
+import { LuckinsDataAccessConfig } from '../config/luckins-data-access.config';
+import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 
-const config: LuckinsConfig = <any>{};
+const config: LuckinsDataAccessConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
-
 const logsFacade: LogsFacade = <any>{
   saveLog() {}
 };
@@ -23,7 +22,7 @@ describe('LuckinsSearchService', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         LuckinsSearchService,
-        { provide: LuckinsConfig, useFactory: () => config },
+        { provide: LuckinsDataAccessConfig, useFactory: () => config },
         { provide: LoggerConfig, useFactory: () => loggerConfig },
         { provide: LogsFacade, useFactory: () => logsFacade },
       ]

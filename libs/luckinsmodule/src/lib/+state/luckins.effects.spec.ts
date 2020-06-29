@@ -15,17 +15,17 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 describe('LuckinsEffects', () => {
   let actions$: Observable<any>;
 
-  const luckinsServiceStub: LuckinsSearchService = <any>{
+  const luckinsServiceMock: LuckinsSearchService = <any>{
     checkForPriceUpdate() {},
     applyPriceUpdate() {},
     setError: () => {}
   };
 
-  const luckinsFacadeStub: LuckinsFacade = <any>{
+  const luckinsFacadeMock: LuckinsFacade = <any>{
     priceUpdatesResults$: of()
   };
 
-  const stateServiceStub: StateService = <any>{
+  const stateServiceMock: StateService = <any>{
     get selectedEstimateId$() {
       return of('estimate-Id');
     },
@@ -39,9 +39,9 @@ describe('LuckinsEffects', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LuckinsEffects,
-        { provide: LuckinsSearchService, useFactory: () => luckinsServiceStub },
-        { provide: LuckinsFacade, useFactory: () => luckinsFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: LuckinsSearchService, useFactory: () => luckinsServiceMock },
+        { provide: LuckinsFacade, useFactory: () => luckinsFacadeMock },
+        { provide: StateService, useFactory: () => stateServiceMock },
         provideMockActions(() => actions$)
       ]
     });
@@ -144,11 +144,11 @@ describe('LuckinsEffects', () => {
     it('should return applyPriceUpdateSuccess action', () => {
       actions$ = hot('a', { a: LuckinsActions.applyPriceUpdate() });
 
-      const luckinsServiceStub = TestBed.get(LuckinsSearchService);
-      spyOn(luckinsServiceStub, 'applyPriceUpdate').and.returnValue(of([<any>{}]));
+      const luckinsService = TestBed.get(LuckinsSearchService);
+      spyOn(luckinsService, 'applyPriceUpdate').and.returnValue(of([<any>{}]));
 
-      const luckinsFacadeStub = TestBed.get(LuckinsFacade);
-      luckinsFacadeStub.priceUpdatesResults$ = of([<any>{}]);
+      const luckinsFacade = TestBed.get(LuckinsFacade);
+      luckinsFacade.priceUpdatesResults$ = of([<any>{}]);
 
       const luckinsEffects = TestBed.get(LuckinsEffects);
 
