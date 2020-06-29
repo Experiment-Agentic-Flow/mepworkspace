@@ -55,7 +55,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   selectedEstimateView: string;
   takeoffLoading = false;
   showAddItemScreen: boolean;
-  isSidePanel: boolean = false;
+  //isSidePanel: boolean = false;
   chipItems: EditingViewSortInfo[] = [];
 
   isChipRow: boolean = false;
@@ -262,8 +262,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.onOpenSidePanel();
     }
   }
+  // TODO: Delete if unused
   onCloseSidePanel() {
-    this.isSidePanel = false;
+    //this.isSidePanel = false;
   }
 
   ngAfterViewChecked() {
@@ -654,7 +655,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     item.name = 'estimateWbs';
     item.caption = 'Estimate WBS';
     item.icon = 'wbs_type';
-    // TODO: Make grid narrower
     item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
     this.panelToolbarItems.push(item);
     item.visible = this.attributeFeatureEnabled;
