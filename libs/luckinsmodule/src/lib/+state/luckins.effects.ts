@@ -5,13 +5,13 @@ import { switchMap, catchError, map, take, tap, withLatestFrom } from 'rxjs/oper
 import { of, EMPTY } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { LuckinsFacade } from './luckins.facade';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsPriceUpdateService } from '../services/luckins-price-update.service';
 
 @Injectable()
 export class LuckinsEffects {
   constructor(
     private actions$: Actions,
-    private luckinsService: LuckinsSearchService,
+    private luckinsPriceUpdateService: LuckinsPriceUpdateService,
     private stateService: StateService,
     private luckinsFacade: LuckinsFacade
   ) {}
@@ -22,7 +22,7 @@ export class LuckinsEffects {
         ofType(LuckinsActions.luckinsLoadError),
         map(action => action.payload),
         tap(error => {
-          this.luckinsService.setError(error);
+          // this.luckinsService.setError(error);
         })
       ),
     { dispatch: false }
@@ -36,7 +36,7 @@ export class LuckinsEffects {
         action.type === LuckinsActions.cancelCheckForPriceUpdates.type ||
         (summaryLuckinsPricedItems == null || summaryLuckinsPricedItems.length === 0)
           ? EMPTY
-          : this.luckinsService.checkForPriceUpdate(summaryLuckinsPricedItems).pipe(
+          : this.luckinsPriceUpdateService.checkForPriceUpdate(summaryLuckinsPricedItems).pipe(
               take(1),
               map(data => {
                 return LuckinsActions.priceUpdatesLoaded({ payload: data });
@@ -52,7 +52,7 @@ export class LuckinsEffects {
       ofType(LuckinsActions.applyPriceUpdate),
       withLatestFrom(this.luckinsFacade.priceUpdatesResults$, this.stateService.selectedEstimateId$),
       switchMap(([action, priceToUpdate, selectedEstimateId]) =>
-        this.luckinsService.applyPriceUpdate(selectedEstimateId, priceToUpdate).pipe(
+        this.luckinsPriceUpdateService.applyPriceUpdate(selectedEstimateId, priceToUpdate).pipe(
           take(1),
           map(() => {
             return LuckinsActions.applyPriceUpdateSuccess();
