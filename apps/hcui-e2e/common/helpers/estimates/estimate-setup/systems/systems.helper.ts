@@ -1,4 +1,4 @@
-import { browser } from 'protractor/built';
+import { browser } from 'protractor';
 import { CompanySettings } from '../../../../../common/data-setup/company-settings/company-settings';
 import { Estimate } from '../../../../../common/data-setup/estimates/estimate';
 import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
@@ -6,21 +6,36 @@ import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup
 import { NavigationHelper } from '../../../common/navigation.helper';
 import { CompanySettingsHelper } from '../../../company-settings/company-settings.helper';
 import { EstimatesHelper } from '../../estimates.helper';
-import { SystemsValidation } from '../../../../validation/estimates/estimate-setup/systems/systems.validation';
 
 export class SystemsHelper {
   constructor() {
     this.EstimatesHelper = new EstimatesHelper();
+    this.SystemsPage = new SystemsPage();
   }
 
   EstimatesHelper: EstimatesHelper;
+  SystemsPage: SystemsPage;
 
   public async EstimateSetupForNewSystem(region: string, industry: string, estimate: Estimate) {
     const companySettings = new CompanySettings(region, industry);
     await new CompanySettingsHelper().SetCompanySettings(companySettings);
     await this.EstimatesHelper.CreateFirstEstimate(estimate);
     await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
-    await new SystemsPage().ClickAddNewSystemButton();
-    await browser.sleep(15000);
-  };
+    await this.SystemsPage.ClickAddNewSystemButton();
+    await browser.sleep(5000);
+  }
+
+  public async AddNewSystem(region: string, industry: string, estimate: Estimate, system: any) {
+    await this.EstimateSetupForNewSystem(region, industry, estimate);
+    const countOfAllSystemsFound = await new SystemsPage().ReturnCountOfAllSystems();
+    for (let i = 0; i < countOfAllSystemsFound; i++) {
+      const systemNameFound = await new SystemsPage().ReturnSpecificSystemName(i)
+      if (systemNameFound === system) {
+        await this.SystemsPage.ClickSpecificSystem(i);
+        break;
+      }
+    }
+    await this.SystemsPage.ClickCreateNewSystemButton();
+    await browser.sleep(8000);
+  }
 } // end SystemsHelper

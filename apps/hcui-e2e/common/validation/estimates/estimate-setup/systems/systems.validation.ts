@@ -1,36 +1,58 @@
 import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup/systems/systems.page';
-import * as CompanySettingsResources from '../../../../resources/company-settings/company-settings.resources.json';
-import * as SystemsResources from '../../../../resources/estimates/estimate-setup/systems/systems.resources.json';
-import { MechanicalSystems } from '../../../../data-setup/estimates/estimate-setup/systems/mechanical-systems';
 import { System } from '../../../../data-setup/estimates/estimate-setup/systems/system';
-import { EventHandler } from '../../../../handlers/event-handler';
+import { ItemList } from '../../../../data-setup/estimates/estimate-setup/item-lists/item-list'
+import * as CompanySettingsResources from '../../../../resources/company-settings/company-settings.resources.json';
 
 export class SystemsValidation {
-  constructor() {}
+  constructor() {
+    this.SystemsPage = new SystemsPage();
+  }
+
+  SystemsPage: SystemsPage;
 
   public async System(industry: string, systems: System[]) {
-    const actualCount = await new SystemsPage().ReturnCountOfAllSystems();
-
-    if (industry === CompanySettingsResources.Electrical) { 
-      if (expect(actualCount).toEqual(systems.length)) {
-        this.verifySystems(systems);
-      }
+    const countOfAllSystemsFound = await this.SystemsPage.ReturnCountOfAllSystems();
+    if (industry === CompanySettingsResources.Electrical) {
+      expect(countOfAllSystemsFound).toBe(systems.length);
     } else {
-      if (expect(actualCount).toBeGreaterThan(systems.length)) {
-        this.verifySystems(systems);
+      expect(countOfAllSystemsFound).toBeGreaterThan(systems.length);
+    }
+
+    let matchCounter = 0;
+
+    for (let i = 0; i < countOfAllSystemsFound; i++) {
+      const systemNameFound = await this.SystemsPage.ReturnSpecificSystemName(i);
+      for (let j = 0; j < systems.length; j++) {
+        if (systemNameFound === systems[j].Name) {
+          matchCounter++;
+        }
       }
     }
+    expect(matchCounter).toBe(systems.length);
   }
 
-  private async verifySystems(systems: System[]) {
-    console.log('verifySystems!!!!!!!!!!!!!!!!!!!!!!!!!!');
-    for (let i = 0; i < systems.length; i++) {
-      let foo = await new SystemsPage().ReturnSpecificSystemName(i);
-      console.log('foo!!!!!!!!!!!!!:', foo);
-      expect(await new SystemsPage().ReturnSpecificSystemName(i)).toEqual(systems[i].Name);
-      //expect(await new SystemsPage().foo(systems[i].Name)).toBe(true);
-      // need to fix this - it does not fail
-      // also needs compare the index but the actual text
+  public async ItemList(industry: string, itemLists: ItemList[]) {    
+    const countOfItemListsSelected = await this.SystemsPage.ReturnCountOfAllItemListsSelected();
+    console.log('countOfItemListsSelected!!!!!!!!!', countOfItemListsSelected);
+
+    if (industry === CompanySettingsResources.Electrical) {
+      expect(countOfItemListsSelected).toBe(itemLists.length);
+    } else {
+      expect(countOfItemListsSelected).toBeGreaterThan(itemLists.length);
     }
-  }
-} // end
+
+    let matchCounter = 0;
+
+    for (let i = 0; i < countOfItemListsSelected; i++) {
+      const systemNameFound = await this.SystemsPage.ReturnSpecificItemListName(i);
+      for (let j = 0; j < itemLists.length; j++) {
+        if (systemNameFound === itemLists[j].Name) {
+          matchCounter++;
+        }
+      }
+    }
+    expect(matchCounter).toBe(itemLists.length);
+
+    expect('foo').toBe('bar');
+  }  
+} // end SystemsValidation

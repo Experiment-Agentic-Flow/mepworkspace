@@ -52,9 +52,10 @@ export class EventHandler {
     return await element.getAttribute(CommonResources.Value);
   }
 
-  public async GetElementText(element: any) {
+  public async GetElementText(element: any, index?) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    return await element.getText();
+    //return await element.getText();
+    return index == null ? await element.getText() : await element.get(index).getText();
   }
 
   public async GetValueFromRadioButton(element: any) {
