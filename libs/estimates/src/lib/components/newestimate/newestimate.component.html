@@ -27,8 +27,14 @@
           message="{{t('idUsed')}}"></dxi-validation-rule>
       </dxi-item>
 
-      <dxi-item *ngIf="isCHLicense" dataField="contentLanguage" cssClass="form-row" editorType="dxSelectBox" [label]="{text: t('contentLanguage')}"
-        [editorOptions]="{ items: contentLanguages }">
+      <dxi-item
+      *ngIf="isCHLicense"
+      dataField="contentLanguages"
+      cssClass="form-row"
+      editorType="dxSelectBox"
+      [label]="{ text: t('contentLanguage') }"
+      [editorOptions]="{ items: contentLanguages, value: t('languageGermanSwitzerland') }">
+        <dxi-validation-rule *ngIf="isCHLicense" type="required"></dxi-validation-rule>
       </dxi-item>
 
       <dxi-item dataField="dueDate" cssClass="form-row" editorType="dxDateBox" [label]="{text: t('dateAndTime')}"
