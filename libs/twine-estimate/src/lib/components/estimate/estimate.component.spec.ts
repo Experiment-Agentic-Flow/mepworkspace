@@ -47,6 +47,7 @@ import { AttributeComponent } from '../add-estimate-item/attributes/attribute/at
 import { Estimate } from './spreadsheet/data/Estimate';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { PanelToolbarComponent } from './panel-toolbar.component';
+import { EstimateInfoComponent } from './estimate-info.component';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -189,7 +190,7 @@ describe('EstimateComponent', () => {
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
         AttributeComponent, EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
         WjFlexGridCellTemplate, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent,
-        SpreadsheetComponent, InsertColumnComponent, PanelToolbarComponent],
+        SpreadsheetComponent, InsertColumnComponent, PanelToolbarComponent, EstimateInfoComponent],
       providers: [
         { provide: Store },
         {
