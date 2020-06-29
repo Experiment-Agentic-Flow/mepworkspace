@@ -1,5 +1,23 @@
-{
+{  
   "BranchWiring": "Branch Wiring",
+  "ChemicalFeed": "Chemical Feed",
+  "ChilledWaterReturn": "Chilled Water (Return)",
+  "ChilledWaterSupply": "Chilled Water (Supply)",
+  "CompressedAir": "Compressed Air",
   "CondensateDrain": "Condensate Drain",
-  "SanitaryWasteUnderGround": "Sanitary Waste, Under Ground"  
+  "CondensateSteam": "Condensate (Steam)",
+  "CondenserWater": "Condenser Water",
+  "GreaseUnderGround": "Grease (Under Ground)",
+  "HeatingHotWaterReturn": "Heating Hot Water (Return)",
+  "HeatingHotWaterSupply": "Heating Hot Water (Supply)",
+  "NaturalGasAboveGround": "Natural Gas (Above Ground)",
+  "PotableWaterCold": "Potable Water, Cold",
+  "PotableWaterHot": "Potable Water, Hot",
+  "Refrigeration": "Refrigeration",
+  "SanitaryVent": "Sanitary Vent",
+  "SanitaryWasteAboveGround": "Sanitary Waste, Above Ground",
+  "SanitaryWasteUnderGround": "Sanitary Waste, Under Ground",
+  "SteamLowPressure": "Steam (Low Pressure)",
+  "StormAboveGround": "Storm (Above Ground)",
+  "StormUnderGround": "Storm (Under Ground)"
 }

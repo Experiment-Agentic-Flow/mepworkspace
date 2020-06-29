@@ -14,12 +14,32 @@ export class SystemsHandler {
         systems.push(new System({ Name: electricalSystems[e] }));
       }
     } else {
-      const mechanicalSystems: string[] = [SystemsResources.CondensateDrain, 'SystemsResources.SanitaryWasteUnderGround'];
+      const mechanicalSystems: string[] = [
+        SystemsResources.ChemicalFeed,
+        SystemsResources.ChilledWaterReturn,
+        SystemsResources.ChilledWaterSupply,
+        SystemsResources.CompressedAir,
+        SystemsResources.CondensateDrain,
+        SystemsResources.CondensateSteam,
+        SystemsResources.CondenserWater,
+        SystemsResources.GreaseUnderGround,
+        SystemsResources.HeatingHotWaterReturn,
+        SystemsResources.HeatingHotWaterSupply,
+        SystemsResources.NaturalGasAboveGround,
+        SystemsResources.PotableWaterCold,
+        SystemsResources.PotableWaterHot,
+        SystemsResources.Refrigeration,
+        SystemsResources.SanitaryVent,
+        SystemsResources.SanitaryWasteAboveGround,
+        SystemsResources.SanitaryWasteUnderGround,
+        SystemsResources.SteamLowPressure,
+        SystemsResources.StormAboveGround,
+        SystemsResources.StormUnderGround
+      ];
       for (let m = 0; m < mechanicalSystems.length; m++) {
         systems.push(new System({ Name: mechanicalSystems[m] }));
       }
     }
-    console.log('SystemsHandler!!!!!!!!!!!!: ', systems);
     return systems;
   }
-}
+} //  end SystemsHandler
