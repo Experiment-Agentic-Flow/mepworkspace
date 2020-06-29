@@ -8,6 +8,7 @@ import { contentSearchQuery } from '../+state/content-search.selectors';
 export class ContentSearchFacade {
   searchTerm$ = this.store.select(contentSearchQuery.getSearchTerm);
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
+  isSearching$ = this.store.select(contentSearchQuery.getIsSearching);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 

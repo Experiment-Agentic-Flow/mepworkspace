@@ -272,4 +272,7 @@ describe('CreateEstimateComponent', () => {
     expect(result).toBe(true);
   });
 
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
 });
