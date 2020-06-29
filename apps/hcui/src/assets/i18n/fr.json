@@ -140,7 +140,8 @@
       "pricedItems": "Éléments tarifés",
       "labor": "Main d'œuvre",
       "total": "Total",
-      "loading": "Chargement en cours..."
+      "loading": "Chargement en cours...",
+      "noData":"Pas de données"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",

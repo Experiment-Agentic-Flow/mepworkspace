@@ -140,7 +140,8 @@
       "pricedItems": "Preisliche Artikeln",
       "labor": "Arbeit",
       "total": "Total",
-      "loading": "Laden..."
+      "loading": "Laden...",
+      "noData":"Keine Daten"
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",

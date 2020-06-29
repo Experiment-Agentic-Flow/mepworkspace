@@ -7,6 +7,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -19,7 +20,7 @@ export class IndirectlaborComponent {
   @ViewChild('indirectLaborGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
-  
+
   _payloadModel: LaborPayloadModel;
   @Input() set payloadModel(updatedPayload) {
     if (!this._payloadModel){
@@ -45,11 +46,11 @@ export class IndirectlaborComponent {
   isUKLicense: boolean;
   isCHLicense: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>) {
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>, private translocoService: TranslocoService) {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
 
-    // Multiple users editing the same list of items will keep overwiting each others changes as we only 
+    // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local version of state without updating from the server.
     this.gridService.rowAdded$.subscribe((addedItem) => {
       this.save.emit(this.generatePayload(addedItem));
@@ -70,7 +71,7 @@ export class IndirectlaborComponent {
 
   private generatePayload(item: IndirectLaborCrewItemModel) {
     const targetIndex = this._payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
-    
+
     if (targetIndex === -1) {
       this._payloadModel.indirectLaborCrewItemList.push(item);
     }
@@ -101,7 +102,9 @@ export class IndirectlaborComponent {
       total: 0,
       delete: false
     };
-    this.gridService.initialize(this.dataGrid, config, this._payloadModel.indirectLaborCrewItemList);
+
+    const noDataText=this.translocoService.translate('summary.grid.noData');
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.indirectLaborCrewItemList, noDataText);
   }
 
   onKeyPress(e) {

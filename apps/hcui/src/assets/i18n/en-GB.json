@@ -140,7 +140,8 @@
       "pricedItems": "Priced Items",
       "labor": "Labour",
       "total": "Total",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "noData":"No data"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
