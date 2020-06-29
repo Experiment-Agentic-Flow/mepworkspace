@@ -49,7 +49,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   translationEstimates: any;
   localizationLanguage = "en-US";
-  contentLanguages: string[] = ["De", "Fr"];
+  contentLanguages: string[] = [
+    this.translocoService.translate('estimates.languageFrenchSwitzerland'),
+    this.translocoService.translate('estimates.languageGermanSwitzerland')
+  ];
+  preselectedContentLanguage: string;
 
   region: Region;
   industry: Industry;
