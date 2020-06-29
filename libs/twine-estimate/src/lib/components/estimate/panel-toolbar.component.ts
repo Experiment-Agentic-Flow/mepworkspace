@@ -42,4 +42,11 @@ export class PanelToolbarComponent {
             this.toolbarClick(name);
         }
     }
+
+    @Input() set sidePanelVisible(value: boolean) {
+        if (!value) {
+            let item = this.items.firstOrDefault(it => it.selected);
+            if (item) item.selected = false;
+        }
+    }
 }
