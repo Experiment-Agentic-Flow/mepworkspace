@@ -22,7 +22,7 @@ describe(UnitService.name, () => {
   it('should check getUnits', () => {
     const service: UnitService = TestBed.get(UnitService);
     let units = [new UnitDto()];
-    spyOn(service, 'get').and.returnValue(of(units));
+    spyOn(service, 'getUnits').and.returnValue(of(units));
     service.getUnits().subscribe(result =>{
       expect(result).toBe(units);
     })
@@ -31,7 +31,7 @@ describe(UnitService.name, () => {
   it('should check getUnitsAndMetadata', () => {
     const service: UnitService = TestBed.get(UnitService);
     const unitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
-    spyOn(service, 'get').and.returnValue(of(unitOfMeasureAndMetadata));
+    spyOn(service, 'getUnitsMetaData').and.returnValue(of(unitOfMeasureAndMetadata));
     service.getUnitsMetaData().subscribe(result =>{
       expect(result).toBe(unitOfMeasureAndMetadata);
     })
