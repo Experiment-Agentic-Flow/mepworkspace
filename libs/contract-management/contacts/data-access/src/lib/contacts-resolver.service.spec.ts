@@ -4,7 +4,7 @@ import { ContactsFacade } from "./+state/contacts.facade";
 import { Store, } from "@ngrx/store";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable } from 'rxjs';
-import * as contactsActions from './+state/contacts.actions';
+import * as ContactsActions from './+state/contacts.actions';
 import { hot } from "jasmine-marbles";
 
 
@@ -41,7 +41,7 @@ describe('EstimatesResolverService', () => {
     const contactsFacade = TestBed.get(ContactsFacade);
     const contactsFacadeSpy = spyOn(contactsFacade, 'loadContacts').and.callFake(() => {});
 
-    const contactsLoaded = contactsActions.loadContactsSuccess({payload: []});
+    const contactsLoaded = ContactsActions.loadContactsSuccess({payload: []});
     actions$ = hot('a', {a: contactsLoaded});
 
     spyOnProperty(contactsFacade, 'loadedContactsStatus$').and.returnValue(hot('-bc', {b: false, c: true}));
@@ -55,7 +55,7 @@ describe('EstimatesResolverService', () => {
     const contactsFacade = TestBed.get(ContactsFacade);
     const contactsFacadeSpy = spyOn(contactsFacade, 'loadContacts').and.callFake(() => {});
 
-    const contactsLoadError = contactsActions.loadContactsFailure({payload: 'error'});
+    const contactsLoadError = ContactsActions.loadContactsFailure({payload: 'error'});
     actions$ = hot('a', { a: contactsLoadError });
 
     const expected$ = hot('#', null, contactsLoadError);

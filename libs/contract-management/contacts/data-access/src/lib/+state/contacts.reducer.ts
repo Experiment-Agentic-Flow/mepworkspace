@@ -1,4 +1,4 @@
-import * as contactsActions from './contacts.actions';
+import * as ContactsActions from './contacts.actions';
 import { Contact } from '../models/contact';
 import { on, createReducer, Action } from '@ngrx/store';
 
@@ -22,13 +22,13 @@ export interface ContactsPartialState {
 
 const reducer = createReducer(
   initialContactsState,
-  on(contactsActions.loadContactsSuccess, (state, action) => ({
+  on(ContactsActions.loadContactsSuccess, (state, action) => ({
     ...state,
     contacts: action.payload,
     loadedContactsStatus: true,
     error: null
   })),
-  on(contactsActions.loadContactsFailure, (state, action) => ({
+  on(ContactsActions.loadContactsFailure, (state, action) => ({
     ...state,
     loadedContactsStatus: false,
     error: action.payload

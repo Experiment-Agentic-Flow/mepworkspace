@@ -9,7 +9,7 @@ import { contactsQuery } from "./contacts.selectors";
 
 import { EMPTY } from 'rxjs';
 import { Contact } from "../models/contact";
-import * as contactsActions from './contacts.actions';
+import * as ContactsActions from './contacts.actions';
 
 describe("ContactsFacade", () => {
   const initialState: ContactsState = {
@@ -86,6 +86,6 @@ describe("ContactsFacade", () => {
     facade.loadContacts();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(contactsActions.loadContacts());
+    expect(action).toEqual(ContactsActions.loadContacts());
   });
 });
