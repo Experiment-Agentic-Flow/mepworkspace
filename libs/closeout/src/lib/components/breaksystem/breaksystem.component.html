@@ -28,7 +28,7 @@
       </dxi-column>
 
       <dxi-column dataField="factor" headerCellTemplate="systemFactorHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" cssClass="'editable-cell'" [width]="currentColumnWidths.systemFactor" [editorOptions]="{step:0, format: '#,##0.###'} ">
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="currentColumnWidths.systemFactor" [editorOptions]="{step:0, format: '#,##0.###'} ">
         <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
           message="{{ t('factorGrids.validationMessage') }}"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
