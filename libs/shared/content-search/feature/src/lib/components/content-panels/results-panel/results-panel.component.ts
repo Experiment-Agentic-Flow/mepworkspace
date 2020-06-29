@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -15,7 +15,7 @@ import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search
 })
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
-  isSearchBusy$: Observable<boolean>;
+  isSearching$: Observable<boolean>;
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
@@ -40,7 +40,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         this.loadComponent(providerId);
       });
 
-    this.isSearchBusy$ = this.contentSearchFacade.isSearchBusy$;
+    this.isSearching$ = this.contentSearchFacade.isSearching$;
   }
 
   ngOnDestroy() {
