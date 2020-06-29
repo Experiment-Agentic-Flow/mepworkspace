@@ -37,6 +37,7 @@ import { DefaultTwineViews } from "./DefaultTwineViews";
 import { ViewStateCellEdit } from './ViewStateCellEdit';
 import { ViewStateColumns } from './ViewStateColumns';
 import { ViewStateRows } from './ViewStateRows';
+import { EstimateViewManager } from "../data/EstimateViewManager";
 import { TestPlace } from "../data/testplace";
 import { InsertColumnManager } from "../../insert-column/insert-column.component";
 import { EstimateService, MEPEstimateDto } from '@hcworkspace/twine-persist';
@@ -956,7 +957,7 @@ export class ViewState {
         return text;
     }
     
-    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo, additionalFieldNames?: (fieldName: string) => boolean) {
+    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo, additionalFieldNames?: (fieldName: string) => boolean): string {
         let displayText = "";
         if (column && column.fieldName && row && row.dataItem) {
             const fieldName = column.fieldName;
@@ -973,24 +974,45 @@ export class ViewState {
             }
         }
 
-    return displayText;
+        return displayText;
     }    
 
-  public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
-    let text = "";
-    if (row && !ViewRow.isDummyRow(row)) {
-      // TEMP code, waiting for full spec for row header
-      if (row instanceof ViewGroupRow || row instanceof WjGroupRow)
-        text += row.isCollapsed ? "  +    " : "  -    ";
-      else
-        text += "       ";
-
-      text += (row.index + 1).toString();
+    getFormattedGridFooterTextWithTrans(row: { dataItem: object }, column: ColumnInfo, translatedString: string): string {
+        let displayText = "";
+        if (column && column.fieldName === this.descriptionOrNameFieldName) {
+            if (translatedString)
+                displayText = translatedString;
+        } else {
+            displayText = this.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
+        }
+  
+        return displayText;
     }
-    return text;
-  }
-    
 
+    private includeFieldOnTotalsBar(fieldName: string): boolean {
+        let include = false;
+        if (this.viewRecManager) {
+            const estimateViewManager = this.viewRecManager as EstimateViewManager;
+            include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
+        }
+    
+        return include;
+    }
+
+    public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
+        let text = "";
+        if (row && !ViewRow.isDummyRow(row)) {
+        // TEMP code, waiting for full spec for row header
+        if (row instanceof ViewGroupRow || row instanceof WjGroupRow)
+            text += row.isCollapsed ? "  +    " : "  -    ";
+        else
+            text += "       ";
+
+        text += (row.index + 1).toString();
+        }
+        return text;
+    }
+    
     // this is used to help calculate how much we should indent a detail (non header) row
     public get detailItemLevel(): number {
 

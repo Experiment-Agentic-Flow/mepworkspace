@@ -31,6 +31,7 @@ export class UnitComponent implements OnInit, OnDestroy {
   unitsLoaded = false;
   unsubscribe = new Subject<void>();
   getElementText = this.translation.translate;
+  customTypeString = 'custom';
 
   constructor(
     public unitsFacade: UnitsFacade,
@@ -51,7 +52,10 @@ export class UnitComponent implements OnInit, OnDestroy {
           return unitSystem;
         });
 
-        this.unitTypes = results.unitType.map(dto => {
+        const removedCustomType = results.unitType.filter(
+          ut => ut.typeName.toLocaleLowerCase() !== this.customTypeString.toLocaleLowerCase()
+        );
+        this.unitTypes = removedCustomType.map(dto => {
           const unitType = new UnitTypeVM();
           unitType.loadFromDto(dto);
           return unitType;
