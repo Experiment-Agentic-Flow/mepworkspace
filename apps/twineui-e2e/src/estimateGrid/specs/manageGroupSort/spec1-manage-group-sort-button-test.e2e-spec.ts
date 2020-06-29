@@ -12,6 +12,8 @@ const createEstimateUtil = new CreateEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 
+const jsonEstimateGridData = require('../../testData/data.json');
+
 describe("Manage group sort button validation", () => {
 
   beforeAll(async () => {
@@ -19,6 +21,7 @@ describe("Manage group sort button validation", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[1]);
   });
 
   afterAll(async () => {

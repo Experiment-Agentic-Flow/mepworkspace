@@ -29,7 +29,7 @@ describe("Validate cancel button", async () => {
     });
 
     it("Test01 - Clicking the cancel button after selecting a field should not insert the selected column", async () => {
-        await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.insertColumnModal.flatListOfFields[0]);
+        await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
         await estimateGridPage.clickInsertColumnModalCancelButton();
         expect(await estimateGridPage.getGridColumnHeaders()).toEqual(jsonEstimateGridData.defaultColumns.laborView);
     });

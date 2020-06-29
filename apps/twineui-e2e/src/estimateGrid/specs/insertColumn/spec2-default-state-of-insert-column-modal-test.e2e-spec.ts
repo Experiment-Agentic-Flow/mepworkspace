@@ -21,7 +21,7 @@ describe("Default state of insert column modal", () => {
         await systemLevelTablePage.expandCostTypes();
         await systemLevelTablePage.clickCostTypeTable();
         await costTypeTablePage.getCostCategoryNameList();
-        await CostTypeTableGlobals.costCategoryNameList.splice(0, 0, jsonEstimateGridData.insertColumnModal.wbsFieldsHeaderText);
+        await CostTypeTableGlobals.costCategoryNameList.splice(0, 0, jsonEstimateGridData.costTypesAndWBSFields.wbsFieldsHeaderText);
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await createEstimateUtil.createNewEstimate();
     });
