@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Attribute } from '../models/attribute';
 import { WbsDto } from '@hcworkspace/twine-persist';
 import { AddEstimateTakeOffItem } from '@hcworkspace/twine-estimate';
@@ -13,6 +13,7 @@ export class AttributeComponent implements OnInit {
     @Input() attribute: Attribute;
     @Input() allWbsDtos: WbsDto[];
     @Input() takeoffItems: AddEstimateTakeOffItem[];
+    @Output() removeAttributeEvent = new EventEmitter<string>();
 
     private _selectedTakeOffItem: AddEstimateTakeOffItem;
 
@@ -55,7 +56,7 @@ export class AttributeComponent implements OnInit {
                 }
             }
 
-            console.log("selected takeoff item changed:", this._selectedTakeOffItem ? this._selectedTakeOffItem.description : "no item selected");
+            //console.log("selected takeoff item changed:", this._selectedTakeOffItem ? this._selectedTakeOffItem.description : "no item selected");
         }
     };
 
@@ -84,6 +85,12 @@ export class AttributeComponent implements OnInit {
         }
 
         return title;
+    }
+
+    removeAttribute(event: MouseEvent) {
+        this.removeAttributeEvent.emit(this.attribute.wbsType.id);
+        event.preventDefault();
+        event.stopPropagation();
     }
 
     keyUpAttribute(event: KeyboardEvent) {
@@ -264,11 +271,11 @@ export class AttributeComponent implements OnInit {
             if (selectedTakeoffItem) {
                 if (selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
                     delete selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code];
-                    console.log("unassign wbs", this.attribute.wbsTypeHierarchy.last().code);
+                    //console.log("unassign wbs", this.attribute.wbsTypeHierarchy.last().code);
                 }
                 if (selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
                     selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = undefined;
-                    console.log("unassign wbs?", this.attribute.wbsTypeHierarchy.last().code);
+                    //console.log("unassign wbs?", this.attribute.wbsTypeHierarchy.last().code);
                 }
             }
 
@@ -297,7 +304,7 @@ export class AttributeComponent implements OnInit {
             //assign this different wbs to the selected takeoff item
             if (selectedTakeoffItem) {
                 selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
-                console.log("reassign wbs", this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
+                //console.log("reassign wbs", this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
             }
 
             return;
@@ -321,7 +328,7 @@ export class AttributeComponent implements OnInit {
                 //assign this wbs to the takeoff item
                 if (selectedTakeoffItem) {
                     selectedTakeoffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
-                    console.log("assign wbs", this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
+                    //console.log("assign wbs", this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
                 }
             }
             else {
