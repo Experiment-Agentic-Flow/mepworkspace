@@ -29,7 +29,7 @@ describe('Contacts effects', () => {
   });
 
   describe("loadContacts$", () => {
-    it('should return a stream with contacts', () => {
+    it('should dispatch an action which contains a list of contacts as payload', () => {
       const dummyContacts: Contact[] =
       [
         {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
@@ -47,7 +47,7 @@ describe('Contacts effects', () => {
       expect(effects.loadContacts$).toBeObservable(expected);
     });
 
-    it('should return error on contacts loading', () => {
+    it('should dispatch an action which contains an error as payload', () => {
       const error = 'Network communication error';
       const action = contactsActions.loadContacts();
       const outcome = contactsActions.loadContactsFailure({payload: error});
