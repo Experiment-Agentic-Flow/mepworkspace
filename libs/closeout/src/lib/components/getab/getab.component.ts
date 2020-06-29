@@ -7,7 +7,7 @@ import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/hcui/closeout/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-getab',
@@ -52,7 +52,7 @@ export class GetabComponent {
   }
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
-    private gridService: GridRowManagerService<GeneralExpenseViewModel>) {
+    private gridService: GridRowManagerService<GeneralExpenseViewModel>,  private translocoService: TranslocoService) {
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapsnot of state without updating from the server.
@@ -107,8 +107,8 @@ export class GetabComponent {
       adjustedTotal: 0,
       delete: false
     };
-
-    this.gridService.initialize(this.dataGrid, config, this._payloadModel.generalExpenseList);
+    const noDataText=this.translocoService.translate('summary.grid.noData');
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.generalExpenseList, noDataText);
 
   }
 
