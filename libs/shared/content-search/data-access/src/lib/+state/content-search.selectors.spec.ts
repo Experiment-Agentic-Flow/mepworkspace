@@ -2,6 +2,18 @@ import { contentSearchQuery } from "./content-search.selectors";
 
 describe('content search selectors', () => {
 
+  describe('getIsSearching', () => {
+    it('should return the search in progress flag ', () => {
+      const storeState = {
+        contentSearch: {
+         isSearching: true
+        }
+      };
+      const result = contentSearchQuery.getIsSearching(storeState);
+      expect(result).toEqual(true)
+    })
+  });
+
   describe('getSearchTerm', () => {
     it('should return the current search term', () => {
       const storeState = {
