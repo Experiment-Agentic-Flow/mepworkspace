@@ -452,6 +452,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
           //assign the saved sort/group details for the selected view
           this.allViewSortInfo = this.viewState.sorts;
 
+          this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.groupSort).disabled = view.name == ViewInfoKeys.Takeoff;
+
           // For MEPTW-1824, uncomment to see the difference
           /*if (view.name != "empty") {
             console.log("EC.Footers for view: " + view.name);
@@ -667,14 +669,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private createPanelToolbarItems() {
     let item = new PanelToolbarItem();
-    item.name = 'estimateInfo';
+    item.name = PtbItemNames.estimateInfo;
     item.caption = 'Estimate Info';
     item.icon = 'info';
     this.panelToolbarItems.push(item);
 
     // Hide it later
     item = new PanelToolbarItem();
-    item.name = 'estimateWbs';
+    item.name = PtbItemNames.estimateWbs;
     item.caption = 'Estimate WBS';
     item.icon = 'wbs_type';
     item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
@@ -682,23 +684,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
     item.visible = this.attributeFeatureEnabled;
 
     item = new PanelToolbarItem();
-    item.name = 'groupSort';
+    item.name = PtbItemNames.groupSort;
     item.caption = 'Group / Sort';
     item.icon = 'add_circle';
     this.panelToolbarItems.push(item);
   }
 
   onPanelTooblarItem(name: string) {
-    const prefix = 'estimates.estimate.panelToolbar.'
+    const prefix = 'estimates.estimate.panelToolbar.' + name;
     switch (name) {
-      case 'estimateInfo':
-        this.sidePanelTitle = this.translation.translate(prefix + 'estimateInfo.panelTitle');
+      case PtbItemNames.estimateInfo:
+        this.sidePanelTitle = this.translation.translate(prefix + '.panelTitle');
         break;
-      case 'estimateWbs':
-        this.sidePanelTitle = this.translation.translate(prefix + 'estimateWbs.panelTitle');
+      case PtbItemNames.estimateWbs:
+        this.sidePanelTitle = this.translation.translate(prefix + '.panelTitle');
         break;
-      case 'groupSort':
-        this.sidePanelTitle = this.translation.translate(prefix + 'groupSort.panelTitle');
+      case PtbItemNames.groupSort:
+        this.sidePanelTitle = this.translation.translate(prefix + '.panelTitle');
         this.removeEmptyRow();
         break;
     }
@@ -708,9 +710,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private updatePanelToolbarTexts() {
     const prefix = 'estimates.estimate.panelToolbar.'
-    this.panelToolbarItems.mustFind(it => it.name == 'estimateInfo').caption = this.translation.translate(prefix + 'estimateInfo.itemCaption');
-    this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').caption = this.translation.translate(prefix + 'estimateWbs.itemCaption');
-    this.panelToolbarItems.mustFind(it => it.name == 'groupSort').caption = this.translation.translate(prefix + 'groupSort.itemCaption');
+    this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.estimateInfo).caption = this.translation.translate(prefix + PtbItemNames.estimateInfo + '.itemCaption');
+    this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.estimateWbs).caption = this.translation.translate(prefix + PtbItemNames.estimateWbs + '.itemCaption');
+    this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.groupSort).caption = this.translation.translate(prefix + PtbItemNames.groupSort + '.itemCaption');
   }
 
   updateEstimate(prop: string) {
@@ -720,4 +722,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.transition.updateMepEstimatePayload();
     }
   }
+}
+
+enum PtbItemNames {
+  estimateInfo = 'estimateInfo',
+  estimateWbs = 'estimateWbs',
+  groupSort = 'groupSort'
 }
