@@ -9,16 +9,6 @@
   background-color: #f3f3f7;
 }
 
-.estimate-tab-row {
-  height: 40px;
-  background-color: #f3f3f7;
-  align-items: flex-end;
-}
-
-.estimate-tab {
-  padding: 7px;
-}
-
 .headerText {
   font-family: 'Open Sans';
   font-size: 12px;

@@ -85,9 +85,9 @@ export class TextInputLogic extends BaseInputLogic {
         if (val != this._value) {
             this._value = val;
             this.dirty = true;
+            this.parseNumberValues(val);
             this.validateKey();
             //if (!this.hasError)
-                this.parseNumberValues(val);
         }
      }
 

@@ -72,7 +72,8 @@ describe('ManagePartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     subject.systempicklists = new Array<PickListViewModel>();
@@ -88,7 +89,8 @@ describe('ManagePartsComponent', () => {
       delete: false,
       originalSeedSystemId: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
 
@@ -106,7 +108,8 @@ describe('ManagePartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     subject.allpicklists.push(allpicklistsSingle);
