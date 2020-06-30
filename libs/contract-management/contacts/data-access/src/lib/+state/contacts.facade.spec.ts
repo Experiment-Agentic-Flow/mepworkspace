@@ -14,8 +14,7 @@ import * as ContactsActions from './contacts.actions';
 describe("ContactsFacade", () => {
   const initialState: ContactsState = {
     contacts: [],
-    loadedContactsStatus: false,
-    error: null
+    loadedContactsStatus: false
   };
 
   let store: MockStore<ContactsPartialState>;
@@ -31,20 +30,6 @@ describe("ContactsFacade", () => {
       ]
     });
     store = TestBed.get(Store);
-  });
-
-  it('error$ should return error message if there is any error set', () => {
-    const errorToReturn = 'Network error';
-    spyOn(store, 'select').and.callFake(selector => {
-      if(selector === contactsQuery.getError) {
-        return of(errorToReturn);
-      }
-      return EMPTY;
-    });
-    const facade = new ContactsFacade(store);
-    let error = '';
-    facade.error$.subscribe(receivedError => error = receivedError);
-    expect(error).toEqual(errorToReturn);
   });
 
   it('contacts$ should return the contacts loaded', () => {

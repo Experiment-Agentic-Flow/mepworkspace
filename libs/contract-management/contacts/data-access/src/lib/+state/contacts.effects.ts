@@ -19,7 +19,7 @@ export class ContactsEffects {
       switchMap(action =>
         this.contactsService.getContacts().pipe(
           map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({payload: contacts})),
-          catchError(error => of(ContactsActions.loadContactsFailure({payload: error})))
+          catchError(() => of(ContactsActions.loadContactsFailure()))
         ))
     ));
 }

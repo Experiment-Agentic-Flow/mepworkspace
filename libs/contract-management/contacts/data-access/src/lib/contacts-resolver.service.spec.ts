@@ -55,7 +55,7 @@ describe('EstimatesResolverService', () => {
     const contactsFacade = TestBed.get(ContactsFacade);
     const contactsFacadeSpy = spyOn(contactsFacade, 'loadContacts').and.callFake(() => {});
 
-    const contactsLoadError = ContactsActions.loadContactsFailure({payload: 'error'});
+    const contactsLoadError = ContactsActions.loadContactsFailure();
     actions$ = hot('a', { a: contactsLoadError });
 
     const expected$ = hot('#', null, contactsLoadError);

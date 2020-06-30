@@ -7,13 +7,11 @@ export const CONTACTS_FEATURE_KEY = "contacts";
 export interface ContactsState {
   contacts: Contact[];
   loadedContactsStatus: boolean,
-  error: any;
 }
 
 export const initialContactsState: ContactsState = {
   contacts: [],
-  loadedContactsStatus: false,
-  error: null
+  loadedContactsStatus: false
 }
 
 export interface ContactsPartialState {
@@ -25,13 +23,11 @@ const reducer = createReducer(
   on(ContactsActions.loadContactsSuccess, (state, action) => ({
     ...state,
     contacts: action.payload,
-    loadedContactsStatus: true,
-    error: null
+    loadedContactsStatus: true
   })),
   on(ContactsActions.loadContactsFailure, (state, action) => ({
     ...state,
-    loadedContactsStatus: false,
-    error: action.payload
+    loadedContactsStatus: false
   }))
 );
 

@@ -9,8 +9,7 @@ describe("Contacts Reducer", () => {
   beforeEach(() => {
     initialState = {
       contacts: [],
-      loadedContactsStatus: false,
-      error: null
+      loadedContactsStatus: false
     }
   });
 
@@ -28,11 +27,10 @@ describe("Contacts Reducer", () => {
   });
 
   it('LoadContactsFailure - should fail the load of contacts', () => {
-    const error = new Error('Internal server error');
-    const loadContactsFailureAction = createAction(ContactsActionTypes.LoadContactsFailure, props<{payload: string}>());
+    const loadContactsFailureAction = createAction(ContactsActionTypes.LoadContactsFailure);
 
-    const newState = contactsReducer(initialState, loadContactsFailureAction({payload: error.message}));
-    expect(newState).toEqual({...initialState, loadedContactsStatus: false, error: error.message});
+    const newState = contactsReducer(initialState, loadContactsFailureAction());
+    expect(newState).toEqual({...initialState, loadedContactsStatus: false });
   });
 
 });

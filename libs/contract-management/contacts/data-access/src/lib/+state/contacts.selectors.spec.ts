@@ -7,17 +7,9 @@ describe("Contacts Selectors", () => {
     storeState = {
       contacts: {
         contacts : [],
-        loadedContactsStatus: false,
-        error: null
+        loadedContactsStatus: false
       }
     }
-  });
-
-  it("getError() should return the current 'error' from state", () => {
-    const errorMessage = 'Network error';
-    storeState.contacts.error = errorMessage;
-    const result = contactsQuery.getError(storeState);
-    expect(result).toEqual(errorMessage);
   });
 
   it('getContacts() should return the current loaded contacts', () => {
