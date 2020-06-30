@@ -11,7 +11,7 @@ export class ContactsResolverService implements Resolve<boolean> {
 
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) { }
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
     this.contactsFacade.loadContacts();
 
     const success$ = this.actions$.pipe(
