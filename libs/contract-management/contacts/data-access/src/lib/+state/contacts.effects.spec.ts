@@ -29,7 +29,7 @@ describe('Contacts effects', () => {
   });
 
   describe("loadContacts$", () => {
-    it('should dispatch an action which contains a list of contacts as payload', () => {
+    it('should dispatch an action which contains a list of contacts as payload when the service returns an observable of contacts', () => {
       const dummyContacts: Contact[] =
       [
         {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
@@ -47,7 +47,7 @@ describe('Contacts effects', () => {
       expect(effects.loadContacts$).toBeObservable(expected);
     });
 
-    it('should dispatch a load contacts failure action', () => {
+    it('should dispatch a load contacts failure action when the service returns an error', () => {
       const error = 'Network communication error';
       const action = ContactsActions.loadContacts();
       const outcome = ContactsActions.loadContactsFailure();
