@@ -6,7 +6,7 @@ import { StoreModule } from '@ngrx/store';
 import * as fromLuckins from './+state/luckins.reducer';
 import { LuckinsEffects } from './+state/luckins.effects';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { LuckinsConfig } from './config/luckins.config';
+import { LuckinsPriceUpdateConfig } from './config/luckins-price-update.config';
 
 @NgModule({
   imports: [
@@ -22,10 +22,10 @@ import { LuckinsConfig } from './config/luckins.config';
   ]
 })
 export class LuckinsModule {
-  static forRoot(config: LuckinsConfig): ModuleWithProviders {
+  static forRoot(config: LuckinsPriceUpdateConfig): ModuleWithProviders {
     return {
       ngModule: LuckinsModule,
-      providers: [{ provide: LuckinsConfig, useValue: config }]
+      providers: [{ provide: LuckinsPriceUpdateConfig, useValue: config }]
     };
   }
 }

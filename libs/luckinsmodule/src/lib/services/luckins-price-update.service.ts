@@ -3,7 +3,7 @@ import { catchError } from "rxjs/operators";
 import { Inject, Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { LogsFacade } from "@hcworkspace/logger";
-import { LuckinsConfig } from "../config/luckins.config";
+import { LuckinsPriceUpdateConfig } from "../config/luckins-price-update.config";
 import { LuckinsItemPriceUpdate } from "../models/luckins-item-price-update";
 import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/luckins/data-access";
 
@@ -12,7 +12,7 @@ import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/
 })
 export class LuckinsPriceUpdateService {
   constructor(
-    @Inject(LuckinsConfig) private config: LuckinsConfig,
+    @Inject(LuckinsPriceUpdateConfig) private config: LuckinsPriceUpdateConfig,
     private httpClient: HttpClient,
     private luckinsHttpClient: LuckinsHttpClientService,
     private logsFacade: LogsFacade

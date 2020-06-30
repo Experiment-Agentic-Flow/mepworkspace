@@ -1,4 +1,4 @@
-export abstract class LuckinsConfig {
+export abstract class LuckinsPriceUpdateConfig {
   luckinsURI: string
   pricingUpdateURI: string;
 }
