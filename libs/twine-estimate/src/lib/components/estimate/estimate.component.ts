@@ -34,6 +34,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimateFieldsLoader } from './spreadsheet/data/EstimateFieldsLoader';
 
 import { StopWatch } from './spreadsheet/view/StopWatch';
+import { FeatureFacade } from '@hcworkspace/twine-persist';
 import { EstimateService } from '@hcworkspace/twine-persist';
 import { EstimateItemService } from '@hcworkspace/twine-persist';
 import { CosttypeService } from '@hcworkspace/twine-persist';
@@ -45,6 +46,7 @@ import { DevConfig } from './spreadsheet/util/dev-config';
 import { EditingViewSortInfo } from './group-sort/group-sort-model';
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
+import { PanelToolbarItem } from './panel-toolbar.component';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -59,7 +61,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   selectedEstimateView: string;
   takeoffLoading = false;
   showAddItemScreen: boolean;
-  isSidePanel: boolean = false;
+  //isSidePanel: boolean = false;
   chipItems: EditingViewSortInfo[] = [];
 
   isChipRow: boolean = false;
@@ -92,14 +94,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly wbsItemsService: WbsService,
     public readonly devConfig: DevConfig,
     private changeDetectionRef: ChangeDetectorRef,
-    public readonly transition: Transition
+    public readonly transition: Transition,
+    private featureFacade: FeatureFacade
   ) {
     //this.viewState.initialize(this.flexGrid)
     //this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this);
-
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
-
-    //this.initialize()
+    
+    this.createPanelToolbarItems()
     // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.gotLanguage();
@@ -113,6 +115,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
         EstimateFieldsLoader.translation = this.translation;
         this.gotLanguage();
       });
+
+      this.featureFacade.featureFlagsAcquired$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(flag => {
+        this.featureFacade.featureFlagData$
+          .pipe(takeUntil(this.unsubscribe))
+          .subscribe(data => {
+            if (flag && data != null) {
+              this.attributeFeatureEnabled = data['Twine_Attribute_Section'];
+              this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').visible = this.attributeFeatureEnabled;
+            }
+          })
+      });
   }
 
   // Public for UT
@@ -123,6 +138,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
     // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
     this.initialize();
+    this.updatePanelToolbarTexts();
   }
 
   initialize() {
@@ -169,14 +185,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.estimatesService.getById(estimateId),
       this.estimateItemsService.getById(estimateId)
     ])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([ct, wt, wi, es, ei]) => {
-        // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-        StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
-
-        this.gotEstimateData([ct, wt, wi, es, ei]);
-        watch.end();
-      });
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(([ct, wt, wi, es, ei]) => {
+      // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+      StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+      
+      this.gotEstimateData([ct, wt, wi, es, ei]);
+      watch.end();
+    });
   }
 
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
@@ -186,10 +202,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.setWbsTypes(data[1]);
     this.transition.setWbsItems(data[2]);
 
-    this.estimate = new Estimate(data[3].id, data[3].name);
+    const mepEst = data[3];
+    this.estimate = new Estimate(data[3].id, mepEst.name);
     this.transition.estimate = this.estimate;
-    this.transition.mepEstimate = data[3];
+    this.transition.mepEstimate = mepEst;
 
+    // Copy some props for others like est info
+    this.estimate.lastModifiedBy = mepEst.estimatorName;
+    this.estimate.lastModifiedOn = mepEst.modifiedDate;
+    this.estimate.createdOn = mepEst.createdDate;
+    
     this.estimateItemsLoaded(data[4]);
 
     // At this time, TWINE views can be created properly since cost types are loaded
@@ -245,8 +267,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.onOpenSidePanel();
     }
   }
+  // TODO: Delete if unused
   onCloseSidePanel() {
-    this.isSidePanel = false;
+    //this.isSidePanel = false;
   }
 
   ngAfterViewChecked() {
@@ -634,5 +657,67 @@ export class EstimateComponent implements OnInit, OnDestroy {
       temp.push(vm);
     });
     this.updateViewSortInfo(temp);
+  }
+
+  // Panel toolbar
+  panelToolbarItems: PanelToolbarItem[] = [];
+  sidePanelTitle: string;
+  selectedPanelToolbarName: string;
+  private attributeFeatureEnabled = false;
+
+  private createPanelToolbarItems() {
+    let item = new PanelToolbarItem();
+    item.name = 'estimateInfo';
+    item.caption = 'Estimate Info';
+    item.icon = 'info';
+    this.panelToolbarItems.push(item);
+
+    // Hide it later
+    item = new PanelToolbarItem();
+    item.name = 'estimateWbs';
+    item.caption = 'Estimate WBS';
+    item.icon = 'wbs_type';
+    item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
+    this.panelToolbarItems.push(item);
+    item.visible = this.attributeFeatureEnabled;
+
+    item = new PanelToolbarItem();
+    item.name = 'groupSort';
+    item.caption = 'Group / Sort';
+    item.icon = 'add_circle';
+    this.panelToolbarItems.push(item);
+  }
+
+  onPanelTooblarItem(name: string) {
+    const prefix = 'estimates.estimate.panelToolbar.'
+    switch (name) {
+      case 'estimateInfo':
+        this.sidePanelTitle = this.translation.translate(prefix + 'estimateInfo.panelTitle');
+        break;
+      case 'estimateWbs':
+        this.sidePanelTitle = this.translation.translate(prefix + 'estimateWbs.panelTitle');
+        break;
+      case 'groupSort':
+        this.sidePanelTitle = this.translation.translate(prefix + 'groupSort.panelTitle');
+        this.removeEmptyRow();
+        break;
+    }
+    this.selectedPanelToolbarName = this.panelToolbarItems.mustFind(it => it.selected).name;
+    this.onOpenSidePanel();
+  }
+
+  private updatePanelToolbarTexts() {
+    const prefix = 'estimates.estimate.panelToolbar.'
+    this.panelToolbarItems.mustFind(it => it.name == 'estimateInfo').caption = this.translation.translate(prefix + 'estimateInfo.itemCaption');
+    this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').caption = this.translation.translate(prefix + 'estimateWbs.itemCaption');
+    this.panelToolbarItems.mustFind(it => it.name == 'groupSort').caption = this.translation.translate(prefix + 'groupSort.itemCaption');
+  }
+
+  updateEstimate(prop: string) {
+    if (prop == 'name') {
+      this.transition.updateMepEstimateName();
+    } else {
+      this.transition.updateMepEstimatePayload();
+    }
   }
 }
