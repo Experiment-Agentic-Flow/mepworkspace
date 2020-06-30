@@ -39,6 +39,7 @@ export class IconButtonComponent extends BaseButton {
 
   private readonly defaultColor = '#7B7A86';
   showColor = this.defaultColor;
+  // TODO: To be phased out?
   showIcon: string;
 
   constructor() {
@@ -51,7 +52,7 @@ export class IconButtonComponent extends BaseButton {
   // This component may not really be needed.
 
   get showCircle() {
-    return this.shouldShowCircle && ((this.pressedCircle && this.pressed) || this.hovering || this.focusing);
+    return !this.disabled && this.shouldShowCircle && ((this.pressedCircle && this.pressed) || this.hovering || this.focusing);
   }
 
   get circleColor() {
