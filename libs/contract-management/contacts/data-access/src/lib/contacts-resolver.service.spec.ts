@@ -3,23 +3,23 @@ import { ContactsResolverService } from "./contacts-resolver.service";
 import { ContactsFacade } from "./+state/contacts.facade";
 import { Store, } from "@ngrx/store";
 import { provideMockActions } from "@ngrx/effects/testing";
-import { Observable } from 'rxjs';
+import { Subject, BehaviorSubject } from 'rxjs';
 import * as ContactsActions from './+state/contacts.actions';
 import { hot } from "jasmine-marbles";
 
 
 describe('EstimatesResolverService', () => {
 
-  let actions$: Observable<any> = <any> { };
-  let subject: ContactsResolverService;
+  let actions$: Subject<any>;
 
   beforeEach(() => {
+    actions$ = new Subject();
     const contactsFacade: ContactsFacade = <any>{
-      loadContacts() {},
-      get loadedContactsStatus$() { return; }
+      loadContacts() { },
+      loadedContactsStatus$: new BehaviorSubject(false)
     };
     const storeStub = {
-      dispatch() {}
+      dispatch() { }
     };
 
     TestBed.configureTestingModule({
@@ -30,38 +30,46 @@ describe('EstimatesResolverService', () => {
         provideMockActions(() => actions$)
       ]
     });
-    subject = TestBed.get(ContactsResolverService);
   });
 
   it('should be created', () => {
-    expect(subject).toBeTruthy();
+    const contactsResolverService: ContactsResolverService = TestBed.get(ContactsResolverService);
+    expect(contactsResolverService).toBeTruthy();
   });
 
-  it('should load a list of contacts', () => {
-    const contactsFacade = TestBed.get(ContactsFacade);
-    const contactsFacadeSpy = spyOn(contactsFacade, 'loadContacts').and.callFake(() => {});
+  it('should call loadContacts()', () => {
+    const contactsResolverService = TestBed.get(ContactsResolverService);
+    const contactsFacadeStub = TestBed.get(ContactsFacade);
+    const contactsFacadeSpy = spyOn(contactsFacadeStub, 'loadContacts').and.callFake(() => {});
 
-    const contactsLoaded = ContactsActions.loadContactsSuccess({payload: []});
-    actions$ = hot('a', {a: contactsLoaded});
+    contactsResolverService.resolve();
 
-    spyOnProperty(contactsFacade, 'loadedContactsStatus$').and.returnValue(hot('-bc', {b: false, c: true}));
-    const expected$ = hot('--(d|))', {d: true });
-
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
     expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should emit an error if there is an error loading contacts', () => {
-    const contactsFacade = TestBed.get(ContactsFacade);
-    const contactsFacadeSpy = spyOn(contactsFacade, 'loadContacts').and.callFake(() => {});
+  it('should provide true on load contacts successful', () => {
+    const contactsResolverService = TestBed.get(ContactsResolverService);
+    const contactsFacadeStub = TestBed.get(ContactsFacade);
+    let hasLoaded = false;
+    contactsResolverService.resolve().subscribe(() => hasLoaded = true);
 
-    const contactsLoadError = ContactsActions.loadContactsFailure();
-    actions$ = hot('a', { a: contactsLoadError });
+    actions$.next(ContactsActions.loadContactsSuccess({payload: []}));
+    contactsFacadeStub.loadedContactsStatus$.next(true);
 
-    const expected$ = hot('#', null, contactsLoadError);
+    expect(hasLoaded).toEqual(true);
+  });
 
-    expect(subject.resolve(<any> {}, <any>{})).toBeObservable(expected$);
-    expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
+  it('should provide error on load contacts failure', () => {
+    const contactsResolverService = TestBed.get(ContactsResolverService);
+    let hasError = false;
+    contactsResolverService.resolve().subscribe(
+      () => { },
+      () => hasError = true
+    );
+
+    actions$.next(ContactsActions.loadContactsFailure());
+
+    expect(hasError).toEqual(true);
   });
 
 });
