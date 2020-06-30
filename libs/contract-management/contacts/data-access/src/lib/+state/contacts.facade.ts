@@ -6,7 +6,6 @@ import * as ContactsActions from './contacts.actions';
 
 Injectable()
 export class ContactsFacade {
-  error$ = this.store.select(contactsQuery.getError);
   contacts$ = this.store.select(contactsQuery.getContacts);
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
 

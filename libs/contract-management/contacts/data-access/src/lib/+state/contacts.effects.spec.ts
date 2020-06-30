@@ -47,10 +47,10 @@ describe('Contacts effects', () => {
       expect(effects.loadContacts$).toBeObservable(expected);
     });
 
-    it('should dispatch an action which contains an error as payload', () => {
+    it('should dispatch a load contacts failure action', () => {
       const error = 'Network communication error';
       const action = ContactsActions.loadContacts();
-      const outcome = ContactsActions.loadContactsFailure({payload: error});
+      const outcome = ContactsActions.loadContactsFailure();
 
       actions$ = hot('-a', {a: action});
       const response = cold('-#|', {}, error);

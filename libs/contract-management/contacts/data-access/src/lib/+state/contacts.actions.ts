@@ -17,6 +17,5 @@ export const loadContactsSuccess = createAction(
 )
 
 export const loadContactsFailure = createAction(
-  ContactsActionTypes.LoadContactsFailure,
-  props<{payload: any}>()
+  ContactsActionTypes.LoadContactsFailure
 )
