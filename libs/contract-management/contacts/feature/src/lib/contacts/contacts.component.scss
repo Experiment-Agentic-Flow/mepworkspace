@@ -1,8 +1,7 @@
+@import 'libs/ui-common/src/lib/styles/font.scss';
+@import 'libs/ui-common/src/lib/styles/colors.scss';
+
 #contacts-title{
-  font-family: Open Sans;
-  font-style: normal;
-  font-weight: 600;
-  font-size: 20px;
   line-height: 27px;
   margin-top: 16px;
   color: #3E3D4C;
@@ -23,7 +22,7 @@
 }
 
  ::ng-deep #gridContacts .dx-datagrid .dx-row> td{
-  background-color: #fff;
+  background-color: $col_white;
 }
 
 ::ng-deep #gridContacts .dx-datagrid .dx-header-row{
@@ -32,9 +31,6 @@
 
 ::ng-deep #gridContacts .dx-row{
   height: 48px;
-  font-family: Open Sans;
-  font-style: normal;
-  font-weight: normal;
-  font-size: 14px;
+  font-size: $font-size-regular;
   line-height: 19px;
 }
