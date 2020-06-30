@@ -1,21 +1,28 @@
 import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { CloseoutPage } from "../pages/closeout.page";
 import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
-import { CloseoutPage } from "../pages/closeout.page";
-import { CloseoutRentalEquipmentPage, RentalEquipmentGridColumns } from "../pages/closeout-rental-equipment.page";
 import { navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
-import { addNewRentalEquipment } from "../utils/add-edit-delete-rental-equipment.util";
-import { calculateSubTotal, calculateTotal, calculateTotalEquipmentCost } from "../utils/calculations-helper.util";
+import { rentalEquipmentData } from "../test-data/closeoutRentalEquipmentGrid-data";
+import { browser } from "protractor";
+import { CloseoutRentalEquipmentPage } from "../pages/closeout-rental-equipment.page";
 
-describe('Spec01 - add rental equipment tests', () => {
+describe('Spec01 - add rental equipment tests - region '+browser.params.login.region, () => {
   const estimateName = generateUniqueName('AddRentalEquipmentTests');
   const closeoutPage = new CloseoutPage();
   const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
 
   beforeAll(async (done) => {
     await login();
-    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+    switch (browser.params.login.region) {
+      case 'UK':
+        await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
+        break;
+      case 'US':
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+        break;
+    }
     await navigateToCloseoutPage();
     await closeoutPage.clickRentalEquipmentTab();
     done();
@@ -27,46 +34,45 @@ describe('Spec01 - add rental equipment tests', () => {
   })
 
   it('Test01 ensure that two rental equipments are added by default', async () => {
-    expect(await closeoutRentalEquipmentPage.getNumberOfDataRows()).toEqual(2);
+    expect(await closeoutRentalEquipmentPage.grid.getNumberOfAllDataRows()).toEqual(2);
   })
 
   it('Test02 ensure that new row added is saved correctly', async () => {
-    await addNewRentalEquipment(0, ['Test Description','7','30','Days','15.99','8.99','5.50','7.77']);
-    expect(await closeoutRentalEquipmentPage.getAllCellValuesForRow(2)).toEqual([
-      'Test Description',
-      '7',
-      '30',
-      'Days',
-      '15.99',
-      '3,357.90',
-      '8.99',
-      '5.50',
-      '7.77',
-      '4,161.07'
-    ]);
+    switch (browser.params.login.region) {
+      case 'UK':
+        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.input.UKData[0]);
+        expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(2)).toEqual(rentalEquipmentData.validation.UKData);
+        break;
+      case 'US':
+        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.input.USData[0]);
+        expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(2)).toEqual(rentalEquipmentData.validation.USData);
+        break;
+    }
   })
 
   it('Test03 ensure that sub total calculation is correct when new row is added', async () => {
-    const expectedSubTotal = await calculateSubTotal(2);
-    expect(await closeoutRentalEquipmentPage.getValueInGridCell(2, RentalEquipmentGridColumns.SubTotal)).toEqual(expectedSubTotal);
+    expect(await closeoutRentalEquipmentPage.grid.getValueInGridCell(2, closeoutRentalEquipmentPage.grid.columns['SubTotal'])).toEqual(await closeoutRentalEquipmentPage.grid.calculateSubTotal(2));
   })
 
   it('Test04 ensure that total calculation is correct', async () => {
-    const expectedTotal = await calculateTotal(2);
-    expect(await closeoutRentalEquipmentPage.getValueInGridCell(2, RentalEquipmentGridColumns.Total)).toEqual(expectedTotal);
+    expect(await closeoutRentalEquipmentPage.grid.getValueInGridCell(2, closeoutRentalEquipmentPage.grid.columns['Total'])).toEqual(await closeoutRentalEquipmentPage.grid.calculateTotal(2));
   })
 
   it('Test05 ensure that total equipment cost is correct', async () => {
-    const expectedTotalRentalEquipmentCost = await calculateTotalEquipmentCost();
-    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual('$'+expectedTotalRentalEquipmentCost);
+    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalCost());
   })
 
-  it('Test06 add a new row and ensure that total equipment cost is correct', async () => {
-    await closeoutRentalEquipmentPage.clickAddPrelimsButton();
-    await addNewRentalEquipment(0, ['Aerial Lift - JLG','2','2','Monthly','1500.00','6.00','12.00','10.00']);
-    const expectedTotal = await calculateTotal(2);
-    expect(await closeoutRentalEquipmentPage.getValueInGridCell(2, RentalEquipmentGridColumns.Total)).toEqual(expectedTotal);
-    const expectedTotalRentalEquipmentCost = await calculateTotalEquipmentCost();
-    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual('$'+expectedTotalRentalEquipmentCost);
+  it('Test06 add one more row and ensure that total equipment cost is correct', async () => {
+    switch (browser.params.login.region) {
+      case 'UK':
+        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.input.UKData[1]);
+        expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(2)).toEqual(rentalEquipmentData.validation.UKData);
+        break;
+      case 'US':
+        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.input.USData[1]);
+        expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(2)).toEqual(rentalEquipmentData.validation.USData);
+        break;
+    }
+    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalCost());
   })
 })

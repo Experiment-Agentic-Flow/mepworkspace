@@ -27,7 +27,6 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
-    './src/**/copy-spec02-edit-rental-equipment-tests.e2e-spec copy.ts'
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -98,7 +97,9 @@ exports.config = {
       customerName: process.env.E2E_USER_CUSTOMER_NAME,
       customerName1: process.env.E2E_USER_CUSTOMER_NAME1,
       browserLocale:process.env.E2E_BROWSER_LOCALE,
-      currencyLocale: process.env.E2E_CURRENCY_LOCALE
+      currencyLocale: process.env.E2E_CURRENCY_LOCALE,
+      region: process.env.E2E_COMPANY_REGION,
+      currency: process.env.E2E_CURRENCY
     },
     regionLogin: {
       email: process.env.E2E_REGION_EMAIL,
