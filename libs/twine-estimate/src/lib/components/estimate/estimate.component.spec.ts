@@ -628,7 +628,7 @@ describe('EstimateComponent', () => {
     // Requires ids
     let item1 = new AddEstimateTakeOffItem();
     item1.id = 'ei1';
-
+    item1.code= '10:0001';
     // Hide it
     component.estimate = new Estimate("test", "test");
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
