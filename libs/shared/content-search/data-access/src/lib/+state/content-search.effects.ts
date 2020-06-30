@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType, createEffect } from '@ngrx/effects';
-import * as ContentSearchActions from './content-search.actions';
 import { of, EMPTY } from 'rxjs';
 import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
+import * as ContentSearchActions from './content-search.actions';
 import { ContentProviderFacade } from './content-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 
