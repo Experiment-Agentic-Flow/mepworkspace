@@ -25,7 +25,7 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
     case ContentSearchActions.addContentProvider.type: {
       state = {
         ...state,
-        contentProviders: [...state.contentProviders, action.payload] 
+        contentProviders: [...state.contentProviders, action.payload]
       };
       break;
     }
@@ -37,6 +37,13 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       break;
     }
     case ContentSearchActions.loadSearchResultsSuccess.type: {
+      state = {
+        ...state,
+        searchResults: [...action.payload]
+      };
+      break;
+    }
+    case ContentSearchActions.gotoPageSuccess.type: {
       state = {
         ...state,
         searchResults: [...action.payload]

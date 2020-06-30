@@ -1,33 +1,56 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as ContentSearchActions from './content-search.actions';
+import { of, EMPTY } from 'rxjs';
 import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ContentProviderFacade } from './content-provider.facade';
-import { of, EMPTY } from 'rxjs';
+import { ContentSearchFacade } from './content-search.facade';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {
-  
+
   constructor(private actions$: Actions<ContentSearchActions.ContentSearchActionsUnion>,
-    private contentProviderFacade: ContentProviderFacade
+    private contentProviderFacade: ContentProviderFacade,
+    private contentSearchFacade: ContentSearchFacade
   ) { }
 
   loadSearchResults$ = createEffect(() => this.actions$.pipe(
     ofType(ContentSearchActions.updateSearchTerm, ContentSearchActions.cancelSearch),
     withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
-    switchMap(([action, selectedContent]) =>  {
+    switchMap(([action, selectedContent]) => {
       if (action.type === ContentSearchActions.cancelSearch.type) {
         return EMPTY;
       }
-      const resultAction  = selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(        
+      const resultAction = selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(
         map(results => {
-          return ContentSearchActions.loadSearchResultsSuccess(results);       
-         }),
+          return ContentSearchActions.loadSearchResultsSuccess(results);
+        }),
         catchError(() => {
           return of(ContentSearchActions.loadSearchResultsFailed());
         })
       )
-      return resultAction; 
+      return resultAction;
+    })
+  ));
+
+  loadGotoPageResults$ = createEffect(() => this.actions$.pipe(
+    ofType(ContentSearchActions.gotoPage, ContentSearchActions.cancelSearch),
+    withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.searchTerm$),
+    switchMap(([action, selectedContent, searchTerm]) => {
+      if (action.type === ContentSearchActions.cancelSearch.type) {
+        return EMPTY;
+      }
+      const resultAction = selectedContent.searchProvider.runSearchQuery({
+        searchTerm: searchTerm, pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize
+      }).pipe(
+        map(results => {
+          return ContentSearchActions.gotoPageSuccess(results);
+        }),
+        catchError(() => {
+          return of(ContentSearchActions.gotoPageFailed());
+        })
+      )
+      return resultAction;
     })
   ));
 }
