@@ -1,13 +1,16 @@
 <div class="attribute col">
     <div class="row attribute-title" (click)="expanded = !expanded" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsType.name + 'Title'">
-        <div class="col-auto attribute-chevron"><i [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
-        <div class="attribute-type col-auto">{{title}}</div>
+        <div class="col-11">
+            <div class="attribute-type">{{title}}</div>
+            <div class="attribute-delete-icon" (click)="removeAttribute($event)"><i [ngClass]="'ticons ticons-delete attribute-delete-icon'"></i></div>
+        </div>
+        <div class="col-1 attribute-chevron-icon"><i [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
     </div>
     <ng-container *ngIf="expanded">
         <ng-container *ngFor="let breadcrumb of breadcrumbs; let i=index">
-            <div class="attribute-breadcrumb row" tabindex="0" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</div>
+            <a class="attribute-breadcrumb row" tabindex="0" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</a>
         </ng-container>
-        <input type="text" class="text row" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [id]="attribute.wbsType.name + 'FilterText'"/>
+        <input type="text" class="text row" placeholder="Select or search for a WBS" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" [id]="attribute.wbsType.name + 'FilterText'"/>
         <ul class="attribute-drill-wbs-items col" [id]="attribute.wbsType.name + 'WbsList'">
             <li class="attribute-drill-wbs-item row" tabindex="0" (click)="clickWbs(0)" (keydown)="keyDownWbsList($event, 0)">
                 (unassigned)
