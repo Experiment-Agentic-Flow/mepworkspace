@@ -28,10 +28,12 @@ export class PanelToolbarComponent {
         if (name == 'toggle') {
             this.expanded = !this.expanded;
         } else {
-            let item = this.items.firstOrDefault(it => it.selected);
-            if (item) item.selected = false;
+            let item = this.items.mustFind(it => it.name == name);
+            if (item.disabled) return;
+
+            let selected = this.items.firstOrDefault(it => it.selected);
+            if (selected) selected.selected = false;
             
-            item = this.items.mustFind(it => it.name == name);
             item.selected = true;
             this.itemClicked.emit(name);
         }
