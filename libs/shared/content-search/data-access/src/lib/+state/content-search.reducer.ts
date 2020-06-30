@@ -7,6 +7,7 @@ export interface ContentSearchState {
   searchResults: any[];
   contentProviders: { id: string, name: string }[];
   selectedProviderId: string;
+  isSearching: boolean;
 }
 
 export interface ContentSearchPartialState {
@@ -18,6 +19,7 @@ export const initialState: ContentSearchState = {
   searchResults: [],
   contentProviders: [],
   selectedProviderId: '',
+  isSearching: false
 };
 
 export function contentSearchReducer(state: ContentSearchState = initialState, action: ContentSearchActions.ContentSearchActionsUnion): ContentSearchState {
@@ -25,7 +27,7 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
     case ContentSearchActions.addContentProvider.type: {
       state = {
         ...state,
-        contentProviders: [...state.contentProviders, action.payload] 
+        contentProviders: [...state.contentProviders, action.payload]
       };
       break;
     }
@@ -36,28 +38,37 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       };
       break;
     }
-    case ContentSearchActions.loadSearchResultsSuccess.type: {
-      state = {
-        ...state,
-        searchResults: action.payload
-      };
-      break;
-    }
     case ContentSearchActions.updateSearchTerm.type: {
       state = {
         ...state,
-        searchTerm: action.payload
+        searchTerm: action.payload,
+        isSearching: true
+      };
+      break;
+    }
+    case ContentSearchActions.loadSearchResultsSuccess.type: {
+      state = {
+        ...state,
+        searchResults: [...action.payload],
+        isSearching: false
+      };
+      break;
+    }
+    case ContentSearchActions.loadSearchResultsFailed.type: {
+      state = {
+        ...state,
+        isSearching: false
       };
       break;
     }
     case ContentSearchActions.cancelSearch.type: {
       state = {
         ...state,
-        searchTerm: ''
+        searchTerm: '',
+        isSearching: false
       }
       break;
     }
   }
-  state['t'] = 2
   return state;
 }

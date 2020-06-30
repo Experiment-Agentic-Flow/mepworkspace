@@ -21,8 +21,8 @@ describe("Search Text Input Validation", () => {
         await createEstimateUtil.createNewEstimate();
         await estimateGridPage.rightClickOnItemDescriptionColumnHeader();
         await estimateGridPage.clickContextMenuOption(0);
-        await estimateGridPage.expandAllTheInsertColumnFieldHeaders();
-        arr = await estimateGridPage.getTheFlatListOfFieldsFromTheInsertColumnModal();
+        await estimateGridPage.expandAllWBSAndCostTypesSectionHeaders();
+        arr = await estimateGridPage.getTheFlatListOfWBSAndCostTypesFields();
     });
 
     afterAll(async () => {
@@ -31,25 +31,25 @@ describe("Search Text Input Validation", () => {
     });
 
     it("Test01 - Clicking into the search text input should change to display its edit status", async () => {
-        await estimateGridPage.clickSearchTextInputInsertColumnModal();
-        expect(await estimateGridPage.isSearchTextInputInsertColModalBorderBottomBlue()).toBe(true);
+        await estimateGridPage.clickSearchTextInputInsertColumnSortGroupBy(0);
+        expect(await estimateGridPage.isSearchTextInputInsertColSortGroupByBorderBottomBlue(0)).toBe(true);
     });
 
     it("Test02 - Appropriate suggestions has to be displayed when the user enters the search term", async () => {
-        await estimateGridPage.enterSearchTermInsertColumnModal(jsonEstimateGridData.insertColumnModal.validSearchTerm);
-        await estimateGridPage.getInsertColumnSuggestionsForGivenSearchTerm(arr, jsonEstimateGridData.insertColumnModal.validSearchTerm);
-        expect(await estimateGridPage.getTheFlatListOfFieldsFromTheInsertColumnModal()).toEqual(EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm);
+        await estimateGridPage.enterSearchTermWBSAndCostTypeFields(0, jsonEstimateGridData.costTypesAndWBSFields.validSearchTerm);
+        await estimateGridPage.getWBSAndCostTypesSuggestionsForGivenSearchTerm(arr, jsonEstimateGridData.costTypesAndWBSFields.validSearchTerm);
+        expect(await estimateGridPage.getTheFlatListOfWBSAndCostTypesFields()).toEqual(EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm);
     });
 
     it("Test03 - Appropriate suggestions has to be displayed even when the user enters the single character search term", async () => {
-        await estimateGridPage.enterSearchTermInsertColumnModal(jsonEstimateGridData.insertColumnModal.singleCharSearchTerm);
-        await estimateGridPage.getInsertColumnSuggestionsForGivenSearchTerm(arr, jsonEstimateGridData.insertColumnModal.singleCharSearchTerm);
-        expect(await estimateGridPage.getTheFlatListOfFieldsFromTheInsertColumnModal()).toEqual(EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm);
+        await estimateGridPage.enterSearchTermWBSAndCostTypeFields(0, jsonEstimateGridData.costTypesAndWBSFields.singleCharSearchTerm);
+        await estimateGridPage.getWBSAndCostTypesSuggestionsForGivenSearchTerm(arr, jsonEstimateGridData.costTypesAndWBSFields.singleCharSearchTerm);
+        expect(await estimateGridPage.getTheFlatListOfWBSAndCostTypesFields()).toEqual(EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm);
     });
 
     it("Test04 - Insert column modal should be blank when the user enters an invalid search term", async () => {
-        await estimateGridPage.enterSearchTermInsertColumnModal(generateUniqueName(15, "alphanumericCharacters"));
-        await estimateGridPage.getInsertColumnSuggestionsForGivenSearchTerm(arr, generateUniqueName(15, "alphanumericCharacters"));
-        expect(await estimateGridPage.getTheFlatListOfFieldsFromTheInsertColumnModal()).toEqual(EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm);
+        await estimateGridPage.enterSearchTermWBSAndCostTypeFields(0, generateUniqueName(15, "alphanumericCharacters"));
+        await estimateGridPage.getWBSAndCostTypesSuggestionsForGivenSearchTerm(arr, generateUniqueName(15, "alphanumericCharacters"));
+        expect(await estimateGridPage.getTheFlatListOfWBSAndCostTypesFields()).toEqual(EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm);
     });
 })

@@ -22,7 +22,7 @@ const appRoutes: Routes = [
 
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'AccessForbidden', component: AccessForbiddenComponent },
-  { path: '',  redirectTo: "estimates", pathMatch: "full" },
+  { path: '',  redirectTo: "libraries", pathMatch: "full" },
   { path: 'login', component: LoginComponent },
   { path: 'login/:code', component: LoginComponent },
   { path: 'libraries', children: [...librariesRoutes], canActivate: [...authGuards] },

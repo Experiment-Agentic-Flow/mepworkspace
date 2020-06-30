@@ -12,8 +12,8 @@ export class ItemManagerPage {
   EventHandler: EventHandler;
 
   // TODO: Remove this variable once the issue has been resolved
-  AddNewButtonOldId = element(by.id('itemMgrAddNew'));
   AddNewButton = element(by.id('itemMgrAddNewDropDown'));
+  AddNewButtonOldId = element(by.id('itemMgrAddNew'));
   AddNewFolderButton = element(by.id('addNewFolderOption'));
   AddNewItemListButton = element(by.id('addNewItemListOption'));
   AddNewTakeoffListButton = element(by.id('Takeoff Lists'));

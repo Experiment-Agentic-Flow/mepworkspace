@@ -166,6 +166,34 @@ export const customItemData =
     "totPrice":"200.00",
     "totLabour":"400.000" 
   },
+  "swissItem": {
+    "system":"Circuit Protection",
+    "picklist":"Circuit Breakers",
+    "picklistitem": "Circuit Breakers-Circuit Protection",
+    "itemName": "SwissCustomItemWithoutSize",
+    "sizeOne": "",
+    "sizeTwo": "",
+    "sizeThree": "",
+    "manufacturerName":'',
+    "itemType":"Swiss Custom Item",
+    "price": "1000",
+    "labour": "50",
+    "lengthBased": false,
+    "quantity":1000,
+    "size":"",
+    "quanValidate":"1’000.00",
+    "priceValidate":"1’000.00",
+    "discountMultiplier":"1.000",
+    "netPrice":"1’000.00", 
+    "labourHrs":"50.000",
+    "totalPrice":"1’000’000.00",
+    "totalLabourHrs":"50’000.000",
+    "totQuantity":"1’000.00",
+    "totPrice":"1’000’000.00",
+    "totLabour":"50’000.000",
+    "footerMaterial": "CHF 1’000’000.00",
+    "footerLabour": "50’000.000" 
+  },
   "validationMessage":"Item name is required"
 }
 

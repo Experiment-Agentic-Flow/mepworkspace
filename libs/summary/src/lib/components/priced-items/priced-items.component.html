@@ -79,7 +79,7 @@
         <dxi-column dataField="itemType" caption="{{ t('itemType') }}" headerCellTemplate="defaultHeaderCell"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto"
           [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue"
-          [sortIndex]="0" sortOrder="asc" [allowSorting]="true" [visible] = "!(isCHLicense$ | async)">
+          [sortIndex]="0" sortOrder="asc" [allowSorting]="true" class="item-type" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
         <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"
@@ -91,7 +91,7 @@
         <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120"
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
-          calculateSortValue="sortableSize" [visible] = "!(isCHLicense$ | async)">
+          calculateSortValue="sortableSize" class="size" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
         <dxi-column dataField="manufacturer" caption="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell"
