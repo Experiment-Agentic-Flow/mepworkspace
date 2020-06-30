@@ -1,35 +1,52 @@
 import { createAction, union } from '@ngrx/store';
-import { typePropertyIsNotAllowedMsg } from '@ngrx/store/src/models';
 
 export const updateSearchTerm = createAction(
   '[Content Search] SEARCH_TERM_UPDATE',
-  (payload: string) => ({payload}),
+  (payload: string) => ({ payload }),
 );
 export const loadSearchResultsSuccess = createAction(
   '[Content Search] SEARCH_RESULTS_LOAD_SUCCESS',
-  (payload: any[]) => ({payload}),
+  (payload: any[]) => ({ payload }),
 );
 export const loadSearchResultsFailed = createAction(
   '[Content Search] SEARCH_RESULTS_LOAD_FAILED'
 );
+
+export const gotoPage = createAction(
+  '[Content Search] GOTO_PAGE',
+  (payload: { pageNumber: number, pageSize: number }) => ({ payload }),
+);
+export const gotoPageSuccess = createAction(
+  '[Content Search] GOTO_PAGE_SUCCESS',
+  (payload: any[]) => ({ payload }),
+);
+export const gotoPageFailed = createAction(
+  '[Content Search] GOTO_PAGE_FAILED'
+);
+
 export const addContentProvider = createAction(
   '[Content Search] CONTENT_PROVIDER_ADD',
-  (payload: { id: string, name: string}) => ({payload}),
+  (payload: { id: string, name: string }) => ({ payload }),
 );
 export const selectContentProvider = createAction(
   '[Content Search] CONTENT_PROVIDER_SELECT',
-  (payload: string) => ({payload}),
+  (payload: string) => ({ payload }),
 );
 export const cancelSearch = createAction(
-  '[Content Search] CANCEL_SEARCH',  
+  '[Content Search] CANCEL_SEARCH',
 );
 
 const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
+  loadSearchResultsFailed,
+
+  gotoPage,
+  gotoPageSuccess,
+  gotoPageFailed,
+
   addContentProvider,
   selectContentProvider,
-  loadSearchResultsFailed,
   cancelSearch
 });
 

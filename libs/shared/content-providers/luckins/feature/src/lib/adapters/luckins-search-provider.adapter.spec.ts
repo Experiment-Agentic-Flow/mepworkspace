@@ -30,9 +30,8 @@ describe('LuckinsSearchProvider', () => {
       .and.returnValue(of([1, 2, 3, 4, 5, 6]));
 
     const emits = [];
-    subject.runSearchQuery({ searchTerm: 'searchTerm' }).subscribe(results => emits.push(results));
-    subject.pageSize = 6;
-    subject.runSearchQuery({ searchTerm: 'searchTerm' }).subscribe(results => emits.push(results));
+    subject.runSearchQuery({ searchTerm: 'searchTerm', pageSize: 2 }).subscribe(results => emits.push(results));
+    subject.runSearchQuery({ searchTerm: 'searchTerm', pageSize: 6 }).subscribe(results => emits.push(results));
 
     expect(emits[0].length).toEqual(5);
     expect(emits[0]).toEqual([1, 2, 3, 4, 5]);
