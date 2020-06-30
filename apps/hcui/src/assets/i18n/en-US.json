@@ -428,6 +428,9 @@
       "general": "General",
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
+    },
+    "grid":{
+      "noData":"No data"
     }
   },
   "ticksheet": {

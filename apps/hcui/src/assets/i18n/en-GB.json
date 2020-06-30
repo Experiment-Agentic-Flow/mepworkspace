@@ -428,6 +428,9 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes"
+    },
+    "grid":{
+      "noData":"No data"
     }
   },
   "ticksheet": {
