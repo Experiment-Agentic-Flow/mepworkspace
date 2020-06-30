@@ -57,14 +57,26 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it('should get an error on getting contacts', () => {
+    it('should receive an error on getting contacts', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsUri = './data.json';
 
-      contactsService.getContacts().subscribe((data) => {}, (error) => {});
+      const errors = [];
+      contactsService.getContacts().subscribe({
+        error: result => {
+          errors.push(result)
+        }
+      });
 
-      const req = httpTestingController.expectOne('./data.json').error(new ErrorEvent('network error'));
-      expect(req).toBeFalsy();
+      const req = httpTestingController.expectOne(contactsUri);
+      const message = 'Server Error';
+      const code = 401;
+      req.flush(null, { status: code, statusText: message });
+
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual(contactsUri);
+      expect(errors.length).toEqual(1);
     });
   });
 
