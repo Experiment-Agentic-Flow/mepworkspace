@@ -16,7 +16,7 @@ export class ContactsEffects {
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContactsActions.ContactsActionTypes.LoadContacts),
-      switchMap(action =>
+      switchMap(() =>
         this.contactsService.getContacts().pipe(
           map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({payload: contacts})),
           catchError(() => of(ContactsActions.loadContactsFailure()))
