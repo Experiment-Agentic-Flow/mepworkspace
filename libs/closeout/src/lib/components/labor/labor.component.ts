@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { take, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -23,7 +24,6 @@ export class LaborComponent implements OnInit, OnDestroy {
   directLaborMenuVisible = true;
   crewRateVisible = false;
 
-
   indirectLaborMenuVisible = true;
   indirectLaborVisible = false;
 
@@ -33,10 +33,33 @@ export class LaborComponent implements OnInit, OnDestroy {
   isLaborLanded:boolean;
   showDirectLaborTotal: boolean;
   alive = true;
+  isUKLicense: boolean;
+  isCHLicense: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade) {
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+      this.isUKLicense = featureFlagData.TruEst_UKLicense;
+      this.isCHLicense = featureFlagData.TruEst_SwissLicense;
+    });
   }
 
+  public get indirectLabourGridPaddingColumns_Css() {
+    if(this.isUKLicense) {
+      return 'col-2';
+    } else if(this.isCHLicense) {
+      return 'col-1';
+    }
+    return null;
+  }
+
+  public get indirectLabourGridMainContent_Css(): string {
+    if(this.isUKLicense) {
+      return 'col-8';
+    } else if(this.isCHLicense) {
+      return 'col-10';
+    }
+    return 'col-12';
+  }
   ngOnInit() {
     this.closeoutFacade.DirectLaborTotalsShow(false);
     this.closeoutFacade.onShowLaborLanding.pipe(takeWhile(() => this.alive)).subscribe(landedLabor => {
