@@ -91,9 +91,9 @@ import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import * as env from '../environments/environment';
-import { luckinsConfig } from './module-configs/luckins.config';
+import { luckinsPriceUpdateConfig } from './module-configs/luckins-price-update.config';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { luckinsContentConfig } from './module-configs/luckins-data-access.config';
+import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -140,8 +140,8 @@ import { luckinsContentConfig } from './module-configs/luckins-data-access.confi
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule.forRoot(itemManagerConfig),
     AdminpicklistModule,
-    LuckinsModule.forRoot(luckinsConfig),
-    SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsContentConfig),
+    LuckinsModule.forRoot(luckinsPriceUpdateConfig),
+    SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),

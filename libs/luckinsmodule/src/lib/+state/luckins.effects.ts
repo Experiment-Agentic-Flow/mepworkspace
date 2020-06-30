@@ -6,6 +6,7 @@ import { of, EMPTY } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { LuckinsFacade } from './luckins.facade';
 import { LuckinsPriceUpdateService } from '../services/luckins-price-update.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class LuckinsEffects {
@@ -13,16 +14,17 @@ export class LuckinsEffects {
     private actions$: Actions,
     private luckinsPriceUpdateService: LuckinsPriceUpdateService,
     private stateService: StateService,
-    private luckinsFacade: LuckinsFacade
+    private luckinsFacade: LuckinsFacade,
+    private logsFacade: LogsFacade
   ) {}
 
   loadError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LuckinsActions.luckinsLoadError),
+        ofType(LuckinsActions.luckinsError),
         map(action => action.payload),
         tap(error => {
-          // this.luckinsService.setError(error);
+          this.logsFacade.saveLog(error.message, error.error)
         })
       ),
     { dispatch: false }
@@ -41,7 +43,7 @@ export class LuckinsEffects {
               map(data => {
                 return LuckinsActions.priceUpdatesLoaded({ payload: data });
               }),
-              catchError(error => of(LuckinsActions.luckinsLoadError({ payload: error })))
+              catchError(error => of(LuckinsActions.luckinsError({ payload: { message: 'Unable to check for price updates', error } })))
             )
       )
     )
@@ -58,7 +60,7 @@ export class LuckinsEffects {
             return LuckinsActions.applyPriceUpdateSuccess();
           }),
           catchError(error =>
-            of(LuckinsActions.applyPriceUpdateFailed(), LuckinsActions.luckinsLoadError({ payload: error }))
+            of(LuckinsActions.applyPriceUpdateFailed(), LuckinsActions.luckinsError({ payload:  { message: 'Failed to apply price updates', error } }))
           )
         )
       )

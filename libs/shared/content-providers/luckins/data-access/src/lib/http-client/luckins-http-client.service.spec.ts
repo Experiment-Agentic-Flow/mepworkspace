@@ -1,80 +1,110 @@
-// import { LuckinsHttpClientService, HTTP_LUCKINS_INTERCEPTORS } from './luckins-http-client.service';
-// import { of } from 'rxjs';
-// import { TestBed, inject } from '@angular/core/testing';
-// import { LuckinsHttpInterceptService } from '../interceptors/luckins-http-intercept.service';
-// import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-// import { IpAddressFacade } from '@hcworkspace/ipaddress';
-// import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { LuckinsHttpClientService } from './luckins-http-client.service';
+import { of, EMPTY } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { HttpHandler, HttpRequest } from '@angular/common/http';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
-// describe('LuckinshttpclientService', () => {
-//   let service: LuckinsHttpClientService;
+describe('LuckinsHttpClientService', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        LuckinsHttpClientService,
+        { provide: HttpHandler, useValue: {} },
+        { provide: IpAddressFacade, useValue: {} },
+        { provide: ApplicationSettingsFacade, useValue: {} },
+      ]
+    })
+  });
 
-//   const httpbackend = <any>{
-//     handle() {
-//       return of();
-//     }
-//   };
-//   const injector = <any>{
-//     get() {
-//       return of();
-//     }
-//   };
+  it('should be created', () => {
+    const subject = TestBed.get(LuckinsHttpClientService);
+    expect(subject).toBeDefined();
+  });
 
-//   const ipAddressFacade: IpAddressFacade = <any>{
-//     get userIpAddress$() {
-//       return of('10.0.75.1');
-//     }
-//   };
+  it('should maintain any headers that have already been specified', () => {
+    const ipAddressFacadeStub = TestBed.get(IpAddressFacade) as IpAddressFacade;
+    ipAddressFacadeStub.userIpAddress$ = of('');
+    const appSettingsFacadeStub = TestBed.get(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    appSettingsFacadeStub.companySettings$ = of(<any>{});
+    const requestHandler = TestBed.get(HttpHandler);
+    requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
+    const subject = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
 
-//   const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
-//     get companySettings$() {
-//       return of(<any>{});
-//     }
-//   };
+    // Act
+    subject.request('post','http://luckins-request', { headers: { custom: 'custom-header-value' }}).subscribe()
+    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
 
-//   beforeEach(() => {
-//     TestBed.configureTestingModule({
-//       imports: [HttpClientTestingModule],
-//       providers: [
-//         LuckinsHttpInterceptService,
-//         {
-//           provide: HTTP_LUCKINS_INTERCEPTORS,
-//           useClass: LuckinsHttpInterceptService,
-//           multi: true
-//         },
-//         {
-//           provide: IpAddressFacade,
-//           useFactory: () => ipAddressFacade
-//         },
-//         {
-//           provide: ApplicationSettingsFacade,
-//           useFactory: () => applicationSettingsFacade
-//         }
-//       ]
-//     });
-//     service = new LuckinsHttpClientService(httpbackend, injector);
-//   });
+    // Assert
+    expect(actualRequest.headers.get('custom')).toEqual('custom-header-value');
+  });
 
-//   it('should be defined', () => {
-//     expect(service).toBeDefined();
-//   });
+  it('should make requests with a Luckins header that includes the identifier and ipaddress for a company in the UK region', () => {
+    const ipAddressFacadeStub = TestBed.get(IpAddressFacade) as IpAddressFacade;
+    ipAddressFacadeStub.userIpAddress$ = of('1.2.3.4');
+    const appSettingsFacadeStub = TestBed.get(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    appSettingsFacadeStub.companySettings$ = of(<any>{ regionSettings: { luckinsIdentifier: 'uk-luckins-identifier' }});
+    const requestHandler = TestBed.get(HttpHandler);
+    requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
+    const subject = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
 
-//   it('should remove luckins interceptor on disableLuckinsInterceptor', inject(
-//     [LuckinsHttpClientService, HttpTestingController],
-//     (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
-//       http
-//         .disableLuckinsInterceptor()
-//         .get('/data')
-//         .subscribe(response => {
-//           expect(response).toBeTruthy();
-//         });
+    // Act
+    subject.request('post','http://luckins-request', {}).subscribe();
+    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
 
-//       const req = httpMock.expectOne('/data');
-//       expect(req.request.headers.has('Luckins')).toEqual(false);
-//       expect(req.request.method).toEqual('GET');
+    // Assert
+    expect(actualRequest.headers.get('Luckins')).toEqual(`CustomerIdentifier uk-luckins-identifier ClientIPAddress 1.2.3.4`);
+  });
 
-//       req.flush({});
-//       httpMock.verify();
-//     }
-//   ));
-// });
+  it('should set the content type to be application/json', () => {
+    const ipAddressFacadeStub = TestBed.get(IpAddressFacade) as IpAddressFacade;
+    ipAddressFacadeStub.userIpAddress$ = of('');
+    const appSettingsFacadeStub = TestBed.get(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    appSettingsFacadeStub.companySettings$ = of(<any>{});
+    const requestHandler = TestBed.get(HttpHandler);
+    requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
+    const subject = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+
+    // Act
+    subject.request('post','http://luckins-request', {}).subscribe()
+    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+
+    // Assert
+    expect(actualRequest.headers.get('Content-Type')).toEqual('application/json');
+  });
+
+  it('should make a request for the specified URL', () => {
+    const ipAddressFacadeStub = TestBed.get(IpAddressFacade) as IpAddressFacade;
+    ipAddressFacadeStub.userIpAddress$ = of('');
+    const appSettingsFacadeStub = TestBed.get(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    appSettingsFacadeStub.companySettings$ = of(<any>{});
+    const requestHandler = TestBed.get(HttpHandler);
+    requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
+    const subject = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+
+    // Act
+    subject.request('post','http://luckins-request', {}).subscribe();
+    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+
+    // Assert
+    expect(actualRequest.url).toEqual('http://luckins-request');
+  });
+
+  it('should make a request for the specified method type', () => {
+    const ipAddressFacadeStub = TestBed.get(IpAddressFacade) as IpAddressFacade;
+    ipAddressFacadeStub.userIpAddress$ = of('');
+    const appSettingsFacadeStub = TestBed.get(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    appSettingsFacadeStub.companySettings$ = of(<any>{});
+    const requestHandler = TestBed.get(HttpHandler);
+    requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
+    const subject = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+
+    // Act
+    subject.request('post','http://luckins-request', {}).subscribe();
+    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+
+    // Assert
+    expect(actualRequest.method).toEqual('POST');
+  });
+});

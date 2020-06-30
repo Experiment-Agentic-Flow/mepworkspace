@@ -1,7 +1,7 @@
 import { environment } from "../../environments/environment";
-import { LuckinsConfig } from "@hcworkspace/luckinsmodule";
+import { LuckinsPriceUpdateConfig } from "@hcworkspace/luckinsmodule";
 
-export const luckinsConfig: LuckinsConfig = {
+export const luckinsPriceUpdateConfig: LuckinsPriceUpdateConfig = {
   luckinsURI: environment.luckinsURI,
   pricingUpdateURI: environment.pricingUpdateURI,
 }
