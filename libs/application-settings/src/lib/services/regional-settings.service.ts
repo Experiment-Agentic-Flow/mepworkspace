@@ -55,8 +55,7 @@ export class RegionalSettingsService {
       switchMap(customer => {
         return combineLatest([
           this.appSettingsStateService.createLuckinsCustomer(customer.accountName),
-          of(false)
-          //region === 'UK' ? this.appSettingsStateService.createContractManagementDb() : of(false)
+          region === 'UK' ? this.appSettingsStateService.createContractManagementDb() : of(false)
         ]);
       })
     );
