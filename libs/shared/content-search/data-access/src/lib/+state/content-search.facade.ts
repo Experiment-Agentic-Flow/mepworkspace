@@ -8,6 +8,7 @@ import { contentSearchQuery } from '../+state/content-search.selectors';
 export class ContentSearchFacade {
   searchTerm$ = this.store.select(contentSearchQuery.getSearchTerm);
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
+  isSearching$ = this.store.select(contentSearchQuery.getIsSearching);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
@@ -16,7 +17,7 @@ export class ContentSearchFacade {
   }
 
   gotoPage(pageNumber: number, pageSize: number) {
-    console.log('In gotoPage().  pageNumber =', pageNumber, 'pageSize =', pageSize); //!!!
+    console.log('ContentSearchFacade.gotoPage() : pageNumber =', pageNumber, 'pageSize =', pageSize); //!!!
     this.store.dispatch(ContentSearchActions.gotoPage({ pageNumber, pageSize }));
   }
 

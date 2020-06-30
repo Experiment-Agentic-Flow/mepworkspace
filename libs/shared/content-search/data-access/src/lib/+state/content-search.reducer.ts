@@ -4,9 +4,12 @@ export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
 export interface ContentSearchState {
   searchTerm: string;
+  pageNumber: number;
+  pageSize: number;
   searchResults: any[];
   contentProviders: { id: string, name: string }[];
   selectedProviderId: string;
+  isSearching: boolean;
 }
 
 export interface ContentSearchPartialState {
@@ -15,9 +18,12 @@ export interface ContentSearchPartialState {
 
 export const initialState: ContentSearchState = {
   searchTerm: '',
+  pageNumber: 0,
+  pageSize: 0,
   searchResults: [],
   contentProviders: [],
   selectedProviderId: '',
+  isSearching: false
 };
 
 export function contentSearchReducer(state: ContentSearchState = initialState, action: ContentSearchActions.ContentSearchActionsUnion): ContentSearchState {
@@ -36,32 +42,59 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       };
       break;
     }
-    case ContentSearchActions.loadSearchResultsSuccess.type: {
-      state = {
-        ...state,
-        searchResults: [...action.payload]
-      };
-      break;
-    }
-    case ContentSearchActions.gotoPageSuccess.type: {
-      state = {
-        ...state,
-        searchResults: [...action.payload]
-      };
-      break;
-    }
     case ContentSearchActions.updateSearchTerm.type: {
       state = {
         ...state,
-        searchTerm: action.payload
+        searchTerm: action.payload,
+        isSearching: true
+      };
+      break;
+    }
+    case ContentSearchActions.loadSearchResultsSuccess.type: {
+      state = {
+        ...state,
+        searchResults: [...action.payload],
+        isSearching: false
+      };
+      break;
+    }
+    case ContentSearchActions.loadSearchResultsFailed.type: {
+      state = {
+        ...state,
+        isSearching: false
       };
       break;
     }
     case ContentSearchActions.cancelSearch.type: {
       state = {
         ...state,
-        searchTerm: ''
+        searchTerm: '',
+        isSearching: false
       }
+      break;
+    }
+    case ContentSearchActions.gotoPage.type: {
+      state = {
+        ...state,
+        pageNumber: action.payload.pageNumber,
+        pageSize: action.payload.pageSize,
+        isSearching: true
+      };
+      break;
+    }
+    case ContentSearchActions.gotoPageSuccess.type: {
+      state = {
+        ...state,
+        searchResults: [...action.payload],
+        isSearching: false
+      };
+      break;
+    }
+    case ContentSearchActions.gotoPageFailed.type: {
+      state = {
+        ...state,
+        isSearching: false
+      };
       break;
     }
   }

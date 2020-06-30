@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { combineLatest } from 'rxjs';
-import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -15,6 +15,7 @@ import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search
 })
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
+  isSearching$: Observable<boolean>;
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
@@ -38,6 +39,8 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       .subscribe(providerId => {
         this.loadComponent(providerId);
       });
+
+    this.isSearching$ = this.contentSearchFacade.isSearching$;
   }
 
   ngOnDestroy() {

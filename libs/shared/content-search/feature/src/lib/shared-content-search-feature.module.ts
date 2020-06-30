@@ -10,6 +10,7 @@ import { SearchPanelComponent } from './components/content-panels/search-panel/s
 import { ResultsPanelComponent } from './components/content-panels/results-panel/results-panel.component';
 import { ActionPanelComponent } from './components/content-panels/action-panel/action-panel.component';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 @NgModule({
   imports: [
@@ -18,7 +19,8 @@ import { ContentSearchComponent } from './container/content-search/content-searc
     DxButtonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    SharedContentSearchUiModule
+    SharedContentSearchUiModule,
+    UtilsCommonModule
   ],
   exports: [
     ContentSearchComponent
