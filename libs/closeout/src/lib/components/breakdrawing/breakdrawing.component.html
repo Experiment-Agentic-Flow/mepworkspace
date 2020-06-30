@@ -1,4 +1,4 @@
-<div class="drawing-breakdown"  *transloco="let ts; read:'summary.grid'">
+<div class="drawing-breakdown"  *transloco="let ts; read:'closeout.grid'">
   <div class="blue-left-border"></div>
 
   <div style="padding: 12px 24px 24px 19px;" *transloco="let t; read:'breakdownFactoring'">
@@ -7,7 +7,8 @@
     <dx-data-grid id="gridContainerSystemBreakdown" [dataSource]="dataSource$ | async"
       showRowLines="true"
       noDataText="{{ ts('noData') }}"
-      [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
+      [showBorders]="true" [allowColumnResizing]="true"
+      (onEditorPreparing)="onEditorPreparing($event)">
 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
       </dxo-filter-row>

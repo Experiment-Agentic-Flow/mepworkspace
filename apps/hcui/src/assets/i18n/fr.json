@@ -428,6 +428,9 @@
       "general": "Général",
       "expenses": "Frais",
       "finalTotalMarkup": "Majorations et taxes définitives totales"
+    },
+    "grid":{
+      "noData":"Pas de données"
     }
   },
   "ticksheet": {

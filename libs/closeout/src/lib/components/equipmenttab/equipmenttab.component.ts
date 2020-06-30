@@ -120,7 +120,7 @@ export class EquipmenttabComponent implements OnInit {
       adjustedTotal: 0,
       delete: false
     }
-    const noDataText=this.translocoService.translate('summary.grid.noData');
+    const noDataText=this.translocoService.translate('closeout.grid.noData');
     this.gridService.initialize(this.dataGrid, config, this._payloadModel.equipmentList, noDataText);
   }
 
