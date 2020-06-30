@@ -77,6 +77,8 @@ describe('ContactsService', () => {
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual(contactsUri);
       expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
     });
   });
 
