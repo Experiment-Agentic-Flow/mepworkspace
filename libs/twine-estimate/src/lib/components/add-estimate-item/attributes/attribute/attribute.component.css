@@ -16,7 +16,7 @@
     outline: none;
 }
 
-.attribute-chevron {
+.attribute-chevron-icon {
     margin: 0px;
     margin-bottom: -6px;
     padding-left: 6px;
@@ -26,9 +26,17 @@
     font-size: 26px;
 }
 
+.attribute-delete-icon {
+    margin: 0px;
+    /*margin-bottom: -8px;*/
+    font-size: 18px;
+    display: inline-block;
+}
+
 .attribute-type {
     padding: 8px;
     padding-bottom: 0px;
+    display: inline-block;
     /*color: #ae9eae;*/
 }
 
@@ -40,7 +48,7 @@
 .attribute-breadcrumb {
     padding: 8px;
     padding-top: 0px;
-    color: #007bff;
+    /*color: #007bff;*/
     font-weight: 600;
     display: inline-block;
 }

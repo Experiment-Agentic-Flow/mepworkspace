@@ -1,5 +1,4 @@
-import { UnitOfMeasureToFrom } from "libs/units/src/lib/models/viewmodel/unit";
-import { Unit as UnitVM } from "libs/units/src/lib/models/viewmodel/unit";
+import { UnitOfMeasureToFrom, Unit as UnitVM } from '../models/viewmodel/unit'
 import { TextInputLogic, TextInputLogicMode, TextInputComponent } from "@hcworkspace/twine-libraries";
 import { UnitDto } from "@hcworkspace/twine-persist";
 
