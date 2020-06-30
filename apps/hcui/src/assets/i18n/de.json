@@ -669,11 +669,7 @@
       }
     }
   },
-  "contractManagement": {
-    "contacts": {
-      "createNew" :"Neu Erstellen",
-      "person":"Person",
-      "company":"Unternehmen"
-    }
+  "contacts": {
+    "createNew" :"Neu Erstellen"
   }
 }

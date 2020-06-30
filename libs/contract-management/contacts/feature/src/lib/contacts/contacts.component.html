@@ -1,15 +1,8 @@
-<div *transloco="let t; read: 'contractManagement.contacts'">
-  <dx-drop-down-button
-    id="createNewContact"
-    text="{{ t('createNew') }}"
-    [items]="actions"
-    keyExpr="id"
-    displayExpr="name"
-    (onItemClick)="createNew($event)"
-    [showArrowIcon]="false"
-    [dropDownOptions]="{
-      width: 263
-    }"
-  >
-  </dx-drop-down-button>
+<div *transloco="let t; read: 'contacts'">
+  <trimble-button 
+    className="btn-primary" 
+    id="createNewContact" 
+    (click)="createNew()">
+    {{t('createNew')}}
+  </trimble-button>
 </div>

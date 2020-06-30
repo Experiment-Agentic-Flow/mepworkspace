@@ -659,11 +659,7 @@
       }
     }
   },
-  "contractManagement": {
-    "contacts": {
-      "createNew" :"Créer",
-      "person":"Personne",
-      "company":"Société"
-    }
+  "contacts": {
+    "createNew" :"Créer"
   }
 }
