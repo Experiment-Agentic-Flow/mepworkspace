@@ -499,7 +499,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   addItemToTakeOff(items: AddEstimateTakeOffItem[]) {
-    //comment out for bugfix/MEPTW-1796 - the item code should be copied as is
+    //revoked the changes (comment out for bugfix/MEPTW-1796 - the item code should be copied as is).
+    //According to the requirement on takeoff panel should have both  WBS minor code and CL item code separated by a Colon.
+    //Instead for bugfix/MEPTW-1796, made changes in estimate component to display only CL item code.
     let code = '';
     if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
      code = this.selectedEstimateWbsItem.code.trim() + ':'
@@ -510,7 +512,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
           ...item,
           id: Guid.create().toString(),
-          code: `${code}${item.code}`.trim()  //commenting out for MEPTW-1796
+          code: `${code}${item.code}`.trim()
         });
         result.descriptionLogic.setInitialValue(result.description);
         return result;
