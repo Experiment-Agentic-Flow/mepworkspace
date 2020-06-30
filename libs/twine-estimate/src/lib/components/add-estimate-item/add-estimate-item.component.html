@@ -115,8 +115,8 @@
         <!-- Attributes & Buttons -->
         <div class="row h-50">
           <div class="col h-100 pt-3">
-            <!-- <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="row pb-3">-->
-            <div class="row pb-3">
+            <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="row pb-3">
+            <!-- <div class="row pb-3"> -->
               <div class="col title attributes-title">
                 <i class="ticons ticons-model_tree"></i>
                 {{tl('attributes', {count: attributesCount})}}
