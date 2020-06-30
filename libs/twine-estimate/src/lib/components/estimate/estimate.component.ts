@@ -309,6 +309,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
   hideEstimateAddItemPopup(event: [AddEstimateTakeOffItem[], string[]], type: string) {
     if (type === 'ok') {
       let addEstimateTakeOffItems = event[0] as AddEstimateTakeOffItem[];
+      addEstimateTakeOffItems.map(item=>{
+        item.code= item.code.split(':')[1].trim();
+      });
+      console.log(addEstimateTakeOffItems);
       this.processAddedEstimateItems(addEstimateTakeOffItems);
     }
 

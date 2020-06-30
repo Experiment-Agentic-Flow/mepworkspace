@@ -500,17 +500,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   addItemToTakeOff(items: AddEstimateTakeOffItem[]) {
     //comment out for bugfix/MEPTW-1796 - the item code should be copied as is
-    //let code = '';
-    //if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
-    //  code = this.selectedEstimateWbsItem.code.trim() + ':'
-    //}
+    let code = '';
+    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
+     code = this.selectedEstimateWbsItem.code.trim() + ':'
+    }
 
     this.takeOffList.push(
       ...items.map(item => {
         let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
           ...item,
-          id: Guid.create().toString()
-          //code: `${code}${item.code}`.trim()  //commenting out for MEPTW-1796
+          id: Guid.create().toString(),
+          code: `${code}${item.code}`.trim()  //commenting out for MEPTW-1796
         });
         result.descriptionLogic.setInitialValue(result.description);
         return result;
