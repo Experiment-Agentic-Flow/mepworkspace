@@ -59,12 +59,15 @@
         <twine-spreadsheet #spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
-          [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
-          [isFocusedClosedButton]="false" [focusOutHide]="true">
+          [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#FFFFFF"
+          [isFocusedClosedButton]="false">
           <ng-container [ngSwitch]="selectedPanelToolbarName">
             <estimate-info *ngSwitchCase="'estimateInfo'" [estimate]="estimate" (updated)="updateEstimate($event)"></estimate-info>
 
-            <div *ngSwitchCase="'estimateWbs'">TODO: Estimate WBS</div>
+            <div *ngSwitchCase="'estimateWbs'">
+              <hcworkspace-estimate-wbs *ngIf="!isCreatePanelViewMode" (createPanelView)="displayCreatePanelView()"></hcworkspace-estimate-wbs>
+              <hcworkspace-wbs-create *ngIf="isCreatePanelViewMode" #wbsCreate [notVisible]="true" [isEstimateWbsType]="true" (cancelClicked)="onCloseSidePanel()"></hcworkspace-wbs-create>
+            </div>
 
             <hcworkspace-group-sort-panel *ngSwitchCase="'groupSort'" [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
               (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"

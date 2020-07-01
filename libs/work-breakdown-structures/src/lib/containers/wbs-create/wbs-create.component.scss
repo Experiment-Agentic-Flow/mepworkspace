@@ -1,194 +1,224 @@
 /*esc button styles*/
 
 ::ng-deep .escape-icon svg g use {
-    fill: currentColor;
-  }
-  
-  .close-button {
-    font-size: 34px;
-    color: #009AD9;
-    cursor: pointer;
-    margin-left: -4px;
-    margin-right: -10px;
-  }
-  
-  ::ng-deep .escape-icon {
-    color: #009AD9;
-  }
-  
-  .esc-text {
-    height: 20px;
-    // width: 20px;
-    color: #009AD9;
-    font-family: "Open Sans";
-    font-size: 17px;
-    font-weight: 300;
-    line-height: 5px;
-    cursor: pointer;
-    margin: 0px 22px 0px 14px;
-    margin-top: 8px;
-  }
-  
-  .cancel-btn {
-    width: 40px;
-    margin: 14px 0px 14px 14px;
-    color: #363545;
-  }
-
-  .content {
-    width: 546px;
-  }
-  
-  .content {
-    margin: 10px auto 58px auto;
-  }
-  
-  .centerVertical {
-    display: -webkit-box;  /* OLD - iOS 6-, Safari 3.1-6, BB7 */
-    display: -ms-flexbox;  /* TWEENER - IE 10 */
-    display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
-    display: flex;         /* NEW, Spec - Firefox, Chrome, Opera */
-    align-items: center;
-  }
-  
-  .create-new-wbs {
-    height: 33px;
-    color: #363545;
-    font-family: "Open Sans";
-    font-size: 24px;
-    font-weight: 300;
-    line-height: 33px;
-  }
-  
-  .center-item {
-    width: 100%;
-    text-align: center;
-  }
-  
-  .wbs-step-indicator {
-    margin-left: 250px;
-    margin-top: 15px;
-    height: 42px;
-    width: 190px;
-  }
-
-  /*Wiazrd1 Styles*/
-  .common-wbs {
-  height: 24px;
-  width: 100%;
-  color: #363545;
-  font-family: "Open Sans";
-  font-size: 14px;
-  line-height: 20px;
-  margin-left: 10px;
-  }
-
-  .typesOf-wbs {
-  height: 68px;
-  width: 100%;
-  color: #979797;
-  font-family: "Open Sans";
-  font-size: 12px;
-  line-height: 22px;
-  margin-top: 2px;
-  margin-left: 12px;
+  fill: currentColor;
 }
 
-  .wbs-table-defintions {
-  height: 24px;
-  width: 100%;
+.close-button {
+  font-size: 34px;
+  color: #009AD9;
+  cursor: pointer;
+  margin-left: -4px;
+  margin-right: -10px;
+}
+
+::ng-deep .escape-icon {
+  color: #009AD9;
+}
+
+.esc-text {
+  height: 20px;
+  // width: 20px;
+  color: #009AD9;
+  font-family: "Open Sans";
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 5px;
+  cursor: pointer;
+  margin: 0px 22px 0px 14px;
+  margin-top: 8px;
+}
+
+.cancel-btn {
+  width: 40px;
+  margin: 14px 0px 14px 14px;
+  color: #363545;
+}
+
+.content {
+  width: 546px;
+}
+
+.content {
+  margin: 10px auto 58px auto;
+}
+
+.centerVertical {
+  display: -webkit-box;  /* OLD - iOS 6-, Safari 3.1-6, BB7 */
+  display: -ms-flexbox;  /* TWEENER - IE 10 */
+  display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
+  display: flex;         /* NEW, Spec - Firefox, Chrome, Opera */
+  align-items: center;
+}
+
+.create-new-wbs {
+  height: 33px;
   color: #363545;
   font-family: "Open Sans";
-  font-size: 14px;
-  line-height: 21px;
-  margin-left: 12px;
-  }
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 33px;
+}
 
-  .wbs-table-edit {
-  height: 53px;
+.center-item {
   width: 100%;
-  color: #979797;
-  font-family: "Open Sans";
-  font-size: 12px;
-  line-height: 22px;
-  margin-top: 8px;
-  margin-left: 13px;
+  text-align: center;
+}
+
+.wbs-step-indicator {
+  margin-left: 250px;
+  margin-top: 15px;
+  height: 42px;
+  width: 190px;
+}
+
+/*Wiazrd1 Styles*/
+.common-wbs {
+height: 24px;
+width: 100%;
+color: #363545;
+font-family: "Open Sans";
+font-size: 14px;
+line-height: 20px;
+margin-left: 10px;
+}
+
+.typesOf-wbs {
+height: 68px;
+width: 100%;
+color: #979797;
+font-family: "Open Sans";
+font-size: 12px;
+line-height: 22px;
+margin-top: 2px;
+margin-left: 12px;
+}
+
+.wbs-table-defintions {
+height: 24px;
+width: 100%;
+color: #363545;
+font-family: "Open Sans";
+font-size: 14px;
+line-height: 21px;
+margin-left: 12px;
+}
+
+.wbs-table-edit {
+height: 53px;
+width: 100%;
+color: #979797;
+font-family: "Open Sans";
+font-size: 12px;
+line-height: 22px;
+margin-top: 8px;
+margin-left: 13px;
 }
 
 .wbs-option {
-  height: 24px;
-  width: 100%;
-  color: #363545;
-  font-family: "Open Sans";
-  font-size: 14px;
-  line-height: 21px;
-  margin-left: 12px;
-  }
+height: 24px;
+width: 100%;
+color: #363545;
+font-family: "Open Sans";
+font-size: 14px;
+line-height: 21px;
+margin-left: 12px;
+}
 
-  .wbs-table-control {
-  height: 44px;
-  width: 100%;
-  color: #979797;
-  font-family: "Open Sans";
-  font-size: 12px;
-  line-height: 22px;
-  margin-top: 8px;
-  margin-left: 12px;
+.wbs-table-control {
+height: 44px;
+width: 100%;
+color: #979797;
+font-family: "Open Sans";
+font-size: 12px;
+line-height: 22px;
+margin-top: 8px;
+margin-left: 12px;
 }
 .field-name {
-  height: 18px;
-  width: 100%;
-  color: #979797;
-  font-family: "Open Sans";
-  font-size: 12px;
-  line-height: 21px;
-  cursor: default;
+height: 18px;
+width: 100%;
+color: #979797;
+font-family: "Open Sans";
+font-size: 12px;
+line-height: 21px;
+cursor: default;
 }
 .wbs-create-hierarchy {
-  height: 64px;
-  width: 100%;
-  color: #979797;
-  font-family: "Open Sans";
-  font-size: 16px;
-  line-height: 22px;
-  margin-top: 8px;
-  margin-left: 4px;
-  font-weight: 300;
-  cursor: default;
+height: 64px;
+width: 100%;
+color: #979797;
+font-family: "Open Sans";
+font-size: 16px;
+line-height: 22px;
+margin-top: 8px;
+margin-left: 4px;
+font-weight: 300;
+cursor: default;
+}
+
+.estimate-wbs-create-hierarchy {
+// height: 64px;
+width: 100%;
+color: #979797;
+font-family: "Open Sans";
+font-size: 14px;
+line-height: 22px;
+margin-top: 8px;
+font-weight: 300;
+cursor: default;
 }
 
 .field-name-level {
-  height: 24px;
-  width: 100%;
-  color: #979797;
-  font-family: "Open Sans";
-  font-size: 12px;
-  line-height: 48px;
-  margin-left: 5px;
+height: 24px;
+width: 100%;
+color: #979797;
+font-family: "Open Sans";
+font-size: 12px;
+line-height: 48px;
+margin-left: 5px;
 }
 
 .hierarchy-level-scrollbar{
-  float:left;
-  overflow-y: auto;
-  width:100%;
-  max-height: 348px;
-  padding-bottom: 10px;
+float:left;
+overflow-y: auto;
+width:100%;
+max-height: 348px;
+padding-bottom: 10px;
 }
 
 
 .hierarchy-level-scrollbar::-webkit-scrollbar {
-  background-color: whitesmoke;
-  height: -4px;
-  width: 7px;
+background-color: whitesmoke;
+height: -4px;
+width: 7px;
 }
 
 .hierarchy-level-scrollbar::-webkit-scrollbar-thumb {
-  background-color: #7b7a86;
-  border-radius: 14px;
-  width: 7px;
+background-color: #7b7a86;
+border-radius: 14px;
+width: 7px;
 }
 
 .hierarchy-level-scrollbar:hover {
-  overflow-y: auto;
-  overflow-x: hidden;
+overflow-y: auto;
+overflow-x: hidden;
+}
+
+.panel-content {
+width: auto !important;
+}
+
+.screen-content {
+width:689px !important;
+}
+
+.screen-create-button {
+margin-left: 330px;
+margin-top: 30px;
+}
+
+.panel-create-button {
+margin-left: 0px !important;
+margin-top: 0px !important;
 }
