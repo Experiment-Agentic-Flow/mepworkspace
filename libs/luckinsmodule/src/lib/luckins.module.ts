@@ -5,7 +5,8 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import * as fromLuckins from './+state/luckins.reducer';
 import { LuckinsEffects } from './+state/luckins.effects';
-import { LuckinsConfig, SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsConfig } from './config/luckins.config';
 
 @NgModule({
   imports: [

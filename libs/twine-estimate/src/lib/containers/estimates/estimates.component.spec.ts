@@ -318,4 +318,8 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
     expect(component.estimates[0].modifiedDate).toBeTruthy();
   });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
 });
