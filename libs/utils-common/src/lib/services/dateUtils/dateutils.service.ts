@@ -4,14 +4,14 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class DateutilsService {
-  constructor() {}
+
+  constructor() { }
 
   compareDate(date1: Date, date2: Date) {
     // With Date object we can compare dates them using the >, <, <= or >=.
     // The ==, !=, ===, and !== operators require to use date.getTime(),
     // so we need to create a new instance of Date with 'new Date()'
-    let d1 = new Date(date1);
-    let d2 = new Date(date2);
+    let d1 = new Date(date1); let d2 = new Date(date2);
 
     // Check if the dates are equal
     let same = d1.getTime() === d2.getTime();
