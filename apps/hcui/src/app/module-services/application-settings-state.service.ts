@@ -21,7 +21,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     private appSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
-    private luckinsService: LuckinsSetupService
+    private luckinsSetupService: LuckinsSetupService
   ) {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
@@ -36,10 +36,10 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   }
 
   createLuckinsCustomer(name: string): Observable<string> {
-    return this.luckinsService.createCustomer(name);
+    return this.luckinsSetupService.createCustomer(name);
   }
 
   createContractManagementDb(): Observable<boolean> {
-    return this.luckinsService.createContractManagementDb();
+    return this.luckinsSetupService.createContractManagementDb();
   }
 }

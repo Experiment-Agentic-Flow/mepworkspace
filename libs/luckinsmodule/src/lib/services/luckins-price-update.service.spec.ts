@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
 import { LuckinsPriceUpdateService } from "./luckins-price-update.service";
-import { LuckinsPriceUpdateConfig } from "../config/luckins-price-update.config";
+import { LuckinsConfig } from "../config/luckins.config";
 import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/luckins/data-access";
 import { of } from "rxjs";
 import { LogsFacade } from "@hcworkspace/logger";
@@ -12,7 +12,7 @@ describe('LuckinsPriceUpdateService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         LuckinsPriceUpdateService,
-        { provide: LuckinsPriceUpdateConfig, useValue: {} },
+        { provide: LuckinsConfig, useValue: {} },
         { provide: LuckinsHttpClientService, useValue: {} },
         { provide: LogsFacade, useValue: {} }
       ]
@@ -22,7 +22,7 @@ describe('LuckinsPriceUpdateService', () => {
   describe('checkForPriceUpdate', () => {
 
     it('should provide price updates from the Luckins API for the specified items', () => {
-      const config = TestBed.get(LuckinsPriceUpdateConfig) as LuckinsPriceUpdateConfig;
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
@@ -51,7 +51,7 @@ describe('LuckinsPriceUpdateService', () => {
 
   describe('applyPriceUpdate', () => {
     it('should post the items with price updates for an estimate', () => {
-      const config = TestBed.get(LuckinsPriceUpdateConfig) as LuckinsPriceUpdateConfig;
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
       config.pricingUpdateURI = 'http://priceupdate.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);

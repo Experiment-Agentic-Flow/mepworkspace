@@ -3,5 +3,4 @@ import { LuckinsDataAccessConfig } from "@hcworkspace/shared/content-providers/l
 
 export const luckinsDataAccessConfig: LuckinsDataAccessConfig = {
   luckinsURI: environment.luckinsURI,
-  contractManagementURI: environment.contractManagementURI
 }

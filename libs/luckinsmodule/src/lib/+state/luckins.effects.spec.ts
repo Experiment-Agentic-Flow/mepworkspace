@@ -11,7 +11,7 @@ import * as LuckinsActions from './luckins.actions';
 import { StateService } from '../application-services/state.service';
 import { LuckinsFacade } from './luckins.facade';
 import { LuckinsPriceUpdateService } from '../services/luckins-price-update.service';
-import { LuckinsPriceUpdateConfig } from '../config/luckins-price-update.config';
+import { LuckinsConfig } from '../config/luckins.config';
 import { LogsFacade } from '@hcworkspace/logger';
 
 describe('LuckinsEffects', () => {
@@ -41,7 +41,7 @@ describe('LuckinsEffects', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         LuckinsEffects,
-        { provide: LuckinsPriceUpdateConfig,useValue: {} },
+        { provide: LuckinsConfig,useValue: {} },
         { provide: LuckinsPriceUpdateService, useFactory: () => luckinsPriceUpdateService },
         { provide: LuckinsFacade, useFactory: () => luckinsFacadeMock },
         { provide: StateService, useFactory: () => stateServiceMock },

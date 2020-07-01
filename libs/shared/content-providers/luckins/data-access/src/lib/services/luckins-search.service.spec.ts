@@ -1,17 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { take } from 'rxjs/operators';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
-import { LuckinsDataAccessConfig } from '../config/luckins-data-access.config';
-import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { LuckinsHttpClientService } from '../http-client/luckins-http-client.service';
 import { of } from 'rxjs';
 import { LuckinsSearchService } from './luckins-search.service';
+import { LuckinsDataAccessConfig } from '../config/luckins-data-access.config';
 
-
-const loggerConfig: LoggerConfig = <any>{};
-const logsFacade: LogsFacade = <any>{
-  saveLog() { }
-};
 
 describe('LuckinsSearchService', () => {
   beforeEach(() => {
@@ -24,8 +18,6 @@ describe('LuckinsSearchService', () => {
         LuckinsSearchService,
         { provide: LuckinsDataAccessConfig, useFactory: () => config },
         { provide: LuckinsHttpClientService, useFactory: () => luckinsHttpClient },
-        { provide: LoggerConfig, useFactory: () => loggerConfig },
-        { provide: LogsFacade, useFactory: () => logsFacade },
       ]
     })
   });
