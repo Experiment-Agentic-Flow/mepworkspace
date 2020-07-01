@@ -187,7 +187,7 @@
                   editCellTemplate="systemsEditTemplate"
                   [cssClass]="'editable-cell'"
                   [minWidth]="!enableOST ? '235' : ''"
-                  [width]="enableOST ? '140' : null"
+                  [width]="enableOST ? (isUKLicense ? '90' : '140') : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div
@@ -247,6 +247,29 @@
                   </div>
                 </dxi-column>
 
+                <dxi-column dataField="catalogueNumber"
+                [caption]="t('articleNr')"
+                cellTemplate="articleNrTemplate"
+                editCellTemplate="articleNrEditTemplate"
+                [cssClass]="'editable-cell'"
+                [allowEditing]="false" [cssClass]="'editable-cell'"
+                [width]="enableOST ? '90' : null"
+                >
+                  <dxi-validation-rule type="required" message=""></dxi-validation-rule>
+                  <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'articleNrTemplate'">
+                    <!-- READ ONLY -->
+                    <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
+                  </div>
+                  <div *dxTemplate="let data of 'articleNrEditTemplate'" class="save-cell">
+                    <dx-number-box
+                      id="articleNr"
+                      value="{{data.data.catalogueNumber}}"
+                      (onFocusIn)="onFocusInAction($event)"
+                    >
+                    </dx-number-box>
+                  </div>
+                </dxi-column>
+
                 <dxi-column
                   dataField="itemId"
                   [caption]="t('grid.itemDescription')"
@@ -254,7 +277,7 @@
                   cellTemplate="fooTemplate"
                   editCellTemplate="fooEditTemplate"
                   [cssClass]="'editable-cell'"
-                  [width]="enableOST ? (isCHLicense ? '240' : '150') : null"
+                  [width]="enableOST ? (isUKLicense ? '110' : '150') : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
@@ -363,7 +386,7 @@
                   </div>
 
                   <!-- edit mode button and quantity input -->
-                  <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
+                  <div *dxTemplate="let data of 'quantityEditTemplate'" class="save-cell">
                     <dx-number-box
                       #tbQuantity
                       id="tbQuantity"

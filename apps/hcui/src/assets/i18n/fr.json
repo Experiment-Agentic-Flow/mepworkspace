@@ -430,6 +430,7 @@
     }
   },
   "ticksheet": {
+    "articleNr": "Numéro d'article",
     "projectDrawings": "Dessins du projet",
     "noDrawing": "Aucun dessin",
     "startTakeoff": "Débuter le lancement",

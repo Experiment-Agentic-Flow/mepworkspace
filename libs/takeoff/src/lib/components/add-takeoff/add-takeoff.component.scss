@@ -279,6 +279,19 @@
     }
   }
 
+  & .grid-takeoff-picklist-uk {
+    width: 90px;
+
+    & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+      height: 40px;
+      margin-top: 1px;
+    }
+    & .dx-template-wrapper {
+      padding-left: 16px !important;
+    }
+  }
+
+
   & .grid-takeoff-item {
     width: 150px;
 
@@ -288,7 +301,7 @@
   }
 
   & .grid-takeoff-long-description {
-    width: 240px;
+    width: 110px;
 
     & .ng-value-container {
       padding-left: 8px !important;
@@ -297,6 +310,10 @@
 
   & .grid-takeoff-size {
     width: 90px;
+  }
+
+  & .grid-takeoff-articleNr {
+    width: 85px;
   }
 
   & .grid-takeoff-quantity {
