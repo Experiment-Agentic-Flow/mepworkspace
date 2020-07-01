@@ -227,8 +227,7 @@ export class ItemService {
       }),
       switchMap( ([discriminator, industryFlag]) => {
         // Behind industry setting flag for backwards compatibility for estimates and systems w/no industry
-        //if(!industryFlag){
-        if(true) {
+        if(!industryFlag){
           return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/' + id + '/' + discriminator).pipe(
             catchError(this.handleError('get estimate system setup, context is estimate', null)
           ));
