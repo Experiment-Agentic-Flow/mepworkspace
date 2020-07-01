@@ -16,6 +16,7 @@
         <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
+      <!-- These can be icon-button -->
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
           tabindex="0" (click)="spreadsheet.clipboardDelete()" (keyup)="spreadsheet.onKeyUpDelete($event)"></i>
