@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
-import { LuckinsItemPriceUpdate } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
-export const luckinsLoadError = createAction('[Luckins] Luckins Load Error', props<{ payload: any }>());
+export const luckinsError = createAction('[Luckins] Luckins Error', props<{ payload: { message: string, error: any } }>());
 
 export const checkForPriceUpdates = createAction('[Luckins] Check For Price Updates');
 
