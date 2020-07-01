@@ -2,6 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { Key } from '@grapecity/wijmo';
 import { PanelToolbarComponent, PanelToolbarItem } from './panel-toolbar.component';
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 
 describe(PanelToolbarComponent.name, () => {
     let component: PanelToolbarComponent;
@@ -9,7 +10,7 @@ describe(PanelToolbarComponent.name, () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-            imports: [MatIconModule],
+            imports: [MatIconModule, TwineCommonModule],
             declarations: [PanelToolbarComponent],
             providers: []
         }).compileComponents();
