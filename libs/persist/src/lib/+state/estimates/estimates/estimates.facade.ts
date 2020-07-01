@@ -2,30 +2,8 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import {
-  LoadEstimates,
-  CreateEstimate,
-  EstimateSelected,
-  EstimateDelete,
-  EditEstimate,
-  DuplicateEstimate,
-  LoadEstimate,
-  ApiErrorEstimates,
-  SelectPhysicalDrawing,
-  FetchThumbNails,
-  LoadUniqueLuckinsTakeoffItems,
-  AddNewLuckinsTakeoffItem,
-  TransferWonEstimate,
-  ReloadEstimate,
-  EditEstimateStatus,
-  LoadEstimateFinalPricing
-} from './estimates.actions';
-import {
-  Estimate,
-  DuplicateEstimateViewModel,
-  UniqueTakeoffs,
-  estimateStatus
-} from '@hcworkspace/data-models/estimate-models';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
+import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
 
 @Injectable({
@@ -89,6 +67,7 @@ export class EstimatesFacade {
     this.store.dispatch(new FetchThumbNails(estimateIds));
   }
 
+
   createEstimate(estimate: Estimate) {
     this.store.dispatch(new CreateEstimate(estimate));
   }
@@ -113,18 +92,20 @@ export class EstimatesFacade {
     this.store.dispatch(new DuplicateEstimate(model));
   }
 
-  //used by all estimate effects when api call fails
-  raiseApiError(errorMessage: any) {
+   //used by all estimate effects when api call fails
+   raiseApiError(errorMessage: any) {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 
   setEstimateCreatePopupVisibleStatus(status: boolean) {
-    this.EstimateCreatePopupVisible.next(status);
+    this.EstimateCreatePopupVisible.next(status)
   }
+
 
   setEstimateEditPopupVisibleStatus(status: boolean) {
     this.EstimateEditPopupVisible.next(status);
   }
+
 
   setEstimateDuplicatePopupVisibleStatus(status: boolean) {
     this.EstimateDuplicatePopupVisible.next(status);
