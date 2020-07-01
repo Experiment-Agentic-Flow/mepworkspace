@@ -1,5 +1,4 @@
 export * from './lib/shared-content-providers-luckins-data-access.module';
-export * from './lib/config/luckins-data-access.config';
 export * from './lib/models/luckins-attribute-view-model';
 export * from './lib/models/luckins-data-filter.model';
 export * from './lib/models/luckins-fitting-view.model';
