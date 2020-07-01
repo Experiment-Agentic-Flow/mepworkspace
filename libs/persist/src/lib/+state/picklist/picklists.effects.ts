@@ -24,7 +24,8 @@ export class PicklistsEffects {
   loadPicklists$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklists, {
     run: (action: LoadPicklists, state: any) => {
     // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId, state.estimates.estimateList.find(x => x.id == state.estimates.selectedId).industry).pipe(map (data =>  {
+      let curEstimate = state.estimates.estimateList.find(x => x.id == state.estimates.selectedId);
+      return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId, curEstimate ? curEstimate.industry : null).pipe(map (data =>  {
         return new PicklistsLoaded(data);
       }));
     },
