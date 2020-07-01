@@ -149,6 +149,7 @@ describe('CreateEstimateComponent', () => {
 
     fixture.detectChanges();
     expect(component.unitLogic.value).toBe('sqft');
+    expect(component.unitLogic.errorCode).toBe("");
 
     component.unitLogic.value = 'sqftt';
     component.onSuggestionEntered(undefined);
