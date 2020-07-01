@@ -6,58 +6,57 @@ import { LoggerConfig } from '../config/logger.config';
 import { LoggerConfigService } from './logger-config.service';
 import { HttpClient } from '@angular/common/http';
 
+
 @Injectable({
   providedIn: 'root'
 })
 export class LoggerService {
-  constructor(
-    @Inject(LoggerConfigService) private env: LoggerConfig,
-    private httpClient: HttpClient,
-    private toastService: ToastService
-  ) {}
 
-  getLogs() {
+  constructor(@Inject(LoggerConfigService) private env: LoggerConfig, private httpClient: HttpClient, private toastService: ToastService) { }
+
+  getLogs(){
     //logic to get logs here
     return of(this.getMockLogs());
   }
 
   saveLog(type: string, message: string): Observable<Log> {
     let log: Log = {
-      id: type + Date.now(),
+      id: type+Date.now(),
       type: type,
       message: type + ': ' + message,
       occured: new Date()
-    };
+    }
 
-    if (log.type === 'error' && this.env.showToasts) {
+    if(log.type === 'error' && this.env.showToasts){
       this.toastService.createToast(log.message, type);
     }
 
     //does nothing but return log for now, redux adds 'new' log to state, replace with below when api is ready
     return of(log);
-    //   return this.httpClient.post<Log>(this.env.loggerURI + '/logs',log).pipe(
+  //   return this.httpClient.post<Log>(this.env.loggerURI + '/logs',log).pipe(
 
-    //    catchError(this.handleError('createLog', log))
-    //  );
-  }
+  //    catchError(this.handleError('createLog', log))
+  //  );
+ }
 
-  // put this one in to handle the 'remove from takeoff' which is different from what's happening in saveLog
+ // put this one in to handle the 'remove from takeoff' which is different from what's happening in saveLog
   saveShowMessage(type: string, message: string): Observable<Log> {
-    const log: Log = {
+    let log: Log = {
       id: type + Date.now(),
       type: type,
       message: type + ': ' + message,
       occured: new Date()
-    };
+    }
 
-    if (message != null) {
-      // Don't pop up a toast with "null" message
+    if(message != null) { // Don't pop up a toast with "null" message
       this.toastService.createToast(log.message, type);
     }
     return of(log);
   }
 
-  private getMockLogs() {
+
+
+ private getMockLogs() {
     const mockErrors: Array<Log> = [
       {
         id: 'mocklog1',
@@ -70,12 +69,13 @@ export class LoggerService {
         type: 'success',
         message: 'Mock Success 1',
         occured: new Date()
-      }
+      },
     ];
     return mockErrors;
   }
 
-  /*   /!**
+
+/*   /!**
  * Handle Http operation that failed.
  * Let the app continue.
  * @param operation - name of the operation that failed
