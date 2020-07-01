@@ -25,15 +25,6 @@ input {
 
 /* CUSTOM */
 
-/* START - Pure CSS Icon Button */
-.icon-button {
-  font-size: 2em;
-  height: 2em;
-  width: 2em;
-  color: #7b7a86;
-  cursor: pointer;
-}
-
 .disableSelection {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -44,10 +35,19 @@ input {
   outline: 0;
 }
 
+/* START - Pure CSS Icon Button */
+.icon-button {
+  font-size: 2em;
+  height: 2em;
+  width: 2em;
+  color: #7b7a86;
+  cursor: pointer;
+}
+/* Commented out to allow button to disable hover circle
 .icon-button:hover {
   background-color: rgb(23, 125, 134, 0.15);
   border-radius: 50%;
-}
+}*/
 /* END - Pure CSS Icon Button */
 
 /* TODO: (ED - 060319)  I think the below were just copied from HCUI.  Which ones are actually needed? */
