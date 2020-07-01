@@ -1,7 +1,7 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
   <div class="col row-header h-100">
     <combo-title title="{{estimate?.name}}" isSearchIconVisible="true" style="width: 100%"></combo-title>
-    
+
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
@@ -16,6 +16,7 @@
         <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
+      <!-- These can be icon-button -->
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
         <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
           tabindex="0" (click)="spreadsheet.clipboardDelete()" (keyup)="spreadsheet.onKeyUpDelete($event)"></i>
@@ -34,7 +35,7 @@
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
-      <div class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
+      <div *ngIf="!addAttributeEnabled" class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
         (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
         <div id="add-sort-button" class="row align-items-center">
           <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
@@ -54,17 +55,26 @@
     </div>
 
     <div #estimateGrid id="estimateGrid" class="row">
-      <div class="col h-100">
+      <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
         <twine-spreadsheet #spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
-          title="{{tl('groupSort.sortPanelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
+          [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [isFocusedClosedButton]="false" [focusOutHide]="true">
-          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
-            (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
-            [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
-          </hcworkspace-group-sort-panel>
+          <ng-container [ngSwitch]="selectedPanelToolbarName">
+            <estimate-info *ngSwitchCase="'estimateInfo'" [estimate]="estimate" (updated)="updateEstimate($event)"></estimate-info>
+
+            <div *ngSwitchCase="'estimateWbs'">TODO: Estimate WBS</div>
+
+            <hcworkspace-group-sort-panel *ngSwitchCase="'groupSort'" [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
+              (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
+              [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
+            </hcworkspace-group-sort-panel>
+          </ng-container>
         </side-panel>
+      </div>
+      <div class="col-auto" *ngIf="addAttributeEnabled">
+        <panel-toolbar [sidePanelVisible]="sidePanel.isVisible" [items]="panelToolbarItems" (itemClicked)="onPanelTooblarItem($event)"></panel-toolbar>
       </div>
     </div>
 
