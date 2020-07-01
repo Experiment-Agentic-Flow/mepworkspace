@@ -3,25 +3,35 @@ import { UNITS_FEATURE_KEY, UnitsState } from './units.reducer';
 
 // Lookup the 'Units' feature state managed by NgRx
 const getUnitsState = createFeatureSelector<UnitsState>(UNITS_FEATURE_KEY);
-const getCreatedId = createSelector(getUnitsState, (state: UnitsState) => state.createdId);
-const getCreated = createSelector(getUnitsState, (state: UnitsState) => state.created);
-const getUpdated = createSelector(getUnitsState, (state: UnitsState) => state.updated);
+const getCreatedId = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.createdId
+);
+const getCreated = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.created
+);
+const getUpdated = createSelector(
+  getUnitsState,
+  (state: UnitsState) => state.updated
+);
 
-const getLoaded = createSelector(
+const getUnitOfMeasureAndMetadataLoaded = createSelector(
   getUnitsState,
-  (state: UnitsState) => state.loaded
+  (state: UnitsState) => state.unitOfMeasureAndMetadataLoaded
 );
-const getUnitsError = createSelector(
+const getUnitOfMeasureAndMetadataError = createSelector(
   getUnitsState,
-  (state: UnitsState) => state.error
+  (state: UnitsState) => state.unitOfMeasureAndMetadataError
 );
-const getAllUnits = createSelector(
+const getAllUnitOfMeasureAndMetadata = createSelector(
   getUnitsState,
-  getLoaded,
+  getUnitOfMeasureAndMetadataLoaded,
   (state: UnitsState, isLoaded) => {
-    return isLoaded ? state.list : [];
+    return isLoaded ? state.unitOfMeasureAndMetadata : undefined;
   }
 );
+
 const getDeletedUnit = createSelector(
   getUnitsState,
   (state: UnitsState) => {
@@ -36,9 +46,9 @@ const getRestoredUnit = createSelector(
 );
 
 export const unitsQuery = {
-  getLoaded,
-  getUnitsError,
-  getAllUnits,
+  getUnitOfMeasureAndMetadataLoaded,
+  getUnitOfMeasureAndMetadataError,
+  getAllUnitOfMeasureAndMetadata,
   getDeletedUnit,
   getRestoredUnit,
   getCreatedId,

@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { UnitRowExpandedComponent } from './unit-row-expanded.component';
-import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
+import { Unit as UnitVM } from '../../models/viewmodel/unit';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';

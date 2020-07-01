@@ -1,12 +1,11 @@
 import { ReplaySubject, of, throwError } from "rxjs";
+import { delay } from "rxjs/operators";
 import { ContentSearchEffects } from "./content-search.effects";
-import { TestBed, async, tick, fakeAsync } from "@angular/core/testing";
+import { TestBed, tick, fakeAsync } from "@angular/core/testing";
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ContentProviderFacade } from "./content-provider.facade";
 import * as ContentSearchActions from '../+state/content-search.actions';
-import { delay } from "rxjs/operators";
-import { act } from "@ngrx/effects";
 
 describe('Content Search Effects', () => {
 
@@ -36,24 +35,26 @@ describe('Content Search Effects', () => {
       const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } }
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-      subject.loadSearchResults$.subscribe(() => {}, () => { })
+      subject.loadSearchResults$.subscribe(() => { }, () => { })
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
 
       // Assert
-      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term'});
+      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term' });
     });
 
     it('should dispatch an action containing the list of succesfully retrieved search results from the selected content provider', () => {
       const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-      const mockProvider = { searchProvider: { 
-        runSearchQuery() { return of(['search-result-1', 'search-result-2']) } } 
+      const mockProvider = {
+        searchProvider: {
+          runSearchQuery() { return of(['search-result-1', 'search-result-2']) }
+        }
       }
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
       const emits = [];
-      subject.loadSearchResults$.subscribe(action => emits.push(action),() => { })
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { })
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -64,9 +65,9 @@ describe('Content Search Effects', () => {
 
     it('should dispatch a failure action when there is an error while searching the selected content provider', () => {
       const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-      const mockProvider = { 
-        searchProvider: { 
-          runSearchQuery() { return throwError('error searching provider'); } 
+      const mockProvider = {
+        searchProvider: {
+          runSearchQuery() { return throwError('error searching provider'); }
         }
       };
 
@@ -84,20 +85,22 @@ describe('Content Search Effects', () => {
 
     it('should dispatch an action cancelling the search', fakeAsync(() => {
       const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-      const mockProvider = { searchProvider: { 
-        runSearchQuery() { return of([]).pipe(delay(5000)); } } 
+      const mockProvider = {
+        searchProvider: {
+          runSearchQuery() { return of([]).pipe(delay(5000)); }
+        }
       }
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
       const emits = [];
-      subject.loadSearchResults$.subscribe(action => emits.push(action),() => { })
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { })
 
       // Act
-      actions$.next(ContentSearchActions.updateSearchTerm('search-term'))    
+      actions$.next(ContentSearchActions.updateSearchTerm('search-term'))
       tick(3000);
       actions$.next(ContentSearchActions.cancelSearch());
       tick(3000);
-      
+
       // Assert
       expect(emits.length === 0).toBeTruthy();
     }));

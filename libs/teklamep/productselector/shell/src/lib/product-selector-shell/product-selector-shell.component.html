@@ -1,19 +1,19 @@
 <div class="ps-container">
   <div class="row filters-list-detail-height">
     <div class="col-flex-filters">
-      <app-filters class="filters"></app-filters>
+      <hcworkspace-product-selector-filters class="filters"></hcworkspace-product-selector-filters>
     </div>
     <div class="col-flex-container">
       <div class="col-flex-list">
-        <app-product-list class="product-list"></app-product-list>
+        <hcworkspace-product-list class="product-list"></hcworkspace-product-list>
       </div>
       <div class="col-flex-details">
-        <app-product-details class="product-details"></app-product-details>
+        <hcworkspace-product-details class="product-details"></hcworkspace-product-details>
       </div>
     </div>
   </div>
   <div class="selector-buttons">
-    <hcworkspace-app-ok-cancel-buttons
+    <hcworkspace-ok-cancel-buttons
       [primaryButtonTextName]="primaryButtonTextName | transloco"
       [secondaryButtonTextName]="secondaryButtonTextName | transloco"
       [primaryButtonEnableState]="enablePrimaryButton"
@@ -23,6 +23,6 @@
       [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
       (primaryMethod)="primaryButtonClick()"
       (secondaryMethod)="secondaryButtonClick()"
-    ></hcworkspace-app-ok-cancel-buttons>
+    ></hcworkspace-ok-cancel-buttons>
   </div>
 </div>

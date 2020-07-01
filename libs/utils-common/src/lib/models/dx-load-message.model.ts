@@ -2,7 +2,7 @@ export class DxLoadMessages {
   constructor(lang: string = 'en-US') {
     this._lang = lang;
 
-    if (this._lang.trim().length === 0) {
+    if(this._lang.trim().length === 0){
       this._lang = 'en-US';
     }
   }
