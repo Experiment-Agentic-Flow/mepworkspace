@@ -245,8 +245,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
+  isCreatePanelViewMode: boolean = false;
+
+  displayCreatePanelView() {
+    this.isCreatePanelViewMode = true;
+  }
+
   onOpenSidePanel() {
     if (this.sidePanel) {
+      this.isCreatePanelViewMode = false;
       this.sidePanel.show();
 
       setTimeout(() => {
@@ -269,6 +276,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
   // TODO: Delete if unused
   onCloseSidePanel() {
+    this.isCreatePanelViewMode = false;
+    this.sidePanel.hide();
     //this.isSidePanel = false;
   }
 
@@ -679,9 +688,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     item.name = PtbItemNames.estimateWbs;
     item.caption = 'Estimate WBS';
     item.icon = 'wbs_type';
-    item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
+   // item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
     this.panelToolbarItems.push(item);
-    item.visible = this.addAttributeEnabled;
+    //item.visible = this.attributeFeatureEnabled;
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.groupSort;

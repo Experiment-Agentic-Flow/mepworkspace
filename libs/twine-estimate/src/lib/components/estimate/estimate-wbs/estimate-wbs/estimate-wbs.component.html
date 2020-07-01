@@ -1,0 +1,29 @@
+<div class="row mt-4">
+  <div class="col">
+    <div *ngFor="let wbsType of allEstimateWbsTypes" class="row mt-1 mb-1 align-items-center">
+      <div class="col pl-2">{{ wbsType.name }}</div>
+      <div id="wbs-more-menu" class="col-auto pl-2">
+        <more-menu id="wbs-more-menu" [items]="moreItems"> </more-menu>
+      </div>
+    </div>
+    <div class="row mt-4" style="float: right">
+      <div class="col">
+        <primary-button
+          id="estimate-create-wbs-button"
+          [text]="'createNew' | transloco | uppercase"
+          [title]="'createNew' | transloco | uppercase"
+          [rightIcon]="false"
+          isButtonMedium="true"
+          height="2.5em"
+          (onButton)="onOpenSidePanel2()">
+        </primary-button>
+      </div>
+    </div>
+  </div>
+</div>
+<!--   
+  <side-panel #sidePanel2 id="sidePanel2" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
+  title="Define Work Breakdown Structure Hierarchy" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
+  [isFocusedClosedButton]="false">
+  <hcworkspace-wbs-create #wbsCreate [notVisible]="true"></hcworkspace-wbs-create>
+  </side-panel> -->
