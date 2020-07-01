@@ -13,9 +13,6 @@ export class ContactsComponent implements OnInit {
   ngOnInit() {
   }
 
-  createNew() {
-  }
-
 }
 
 
