@@ -124,7 +124,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           .subscribe(data => {
             if (flag && data != null) {
               this.attributeFeatureEnabled = data['Twine_Attribute_Section'];
-              this.panelToolbarItems.mustFind(it => it.name == 'estimateWbs').visible = this.attributeFeatureEnabled;
+              this.panelToolbarItems[1].visible = this.attributeFeatureEnabled;
             }
           })
       });
@@ -452,7 +452,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           //assign the saved sort/group details for the selected view
           this.allViewSortInfo = this.viewState.sorts;
 
-          this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.groupSort).disabled = view.name == ViewInfoKeys.Takeoff;
+          this.panelToolbarItems[2].disabled = view.name == ViewInfoKeys.Takeoff;
 
           // For MEPTW-1824, uncomment to see the difference
           /*if (view.name != "empty") {
@@ -710,9 +710,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   private updatePanelToolbarTexts() {
     const prefix = 'estimates.estimate.panelToolbar.'
-    this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.estimateInfo).caption = this.translation.translate(prefix + PtbItemNames.estimateInfo + '.itemCaption');
-    this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.estimateWbs).caption = this.translation.translate(prefix + PtbItemNames.estimateWbs + '.itemCaption');
-    this.panelToolbarItems.mustFind(it => it.name == PtbItemNames.groupSort).caption = this.translation.translate(prefix + PtbItemNames.groupSort + '.itemCaption');
+    this.panelToolbarItems[0].caption = this.translation.translate(prefix + PtbItemNames.estimateInfo + '.itemCaption');
+    this.panelToolbarItems[1].caption = this.translation.translate(prefix + PtbItemNames.estimateWbs + '.itemCaption');
+    this.panelToolbarItems[2].caption = this.translation.translate(prefix + PtbItemNames.groupSort + '.itemCaption');
   }
 
   updateEstimate(prop: string) {
