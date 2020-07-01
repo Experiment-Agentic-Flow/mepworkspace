@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService, LuckinsItemPriceUpdate } from '@hcworkspace/luckinsmodule';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SummaryFacade, PricedItem } from '@hcworkspace/summary';
 import { map } from 'rxjs/operators';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
