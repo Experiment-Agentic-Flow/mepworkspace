@@ -638,7 +638,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   onSelectedTakeOffItem(item: AddEstimateTakeOffItem) {
-      if (item) {
+      if (item && this.takeOffList) {
         this.selectedTakeOffItemIndex = this.takeOffList.indexOf(item);
       }
       else {
