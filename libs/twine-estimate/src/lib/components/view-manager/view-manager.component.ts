@@ -456,7 +456,7 @@ export class ViewManagerComponent extends BaseDropdown {
               if (i < dropdown.children.length) {
                 let index = event.keyCode === Key.Down ? i + 1 : i - 1;
                 let element = dropdownListElements[index] as HTMLElement;
-                if (element && !element.className.includes('disabled')) {
+                if (element && !element.className.includes('disabled') && index >= 0 && index < dropdown.children.length) {
                   element.focus();
                   return;
                 } else {
