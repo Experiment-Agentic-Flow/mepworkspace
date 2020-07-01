@@ -145,6 +145,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSuggestionSelected(selected: SuggestionSelection) {
+    this.unitLogic.errorCode = "";
     const value = this.unitSearchProvider.getSelectedValue(selected);
     this.unitLogic.value = value;
   }
