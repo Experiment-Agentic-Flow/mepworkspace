@@ -32,6 +32,9 @@
       "Unit Costs"
     ]
   },
+  "snackbarText": {
+    "viewUpdate": "View successfully updated."
+  },
   "defaultColumns": {
     "takeoffView": [
       "UniFormat: UniFormat 3 Code",
