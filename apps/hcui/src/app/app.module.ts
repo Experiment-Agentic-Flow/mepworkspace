@@ -39,7 +39,6 @@ import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
-import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { PersistStateService } from './module-services/persist-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
@@ -56,7 +55,7 @@ import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
 import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
-import { ipaddressConfig } from './module-configs/ipaddressConfig';
+import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
@@ -92,6 +91,9 @@ import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import * as env from '../environments/environment';
+import { luckinsConfig } from './module-configs/luckins.config';
+import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -139,6 +141,7 @@ import * as env from '../environments/environment';
     ItemManagerModule.forRoot(itemManagerConfig),
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
+    SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
@@ -149,7 +152,7 @@ import * as env from '../environments/environment';
     PersistModule.forRoot(persistConfig),
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
-    IpaddressModule.forRoot(ipaddressConfig),
+    IpaddressModule.forRoot(ipAddressConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('customer', customerReducer, {initialState: initialStateCust}),
