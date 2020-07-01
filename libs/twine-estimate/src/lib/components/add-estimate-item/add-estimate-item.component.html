@@ -114,7 +114,7 @@
         </div>
         <!-- Attributes & Buttons -->
         <div class="row h-50">
-          <div class="col h-100 pt-3">
+          <div class="col h-100 pt-3" (click)="removeFocusOfTakeoff()">
             <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="row pb-3">
             <!-- <div class="row pb-3"> -->
               <div class="col title attributes-title">
@@ -143,7 +143,7 @@
                 <div class="col d-flex justify-content-end align-items-center">
                   <secondary-button id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
                     [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true"
-                    (onButton)="onCancelAddItems()" style="margin-right: 8px"></secondary-button>
+                    (onButton)="onCancelAddItems()" (keyup)="removeFocusOfTakeoff()" style="margin-right: 8px"></secondary-button>
                   <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
                     [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="addButtonDisabled"
                     (onButton)="onAddTakeOffItems()">

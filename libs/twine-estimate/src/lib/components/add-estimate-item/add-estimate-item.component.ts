@@ -785,4 +785,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.estimateCostLibraryChanged(this.addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter, true);
     }
   }
+
+  removeFocusOfTakeoff(){
+    this.takeOffList.map(x=> x.isRowSelected = false);
+  }
 }
