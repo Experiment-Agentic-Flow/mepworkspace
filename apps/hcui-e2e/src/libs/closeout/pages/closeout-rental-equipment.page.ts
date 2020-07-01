@@ -1,5 +1,5 @@
 import { browser, by, element, ElementFinder } from 'protractor/built';
-import { CommonGridsPage } from '../../common/pages/common-grids-page.page';
+import { CommonGridsPage } from '../../common/pages/common-grids.page';
 
 export class UKGridColumns {
   Description = "equipment";
