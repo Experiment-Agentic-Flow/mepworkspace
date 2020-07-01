@@ -213,6 +213,13 @@ export class Transition {
         return this._mepEstimateDto;
     }
 
+    updateMepEstimateName() {
+        this._mepEstimateDto.name = this._estimate.name;
+        if (this.estimateViewManager.estimateDataAccess) {
+            this.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+        }
+    }
+
     updateMepEstimatePayload() {
         this._estimate.toDto(this._mepEstimateDto);
         if (this.estimateViewManager.estimateDataAccess) {

@@ -27,6 +27,7 @@ export class TakeoffItemsComponent implements OnInit {
   @Input() items: AddEstimateTakeOffItem[];
   @Input() index: number;
   @Output() takeOffItemRemoveEvent = new EventEmitter<AddEstimateTakeOffItem>();
+  @Output() takeOffItemSelectedEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   focused = false;
   consts = TakeOffItemsComponentConsts;
@@ -84,6 +85,7 @@ export class TakeoffItemsComponent implements OnInit {
     if (this.items)
       this.items.forEach(i => {if (i.isRowSelected) i.isRowSelected = false;});
     item.isRowSelected = true;
+    this.takeOffItemSelectedEvent.emit(item);
   }
 
   onItemFocus() {

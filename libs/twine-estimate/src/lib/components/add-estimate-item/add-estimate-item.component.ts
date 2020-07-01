@@ -36,8 +36,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   @Input() estimateId: string;
 
-  @Output() cancelClicked = new EventEmitter();
+  @Output() cancelClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
+  @Output() selectedTakeOffItemEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   loaded = false;
   costLibraryItems: AddEstimateTakeOffItem[] = [];
@@ -65,6 +66,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
   allWbsDtos$: Observable<WbsDto[]>;
+  selectedTakeOffItemIndex: number = -1;
 
   //---------for Drag and Drop---------
   draggedData: AddEstimateTakeOffItem;
@@ -103,7 +105,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
       this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null && (
         // Include all estimate WBSes for now; project-specific only in the future
-        wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate
+        // Commented out estimate type for 6/29 release to staging
+        // BP team: Please use feature flag when picking up Estimate WBS story
+        wt.wbsTypeClient == WbsTypeClients.system //|| wt.wbsTypeClient == WbsTypeClients.estimate
       ));
       this.allWbsTypes = allWbsTypes;
 
@@ -434,12 +438,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // }
 
   updateSelectedAttributes() {
+    /* This only includes. We must both include or exclude this.attributes based on contents of this.attributeWbsTypeIds
     if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
       this.attributeWbsTypeIds.forEach(tid => {
         let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
         if (attr) {
           attr.included = true;
         }
+      });
+    }
+    */
+
+    if (this.attributes) {
+      this.attributes.forEach( a => {
+        a.included = this.attributeWbsTypeIds && this.attributeWbsTypeIds.includes(a.wbsType.id);
       });
     }
   }
@@ -456,8 +468,22 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.attributesCount = c;
   }
 
+  updateAttributeWbsTypeIds() {
+    let index = 0;
+
+    this.attributes.forEach(choice => {
+      if (choice.included) {
+        this.attributeWbsTypeIds[index] = choice.wbsType.id;
+        ++index;
+      }
+    });
+
+    this.attributeWbsTypeIds.splice(index);
+  }
+
   handleClickAttribute(index) {
     this.attributes[index].included = !this.attributes[index].included;
+    this.updateAttributeWbsTypeIds();
     this.updateSelectedAttributesCount();
     this.showAttributeChoices = false;
   }
@@ -473,18 +499,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   addItemToTakeOff(items: AddEstimateTakeOffItem[]) {
-    //comment out for bugfix/MEPTW-1796 - the item code should be copied as is
-    //let code = '';
-    //if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
-    //  code = this.selectedEstimateWbsItem.code.trim() + ':'
-    //}
+    //revoked the changes (comment out for bugfix/MEPTW-1796 - the item code should be copied as is).
+    //According to the requirement on takeoff panel should have both  WBS minor code and CL item code separated by a Colon.
+    //Instead for bugfix/MEPTW-1796, made changes in estimate component to display only CL item code.
+    let code = '';
+    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
+     code = this.selectedEstimateWbsItem.code.trim() + ':'
+    }
 
     this.takeOffList.push(
       ...items.map(item => {
         let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
           ...item,
-          id: Guid.create().toString()
-          //code: `${code}${item.code}`.trim()  //commenting out for MEPTW-1796
+          id: Guid.create().toString(),
+          code: `${code}${item.code}`.trim()
         });
         result.descriptionLogic.setInitialValue(result.description);
         return result;
@@ -604,8 +632,29 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   getRemovedTakeOffItem(item: AddEstimateTakeOffItem) {
     if (item) {
+      //if you delete the selected row, there is no row selected
+      if (item.isRowSelected)
+        this.selectedTakeOffItemIndex = -1;
       this.takeOffList.remove(item);
     }
+  }
+
+  onSelectedTakeOffItem(item: AddEstimateTakeOffItem) {
+      if (item && this.takeOffList) {
+        this.selectedTakeOffItemIndex = this.takeOffList.indexOf(item);
+      }
+      else {
+        this.selectedTakeOffItemIndex = -1;
+      }
+  }
+
+  onRemoveAttribute(wbsTypeId: string) {
+    this.attributeWbsTypeIds.remove(wbsTypeId);
+    console.log(this.attributeWbsTypeIds);
+
+    this.updateSelectedAttributes();
+    this.updateSelectedAttributesCount();
+    console.log("removed this attribute", wbsTypeId);
   }
 
   onKeyDownSelectedTakeOffItems(event: KeyboardEvent, index: number) {
@@ -661,6 +710,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.okClicked.emit([this.takeOffList, this.attributeWbsTypeIds]);
       this.takeOffList = [];
     }
+  }
+
+  onCancelAddItems() {
+    this.cancelClicked.emit([null, this.attributeWbsTypeIds]);
   }
 
   get addButtonDisabled() {

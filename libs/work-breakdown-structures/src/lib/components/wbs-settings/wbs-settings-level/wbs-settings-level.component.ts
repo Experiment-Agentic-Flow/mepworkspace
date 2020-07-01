@@ -81,8 +81,7 @@ export class WbsSettingsLevelComponent {
     return true;
   }
 
-  hierarchyLevelFocusOut(event: FocusEvent) {
-    if (event != null) {
+  hierarchyLevelFocusOut() {
       if (!this.hierarchyLevel.nameLogic.hasValue) {
         this.hierarchyLevel.nameLogic.setValueDirect(this.translation.translate<string>('wbs.settingLevel.settingLevelValue', { value: this.hierarchyLevel.levelNo}));
         this.validateHierarchyLevelBlur();
@@ -98,6 +97,5 @@ export class WbsSettingsLevelComponent {
       }
 
       this.saveHierarchy.emit();
-    }
   }
 }
