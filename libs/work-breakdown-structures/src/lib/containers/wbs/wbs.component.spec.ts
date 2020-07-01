@@ -514,7 +514,17 @@ describe('WbsComponent', () => {
     //We are testing if this function sorts correctly.
     //This function is called from ngOnInit.
     component.wbses = component.formWbses(all);
+    //added below lines for code coverage
+    let wbst = new WbsTypeDto();
+    wbs.id = undefined;
+    wbs.name = 'test 1';
 
+    let wbsType=[]
+    wbsType.push(WbsTypeVM.fromDto(wbst));
+    let wbsVM=[];
+    wbsVM.push(WbsVM.fromDto(wbs, wbsType));
+    let wbsHierarchies= WbsVM.buildHierarchy(wbsType,wbsVM);
+    
     //sorting by code then name, this is the order we should get:
     //component.wbses.forEach(w => console.log(w.code + " " + w.name));
     expect(component.wbses[0].wbs.id).toBe("6");

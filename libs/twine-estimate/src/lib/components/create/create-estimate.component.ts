@@ -21,7 +21,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   };
 
   name: TextInputLogic = new TextInputLogic();
-  // Uncomment when ready
   size: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
 
   unitLogic: TextInputLogic;
@@ -77,12 +76,12 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       }
     })
 
-    this.unitsFacade.allUnits$.subscribe(units => {
+    this.unitsFacade.allUnitOfMeasureAndMetadata$.subscribe(units => {
       if (units) {
-        this.unitSearchProvider.setItems(units);
+        this.unitSearchProvider.setItems(units.uom);
         this.unitSearchProvider.reloadSuggestions();
 
-        const sqft = units.firstOrDefault(u => u.unit == "sqft");
+        const sqft = units.uom.firstOrDefault(u => u.unit === "sqft");
         if (sqft) {
           this.unitLogic.value = sqft.unit;
         }
@@ -114,7 +113,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     })
 
     this.estimatesFacade.loadAll();
-    this.unitsFacade.loadAllUnits();
+    this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
   }
 
   ngOnDestroy() {
@@ -160,23 +159,37 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   validateNameKey(): boolean {
-    if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength)) {
-      return false;
-    }
-    return TextInputValidator.clearErrorCode(this.name);
+    return EstimateValidator.validateNameKey(this.name, this.consts.name.maxLength);
   }
 
   validateNameBlur(): boolean {
-    if (!TextInputValidator.validateRequired(this.name)) {
+    return EstimateValidator.validateNameBlur(this.name, this.estimates);
+  }
+
+  validateProjectSizeKey(): boolean {
+    return EstimateValidator.validateProjectSizeKey(this.size, this.consts.projectSize.maxLength);
+  }
+}
+
+export class EstimateValidator {
+  static validateNameKey(name: TextInputLogic, maxLength: number): boolean {
+    if (!TextInputValidator.validateMaxLength(name, maxLength)) {
+      return false;
+    }
+    return TextInputValidator.clearErrorCode(name);
+  } 
+
+  static validateNameBlur(name: TextInputLogic, estimates: MEPEstimateDto[]): boolean {
+    if (!TextInputValidator.validateRequired(name)) {
       return false;
     }
 
-    this.name.value = this.name.value.trim();
+    name.value = name.value.trim();
 
-    if (this.estimates && this.name.dirty) {
-      const lower = this.name.value.toLocaleLowerCase();
-      if (this.estimates.any(p => p.name.toLocaleLowerCase() === lower)) {
-        this.name.errorCode = 'estimateAlreadyExists';
+    if (estimates && name.dirty) {
+      const lower = name.value.toLocaleLowerCase();
+      if (estimates.any(p => p.name.toLocaleLowerCase() === lower)) {
+        name.errorCode = 'estimateAlreadyExists';
         return false;
       }
     }
@@ -184,20 +197,20 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   //Assumption of project size field validation because its pretty similar to the project fields
-  validateProjectSizeKey(): boolean {
-    if (this.size && this.size.hasChanges && this.size.value && this.size.value.length > 0) {
+  static validateProjectSizeKey(size: TextInputLogic, maxLength: number): boolean {
+    if (size && size.hasChanges && size.value && size.value.length > 0) {
       // Allow digits, commas, periods only
       // TODO: LOC , and . for EU
-      if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
-        this.size.errorCode = "fieldMustBeNumeric";
+      if (size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
+        size.errorCode = "fieldMustBeNumeric";
         return false;
       }
-      if (this.size.value.length > this.consts.projectSize.maxLength) {
-        this.size.errorCode = "fieldMustBeFewerChars";
-        this.size.errorArgs = { maxLength: this.consts.projectSize.maxLength };
+      if (size.value.length > maxLength) {
+        size.errorCode = "fieldMustBeFewerChars";
+        size.errorArgs = { maxLength: maxLength };
         return false;
       }
     }
-    return TextInputValidator.clearErrorCode(this.size);
+    return TextInputValidator.clearErrorCode(size);
   }
 }

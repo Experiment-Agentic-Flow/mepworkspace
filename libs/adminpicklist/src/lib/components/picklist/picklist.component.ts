@@ -5,9 +5,10 @@ import { DxFormComponent, DxButtonComponent } from 'devextreme-angular';
 import { ToastService } from '@hcworkspace/utils-common';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { takeWhile, take } from 'rxjs/operators';
+import { takeWhile, take, map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/content-data';
 import { MeasurementSystem, SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, Discriminator, RegionIndustryOption, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { combineLatest } from 'rxjs';
 
 class SystemData implements SystemViewModel {
   id: string;
@@ -98,22 +99,27 @@ export class PicklistComponent implements OnInit, OnDestroy {
       name: "UK",
       region: Discriminator.UK,
       industry: DiscriminatorIndustry.Mechanical
-    }, 
+    },
     {
       name: "US: Mechanical",
       region: Discriminator.US,
       industry: DiscriminatorIndustry.Mechanical
-    }, 
+    },
     // UK: Electrical is not a thing yet
     // {
     //   name: "UK: Electrical",
     //   region: Discriminator.UK,
     //   industry: DiscriminatorIndustry.Electrical
-    // }, 
+    // },
     {
       name: "US: Electrical",
       region: Discriminator.US,
       industry: DiscriminatorIndustry.Electrical
+    },
+    {
+      name: "CH",
+      region: Discriminator.CH,
+      industry: DiscriminatorIndustry.Mechanical
     }
   ];
   selectedDiscriminator: RegionIndustryOption;
@@ -152,9 +158,9 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   setDataSource() {
-    const filterExpression = this.selectedDiscriminator ? 
-      ([ ['discriminator', '=', this.selectedDiscriminator.region], 
-        "and", ['industry', '=', this.selectedDiscriminator.industry] ]) 
+    const filterExpression = this.selectedDiscriminator ?
+      ([ ['discriminator', '=', this.selectedDiscriminator.region],
+        "and", ['industry', '=', this.selectedDiscriminator.industry] ])
       : undefined;
     this.systemsDataSource = new DataSource({
       store: new ArrayStore({
@@ -191,7 +197,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onPublishNUD() {
-    const filteredPicklist = this.allpicklists.filter(item => item.discriminator === this.selectedDiscriminator.region 
+    const filteredPicklist = this.allpicklists.filter(item => item.discriminator === this.selectedDiscriminator.region
       && item.industry == this.selectedDiscriminator.industry);
 
     if (filteredPicklist.length === 0) {
@@ -239,9 +245,12 @@ export class PicklistComponent implements OnInit, OnDestroy {
     data.delete = false;
     data.jobItem = this.newSystem.jobItem;
 
-    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => {
-      data.discriminator = result ? Discriminator.UK : Discriminator.US;
-    });
+    combineLatest([this.contentDataStateService.isUkLicense$, this.contentDataStateService.isCHLicense$])
+      .pipe(
+        take(1),
+        map(([isUkLicense, isChLicense]) => {
+          data.discriminator = isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US);
+    })).subscribe();
 
     this.isPopupVisible = false;
     if (!this.systems) {

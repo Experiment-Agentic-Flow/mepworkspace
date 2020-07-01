@@ -35,8 +35,8 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private itemsService: ItemService, 
-    private contentDataStateService: StateService, 
+  constructor(private itemsService: ItemService,
+    private contentDataStateService: StateService,
     translocoService: TranslocoService) {
     this.translationSystems = translocoService.translateObject('systems');
     this.submitButtonOptions.text = this.translationSystems.saveSystem;
@@ -44,7 +44,7 @@ export class SystemselectorComponent implements OnInit {
 
   ngOnInit() {
     this.initUomOptions();
-    
+
     this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x => {
       this.defaultMeasurementSystem = x[0].measurementSystem;
          this.selectBox.open();
@@ -80,14 +80,18 @@ export class SystemselectorComponent implements OnInit {
       const uomNewSystem = this.defaultMeasurementSystem;
 
       let isUkLicense = false;
+      let isCHLicense = false;
+
       this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => isUkLicense = result);
+      this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(result => isCHLicense = result);
+
 
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
         id: Guid.create().toString(),
         context: ContextSetting.Estimate,
         estimateId: '',
         name: name,
-        color: "", 
+        color: "",
         createdDate: null,
         modifiedDate: null,
         delete: false,
@@ -96,16 +100,16 @@ export class SystemselectorComponent implements OnInit {
         jobItem: false,
         measurementSystem: uomNewSystem,
         originalSeedSystemId: null,
-        discriminator: isUkLicense ? Discriminator.UK : Discriminator.US
+        discriminator: isUkLicense ? Discriminator.UK : (isCHLicense ? Discriminator.CH : Discriminator.US)
       }
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
     }
-    
+
 
     return { id: Guid.create().toString(), name: name, tag: true };
   }
 
 
-  
+
 }
