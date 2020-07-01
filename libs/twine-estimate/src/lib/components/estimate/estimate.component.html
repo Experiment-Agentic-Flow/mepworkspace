@@ -58,7 +58,7 @@
       <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
         <twine-spreadsheet #spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
-        <!-- <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
+        <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
           [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
           [isFocusedClosedButton]="false" [focusOutHide]="true">
           <ng-container [ngSwitch]="selectedPanelToolbarName">
@@ -71,15 +71,6 @@
               [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
             </hcworkspace-group-sort-panel>
           </ng-container>
-        </side-panel> -->
-        <!-- Uncomment above and remove below side panel once 1 June 2020 stage push done -->
-        <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
-          title="{{tl('panelToolbar.groupSort.panelTitle')}}" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
-          [isFocusedClosedButton]="false" [focusOutHide]="true">
-          <hcworkspace-group-sort-panel [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
-            (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
-            [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
-          </hcworkspace-group-sort-panel>
         </side-panel>
       </div>
       <div class="col-auto" *ngIf="addAttributeEnabled">
