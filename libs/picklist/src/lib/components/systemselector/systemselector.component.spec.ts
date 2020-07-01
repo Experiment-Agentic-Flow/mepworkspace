@@ -30,7 +30,8 @@ describe('SystemselectorComponent', () => {
     }
 
     contentDataStateServiceStub = <any>{
-      isUkLicense$: of()
+      isUkLicense$: of(),
+      isCHLicense$: of()
     };
 
     itemServiceStub = <any>{
@@ -148,6 +149,7 @@ describe('SystemselectorComponent', () => {
     it('should set the discriminator to US based on the feature flag for a new system created', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isUkLicense$ = of(false);
+      stateService.isCHLicense$ = of(false);
       component.newSystem = { name: 'system discriminator' };
 
       component.form = <any>{ instance: { resetValues() { } } };
@@ -157,11 +159,12 @@ describe('SystemselectorComponent', () => {
       component.onAddNewItem("System Name");
 
       expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
-    })
+    });
 
     it('should set the discriminator to UK based on the feature flag for a new system created', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isUkLicense$ = of(true);
+      stateService.isCHLicense$ = of(false);
       component.newSystem = { name: 'system discriminator' };
 
       component.form = <any>{ instance: { resetValues() { } } };
@@ -171,7 +174,22 @@ describe('SystemselectorComponent', () => {
       component.onAddNewItem("System Name");
 
       expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
-    })
+    });
+
+    it('should set the discriminator to CH based on the feature flag for a new system created', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUkLicense$ = of(false);
+      stateService.isCHLicense$ = of(true);
+      component.newSystem = { name: 'system discriminator' };
+
+      component.form = <any>{ instance: { resetValues() { } } };
+
+      const spyEmit = spyOn(component.systemSelected, 'emit')
+
+      component.onAddNewItem("System Name");
+
+      expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.CH }));
+    });
   });
 
 

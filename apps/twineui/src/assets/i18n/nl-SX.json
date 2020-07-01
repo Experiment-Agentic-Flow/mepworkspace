@@ -410,6 +410,7 @@
         "searchTextPlaceholder": "nl - search or explore available fields"
       },
       "groupSort": {
+        "manageGroup": "nl - Manage Group/Sort",
         "addGroupSort": "nl - Add Group/Sort",
         "noSortApplied": "nl - No Sort/Group Applied",
         "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
