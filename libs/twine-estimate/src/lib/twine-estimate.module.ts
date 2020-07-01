@@ -35,6 +35,8 @@ import { ViewPopupComponent } from './components/view-popup/view-popup.component
 import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './components/estimate/group-sort/group-sort-row/group-sort-row.component';
 import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
+import { PanelToolbarComponent } from './components/estimate/panel-toolbar.component';
+import { EstimateInfoComponent } from './components/estimate/estimate-info.component';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
@@ -80,7 +82,9 @@ export const estimatingRoutes: Route[] = [
     GroupSortPanelComponent,
     GroupSortRowComponent,
     ViewPopupComponent,
-    SpreadsheetComponent
+    SpreadsheetComponent,
+    PanelToolbarComponent,
+    EstimateInfoComponent
   ]
 })
 export class TwineEstimateModule {

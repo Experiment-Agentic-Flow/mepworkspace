@@ -115,16 +115,11 @@
         <!-- Attributes & Buttons -->
         <div class="row h-50">
           <div class="col h-100 pt-3">
-            <!--<div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="row pb-3">-->
-              <div class="row pb-3">
-                <div class="col title attributes-title">
-                  <i class="ticons ticons-model_tree"></i>
-                  {{tl('attributes', {count: attributesCount})}}
-                </div>
-                <div class="col-auto title add-attributes-title">
-                  <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)">+
-                    {{tl('addAttribute')}}</a>
-                </div>
+            <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="row pb-3">
+            <!-- <div class="row pb-3"> -->
+              <div class="col title attributes-title">
+                <i class="ticons ticons-model_tree"></i>
+                {{tl('attributes', {count: attributesCount})}}
               </div>
               <div class="col float-right attributes-choices position-relative" [style.height]="'calc(100% - 80px)'" *ngIf="showAttributeChoices">
                 <div class="row" *ngFor="let attribute of attributes; let i = index;">
@@ -154,7 +149,7 @@
                   </primary-button>
                 </div>
               </div>
-            <!--</div>-->
+            </div>
           </div>
         </div>
       </div>
