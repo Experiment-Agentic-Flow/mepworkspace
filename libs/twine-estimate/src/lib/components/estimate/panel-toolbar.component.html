@@ -1,10 +1,11 @@
-<div class="panel-toolbar" [style.width]="expanded?'160px':'40px'">
-    <!-- TODO: Use icon button -->
-    <i class="chevron" [ngClass]="'ticons ticons-' + (expanded? 'chevron_right':'chevron_left')" tabindex="0" 
-        (click)="toolbarClick('toggle')" click-on-enter-or-space></i>
-    <div *ngFor="let item of visibleItems" class="centerVertical" tabindex="{{item.disabled?-1:0}}" [style.outline]="item.disabled?'0':'1'"
+<div class="panel-toolbar" [style.width]="expanded?'165px':'45px'">
+    <div class="columnIcon">
+        <icon-button [id]="'ptb-chevron'" fontIcon="true" [icon]="expanded? 'chevron_right':'chevron_left'" (onButton)="toolbarClick('toggle')"></icon-button>
+    </div>
+
+    <div *ngFor="let item of visibleItems" class="centerVertical columnIcon" [ngClass]="[item.selected? 'selected': '']"
         (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
-        <i [ngClass]="['ticons ticons-' + item.icon, item.disabled? 'columnIcon-disabled':'columnIcon', item.selected? 'selected': '']"></i>
+        <icon-button [id]="'ptb-' + item.name" fontIcon="true" [icon]="item.icon" [disabled]="item.disabled"></icon-button>
         <div *ngIf="expanded" [ngClass]="item.disabled?'panel-toolbar-text-disabled':'panel-toolbar-text'">{{item.caption}}</div>
     </div>
 </div>
