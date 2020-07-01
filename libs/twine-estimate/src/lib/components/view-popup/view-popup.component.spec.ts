@@ -1,8 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { ViewPopupComponent } from './view-popup.component';
 import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
@@ -16,7 +15,7 @@ describe(ViewPopupComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, TwineCommonModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, RouterTestingModule, TwineCommonModule, TranslocoTestingModule],
       declarations:[ViewPopupComponent]
     }).compileComponents();
   }));

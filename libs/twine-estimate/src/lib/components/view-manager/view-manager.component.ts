@@ -2,19 +2,19 @@ import { Component, Input, EventEmitter, Output, SimpleChanges, ViewChild } from
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { takeUntil, filter } from "rxjs/operators";
-import { Subject } from "rxjs";
+import { takeUntil, filter } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 import { BsBaseItem, BaseDropdown, DropdownItem, SearchComponent } from '@hcworkspace/twine-libraries';
 import { MoreKeys } from '@hcworkspace/twine-libraries';
-import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData } from "../estimate/spreadsheet/view/ViewInfo";
+import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData } from '../estimate/spreadsheet/view/ViewInfo';
 
 @Component({
   selector: 'view-manager',
   templateUrl: './view-manager.component.html',
   styleUrls: [
-    './view-manager.component.scss', 
-    '../../../../../twine-libraries/src/lib/common/BaseDropdown.css', 
+    './view-manager.component.scss',
+    '../../../../../twine-libraries/src/lib/common/BaseDropdown.css',
     '../../../../../twine-libraries/src/lib/common/BsComboBoxComponent.css'
   ]
 })
@@ -61,18 +61,20 @@ export class ViewManagerComponent extends BaseDropdown {
   }
 
   private _edited: boolean = false;
-  get edited() { return this._edited; }
+  get edited() {
+    return this._edited;
+  }
   @Input() set edited(value: boolean) {
     this._edited = value;
     this.updateVisibleSubItems();
   }
-  
+
   // Copied from combo-box
   focused = false;
 
   // May follow simple-text-input's
   get borderBottom() {
-    return this.focused? '2px solid #009AD9' : 'none';
+    return this.focused ? '2px solid #009AD9' : 'none';
   }
 
   private unsubscribe = new Subject<void>();
@@ -89,7 +91,7 @@ export class ViewManagerComponent extends BaseDropdown {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.initSubMenuItems();
-    });
+      });
   }
 
   ngOnInit() {
@@ -147,7 +149,8 @@ export class ViewManagerComponent extends BaseDropdown {
       if (this.itemsSource.length > 0) {
         let first = this.itemsSource[0];
         if (!this.textPath || !this.keyPath) throw 'textPath and keyPath are required';
-        if (!first.hasOwnProperty(this.textPath) || !first.hasOwnProperty(this.keyPath)) throw `Properties ${this.textPath} and ${this.keyPath} not found`;
+        if (!first.hasOwnProperty(this.textPath) || !first.hasOwnProperty(this.keyPath))
+          throw `Properties ${this.textPath} and ${this.keyPath} not found`;
 
         this.itemsSource.forEach((src: ViewInfo) => {
           let item = new ViewItem(src.name);
@@ -170,8 +173,10 @@ export class ViewManagerComponent extends BaseDropdown {
         this.takeoffItem = itTakeoff;
       }
 
-      this.items.filter(it => it.type === ViewInfoType.TrimbleSupplied && it.key !== ViewInfoKeys.Takeoff).forEach(it => section.items.push(it));
-      
+      this.items
+        .filter(it => it.type === ViewInfoType.TrimbleSupplied && it.key !== ViewInfoKeys.Takeoff)
+        .forEach(it => section.items.push(it));
+
       const temp = this.items.filter(it => it.type === ViewInfoType.User);
       if (temp.length) {
         section = this.findCreateUserViewSection();
@@ -215,10 +220,19 @@ export class ViewManagerComponent extends BaseDropdown {
       this.itemClicked(item);
       $(`#${this.id}List`).dropdown('toggle');
     }
+    if (event.keyCode === Key.Up) {
+      if (document.activeElement.id === 'takeoff-list') {
+        document.getElementById('search-input').focus();
+      }
+    }
   }
 
   onFocusOut(event: FocusEvent) {
-    if ((!event || event.relatedTarget === null || !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement))) {
+    if (
+      !event ||
+      event.relatedTarget === null ||
+      !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement)
+    ) {
       this.focused = false;
       this.focusout.emit();
     } else {
@@ -232,7 +246,7 @@ export class ViewManagerComponent extends BaseDropdown {
 
   onFocus() {
     // Reset
-    this.viewSections.forEach(vs => vs.isExpanded = false);
+    this.viewSections.forEach(vs => (vs.isExpanded = false));
     if (this.showingSubMenu) {
       this.doToggleSubMenu();
       this.showingSubMenu = false;
@@ -252,13 +266,13 @@ export class ViewManagerComponent extends BaseDropdown {
     }
     section.isExpanded = !section.isExpanded;
   }
-  
+
   private findSelected(value: any) {
     // Doesn't handle undefined/unfound value
     if (value && this.items && this.items.length > 0) {
       let key = this.keyPath ? value[this.keyPath] : value;
 
-      let selectedItem = this.items.find(i => i.key == key)
+      let selectedItem = this.items.find(i => i.key == key);
 
       if (selectedItem) {
         // Why not =???
@@ -291,11 +305,14 @@ export class ViewManagerComponent extends BaseDropdown {
   private updateVisibleSubItems() {
     if (this.subMenuItems.length > 0) {
       // TODO: In future, logic to show sub-items based on user's role, estimate's project and project permissions
-      this.findsubMenu(ViewInfoKeys.Save).visible =   this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(ViewInfoKeys.Save).visible =
+        this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(ViewInfoKeys.SaveAs).visible = this.edited && this._selectedItem !== undefined;
-      this.findsubMenu(ViewInfoKeys.Rename).visible = !this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
-      this.findsubMenu(MoreKeys.Delete).visible =     this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
-      this.findsubMenu(MoreKeys.Duplicate).visible =  !this.edited;
+      this.findsubMenu(ViewInfoKeys.Rename).visible =
+        !this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(MoreKeys.Delete).visible =
+        this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+      this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
     }
   }
 
@@ -307,7 +324,7 @@ export class ViewManagerComponent extends BaseDropdown {
       e.stopPropagation();
       e.preventDefault();
     }
-    
+
     this.showingSubMenu = !this.showingSubMenu;
   }
 
@@ -378,36 +395,78 @@ export class ViewManagerComponent extends BaseDropdown {
 
   // Search
   searchStyle: { [key: string]: string } = {
-    'height': '100%', 'padding': '0  1.0em'
-  }
+    height: '100%',
+    padding: '0  1.0em'
+  };
 
   isSearching = false;
 
   onSearching(input: string) {
     this.isSearching = true;
     const lo = input.toLocaleLowerCase();
-    this.items.forEach(it => it.visible = it.text.toLocaleLowerCase().indexOf(lo) != -1);
+    this.items.forEach(it => (it.visible = it.text.toLocaleLowerCase().indexOf(lo) != -1));
   }
 
   onSearchCleared() {
     this.isSearching = false;
-    this.items.forEach(it => it.visible = true);
+    this.items.forEach(it => (it.visible = true));
   }
 
   toggleMenu() {
     this.search.input = '';
   }
-  
-  onKeyUpSearch(event: KeyboardEvent) {
-    if (document.activeElement.id === 'search-input') {
+
+  onKeyDownSearch(event: KeyboardEvent) {
+    if (document.activeElement.id === 'search-input' || document.activeElement.localName === 'search') {
       if (event.keyCode === Key.Up) {
         document.getElementById('manage-view').focus();
       } else if (event.keyCode === Key.Down) {
         if (this.isSearching) {
-          let elem = document.querySelector("#search-result a:first-of-type") as HTMLElement;
+          let elem = document.querySelector('#search-result a:first-of-type') as HTMLElement;
           if (elem) elem.focus();
         } else {
           document.getElementById('takeoff-list').focus();
+        }
+      }
+    }
+  }
+
+  onKeyDownManageView(event: KeyboardEvent) {
+    if (document.activeElement.id === 'manage-view') {
+      if (event.keyCode === Key.Down) {
+        document.getElementById('search-input').focus();
+      }
+    }
+  }
+
+  //keyboard navigation for manage view submenu
+  onKeyDownSubMenu(event: KeyboardEvent) {
+    //the dropdown collpases on clicking down/up arrow on submenu items which is the default behaviour of bootstrap dropdown. so added below line to stop propagation.
+    event.stopImmediatePropagation();
+    if (event.keyCode === Key.Down || event.keyCode === Key.Up) {
+      let dropdown= document.getElementById('subMenu');
+      let dropdownListElements = document.getElementsByClassName('dropdown-item useEllipses centerVertical');
+      if (dropdownListElements && dropdown.children.length > 0) {
+        for (let i = 0; i < dropdown.children.length; i++) {
+          let dropdownElement = dropdownListElements[i] as HTMLElement;
+          if (dropdownElement.id == document.activeElement.id) {
+            if (document.activeElement.id === dropdownListElements[0].id && event.keyCode === Key.Up) {
+              document.getElementById('manage-view').focus();
+            } else {
+              if (i < dropdown.children.length) {
+                let index = event.keyCode === Key.Down ? i + 1 : i - 1;
+                let element = dropdownListElements[index] as HTMLElement;
+                if (element && !element.className.includes('disabled')) {
+                  element.focus();
+                  return;
+                } else {
+                  if ((index == 0 || index == 1) && event.keyCode === Key.Up) {
+                    document.getElementById('manage-view').focus();
+                  }
+                } 
+              }
+            }
+          }
         }
       }
     }
@@ -427,7 +486,7 @@ class ViewSection {
   hovering = false;
   focused = false;
   get backColor(): string {
-    return (this.isExpanded || !this.focused && !this.hovering)? 'white' : '#e2e2e7';
+    return this.isExpanded || (!this.focused && !this.hovering) ? 'white' : '#e2e2e7';
   }
 }
 

@@ -71,14 +71,14 @@ describe('SearchPanelComponent', () => {
 
       componentCreatorService.loadComponent = jasmine
         .createSpy('loadComponent')
-        .and.returnValue(of(<any>{ searchTermChange: of('search-term'), clearSearch: of('clear') }));
+        .and.returnValue(of(<any>{ searchTermChange: of('search-term') }));
 
       component.ngOnInit();
 
       expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
     });
 
-    it('should clear the search', () => {
+    it('should cancel the search when the user has selected to clear the results', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;

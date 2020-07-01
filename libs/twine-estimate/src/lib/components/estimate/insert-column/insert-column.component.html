@@ -17,7 +17,7 @@
       <div class="col h-100 p-3" style="background-color: #EAEAEF;">
         <div class="card mb-2">
           <div class="card-body p-0 pl-3">
-            <text-input [id]="'searchTextInput'" [placeHolder]="tl('searchTextPlaceholder')"
+            <text-input #searchTextInput [id]="'searchTextInput'" [placeHolder]="tl('searchTextPlaceholder')"
               [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true"
               [leftIcon]="'search'" [leftIconFontSize]="20">

@@ -1,6 +1,7 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Attribute } from '../models/attribute';
 import { WbsDto } from '@hcworkspace/twine-persist';
+import { AddEstimateTakeOffItem } from '@hcworkspace/twine-estimate';
 
 @Component({
   selector: 'wbs-attribute',
@@ -11,10 +12,65 @@ export class AttributeComponent implements OnInit {
 
     @Input() attribute: Attribute;
     @Input() allWbsDtos: WbsDto[];
+    @Input() takeoffItems: AddEstimateTakeOffItem[];
+    @Output() removeAttributeEvent = new EventEmitter<string>();
+
+    private _selectedTakeOffItem: AddEstimateTakeOffItem;
+
+    @Input() set selectedTakeOffItemIndex(index: number) {
+        if (this.takeoffItems && index >= 0 && index < this.takeoffItems.length) {
+            this._selectedTakeOffItem = this.takeoffItems[index];
+        }
+        else {
+            this._selectedTakeOffItem = undefined;
+        }
+
+        this.reset();
+
+        if (this._selectedTakeOffItem) {
+            let bottomWbsType = this.attribute.wbsTypeHierarchy.last();
+            let assignedWbsId = this._selectedTakeOffItem.workBreakDownIds[bottomWbsType.code];
+            if (assignedWbsId) {
+                let assignedWbs = this.allWbsDtos.find(w=>w.id == assignedWbsId);
+                if (assignedWbs) {
+                    //rebuild the drilled path and bookmarks, and display the selected bottom level wbs in the text input box
+                    let wbs = assignedWbs;
+                    this.filterText = wbs.code + " " + wbs.name;
+                    let level = this.attribute.wbsTypeHierarchy.length;
+                    while (wbs && level) {
+                        --level;
+                        this.attribute.drilledWbsItems[level] = wbs;
+
+                        let breadcrumb = new Breadcrumb();
+                        breadcrumb.wbsItem = wbs;
+                        breadcrumb.text = "";
+                        if (level)
+                            breadcrumb.text += " > ";
+                        breadcrumb.text += wbs.code + " " + wbs.name;
+                        this.breadcrumbs[level] = breadcrumb;
+
+                        wbs = this.allWbsDtos.find( w => w.id == wbs.parentWorkBreakDownId);
+                    }
+                }
+            }
+        }
+
+        //console.log("selected takeoff item changed:", this._selectedTakeOffItem ? this._selectedTakeOffItem.description : "no item selected");
+    };
+
+    // This caused a circular dependency warning. Can't see why, so I used index of takeoff item instead (above)
+    // @Input()
+    // set selectedTakeOffItem(item: AddEstimateTakeOffItem) {
+    //     this._selectedTakeOffItem = item;
+    //     console.log("selected takeoff item changed", item);
+    // }
 
     filterText: string = "";
     breadcrumbs: Breadcrumb[] = [];
     expanded: boolean = false;
+    get dropdownVisible() : boolean {
+        return this.attribute.drilledWbsItems.length < this.attribute.wbsTypeHierarchy.length;
+    }
   
     constructor() { }
   
@@ -30,6 +86,12 @@ export class AttributeComponent implements OnInit {
         }
 
         return title;
+    }
+
+    removeAttribute(event: MouseEvent) {
+        this.removeAttributeEvent.emit(this.attribute.wbsType.id);
+        event.preventDefault();
+        event.stopPropagation();
     }
 
     keyUpAttribute(event: KeyboardEvent) {
@@ -49,12 +111,8 @@ export class AttributeComponent implements OnInit {
         if (event && event.code == "ArrowDown") {
             this.keyDownWbsList(event, -1);
         }
-        else if (event && event.code == "ArrowUp") {
-            window.setTimeout(()=>{
-                let title = document.getElementById(this.attribute.wbsType.name + "Title");
-                if (title)
-                    title.focus();
-            }, 5);
+        else if (event && (event.code == "ArrowUp" || event.code == "Tab" || event.key == "Shift")) {
+            //trap these and don't do anything
         }
         else {
             this.doFilterList(this.filterText);
@@ -75,7 +133,7 @@ export class AttributeComponent implements OnInit {
                 w => w.workBreakDownTypeId == wbsType.id &&
                 (!parentWbs || w.parentWorkBreakDownId == parentWbs.id) &&
                 (!searchText || w.code.toLowerCase().startsWith(searchText) || w.name.toLowerCase().includes(searchText) ||
-                    (w.code + " " + w.name).startsWith(searchText)))
+                    (w.code + " " + w.name).toLowerCase().startsWith(searchText)))
             .sort((a,b) => {
                 if (a.code > b.code) return 1;
                 else if (a.code < b.code) return -1;
@@ -140,12 +198,14 @@ export class AttributeComponent implements OnInit {
             event.preventDefault();
             event.stopPropagation();
             let list = document.getElementById(this.attribute.wbsType.name + "WbsList");
-            let items = list.children;
+            if (list) {
+                let items = list.children;
 
-            if (index < items.length - 1) {
-                let next = items[index + 1] as HTMLElement;
-                if (next) {
-                    next.focus();
+                if (index < items.length - 1) {
+                    let next = items[index + 1] as HTMLElement;
+                    if (next) {
+                        next.focus();
+                    }
                 }
             }
         }
@@ -161,13 +221,33 @@ export class AttributeComponent implements OnInit {
                 event.preventDefault();
                 event.stopPropagation();
                 let list = document.getElementById(this.attribute.wbsType.name + "WbsList");
-                let items = list.children;
-                let prev = items[index - 1] as HTMLElement;
-                if (prev) {
-                    prev.focus();
+                if (list) {
+                    let items = list.children;
+                    let prev = items[index - 1] as HTMLElement;
+                    if (prev) {
+                        prev.focus();
+                    }
                 }
             }
         }
+    }
+
+    reset() {
+        //reset
+        this.attribute.drilledWbsItems = [];
+        let topTypeId = this.attribute.wbsTypeHierarchy[0].id;
+        this.attribute.wbsItemsList = this.allWbsDtos
+            .filter( w => w.workBreakDownTypeId == topTypeId)
+            .sort((a,b) => {
+                if (a.code > b.code) return 1;
+                else if (a.code < b.code) return -1;
+                else if (a.name > b.name) return 1;
+                else if (a.name < b.name) return -1;
+                return 0;
+            });
+        
+        this.filterText = "";
+        this.breadcrumbs = [];
     }
 
     clickWbs(index: number) {
@@ -176,31 +256,27 @@ export class AttributeComponent implements OnInit {
             filterTextInput.focus();
 
         if (index == 0) {
-            //TODO: unassign from takeoff item
+            //unassign this attribute from the selected takeoff item
+            if (this._selectedTakeOffItem) {
+                if (this._selectedTakeOffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
+                    delete this._selectedTakeOffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code];
+                    //console.log("unassign wbs", this.attribute.wbsTypeHierarchy.last().code);
+                }
+                if (this._selectedTakeOffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code]) {
+                    this._selectedTakeOffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = undefined;
+                    //console.log("unassign wbs?", this.attribute.wbsTypeHierarchy.last().code);
+                }
+            }
 
-            //reset
-            this.attribute.drilledWbsItems = [];
-            let topTypeId = this.attribute.wbsTypeHierarchy[0].id;
-            this.attribute.wbsItemsList = this.allWbsDtos
-                .filter( w => w.workBreakDownTypeId == topTypeId)
-                .sort((a,b) => {
-                    if (a.code > b.code) return 1;
-                    else if (a.code < b.code) return -1;
-                    else if (a.name > b.name) return 1;
-                    else if (a.name < b.name) return -1;
-                    return 0;
-                });
-            
-            this.filterText = "";
-            this.breadcrumbs = [];
-            
+            this.reset();
+
             return;
         }
 
         //now make index 0 based
         --index;
 
-        //if we are already at the bottom level, assign
+        //if we are already at the bottom level, reassign
         if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
             let wbs = this.attribute.wbsItemsList[index]; //the one they clicked
             this.attribute.drilledWbsItems[this.attribute.drilledWbsItems.length - 1] = wbs;
@@ -214,7 +290,12 @@ export class AttributeComponent implements OnInit {
                 breadcrumb.text += " > ";
             breadcrumb.text += wbs.code + " " + wbs.name;
 
-            //TODO: assign this different wbs to the selected takeoff item
+            //assign this different wbs to the selected takeoff item
+            if (this._selectedTakeOffItem) {
+                this._selectedTakeOffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
+                //console.log("reassign wbs", this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
+            }
+
             return;
         }
 
@@ -222,6 +303,7 @@ export class AttributeComponent implements OnInit {
             let wbs = this.attribute.wbsItemsList[index]; //the one they clicked
             this.attribute.drilledWbsItems.push(wbs);
 
+            //if this is the bottom level
             if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
                 this.filterText = wbs.code + " " + wbs.name;
 
@@ -233,7 +315,11 @@ export class AttributeComponent implements OnInit {
                 breadcrumb.text += wbs.code + " " + wbs.name;
                 this.breadcrumbs.push(breadcrumb);
 
-                //TODO: assign this wbs to the takeoff item
+                //assign this wbs to the takeoff item
+                if (this._selectedTakeOffItem) {
+                    this._selectedTakeOffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
+                    //console.log("assign wbs", this._selectedTakeOffItem.id, this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
+                }
             }
             else {
                 //drill down a level

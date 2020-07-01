@@ -19,6 +19,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 import { Location } from '@angular/common';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { TeklaLicenseApi } from '@hcworkspace/teklalicense';
 
 @Component({
   selector: 'twine-root',
@@ -73,7 +74,8 @@ export class AppComponent implements OnInit {
     private appConfigFacade: AppconfigFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
-    private location: Location
+    private location: Location,
+    private licenseApi: TeklaLicenseApi,
   ) {
     this.estimateURL = '/estimates';
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
@@ -140,17 +142,23 @@ export class AppComponent implements OnInit {
       });
 
     // //TODO: Fix it once feature flag ready
+    this.licenseApi.validAuthentication$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(valid => {
     this.featureFacade.featureFlagsAcquired$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(flag => {
         this.featureFacade.featureFlagData$
           .pipe(takeUntil(this.unsubscribe))
           .subscribe(data => {
-            if (flag && data != null) {
-              console.log(data);
+            if (valid && flag && data != null) {
               if (data["Twine_Estimate"] && data["Twine_CostLib"]) {
-                this.router.navigate(['libraries']);
+                if (this.location.path().match(this.estimateURL)) {
+                  this.featureMenuItems.find(data => { if (data.featureName === "Twine_Estimate") data.selected = true; });
+                }
+                else{
                 this.featureMenuItems.find(data => { if (data.featureName === "Twine_CostLib") data.selected = true; });
+                }
               }
               else if (!data["Twine_Estimate"] && data["Twine_CostLib"] && (this.router.url.includes("login") || this.router.url.includes("estimates") || this.router.url === ("/"))) {
                 this.router.navigate(['libraries']);
@@ -166,6 +174,7 @@ export class AppComponent implements OnInit {
             }
           });
       });
+    });
 
     this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
       this.isMenuExpanded = isMenuExpand;
