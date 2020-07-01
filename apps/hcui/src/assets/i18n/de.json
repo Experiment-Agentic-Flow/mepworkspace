@@ -430,6 +430,7 @@
     }
   },
   "ticksheet": {
+    "articleNr": "Artikelnummer",
     "projectDrawings": "Projektzeichnungen",
     "noDrawing": "Keine Zeichnung",
     "startTakeoff": "Erfassung starten",

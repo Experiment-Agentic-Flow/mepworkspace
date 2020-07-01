@@ -430,6 +430,7 @@
     }
   },
   "ticksheet": {
+    "articleNr": "Catalogue Number",
     "projectDrawings": "Estimate drawings",
     "noDrawing": "No drawing",
     "startTakeoff": "Start Takeoff",

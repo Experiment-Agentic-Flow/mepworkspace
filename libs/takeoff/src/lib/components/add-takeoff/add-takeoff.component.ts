@@ -16,6 +16,7 @@ import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -89,7 +90,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     laborTotal: 0,
     sortOrder: null,
     version: 0,
-    catalog: null
+    catalog: null,
+    catalogueNumber: ''
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
@@ -99,10 +101,16 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
   @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
 
-  isCHLicense$ = this.stateService.isCHLicense$;
+  isCHLicense$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  isUKLicense$: Observable<boolean>;
 
   constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
+    this.isCHLicense$ = this.stateService.isCHLicense$;
+    this.isEUContent$ = this.stateService.isEUContent$;
+    this.isUKLicense$ = this.stateService.isUkLicense$;
+
   }
 
   ngOnInit() {}
@@ -134,6 +142,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.itemId = newObject.itemId;
     this.newTakeoff.sizeId = newObject.sizeId;
     this.newTakeoff.catalog = newObject.catalog;
+    this.newTakeoff.catalogueNumber = newObject.catalogueNumber;
 
     if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
       this.openSystem = false;
@@ -241,6 +250,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
     this.newTakeoff.catalog = null;
+    this.newTakeoff.catalogueNumber ='';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
   }
