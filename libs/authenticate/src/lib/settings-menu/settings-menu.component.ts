@@ -5,6 +5,9 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AuthConfig } from '../config/auth.config';
 import { TranslocoService } from '@ngneat/transloco';
+import { Industry } from '@hcworkspace/data-models/estimate-models';
+import { take } from 'rxjs/operators';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
   selector: 'mep-settings-menu',
@@ -19,6 +22,8 @@ export class SettingsMenuComponent {
   clickedInside = false;
   showMcaaAuthenticationPopup = true;
   featureToggleData$ = this.licenseFacade.featureFlagData$;
+  featureMCAALabor$ = this.licenseFacade.featureMCAALabor$;
+  industry: Industry;
 
   mcaaToken$: BehaviorSubject<string>;
   mcaaLinkDate$: BehaviorSubject<Date>;
@@ -33,7 +38,8 @@ export class SettingsMenuComponent {
     private licenseFacade: LicenseFacade,
     private router: Router,
     private authConfig: AuthConfig,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
@@ -43,6 +49,10 @@ export class SettingsMenuComponent {
       this.mcaaToken$.next(mcaaDetails.mcaaToken);
       this.mcaaLinkDate$.next(mcaaDetails.mcaaLinkDate);
       this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
+    });
+
+    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.industry = companySettings.industry;
     });
   }
 

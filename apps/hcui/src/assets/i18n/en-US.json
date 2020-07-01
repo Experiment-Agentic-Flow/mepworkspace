@@ -140,7 +140,8 @@
       "pricedItems": "Priced Items",
       "labor": "Labor",
       "total": "Total",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "noData":"No data"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -427,6 +428,9 @@
       "general": "General",
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
+    },
+    "grid":{
+      "noData":"No data"
     }
   },
   "ticksheet": {

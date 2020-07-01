@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { UnitsPartialState } from './units.reducer';
 import {
-  LoadUnits,
-  UnitsLoaded,
+  LoadUnitOfMeasureAndMetadata,
+  UnitOfMeasureAndMetadataLoaded,
+  UnitOfMeasureAndMetadataError,
   UnitsActionTypes,
   CreateUnit,
   UnitCreated,
@@ -14,28 +15,26 @@ import {
   DeleteUnit,
   UnitDeleted,
   RestoreUnit,
-  UnitRestored,
-  UnitsError
+  UnitRestored
 } from './units.actions';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { map, mergeMap } from 'rxjs/operators';
 import { UnitService } from '../../units/service/units.service';
+import { UnitDto } from '../../units/models/dto/unit-dto';
 
 @Injectable()
 export class UnitsEffects {
-  @Effect() loadUnits$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnits, {
-    run: (action: LoadUnits, state: UnitsPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.unitService.getUnits().pipe(
+  @Effect() loadUnitOfMeasureAndMetadata$ = this.dataPersistence.fetch(UnitsActionTypes.LoadUnitOfMeasureAndMetadata, {
+    run: (action: LoadUnitOfMeasureAndMetadata, state: UnitsPartialState) => {
+      return this.unitService.getUnitsMetaData().pipe(
         map(data => {
-          return new UnitsLoaded(data);
+          return new UnitOfMeasureAndMetadataLoaded(data);
         })
       );
     },
 
-    onError: (action: LoadUnits, error) => {
+    onError: (action: LoadUnitOfMeasureAndMetadata, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: undefined, message: error.error, type: 'load' });
+      return new UnitOfMeasureAndMetadataError({ id: undefined, message: error.error, type: 'load' });
     }
   });
 
@@ -46,37 +45,37 @@ export class UnitsEffects {
     },
     onError: (action: CreateUnit, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: undefined, message: error.error, type: 'create' });
+      return new UnitOfMeasureAndMetadataError({ id: undefined, message: error.error, type: 'create' });
     }
   });
 
   @Effect()
   editUnit$ = this.dataPersistence.pessimisticUpdate(UnitsActionTypes.UnitEdit, {
     run: (action: UnitEdit) => {
-      return this.unitService
-        .update<UnitDto>(action.payload.id, action.patch)
-        .pipe(mergeMap(data => {
+      return this.unitService.update<UnitDto>(action.payload.id, action.patch).pipe(
+        mergeMap(data => {
           return [new UnitEdited(data)];
-        }));
+        })
+      );
     },
     onError: (action: UnitEdit, error) => {
       console.error('Error', error);
-     return new UnitsError({ id: action.payload.id, message: error.error, type: 'edit' });
+      return new UnitOfMeasureAndMetadataError({ id: action.payload.id, message: error.error, type: 'edit' });
     }
   });
 
   @Effect()
   deleteUnit$ = this.dataPersistence.pessimisticUpdate(UnitsActionTypes.DeleteUnit, {
     run: (action: DeleteUnit) => {
-      return this.unitService
-        .delete(action.payload)
-        .pipe(mergeMap(data => {
+      return this.unitService.delete(action.payload).pipe(
+        mergeMap(data => {
           return [new UnitDeleted(action.payload)];
-        }));
+        })
+      );
     },
     onError: (action: DeleteUnit, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: action.payload, message: error.error, type: 'delete' });
+      return new UnitOfMeasureAndMetadataError({ id: action.payload, message: error.error, type: 'delete' });
     }
   });
 
@@ -87,13 +86,9 @@ export class UnitsEffects {
     },
     onError: (action: RestoreUnit, error) => {
       console.error('Error', error);
-      return new UnitsError({ id: action.payload, message: error.error, type: 'restore' });
+      return new UnitOfMeasureAndMetadataError({ id: action.payload, message: error.error, type: 'restore' });
     }
   });
 
-  constructor(
-    private actions$: Actions,
-    private unitService: UnitService,
-    private dataPersistence: DataPersistence<UnitsPartialState>
-  ) { }
+  constructor(private unitService: UnitService, private dataPersistence: DataPersistence<UnitsPartialState>) {}
 }
