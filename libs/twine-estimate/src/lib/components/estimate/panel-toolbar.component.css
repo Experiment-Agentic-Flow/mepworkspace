@@ -1,0 +1,48 @@
+.panel-toolbar {
+    background-color: #F3F3F7;
+    height:100%;
+    -webkit-box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
+    -moz-box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
+    box-shadow: -2px 0 3px 0 rgba(54,53,69,0.26);
+}
+
+i.columnIcon, i.columnIcon-disabled {
+    display: block;
+    padding: 12px 0 11px 8px;
+    font-size: 24px;
+    border-left: 4px solid #00000000;
+}
+
+i.columnIcon {
+    cursor: pointer;
+    color: #6A6976;
+}
+i.columnIcon-disabled {
+    color: lightgray;
+    cursor: not-allowed;
+}
+
+i.chevron {
+    display: block;
+    padding: 12px 0 11px 7px;
+    color: #AFAFB7;
+    cursor: pointer;
+    font-size: 24px;
+    border-left: 4px solid #00000000;
+}
+
+i.selected {
+    border-left: 4px solid #009ad9;
+}
+
+.panel-toolbar-text, .panel-toolbar-text-disabled {
+    font-size: 14px;
+    padding-left: 8px;
+}
+.panel-toolbar-text {
+    color: #363545;
+    cursor: pointer;
+}
+.panel-toolbar-text-disabled {
+    color: lightgray;
+}
