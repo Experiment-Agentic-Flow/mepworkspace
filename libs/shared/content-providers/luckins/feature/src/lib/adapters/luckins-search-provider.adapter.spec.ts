@@ -24,8 +24,8 @@ describe('LuckinsSearchProvider', () => {
   it('should return search results', () => {
     const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
     const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-    mockLuckinsSearchService.getContentData = jasmine
-      .createSpy('getContentData')
+    mockLuckinsSearchService.search = jasmine
+      .createSpy('search')
       .withArgs({ searchWords: 'searchTerm' })
       .and.returnValue(of([1, 2, 3, 4, 5, 6]));
 

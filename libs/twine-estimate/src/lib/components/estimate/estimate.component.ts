@@ -123,8 +123,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.unsubscribe))
           .subscribe(data => {
             if (flag && data != null) {
-              this.attributeFeatureEnabled = data['Twine_Attribute_Section'];
-              this.panelToolbarItems[1].visible = this.attributeFeatureEnabled;
+              this.addAttributeEnabled = data.Twine_Attribute_Section;
+              this.panelToolbarItems[1].visible = this.addAttributeEnabled;
             }
           })
       });
@@ -665,7 +665,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   panelToolbarItems: PanelToolbarItem[] = [];
   sidePanelTitle: string;
   selectedPanelToolbarName: string;
-  private attributeFeatureEnabled = false;
+  private addAttributeEnabled = false;
 
   private createPanelToolbarItems() {
     let item = new PanelToolbarItem();
@@ -681,7 +681,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     item.icon = 'wbs_type';
     item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
     this.panelToolbarItems.push(item);
-    item.visible = this.attributeFeatureEnabled;
+    item.visible = this.addAttributeEnabled;
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.groupSort;

@@ -1,9 +1,8 @@
-import { switchMap } from 'rxjs/operators';
+import { switchMap, map } from 'rxjs/operators';
 import { ClientService } from './../client.service';
-import { IpaddressLoaded } from './ipaddress.actions';
+import { IpAddressLoadSuccess, IpAddressActionTypes } from './ipaddress.actions';
 import { Injectable } from '@angular/core';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { AuthActionTypes } from '@hcworkspace/persist';
 
 @Injectable()
 export class IpaddressEffects {
@@ -11,11 +10,8 @@ export class IpaddressEffects {
 
   @Effect()
   loadIpAddress$ = this.actions$.pipe(
-    ofType(AuthActionTypes.SetToken),
-    switchMap(() =>
-      this.clientService.getUserIp().then((data: any) => {
-        return new IpaddressLoaded(data.ip);
-      })
-    )
+    ofType(IpAddressActionTypes.IpAddressLoad),
+    switchMap(() => this.clientService.getUserIp()),
+    map(response => new IpAddressLoadSuccess(response.ip))
   );
 }
