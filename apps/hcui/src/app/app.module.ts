@@ -91,7 +91,7 @@ import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import * as env from '../environments/environment';
-import { luckinsPriceUpdateConfig } from './module-configs/luckins-price-update.config';
+import { luckinsConfig } from './module-configs/luckins.config';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 
@@ -140,7 +140,7 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule.forRoot(itemManagerConfig),
     AdminpicklistModule,
-    LuckinsModule.forRoot(luckinsPriceUpdateConfig),
+    LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,

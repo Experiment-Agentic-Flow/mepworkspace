@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { LuckinsDataAccessConfig } from '../config/luckins-data-access.config';
 import { LuckinsSetupService } from './luckins-setup.service';
-import { LuckinsHttpClientService } from '../http-client/luckins-http-client.service';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { LuckinsHttpClientService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsConfig } from '../config/luckins.config';
 
 describe('LuckinsSetupService', () => {
   beforeEach(() => {
-    const configFake: LuckinsDataAccessConfig = <any>{};
+    const configFake: LuckinsConfig = <any>{};
     const luckinsHttpFake: LuckinsHttpClientService = <any>{};
     const logsFacadeFake: LogsFacade = <any>{}
 
@@ -15,7 +15,7 @@ describe('LuckinsSetupService', () => {
       imports: [],
       providers: [
         LuckinsSetupService,
-        { provide: LuckinsDataAccessConfig, useFactory: () => configFake },
+        { provide: LuckinsConfig, useFactory: () => configFake },
         { provide: LuckinsHttpClientService, useFactory: () => luckinsHttpFake },
         { provide: LogsFacade, useFactory: () => logsFacadeFake },
       ]
@@ -25,7 +25,7 @@ describe('LuckinsSetupService', () => {
   describe('createCustomer', () => {
     it('should create a new Luckins company returning the id of the created customer', () => {
       const subject: LuckinsSetupService = TestBed.get(LuckinsSetupService);
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
@@ -42,7 +42,7 @@ describe('LuckinsSetupService', () => {
   describe('createContractManagementDb', () => {
     it('should create of a contract management database returning the success status of creation', () => {
       
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
       config.contractManagementURI = 'https://dev-contractManagementTest';
 
       const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService

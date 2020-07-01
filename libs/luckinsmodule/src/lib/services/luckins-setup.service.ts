@@ -1,14 +1,15 @@
 import { Observable } from "rxjs";
 import { Inject, Injectable } from "@angular/core";
-import { LuckinsDataAccessConfig } from "../config/luckins-data-access.config";
-import { LuckinsHttpClientService } from "../http-client/luckins-http-client.service";
+import { LuckinsConfig } from "../config/luckins.config";
+import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/luckins/data-access";
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class LuckinsSetupService {
   constructor(
-    @Inject(LuckinsDataAccessConfig) private config: LuckinsDataAccessConfig,
+    @Inject(LuckinsConfig) private config: LuckinsConfig,
     private luckinsHttpClient: LuckinsHttpClientService,
   ) {}
 
