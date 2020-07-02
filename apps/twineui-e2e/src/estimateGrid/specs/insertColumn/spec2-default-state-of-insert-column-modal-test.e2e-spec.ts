@@ -5,11 +5,13 @@ import { EstimateGridPage } from "../../pages/estimate-grid.page";
 import { SystemLevelTablePage } from "../../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../../../costTypeTable/pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../../globals/cost-type-table-global";
+import { NavigateToAnyOfTheSLTUtil } from "../../../systemLevelTable/utils/navigation-helper.util";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 const systemLevelTablePage = new SystemLevelTablePage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const costTypeTablePage = new CostTypeTablePage();
 
 const jsonEstimateGridData = require('../../testData/data.json');
@@ -18,8 +20,7 @@ describe("Default state of insert column modal", () => {
 
     beforeAll(async () => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await systemLevelTablePage.expandCostTypes();
-        await systemLevelTablePage.clickCostTypeTable();
+        await navigateToAnyOfTheSLTUtil.navigateToCTT();
         await costTypeTablePage.getCostCategoryNameList();
         await CostTypeTableGlobals.costCategoryNameList.splice(0, 0, jsonEstimateGridData.costTypesAndWBSFields.wbsFieldsHeaderText);
         await leftNavigationPage.selectEstimatesFromLeftNav();
