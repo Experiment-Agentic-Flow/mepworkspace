@@ -5,7 +5,8 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, empty, of } from "rxjs";
 import { LoadDrawings } from "@hcworkspace/drawings";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade } from "@hcworkspace/persist";
+import { LogoutSuccess, CredentialService, AuthFacade } from "@hcworkspace/persist";
+import { EstimateSelected } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('Orchestration effects', () => {
 

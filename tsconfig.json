@@ -14,7 +14,6 @@
     "paths": {
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "@hcworkspace/authenticate": ["libs/authenticate/src/index.ts"],
-      "@hcworkspace/estimates": ["libs/estimates/src/index.ts"],
       "@hcworkspace/license": ["libs/license/src/index.ts"],
       "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
@@ -95,6 +94,8 @@
         "libs/shared/content-providers/mock-content/feature/src/index.ts"
       ],
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
+      "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
+      "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
