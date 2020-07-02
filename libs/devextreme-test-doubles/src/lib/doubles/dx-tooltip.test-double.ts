@@ -6,4 +6,8 @@ export class DxTooltipTestDoubleComponent {
   @Input() hideEvent;
   @Input() showEvent;
   @Input() options;
+  @Input() width;
+  @Input() position;
+  @Input() visible;
+  @Input() closeOnOutsideClick;
 }

@@ -22,7 +22,6 @@ export class SettingsMenuComponent {
   clickedInside = false;
   showMcaaAuthenticationPopup = true;
   featureToggleData$ = this.licenseFacade.featureFlagData$;
-  featureMCAALabor$ = this.licenseFacade.featureMCAALabor$;
   industry: Industry;
 
   mcaaToken$: BehaviorSubject<string>;
@@ -51,7 +50,7 @@ export class SettingsMenuComponent {
       this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
     });
 
-    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    appSettingsFacade.companySettings$.pipe().subscribe((companySettings) => {
       this.industry = companySettings.industry;
     });
   }

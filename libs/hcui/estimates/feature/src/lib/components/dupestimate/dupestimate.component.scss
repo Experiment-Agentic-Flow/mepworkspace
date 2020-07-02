@@ -1,0 +1,14 @@
+@import '../../../../../../../../apps/hcui/src/styles/colors';
+
+.mcaa-expired {
+  margin-top: -30px;
+  color: $col_red_dark;
+  font-style: normal;
+}
+
+.mcaaLink {
+  cursor: pointer;
+  color: $col_red_dark !important;
+  font-style: normal !important;
+  text-decoration: underline !important;
+}

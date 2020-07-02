@@ -19,7 +19,9 @@ export class PanelToolbarItem {
 })
 export class PanelToolbarComponent {
     @Input() items: PanelToolbarItem[] = [];
+    @Input() expandCollapseTitles: string[] = ['Expand', 'Collapse'];
     @Output() itemClicked = new EventEmitter<string>();
+
     expanded: boolean = false;
 
     get visibleItems() { return this.items.filter(it => it.visible); }
