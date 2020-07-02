@@ -56,25 +56,18 @@
 }
 
 .text {
-    /*border: 1px solid gray;*/
-    /*border-bottom: 3px solid transparent;*/
     margin: 0px;
     padding: 4px;
     font-size: 14px;
     width: 100%;
 }
-/*
-.text:focus {
-    border: 1px solid gray;
-    border-bottom: 3px solid blue;
-}
-*/
 
 .attribute-drill-wbs-items {
     padding: 0px;
     margin-top: 3px;
     background-color: #ffffff;
-    /*border: 1px solid gray;*/
+    /*max-height: 200px; this is horrible ui - scroll container within a scroll container*/
+    /*overflow: auto;*/
 }
 
 .attribute-drill-wbs-item {

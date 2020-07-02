@@ -69,7 +69,7 @@
       "tags": []
     },
     "logger": {
-      "tags": []
+      "tags": ["scope:shared"]
     },
     "luckinsmodule": {
       "tags": []
@@ -90,7 +90,7 @@
       "tags": []
     },
     "ipaddress": {
-      "tags": []
+      "tags": ["scope:shared","type:util"]
     },
     "gainsight": {
       "tags": []
@@ -111,7 +111,7 @@
       "tags": []
     },
     "estimate-models": {
-      "tags": []
+      "tags": ["scope:shared", "type:data-access"]
     },
     "item-manager": {
       "tags": []
@@ -213,7 +213,7 @@
       "tags": []
     },
     "application-settings": {
-      "tags": []
+      "tags": ["scope:shared"]
     },
     "teklamep-shared-devextreme-imports": {
       "tags": []
