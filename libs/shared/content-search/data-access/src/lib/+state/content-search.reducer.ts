@@ -83,9 +83,17 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       break;
     }
     case ContentSearchActions.gotoPageSuccess.type: {
+      // Copy values from the partial (page) results to the search results
+      const searchResults = [...state.searchResults];
+      action.payload.forEach(i => {
+        const index = searchResults.findIndex(sr => sr.id === i.id);
+        if (index >= 0) {
+          searchResults[index] = { ...i };
+        }
+      });
       state = {
         ...state,
-        searchResults: [...action.payload],
+        searchResults: [...searchResults],
         isSearching: false
       };
       break;

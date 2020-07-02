@@ -17,7 +17,6 @@ export class ContentSearchFacade {
   }
 
   gotoPage(pageNumber: number, pageSize: number) {
-    console.log('ContentSearchFacade.gotoPage() : pageNumber =', pageNumber, 'pageSize =', pageSize); //!!!
     this.store.dispatch(ContentSearchActions.gotoPage({ pageNumber, pageSize }));
   }
 
