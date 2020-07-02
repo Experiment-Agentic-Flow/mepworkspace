@@ -100,6 +100,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
   @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
   @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
+  @ViewChild('addNewTakeoffCatalogueNrSelect', { static: false }) addNewTakeoffCatalogueNrSelect;
 
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -317,4 +318,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }
+
+  log(val) { console.log(val); }
 }

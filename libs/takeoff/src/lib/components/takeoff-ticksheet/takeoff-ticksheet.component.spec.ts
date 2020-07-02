@@ -181,7 +181,8 @@ describe('TakeoffTicksheetComponent', () => {
     drawingName: '',
     itemType: '',
     manufacturerName: '',
-    catalog: null
+    catalog: null,
+    catalogueNumber: ''
   }
 
   beforeEach(async(() => {
@@ -2377,6 +2378,7 @@ describe('TakeoffTicksheetComponent', () => {
       itemName: '',
       size: '',
       shortDescription: '',
+      catalogueNumber: ''
     };
     const contentServiceStub = TestBed.get(ContentDataService);
     const pickListFacadeStub = TestBed.get(PicklistsFacade);
