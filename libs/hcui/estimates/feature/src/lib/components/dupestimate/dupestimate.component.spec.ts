@@ -1,0 +1,361 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { DupestimateComponent } from './dupestimate.component';
+import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { of, EMPTY } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { hot } from 'jasmine-marbles';
+import { Router } from '@angular/router';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { DuplicateEstimateViewModel, Estimate, draft, LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '../../application-services/state.service';
+
+describe('DupestimateComponent', () => {
+  let component: DupestimateComponent;
+  let fixture: ComponentFixture<DupestimateComponent>;
+
+  beforeEach(async(() => {
+    const storeStub = {
+      select() { return of(); },
+      pipe() { },
+      dispatch() { }
+    }
+
+    const estimateFacadeStub = {
+      allEstimates$: of([]),
+      loaded$: of(),
+      get estimateDuplicatePopupVisibleStatus$() { return of(false); },
+      createEstimate: () => { },
+      editEstimate: () => { }
+    };
+
+    const authFacadeStub = {
+      mcaaAuthDetails$: of({})
+    }
+
+    const licenseFacadeStub = {
+      featureMCAALabor$: EMPTY,
+      get featureFlagData$() { return of( {TruEst_Schedule_Items: true}  )}
+    }
+
+    const estimateStateServiceStub = {
+      isEUContent$: EMPTY
+    }
+
+    TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, FeatureToggleModule],
+      declarations: [DupestimateComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: PersistConfigService, useValue: {} },
+        { provide: Store, useFactory: () => storeStub },
+        { provide: Router, useValue: {} },
+        { provide: StateService, useFactory: () => estimateStateServiceStub },
+      ]
+    })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should emit on submit', () => {
+    spyOn(component.duplicateComplete, 'emit');
+    component.model = new DuplicateEstimateViewModel('a', 'user');
+    component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit({ preventDefault() { } });
+    fixture.detectChanges();
+    expect(component.duplicateComplete.emit).toHaveBeenCalled();
+  })
+
+  it('shouid emit on cancel', () => {
+    spyOn(component.duplicateComplete, 'emit');
+    component.model = new DuplicateEstimateViewModel('a', 'user');
+    component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onCancel();
+    fixture.detectChanges();
+    expect(component.duplicateComplete.emit).toHaveBeenCalled();
+  })
+
+  it('should validate CallBack Estimate name Not Taken', async(() => {
+    const est: Estimate = {
+      id: 'abc',
+      name: 'def',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: 'Mechanical',
+      status: draft,
+      isFinalPricingLoaded: false
+    };
+
+    const allEstimates = [est];
+
+    component.alive = true;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(res).toBeTruthy();
+  }));
+
+  it('should validate CallBack EstimateId Not Taken', async(() => {
+    const est: Estimate = {
+      id: 'abc',
+      name: 'string',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: 'Mechanical',
+      status: draft,
+      isFinalPricingLoaded: false
+    };
+
+    const allEstimates = [est];
+
+    component.alive = true;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(res).toBeTruthy();
+  }));
+
+  it('should disable labor option when labor units are MCAA labor and MCAA token has expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: true
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-2', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const emits = [];
+    component.disableLabor$.subscribe(v => emits.push(v));
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should display labor disabled label when labor units are MCAA labor and MCAA token has expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: true
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-2', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    expect(mcaaExpiredWarning.visible).toBe(true);
+  });
+
+  it('should not disable labor option when labor units are not MCAA labor and MCAA token has expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: true
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-1', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const emits = [];
+    component.disableLabor$.subscribe(v => emits.push(v));
+    expect(emits[0]).toEqual(false);
+  });
+
+  it('should not display labor disabled label when labor units are not MCAA labor and MCAA token has expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: true
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-1', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    expect(mcaaExpiredWarning.visible).toBe(false);
+
+  });
+
+  it('should not disable labor option when labor units are MCAA labor and MCAA token has not expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: false
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-2', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const emits = [];
+    component.disableLabor$.subscribe(v => emits.push(v));
+    expect(emits[0]).toEqual(false);
+  });
+
+  it('should not display labor disabled label when labor units are MCAA labor and MCAA token has not expired', () => {
+    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    authFacade.mcaaAuthDetails$ = of({
+      mcaaToken: 'test-token',
+      mcaaLinkDate: undefined,
+      mcaaTokenExpired: false
+    });
+
+    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureMCAALabor$ = of(true);
+
+    const facadeStub = TestBed.get(EstimatesFacade);
+    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+
+    fixture = TestBed.createComponent(DupestimateComponent);
+    component = fixture.componentInstance;
+    component.model = <any>{ originalId: 'est-id-2', laborColumn: true };
+    fixture.detectChanges();
+
+    component.ngOnInit();
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    expect(mcaaExpiredWarning.visible).toBe(false);
+  });
+
+  it('should not display Labour Units checkbox for EU license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(true);
+
+    const fixture = TestBed.createComponent(DupestimateComponent);
+    const component = fixture.componentInstance;
+    component.duplicateForm = <any>{
+      instance: {
+        itemOption: jasmine.createSpy('itemOption')
+      }
+    }
+    fixture.detectChanges();
+
+    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledTimes(1);
+    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledWith("checkboxGroup.laborColumn", "visible", false);
+  });
+
+  it('should display Labour Units checkbox for non EU license', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(false);
+
+    const fixture = TestBed.createComponent(DupestimateComponent);
+    const component = fixture.componentInstance;
+    component.duplicateForm = <any>{
+      instance: {
+        itemOption: jasmine.createSpy('itemOption')
+      }
+    }
+    fixture.detectChanges();
+
+    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledTimes(0);
+  });
+});

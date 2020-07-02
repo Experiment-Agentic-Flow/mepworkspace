@@ -2,7 +2,8 @@ import { Injectable } from "@angular/core";
 import { DrawingsFacade } from "@hcworkspace/drawings";
 import { Observable, combineLatest, of } from "rxjs";
 import { map } from "rxjs/operators";
-import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
+import { LicenseFacade } from "@hcworkspace/persist";
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoService } from "@ngneat/transloco";
 
 @Injectable({ providedIn: 'root' })
