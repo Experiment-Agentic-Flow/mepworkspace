@@ -363,24 +363,8 @@ describe('AddTakeoffComponent', () => {
   });
 
   describe('displaySizeWarning()', () => {
-    it('should have a function that display tooltip', (done) => {
-      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
-      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
 
-      component.newTakeoff.itemId = "1";
-      component.newTakeoff.sizeId = null;
-
-      component.displaySizeWarning();
-      fixture.detectChanges();
-
-      setTimeout(() => {
-        expect(component.sizeWarningVisible).toBeTruthy();
-        expect(focusSpy).toHaveBeenCalled();
-        done();
-      }, 1000);
-    });
-
-    it('should have a function that display tooltip version 2', fakeAsync( () => {
+    it('should display the size warning tooltip when there is no size specified', fakeAsync( () => {
       const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
       const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
 
@@ -394,15 +378,19 @@ describe('AddTakeoffComponent', () => {
       expect(focusSpy).toHaveBeenCalled();
     }));
 
-    it('should have a function that not display tooltip', ()=>{
-      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
-      subject.ngOnInit();
-      subject.newTakeoff.itemId="1";
-      subject.newTakeoff.sizeId = "1";
-      const isDisplay = subject.displaySizeWarning();
-      expect(subject.sizeWarningVisible).toBeFalsy();
-      expect(isDisplay).toBeFalsy();
-    });
+    it('should not display the size warning tooltip when is size specified', fakeAsync( () => {
+      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
+
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = "1";
+      component.displaySizeWarning();
+
+      flush(); // let setTimeout run
+      fixture.detectChanges();
+      expect(component.sizeWarningVisible).toBeFalsy();
+      expect(focusSpy).not.toHaveBeenCalled();
+    }));
   });
 
   describe('addNewTakeoffItemClose()', () => {
