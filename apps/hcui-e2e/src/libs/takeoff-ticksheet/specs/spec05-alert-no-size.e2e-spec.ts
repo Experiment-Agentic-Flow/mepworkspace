@@ -9,7 +9,7 @@ import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../systems/pages/systems.page";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 
-describe('Verify Adding Custom Item to Takeoff', () => {
+describe('Verify when size is not selected in Ticksheet', () => {
   const estimateName = generateUniqueName('alert when size is not selected e2e');
   const ticksheetPage = new TicksheetPage();
   const addTakeoffPage = new AddTakeoffPage();
