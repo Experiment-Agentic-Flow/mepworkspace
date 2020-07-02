@@ -34,13 +34,11 @@ describe('SearchPanelComponent', () => {
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SearchPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -69,11 +67,11 @@ describe('SearchPanelComponent', () => {
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
 
-      componentCreatorService.loadComponent = jasmine
-        .createSpy('loadComponent')
-        .and.returnValue(of(<any>{ searchTermChange: of('search-term') }));
-
+      const mockComponent = { searchTermChange: new EventEmitter<string>(), clearSearch: new EventEmitter<void>() };
+      componentCreatorService.loadComponent = () => of(mockComponent); 
       component.ngOnInit();
+
+      mockComponent.searchTermChange.emit('search-term')
 
       expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
     });

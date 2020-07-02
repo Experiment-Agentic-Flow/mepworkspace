@@ -1,4 +1,4 @@
-import { IpaddressAction, IpaddressActionTypes } from './ipaddress.actions';
+import { IpAddressActionTypes, IpAddressAction } from './ipaddress.actions';
 export const IPADDRESS_FEATURE_KEY = 'ipAddress';
 export interface IpAddressPartialState {
   readonly [IPADDRESS_FEATURE_KEY]: IpAddressState;
@@ -11,9 +11,9 @@ export const initialState: IpAddressState = {
   ip: null
 };
 
-export function ipAddressReducer(state: IpAddressState = initialState, action: IpaddressAction): IpAddressState {
+export function ipAddressReducer(state: IpAddressState = initialState, action: IpAddressAction): IpAddressState {
   switch (action.type) {
-    case IpaddressActionTypes.IpaddressLoaded: {
+    case IpAddressActionTypes.IpAddressLoadSucess: {
       state = {
         ...state,
         ip: action.payload
