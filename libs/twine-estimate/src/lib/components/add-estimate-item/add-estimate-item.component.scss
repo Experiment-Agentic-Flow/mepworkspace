@@ -47,8 +47,11 @@
   width: 100%;
   background-color: #ffffff;
 }
-
   .attribute-row:hover {
+    background-color: #f3f3f7;
+  }
+  .attribute-row:focus {
+    outline: none;
     background-color: #f3f3f7;
   }
 
