@@ -1,6 +1,7 @@
 .attribute {
     cursor: pointer;
     padding: 0px;
+    padding-bottom: 4px;
     margin: 0px;
     margin-left: 0px;
     margin-bottom: 0px;
@@ -49,28 +50,24 @@
     padding: 8px;
     padding-top: 0px;
     /*color: #007bff;*/
+    font-size: 12px;
     font-weight: 600;
     display: inline-block;
 }
 
 .text {
-    outline: none;
-    border: 1px solid gray;
     margin: 0px;
     padding: 4px;
     font-size: 14px;
     width: 100%;
-}
-.text:focus {
-    outline: none;
-    border: 1px solid gray;
 }
 
 .attribute-drill-wbs-items {
     padding: 0px;
     margin-top: 3px;
     background-color: #ffffff;
-    border: 1px solid gray;
+    /*max-height: 200px; this is horrible ui - scroll container within a scroll container*/
+    /*overflow: auto;*/
 }
 
 .attribute-drill-wbs-item {

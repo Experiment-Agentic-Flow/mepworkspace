@@ -1,26 +1,16 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from './httpclient/luckins-http-client.service';
-import { HttpinterceptService } from '@hcworkspace/persist';
-import { LuckinsHttpInterceptService } from './interceptors/luckins-http-intercept.service';
+import { LuckinsDataAccessConfig } from './config/luckins-data-access.config';
 
 @NgModule({
   imports: [CommonModule],
-  providers:[
-    {
-      provide: HTTP_LUCKINS_INTERCEPTORS,
-      useClass: HttpinterceptService,
-      multi: true
-    },
-    {
-      provide: HTTP_LUCKINS_INTERCEPTORS,
-      useClass: LuckinsHttpInterceptService,
-      multi: true
-    },
-    {
-      provide: LuckinsHttpClientService,
-      useClass: LuckinsHttpClientService
-    }
-  ]
+  providers:[]
 })
-export class SharedContentProvidersLuckinsDataAccessModule {}
+export class SharedContentProvidersLuckinsDataAccessModule {
+  static forRoot(config: LuckinsDataAccessConfig): ModuleWithProviders {
+    return {
+      ngModule: SharedContentProvidersLuckinsDataAccessModule,
+      providers: [{ provide: LuckinsDataAccessConfig, useValue: config }]
+    };
+  }
+}

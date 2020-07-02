@@ -444,24 +444,26 @@ export class ViewManagerComponent extends BaseDropdown {
     //the dropdown collpases on clicking down/up arrow on submenu items which is the default behaviour of bootstrap dropdown. so added below line to stop propagation.
     event.stopImmediatePropagation();
     if (event.keyCode === Key.Down || event.keyCode === Key.Up) {
+      let dropdown= document.getElementById('subMenu');
       let dropdownListElements = document.getElementsByClassName('dropdown-item useEllipses centerVertical');
-      if (dropdownListElements && dropdownListElements.length > 0) {
-        for (let i = 0; i < dropdownListElements.length; i++) {
+      if (dropdownListElements && dropdown.children.length > 0) {
+        for (let i = 0; i < dropdown.children.length; i++) {
           let dropdownElement = dropdownListElements[i] as HTMLElement;
           if (dropdownElement.id == document.activeElement.id) {
-            if (document.activeElement.id === 'default' && event.keyCode === Key.Up) {
+            if (document.activeElement.id === dropdownListElements[0].id && event.keyCode === Key.Up) {
               document.getElementById('manage-view').focus();
             } else {
-              let index = event.keyCode === Key.Down ? i + 1 : i - 1;
-              let element = dropdownListElements[index] as HTMLElement;
-              if (element && !element.className.includes('disabled')) {
-                element.focus();
-                return;
-              }
-              else{
-                if(index == 0 &&event.keyCode === Key.Up) {
-                  document.getElementById('manage-view').focus();
-                }
+              if (i < dropdown.children.length) {
+                let index = event.keyCode === Key.Down ? i + 1 : i - 1;
+                let element = dropdownListElements[index] as HTMLElement;
+                if (element && !element.className.includes('disabled') && index >= 0 && index < dropdown.children.length) {
+                  element.focus();
+                  return;
+                } else {
+                  if ((index == 0 || index == 1) && event.keyCode === Key.Up) {
+                    document.getElementById('manage-view').focus();
+                  }
+                } 
               }
             }
           }
