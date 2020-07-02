@@ -1,6 +1,6 @@
 <div *transloco="let tl; read:'estimates.takeOffItem'" id="takeoff-item-row" class="row takeoff-item-row cursor-pointer"
   tabindex="0" (keyup)="onKeyupDeleteTakeoffItems($event, item)" style="height:40px; align-items: center;"
-  #estimateTakeOffItem>
+  [style.backgroundColor]="backgroundColor" (focus)="onItemFocus($event)" #estimateTakeOffItem>
   <div id="takeoff-item-row-haticon" class="col-auto pl-3 pr-3" style="height: 17px;">
     <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
   </div>

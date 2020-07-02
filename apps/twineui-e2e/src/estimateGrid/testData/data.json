@@ -32,6 +32,9 @@
       "Unit Costs"
     ]
   },
+  "snackbarText": {
+    "viewUpdate": "View successfully updated."
+  },
   "defaultColumns": {
     "takeoffView": [
       "UniFormat: UniFormat 3 Code",
@@ -187,7 +190,7 @@
       "Sort Column Z-A"
     ]
   },
-  "insertColumnModal": {
+  "costTypesAndWBSFields": {
     "validSearchTerm": "Cost",
     "singleCharSearchTerm": "y",
     "wbsFieldsHeaderText": "Work Breakdown Structures",

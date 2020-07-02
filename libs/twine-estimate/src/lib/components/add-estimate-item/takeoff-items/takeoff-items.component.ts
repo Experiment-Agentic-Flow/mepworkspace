@@ -24,8 +24,10 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   @Input() item: AddEstimateTakeOffItem;
+  @Input() items: AddEstimateTakeOffItem[];
   @Input() index: number;
   @Output() takeOffItemRemoveEvent = new EventEmitter<AddEstimateTakeOffItem>();
+  @Output() takeOffItemSelectedEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   focused = false;
   consts = TakeOffItemsComponentConsts;
@@ -34,6 +36,10 @@ export class TakeoffItemsComponent implements OnInit {
 
   ngOnInit() {
     this.item.descriptionLogic.validateKey = () => this.validateItemKey();
+  }
+
+  get backgroundColor(): string {
+    return this.item.isRowSelected ? "#cfe1ee" : "";
   }
 
   removeTakeOffItem(item: AddEstimateTakeOffItem) {
@@ -60,7 +66,7 @@ export class TakeoffItemsComponent implements OnInit {
 
   saveChanges() {
     if (!this.item.descriptionLogic.hasError) {
-      this.item.isRowSelected = false;
+      //this.item.isRowSelected = false;
       this.item.description = this.item.descriptionLogic.value;
     }
   }
@@ -75,8 +81,20 @@ export class TakeoffItemsComponent implements OnInit {
     return true;
   }
 
+  selectSingleItem(item: AddEstimateTakeOffItem) {
+    if (this.items)
+      this.items.forEach(i => {if (i.isRowSelected) i.isRowSelected = false;});
+    item.isRowSelected = true;
+    this.takeOffItemSelectedEvent.emit(item);
+  }
+
+  onItemFocus() {
+    this.selectSingleItem(this.item);
+  }
+
   onItemRowFocus() {
-    this.item.isRowSelected = true;
+    //this.item.isRowSelected = true;
+    this.selectSingleItem(this.item);
 
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
