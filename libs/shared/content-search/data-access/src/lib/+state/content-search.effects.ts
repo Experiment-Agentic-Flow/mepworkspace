@@ -40,7 +40,7 @@ export class ContentSearchEffects {
       if (action.type === ContentSearchActions.cancelSearch.type) {
         return EMPTY;
       }
-      const resultAction = selectedContent.searchProvider.runSearchQuery({
+      const resultAction = selectedContent.searchProvider.runPagedSearchQuery({
         searchTerm: searchTerm, pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize
       }).pipe(
         map(results => {

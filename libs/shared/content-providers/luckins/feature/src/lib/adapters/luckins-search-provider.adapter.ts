@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ContentSearchProvider, SearchParams } from '@hcworkspace/shared/content-search/data-access';
+import { ContentSearchProvider, SearchParams, PagedSearchParams } from '@hcworkspace/shared/content-search/data-access';
 import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
@@ -10,6 +10,12 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
 
   runSearchQuery(searchParams: SearchParams): Observable<any[]> {
     return this.searchService.getContentData({ searchWords: searchParams.searchTerm }).pipe(
+    );
+  }
+
+  runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<any[]> {
+    //!!!TODO: build partial array to load. This will be returned completed, and the search results updated in the reducer.
+    return this.searchService.getMore([]).pipe(
     );
   }
 }
