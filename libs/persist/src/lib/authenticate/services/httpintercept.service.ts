@@ -35,8 +35,7 @@ export class HttpinterceptService implements HttpInterceptor {
       skipLicense = request.headers.has("skipLicense");
     }
 
-    let currentLang = this.translocoService.getActiveLang();
-
+    const currentLang = this.translocoService.getActiveLang();
 
     if (this.license && this.token && !skipLicense) {
       finalRequest = request.clone({

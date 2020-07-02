@@ -410,6 +410,7 @@
         "searchTextPlaceholder": "search or explore available fields"
       },
       "groupSort": {
+        "manageGroup": "Manage Group/Sort",
         "addGroupSort": "Add Group/Sort",
         "noSortApplied": "No Sort/Group Applied",
         "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
@@ -421,6 +422,8 @@
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
+        "exapnd": "Expand",
+        "collapse": "Collapse",
         "estimateInfo": {
           "itemCaption": "Estimate Info",
           "panelTitle": "Estimate Info"
