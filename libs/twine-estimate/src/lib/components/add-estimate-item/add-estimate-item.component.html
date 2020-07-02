@@ -1,7 +1,7 @@
 <!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
 <div class="row h-100">
   <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
-    <div class="row h-100 row-of-icons">
+    <div class="row h-100 row-of-icons" (click)="removeFocusOfTakeoff()">
       <div class="col-8 p-4  h-100">
         <div class="row" (click)="clearSelection()">
           <div id="add-estimate-items-title" class="col title add-estimate-items-title">
