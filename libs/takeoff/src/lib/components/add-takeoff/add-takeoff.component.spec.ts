@@ -366,24 +366,24 @@ describe('AddTakeoffComponent', () => {
     it('should have a function that display tooltip', (done) => {
       const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
       const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
-      fixture.detectChanges();
-      component.ngOnInit();
-      component.newTakeoff.itemId="1";
+
+      component.newTakeoff.itemId = "1";
       component.newTakeoff.sizeId = null;
+
       component.displaySizeWarning();
+      fixture.detectChanges();
+
       setTimeout(() => {
         expect(component.sizeWarningVisible).toBeTruthy();
         expect(focusSpy).toHaveBeenCalled();
         done();
       }, 1000);
-      fixture.detectChanges();
     });
 
     it('should have a function that display tooltip version 2', fakeAsync( () => {
       const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
       const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
-      fixture.detectChanges();
-      component.ngOnInit();
+
       component.newTakeoff.itemId="1";
       component.newTakeoff.sizeId = null;
       component.displaySizeWarning();
