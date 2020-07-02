@@ -8,7 +8,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
-import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails, Industry } from '@hcworkspace/data-models/estimate-models';
+import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails, Industry, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
 import { locale } from 'devextreme/localization';
@@ -49,11 +49,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   translationEstimates: any;
   localizationLanguage = "en-US";
-  contentLanguages: string[] = [
-    this.translocoService.translate('estimates.languageFrenchSwitzerland'),
-    this.translocoService.translate('estimates.languageGermanSwitzerland')
-  ];
-  preselectedContentLanguage: string;
+
+  frenchContentLanguage: ContentLanguage = {key: 'fr-CH', displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland')};
+  germanContentLanguage: ContentLanguage = {key: 'de-CH', displayName: this.translocoService.translate('estimates.languageGermanSwitzerland')};
+  preselectedContentLanguage: ContentLanguage = {key: 'en'};
+  contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
 
   region: Region;
   industry: Industry;
@@ -89,6 +89,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
+    this.validateCallBackContentLanguageNotTaken = this.validateCallBackContentLanguageNotTaken.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = estimateStateService.featureMCAALabor$;
 
@@ -184,6 +185,20 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.spyCreateEstimatePopupVisible();
     this.spyEditEstimatePopupVisible();
+
+    // defoult the content language based on browser locale only when a new estimate is created
+    if (!this.isExistingEstimate) {
+      switch (this.localizationLanguage) {
+        case 'de':
+          this.preselectedContentLanguage = this.germanContentLanguage;
+          break;
+        case 'fr':
+          this.preselectedContentLanguage = this.frenchContentLanguage;
+          break;
+      }
+    } else {
+      this.preselectedContentLanguage = this.estimateViewModelClone.contentLanguage;
+    }
   }
 
   addDays(date, daysToAdd) {
@@ -243,6 +258,24 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
     }
     this.estimateViewModel.dueDate = e.value;
+    return e.isValid;
+  }
+
+  //this is required because dx does not detect that the field is changed when using a default value in the template
+  validateCallBackContentLanguageNotTaken(e) {
+    e.isValid = true;
+
+    switch (e.value) {
+      case 'de-CH':
+      this.estimateViewModel.contentLanguage = this.germanContentLanguage;
+        break;
+      case 'fr-CH':
+      this.estimateViewModel.contentLanguage = this.frenchContentLanguage;
+        break;
+      default:
+      this.estimateViewModel.contentLanguage = e.value;
+    }
+
     return e.isValid;
   }
 
