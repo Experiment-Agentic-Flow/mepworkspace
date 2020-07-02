@@ -247,7 +247,8 @@
                   </div>
                 </dxi-column>
 
-                <dxi-column dataField="catalogueNumber"
+                <dxi-column
+                dataField="catalogueNumber"
                 [caption]="t('articleNr')"
                 cellTemplate="articleNrTemplate"
                 editCellTemplate="articleNrEditTemplate"
@@ -260,13 +261,22 @@
                     <!-- READ ONLY -->
                     <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
                   </div>
-                  <div *dxTemplate="let data of 'articleNrEditTemplate'" class="save-cell">
-                    <dx-number-box
-                      id="articleNr"
-                      value="{{data.data.catalogueNumber}}"
-                      (onFocusIn)="onFocusInAction($event)"
+                  <div *dxTemplate="let ekp of 'articleNrEditTemplate'">
+                    <ng-select
+                      class="ticksheetItemSelect"
+                      [disabled]="ekp.data.quantity > 0"
+                      #groupedCatalogueNrSelectBox
+                      [items]="configureMaterialParts$ | async"
+                      bindLabel="catalogueNumber"
+                      bindValue="fittingEntryId"
+                      [(ngModel)]="ekp.data.fittingEntryId"
+                      appendTo="dx-data-grid"
+                      (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
                     >
-                    </dx-number-box>
+                      <ng-template ng-option-tmp let-item="item">
+                        {{ item.catalogueNumber }}
+                      </ng-template>
+                    </ng-select>
                   </div>
                 </dxi-column>
 

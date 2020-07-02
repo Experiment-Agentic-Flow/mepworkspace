@@ -236,6 +236,11 @@
     height: 42px;
   }
 
+  & #addNewTakeoffCatalogueNrSelect .ng-select-container {
+    border-bottom-width: 0;
+    height: 42px;
+  }
+
   & .grid-takeoff-picklist {
     border-style: solid;
     border-top-width: 1px;

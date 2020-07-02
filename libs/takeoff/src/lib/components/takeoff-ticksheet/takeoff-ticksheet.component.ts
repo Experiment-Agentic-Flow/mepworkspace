@@ -118,6 +118,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('tbQuantity', { static: true }) tbQuantity;
   @ViewChild('groupedSystemsSelectBox', { static: true }) groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox', { static: true }) groupedItemsSelectBox;
+  @ViewChild('groupedCatalogueNrSelectBox', { static: true }) groupedCatalogueNrSelectBox;
   @ViewChild('sizesSelectBox', { static: true }) sizesSelectBox;
 
   isManageDrawingsAllowed$: Observable<boolean>;
@@ -954,6 +955,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
+        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalogueNumber', event.catalogueNumber);
 
         if (event.catalog === Catalog.Custom) {
           isCustomItem = true;
@@ -1306,7 +1308,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       materialName: null,
       itemType: null,
       manufacturerName: null,
-      sizeId: null
+      sizeId: null,
+      catalogueNumber: null
     };
 
     if (event.fittingEntryId) {

@@ -77,12 +77,26 @@
           </dx-select-box>
         </div>
         <div *ngIf="(isEUContent$ | async)" class="grid-takeoff grid-takeoff-articleNr nopad">
-          <dx-text-box
-            id="tbNewTakeoffArticleNr"
-            [value]="newTakeoff.catalogueNumber"
+          <ng-select
             class="grid-takeoff grid-takeoff-articleNr"
+            name="catalogueNrSelectNewTakeoff"
+            [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
+            #addNewTakeoffCatalogueNrSelect
+            id="addNewTakeoffCatalogueNrSelect"
+            [items]="configureMaterialParts"
+            bindLabel="catalogueNumber"
+            bindValue="catalogueNumber"
+            ngDefaultControl
+            [(ngModel)]="newTakeoff.catalogueNumber"
+            (change)="addNewTakeoffItemChanged($event)"
           >
-          </dx-text-box>
+            <ng-template ng-option-tmp let-item="item">
+              <ng-container *ngIf="item.catalogueNumber">
+                {{log(item.catalogueNumber)}}
+                {{ item.catalogueNumber }}
+              </ng-container>
+            </ng-template>
+          </ng-select>
         </div>
         <div  [class]="(isUKLicense$ | async) ? 'grid-takeoff grid-takeoff-long-description nopad' : 'grid-takeoff grid-takeoff-item nopad'">
           <ng-select
