@@ -17,7 +17,8 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
       resultsComponent: {
         componentConfig: { 
           columnDefinitions: this.getGridColumns(),
-          pageSize: 7
+          pageSize: 7,
+          paginationMode: 'server'
         }
       }
     }

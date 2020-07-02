@@ -15,7 +15,10 @@ export class MockContentProviderConfig extends ContentProviderConfig {
       searchComponent: {},
 
       resultsComponent: {
-        componentConfig: { columnDefinitions: this.getGridColumns() }
+        componentConfig: {
+          columnDefinitions: this.getGridColumns(),
+          paginationMode: 'client'
+        }
       }
     }
   }
