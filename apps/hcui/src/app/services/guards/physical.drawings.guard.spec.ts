@@ -1,5 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { EstimatesFacade, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PhysicalDrawingsGuard } from './physical.drawings.guard';
 import {  of } from 'rxjs';
 import { Router } from '@angular/router';

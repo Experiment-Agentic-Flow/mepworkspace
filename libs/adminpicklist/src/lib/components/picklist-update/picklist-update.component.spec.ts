@@ -7,7 +7,8 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, SystemOrder, PickListViewModel, ContextSetting, Hardware, Discriminator, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { SystemOrder, PickListViewModel, ContextSetting, Hardware, Discriminator, DiscriminatorIndustry} from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
