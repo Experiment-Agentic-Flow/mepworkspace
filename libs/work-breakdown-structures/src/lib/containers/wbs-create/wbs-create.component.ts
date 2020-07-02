@@ -273,7 +273,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   get createButtonDisabled() {
     if (this.step === this.lastStep)
-      return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
+      return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError || this.isEstimateWbsType;
 
     return false;
   }
