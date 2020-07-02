@@ -137,7 +137,7 @@ export class ContentDataService {
       switchMap(isEUContent => {
         if (isEUContent) {
           const luckinsDataFilter: LuckinsDataFilter = searchTerm;
-          return this.luckinsSearchService.getContentData(luckinsDataFilter);
+          return this.luckinsSearchService.search(luckinsDataFilter);
         } else {
           const fittingDataFilter: FittingDataFilter = {
             searchWords: searchTerm.searchWords,
@@ -171,7 +171,7 @@ export class ContentDataService {
     return this.contentDataStateService.isEUContent$.pipe(
       switchMap(isEUContent => {
         if (isEUContent) {
-          return this.luckinsSearchService.getMore(items);
+          return this.luckinsSearchService.lookupItems(items);
         } else {
           return EMPTY;
         }
@@ -185,7 +185,7 @@ export class ContentDataService {
       take(1),
       switchMap(isEUContent => {
         if (isEUContent) {
-          return this.luckinsSearchService.fetchDataPrice(itemId);
+          return this.luckinsSearchService.getItemPrice(itemId);
         } else {
           return EMPTY;
         }
@@ -193,6 +193,7 @@ export class ContentDataService {
       catchError(error => this.handleError('get fetchDataPrice', error))
     );
   }
+
   private handleError(operation, error): Observable<any> {
     console.error(error);
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');

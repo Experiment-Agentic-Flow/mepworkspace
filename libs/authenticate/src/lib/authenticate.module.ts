@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EulaComponent } from './eula/eula.component';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
-import { DxPopoverModule, DxPopupModule, DxButtonModule,DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
+import { DxPopoverModule, DxPopupModule, DxButtonModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -40,11 +40,7 @@ export const authenticateRoutes: Route[] = [
   declarations: [SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent, LoginComponent],
   exports: [SettingsMenuComponent, EulaComponent, LoginComponent]
   ,
-  providers: [ {
-    provide: HTTP_INTERCEPTORS,
-    useClass: HttpinterceptService,
-    multi: true
-    },
+  providers: [
     McaaAuthService
   ]
 })
@@ -52,7 +48,14 @@ export class AuthenticateModule {
   static forRoot(config: AuthConfig): ModuleWithProviders {
     return {
       ngModule: AuthenticateModule,
-      providers: [{ provide: AuthConfig, useValue: config }]
+      providers: [
+        { provide: AuthConfig, useValue: config },
+        {
+          provide: HTTP_INTERCEPTORS,
+          useClass: HttpinterceptService,
+          multi: true
+        },
+      ]
     };
   }
 }

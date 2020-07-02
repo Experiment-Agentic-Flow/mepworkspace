@@ -411,7 +411,6 @@
       },
       "groupSort": {
         "manageGroup": "nl - Manage Group/Sort",
-        "sortPanelTitle": "nl - Manage Grouping/Sorting",
         "addGroupSort": "nl - Add Group/Sort",
         "noSortApplied": "nl - No Sort/Group Applied",
         "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
@@ -421,7 +420,23 @@
         "descendingIcon": "nl - Descending"
       },
       "saveViewTitle": "nl - Confirm Save View",
-      "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?"
+      "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
+        "panelToolbar": {
+          "exapnd": "nl - Expand",
+          "collapse": "nl - Collapse",
+          "estimateInfo": {
+            "itemCaption": "nl - Estimate Info",
+            "panelTitle": "nl - Estimate Info"
+          },
+          "estimateWbs": {
+            "itemCaption": "nl - Estimate WBS",
+            "panelTitle": "nl - Estimate Level WBS"
+          },
+          "groupSort": {
+            "itemCaption": "nl - Group/Sort",
+            "panelTitle": "nl - Manage Grouping/Sorting"
+          }
+        }
     },
     "title": "nl - Estimates",
     "createButton": "nl - + CREATE ESTIMATE",
