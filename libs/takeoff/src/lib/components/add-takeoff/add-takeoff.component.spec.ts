@@ -363,14 +363,36 @@ describe('AddTakeoffComponent', () => {
   });
 
   describe('displaySizeWarning()', () => {
-    it('should have a function that display tooltip', ()=>{
-      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
-      subject.ngOnInit();
-      subject.newTakeoff.itemId="1";
-      subject.newTakeoff.sizeId = null;
-      subject.displaySizeWarning();
-      expect(subject.sizeWarningVisible).toBeTruthy();
+    it('should have a function that display tooltip', (done) => {
+      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
+      fixture.detectChanges();
+      component.ngOnInit();
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = null;
+      component.displaySizeWarning();
+      setTimeout(() => {
+        expect(component.sizeWarningVisible).toBeTruthy();
+        expect(focusSpy).toHaveBeenCalled();
+        done();
+      }, 1000);
+      fixture.detectChanges();
     });
+
+    it('should have a function that display tooltip version 2', fakeAsync( () => {
+      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
+      fixture.detectChanges();
+      component.ngOnInit();
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = null;
+      component.displaySizeWarning();
+
+      flush(); // let setTimeout run
+      fixture.detectChanges();
+      expect(component.sizeWarningVisible).toBeTruthy();
+      expect(focusSpy).toHaveBeenCalled();
+    }));
 
     it('should have a function that not display tooltip', ()=>{
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
@@ -385,25 +407,25 @@ describe('AddTakeoffComponent', () => {
 
   describe('addNewTakeoffItemClose()', () => {
     it('should call displaySizeWarning()', () => {
-      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
-      subject.ngOnInit();
-      subject.newTakeoff.itemId="1";
-      subject.newTakeoff.sizeId = null;
+      const spy = spyOn(component, 'displaySizeWarning').and.returnValue(true);
+      component.ngOnInit();
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = null;
 
-      subject.addNewTakeoffItemClose(null);
+      component.addNewTakeoffItemClose(null);
 
-      expect(subject.sizeWarningVisible).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
     })
   });
 
   describe('addNewTakeoffItemKeydown()', () => {
-    it('should call displaySizeWarning()', () => {
-      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
-      subject.ngOnInit();
+    it('should set sizeWarningVisible true', () => {
 
-      subject.addNewTakeoffItemKeydown(null);
+      component.ngOnInit();
 
-      expect(subject.sizeWarningVisible).toBeFalsy();
+      component.addNewTakeoffItemKeydown(null);
+
+      expect(component.sizeWarningVisible).toBeFalsy();
     })
   });
 
