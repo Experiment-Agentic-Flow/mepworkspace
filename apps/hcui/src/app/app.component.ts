@@ -14,6 +14,7 @@ import { DxLoadMessages } from '@hcworkspace/utils-common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
+import { IpAddressFacade } from '@hcworkspace/ipaddress';
 
 @Component({
   selector: 'mep-root',
@@ -34,7 +35,9 @@ export class AppComponent implements OnInit, OnDestroy {
   userEmail: string;
   headerIcon$: Observable<string>;
 
-  constructor(private authFacade: AuthFacade,
+  constructor(
+    private ipAddressFacade: IpAddressFacade,
+    private authFacade: AuthFacade,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
@@ -60,6 +63,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.ipAddressFacade.loadIpAddress();
 
     this.router.events
       .pipe(

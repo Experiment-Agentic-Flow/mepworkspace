@@ -19,7 +19,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from '@hcworkspace/twine-libraries';
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
 import { AttributeComponent } from './components/add-estimate-item/attributes/attribute/attribute.component';
-// import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
+import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 
@@ -35,6 +35,8 @@ import { ViewPopupComponent } from './components/view-popup/view-popup.component
 import { GroupSortPanelComponent } from './components/estimate/group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './components/estimate/group-sort/group-sort-row/group-sort-row.component';
 import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
+import { PanelToolbarComponent } from './components/estimate/panel-toolbar.component';
+import { EstimateInfoComponent } from './components/estimate/estimate-info.component';
 
 const authGuards: any[] = [MepAuthGuard, TeklaLicenseGuard, TeklaCustomerGuard, TwineFeatureGuard];
 
@@ -79,8 +81,10 @@ export const estimatingRoutes: Route[] = [
     ViewManagerComponent,
     GroupSortPanelComponent,
     GroupSortRowComponent,
-    ViewPopupComponent
-    // SpreadsheetComponent
+    ViewPopupComponent,
+    SpreadsheetComponent,
+    PanelToolbarComponent,
+    EstimateInfoComponent
   ]
 })
 export class TwineEstimateModule {

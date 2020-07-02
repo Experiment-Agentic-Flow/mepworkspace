@@ -17,9 +17,6 @@
     "authenticate": {
       "tags": []
     },
-    "estimates": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -69,7 +66,7 @@
       "tags": []
     },
     "logger": {
-      "tags": []
+      "tags": ["scope:shared"]
     },
     "luckinsmodule": {
       "tags": []
@@ -90,7 +87,7 @@
       "tags": []
     },
     "ipaddress": {
-      "tags": []
+      "tags": ["scope:shared","type:util"]
     },
     "gainsight": {
       "tags": []
@@ -111,7 +108,7 @@
       "tags": []
     },
     "estimate-models": {
-      "tags": []
+      "tags": ["scope:shared", "type:data-access"]
     },
     "item-manager": {
       "tags": []
@@ -213,7 +210,7 @@
       "tags": []
     },
     "application-settings": {
-      "tags": []
+      "tags": ["scope:shared"]
     },
     "teklamep-shared-devextreme-imports": {
       "tags": []
@@ -232,6 +229,12 @@
     },
     "shared-content-providers-mock-content-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "hcui-estimates-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-estimates-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
