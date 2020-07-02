@@ -52,7 +52,8 @@ describe('PicklistComponent', () => {
     };
 
     contentDataStateServiceStub = <any>{
-      isUkLicense$: of()
+      isUkLicense$: of(),
+      isCHLicense$: of()
     };
 
 
@@ -289,27 +290,41 @@ describe('PicklistComponent', () => {
     component.onSaveSystemWithPicklist( {});
     expect(spy).toHaveBeenCalled();
 
-  })
+  });
 
   it('should set the discriminator to US based on the feature flag for a new system created', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(false);
+    stateService.isCHLicense$ = of(false);
 
     component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit(null);
 
     expect(component.systems[0].discriminator).toBe(Discriminator.US);
-  })
+  });
 
   it('should set the discriminator to UK based on the feature flag for a new system created', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(true);
+    stateService.isCHLicense$ = of(false);
 
     component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit(null);
 
     expect(component.systems[0].discriminator).toBe(Discriminator.UK);
-  })
+  });
+
+  it('should set the discriminator to CH based on the feature flag for a new system created', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(false);
+    stateService.isCHLicense$ = of(true);
+
+    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit(null);
+
+    expect(component.systems[0].discriminator).toBe(Discriminator.CH);
+  });
 });
