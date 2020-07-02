@@ -45,9 +45,6 @@ describe('ResultsPanelComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {
-  });
-
   it('should create', () => {
     const fixture = TestBed.createComponent(ResultsPanelComponent);
     const component = fixture.componentInstance;

@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LuckinsState, LUCKINS_FEATURE_KEY } from './luckins.reducer';
-import { PriceUpdateStatus } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { PriceUpdateStatus } from '../models/price-update-status';
 
 // Lookup the 'luckins' feature state managed by NgRx
 const getLuckinsState = createFeatureSelector<LuckinsState>(LUCKINS_FEATURE_KEY);
