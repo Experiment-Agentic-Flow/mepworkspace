@@ -1,0 +1,12 @@
+<div class="panel-toolbar" [style.width]="expanded?'165px':'45px'">
+    <div class="columnIcon">
+        <icon-button [id]="'ptb-chevron'" fontIcon="true" [icon]="expanded? 'chevron_right':'chevron_left'" (onButton)="toolbarClick('toggle')"
+            [title]="expandCollapseTitles[0]" [pressedTitle]="expandCollapseTitles[1]"></icon-button>
+    </div>
+
+    <div *ngFor="let item of visibleItems" class="centerVertical columnIcon" [ngClass]="[item.selected? 'selected': '']"
+        (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
+        <icon-button [id]="'ptb-' + item.name" fontIcon="true" [icon]="item.icon" [disabled]="item.disabled" [title]="item.caption"></icon-button>
+        <div *ngIf="expanded" [ngClass]="item.disabled?'panel-toolbar-text-disabled':'panel-toolbar-text'">{{item.caption}}</div>
+    </div>
+</div>

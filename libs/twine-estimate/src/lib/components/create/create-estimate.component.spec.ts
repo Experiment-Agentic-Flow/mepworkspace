@@ -24,21 +24,6 @@ describe('CreateEstimateComponent', () => {
       get userName$() { return of(null); }
     };
 
-    const unitServiceStub = <any>{
-      get() {
-        const sqft = new UnitDto();
-        sqft.unit = "sqft";
-        return of([sqft]);
-      }
-    }
-
-    const estimateServiceStub = <any>{
-      get() {
-        return of([]);
-      },
-      add(dto: any) { return of(null); }
-    }
-
     const unitsFacadeStub = <any>{
       get allUnitOfMeasureAndMetadata$() { return of(null); },
       loadAllUnitOfMeasureAndMetadata() { },
@@ -164,6 +149,7 @@ describe('CreateEstimateComponent', () => {
 
     fixture.detectChanges();
     expect(component.unitLogic.value).toBe('sqft');
+    expect(component.unitLogic.errorCode).toBe("");
 
     component.unitLogic.value = 'sqftt';
     component.onSuggestionEntered(undefined);
