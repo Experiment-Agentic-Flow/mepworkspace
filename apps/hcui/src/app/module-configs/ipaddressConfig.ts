@@ -1,6 +1,6 @@
 import { environment } from '../../environments/environment';
-import { IpaddressConfig } from '@hcworkspace/ipaddress';
+import { IpAddressConfig } from '@hcworkspace/ipaddress';
 
-export const ipaddressConfig: IpaddressConfig = {
+export const ipAddressConfig: IpAddressConfig = {
   ipServiceURI: environment.ipServiceURI
 };
