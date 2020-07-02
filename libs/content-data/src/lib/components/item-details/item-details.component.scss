@@ -1,6 +1,11 @@
 $text_color: #363345;
 
 .details {
+  .mep-busy-background {
+    width: 0px;
+    position: absolute;
+  }
+  box-sizing: border-box;
   overflow-y: auto;
   height: 95%;
   border: 1px solid #d0d0d7;

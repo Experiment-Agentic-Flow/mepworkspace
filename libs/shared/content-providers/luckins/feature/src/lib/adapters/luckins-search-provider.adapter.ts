@@ -6,16 +6,16 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsSearchProvider implements ContentSearchProvider {
-  constructor(private searchService: LuckinsSearchService) { }
+  constructor(private luckinsSearchService: LuckinsSearchService) { }
 
   runSearchQuery(searchParams: SearchParams): Observable<any[]> {
-    return this.searchService.getContentData({ searchWords: searchParams.searchTerm }).pipe(
+    return this.luckinsSearchService.search({ searchWords: searchParams.searchTerm }).pipe(
     );
   }
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<any[]> {
     //!!!TODO: build partial array to load. This will be returned completed, and the search results updated in the reducer.
-    return this.searchService.getMore([]).pipe(
+    return this.luckinsSearchService.lookupItems([]).pipe(
     );
   }
 }
