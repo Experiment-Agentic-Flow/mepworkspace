@@ -9,6 +9,7 @@ import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { CostTypeTableGlobals } from "../../../globals/cost-type-table-global";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../../systemLevelTable/utils/navigation-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
@@ -17,6 +18,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 describe("Cost category dropdown field validations", () => {
 
@@ -24,8 +26,7 @@ describe("Cost category dropdown field validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await costTypeTablePage.getCostCategoryNameList();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
     await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();

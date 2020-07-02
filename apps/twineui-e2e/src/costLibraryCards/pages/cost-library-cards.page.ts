@@ -32,7 +32,7 @@ export class CostLibraryCardsPage {
   CLDeleteConfModalDescription = element(by.id("paragraphs-costLibraryDeleteConfirmModal"));
   clTypeDeleteLabel = element(by.id("label-costLibraryDeleteConfirmModal"));
   clTypeDeleteTextInputBar = element(by.id("name-text-costLibraryDeleteConfirmModal"));
-  clDeleteConfModalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
+  modalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
   clTypeDeleteTextInput = element(by.id("logic-costLibraryDeleteConfirmModal"));
   clDeleteConfModalCancelButton = element(by.id("cancel-costLibraryDeleteConfirmModalButton"));
   costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div[id='status-indicator']"));
@@ -50,9 +50,7 @@ export class CostLibraryCardsPage {
     }, () => {
       return false;
     });
-  };
-  costLibraryDeleteConfModal = element(by.id("dialog-costLibraryDeleteConfirmModal"));
-  modalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
+  }
 
   public async clickAddCostLibraryButton() {
     await browserWaitUntilVisibilityOf(this.addCostLibraryButton, CostLibraryCardsPage.timeout);
@@ -153,7 +151,7 @@ export class CostLibraryCardsPage {
   };
 
   public async isOkButtonOnTheConfirmDeleteCLModalEnabled(): Promise<boolean> {
-    let result = await this.clDeleteConfModalDeleteButton.getCssValue("background-color");
+    let result = await this.modalDeleteButton.getCssValue("background-color");
 
     if (result === jsonCommon.colorCodeRgb.deleteConfirmModalOkButtonEnabled) {
       return true;
@@ -173,9 +171,9 @@ export class CostLibraryCardsPage {
   };
 
   public async clickCLDeleteConfModalDeleteButton(): Promise<void> {
-    await this.clDeleteConfModalDeleteButton.click();
+    await this.modalDeleteButton.click();
     await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
-    await browser.sleep(7000);
+    await browser.sleep(5000);
   };
 
   public async clickCancelButtonConfirmDeleteCLModal() {
@@ -247,7 +245,7 @@ export class CostLibraryCardsPage {
   }
 
   public async clickEnableDisableLibrarySharing(indexNumber: number) {
-    await browser.sleep(2000);
+    // await browser.sleep(2000);
     await this.clickCLMoreButton(indexNumber);
     let result = await this.costLibrarySharingOption.getText();
     await this.costLibrarySharingOption.get(indexNumber).click();
@@ -268,8 +266,6 @@ export class CostLibraryCardsPage {
     await this.clickCLMoreDeleteOption(indexNumber);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await this.clickCLDeleteConfModalDeleteButton();
-    await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
-    await browser.sleep(5000);
   };
 
   public async enableLibrarySharingIfTheLibraryIsNotYetShared(indexNumber: number) {

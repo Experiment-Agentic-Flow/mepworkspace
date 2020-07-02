@@ -5,10 +5,12 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { async } from "q";
 import { browser } from "protractor";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
@@ -16,8 +18,7 @@ describe("Undo delete unit", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
+    await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
     await unitsTablePage.addNewUnit();
     await unitsTablePage.getUnitRowsCount();
     await unitsTablePage.getUnitText(UnitsTableGlobals.unitRowsCount - 1);

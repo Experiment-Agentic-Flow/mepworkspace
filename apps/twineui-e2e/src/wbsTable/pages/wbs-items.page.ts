@@ -420,7 +420,7 @@ export class WBSItemsPage {
 
   public async clickTableSharingToggle() {
     await this.tableSharingToggle.click();
-    await browser.sleep(2000);
+    await browser.sleep(1000);
   };
 
   public async clickWBSItemCode(indexNumber: number) {
