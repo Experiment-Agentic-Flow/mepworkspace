@@ -1,7 +1,7 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
   <div class="col row-header h-100">
     <combo-title title="{{estimate?.name}}" isSearchIconVisible="true" style="width: 100%"></combo-title>
-    
+
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
@@ -35,6 +35,15 @@
         <i ngClass="ticons ticons-content_paste"
           style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
+      <div *ngIf="!addAttributeEnabled" class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
+        (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
+        <div id="add-sort-button" class="row align-items-center">
+          <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
+            style="line-height: inherit !important; font-size:23px"></i>
+          <span id="group-sort-button" style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;"
+            class="col-auto">{{tl('groupSort.manageGroup')}}</span>
+        </div>
+      </div>
     </div>
 
     <!-- Chip List -->
@@ -64,8 +73,9 @@
           </ng-container>
         </side-panel>
       </div>
-      <div class="col-auto">
-        <panel-toolbar [sidePanelVisible]="sidePanel.isVisible" [items]="panelToolbarItems" (itemClicked)="onPanelTooblarItem($event)"></panel-toolbar>
+      <div class="col-auto" *ngIf="addAttributeEnabled">
+        <panel-toolbar [sidePanelVisible]="sidePanel.isVisible" [items]="panelToolbarItems" [expandCollapseTitles]="expandCollapseTitles"
+          (itemClicked)="onPanelTooblarItem($event)"></panel-toolbar>
       </div>
     </div>
 

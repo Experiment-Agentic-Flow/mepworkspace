@@ -673,8 +673,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   private updateItemCostTypesForFilter(initSource: boolean = true) {
-    // Uncomment WHEN needed
-    //this.library.updateItemCostTypes();
+    this.library.updateItemCostTypes();
 
     // Use library's cost types that are used by its items (costs)
     this.costTypesWithNone = [];
@@ -768,6 +767,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
       if (filter) {
         filter.text = values[ItemFieldNames.code];
+      } else {
+        this.dataItemCode.source = this.existingItems;
       }
     } else if (fieldName == ItemFieldNames.costTypes) {
       this.updateItemCostTypesForFilter();

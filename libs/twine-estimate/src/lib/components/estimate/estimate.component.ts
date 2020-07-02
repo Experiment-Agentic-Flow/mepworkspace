@@ -123,8 +123,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.unsubscribe))
           .subscribe(data => {
             if (flag && data != null) {
-              this.attributeFeatureEnabled = data['Twine_Attribute_Section'];
-              this.panelToolbarItems[1].visible = this.attributeFeatureEnabled;
+              this.addAttributeEnabled = data.Twine_Attribute_Section;
+              this.panelToolbarItems[1].visible = this.addAttributeEnabled;
             }
           })
       });
@@ -662,10 +662,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   // Panel toolbar
+  expandCollapseTitles: string[] = ['Expand', 'Collapse'];
   panelToolbarItems: PanelToolbarItem[] = [];
   sidePanelTitle: string;
   selectedPanelToolbarName: string;
-  private attributeFeatureEnabled = false;
+  private addAttributeEnabled = false;
 
   private createPanelToolbarItems() {
     let item = new PanelToolbarItem();
@@ -681,7 +682,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     item.icon = 'wbs_type';
     item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
     this.panelToolbarItems.push(item);
-    item.visible = this.attributeFeatureEnabled;
+    item.visible = this.addAttributeEnabled;
 
     item = new PanelToolbarItem();
     item.name = PtbItemNames.groupSort;
@@ -713,6 +714,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.panelToolbarItems[0].caption = this.translation.translate(prefix + PtbItemNames.estimateInfo + '.itemCaption');
     this.panelToolbarItems[1].caption = this.translation.translate(prefix + PtbItemNames.estimateWbs + '.itemCaption');
     this.panelToolbarItems[2].caption = this.translation.translate(prefix + PtbItemNames.groupSort + '.itemCaption');
+
+    this.expandCollapseTitles[0] = this.translation.translate(prefix + 'exapnd');
+    this.expandCollapseTitles[1] = this.translation.translate(prefix + 'collapse');
   }
 
   updateEstimate(prop: string) {
