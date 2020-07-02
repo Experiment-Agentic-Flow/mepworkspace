@@ -1,4 +1,4 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, DefaultFallbackStrategy } from '@ngneat/transloco';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -54,6 +54,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   germanContentLanguage: ContentLanguage = {key: 'de-CH', displayName: this.translocoService.translate('estimates.languageGermanSwitzerland')};
   preselectedContentLanguage: ContentLanguage = {key: 'en'};
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
+  isContentLanguageSelectionDisabled = false;
 
   region: Region;
   industry: Industry;
@@ -198,6 +199,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
     } else {
       this.preselectedContentLanguage = this.estimateViewModelClone.contentLanguage;
+      this.isContentLanguageSelectionDisabled = true;
     }
   }
 
