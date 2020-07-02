@@ -40,4 +40,5 @@ export class EstimateGridGlobals {
   static materialTotalItemValue: number;
   static takeoffQuantityValue: number;
   static parentWorkBreakdownsCodeAndDesLeftPane = [];
+  static viewName = "";
 }
