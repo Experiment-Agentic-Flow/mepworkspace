@@ -1,7 +1,8 @@
 import { take, tap } from 'rxjs/operators';
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
-import { System, ContextSetting, MeasurementSystem, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { System, ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
 import { StateService } from '@hcworkspace/content-data';

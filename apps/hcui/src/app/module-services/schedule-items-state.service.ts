@@ -1,9 +1,10 @@
 import { Injectable } from "@angular/core";
 import { StateService } from "@hcworkspace/schedule-items";
-import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
+import { LicenseFacade } from "@hcworkspace/persist";
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from "rxjs";
 import { map, filter } from "rxjs/operators";
-import { Estimate } from "@hcworkspace/data-models/estimate-models";
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class ScheduleItemsStateService extends StateService {
