@@ -9,7 +9,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -184,8 +184,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setEstimateCreatePopupVisibleStatus(false);
   }
 
-  copyEstimate(id: string) {
-    this.dupEstimateViewModel = new DuplicateEstimateViewModel(id, this.user);
+  copyEstimate(id: string, contentLanguage: ContentLanguage) {
+    this.dupEstimateViewModel = new DuplicateEstimateViewModel(id, this.user, contentLanguage);
     this.dupEstimateViewModel.scheduleItemsFlagSet = this.scheduledItemsFlag;
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(true);
     this.isDuplicateEstimatePopupVisible$ = this.estimatesFacade.estimateDuplicatePopupVisibleStatus$;

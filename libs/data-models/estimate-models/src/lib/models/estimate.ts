@@ -18,6 +18,11 @@ export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
 export type statusRecord = Record<estimateStatus, string>;
 export const draft: estimateStatus = 'Draft';
 
+export interface ContentLanguage {
+  key: string;
+  displayName?: string;
+}
+
 export interface Estimate {
   id: string; //uniqueid
   name: string;
@@ -40,6 +45,7 @@ export interface Estimate {
   industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
+  contentLanguage: ContentLanguage;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -48,6 +54,7 @@ export class EstimateViewModel implements Estimate {
     this.name = '';
     this.estimatorName = user;
     this.laborUnits = LaborUnits.TrimbleLabor;
+    this.contentLanguage = {key: 'en'};
   }
 
   id: string;
@@ -70,6 +77,7 @@ export class EstimateViewModel implements Estimate {
   industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
+  contentLanguage: ContentLanguage;
 }
 
 export class DuplicateEstimateViewModel {
@@ -83,10 +91,12 @@ export class DuplicateEstimateViewModel {
   duplicate: boolean;
   scheduleItemsFlagSet: boolean;
   isMCaaAuthenticated: boolean;
+  contentLanguage: ContentLanguage;
 
-  constructor(id: string, user: string) {
+  constructor(id: string, user: string, contentLanguage: ContentLanguage) {
     this.originalId = id;
     this.estimatorName = user;
+    this.contentLanguage = contentLanguage;
     this.name = '';
     this.scheduleItems = true;
     this.systems = true;
