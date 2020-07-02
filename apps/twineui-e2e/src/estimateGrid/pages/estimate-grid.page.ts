@@ -1,7 +1,8 @@
 import { element, by, browser, protractor } from 'protractor';
 import {
   browserWaitUntilVisibilityOf,
-  browserWaitUntilElementIsClickable
+  browserWaitUntilElementIsClickable,
+  browserWaitUntilInvisibilityOf
 } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 import { async } from 'q';
 import { EstimateGridGlobals } from '../../globals/estimate-grid-globals';
@@ -18,6 +19,7 @@ import { resource } from 'selenium-webdriver/http';
 import { GetCCAndItsTypeUtil } from '../../costTypeTable/util/get-list-of-cost-category-along-with-its-type-helper.util';
 import { CostTypeTableGlobals } from '../../globals/cost-type-table-global';
 import { RetryHelper } from 'common_e2e_files/utils/retryHelper.util';
+import { waitForTextToBePresentInElement } from '../../common/utils/browser-wait-helper.util';
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
@@ -39,6 +41,13 @@ export class EstimateGridPage {
   availableViewsComboboxSel = element(by.id('allDetailsViewComboboxSel'));
   availableViewsComboboxList = element(by.id('allDetailsViewComboboxList'));
   availableViewsCount = element(by.id('available-views'));
+  manageCurrentView = element(by.id('manage-view'));
+  saveAsOption = element(by.id('saveAs'));
+  saveOption = element(by.id('save'));
+  viewPopupInput = element(by.id('view-popup-input'));
+  viewPopupOkButton = element(by.id('view-popup-okButton'));
+  snackbar = element(by.css("tr td[class='snacktext']"));
+  visualCueUnhide = element.all(by.css("div[id*='unhideleft']"));
   takeoffViewOption = element(by.id('takeoff-list'));
   twineViewsSectionHeader = element(by.id('TrimbleSupplied-view'));
   twineViewsOptions = element.all(by.css("div[id='TrimbleSupplied-list'] a span"));
@@ -116,7 +125,7 @@ export class EstimateGridPage {
   subcontractorUnitCostCells = element.all(by.id('cellcostItemsByCode.Subcontractor.unitCost'));
   materialUnitCostCells = element.all(by.id('cellcostItemsByCode.Material.unitCost'));
   equipmentUnitCostCells = element.all(by.id('cellcostItemsByCode.Equipment.unitCost'));
-  manageGroupSortButton = element(by.id('add-sort-button'));
+  manageGroupSortIcon = element(by.id('ptb-groupSortSvg'));
   addGroupSortButton = element(by.id('addNewSortButton'));
   manageGroupSortPanel = element(by.id('sidePanel'));
   closeButtonRightPanel = element(by.id('closeButton'));
@@ -134,6 +143,7 @@ export class EstimateGridPage {
   sortDescendingIcon = element.all(by.css("div[id='sortDescending'] i"));
   groupByToggle = element.all(by.css("div[id*='toggleGroupingSwitch-'] i"));
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
+  editedTag = element(by.id('edited'));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -161,12 +171,108 @@ export class EstimateGridPage {
     return await this.availableViewsComboboxSel.getText();
   }
 
+  public async getAvailableViewsComboBoxButtonText(): Promise<string> {
+    await browserWaitUntilElementIsClickable(this.availableViewsCombobox, EstimateGridPage.timeout);
+    const text = await this.availableViewsCombobox.getText();
+    const result = await text.replace(/\n/g, ' ').trim();
+    return await result;
+  }
+
   public async clickAvailableViewsCombobox() {
     await this.availableViewsCombobox.click();
   }
 
+  public async clickManageCurrentViewOption() {
+    await this.manageCurrentView.click();
+  }
+
+  public async clickSaveAs() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.saveAsOption.click();
+  }
+
+  public async clickSaveOptionFromManageViews() {
+    try {
+      let result = await this.saveOption.isPresent();
+
+      if (result === true) {
+        await this.clickAvailableViewsCombobox();
+        await this.clickManageCurrentViewOption();
+        await this.saveOption.click();
+        await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+        await browser.sleep(5000);
+      }
+    } catch (error) {}
+  }
+
+  public async clickViewPopupInputText() {
+    await this.viewPopupInput.click();
+  }
+
+  public async getViewPopupInputText(): Promise<string> {
+    EstimateGridGlobals.viewName = await this.viewPopupInput.getAttribute('title');
+    return await EstimateGridGlobals.viewName;
+  }
+
+  public async clearViewPopupInputText() {
+    await this.clickViewPopupInputText();
+    let text = await this.getViewPopupInputText();
+
+    for (let i = text.length; i > 0; i--) {
+      await browser.driver
+        .switchTo()
+        .activeElement()
+        .sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver
+        .switchTo()
+        .activeElement()
+        .sendKeys(protractor.Key.DELETE);
+    }
+  }
+
+  public async enterViewName(viewName: string = generateUniqueName(4)) {
+    await this.viewPopupInput.sendKeys(viewName);
+  }
+
+  public async editViewName(viewName: string = generateUniqueName(4)) {
+    await this.clearViewPopupInputText();
+    await this.enterViewName(viewName);
+    await this.getViewPopupInputText();
+  }
+
+  public async clickViewPopupOkButton() {
+    await this.viewPopupOkButton.click();
+    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    await browserWaitUntilInvisibilityOf(this.snackbar, EstimateGridPage.timeout);
+  }
+
+  public async saveAsOnlyIfCurrentViewIsAllDetailsView(viewName: string = generateUniqueName(4)) {
+    const currentView = await this.getAvailableViewsComboboxSelectedValue();
+
+    try {
+      const result = await this.editedTag.isDisplayed();
+
+      if (currentView === jsonEstimateGridData.availableViews.twineViews[0] && result === true) {
+        await this.clickSaveAs();
+        await this.editViewName(viewName);
+        await this.clickViewPopupOkButton();
+        await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+        await browser.sleep(5000);
+      }
+    } catch (error) {}
+  }
+
+  public async saveCurrentViewAs(viewName: string = generateUniqueName(4)) {
+    await this.clickSaveAs();
+    await this.editViewName(viewName);
+    await this.clickViewPopupOkButton();
+    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    await browser.sleep(5000);
+  }
+
   public async clickManageGroupSort() {
-    await this.manageGroupSortButton.click();
+    await this.manageGroupSortIcon.click();
   }
 
   public async clickAddGroupSort() {
@@ -366,6 +472,12 @@ export class EstimateGridPage {
     await browser.waitForAngular();
   }
 
+  public async selectTakeOffView() {
+    await this.clickAvailableViewsCombobox();
+    await this.takeoffViewOption.click();
+    await browser.waitForAngular();
+  }
+
   public async selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(indexNumber: number) {
     await this.systemViewsOptions.get(indexNumber).click();
   }
@@ -407,6 +519,34 @@ export class EstimateGridPage {
 
   public async clickMaterialTotalColumnHeader() {
     await this.materialTotalColHeader.click();
+  }
+
+  public async rightClickOnColumnHeader(headerText: string) {
+    const columnHeader = element(
+      by.xpath(
+        "//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate'][@title='" +
+          headerText +
+          "']"
+      )
+    );
+    await browser
+      .actions()
+      .mouseMove(columnHeader)
+      .perform();
+    await browser
+      .actions()
+      .click(protractor.Button.RIGHT)
+      .perform();
+  }
+
+  public async selectContextMenuOption(columnHeaderText: string, optionToBeSelected: string) {
+    await this.rightClickOnColumnHeader(columnHeaderText);
+    await this.contextMenuItems
+      .filter(async option => {
+        const menuItem = await option.getText();
+        return (await menuItem) === optionToBeSelected;
+      })
+      .click();
   }
 
   public async rightClickOnItemDescriptionColumnHeader() {
@@ -780,10 +920,16 @@ export class EstimateGridPage {
   }
 
   public async selectAFieldToBeInserted(fieldToBeInserted: string) {
-    const fieldName = await fieldToBeInserted;
-    const field = element(by.xpath("//div[@title='" + fieldName + "']//parent::div[@id='field-row']"));
+    const field = element(by.xpath("//div[@title='" + fieldToBeInserted + "']//parent::div[@id='field-row']"));
     await field.click();
-    await browser.sleep(3000);
+    // const columnHeader = element(
+    //   by.xpath(
+    //     "//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate'][@title='" +
+    //     fieldToBeInserted +
+    //       "']"
+    //   ))
+    // await browserWaitUntilVisibilityOf(columnHeader, EstimateGridPage.timeout);
+    // await browser.sleep(3000);
   }
 
   public async selectMultipleFieldsAndClickApplyButtonInsertColumnModal(fieldsToBeInserted: string[]) {
@@ -836,6 +982,10 @@ export class EstimateGridPage {
 
   public async clickVerticalCueInTheColumnHeader(indexNumber: number) {
     await this.verticalCue.get(indexNumber).click();
+  }
+
+  public async clickVisualCueUnhide(visualCueIndex: number = 0) {
+    await this.visualCueUnhide.get(visualCueIndex).click();
   }
 
   public async clickItemDescSortIndicator() {
@@ -1832,6 +1982,14 @@ export class EstimateGridPage {
     await this.confirmSaveCancelButton.click();
   }
 
+  public async clickSortAscendingIcon(index: number) {
+    await this.sortAscendingIcon.get(index).click();
+  }
+
+  public async clickSortDescendingIcon(index: number) {
+    await this.sortDescendingIcon.get(index).click();
+  }
+
   public async isSortAscendingIconInSelectedState(index: number): Promise<boolean> {
     const result = await this.sortAscendingIcon.get(index).getAttribute('class');
 
@@ -1840,6 +1998,10 @@ export class EstimateGridPage {
     } else {
       return false;
     }
+  }
+
+  public async turnOnOrOffGroupByToggle(index: number) {
+    await this.groupByToggle.get(index).click();
   }
 
   public async isGroupByToggleEnabled(index: number): Promise<boolean> {

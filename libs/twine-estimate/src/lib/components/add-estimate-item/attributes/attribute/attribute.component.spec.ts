@@ -218,4 +218,8 @@ describe('AttributeComponent', () => {
       component.clickBreadcrumb(0);
       expect(component.breadcrumbs.length).toBe(0);
     });
+
+    afterAll(() => {
+      TestBed.resetTestingModule();
+    });
 });
