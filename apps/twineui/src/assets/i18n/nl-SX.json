@@ -420,6 +420,9 @@
         "ascendingIcon": "nl - Ascending",
         "descendingIcon": "nl - Descending"
       },
+      "estimateWbs": {
+        "createPanelTitle": "nl - Define Work Breakdown Structure Hierarchy"
+      },
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
         "panelToolbar": {

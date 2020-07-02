@@ -169,7 +169,7 @@
       </div>
       <div *ngIf="showingCreateButton" class="flex-fill"></div>
       <secondary-button *ngIf="notVisible && showingCreateButton" id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
-          [title]="('cancel' | transloco) | uppercase" height="3.5em" isButtonMedium="true"
+          [title]="('cancel' | transloco) | uppercase" height="3.5em" width="100px" isButtonMedium="true"
           (onButton)="closePanelOnCancelClick()" style="margin-right: 8px">
       </secondary-button>
       <div *ngIf="showingCreateButton" id="create-button" [ngClass]="notVisible ? 'panel-create-button' : 'screen-create-button'">

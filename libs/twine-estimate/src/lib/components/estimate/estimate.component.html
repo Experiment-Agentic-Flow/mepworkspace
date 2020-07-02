@@ -59,7 +59,7 @@
         <twine-spreadsheet #spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
         <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
-          [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#FFFFFF"
+          [title]="isCreatePanelViewMode? createPanelTitle : sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#FFFFFF"
           [isFocusedClosedButton]="false">
           <ng-container [ngSwitch]="selectedPanelToolbarName">
             <estimate-info *ngSwitchCase="'estimateInfo'" [estimate]="estimate" (updated)="updateEstimate($event)"></estimate-info>

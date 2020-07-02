@@ -12,11 +12,10 @@ import { Subject } from 'rxjs';
 })
 export class EstimateWbsComponent implements OnInit {
 
-  isSidePanel: boolean = false;
   moreItems: DropdownItem[] = [];
   allEstimateWbsTypes: WbsTypeDto[];
+  
   @Output() createPanelView = new EventEmitter();
-  @ViewChild('sidePanel2', { static: false }) sidePanel2: SidePanelComponent;
 
   private unsubscribe = new Subject<void>();
 
@@ -41,13 +40,9 @@ export class EstimateWbsComponent implements OnInit {
     });
   }
 
-  onOpenSidePanel2() {
+  onOpenSidePanel() {
     if(this.createPanelView)
       this.createPanelView.emit();
-  }
-
-  onCloseSidePanel() {
-    this.isSidePanel = false;
   }
 
   loadMoreMenu() {

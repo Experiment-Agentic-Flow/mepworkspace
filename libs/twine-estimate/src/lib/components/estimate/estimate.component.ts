@@ -69,6 +69,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   allViewSortInfo: ViewSortInfo[] = [];
   deleteSortedChip: EditingViewSortInfo;
   removeNewRow: string = 'false';
+  createPanelTitle: string;
 
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -100,7 +101,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.viewState.initialize(this.flexGrid)
     //this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this);
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
-    
+    this.createPanelTitle = this.translation.translate('estimates.estimate.estimateWbs.createPanelTitle');
+
     this.createPanelToolbarItems()
     // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -265,7 +267,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       }, 0);
     }
   }
-
+  
   removeEmptyRow() {
     this.removeNewRow = 'true';
   }
