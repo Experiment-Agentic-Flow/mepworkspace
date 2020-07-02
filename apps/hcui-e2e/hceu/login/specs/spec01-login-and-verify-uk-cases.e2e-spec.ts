@@ -9,7 +9,7 @@ import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits }
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";
-import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
+import { systemsData } from "../../../test-data/systems/systems-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
@@ -48,7 +48,7 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   it('Test003 Ensure default UK specific Systems are displayed in Systems screen', async () => {
     await systemsPage.clickAddSystemButton();
     await systemsPage.clickSelectSystemDropdown();
-    expect(await systemsPage.getAllSystems()).toEqual(ukSystemsData.systems);
+    expect(await systemsPage.getAllSystems()).toEqual(systemsData.ukSystems);
     await systemsPage.clickCancelSystemButton();
   });
 
