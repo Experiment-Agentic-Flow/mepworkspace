@@ -7,7 +7,8 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/content-data';
-import { MeasurementSystem, SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, Discriminator, RegionIndustryOption, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, Discriminator, RegionIndustryOption, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
 
 class SystemData implements SystemViewModel {

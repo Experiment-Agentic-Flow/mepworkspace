@@ -1,0 +1,75 @@
+import { TestBed } from "@angular/core/testing";
+import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
+import { LuckinsPriceUpdateService } from "./luckins-price-update.service";
+import { LuckinsConfig } from "../config/luckins.config";
+import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/luckins/data-access";
+import { of } from "rxjs";
+import { LogsFacade } from "@hcworkspace/logger";
+
+describe('LuckinsPriceUpdateService', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        LuckinsPriceUpdateService,
+        { provide: LuckinsConfig, useValue: {} },
+        { provide: LuckinsHttpClientService, useValue: {} },
+        { provide: LogsFacade, useValue: {} }
+      ]
+    })
+  );
+
+  describe('checkForPriceUpdate', () => {
+
+    it('should provide price updates from the Luckins API for the specified items', () => {
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+
+      const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
+      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
+      luckinsHttpMock.post = jasmine.createSpy('post').withArgs(checkForPriceUpdateUri, [{ tsiItemCode: '1234' }]).and.returnValue(of(
+        [{
+            tsiItemCode: '1234',
+            price: 10.5
+          }
+        ]
+      ));
+      
+      const subject = TestBed.get(LuckinsPriceUpdateService) as LuckinsPriceUpdateService;
+
+      let priceUpdatesResult = [];
+      subject.checkForPriceUpdate(<any>[{ tsiItemCode: '1234' }]).subscribe(result => (priceUpdatesResult = result));
+
+      expect(priceUpdatesResult).toEqual([
+        {
+          tsiItemCode: '1234',
+          price: 10.5
+        }
+      ]);
+    });
+  });
+
+  describe('applyPriceUpdate', () => {
+    it('should post the items with price updates for an estimate', () => {
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: LuckinsPriceUpdateService = TestBed.get(LuckinsPriceUpdateService);
+
+      const estimateId = 'esti1234';
+      const priceItemsToUpdate = <any>{};
+
+      subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe();
+
+      const priceUpdateRequestMock = httpTestingController.expectOne(
+        config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId, 
+        priceItemsToUpdate
+      );
+
+      expect(priceUpdateRequestMock.request.method).toEqual('POST');
+      expect(priceUpdateRequestMock.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId);
+    });
+  });
+});

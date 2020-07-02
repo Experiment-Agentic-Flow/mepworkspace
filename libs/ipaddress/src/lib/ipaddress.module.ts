@@ -1,5 +1,5 @@
-import { IpaddressConfigService } from './config/services/ipaddress-config.service';
-import { IpaddressConfig } from './config/models/ipaddress-config';
+import { IpAddressConfigService } from './config/services/ipaddress-config.service';
+import { IpAddressConfig } from './config/models/ipaddress-config';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
@@ -18,12 +18,12 @@ import { WindowToken, windowProvider } from './window';
   ]
 })
 export class IpaddressModule {
-  public static forRoot(config: IpaddressConfig): ModuleWithProviders {
+  public static forRoot(config: IpAddressConfig): ModuleWithProviders {
     return {
       ngModule: IpaddressModule,
       providers: [
         {
-          provide: IpaddressConfigService,
+          provide: IpAddressConfigService,
           useValue: config
         },
         {
