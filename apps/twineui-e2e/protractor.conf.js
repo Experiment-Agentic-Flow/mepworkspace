@@ -15,7 +15,7 @@ exports.config = {
         password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
+        //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -280,7 +280,8 @@ exports.config = {
         // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
-        './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts'
+        // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
+        './src/**/specs/views/spec5-verify-manage-current-views-options-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
@@ -396,7 +397,7 @@ exports.config = {
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
         browser.get("https://dev-twine.trimbleplatform.ninja/");
-        // browser.get("https://stg-twine.trimbleplatform.ninja/");
+        //  browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,
