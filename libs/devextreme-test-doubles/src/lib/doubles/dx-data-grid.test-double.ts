@@ -64,6 +64,7 @@ export class DxoPagerTestDoubleComponent {
   @Input() showNavigationButtons;
   @Input() showInfo;
   @Input() infoText;
+  @Input() visible;
 }
 
 @Component({ selector: 'dxo-search-panel', template: '' })
