@@ -19,7 +19,7 @@ import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 
 @Component({
-  selector: 'app-filters',
+  selector: 'hcworkspace-product-selector-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss']
 })
