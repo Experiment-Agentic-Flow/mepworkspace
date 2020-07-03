@@ -41,8 +41,10 @@ export class EstimateWbsComponent implements OnInit {
   }
 
   onOpenSidePanel() {
-    if(this.createPanelView)
+    if(this.createPanelView){
+      this.systemWbsesFacade.clearSelectedWbsTypes();
       this.createPanelView.emit();
+    }
   }
 
   loadMoreMenu() {

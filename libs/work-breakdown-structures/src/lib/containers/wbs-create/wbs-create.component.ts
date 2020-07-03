@@ -103,13 +103,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       // "hierarchy" wbsTypes, not all the system wbsTypes nor all the system wbses,
       // Probably need to rename some of these things
       //
-      if (this.isEstimateWbsType) {
-        let allEstimateWbses = result.filter(wbsType => wbsType.wbsTypeClient == WbsTypeClients.estimate);
-        this.allWbsHierarchyNames = allEstimateWbses.map(wbsType => wbsType.name);
-      } else {
-        let allSystemWbses = result.filter(wbsType => wbsType.wbsTypeClient == WbsTypeClients.system);
-        this.allWbsHierarchyNames = allSystemWbses.map(wbsType => wbsType.name);
-      }
+      this.allWbsHierarchyNames = result.map(wbsType => wbsType.name);
 
       this.createDefaultWbsHierarchyName();
     });
@@ -273,7 +267,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   get createButtonDisabled() {
     if (this.step === this.lastStep)
-      return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError || this.isEstimateWbsType;
+      return this.name.hasError || this.numberOfLevelsLogic.hasError || this.hierarchyLevelHasError;
 
     return false;
   }
