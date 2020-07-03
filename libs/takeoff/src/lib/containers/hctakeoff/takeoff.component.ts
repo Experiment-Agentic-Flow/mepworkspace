@@ -3,10 +3,8 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import {
-  PicklistsFacade,
-  EstimatesFacade
-} from '@hcworkspace/persist';
+import { PicklistsFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import {

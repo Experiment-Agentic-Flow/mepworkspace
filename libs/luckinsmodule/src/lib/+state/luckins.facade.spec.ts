@@ -7,7 +7,8 @@ import { LuckinsState, LuckinsPartialState } from './luckins.reducer';
 import { LuckinsFacade } from './luckins.facade';
 import { luckinsQuery } from './luckins.selector';
 import * as LuckinsActions from './luckins.actions';
-import { PriceUpdateStatus, LuckinsItemPriceUpdate } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { PriceUpdateStatus } from '../models/price-update-status';
+import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 describe('LuckinsFacade', () => {
   const initialState: LuckinsState = {

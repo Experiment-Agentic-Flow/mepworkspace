@@ -1,10 +1,11 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-data-grid', template: '<ng-content></ng-content>' })
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
   @Input() columns;
   @Input() allowColumnReordering;
+  @Input() visible;
   @Input() allowColumnResizing;
   @Input() rowAlternationEnabled;
   @Input() filterSyncEnabled;
@@ -20,23 +21,30 @@ export class DxDataGridTestDoubleComponent {
   @Input() focusedRowEnabled;
   @Input() columnMinWidth;
   @Input() showColumnHeaders;
+  @Input() remoteOperations;
 
   instance = {
     on() {},
-    columnOption() { },
-    cellValue() { },
-    addRow() { },
-    deleteRow() { },
-    filter() { },
-    clearFilter() { },
-    clearGrouping() { },
-    getDataSource() { return { load() { } } },
-    saveEditData() { },
-    hasEditData() { return false },
-    totalCount() { },
-    getVisibleRows() { return [ { row: {rowIndex: null}, rowIndex: null } ] }
-  }
-  constructor() { }
+    columnOption() {},
+    cellValue() {},
+    addRow() {},
+    deleteRow() {},
+    filter() {},
+    clearFilter() {},
+    clearGrouping() {},
+    getDataSource() {
+      return { load() {} };
+    },
+    saveEditData() {},
+    hasEditData() {
+      return false;
+    },
+    totalCount() {},
+    getVisibleRows() {
+      return [{ row: { rowIndex: null }, rowIndex: null }];
+    }
+  };
+  constructor() {}
 }
 
 @Component({ selector: 'dxo-header-filter', template: '' })
@@ -53,9 +61,9 @@ export class DxoLoadPanelTestDoubleComponent {
 
 @Component({ selector: 'dxo-pager', template: '' })
 export class DxoPagerTestDoubleComponent {
-  @Input() showNavigationButtons
-  @Input() showInfo
-  @Input() infoText
+  @Input() showNavigationButtons;
+  @Input() showInfo;
+  @Input() infoText;
 }
 
 @Component({ selector: 'dxo-search-panel', template: '' })
@@ -68,7 +76,7 @@ export class DxoSearchPanelTestDoubleComponent {
 @Component({ selector: 'dxo-filter-panel', template: '' })
 export class DxoFilterPanelTestDoubleComponent {
   @Input() visible;
-  @Input() applyFilter
+  @Input() applyFilter;
 }
 
 @Component({ selector: 'dxo-filter-row', template: '' })
@@ -178,7 +186,6 @@ export class DxiGroupItemTestDoubleComponent {
 
 @Component({ selector: 'dxi-sort-by-group-summary-info', template: '' })
 export class DxiSortByGroupSummaryInfoTestDoubleComponent {
-
   @Input() summaryItem;
   @Input() sortOrder;
   @Input() groupColumn;
@@ -201,11 +208,11 @@ export class DxoScrollingTestDoubleComponent {
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
   @Input() showSortIndexes: any;
-};
+}
 
 @Component({ selector: 'dxo-state-storing', template: '' })
 export class DxoStateStoringTestDoubleComponent {
   @Input() enabled;
   @Input() customLoad;
   @Input() customSave;
-};
+}
