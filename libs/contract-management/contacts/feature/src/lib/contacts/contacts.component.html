@@ -1,1 +1,8 @@
-<p>contacts works!</p>
+<div *transloco="let t; read: 'contacts'">
+  <trimble-button 
+    className="btn-primary" 
+    id="createNewContact" 
+    >
+    {{t('createNew')}}
+  </trimble-button>
+</div>

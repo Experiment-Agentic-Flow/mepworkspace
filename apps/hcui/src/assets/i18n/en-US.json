@@ -667,5 +667,8 @@
         "noResultsText": "No results found"
       }
     }
+  },
+  "contacts": {
+    "createNew" :"Create New"
   }
 }

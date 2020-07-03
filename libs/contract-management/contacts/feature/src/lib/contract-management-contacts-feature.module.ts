@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { ContactsComponent } from './contacts/contacts.component';
 import { ContractManagementContactsDataAccessModule, ContactsFacade, ContactsResolverService } from '@hcworkspace/contract-management/contacts/data-access';
+import { TranslocoModule } from '@ngneat/transloco';
+import { UiCommonModule } from '@hcworkspace/ui-common';
 
 export const contractManagementContactsFeatureRoutes: Route[] = [
   {
@@ -19,6 +21,8 @@ export const contractManagementContactsFeatureRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(contractManagementContactsFeatureRoutes), //TODO: it has to be discussed if it should be or not forChiled route
     ContractManagementContactsDataAccessModule,
+    TranslocoModule, 
+    UiCommonModule
   ],
   declarations: [
     ContactsComponent
