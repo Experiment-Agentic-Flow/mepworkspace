@@ -3,9 +3,9 @@ import { Observable } from 'rxjs';
 import { PagedSearchResults } from './paged-search-results';
 
 export interface ContentSearchProvider {
-  paginationMode: 'client'| 'server';
+  paginationMode: 'client' | 'server';
   pageSize?: number;
 
-  runSearchQuery?: (searchParams: SearchParams) =>  Observable<any[]>;
+  runSearchQuery?: (searchParams: SearchParams) => Observable<any[]>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;
 }
