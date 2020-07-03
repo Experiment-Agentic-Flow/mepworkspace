@@ -4,7 +4,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   ContentSearchProvider,
   SearchParams,
-  ContentProviderFacade
+  ContentProviderFacade,
+  PagedSearchParams
 } from '@hcworkspace/shared/content-search/data-access';
 import { Observable, of } from 'rxjs';
 import { ComponentRegistrationService } from './component-registration.service';
@@ -14,13 +15,17 @@ import {
   ResultsComponentConfig,
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
-  ResultsGridComponent
+  ResultsGridComponent,
+  PageChangeParams
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentProviderConfig } from '../models/content-provider-config';
 
 class MockContentSearchProvider implements ContentSearchProvider {
   runSearchQuery(searchparams: SearchParams) {
+    return new Observable<any[]>();
+  }
+  runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<any[]> {
     return new Observable<any[]>();
   }
 }
@@ -30,11 +35,12 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   clearSearch = new EventEmitter<void>();
 }
 
-class MockProviderConfig extends ContentProviderConfig {}
+class MockProviderConfig extends ContentProviderConfig { }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   searchResults: any[];
+  changePage: EventEmitter<PageChangeParams>;
 }
 
 describe('ContentSearchService', () => {
@@ -42,12 +48,12 @@ describe('ContentSearchService', () => {
     const contentProviderFacadeStub: ContentProviderFacade = <any>{
       contentProviders$: of(),
       selectedContentProvider$: of(),
-      addContentProvider() {},
-      selectContentProvider() {}
+      addContentProvider() { },
+      selectContentProvider() { }
     };
 
     const componentRegistrationServiceStub: ComponentRegistrationService = <any>{
-      registerComponent() {}
+      registerComponent() { }
     };
 
     TestBed.configureTestingModule({

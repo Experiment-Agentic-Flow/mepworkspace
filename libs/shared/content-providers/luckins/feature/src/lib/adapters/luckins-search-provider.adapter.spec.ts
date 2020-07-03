@@ -2,15 +2,24 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { LuckinsSearchProvider } from './luckins-search-provider.adapter';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 
 describe('LuckinsSearchProvider', () => {
   const luckinsSearchServiceStub = <any>{
-    getContentData() {}
+    getContentData() { }
   };
   beforeEach(() => {
+    const contentSearchFacadeStub = <any>{
+      searchResults$: of([])
+    };
+
     TestBed.configureTestingModule({
       imports: [],
-      providers: [LuckinsSearchProvider, { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }]
+      providers: [
+        LuckinsSearchProvider,
+        { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
+        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
+      ],
     });
   });
 
@@ -37,5 +46,9 @@ describe('LuckinsSearchProvider', () => {
     expect(emits[0]).toEqual([1, 2, 3, 4, 5]);
     expect(emits[1].length).toEqual(6);
     expect(emits[1]).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  //TODO: Test runPagedSearchQuery()
+  xit('should return paged results', () => {
   });
 });
