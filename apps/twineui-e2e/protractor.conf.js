@@ -11,11 +11,11 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'bharathkumar_subramani@trimble.com',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
-        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
+        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+         baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -280,7 +280,8 @@ exports.config = {
         // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
-        './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts'
+        // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
+        // './src/**/specs/views/spec5-verify-manage-current-views-options-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
@@ -356,24 +357,24 @@ exports.config = {
         
         /***************************** Cost Type Table *****************************/
 
-        // './src/**/spec1-validate-cost-types-breadcrumb-test.e2e-spec.ts',
-        // './src/**/spec2-validate-cost-type-table-add-button-test.e2e-spec.ts',
-        // './src/**/spec3-validate-mandatory-fields-test.e2e-spec.ts',
-        // './src/**/spec4-add-new-cost-category-test.e2e-spec.ts',
-        // './src/**/spec5-cost-category-name-field-min-length-test.e2e-spec.ts',
-        // './src/**/spec6-cost-category-name-max-length-test.e2e-spec.ts',
-        // './src/**/spec7-cost-category-name-allowed-characters-test.e2e-spec.ts',
-        // './src/**/spec8-duplicate-cost-category-name-test.e2e-spec.ts',
-        // './src/**/spec9-validate-cost-type-dropdown-test.e2e-spec.ts',
-        // './src/**/spec10-cost-category-more-menu-test.e2e-spec.ts',
-        // './src/**/spec11-delete-cost-category-test.e2e-spec.ts',
-        // './src/**/spec12-duplicate-cost-category-test.e2e-spec.ts',
-        // './src/**/spec13-cannot-change-cost-type-test.e2e-spec.ts',
-        // './src/**/spec14-can-delete-a-ct-which-is-in-use-by-one-or-more-cl-item-test.e2e-spec.ts',
-        // './src/**/spec15-deleting-a-cc-which-is-in-use-by-cl-item-and-its-impact-test.e2e-spec.ts',
-        // './src/**/spec16-can-change-cost-type-after-removing-its-association-with-a-cl-test.e2e-spec.ts',
-        // './src/**/spec17-edit-the-cc-name-which-is-in-use-by-a-cl-item-test.e2e-spec.ts',
-        // './src/**/spec18-cannot-change-cost-category-test.e2e-spec.ts',
+        './src/**/spec1-validate-cost-types-breadcrumb-test.e2e-spec.ts',
+        './src/**/spec2-validate-cost-type-table-add-button-test.e2e-spec.ts',
+        './src/**/spec3-validate-mandatory-fields-test.e2e-spec.ts',
+        './src/**/spec4-add-new-cost-category-test.e2e-spec.ts',
+        './src/**/spec5-cost-category-name-field-min-length-test.e2e-spec.ts',
+        './src/**/spec6-cost-category-name-max-length-test.e2e-spec.ts',
+        './src/**/spec7-cost-category-name-allowed-characters-test.e2e-spec.ts',
+        './src/**/spec8-duplicate-cost-category-name-test.e2e-spec.ts',
+        './src/**/spec9-validate-cost-type-dropdown-test.e2e-spec.ts',
+        './src/**/spec10-cost-category-more-menu-test.e2e-spec.ts',
+        './src/**/spec11-delete-cost-category-test.e2e-spec.ts',
+        './src/**/spec12-duplicate-cost-category-test.e2e-spec.ts',
+        './src/**/spec13-cannot-change-cost-type-test.e2e-spec.ts',
+        './src/**/spec14-can-delete-a-ct-which-is-in-use-by-one-or-more-cl-item-test.e2e-spec.ts',
+        './src/**/spec15-deleting-a-cc-which-is-in-use-by-cl-item-and-its-impact-test.e2e-spec.ts',
+        './src/**/spec16-can-change-cost-type-after-removing-its-association-with-a-cl-test.e2e-spec.ts',
+        './src/**/spec17-edit-the-cc-name-which-is-in-use-by-a-cl-item-test.e2e-spec.ts',
+        './src/**/spec18-cannot-change-cost-category-test.e2e-spec.ts',
 
     ],
 
@@ -395,8 +396,8 @@ exports.config = {
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
-        browser.get("https://dev-twine.trimbleplatform.ninja/");
-        // browser.get("https://stg-twine.trimbleplatform.ninja/");
+        // browser.get("https://dev-twine.trimbleplatform.ninja/");
+         browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,
