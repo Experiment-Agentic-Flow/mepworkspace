@@ -1,6 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactsComponent } from './contacts.component';
+import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -8,7 +10,10 @@ describe('ContactsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ContactsComponent ]
+      imports: [
+        UiCommonTestDoublesModule,
+        TranslocoTestingModule],
+      declarations: [ ContactsComponent ],
     })
     .compileComponents();
   }));

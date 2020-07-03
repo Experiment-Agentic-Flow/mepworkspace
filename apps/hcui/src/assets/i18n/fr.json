@@ -658,5 +658,8 @@
         "noResultsText": "[Aucun résultat trouvé]"
       }
     }
+  },
+  "contacts": {
+    "createNew" :"Créer"
   }
 }
