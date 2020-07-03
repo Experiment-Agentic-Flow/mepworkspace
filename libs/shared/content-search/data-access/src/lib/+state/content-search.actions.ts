@@ -11,6 +11,19 @@ export const loadSearchResultsSuccess = createAction(
 export const loadSearchResultsFailed = createAction(
   '[Content Search] SEARCH_RESULTS_LOAD_FAILED'
 );
+
+export const gotoPage = createAction(
+  '[Content Search] GOTO_PAGE',
+  (payload: { pageNumber: number, pageSize: number }) => ({ payload }),
+);
+export const gotoPageSuccess = createAction(
+  '[Content Search] GOTO_PAGE_SUCCESS',
+  (payload: any[]) => ({ payload }),
+);
+export const gotoPageFailed = createAction(
+  '[Content Search] GOTO_PAGE_FAILED'
+);
+
 export const addContentProvider = createAction(
   '[Content Search] CONTENT_PROVIDER_ADD',
   (payload: { id: string, name: string }) => ({ payload }),
@@ -26,9 +39,14 @@ export const cancelSearch = createAction(
 const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
+  loadSearchResultsFailed,
+
+  gotoPage,
+  gotoPageSuccess,
+  gotoPageFailed,
+
   addContentProvider,
   selectContentProvider,
-  loadSearchResultsFailed,
   cancelSearch
 });
 

@@ -4,6 +4,8 @@ export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
 export interface ContentSearchState {
   searchTerm: string;
+  pageNumber: number;
+  pageSize: number;
   searchResults: any[];
   contentProviders: { id: string, name: string }[];
   selectedProviderId: string;
@@ -16,6 +18,8 @@ export interface ContentSearchPartialState {
 
 export const initialState: ContentSearchState = {
   searchTerm: '',
+  pageNumber: 0,
+  pageSize: 0,
   searchResults: [],
   contentProviders: [],
   selectedProviderId: '',
@@ -67,6 +71,38 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
         searchTerm: '',
         isSearching: false
       }
+      break;
+    }
+    case ContentSearchActions.gotoPage.type: {
+      state = {
+        ...state,
+        pageNumber: action.payload.pageNumber,
+        pageSize: action.payload.pageSize,
+        isSearching: true
+      };
+      break;
+    }
+    case ContentSearchActions.gotoPageSuccess.type: {
+      // Copy values from the partial (page) results to the search results
+      const searchResults = [...state.searchResults];
+      action.payload.forEach(i => {
+        const index = searchResults.findIndex(sr => sr.id === i.id);
+        if (index >= 0) {
+          searchResults[index] = { ...i };
+        }
+      });
+      state = {
+        ...state,
+        searchResults: [...searchResults],
+        isSearching: false
+      };
+      break;
+    }
+    case ContentSearchActions.gotoPageFailed.type: {
+      state = {
+        ...state,
+        isSearching: false
+      };
       break;
     }
   }
