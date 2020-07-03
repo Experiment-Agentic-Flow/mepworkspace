@@ -30,12 +30,12 @@ describe('Content Search Effects', () => {
   });
 
   describe('loadSearchResults$', () => {
-    it('should perform a search on the the currently selected content provider when the search term is updated', () => {
+    it('should perform a search on the currently selected content provider when the search term is updated', () => {
       const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
       const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } }
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-      subject.loadSearchResults$.subscribe(() => { }, () => { })
+      subject.loadSearchResults$.subscribe(() => { }, () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -54,7 +54,7 @@ describe('Content Search Effects', () => {
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
       const emits = [];
-      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { })
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -74,7 +74,7 @@ describe('Content Search Effects', () => {
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
       const emits = [];
-      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { })
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -93,7 +93,7 @@ describe('Content Search Effects', () => {
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
       const emits = [];
-      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { })
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'))
@@ -104,5 +104,60 @@ describe('Content Search Effects', () => {
       // Assert
       expect(emits.length === 0).toBeTruthy();
     }));
+  });
+
+  describe('loadGotoPageResults$', () => {
+    it('should perform load page on the currently selected content provider when page is changed', () => {
+      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const mockProvider = { searchProvider: { runPagedSearchQuery: jasmine.createSpy('runPagedSearchQuery') } }
+      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      subject.loadGotoPageResults$.subscribe(() => { }, () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.gotoPage({ pageNumber: 2, pageSize: 4 }));
+
+      // Assert
+      expect(mockProvider.searchProvider.runPagedSearchQuery).toHaveBeenCalledWith({ searchTerm: undefined, pageNumber: 2, pageSize: 4 });
+    });
+
+    it('should dispatch an action containing the list of succesfully loaded results from the selected content provider', () => {
+      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const mockProvider = {
+        searchProvider: {
+          runPagedSearchQuery() { return of(['paged-result-1', 'paged-result-2']) }
+        }
+      }
+      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const emits = [];
+      subject.loadGotoPageResults$.subscribe(action => emits.push(action), () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.gotoPage({ pageNumber: 2, pageSize: 4 }));
+
+      // Assert
+      expect(emits[0]).toEqual(ContentSearchActions.gotoPageSuccess(['paged-result-1', 'paged-result-2']));
+    });
+
+    it('should dispatch a failure action when there is an error while loading the page results from the selected content provider', () => {
+      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const mockProvider = {
+        searchProvider: {
+          runPagedSearchQuery() { return throwError('error searching provider'); }
+        }
+      };
+
+      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const emits = [];
+      subject.loadGotoPageResults$.subscribe(action => emits.push(action), () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.gotoPage({ pageNumber: 2, pageSize: 4 }));
+
+      // Assert
+      expect(emits[0]).toEqual(ContentSearchActions.gotoPageFailed());
+    });
   });
 });
