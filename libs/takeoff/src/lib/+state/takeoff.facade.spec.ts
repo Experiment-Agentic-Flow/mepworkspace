@@ -78,14 +78,7 @@ describe('TakeoffFacade', () => {
     store = TestBed.get(Store);
   });
 
-  it('loadAll() should dispatch a LoadTakeoff action and update allTakeoff$', () => {
-    spyOn(store, 'select').and.callFake(selector => {
-      if (selector === takeoffQuery.getAllTakeoff) {
-        return of([]);
-      }
-      return EMPTY;
-    });
-
+  it('loadAll() should dispatch a LoadTakeoff action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const facade = new TakeoffFacade(store, dateutilsService);
@@ -93,6 +86,18 @@ describe('TakeoffFacade', () => {
 
     const calledAction = dispatchSpy.calls.first().args[0];
     expect(calledAction).toEqual(jasmine.any(TakeoffActions.LoadTakeoff));
+  });
+
+  it('loadAll() should update allTakeoff$', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === takeoffQuery.getAllTakeoff) {
+        return of([]);
+      }
+      return EMPTY;
+    });
+
+    const facade = new TakeoffFacade(store, dateutilsService);
+    facade.loadAll('123');
 
     const emits = [];
     facade.allTakeoff$.subscribe((takeoff: TakeoffViewModel[]) => {
@@ -101,13 +106,7 @@ describe('TakeoffFacade', () => {
     expect(emits[0]).toEqual([]);
   });
 
-  it('collapseTicksheetPanel() should dispatch a LoadTakeoff action and update isTickSheetCollapsed$', () => {
-    spyOn(store, 'select').and.callFake(selector => {
-      if (selector === takeoffQuery.getIsTicksheetCollapsed) {
-        return of(true);
-      }
-      return EMPTY;
-    });
+  it('collapseTicksheetPanel() should dispatch a LoadTakeoff action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const facade = new TakeoffFacade(store, dateutilsService);
@@ -115,6 +114,18 @@ describe('TakeoffFacade', () => {
 
     const calledAction = dispatchSpy.calls.first().args[0];
     expect(calledAction).toEqual(jasmine.any(TakeoffActions.CollapseTicksheetPanel));
+  });
+
+  it('collapseTicksheetPanel() should update isTickSheetCollapsed$', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === takeoffQuery.getIsTicksheetCollapsed) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const facade = new TakeoffFacade(store, dateutilsService);
+    facade.collapseTicksheetPanel(true);
 
     const emits = [];
     facade.isTicksheetCollapsed$.subscribe((status: boolean) => {
