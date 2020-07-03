@@ -42,5 +42,5 @@ export class EstimateGridGlobals {
   static takeoffQuantityValue: number;
   static parentWorkBreakdownsCodeAndDesLeftPane = [];
   static viewName = "";
-  static currentViewOptionList = [];
+  static currentViewOptionsList = [];
 }
