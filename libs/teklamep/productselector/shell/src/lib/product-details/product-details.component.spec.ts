@@ -7,7 +7,7 @@ import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TeklamepSharedDevextremeTestDoublesModule } from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ErrorState, ProductsState, FiltersState, TrimbleIdState } from '../+state/productselector-shell.reducer';
 import { Store } from '@ngrx/store';
@@ -101,7 +101,7 @@ describe('ProductDetailsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ProductDetailsComponent],
-      imports: [HttpClientTestingModule, TeklamepSharedDevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [HttpClientTestingModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       providers: [
         provideMockStore({ initialState: mockedState }),
         {

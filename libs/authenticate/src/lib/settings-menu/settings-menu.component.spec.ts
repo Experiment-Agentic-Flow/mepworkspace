@@ -50,7 +50,9 @@ describe('SettingsMenuComponent', () => {
 
     const licenseFacadeStub = <any>{
       featureMCAALabor$: of(true),
-      featureFlagData$: of({})
+      featureFlagData$: of({
+        TruEst_MCAA_Labor: true
+      })
     }
 
     const authFacadeStub = {
