@@ -8,6 +8,11 @@ const getSearchTerm = createSelector(
   (state: ContentSearchState) => state.searchTerm
 );
 
+const getIsSearching = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => state.isSearching
+);
+
 const getSearchResults = createSelector(
   getfeatureState,
   (state: ContentSearchState) => state.searchResults
@@ -25,6 +30,7 @@ const getSelectedProvider = createSelector(
 
 export const contentSearchQuery = {
   getSearchTerm,
+  getIsSearching,
   getSearchResults,
   getContentProviders,
   getSelectedProvider,

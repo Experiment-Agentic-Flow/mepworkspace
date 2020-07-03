@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, combineLatest, switchMap } from 'rxjs/operators';
-import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LoadEstimate,
-         LicenseFacade } from '@hcworkspace/persist';
+import { AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LicenseFacade } from '@hcworkspace/persist';
+import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';

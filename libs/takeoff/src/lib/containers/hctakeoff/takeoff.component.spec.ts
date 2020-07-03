@@ -1,4 +1,5 @@
-import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
+import { PersistConfigService, PicklistsFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';

@@ -5,15 +5,14 @@ import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import {
-  EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected,
-  CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate,
-  ApiErrorEstimates, LicenseFacade, EstimateDuplicated
-} from "@hcworkspace/persist";
+import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError, 
+  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade } from "@hcworkspace/persist";
+import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
-import { EstimateViewModel, DuplicateEstimateViewModel, Customer } from "@hcworkspace/data-models/estimate-models";
+import { Customer } from "@hcworkspace/data-models/estimate-models";
+import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff } from "@hcworkspace/takeoff";
 
 

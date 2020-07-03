@@ -6,6 +6,10 @@ $table_bg: #ffff;
 #searchDataGrid {
   position:relative;
   height:241px;
+
+  .mep-busy-background {
+    position: absolute;
+  }
 }
 
 #searchDataGrid ::ng-deep #bdGridView .dx-datagrid .dx-datagrid-content tr.customColor {
