@@ -50,59 +50,59 @@ describe('Validate Edited tag appended to the view name', () => {
 
   it('Test02 - Edited tag should get appended to the view name when the user hides a column', async () => {
     await estimateGridPage.selectContextMenuOption(
-      jsonEstimateGridData.defaultColumns.takeoffView[1],
+      jsonEstimateGridData.defaultColumns.allDetailsView[1],
       jsonEstimateGridData.contextMenu.whenMoreThan1Column[2]
     );
     expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(
-        jsonEstimateGridData.availableViews.twineViews[0] + ' EDITED'
+        jsonEstimateGridData.availableViews.twineViews[0] + ' ' + jsonEstimateGridData.availableViews.editedTag
     );
   });
 
   it('Test03 - Edited tag should get appended to the view name when the user unhides a column', async () => {
     await estimateGridPage.clickVisualCueUnhide();
-    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' EDITED');
+    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
   it('Test04 - Edited tag should get appended to the view name when the user removes a column', async () => {
     await estimateGridPage.selectContextMenuOption(
-      jsonEstimateGridData.defaultColumns.takeoffView[1],
+      jsonEstimateGridData.defaultColumns.allDetailsView[1],
       jsonEstimateGridData.contextMenu.whenMoreThan1Column[3]
     );
-    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' EDITED');
+    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
   it('Test05 - Edited tag should get appended to the view name when the user inserts a column', async () => {
     await estimateGridPage.selectContextMenuOption(
-      jsonEstimateGridData.defaultColumns.takeoffView[0],
+      jsonEstimateGridData.defaultColumns.allDetailsView[0],
       jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
     );
     await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
     await estimateGridPage.clickApplyButtonInsertColumnModal();
-    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' EDITED');
+    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
   it('Test06 - Edited tag should get appended to the view name when the user changes the sort order from ascending to descending', async () => {
     await estimateGridPage.clickManageGroupSort();
     await estimateGridPage.clickSortDescendingIcon(1);
-    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' EDITED');
+    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
   it('Test07 - Edited tag should get appended to the view name when the user changes the sort order from descending to ascending', async () => {
     await estimateGridPage.clickManageGroupSort();
     await estimateGridPage.clickSortAscendingIcon(1);
-    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' EDITED');
+    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
   it('Test08 - Edited tag should get appended to the view name when the user changes the turns on the group by toggle', async () => {
     await estimateGridPage.clickManageGroupSort();
     await estimateGridPage.turnOnOrOffGroupByToggle(0);
-    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' EDITED');
+    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
   it('Test09 - Edited tag should get appended to the view name when the user changes the turns off the group by toggle', async () => {
     await estimateGridPage.clickManageGroupSort();
     await estimateGridPage.turnOnOrOffGroupByToggle(0);
-    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' EDITED');
+    expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
 });
