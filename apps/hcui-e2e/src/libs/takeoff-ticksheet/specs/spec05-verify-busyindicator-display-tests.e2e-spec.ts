@@ -11,50 +11,46 @@ import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.ut
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { SearchAndCreateNewItemPopUpPage } from "../pages/searchAndCreateNewItemPopUp.page";
-import { GridsPage, Grids, GridColumns } from "../../common/pages/grids.page";
 import { searchText } from "../utils/content-search.util";
 
-
 describe('Spec05 - Verify Busy indicator', () => {
-    const estimateName = generateUniqueName('SearchResultsTests');
-    const systemsPage = new SystemsPage();
-    const estimateSetupPage = new EstimateSetupPage();
-    const drawingsPage = new DrawingsPage();
-    const ticksheetPage = new TicksheetPage();
-    const takeoffPage = new TakeoffPage();
-    const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
-    const gridsPage = new GridsPage();
-    const drawingName = 'E1.1 - Trimble WCO';
+  const estimateName = generateUniqueName('SearchResultsTests');
+  const systemsPage = new SystemsPage();
+  const estimateSetupPage = new EstimateSetupPage();
+  const drawingsPage = new DrawingsPage();
+  const ticksheetPage = new TicksheetPage();
+  const takeoffPage = new TakeoffPage();
+  const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
+  const drawingName = 'E1.1 - Trimble WCO';
 
-    beforeAll(async (done) => {
-        await login();
-        await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await drawingsPage.uploadSingleFile(drawingName);
-        await estimateSetupPage.clickSystemsLink();
-        await addSystems(['Sanitary Vent']);
-        await systemsPage.clickBeginTakeoffButton();
-        await setDrawingScale([drawingName]);
-        done();
-    })
+  beforeAll(async (done) => {
+    await login();
+    await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
+    await drawingsPage.uploadSingleFile(drawingName);
+    await estimateSetupPage.clickSystemsLink();
+    await addSystems(['Hot water - Uk']);
+    await systemsPage.clickBeginTakeoffButton();
+    await setDrawingScale([drawingName]);
+    done();
+  })
 
-   it('Test01 Verify Presence of Busy Indicator, while search is performing in Search Window - Takeoff Page', async () => {
+  it('Test01 Verify Presence of Busy Indicator, while search is performing in Search Window - Takeoff Page', async () => {
     await takeoffPage.openSearchAndCreateItemPopUp();
     await searchText('B6264/10');
     expect(await searchAndCreateNewItemPopUpPage.isBusyIndicatorDisplayed()).toBe(true);
     await searchAndCreateNewItemPopUpPage.cancelSearch();
-   });
+  });
 
-   it('Test02 Verify Presence of Busy Indicator, while search is performing in Search Window - Ticksheet Page', async () => {
+  it('Test02 Verify Presence of Busy Indicator, while search is performing in Search Window - Ticksheet Page', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.openSearchAndCreateItemPopUp();
     await searchText('B6264/10');
     expect(await searchAndCreateNewItemPopUpPage.isBusyIndicatorDisplayed()).toBe(true);
     await searchAndCreateNewItemPopUpPage.cancelSearch();
-   });
+  });
 
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
     done();
   });
-  
 });
