@@ -1,9 +1,12 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-tooltip', template: '' })
 export class DxTooltipTestDoubleComponent {
-  @Input() width;
   @Input() target;
+  @Input() hideEvent;
+  @Input() showEvent;
+  @Input() options;
+  @Input() width;
   @Input() position;
   @Input() visible;
   @Input() closeOnOutsideClick;

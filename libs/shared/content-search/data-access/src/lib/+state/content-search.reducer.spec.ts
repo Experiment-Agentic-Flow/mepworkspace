@@ -80,6 +80,28 @@ describe('Content Search Reducer', () => {
     });
   })
 
+  describe('gotoPage', () => {
+    it('should update the page number and size in state', () => {
+      const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
+      const action = ContentSearchActions.gotoPage({ pageNumber: 2, pageSize: 4 });
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.pageNumber).not.toEqual(initialState.pageNumber);
+      expect(newState.pageNumber).toEqual(2);
+
+      expect(newState.pageSize).not.toEqual(initialState.pageSize);
+      expect(newState.pageSize).toEqual(4);
+    });
+
+    it('should flag the search as being in progress', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: false };
+      const action = ContentSearchActions.gotoPage({ pageNumber: 2, pageSize: 4 });
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeTruthy();
+    });
+  })
+
   describe('cancelSearch', () => {
     it('should clear the existing search term in state', () => {
       const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
