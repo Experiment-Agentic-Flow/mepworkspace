@@ -106,7 +106,7 @@ describe('TakeoffFacade', () => {
     expect(emits[0]).toEqual([]);
   });
 
-  it('collapseTicksheetPanel() should dispatch a LoadTakeoff action', () => {
+  it('should dispatch a CollapseTickSheetPanel action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const facade = new TakeoffFacade(store, dateutilsService);
