@@ -18,7 +18,7 @@ export const gotoPage = createAction(
 );
 export const gotoPageSuccess = createAction(
   '[Content Search] GOTO_PAGE_SUCCESS',
-  (payload: any[]) => ({ payload }),
+  (payload: { pageNumber: number, pageSize: number, data: any[], totalCount: number }) => ({ payload }),
 );
 export const gotoPageFailed = createAction(
   '[Content Search] GOTO_PAGE_FAILED'
