@@ -17,9 +17,6 @@
     "authenticate": {
       "tags": []
     },
-    "estimates": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -161,9 +158,6 @@
     "teklamep-elementselector-util": {
       "tags": []
     },
-    "teklamep-shared-devextreme-test-doubles": {
-      "tags": []
-    },
     "teklamep-shared-buttons": {
       "tags": []
     },
@@ -232,6 +226,12 @@
     },
     "shared-content-providers-mock-content-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "hcui-estimates-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-estimates-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

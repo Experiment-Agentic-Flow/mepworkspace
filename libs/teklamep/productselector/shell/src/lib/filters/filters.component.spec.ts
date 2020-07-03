@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TeklamepSharedDevextremeTestDoublesModule } from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -20,7 +20,6 @@ import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/
 import { ErrorState, ProductsState, FiltersState, TrimbleIdState } from '../+state/productselector-shell.reducer';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
-import { DxAutocompleteModule, DxTagBoxModule, DxSelectBoxModule } from 'devextreme-angular';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -38,7 +37,7 @@ describe('FiltersComponent', () => {
       imports: [
         TranslocoTestingModule,
         HttpClientTestingModule,
-        TeklamepSharedDevextremeTestDoublesModule,
+        DevextremeTestDoublesModule,
         TeklamepSharedUtilsPipesMarkTextModule,
         TeklamepSharedLoadingScreenModule
       ],
