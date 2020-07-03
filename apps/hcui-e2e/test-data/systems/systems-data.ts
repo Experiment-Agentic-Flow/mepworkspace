@@ -1,6 +1,7 @@
 
-export const ukSystemsData = {
-  "systems": [
+export const systemsData = 
+{
+  "ukSystems": [
     'Cold water - uk',
     'Hot water - Uk',
     'Cable Management',
@@ -16,5 +17,9 @@ export const ukSystemsData = {
     'Pipe Systems',
     'Plumbing & Drainage',
     'Wiring Accessories'
+  ],
+  "swissSystems": [
+    'Swiss Example System'
   ]
+
 } 
