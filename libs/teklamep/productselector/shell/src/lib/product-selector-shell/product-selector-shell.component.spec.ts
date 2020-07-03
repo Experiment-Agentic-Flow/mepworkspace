@@ -8,7 +8,7 @@ import { FiltersComponent } from '../filters/filters.component';
 import { ProductDetailsComponent } from '../product-details/product-details.component';
 import { ProductListComponent } from '../product-list/product-list.component';
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
-import { TeklamepSharedDevextremeTestDoublesModule } from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TeklamepSharedUtilsPipesMarkTextModule } from '@hcworkspace/teklamep/shared/utils/pipes/mark-text';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -125,7 +125,7 @@ describe('ProductSelectorShellComponent', () => {
       declarations: [ProductSelectorShellComponent, FiltersComponent, ProductDetailsComponent, ProductListComponent],
       imports: [
         TranslocoTestingModule,
-        TeklamepSharedDevextremeTestDoublesModule,
+        DevextremeTestDoublesModule,
         TeklamepSharedButtonsModule,
         TeklamepSharedUtilsPipesMarkTextModule,
         TeklamepSharedLoadingScreenModule,
