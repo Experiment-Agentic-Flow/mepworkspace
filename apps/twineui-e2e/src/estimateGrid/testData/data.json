@@ -276,5 +276,18 @@
     "manageGroupSortText": "Manage Group/Sort",
     "addGroupSortText": "Add Group/Sort",
     "manageGroupSortPanelText": "Manage Grouping/Sorting"
+  },
+  "manageCurrentViewOption": {
+    "twineViews": [
+      "Set As Default View",
+      "Duplicate View"
+    ],
+    "userDefinedViews": [
+      "Set As Default View",
+      "Change View Name",
+      "Duplicate View",
+      "Delete View"
+    ]
   }
+
 }

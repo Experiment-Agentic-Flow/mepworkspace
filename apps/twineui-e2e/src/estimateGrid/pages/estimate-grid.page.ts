@@ -51,9 +51,11 @@ export class EstimateGridPage {
   takeoffViewOption = element(by.id('takeoff-list'));
   twineViewsSectionHeader = element(by.id('TrimbleSupplied-view'));
   twineViewsOptions = element.all(by.css("div[id='TrimbleSupplied-list'] a span"));
+  userDefinedViewsOptions = element.all(by.css("div[id='User-list'] a span"));
   systemViewsSection = element(by.id('views-dropdown-list'));
   systemViewsOptions = element.all(by.className('dropdown-item useEllipses centerVertical justify-content-between'));
   expandCollapseIconTwineViews = element(by.id('TrimbleSupplied-expand-collapse-icon'));
+  expandCollapseIconUserDefinedViews = element(by.id('User-expand-collapse-icon'));
   gridColumnHeaders = element.all(
     by.xpath(
       "//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate']"
@@ -144,6 +146,7 @@ export class EstimateGridPage {
   groupByToggle = element.all(by.css("div[id*='toggleGroupingSwitch-'] i"));
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
   editedTag = element(by.id('edited'));
+  manageCurrentViewOptionList = element.all(by.css("ul[id='subMenu'] li a span"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -194,7 +197,7 @@ export class EstimateGridPage {
 
   public async clickSaveOptionFromManageViews() {
     try {
-      let result = await this.saveOption.isPresent();
+      const result = await this.saveOption.isPresent();
 
       if (result === true) {
         await this.clickAvailableViewsCombobox();
@@ -462,6 +465,7 @@ export class EstimateGridPage {
   public async selectATwineView(viewToBeSelected: string) {
     await this.zoomIn();
     await this.clickAvailableViewsCombobox();
+    await browser.sleep(3000);
     await this.expandTwineViews();
     await this.twineViewsOptions
       .filter(async view => {
@@ -2023,4 +2027,45 @@ export class EstimateGridPage {
       return false;
     }
   }
+
+  public async getListOfManageCurrentViewOption(): Promise<string[]> {
+    EstimateGridGlobals.currentViewOptionList = await [];
+    await this.manageCurrentViewOptionList.each(async item => {
+      await browser.actions().mouseMove(item);
+      const text = await item.getText();
+        await EstimateGridGlobals.currentViewOptionList.push(text);
+    });
+    return await EstimateGridGlobals.currentViewOptionList;
+  }
+
+  public async expandUserDefinedViews() {
+    const result = await this.expandCollapseIconUserDefinedViews.getAttribute('class');
+
+    if (result === 'vm-icon ticons ticons-chevron_right') {
+      await this.expandCollapseIconUserDefinedViews.click();
+    }
+  }
+
+  public async getListOfViewsUnderUserDefinedViews(): Promise<string[]> {
+    EstimateGridGlobals.availableUserDefinedViews = [];
+    await this.userDefinedViewsOptions.each(async option => {
+      const text = await option.getText();
+      await EstimateGridGlobals.availableUserDefinedViews.push(text);
+    });
+    return EstimateGridGlobals.availableUserDefinedViews;
+  }
+
+  public async selectAUserDefinedView(viewToBeSelected: string) {
+    // await this.zoomIn();
+    // await this.clickAvailableViewsCombobox();
+    // await this.expandUserDefinedViews();
+    await this.userDefinedViewsOptions
+      .filter(async view => {
+        const userDefinedView = await view.getText();
+        return (await userDefinedView) === viewToBeSelected;
+      })
+      .click();
+    await browser.waitForAngular();
+  }
+
 }
