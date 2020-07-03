@@ -1,0 +1,87 @@
+import { TestBed, getTestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+
+import { ContactsService } from './contacts.service';
+import { Contact } from './models/contact';
+
+describe('ContactsService', () => {
+  let injector: TestBed;
+
+  beforeEach(() => { TestBed.configureTestingModule({
+    imports: [
+      HttpClientTestingModule
+    ],
+    providers: [
+      ContactsService
+    ]
+    });
+    injector = getTestBed();
+  });
+
+  it('should be created', () => {
+    const contactsService: ContactsService = TestBed.get(ContactsService);
+    expect(contactsService).toBeTruthy();
+  });
+
+  describe('get contacts', () => {
+    it('should return an Observable<Contact>', () => {
+      const dummyContacts: Contact[] =
+      [
+        {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
+        {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
+      ];
+
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      let emits = [];
+      contactsService.getContacts().subscribe(data => {
+        emits = data;
+      });
+
+      const req = httpTestingController.expectOne('./data.json');
+      req.flush(dummyContacts);
+      expect(emits.length).toBe(2);
+      expect(emits).toEqual(dummyContacts);
+      httpTestingController.verify();
+    });
+
+    it('should be a GET call to contacts uri', () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      contactsService.getContacts().subscribe();
+
+      const req = httpTestingController.expectOne('./data.json');
+      expect(req.request.method).toEqual('GET');
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on getting contacts', () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsUri = './data.json';
+
+      const errors = [];
+      contactsService.getContacts().subscribe({
+        error: result => {
+          errors.push(result)
+        }
+      });
+
+      const req = httpTestingController.expectOne(contactsUri);
+      const message = 'Server Error';
+      const code = 401;
+      req.flush(null, { status: code, statusText: message });
+
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual(contactsUri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+    });
+  });
+
+
+
+});

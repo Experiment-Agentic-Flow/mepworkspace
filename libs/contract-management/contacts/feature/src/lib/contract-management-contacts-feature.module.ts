@@ -1,9 +1,31 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule, Route } from '@angular/router';
 import { ContactsComponent } from './contacts/contacts.component';
+import { ContractManagementContactsDataAccessModule, ContactsFacade, ContactsResolverService } from '@hcworkspace/contract-management/contacts/data-access';
+
+export const contractManagementContactsFeatureRoutes: Route[] = [
+  {
+    path: '',
+    resolve: [
+      ContactsResolverService
+    ]
+    //TODO: add children paths here
+  }
+]
 
 @NgModule({
-  imports: [CommonModule],
-  declarations: [ContactsComponent]
+  imports: [
+    CommonModule,
+    RouterModule.forChild(contractManagementContactsFeatureRoutes), //TODO: it has to be discussed if it should be or not forChiled route
+    ContractManagementContactsDataAccessModule,
+  ],
+  declarations: [
+    ContactsComponent
+  ],
+  providers: [
+    ContactsFacade,
+    ContactsResolverService
+  ]
 })
 export class ContractManagementContactsFeatureModule {}
