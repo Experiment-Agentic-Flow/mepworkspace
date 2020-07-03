@@ -8,7 +8,7 @@ import { ContentSearchProvider, SearchParams } from '@hcworkspace/shared/content
 @Injectable({ providedIn: SharedContentProvidersMockContentFeatureModule })
 export class MockContentSearchAdapter implements ContentSearchProvider {
   paginationMode: 'client'| 'server' = 'client';
-  pageSize: 10;
+  pageSize = 10;
   constructor(private mockContentService: MockContentService) { }
   
   runSearchQuery(searchParams: SearchParams): Observable<any[]> {
