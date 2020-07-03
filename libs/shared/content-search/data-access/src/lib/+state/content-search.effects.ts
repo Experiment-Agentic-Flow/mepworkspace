@@ -21,6 +21,9 @@ export class ContentSearchEffects {
       if (action.type === ContentSearchActions.cancelSearch.type) {
         return EMPTY;
       }
+      if (selectedContent.searchProvider.paginationMode === 'server') {
+        return of(ContentSearchActions.gotoPage({ pageNumber: 1, pageSize: selectedContent.searchProvider.pageSize }))
+      }
       const resultAction = selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(
         map(results => {
           return ContentSearchActions.loadSearchResultsSuccess(results);
@@ -44,7 +47,7 @@ export class ContentSearchEffects {
         searchTerm: searchTerm, pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize
       }).pipe(
         map(results => {
-          return ContentSearchActions.gotoPageSuccess(results);
+          return ContentSearchActions.gotoPageSuccess({ pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize, ...results });
         }),
         catchError(() => {
           return of(ContentSearchActions.gotoPageFailed());
