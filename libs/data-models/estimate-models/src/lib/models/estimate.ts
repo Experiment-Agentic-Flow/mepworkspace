@@ -45,7 +45,7 @@ export interface Estimate {
   industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
-  contentLanguage: ContentLanguage;
+  contentLanguage: string;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -54,7 +54,7 @@ export class EstimateViewModel implements Estimate {
     this.name = '';
     this.estimatorName = user;
     this.laborUnits = LaborUnits.TrimbleLabor;
-    this.contentLanguage = {key: 'en'};
+    this.contentLanguage = 'en';
   }
 
   id: string;
@@ -77,7 +77,7 @@ export class EstimateViewModel implements Estimate {
   industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
-  contentLanguage: ContentLanguage;
+  contentLanguage: string;
 }
 
 export class DuplicateEstimateViewModel {
@@ -91,9 +91,9 @@ export class DuplicateEstimateViewModel {
   duplicate: boolean;
   scheduleItemsFlagSet: boolean;
   isMCaaAuthenticated: boolean;
-  contentLanguage: ContentLanguage;
+  contentLanguage: string;
 
-  constructor(id: string, user: string, contentLanguage: ContentLanguage) {
+  constructor(id: string, user: string, contentLanguage: string) {
     this.originalId = id;
     this.estimatorName = user;
     this.contentLanguage = contentLanguage;

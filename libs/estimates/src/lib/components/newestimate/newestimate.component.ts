@@ -52,7 +52,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   frenchContentLanguage: ContentLanguage = {key: 'fr-CH', displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland')};
   germanContentLanguage: ContentLanguage = {key: 'de-CH', displayName: this.translocoService.translate('estimates.languageGermanSwitzerland')};
-  preselectedContentLanguage: ContentLanguage = {key: 'en'};
+  preselectedContentLanguage ='en';
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
   isContentLanguageSelectionDisabled = false;
 
@@ -90,7 +90,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
-    this.validateCallBackContentLanguageNotTaken = this.validateCallBackContentLanguageNotTaken.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = estimateStateService.featureMCAALabor$;
 
@@ -189,12 +188,15 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     // defoult the content language based on browser locale only when a new estimate is created
     if (!this.isExistingEstimate) {
+
       switch (this.localizationLanguage) {
         case 'de':
-          this.preselectedContentLanguage = this.germanContentLanguage;
+          this.preselectedContentLanguage = this.germanContentLanguage.key;
+          this.estimateViewModel.contentLanguage = this.germanContentLanguage.key;
           break;
         case 'fr':
-          this.preselectedContentLanguage = this.frenchContentLanguage;
+          this.preselectedContentLanguage = this.frenchContentLanguage.key;
+          this.estimateViewModel.contentLanguage = this.frenchContentLanguage.key;
           break;
       }
     } else {
@@ -263,27 +265,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
-  //this is required because dx does not detect that the field is changed when using a default value in the template
-  validateCallBackContentLanguageNotTaken(e) {
-    e.isValid = true;
 
-    switch (e.value) {
-      case 'de-CH':
-      this.estimateViewModel.contentLanguage = this.germanContentLanguage;
-        break;
-      case 'fr-CH':
-      this.estimateViewModel.contentLanguage = this.frenchContentLanguage;
-        break;
-      default:
-      this.estimateViewModel.contentLanguage = e.value;
-    }
-
-    return e.isValid;
-  }
 
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
-
     this.setEstimateBasedOnRegion();
 
     if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {

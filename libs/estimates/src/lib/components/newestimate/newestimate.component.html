@@ -37,15 +37,10 @@
         items: contentLanguages,
         valueExpr: 'key',
         displayExpr: 'displayName',
-        value: preselectedContentLanguage.key,
+        value: preselectedContentLanguage,
         disabled: isContentLanguageSelectionDisabled
       }"
     >
-      <!-- <dxi-validation-rule
-        *ngIf="isCHLicense"
-        type="custom"
-        [validationCallback]="validateCallBackContentLanguageNotTaken"
-      ></dxi-validation-rule> -->
     </dxi-item>
 
       <dxi-item dataField="dueDate" cssClass="form-row" editorType="dxDateBox" [label]="{text: t('dateAndTime')}"
