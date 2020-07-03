@@ -1,40 +1,144 @@
 import { browser, by, element, ElementFinder } from 'protractor/built';
 import { CommonGridsPage } from '../../common/pages/common-grids.page';
+import { formatNumber } from '@angular/common';
 
-export class UKGridColumns {
-  Description = "equipment";
-  Quantity = "quantity";
-  Duration = "rentalLength";
-  RateType = "rateType";
-  RentalRate = "rentalRate";
-  SubTotal = "initialTotal";
-  Markup = "markup";
-  Total = "adjustedTotal";
+export class GridColumns {
+  static Description = "equipment";
+  static Quantity = "quantity";
+  static RateType = "rateType";
+  static RentalRate = "rentalRate";
+  static SubTotal = "initialTotal";
+  static Markup = "markup";
+  static Total = "adjustedTotal";
 }
-
-export class USGridColumns {
-  Description = "equipment";
-  Quantity = "quantity";
-  RentalLength = "rentalLength";
-  RateType = "rateType";
-  RentalRate = "rentalRate";
-  SubTotal = "initialTotal";
-  Tax = "tax";
-  Overhead = "overhead";
-  Markup = "markup";
-  Total = "adjustedTotal";
+export enum UKGridColumns {
+  Description = "equipment",
+  Quantity = "quantity",
+  RentalLength = "rentalLength",
+  RateType = "rateType",
+  RentalRate = "rentalRate",
+  SubTotal = "initialTotal",
+  Markup = "markup",
+  Total = "adjustedTotal",
 }
+export enum USGridColumns {
+  Description = "equipment",
+  Quantity = "quantity",
+  Duration = "rentalLength",
+  RateType = "rateType",
+  RentalRate = "rentalRate",
+  SubTotal = "initialTotal",
+  Tax = "tax",
+  Overhead = "overhead",
+  Markup = "markup",
+  Total = "adjustedTotal",
+}
+export class RentalEquipmentGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}, addButtonId: string, deleteButtonId: string) {
+    super(gridId, columns, addButtonId, deleteButtonId)
+  }
 
+  async addNewRow(values: string[]): Promise<void> {
+    switch (browser.params.login.region) {
+      case 'UK':
+        return super.addNewRow(values, [UKGridColumns.Markup]);
+      case 'US':
+        return super.addNewRow(values, [USGridColumns.RentalRate, USGridColumns.Markup]);
+    }
+  }
+
+  async addMultipleRows(noOfRows: number, values: string[][]): Promise<void> {
+    switch (browser.params.login.region) {
+      case 'UK':
+        return super.addMultipleRows(noOfRows, values, [UKGridColumns.Markup]);
+      case 'US':
+        return super.addMultipleRows(noOfRows, values, [USGridColumns.RentalRate, USGridColumns.Markup]);
+    }
+  }
+
+  async calculateSubTotal(rowNumber: number): Promise<string> {
+    let subTotal = 1;
+    let rentalLength;
+
+    switch (browser.params.login.region) {
+      case 'UK':
+        rentalLength = await this.getValueInGridCell(rowNumber, UKGridColumns.RentalLength);
+        break;
+      case 'US':
+        rentalLength = await this.getValueInGridCell(rowNumber, USGridColumns.Duration);
+        break;
+    }
+    const quantity = await this.getValueInGridCell(rowNumber, this.columns["Quantity"]);
+    const rentalRate = await this.getValueInGridCell(rowNumber, this.columns["RentalRate"]);
+
+    subTotal = parseFloat(quantity.replace(',', '')) * parseFloat(rentalRate.replace(',', '')) * parseFloat(rentalLength.replace(',', ''));
+
+    return formatNumber(subTotal, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+
+  async calculateTotal(rowNumber: number): Promise<string> {
+    const subTotal = await this.getValueInGridCell(rowNumber, this.columns["SubTotal"]);
+    const columnValue = [];
+    let columns = [];
+    let appliedValue;
+    let newTotal;
+    switch (browser.params.login.region) {
+      case 'UK':
+        columnValue[0] = await this.getValueInGridCell(rowNumber, this.columns["Markup"]);
+        appliedValue = (parseFloat(subTotal.replace(',', '')) * parseFloat(columnValue[0].replace(',', ''))) / 100;
+        newTotal = parseFloat(subTotal.replace(',', '')) + appliedValue;
+        break;
+      case 'US':
+        columnValue[0] = await this.getValueInGridCell(rowNumber, this.columns["Tax"]);
+        appliedValue = (parseFloat(subTotal.replace(',', '')) * parseFloat(columnValue[0].replace(',', ''))) / 100;
+        newTotal = parseFloat(subTotal.replace(',', '')) + appliedValue;
+
+        columns = [this.columns["Overhead"], this.columns["Markup"]]
+        for (let coloNumber = 0; coloNumber <= columns.length - 1; coloNumber++) {
+          columnValue[coloNumber] = await this.getValueInGridCell(rowNumber, columns[coloNumber]);
+          appliedValue = newTotal * parseFloat(columnValue[coloNumber].replace(',', '')) / 100;
+          newTotal = newTotal + appliedValue;
+        }
+        break;
+    }
+    return formatNumber(newTotal, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+
+  async calculateTotalCost(): Promise<string> {
+    let totalCost = 0;
+    const noOfRows = await this.getNumberOfAllDataRows();
+    for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+      const rowTotal = await this.getValueInGridCell(rowNumber, this.columns["Total"]);
+      totalCost = parseFloat(rowTotal.replace(',', '')) + totalCost;
+    }
+    return formatNumber(totalCost, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+
+  async calculateInitialCost(): Promise<string> {
+    let initialCost = 0;
+    const noOfRows = await this.getNumberOfAllDataRows();
+    for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+      const rowSubTotal = await this.getValueInGridCell(rowNumber, GridColumns.SubTotal);
+      initialCost = parseFloat(rowSubTotal.replace(',', '')) + initialCost;
+    }
+    return formatNumber(initialCost, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+
+  async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {
+    const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
+    return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+}
 export class CloseoutRentalEquipmentPage {
-  get grid(): CommonGridsPage {
-    let commonGridsPage;
-    if(browser.params.login.region === "UK"){
-      commonGridsPage = new CommonGridsPage('gridRentalEquipment', new UKGridColumns(), 'btnAddEquipment','deleteEquipmentImage');
+  get grid(): RentalEquipmentGrid {
+    let rentalEquipmentGrid;
+    if (browser.params.login.region === "UK") {
+      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', UKGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
     }
-    else{
-      commonGridsPage = new CommonGridsPage('gridRentalEquipment', new USGridColumns(),'btnAddEquipment','deleteEquipmentImage');    
+    else {
+      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', USGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
     }
-    return commonGridsPage;
+    return rentalEquipmentGrid;
   }
 
   addPrelimsButton = browser.element(by.id('btnAddEquipment'));
