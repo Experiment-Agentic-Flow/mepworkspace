@@ -17,6 +17,7 @@ export class ContentSearchService {
   addContentProvider(providerConfig: ContentProviderConfig): void {
     if (!providerConfig) { throw new Error('Invalid provider configuration'); }
     if (!providerConfig.providerName) { throw new Error('Invalid provider configuration. A name for the provider must be specified'); }
+    if (!providerConfig.searchProvider) { throw new Error('Invalid provider configuration. No search provider'); }
     if (providerConfig.searchProvider.paginationMode === 'client' && !providerConfig.searchProvider.runSearchQuery) { 
       throw new Error('Invalid provider configuration. A client provider must be specified'); 
     }
