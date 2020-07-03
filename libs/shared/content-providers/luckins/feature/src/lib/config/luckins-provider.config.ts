@@ -10,7 +10,6 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
     super();
     this.providerName = 'Luckins';
     this.searchProvider = searchProvider;
-    this.searchProvider.pageSize = this.pageSize;
 
     this.components = {
       searchComponent: { },
@@ -18,13 +17,12 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
       resultsComponent: {
         componentConfig: { 
           columnDefinitions: this.getGridColumns(),
-          pageSize: this.pageSize
+          pageSize: 7,
+          paginationMode: 'server'
         }
       }
     }
   }
-
-  private pageSize = 5;
 
   private getGridColumns(): GridColumn[] {
     return [

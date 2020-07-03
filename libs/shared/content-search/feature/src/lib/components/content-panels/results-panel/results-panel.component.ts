@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Observable } from 'rxjs';
+import { takeWhile, map, filter } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
-import { takeWhile, map } from 'rxjs/operators';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
@@ -48,11 +48,17 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   bindComponentInputs(component: ISearchResultsPanelComponent) {
-    this.contentSearchFacade.searchResults$.subscribe(searchResults =>{
+    this.contentSearchFacade.searchResults$.subscribe(searchResults => {
       component.searchResults = searchResults;
       this.ref.markForCheck();
     });
   }
 
-  bindComponentOutputs(component: ISearchResultsPanelComponent) {}
+  bindComponentOutputs(component: ISearchResultsPanelComponent) {
+    component.changePage.pipe(
+      takeWhile(() => this.isAlive),
+      filter(x => component.config.paginationMode === 'server') // page results need to be retreived from the server
+    )
+      .subscribe((pageParams) => this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize));
+  }
 }

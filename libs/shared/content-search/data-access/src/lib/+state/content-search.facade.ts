@@ -15,7 +15,11 @@ export class ContentSearchFacade {
   updateSearchTerm(searchTerm: string) {
     this.store.dispatch(ContentSearchActions.updateSearchTerm(searchTerm));
   }
-  
+
+  gotoPage(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ContentSearchActions.gotoPage({ pageNumber, pageSize }));
+  }
+
   cancelSearch() {
     this.store.dispatch(ContentSearchActions.cancelSearch());
   }
