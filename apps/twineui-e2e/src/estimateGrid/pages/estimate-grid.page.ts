@@ -2,7 +2,8 @@ import { element, by, browser, protractor } from 'protractor';
 import {
   browserWaitUntilVisibilityOf,
   browserWaitUntilElementIsClickable,
-  browserWaitUntilInvisibilityOf
+  browserWaitUntilInvisibilityOf,
+  browserWaitUntilStalenessOf
 } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 import { async } from 'q';
 import { EstimateGridGlobals } from '../../globals/estimate-grid-globals';
@@ -146,7 +147,7 @@ export class EstimateGridPage {
   groupByToggle = element.all(by.css("div[id*='toggleGroupingSwitch-'] i"));
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
   editedTag = element(by.id('edited'));
-  manageCurrentViewOptionList = element.all(by.css("ul[id='subMenu'] li a span"));
+  managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -203,8 +204,9 @@ export class EstimateGridPage {
         await this.clickAvailableViewsCombobox();
         await this.clickManageCurrentViewOption();
         await this.saveOption.click();
+        await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
         await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
-        await browser.sleep(5000);
+        await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
       }
     } catch (error) {}
   }
@@ -260,8 +262,9 @@ export class EstimateGridPage {
         await this.clickSaveAs();
         await this.editViewName(viewName);
         await this.clickViewPopupOkButton();
+        await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
         await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
-        await browser.sleep(5000);
+        await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
       }
     } catch (error) {}
   }
@@ -270,8 +273,9 @@ export class EstimateGridPage {
     await this.clickSaveAs();
     await this.editViewName(viewName);
     await this.clickViewPopupOkButton();
+    await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
     await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
-    await browser.sleep(5000);
+    await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
   }
 
   public async clickManageGroupSort() {
@@ -2028,14 +2032,14 @@ export class EstimateGridPage {
     }
   }
 
-  public async getListOfManageCurrentViewOption(): Promise<string[]> {
-    EstimateGridGlobals.currentViewOptionList = await [];
-    await this.manageCurrentViewOptionList.each(async item => {
+  public async getListOfManageCurrentViewOptions(): Promise<string[]> {
+    EstimateGridGlobals.currentViewOptionsList = await [];
+    await this.managecurrentViewOptionsList.each(async item => {
       await browser.actions().mouseMove(item);
       const text = await item.getText();
-        await EstimateGridGlobals.currentViewOptionList.push(text);
+      await EstimateGridGlobals.currentViewOptionsList.push(text);
     });
-    return await EstimateGridGlobals.currentViewOptionList;
+    return await EstimateGridGlobals.currentViewOptionsList;
   }
 
   public async expandUserDefinedViews() {
@@ -2055,10 +2059,9 @@ export class EstimateGridPage {
     return EstimateGridGlobals.availableUserDefinedViews;
   }
 
-  public async selectAUserDefinedView(viewToBeSelected: string) {
-    // await this.zoomIn();
-    // await this.clickAvailableViewsCombobox();
-    // await this.expandUserDefinedViews();
+  public async selectAnUserDefinedView(viewToBeSelected: string) {
+    await this.clickAvailableViewsCombobox();
+    await this.expandUserDefinedViews();
     await this.userDefinedViewsOptions
       .filter(async view => {
         const userDefinedView = await view.getText();
@@ -2067,5 +2070,4 @@ export class EstimateGridPage {
       .click();
     await browser.waitForAngular();
   }
-
 }
