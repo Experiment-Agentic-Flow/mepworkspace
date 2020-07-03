@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { takeWhile, map, filter, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
@@ -46,14 +46,17 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     this.isAlive = false;
   }
 
-  bindComponentInputs(component: ISearchResultsPanelComponent) {
-    this.contentSearchFacade.searchResults$.subscribe(searchResults => {
-      takeWhile(()=> this.isAlive),
-      component.searchResults = searchResults;
-    });
+  bindComponentInputs = (component: ISearchResultsPanelComponent) => {
+    this.contentSearchFacade.searchResults$.pipe(
+      takeWhile(() => this.isAlive),
+    )
+      .subscribe(searchResults => {
+        component.searchResults = searchResults;
+      })
 
-    this.contentProviderFacade.selectedContentProvider$.subscribe(provider => {
-      takeWhile(()=> this.isAlive),
+    this.contentProviderFacade.selectedContentProvider$.pipe(
+      takeWhile(() => this.isAlive),
+    ).subscribe(provider => {
       component.pageSize = provider.searchProvider.pageSize;
     });
   }
