@@ -23,8 +23,8 @@ describe('AuthorizationInterceptorService', () => {
 
   it('should add the authorization Bearer token', () => {
     const mockToken = 'testToken';
-    let mockHttpEvent: HttpEvent<any>;
-    let req: HttpRequest<any> = new HttpRequest('GET', '');
+    const mockHttpEvent: HttpEvent<any> = undefined;
+    const req: HttpRequest<any> = new HttpRequest('GET', '');
     let next: HttpHandler;
     next = {
       handle: () => of()

@@ -12,13 +12,13 @@ import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/cl
 import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/closeout-general-expenses.page";
 import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/closeout-subcontractors.page";
 import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
-import { ukSystemsData } from "../../../test-data/systems/uk-systems-data";
+import { systemsData } from "../../../test-data/systems/systems-data";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
-import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
+import { openSwissSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
@@ -63,12 +63,12 @@ describe('Verify Swiss Login', () => {
   it('Test03 Ensure default UK specific Systems are displayed in Systems screen (for time being)', async () => {
     await systemsPage.clickAddSystemButton();
     await systemsPage.clickSelectSystemDropdown();
-    expect(await systemsPage.getAllSystems()).toEqual(ukSystemsData.systems);
+    expect(await systemsPage.getAllSystems()).toEqual(systemsData.swissSystems);
     await systemsPage.clickCancelSystemButton();
   });
 
   it('Test04 Ensure Size Column is not displayed when adding items to takeoff and in takeoff grid', async () => {
-    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.swissSystem]);
     expect(await tickSheetPage.isSizeColumnDisplayedInGrid()).toBe(false);
     await tickSheetPage.clickStartTakeoffButton();
     expect(await tickSheetPage.isSizeColumnDisplayedWhileTakeoff()).toBe(false);
@@ -76,7 +76,7 @@ describe('Verify Swiss Login', () => {
   });
 
   it('Test05 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
-    await openSearchWindow();
+    await openSwissSearchWindow();
     await searchPage.hasPageLoaded();
     await searchPage.clickCreateNewItemButton();
     expect(await createNewItemPopUpPage.isSizeOneComboDisplayed()).toBe(false);

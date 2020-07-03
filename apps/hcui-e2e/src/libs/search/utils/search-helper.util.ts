@@ -23,6 +23,14 @@ export async function openSearchWindow(): Promise<void> {
   await searchPage.hasPageLoaded();
 }
 
+// This is a temporary Swiss method is to Open Search Window after selecting Picklist, we can make a common method after complete implementation
+export async function openSwissSearchWindow(): Promise<void> {
+  await takeoffPage.hasPageLoaded();
+  await ticksheetPage.clickStartTakeoffButton();
+  await searchPage.openSearchWindowAfterSelectingPicklist(searchData.searchInputData.swissPicklistitem);
+  await searchPage.hasPageLoaded();
+}
+
 // This method is to select mentioned System and navigate to Takeoff
 export async function addSystemAndNavigateToTakeOff(systems:string[]): Promise<void> {
   await addSystems(systems);
@@ -41,7 +49,6 @@ export async function addItemsToPicklist(pickListContent: string[],itemsContent:
 }
 
 export async function createNewCustomItem(dataArray):Promise<void>{
-  await openSearchWindow();
   await searchPage.clickCreateNewItemButton();
   await createNewItemPopUpPage.enterItemName(dataArray.itemName);
   if(dataArray.sizeOne != "")
