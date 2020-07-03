@@ -250,6 +250,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   isCreatePanelViewMode: boolean = false;
 
   displayCreatePanelView() {
+    this.sidePanel.focusCloseButton();
     this.isCreatePanelViewMode = true;
   }
 
