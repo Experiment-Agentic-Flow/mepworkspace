@@ -1,19 +1,13 @@
-<div class="container-fluid" *transloco="let t; read:'contractManagement'">
-  <div class="container-fluid" id="contacts-header-section">
-    <div class="row pt-0">
-      <div class="col">
+<div class="container-fluid p-0" *transloco="let t; read:'contractManagement'">
+  <div class="row row-spaced">
         <h1 id="contacts-title">{{ t('contacts.title') }}</h1>
-      </div>
-    </div>
-    <div class="row pt-0">
-      <div class="col d-flex justify-content-start">
-        <!-- CreateNew button here -->
-      </div>
-    </div>
+  </div>
+  
+  <div class="row row-spaced">
+    <!-- CreateNew button here -->
   </div>
 
-  <div class="container-fluid">
-    <div class="row">
+  <div class="row">
       <dx-data-grid
         #gridContainerContacts
         id="gridContacts"
@@ -30,6 +24,5 @@
         <dxi-column dataField="company" caption="{{t('contacts.company')}}" [allowSorting]="false" cssClass="header-column">
         </dxi-column>
       </dx-data-grid>
-    </div>
   </div> 
 </div>

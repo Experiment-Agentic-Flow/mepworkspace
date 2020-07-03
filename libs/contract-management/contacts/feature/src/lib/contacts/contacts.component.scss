@@ -4,17 +4,16 @@
 #contacts-title{
   line-height: 27px;
   margin-top: 16px;
-  color: #3E3D4C;
+  color: $col_trimble_gray;
 }
 
-#contacts-header-section{
- padding-right: 24px;
- padding-left: 24px;
-}
-
-.container-fluid{
-  width: calc(100% + 48px);
+.row{
   margin-left: -24px;
+  margin-right: -24px;
+}
+
+.row-spaced{
+  padding-left: 16px;
 }
 
 ::ng-deep #gridContacts{
