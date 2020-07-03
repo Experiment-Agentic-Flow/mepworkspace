@@ -3,7 +3,7 @@ import { Observable, of, combineLatest } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../config/services/persist-config.service';
-import { EstimatesFacade } from '../+state/estimates/estimates/estimates.facade';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
 import { LicenseFacade } from '../+state/license/license.facade';
