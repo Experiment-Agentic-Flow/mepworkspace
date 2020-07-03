@@ -54,17 +54,14 @@ describe('ResultsPanelComponent', () => {
   });
 
   it('should load the search results component for the currently selected provider', () => {
-    const fixture = TestBed.createComponent(ResultsPanelComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
     contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(EMPTY);
 
-    component.ngOnInit();
+    const fixture = TestBed.createComponent(ResultsPanelComponent);
+    fixture.detectChanges();
 
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
       jasmine.any(ContentHostDirective),
@@ -74,12 +71,10 @@ describe('ResultsPanelComponent', () => {
   });
 
   it('should display a busy spinner whilst searching', () => {
-    const fixture = TestBed.createComponent(ResultsPanelComponent);
-    const component = fixture.componentInstance;
-    component.ngOnInit();
-
     const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.isSearching$ = of(true);
+
+    const fixture = TestBed.createComponent(ResultsPanelComponent);
     fixture.detectChanges();
 
     const busy = fixture.debugElement.query(By.directive(BusyStubDirective)).injector.get(BusyStubDirective);
@@ -89,8 +84,7 @@ describe('ResultsPanelComponent', () => {
 
   it('should not display a busy spinner whilst not searching', () => {
     const fixture = TestBed.createComponent(ResultsPanelComponent);
-    const component = fixture.componentInstance;
-    component.ngOnInit();
+    fixture.detectChanges();
 
     const busy = fixture.debugElement.query(By.directive(BusyStubDirective)).injector.get(BusyStubDirective);
 
@@ -100,26 +94,38 @@ describe('ResultsPanelComponent', () => {
   describe('Results Component Inputs', () => {
 
     it('should provide the search results', () => {
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-  
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ searchResults: undefined };
-      componentCreatorService.loadComponent = jasmine
-        .createSpy('loadComponent')
-        .and.returnValue(of(componentInstanceStub));
+      const componentInstanceStub = <any>{ searchResults: undefined, changePage: of() };
+      componentCreatorService.loadComponent = ()=> of(componentInstanceStub);
 
-      component.ngOnInit();
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
 
       expect(componentInstanceStub.searchResults).toBeDefined();
       expect(componentInstanceStub.searchResults).toEqual([]);
+    });
+
+    it('should provide the search page size', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { pageSize: 10 } });
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.searchResults$ = of([]);
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentInstanceStub = <any>{ pageSize: undefined, changePage: of() };
+      componentCreatorService.loadComponent = () => of(<any>componentInstanceStub);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(componentInstanceStub.pageSize).toEqual(10);
     });
   });
 });

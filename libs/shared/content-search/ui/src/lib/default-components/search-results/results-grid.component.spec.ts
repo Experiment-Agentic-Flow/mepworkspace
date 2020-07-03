@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent, DxoPagingTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent, DxoPagingTestDoubleComponent, DxoPagerTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
 
 describe('ResultsGridComponent', () => {
@@ -24,6 +24,7 @@ describe('ResultsGridComponent', () => {
       .compileComponents();
   }));
 
+
   beforeEach(() => {
     fixture = TestBed.createComponent(ResultsGridComponent);
     component = fixture.componentInstance;
@@ -44,12 +45,20 @@ describe('ResultsGridComponent', () => {
     expect(grid.dataSource).toBeDefined();
   });
 
-  it('onOptionChanged should call changePage event when changing page', () => {
+  it('should emit a changePage event when the grid option is page change', () => {
     const changePage = spyOn(component.changePage, 'emit');
 
     component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
 
     expect(changePage).toHaveBeenCalled();
+  });
+
+  it('should NOT emit a changePage event when the grid option is not page change', () => {
+    const changePage = spyOn(component.changePage, 'emit');
+
+    component.onOptionChanged({ fullName: 'other.option', value: 1 });
+
+    expect(changePage).not.toHaveBeenCalled();
   });
 
   describe('Grid Display Configuration', () => {
@@ -82,7 +91,9 @@ describe('ResultsGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.hoverStateEnabled).toBeTruthy();
     });
+  });
 
+  describe('Paging', () => {
     it('should configure the grid paging size', () => {
       component.pageSize = 7;
       fixture.detectChanges();
@@ -97,9 +108,8 @@ describe('ResultsGridComponent', () => {
       component.searchResults = ['item-1', 'item-2', 'item-3'];
       fixture.detectChanges();
 
-      const showPager = component.showPager();
-
-      expect(showPager).toEqual(true);
+      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      expect(pager.visible).toEqual(true);
     });
 
     it('should hide grid paging when result count < page size', () => {
@@ -107,9 +117,8 @@ describe('ResultsGridComponent', () => {
       component.searchResults = ['item-1', 'item-2', 'item-3'];
       fixture.detectChanges();
 
-      const showPager = component.showPager();
-
-      expect(showPager).toEqual(false);
+      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      expect(pager.visible).toEqual(false);
     });
 
     it('should hide grid paging when result count equals the page size', () => {
@@ -117,9 +126,8 @@ describe('ResultsGridComponent', () => {
       component.searchResults = ['item-1', 'item-2', 'item-3'];
       fixture.detectChanges();
 
-      const showPager = component.showPager();
-
-      expect(showPager).toEqual(false);
+      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      expect(pager.visible).toEqual(false);
     });
   });
 

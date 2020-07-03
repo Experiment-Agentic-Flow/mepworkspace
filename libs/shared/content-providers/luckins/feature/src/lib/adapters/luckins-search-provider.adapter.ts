@@ -18,13 +18,10 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
 
     if (pagedSearchParams.pageNumber === 1) {
       return this.luckinsSearchService.search({ searchWords: pagedSearchParams.searchTerm, pageSize: pagedSearchParams.pageSize }).pipe(
+        tap(results => this.searchResults = [...results]),
         mergeMap(r => r),
-        map(i => {
-          i.id = i.tsiItemCode;
-          return i;
-        }),
+        map(i => ({ id: i.tsiItemCode, ...i })),
         toArray(),
-        tap(results => this.searchResults = results),
         map(results => ({ data: results.slice(0, pagedSearchParams.pageSize), totalCount: results.length }))
       );
     }
@@ -33,12 +30,9 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
     const pageResults = this.searchResults.slice(startIndex, startIndex + pagedSearchParams.pageSize);
     return this.luckinsSearchService.lookupItems(pageResults).pipe(
       mergeMap(r => r),
-      map(i => {
-        i.id = i.tsiItemCode;
-        return i;
-      }),
+      map(i => ({ id: i.tsiItemCode, ...i })),
       toArray(),
-      map(results => ({ data: results, totalCount: results.length }))
+      map(results => ({ data: results, totalCount: this.searchResults.length }))
     );
   };
 }
