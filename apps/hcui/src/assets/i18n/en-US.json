@@ -141,7 +141,8 @@
       "labor": "Labor",
       "total": "Total",
       "loading": "Loading...",
-      "noData":"No data"
+      "noData":"No data",
+      "articleNr": "Catalog Number"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
