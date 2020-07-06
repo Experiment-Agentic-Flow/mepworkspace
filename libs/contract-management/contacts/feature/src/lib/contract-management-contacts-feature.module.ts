@@ -7,17 +7,25 @@ import { ContractManagementContactsDataAccessModule, ContactsFacade, ContactsRes
 export const contractManagementContactsFeatureRoutes: Route[] = [
   {
     path: '',
+    component: ContactsComponent,
     resolve: [
       ContactsResolverService
-    ]
+    ],
     //TODO: add children paths here
+    // children: [
+    //   {
+    //     path: 'contacts/:id',
+      
+    //   },
+    // ]
+    
   }
 ]
 
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(contractManagementContactsFeatureRoutes), //TODO: it has to be discussed if it should be or not forChiled route
+    RouterModule,
     ContractManagementContactsDataAccessModule,
   ],
   declarations: [
