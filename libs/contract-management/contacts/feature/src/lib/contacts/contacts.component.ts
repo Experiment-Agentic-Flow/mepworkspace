@@ -6,10 +6,11 @@ import { Component, OnInit } from '@angular/core';
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss']
 })
+
 export class ContactsComponent implements OnInit {
   contacts: any[];
   constructor() { }
-
+  
   ngOnInit() {
     this.contacts = [
       { name: 'Vlad Popescu', email: 'vlad@trimble.com', company: 'Stabiplan' },
@@ -19,3 +20,9 @@ export class ContactsComponent implements OnInit {
     ]
   }
 }
+
+
+
+
+
+

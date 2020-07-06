@@ -668,18 +668,13 @@
       }
     }
   },
-  "contractManagement": {
-    "searchBar": {
-      "searchTextPlaceholder" :"Type to search"
-    },
-    "contacts": {
-      "title":"Contacts",
-      "createNew" :"Create New",
-      "person":"Person",
-      "company":"Company",
-      "name":"Name",
-      "email":"Email",
-      "category":"Category"
-    }
+  "contacts": {
+    "title":"Contacts",
+    "createNew" :"Create New",
+    "person":"Person",
+    "company":"Company",
+    "name":"Name",
+    "email":"Email",
+    "category":"Category"
   }
 }
