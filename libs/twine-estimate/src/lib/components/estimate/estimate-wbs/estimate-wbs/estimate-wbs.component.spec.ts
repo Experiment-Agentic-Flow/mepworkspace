@@ -21,7 +21,12 @@ describe('EstimateWbsComponent', () => {
       get allSystemWbses$() {
         return of([]);
       },
-      clearSelectedWbsTypes() {}
+      clearSelectedWbsTypes() {},
+      get deletedWbsType$() {
+        return of();
+      },
+      clearDeletedWbsType() {},
+      deleteWbsType() {}
     };
 
     TestBed.configureTestingModule({
