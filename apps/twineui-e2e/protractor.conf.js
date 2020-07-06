@@ -282,7 +282,7 @@ exports.config = {
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
         // './src/**/specs/views/spec5-verify-manage-current-view-options-test.e2e-spec.ts',
-        './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts'
+        // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
