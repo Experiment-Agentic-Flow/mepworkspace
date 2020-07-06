@@ -11,7 +11,7 @@ export enum ContentSearchGridColumns {
 }
 export class SearchAndCreateNewItemPopUpPage {
   searchAndCreateNewItemPopUp = browser.element(by.cssContainingText("div.popup-center-title","Let's see if this item already exists"));
-
+  busyindicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
   searchInputBox = browser.element(by.id('contentSearchInput'));
   searchButton = browser.element(by.id('btnSearch'));
   clearButton = browser.element(by.id('btnClear'));
@@ -39,6 +39,14 @@ export class SearchAndCreateNewItemPopUpPage {
     await this.searchInputBox.click();
     await this.searchInputBox.clear();
     await this.searchInputBox.sendKeys(searchString);
+  }
+
+  async isBusyIndicatorDisplayed(): Promise<boolean> {
+    return await this.busyindicator.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    })
   }
 
   async getTextInSeachInputBox(): Promise<string> {
