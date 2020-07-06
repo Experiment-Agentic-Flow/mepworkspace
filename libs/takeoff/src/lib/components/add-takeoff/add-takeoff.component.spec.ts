@@ -1,11 +1,11 @@
 import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { AddTakeoffComponent } from './add-takeoff.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
+import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord, TakeoffPartView } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -94,7 +94,8 @@ describe('AddTakeoffComponent', () => {
       ],
       declarations: [ AddTakeoffComponent ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
     .compileComponents();
@@ -166,6 +167,7 @@ describe('AddTakeoffComponent', () => {
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
         expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();
+        expect(component.isCatalogListFiltered).toBeFalsy();
       }))
 
       it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
@@ -187,6 +189,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(openSpy).toHaveBeenCalled();
         expect(sizesSelectBoxNgNewTakeoff.isOpen).toBeTruthy();
+        expect(component.isCatalogListFiltered).toBeFalsy();
       }))
 
       it('should focus tbNewTakeoffQuantity', fakeAsync(() => {
@@ -210,6 +213,7 @@ describe('AddTakeoffComponent', () => {
 
         // Assert
         expect(focusSpy).toHaveBeenCalled();
+        expect(component.isCatalogListFiltered).toBeFalsy();
       }))
 
       it('should focus and open addNewTakeoffSystemSelect', fakeAsync(() => {
@@ -234,6 +238,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
+        expect(component.isCatalogListFiltered).toBeFalsy();
       }))
 
     })
@@ -340,6 +345,29 @@ describe('AddTakeoffComponent', () => {
       expect(spyCancelEvent).toHaveBeenCalled();
     });
 
+    describe('filterMaterialPartsForCatalogNr() ', () => {
+      it('should filter parts with null catalogueNumber', () => {
+        const materialParts: TakeoffPartView[] = [
+          <any>{itemName: "LuckinsPipe", catalogueNumber : 'catalogNr1'},
+          <any>{itemName: "customItem", catalogueNumber : null},
+          <any>{itemName: "LuckinsBend", catalogueNumber : 'catalogNr2'},
+        ];
+        component.filterMaterialPartsForCatalogNr(materialParts);
+        const expectedItems = materialParts.filter(item => item.catalogueNumber !== null);
+
+        expect(component.filteredPartsByCatalog).toBeDefined();
+        expect(component.filteredPartsByCatalog.length).toEqual(expectedItems.length);
+        expect(component.isCatalogListFiltered).toBeTruthy();
+      });
+
+      it('should not filter parts when materialParts is empty', () => {
+        component.filterMaterialPartsForCatalogNr(<any>[]);
+
+        expect(component.filteredPartsByCatalog).toBeDefined();
+        expect(component.filteredPartsByCatalog.length).toEqual(0);
+        expect(component.isCatalogListFiltered).toBeFalsy();
+      });
+    });
   });
 
 });
