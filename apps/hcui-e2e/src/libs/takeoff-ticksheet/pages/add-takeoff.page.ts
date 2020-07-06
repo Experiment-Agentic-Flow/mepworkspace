@@ -25,6 +25,8 @@ export class AddTakeoffPage {
     backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
     estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
     itemsDropDownOptions = this.itemSelectCell.element(by.tagName('ng-dropdown-panel')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1).all(by.css('div[class^="ng-option ng-option-child"]'));
+    sizeWarningTooltip = browser.element(by.css('.dx-popup-normal[role="tooltip"]'));
+    quantityTab = browser.element(by.id('tbNewTakeoffQuantity'));
 
     async getAllItemsInDropDownList(): Promise<string[]> {
         const allItemDescriptions: string[] = [];
@@ -181,5 +183,13 @@ export class AddTakeoffPage {
         }, () => {
             return false;
         });
+    }
+
+    async getTooltipText(): Promise<string> {
+        return await this.sizeWarningTooltip.getText();
+    }
+
+    async clickQuantityTab(): Promise<void> {
+        return await this.quantityTab.click();
     }
 }
