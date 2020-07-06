@@ -1,6 +1,7 @@
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
-import { browser, by, ElementFinder, protractor } from "protractor";
+import { browser, by, ElementFinder, protractor, ExpectedConditions } from "protractor";
 import { SearchAndCreateNewItemPopUpPage } from "./searchAndCreateNewItemPopUp.page";
+import { SearchPage } from "../../search/pages/search.page";
 
 export class AddTakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
@@ -67,9 +68,12 @@ export class AddTakeoffPage {
 
     async clickSearchAndCreateItemLink(): Promise<void> {
         const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
+        const searchPage = new SearchPage();
 
         await this.itemDescriptionSearchAndCreateItem.click();
-        await browserWaitUntilElementIsClickable(searchAndCreateNewItemPopUpPage.clearButton, 120000);
+        await browser.wait(ExpectedConditions.or(
+            ExpectedConditions.elementToBeClickable(searchAndCreateNewItemPopUpPage.clearButton),
+            ExpectedConditions.elementToBeClickable(searchPage.clearButton)), 120000);
     }
 
     async clickTakeoffListSelectCell(): Promise<void> {

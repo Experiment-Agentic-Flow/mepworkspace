@@ -11,6 +11,7 @@ import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.pag
 
 describe('Spec01 - Add new system Tests', () => {
   const estimateName = generateUniqueName('addNewSystemTests');
+  const systemName = generateUniqueName('systemName');
   const systemsPage = new SystemsPage();
   const drawingsPage = new DrawingsPage();
   const ticksheetPage = new TicksheetPage();
@@ -34,15 +35,15 @@ describe('Spec01 - Add new system Tests', () => {
   })
 
   it('Test02 ensure that a custom system can be added successfully', async () => {
-    await addNewCustomSystem('Test', ItemLists.CopperTypeL955Solder);
-    expect(await systemsPage.isSystemSavedAndDisplayed('Test')).toBe(true);
+    await addNewCustomSystem(systemName, ItemLists.CopperTypeL955Solder);
+    expect(await systemsPage.isSystemSavedAndDisplayed(systemName)).toBe(true);
   })
 
   it('Test03 ensure that added item lists are avilable in ticksheet or takeoff - custom system', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.clickStartTakeoffButton();
     await ticksheetPage.clickTakeoffListSelectCell();
-    expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Test')).toBeTruthy();
+    expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-'+systemName)).toBeTruthy();
   })
 
   it('Test04 ensure that item lists associated with added system are avilable in ticksheet or takeoff - pre-defined system', async () => {
