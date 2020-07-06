@@ -1,7 +1,7 @@
 <!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
 <div class="row h-100">
   <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
-    <div class="row h-100 row-of-icons">
+    <div class="row h-100 row-of-icons" (click)="removeFocusOfTakeoff()">
       <div class="col-8 p-4  h-100">
         <div class="row" (click)="clearSelection()">
           <div id="add-estimate-items-title" class="col title add-estimate-items-title">
@@ -104,6 +104,7 @@
                   class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
                   <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
                     (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item" [items]="takeOffList"
+                    (takeOffItemSelectedEvent)="onSelectedTakeOffItem($event)"
                     (keydown)="onKeyDownSelectedTakeOffItems($event, i)" [index]="i">
                   </hcworkspace-takeoff-items>
                 </div>
@@ -114,38 +115,41 @@
         <!-- Attributes & Buttons -->
         <div class="row h-50">
           <div class="col h-100 pt-3">
-            <!-- <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="row pb-3">-->
-            <div class="row pb-3">
-              <div class="col title attributes-title">
-                {{tl('attributes', {count: attributesCount})}}
-              </div>
-              <div class="col-auto title add-attributes-title">
-                <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)">+
-                  {{tl('addAttribute')}}</a>
-              </div>
-            </div>
-            <div class="col float-right attributes-choices position-relative" [style.height]="'calc(100% - 80px)'" *ngIf="showAttributeChoices">
-              <div class="row" *ngFor="let attribute of attributes; let i = index;">
-                <div class="row attribute-row" (click)="handleClickAttribute(i)">
-                  <div [ngClass]="['col', 'attribute-name', 'float-left', attribute.included ? 'attribute-gray' : 'attribute-black']">{{attribute.wbsType.name}}</div>
-                  <div class="col-auto float-right" *ngIf="attribute.included">
-                    <i class="ticons ticons-check attribute-check attribute-gray"></i>
-                  </div>
+            <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="col h-100">
+            <!-- <div class="col h-100"> -->
+              <div class="row pb-3">
+                <div class="col title attributes-title">
+                  <i class="ticons ticons-model_tree"></i>
+                  {{tl('attributes', {count: attributesCount})}}
+                </div>
+                <div class="col-auto title add-attributes-title">
+                  <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)">+
+                    {{tl('addAttribute')}}</a>
                 </div>
               </div>
-            </div>
-            <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
-              <div class="col-100 attribute-container">
-                <ng-container *ngFor="let attribute of attributes" style="padding: 8px">
-                  <wbs-attribute *ngIf="attribute.included" [attribute]="attribute" [allWbsDtos]="allWbsDtos" [takeoffItems]="takeOffList"></wbs-attribute>
+              <div class="col float-right attributes-choices position-relative dropdown" id="attribute-choices" [style.height]="'calc(100% - 80px)'" *ngIf="showAttributeChoices">
+                <ng-container class="row" *ngFor="let attribute of attributes; let i = index;">
+                  <div class="row attribute-row" tabindex="0" [id]="'attribute-choice-' + i" (click)="handleClickAttribute(i)" (keydown)="onKeyDownAttribute($event, i)" (blur)="onBlurAttributeChoice()">
+                    <div [ngClass]="['col', 'attribute-name', 'float-left', attribute.included ? 'attribute-gray' : 'attribute-black']">{{attribute.wbsType.name}}</div>
+                    <div class="col-auto float-right" *ngIf="attribute.included">
+                      <i class="ticons ticons-check attribute-check attribute-gray"></i>
+                    </div>
+                  </div>
                 </ng-container>
+              </div>
+              <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
+                <div class="col-100 attribute-container">
+                  <ng-container *ngFor="let attribute of attributes" style="padding: 8px">
+                    <wbs-attribute *ngIf="attribute.included" [attribute]="attribute" [allWbsDtos]="allWbsDtos" [takeoffItems]="takeOffList" [selectedTakeOffItemIndex]="selectedTakeOffItemIndex" (removeAttributeEvent)="onRemoveAttribute($event)"></wbs-attribute>
+                  </ng-container>
+                </div>
               </div>
             </div>
             <div class="row" style="position: absolute; bottom: 0px; right: 0px">
               <div class="col d-flex justify-content-end align-items-center">
                 <secondary-button id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
                   [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true"
-                  (onButton)="cancelClicked.emit()" style="margin-right: 8px"></secondary-button>
+                  (onButton)="onCancelAddItems()" (keyup)="removeFocusOfTakeoff()" style="margin-right: 8px"></secondary-button>
                 <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
                   [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="addButtonDisabled"
                   (onButton)="onAddTakeOffItems()">

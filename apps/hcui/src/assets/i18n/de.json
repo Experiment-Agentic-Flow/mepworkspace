@@ -143,7 +143,8 @@
       "pricedItems": "Preisliche Artikeln",
       "labor": "Arbeit",
       "total": "Total",
-      "loading": "Laden..."
+      "loading": "Laden...",
+      "noData":"Keine Daten"
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",
@@ -430,6 +431,9 @@
       "general": "Allgemeines",
       "expenses": "Kosten",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern"
+    },
+    "grid":{
+      "noData":"Keine Daten"
     }
   },
   "ticksheet": {
@@ -458,7 +462,8 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "discountMultiplier": "Rabattfaktor",
-      "netPrice": "Nettopreis"
+      "netPrice": "Nettopreis",
+      "sizeRequired": "Bitte geben Sie eine Größe ein"
     },
     "footer": {
       "takeoffLabor": "Arbeitszeiten",

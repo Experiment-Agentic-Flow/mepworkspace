@@ -234,7 +234,6 @@ export class EstimateDataAccess {
                                 console.log("UpdateItem error: " + JSON.stringify(error));
                         }
                     );
-
                 });
 
             }

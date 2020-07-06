@@ -1,5 +1,5 @@
-import { MeasurementSystem, FittingDetail, Fitting, Discriminator } from "@hcworkspace/data-models/estimate-models";
-
+import { FittingDetail, Fitting, Discriminator } from "@hcworkspace/data-models/estimate-models";
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 export enum ContextSetting {
     Seed,           //published: not; this is the dirty copy of seed prior to publishing

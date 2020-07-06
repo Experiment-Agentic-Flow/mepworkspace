@@ -8,10 +8,7 @@ import { of } from 'rxjs';
 import * as fromESActions from '../+state/elementselector-shell.actions';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import {
-  TeklamepSharedDevextremeTestDoublesModule,
-  DxListTestDoubleComponent
-} from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { using } from 'jasmine-test-cases';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -155,7 +152,7 @@ describe('PropertiesTableComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        TeklamepSharedDevextremeTestDoublesModule,
+        DevextremeTestDoublesModule,
         TeklamepSharedLoadingScreenModule,
         HttpClientTestingModule
       ],
