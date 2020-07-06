@@ -18,22 +18,22 @@ export class LuckinsSearchService {
 
   search(searchTerm: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     return this.luckinsHttpClient
-      .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins', searchTerm)
+      .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins', searchTerm);
   }
 
   lookupItems(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
     return this.luckinsHttpClient
-      .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins/moreResults', items)
+      .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins/moreResults', items);
   }
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
     return this.luckinsHttpClient
-      .get<LuckinsFittingViewModel>(this.config.luckinsURI + '/luckins/itemdetail/' + itemId)
+      .get<LuckinsFittingViewModel>(this.config.luckinsURI + '/luckins/itemdetail/' + itemId);
   }
 
   getItemPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
     return this.luckinsHttpClient
-      .get<LuckinsItemPriceViewModel>(this.config.luckinsURI + '/luckins/fetchDataPrice/' + itemId)
+      .get<LuckinsItemPriceViewModel>(this.config.luckinsURI + '/luckins/fetchDataPrice/' + itemId);
   }
 
   // Remove once the old content search is retired.
