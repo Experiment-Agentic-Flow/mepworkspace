@@ -1,4 +1,4 @@
-import { MeasurementSystem } from "../estimate";
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { FittingDetail } from "./fittingDetail-model";
 import { Fitting } from "./scheduleFittings-model";
 import { Discriminator, DiscriminatorIndustry } from "../discriminator.model";

@@ -15,7 +15,7 @@ exports.config = {
         password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
+        //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -270,16 +270,19 @@ exports.config = {
 
         /***************************** Manage Group/sort *****************************/
 
-        './src/**/specs/manageGroupSort/spec1-manage-group-sort-button-test.e2e-spec.ts',
-        './src/**/specs/manageGroupSort/spec2-add-group-sort-button-test.e2e-spec.ts',
-        './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts',
-        './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts'
+        // './src/**/specs/manageGroupSort/spec1-manage-group-sort-button-test.e2e-spec.ts',
+        // './src/**/specs/manageGroupSort/spec2-add-group-sort-button-test.e2e-spec.ts',
+        // './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts',
+        // './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts',
 
         /***************************** Views *****************************/
 
         // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
-        // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts'
+        // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
+        // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
+        // './src/**/specs/views/spec5-verify-manage-current-view-options-test.e2e-spec.ts',
+        // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
@@ -395,7 +398,7 @@ exports.config = {
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
         browser.get("https://dev-twine.trimbleplatform.ninja/");
-        // browser.get("https://stg-twine.trimbleplatform.ninja/");
+        //  browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,

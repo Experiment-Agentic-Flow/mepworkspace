@@ -163,7 +163,7 @@ export const stringLocalisationData = {
     "breakDownFactoring": {
       "addBreakdownDescription": "Set a factor to the total labor",
       "unfactoredLaborHours": "Unfactored Labor Hours",
-      "totalLaborHours": "Total Labour Hours",
+      "totalLaborHours": "Total Labor Hours",
       "totalLaborFactor": "Total Labor Factor",
       "laborButton": "Labor",
     },
@@ -205,7 +205,7 @@ export const stringLocalisationData = {
       "jobName": "Job name is required"
     }
   },
-  fr_FR: {
+  fr_CH: {
     "estimates": {
       "dateAndTime": "Date & heure des appels d'offres"
     },
@@ -308,12 +308,12 @@ export const stringLocalisationData = {
       "jobName": "Job name is required"
     }
   },
-  de_DE: {
+  de_CH: {
     "estimates": {
-      "dateAndTime": "Gebot Datum und Uhrzeit"
+      "dateAndTime": "Angebotsdatum"
     },
     "menu": {
-      "closeout": "Zärtlich"
+      "closeout": "Ausschreibung"
     },
     "systems": {
       "description": "Weisen sie Materialien zu, die in Systeme verwendet werden sollen, und die Starts werden vom System des von Ihnen ausgewählten Materials farblich gekennzeichnet."
@@ -327,20 +327,20 @@ export const stringLocalisationData = {
         "totalLabor": "Gesamtarbeit (Hrs)",
       },
       "footer": {
-        "takeoffLabor": "Arbeitszeiten abheben"
+        "takeoffLabor": "Arbeitszeiten"
       }
     },
     "takeoff": {
-      "takeoffLabor": "Arbeitszeiten abheben"
+      "takeoffLabor": "Arbeitszeiten"
     },
     "summary": {
       "grid": {
         "labour": "Arbeit\n(Std)",
-        "totalLabor": "Gesamtsumme\nArbeit (Std)",
+        "totalLabor": "Total\nArbeit (Std)",
       },
       "footer": {
         "summaryLabor": "Zusammenfassung",
-        "nextCloseoutButton": "Nächstes: Ausschreibung"
+        "nextCloseoutButton": "Weiter: Ausschreibung"
       }
     },
     "closeout": {
@@ -362,7 +362,7 @@ export const stringLocalisationData = {
     "directLabor": {
       "directLaborTitle": "Direkte Arbeit",
       "averageCrewRateText": "Verwenden Sie diese Tabelle, um Ihre durchschnittliche Besatzungsstärke pro Mannstunde.",
-      "calculatedCrewRateText": "Verwenden Sie diese Tabelle, um die Anzahl der Vorarbeiter, Gesellen und Auszubildenden zu definieren, die teil Ihrer Crew sein werden. Trimble Estimation berechnet Ihren durchschnittspreis pro Mannstunde basierend auf diese Besatzung.",
+      "calculatedCrewRateText": "Verwenden Sie diese Tabelle, um die Anzahl der Vorarbeiter, Gesellen und Auszubildenden zu definieren, die teil Ihrer Crew sein werden. Trimble Metrics berechnet Ihren durchschnittspreis pro Mannstunde basierend auf diese Besatzung.",
       "totalLaborCost": "Gesamtlohnkosten",
       "laborButton": "Arbeit",
     },
@@ -375,14 +375,12 @@ export const stringLocalisationData = {
     },
     "inDirectLabor": {
       "addIndirectLaborButtonText": "Indirekte Arbeit hinzufügen",
-      "newIndirectLaborDescription": "[Indirekte Arbeit hinzufügen]",
       "totalIndirectLaborHours": "Indirekte Arbeitsstunden insgesamt",
       "totalIndirectLaborCost": "Indirekte Arbeitskosten insgesamt",
       "laborButton": "Arbeit",
     },
     "rentalEquipments": {
       "addRentalEquipmentButtonText": "Leihausrüstung hinzufügen",
-      "newRentalEquipmentDescription": "[Leihausrüstung hinzufügen]",
       "deleteRentalEquipmentText": "Ausrüstung löschen",
       "rentalEquipmentInitialCost": "Anfangskosten der Ausrüstung",
       "totalRentalEquipmentCost": "Gesamtkosten der Ausrüstung",
@@ -390,7 +388,6 @@ export const stringLocalisationData = {
     },
     "generalExpenses": {
       "addGeneralExpenseButtonText": "Allgemeine Kosten hinzufügen",
-      "newGeneralExpenseDescription": "[Allgemeine Kosten hinzufügen]",
       "deleteGeneralExpenseText": "Allgemeine Kosten löschen",
       "generalExpenseInitialCost": "Allgemeine Kosten Anschaffungskosten",
       "totalGeneralExpenseCost": "Allgemeine Gesamtkosten",
@@ -399,16 +396,8 @@ export const stringLocalisationData = {
       "laborText": "Arbeit",
       "directLaborText": "Direkte Arbeit (Ansicht)",
       "indirectLaborText": "Indirekte Arbeit (Ansicht)",
-      "rentalEquipmentText": "Vermietung\nAusrüstung (Ansicht)",
+      "rentalEquipmentText": "Rental\nLeihausrüstung (Ansicht)",
       "generalExpensesText": "Allgemeines\nKosten (Ansicht)"
-    },
-    "region": {
-      "description": "This setting ensures that items specific to your region are available for your estimates."
-    },
-    "estimateValidationMessages": {
-      "estimateName": "Estimate name is required",
-      "estimateID": "Estimate ID is required",
-      "jobName": "Job name is required"
     }
   }
 }

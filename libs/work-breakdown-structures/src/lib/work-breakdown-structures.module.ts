@@ -31,7 +31,8 @@ import { WbsCreateComponent } from './containers/wbs-create/wbs-create.component
     WbsSettingsComponent,
     WbsSettingsLevelComponent,
     WbsCreateComponent
-  ]
+  ], 
+  exports: [WbsCreateComponent]
 })
 export class WorkBreakdownStructuresModule {
   constructor(modalUrlService: ModalUrlService) {

@@ -1,6 +1,6 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff,addExistingCustomItemToTakeoff } from "../../../src/libs/search/utils/search-helper.util";
+import { createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff,addExistingCustomItemToTakeoff, openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
@@ -31,6 +31,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     done();
   });
   it('Test01 Verify ability to add new custom item to takeoff', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test1);
     await addCustomItemToTakeoff(customItemData.test1);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test1);
@@ -42,6 +43,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add another new custom item to takeoff', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test2);
     await addCustomItemToTakeoff(customItemData.test2);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test2);
@@ -63,6 +65,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test07 Verify ability to add new custom item to takeoff with different size and same item name', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test4);
     await addCustomItemToTakeoff(customItemData.test4);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test4);
@@ -72,6 +75,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test08 Verify ability to add new custom item to takeoff with same size and same item name', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test5);
     await addCustomItemToTakeoff(customItemData.test5);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test5);
