@@ -27,6 +27,8 @@ export enum TakeoffActionTypes {
 
   ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale",
 
+  CollapseTicksheetPanel = '[Takeoff] Collapse Ticksheet Panel',
+
   StartNewRun = "[Takeoff] Start New Run",
   NewRunStarted = "[Takeoff] New Run Started",
   UpdateNewRun = "[Takeoff] Update New Run",
@@ -117,8 +119,6 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
-
-
  export class StartNewRun implements Action {
   readonly type = TakeoffActionTypes.StartNewRun;
   constructor( public drawingId: string, public estimateId, public options: any ) {}
@@ -164,12 +164,17 @@ export class UpdateNewRunQuantity implements Action {
   constructor( public quantity: number, public isUkLicense: boolean ) {}
 }
 
+export class CollapseTicksheetPanel implements Action {
+  readonly type = TakeoffActionTypes.CollapseTicksheetPanel;
+  constructor(public payload: boolean) { }
+ }
+
 export type TakeoffAction = ApiErrorTakeoff |
 LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
 TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
 ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale | StartNewRun |
-NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity;
+NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity | CollapseTicksheetPanel;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -194,5 +199,6 @@ export const fromTakeoffActions = {
   NewRunEnded: NewRunEnded,
   CancelNewRun: CancelNewRun,
   NewRunCancelled: NewRunCancelled,
-  UpdateNewRunQuantity
+  UpdateNewRunQuantity,
+  CollapseTicksheetPanel
 };

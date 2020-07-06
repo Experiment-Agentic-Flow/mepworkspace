@@ -19,6 +19,22 @@ export class ComponentCreatorService {
     const componentRef = viewContainerRef.createComponent(componentFactory);
     componentRef.instance.config = componentRegistration.componentConfig;
 
+    // Wrap all properties of the component so that we can mark the component as requiring change detection when a property value is updated.
+    // This is neccessary as the dynamic component being created will have its inputs updated programatically and not through template 
+    // bindings. The below is to replicate what would occur if the binding was done via the view.
+    Object.keys(componentRef.instance).forEach(property => {
+      const originalProperty = Object.getOwnPropertyDescriptor(componentRef.instance, property);
+      Object.defineProperty(componentRef.instance, property, {
+        get: () => {
+          return originalProperty.value;
+        },
+        set: (value) => {
+          originalProperty.value = value;
+          componentRef.changeDetectorRef.markForCheck();
+        }
+      })
+    });
+
     return of(componentRef.instance);
   }
 }

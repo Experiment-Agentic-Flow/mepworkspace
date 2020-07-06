@@ -18,7 +18,7 @@ import { UserInfoState } from './shared-state.reducer';
 import { StateMocks } from './state.mocks';
 
 describe('SharedEffects', () => {
-  let stringEmpty = '';
+  const stringEmpty = '';
   let sharedEffects: SharedEffects;
   let actions$: Observable<any>;
   let store: MockStore<{

@@ -4,7 +4,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   ContentSearchProvider,
   SearchParams,
-  ContentProviderFacade
+  ContentProviderFacade,
+  PagedSearchParams,
+  PagedSearchResults
 } from '@hcworkspace/shared/content-search/data-access';
 import { Observable, of } from 'rxjs';
 import { ComponentRegistrationService } from './component-registration.service';
@@ -14,14 +16,21 @@ import {
   ResultsComponentConfig,
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
-  ResultsGridComponent
+  ResultsGridComponent,
+  PageChangeParams
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentProviderConfig } from '../models/content-provider-config';
 
 class MockContentSearchProvider implements ContentSearchProvider {
+  paginationMode: 'client' | 'server' = 'server';
+  pageSize = 7;
+
   runSearchQuery(searchparams: SearchParams) {
     return new Observable<any[]>();
+  }
+  runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
+    return new Observable<PagedSearchResults>();
   }
 }
 
@@ -30,11 +39,13 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   clearSearch = new EventEmitter<void>();
 }
 
-class MockProviderConfig extends ContentProviderConfig {}
+class MockProviderConfig extends ContentProviderConfig { }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   searchResults: any[];
+  changePage: EventEmitter<PageChangeParams>;
+  pageSize: number;
 }
 
 describe('ContentSearchService', () => {
@@ -42,12 +53,12 @@ describe('ContentSearchService', () => {
     const contentProviderFacadeStub: ContentProviderFacade = <any>{
       contentProviders$: of(),
       selectedContentProvider$: of(),
-      addContentProvider() {},
-      selectContentProvider() {}
+      addContentProvider() { },
+      selectContentProvider() { }
     };
 
     const componentRegistrationServiceStub: ComponentRegistrationService = <any>{
-      registerComponent() {}
+      registerComponent() { }
     };
 
     TestBed.configureTestingModule({
@@ -85,8 +96,37 @@ describe('ContentSearchService', () => {
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
+
       expect(() => subject.addContentProvider(providerConfig)).toThrowError(
-        'Invalid provider configuration. A search provider must be specified'
+        'Invalid provider configuration. No search provider'
+      );
+    });
+
+    it('should error when provider specifies client pagination, but does not provide runSearchQuery()', () => {
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+
+      const providerConfig = new MockProviderConfig();
+      providerConfig.providerName = 'MockProvider';
+      providerConfig.searchProvider = {
+        paginationMode: 'client'
+      }
+
+      expect(() => subject.addContentProvider(providerConfig)).toThrowError(
+        'Invalid provider configuration. A client provider must be specified'
+      );
+    });
+
+    it('should error when provider specifies server pagination, but does not provide runPagedSearchQuery()', () => {
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+
+      const providerConfig = new MockProviderConfig();
+      providerConfig.providerName = 'MockProvider';
+      providerConfig.searchProvider = {
+        paginationMode: 'server'
+      }
+
+      expect(() => subject.addContentProvider(providerConfig)).toThrowError(
+        'Invalid provider configuration. A paged provider must be specified'
       );
     });
   });

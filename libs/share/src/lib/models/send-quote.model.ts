@@ -1,6 +1,7 @@
 import { VendorInfo } from "./vendor-info.model";
 import { TakeoffSummary } from "libs/summary/src/lib/models/takeoff-summary.model";
-import { Estimate, PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing } from "@hcworkspace/drawings";
 
 

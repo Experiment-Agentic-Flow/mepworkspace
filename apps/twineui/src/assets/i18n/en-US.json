@@ -426,6 +426,8 @@
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
+        "exapnd": "Expand",
+        "collapse": "Collapse",
         "estimateInfo": {
           "itemCaption": "Estimate Info",
           "panelTitle": "Estimate Info"
