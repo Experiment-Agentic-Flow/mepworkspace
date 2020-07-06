@@ -9,7 +9,7 @@ import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { EstimatesModule } from '@hcworkspace/estimates';
+import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
@@ -76,12 +76,14 @@ import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
-import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
+import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
+import { estimatesConfig } from './module-configs/estimatesConfig';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -134,7 +136,7 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     DxPopoverModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
-    EstimatesModule,
+    HcuiEstimatesFeatureModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
@@ -145,6 +147,7 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
+    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,

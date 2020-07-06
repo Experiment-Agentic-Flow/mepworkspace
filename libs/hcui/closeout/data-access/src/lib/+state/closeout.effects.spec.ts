@@ -31,7 +31,7 @@ import {
   AllLaborPayloadModel
 } from '../models';
 import { LaborSection } from './closeout.reducer';
-import { EstimateCreated } from 'libs/persist/src/lib/+state/estimates/estimates/estimates.actions';
+import { EstimateCreated } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
