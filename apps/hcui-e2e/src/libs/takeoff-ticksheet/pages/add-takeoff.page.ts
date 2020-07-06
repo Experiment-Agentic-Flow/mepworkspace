@@ -1,7 +1,6 @@
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { browser, by, ElementFinder, protractor } from "protractor";
 import { SearchAndCreateNewItemPopUpPage } from "./searchAndCreateNewItemPopUp.page";
-import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
 
 export class AddTakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
@@ -186,7 +185,7 @@ export class AddTakeoffPage {
         return await this.sizeWarningTooltip.getText();
     }
 
-    async clickQuantityTab(): Promise<void> { 
-        return await this.quantityTab.click(); 
+    async clickQuantityTab(): Promise<void> {
+        return await this.quantityTab.click();
     }
 }
