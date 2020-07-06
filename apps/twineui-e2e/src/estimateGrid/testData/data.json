@@ -288,6 +288,16 @@
       "Change View Name",
       "Duplicate View",
       "Delete View"
+    ],
+    "twineViewsWhenEdited": [
+      "Save As",
+      "Set As Default View"
+    ],
+    "userDefinedViewsWhenEdited": [
+      "Save",
+      "Save As",
+      "Set As Default View",
+      "Delete View"
     ]
   }
 
