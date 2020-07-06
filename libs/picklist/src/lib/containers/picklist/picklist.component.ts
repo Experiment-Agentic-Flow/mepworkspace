@@ -1,4 +1,5 @@
-import { PicklistsFacade, PickListSetupViewModel, EstimatesFacade } from '@hcworkspace/persist';
+import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map, distinctUntilChanged, mapTo } from 'rxjs/operators';
@@ -8,7 +9,7 @@ import { PicklistNavigationService } from '../../application-services/picklist-n
 import { Router } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { EstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-picklist',
