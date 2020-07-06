@@ -12,7 +12,7 @@ import { WbsHierarchyDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
-import { TwineCommonModule, TextInputComponent, PlusMinusTextInputComponent, TextInputLogic } from '@hcworkspace/twine-libraries';
+import { TwineCommonModule, TextInputComponent, PlusMinusTextInputComponent, TextInputLogic, SecondaryButtonComponent } from '@hcworkspace/twine-libraries';
 import { PrimaryButtonComponent } from '@hcworkspace/twine-libraries';
 import { TextInputErrorComponent } from '@hcworkspace/twine-libraries';
 import { InputLabelComponent } from '@hcworkspace/twine-libraries';
@@ -56,7 +56,8 @@ describe('WbsCreateComponent', () => {
         PlusMinusTextInputComponent,
         InputLabelComponent,
         TextInputErrorComponent,
-        ErrorMessagesComponent
+        ErrorMessagesComponent,
+        SecondaryButtonComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
