@@ -669,18 +669,13 @@
       }
     }
   },
-  "contractManagement": {
-    "searchBar": {
-      "searchTextPlaceholder" :"[Typ zum suchen]"
-    },
-    "contacts": {
-      "title":"Kontakte",
-      "createNew" :"Neu Erstellen",
-      "person":"Person",
-      "company":"Unternehmen",
-      "name":"Name",
-      "email":"Email",
-      "category":"Kategorie"
-    }
+  "contacts": {
+    "title":"Kontakte",
+    "createNew" :"Neu Erstellen",
+    "person":"Person",
+    "company":"Unternehmen",
+    "name":"Name",
+    "email":"Email",
+    "category":"Kategorie"
   }
 }
