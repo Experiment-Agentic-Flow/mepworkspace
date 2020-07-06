@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsEntities, EstimateService, MEPEstimateDto } from '@hcworkspace/twine-persist';
 import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -31,6 +31,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsLoaded = false;
   private sortInfos: SortInfo[];
   private unsubscribe = new Subject<void>();
+  estimateInfo= new MEPEstimateDto() ;
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel', { static: false }) wbsSettingsPanel: WbsSettingsComponent;
@@ -38,6 +39,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   constructor(private systemWbsesFacade: SystemwbsesFacade,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
+    private readonly estimatesService: EstimateService,
     private route: ActivatedRoute) { 
     let sortInfoCode: SortInfo = { fieldName: FieldPath.nameof<WbsVM>("code"), fieldDisplayName: "Code", dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal }
     let sortInfoName: SortInfo = { fieldName: FieldPath.nameof<WbsVM>("name"), fieldDisplayName: "Name", dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal }
@@ -73,6 +75,13 @@ export class WbsComponent implements OnInit, OnDestroy {
 
         if (this.wbses.length === 0) {
           this.addLevel();
+        }
+
+        if(this.wbsTypeData.wbsTypeClient == 1 && this.wbsTypeData.clientId){
+          this.estimatesService.getById(this.wbsTypeData.clientId).pipe(takeUntil(this.unsubscribe)).subscribe(estimateData => {
+            this.estimateInfo= estimateData;
+            this.setBreadcrumbs(this.wbsTypeData.name);
+          });
         }
       }
     });
@@ -141,9 +150,16 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
-    // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([this.translation.translate('wbs.breadcrumbTitle'), '/libraries/wbsType']);
-    this.breadcrumbItems.push([libName, '']);
+    if(this.wbsTypeData.wbsTypeClient == 1){
+      this.breadcrumbItems.push([this.estimateInfo.name, '/estimates/'+this.wbsTypeData.clientId]);
+      this.breadcrumbItems.push(['WBS', '/estimates/'+this.wbsTypeData.clientId+'/wbs']);
+      this.breadcrumbItems.push([libName, '']);
+    }
+    else{
+      // TODO: Use right path if other than libraries
+      this.breadcrumbItems.push([this.translation.translate('wbs.breadcrumbTitle'), '/libraries/wbsType']);
+      this.breadcrumbItems.push([libName, '']);
+    }
   }
 
   formWbses(wbses: WbsEntities): EditingWbsRow[] {

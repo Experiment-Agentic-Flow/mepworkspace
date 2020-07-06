@@ -10,6 +10,7 @@ import { EditingWbsRow } from '../../models/wbs-model';
 })
 export class WbsItemsContainerComponent {
   @Input() wbsHierarchies;
+  @Input() clientInfo;
   public wbs: EditingWbsRow;
   @Input('wbs') set setLevel(value: EditingWbsRow) {
     if (value != null) {
