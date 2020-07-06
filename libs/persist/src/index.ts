@@ -1,15 +1,6 @@
 export * from './lib/persist.module';
 export * from './lib/application-services/state.service';
 
-export * from './lib/+state/estimates/estimates/estimates.facade';
-export * from './lib/+state/estimates/estimates/estimates.actions';
-export * from './lib/+state/estimates/estimates/estimates.reducer';
-export * from './lib/+state/estimates/estimates/estimates.selectors';
-export * from './lib/+state/estimates/estimatesservices/rest-estimate.service';
-export * from './lib/+state/estimates/estimates/estimates.effects';
-
-export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
-
 export * from './lib/config/services/persist-config.service';
 
 export * from './lib/item/services/item.service';

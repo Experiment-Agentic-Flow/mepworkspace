@@ -792,6 +792,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   clearSelection() {
     this.selectedIndexes = [];
     this.previouslySelected = undefined;
+    this.removeFocusOfTakeoff();
   }
 
   applyUserAppData() {

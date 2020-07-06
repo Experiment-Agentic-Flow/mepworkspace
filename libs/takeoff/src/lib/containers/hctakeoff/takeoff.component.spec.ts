@@ -1,4 +1,5 @@
-import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
+import { PersistConfigService, PicklistsFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -39,6 +40,7 @@ import { InstructionsService } from '../../services/instructions.service';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import { IMEPCanvas, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, KEY_BINDING_ACTION, initialTakeoffState, MEPCanvas, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+import { By } from '@angular/platform-browser';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -153,6 +155,7 @@ describe('TakeoffComponent', () => {
     allTakeoff$: of([]),
     canvasMetrics$: of([]),
     auditTrail$: of([]),
+    isTicksheetCollapsed$: of([]),
     loadAll() {},
     deleteTakeoff() {},
     saveTakeoff() {},
@@ -168,7 +171,7 @@ describe('TakeoffComponent', () => {
     runStarted() {},
     startRun() {},
     updateRun(options, metrics) {},
-    endNewRun() {}
+    endNewRun() {},
   };
 
   drawingFacadeStub = <any>{
@@ -1057,4 +1060,27 @@ describe('TakeoffComponent', () => {
     expect(result.point).toEqual('test');
   })
 
+  it('should collapse the takeoff list when isTickSheetCollapsed is set to true', () => {
+    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(true);
+
+    fixture = TestBed.createComponent(TakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.collapseVisible).toEqual(false);
+    expect(fixture.debugElement.query(By.css(".expand-list"))).toBeTruthy();
+  })
+
+  it('should have the takeoff list displayed when isTickSheetCollapsed is set to false', () => {
+    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(false);
+
+    fixture = TestBed.createComponent(TakeoffComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.collapseVisible).toEqual(true);
+    expect(fixture.debugElement.query(By.css(".ticksheetfooter"))).toBeTruthy();
+  })
 });

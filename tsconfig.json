@@ -14,7 +14,6 @@
     "paths": {
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "@hcworkspace/authenticate": ["libs/authenticate/src/index.ts"],
-      "@hcworkspace/estimates": ["libs/estimates/src/index.ts"],
       "@hcworkspace/license": ["libs/license/src/index.ts"],
       "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
@@ -61,9 +60,6 @@
       "@hcworkspace/teklamep/shared/utils/user-config": ["libs/teklamep/shared/utils/user-config/src/index.ts"],
       "@hcworkspace/teklamep/shared/data-access-msds": ["libs/teklamep/shared/data-access-msds/src/index.ts"],
       "@hcworkspace/teklamep/elementselector/util": ["libs/teklamep/elementselector/util/src/index.ts"],
-      "@hcworkspace/teklamep/shared/devextreme-test-doubles": [
-        "libs/teklamep/shared/devextreme-test-doubles/src/index.ts"
-      ],
       "@hcworkspace/teklamep/shared/buttons": ["libs/teklamep/shared/buttons/src/index.ts"],
       "@hcworkspace/teklamep/shared/utils/error-config": ["libs/teklamep/shared/utils/error-config/src/index.ts"],
       "@hcworkspace/teklamep/shared/error": ["libs/teklamep/shared/error/src/index.ts"],
@@ -95,6 +91,8 @@
         "libs/shared/content-providers/mock-content/feature/src/index.ts"
       ],
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
+      "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
+      "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

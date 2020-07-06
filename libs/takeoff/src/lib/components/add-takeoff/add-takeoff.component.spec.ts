@@ -9,6 +9,8 @@ import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord, TakeoffPartView } 
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { Input } from '@angular/core';
+import { equal } from 'assert';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -284,8 +286,26 @@ describe('AddTakeoffComponent', () => {
 
       subject.addNewTakeoffSizeChanged({value: '1/2' });
 
+      expect(subject.sizeWarningVisible).toBeFalsy();
+
       expect(spySizeChanged).toHaveBeenCalled();
     });
+
+    it('should emit a size changed event if addNewTakeoffSizeChanged is executed with ng-select emits only the change value', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.tbNewTakeoffQuantity = { instance: {
+        focus() {} // Mock this out so we can "call focus"
+      }}
+      const spySizeChanged = spyOn(subject.onAddNewTakeoffSizeChanged, 'emit');
+      subject.ngOnInit();
+
+      subject.addNewTakeoffSizeChanged({});
+
+      expect(subject.sizeWarningVisible).toBeFalsy();
+
+      expect(spySizeChanged).toHaveBeenCalled();
+    });
+
 
     it('should emit a quantity changed event if addNewTakeoffQuantityChanged is executed', ()=>{
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
@@ -368,6 +388,61 @@ describe('AddTakeoffComponent', () => {
         expect(component.isCatalogListFiltered).toBeFalsy();
       });
     });
+  });
+
+  describe('displaySizeWarning()', () => {
+
+    it('should display the size warning tooltip when there is no size specified', fakeAsync( () => {
+      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
+
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = null;
+      component.displaySizeWarning();
+
+      flush(); // let setTimeout run
+      fixture.detectChanges();
+      expect(component.sizeWarningVisible).toBeTruthy();
+      expect(focusSpy).toHaveBeenCalled();
+    }));
+
+    it('should not display the size warning tooltip when is size specified', fakeAsync( () => {
+      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
+
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = "1";
+      component.displaySizeWarning();
+
+      flush(); // let setTimeout run
+      fixture.detectChanges();
+      expect(component.sizeWarningVisible).toBeFalsy();
+      expect(focusSpy).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('addNewTakeoffItemClose()', () => {
+    it('should call displaySizeWarning()', () => {
+      const spy = spyOn(component, 'displaySizeWarning').and.returnValue(true);
+      component.ngOnInit();
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = null;
+
+      component.addNewTakeoffItemClose(null);
+
+      expect(spy).toHaveBeenCalled();
+    })
+  });
+
+  describe('addNewTakeoffItemKeydown()', () => {
+    it('should set sizeWarningVisible true', () => {
+
+      component.ngOnInit();
+
+      component.addNewTakeoffItemKeydown(null);
+
+      expect(component.sizeWarningVisible).toBeFalsy();
+    })
   });
 
 });

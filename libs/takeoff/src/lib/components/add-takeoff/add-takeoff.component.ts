@@ -59,6 +59,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   manualEdit = false;
   showNewTakeoffForm = false;
   openSystem = false;
+  sizeWarningVisible = false;
 
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
@@ -218,9 +219,24 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.onEndNewTakeoff.emit(includes);
   }
 
+  displaySizeWarning(){
+    if (this.newTakeoff.itemId !==null && this.newTakeoff.itemId !== '' && !this.newTakeoff.sizeId) {
+      this.sizeWarningVisible = true;
+      setTimeout(() => {
+        this.sizesSelectBoxNgNewTakeoff.focus();
+      });
+      return true;
+    }
+    return false;
+  }
+
   cancelNewTakeoff() {
-    this.resetNewTakeoff();
-    this.onCancelNewTakeoff.emit();
+    if (!this.displaySizeWarning()){
+      this.sizeWarningVisible = false;
+      this.resetNewTakeoff();
+      this.onCancelNewTakeoff.emit();
+    }
+
   }
 
   private resetNewTakeoff() {
@@ -267,15 +283,27 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   addNewTakeoffItemChanged(event) {
     if (event) {
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffItemChanged.emit(event);
     }
   }
 
+  addNewTakeoffItemClose(event) {
+    this.displaySizeWarning();
+  }
+
+  addNewTakeoffItemKeydown(event) {
+    this.sizeWarningVisible = false;
+  }
+
+
   addNewTakeoffSizeChanged(event) {
     if (event && event.value) {
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffSizeChanged.emit(event);
     }
     else {
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffSizeChanged.emit({value: event}); // ng-select emits only the change value
     }
     this.tbNewTakeoffQuantity.instance.focus();

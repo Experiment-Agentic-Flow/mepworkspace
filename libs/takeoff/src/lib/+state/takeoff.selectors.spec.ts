@@ -22,7 +22,8 @@ describe('Takeoff Selectors', () => {
           id: 'newRun',
           takeoffId: 'takeoffId'
         },
-        loaded: true
+        loaded: true,
+        isTicksheetCollapsed: false
       }
     };
   });
@@ -69,5 +70,10 @@ describe('Takeoff Selectors', () => {
       expect(result).toBe(true);
     });
 
+    it("getIsTicksheetCollapsed() should return the current 'isTicksheetCollapsed' storeState", () => {
+      const result = takeoffQuery.getIsTicksheetCollapsed(storeState);
+
+      expect(result).toBe(false);
+    });
   });
 });

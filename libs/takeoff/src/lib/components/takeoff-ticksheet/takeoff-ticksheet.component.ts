@@ -15,10 +15,8 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/operators';
 import { combineLatest, Observable, of, EMPTY } from 'rxjs';
-import {
-  EstimatesFacade,
-  PicklistsFacade
-} from '@hcworkspace/persist';
+import { PicklistsFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
 import { LogsFacade } from '@hcworkspace/logger';
@@ -31,8 +29,9 @@ import * as $ from 'jquery';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 import {
   PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel,
-  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND, UniqueTakeoffs, LaborUnits
+  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND, UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
+import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
 import { ContentSearchService, ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
