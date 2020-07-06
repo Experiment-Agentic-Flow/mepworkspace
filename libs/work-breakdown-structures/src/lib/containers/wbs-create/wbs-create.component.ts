@@ -37,6 +37,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   // TODO: Move it to WBS setting component if it's going to support creating estmate WBSes
   @Input() clientInfo: { clientType: number; clientId: string; clientName: string };
   @Input() notVisible: boolean = false;
+  @Input() isEstimateWbsType: boolean = false;
   @Output() cancelClicked = new EventEmitter();
   
   public numberOfLevelsLogic: TextInputLogic;
@@ -243,7 +244,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     this.systemWbsesFacade.createWbs(wbsCreateCollection);
   }
-  @Input() isEstimateWbsType: boolean = false;
 
   createDefaultWbsHierarchyName() {
     let index = 1;
