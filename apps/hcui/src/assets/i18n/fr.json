@@ -141,7 +141,8 @@
       "labor": "Main d'œuvre",
       "total": "Total",
       "loading": "Chargement en cours...",
-      "noData":"Pas de données"
+      "noData":"Pas de données",
+      "articleNr": "Numéro d'article"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",

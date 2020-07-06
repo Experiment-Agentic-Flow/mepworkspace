@@ -83,6 +83,12 @@
           [sortIndex]="0" sortOrder="asc" [allowSorting]="true" class="item-type" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
+        <dxi-column dataField="catalogueNumber" caption="{{ t('articleNr') }}"
+          headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto" [allowEditing]="false" [allowGrouping]="false"
+          class="articleNr" [visible] = "(isEUContent$ | async)">
+        </dxi-column>
+
         <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"
           headerCellTemplate="defaultHeaderCell" cellTemplate="itemDescriptionCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false"

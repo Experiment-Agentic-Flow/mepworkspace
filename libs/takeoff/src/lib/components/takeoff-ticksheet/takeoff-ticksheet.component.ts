@@ -1422,8 +1422,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if(this.isCHLicense) {
       this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
     }
-    if(!this.isEUContent) {
-      this.tickSheetDataGrid.instance.columnOption("catalogueNumber", "visible", false);
+    if(this.isEUContent) {
+      this.tickSheetDataGrid.instance.columnOption("catalogueNumber", "visible", true);
     }
   }
 
