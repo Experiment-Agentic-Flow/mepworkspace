@@ -9,8 +9,8 @@ import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, PickListViewModelClass, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-
+import { PickListViewModelClass, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
   let fixture: ComponentFixture<ManagePicklistComponent>;

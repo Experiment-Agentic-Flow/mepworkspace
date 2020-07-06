@@ -1,4 +1,4 @@
-import { RestEstimateService } from './../estimates/estimatesservices/rest-estimate.service';
+import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';

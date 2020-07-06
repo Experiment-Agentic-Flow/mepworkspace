@@ -22,7 +22,7 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { TeklamepSharedDevextremeTestDoublesModule } from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
@@ -160,7 +160,7 @@ describe('ElementSelectorShellComponent', () => {
       imports: [
         TranslocoTestingModule,
         TeklamepSharedButtonsModule,
-        TeklamepSharedDevextremeTestDoublesModule,
+        DevextremeTestDoublesModule,
         TeklamepSharedLoadingScreenModule,
         HttpClientTestingModule
       ],
