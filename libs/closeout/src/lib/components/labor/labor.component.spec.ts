@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
@@ -35,7 +36,7 @@ describe('LaborComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
-  }
+  };
 
   @Component({ template: '', selector: 'mep-directlabor' })
   class DirectLaborMockComponent {
@@ -58,7 +59,11 @@ describe('LaborComponent', () => {
     onShowDirectLaborTotals: of(dummyBoolean),
     DirectLaborTotalsShow(x : boolean) {},
     sectionStarted(x : any) {},
-  }
+  };
+
+  let licenceFacadeStub = <any> {
+    featureFlagData$: of({TruEst_UKLicense: true, TruEst_SwissLicense: false } )
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -71,7 +76,8 @@ describe('LaborComponent', () => {
        ],
        providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub }
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: LicenseFacade, useFactory : () => licenceFacadeStub }
       ],
     })
     .compileComponents();
@@ -152,7 +158,7 @@ describe('LaborComponent', () => {
       expect(setSpy).toHaveBeenCalledWith('mep-indirectlabor');
       expect(checkSpy).toHaveBeenCalled();
     });
-  
+
   });
 
   it('onUpdateFooterNav() should emit', ()=>{
@@ -165,6 +171,48 @@ describe('LaborComponent', () => {
     const emitSpy = spyOn(component.saveLabor, 'emit');
     component.onSaveLabor(null);
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  describe('indirectLabourGridPaddingColumns_Css() getter should return', ()=>{
+    it('col value for UK', ()=>{
+      component.isUKLicense = true;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridPaddingColumns_Css;
+      expect(result).toEqual('col-2');
+    });
+    it('col value for CH', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = true;
+      const result = component.indirectLabourGridPaddingColumns_Css;
+      expect(result).toEqual('col-1');
+    });
+    it('default value', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridPaddingColumns_Css;
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('indirectLabourGridMainContent_Css() getter should return', ()=>{
+    it('col value for UK', ()=>{
+      component.isUKLicense = true;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridMainContent_Css;
+      expect(result).toEqual('col-8');
+    });
+    it('col value for CH', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = true;
+      const result = component.indirectLabourGridMainContent_Css;
+      expect(result).toEqual('col-10');
+    });
+    it('default value', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridMainContent_Css;
+      expect(result).toEqual('col-12');
+    });
   });
 
 });

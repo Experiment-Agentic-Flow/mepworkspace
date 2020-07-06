@@ -9,7 +9,7 @@ import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { EstimatesModule } from '@hcworkspace/estimates';
+import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
@@ -39,7 +39,6 @@ import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
-import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { PersistStateService } from './module-services/persist-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
@@ -56,7 +55,7 @@ import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
 import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
-import { ipaddressConfig } from './module-configs/ipaddressConfig';
+import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
@@ -77,12 +76,14 @@ import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
-import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
+import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
+import { estimatesConfig } from './module-configs/estimatesConfig';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -92,6 +93,9 @@ import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import * as env from '../environments/environment';
+import { luckinsConfig } from './module-configs/luckins.config';
+import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -132,16 +136,18 @@ import * as env from '../environments/environment';
     DxPopoverModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
-    EstimatesModule,
+    HcuiEstimatesFeatureModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule.forRoot(itemManagerConfig),
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
+    SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
+    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
@@ -149,7 +155,7 @@ import * as env from '../environments/environment';
     PersistModule.forRoot(persistConfig),
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
-    IpaddressModule.forRoot(ipaddressConfig),
+    IpaddressModule.forRoot(ipAddressConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('customer', customerReducer, {initialState: initialStateCust}),

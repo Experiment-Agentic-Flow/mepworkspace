@@ -24,21 +24,6 @@ describe('CreateEstimateComponent', () => {
       get userName$() { return of(null); }
     };
 
-    const unitServiceStub = <any>{
-      get() {
-        const sqft = new UnitDto();
-        sqft.unit = "sqft";
-        return of([sqft]);
-      }
-    }
-
-    const estimateServiceStub = <any>{
-      get() {
-        return of([]);
-      },
-      add(dto: any) { return of(null); }
-    }
-
     const unitsFacadeStub = <any>{
       get allUnitOfMeasureAndMetadata$() { return of(null); },
       loadAllUnitOfMeasureAndMetadata() { },
@@ -272,4 +257,7 @@ describe('CreateEstimateComponent', () => {
     expect(result).toBe(true);
   });
 
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
 });

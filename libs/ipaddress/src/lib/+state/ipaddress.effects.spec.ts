@@ -3,19 +3,18 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { IpaddressEffects } from './ipaddress.effects';
-import { IpaddressConfig } from '@hcworkspace/ipaddress';
-import { IpaddressConfigService } from '../config/services/ipaddress-config.service';
-import { SetToken } from '@hcworkspace/persist';
-import { IpaddressLoaded } from './ipaddress.actions';
+import { IpAddressConfigService } from '../config/services/ipaddress-config.service';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
+import { IpAddressLoad, IpAddressLoadSuccess } from './ipaddress.actions';
+import { IpAddressConfig } from '../config/models/ipaddress-config';
 
 describe('IpaddressEffects', () => {
   let actions$: Observable<any>;
   let ipEffects: IpaddressEffects;
-  const ipConfig: IpaddressConfig = <any>{};
-  let clientServiceStub: ClientService = <any>{
+  const ipConfig: IpAddressConfig = <any>{};
+  const clientServiceStub: ClientService = <any>{
     getUserIp() {}
   };
 
@@ -24,7 +23,7 @@ describe('IpaddressEffects', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         IpaddressEffects,
-        { provide: IpaddressConfigService, useFactory: () => ipConfig },
+        { provide: IpAddressConfigService, useFactory: () => ipConfig },
         { provide: ClientService, useFactory: () => clientServiceStub },
         provideMockActions(() => actions$)
       ]
@@ -38,16 +37,16 @@ describe('IpaddressEffects', () => {
   });
 
   it('should return an IpaddressLoaded action with the ip address from service', () => {
-    actions$ = of(new SetToken(<any>{}));
+    actions$ = of(new IpAddressLoad());
 
     const clientService = TestBed.get(ClientService);
     const ipData = { ip: '1.20.31.22' };
     const serviceSpy = spyOn(clientService, 'getUserIp').and.returnValue(Promise.resolve(ipData));
 
-    let ipResult = [];
+    const ipResult = [];
     ipEffects.loadIpAddress$.subscribe(res => {
       ipResult.push(res);
-      expect(res).toEqual(new IpaddressLoaded(ipData.ip));
+      expect(res).toEqual(new IpAddressLoadSuccess(ipData.ip));
     });
 
     expect(serviceSpy).toHaveBeenCalledTimes(1);
