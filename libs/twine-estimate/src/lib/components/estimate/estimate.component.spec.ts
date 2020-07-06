@@ -814,4 +814,8 @@ describe('EstimateComponent', () => {
   });*/
 
   // TODO: Grid cell/row header
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
 });
