@@ -4,7 +4,6 @@ import { PersistConfig } from "@hcworkspace/data-models/estimate-models";
 
 export const persistConfig: PersistConfig = {
     production : environment.production,
-    estimateURI: environment.estimateURI,
     consumerURI: environment.consumerURI,
     picklistURI: environment.picklistURI,
     systemURI: environment.systemURI,

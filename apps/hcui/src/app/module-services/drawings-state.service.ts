@@ -1,9 +1,11 @@
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
-import { EstimatesFacade, AuthFacade, LicenseFacade} from "@hcworkspace/persist";
+import { AuthFacade, LicenseFacade} from "@hcworkspace/persist";
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from "@hcworkspace/drawings";
-import { PhysicalDrawing, Estimate } from "@hcworkspace/data-models/estimate-models";
+import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TakeoffService } from "@hcworkspace/takeoff";
 
 @Injectable({ providedIn: 'root' })

@@ -674,6 +674,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   // Panel toolbar
+  expandCollapseTitles: string[] = ['Expand', 'Collapse'];
   panelToolbarItems: PanelToolbarItem[] = [];
   sidePanelTitle: string;
   selectedPanelToolbarName: string;
@@ -725,6 +726,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.panelToolbarItems[0].caption = this.translation.translate(prefix + PtbItemNames.estimateInfo + '.itemCaption');
     this.panelToolbarItems[1].caption = this.translation.translate(prefix + PtbItemNames.estimateWbs + '.itemCaption');
     this.panelToolbarItems[2].caption = this.translation.translate(prefix + PtbItemNames.groupSort + '.itemCaption');
+
+    this.expandCollapseTitles[0] = this.translation.translate(prefix + 'exapnd');
+    this.expandCollapseTitles[1] = this.translation.translate(prefix + 'collapse');
   }
 
   updateEstimate(prop: string) {

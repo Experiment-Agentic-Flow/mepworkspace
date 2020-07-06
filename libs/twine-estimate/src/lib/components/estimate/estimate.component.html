@@ -77,7 +77,8 @@
         </side-panel>
       </div>
       <div class="col-auto" *ngIf="addAttributeEnabled">
-        <panel-toolbar [sidePanelVisible]="sidePanel.isVisible" [items]="panelToolbarItems" (itemClicked)="onPanelTooblarItem($event)"></panel-toolbar>
+        <panel-toolbar [sidePanelVisible]="sidePanel.isVisible" [items]="panelToolbarItems" [expandCollapseTitles]="expandCollapseTitles"
+          (itemClicked)="onPanelTooblarItem($event)"></panel-toolbar>
       </div>
     </div>
 

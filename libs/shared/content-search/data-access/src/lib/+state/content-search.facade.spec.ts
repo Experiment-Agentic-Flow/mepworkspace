@@ -48,7 +48,7 @@ describe('ContentSearchFacade', () => {
 
       const emits = [];
       subject.searchTerm$.subscribe(result => emits.push(result));
-      
+
       expect(emits[0]).toEqual(['search-result-1', 'search-result-2']);
     });
   });
@@ -62,6 +62,18 @@ describe('ContentSearchFacade', () => {
       subject.updateSearchTerm('search-term');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.updateSearchTerm('search-term'));
+    });
+  });
+
+  describe('loadPagedSearchResults', () => {
+    it('should dispatch an action to go to a given page', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+
+      subject.gotoPage(2, 4);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.loadPagedSearchResults({ pageNumber: 2, pageSize: 4 }));
     });
   });
 
