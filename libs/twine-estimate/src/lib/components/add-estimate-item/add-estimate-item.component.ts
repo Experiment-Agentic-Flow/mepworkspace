@@ -22,6 +22,7 @@ import { Guid } from 'guid-typescript';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Attribute } from './attributes/models/attribute';
 import { UserAppDataViewModel } from '../../models/user-app-data-model';
+import { getElement } from 'devextreme-angular';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -503,21 +504,68 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.attributeWbsTypeIds.splice(index);
   }
 
-  handleClickAttribute(index) {
+  handleClickAttribute(index: number) {
     this.attributes[index].included = !this.attributes[index].included;
     this.updateAttributeWbsTypeIds();
     this.updateSelectedAttributesCount();
     this.showAttributeChoices = false;
   }
 
+  onKeyDownAttribute(event: KeyboardEvent, index: number) {
+    if (event.code == "Enter" || event.code == "Space") {
+      this.handleClickAttribute(index);
+    }
+    else if (event.code == "ArrowDown" && index < this.attributes.length - 1) {
+      let att = document.getElementById("attribute-choice-" + (index + 1));
+      if (att) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.cancelBubble = true;
+        att.focus();
+      }
+    }
+    else if (event.code == "ArrowUp" && index > 0) {
+      let att = document.getElementById("attribute-choice-" + (index - 1));
+      if (att) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.cancelBubble = true;
+        att.focus();
+      }
+    }
+    else if (event.code == "Escape") {
+      this.showAttributeChoices = false;
+    }
+  }
+
   onAddAttributes() {
     this.showAttributeChoices = !this.showAttributeChoices;
+
+    setTimeout(() => {
+      let ac = document.getElementById("attribute-choice-0");
+      if (ac) {
+        ac.focus();
+      }
+    }, 200);
   }
 
   onKeyAddAttributes(event: KeyboardEvent) {
     if (event.keyCode === Key.Space || event.keyCode === Key.Enter) {
+      if (event.preventDefault)
+        event.preventDefault();
+      if (event.stopPropagation)
+        event.stopPropagation();
       this.onAddAttributes();
     }
+  }
+
+  onBlurAttributeChoice() {
+    setTimeout(() => {
+      let focusedElement = document.activeElement;
+      if (focusedElement && !focusedElement.id.startsWith("attribute-choice")) {
+        this.showAttributeChoices = false;
+      }
+    }, 20);
   }
 
   addItemToTakeOff(items: AddEstimateTakeOffItem[]) {
@@ -670,11 +718,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onRemoveAttribute(wbsTypeId: string) {
     this.attributeWbsTypeIds.remove(wbsTypeId);
-    console.log(this.attributeWbsTypeIds);
 
     this.updateSelectedAttributes();
     this.updateSelectedAttributesCount();
-    console.log('removed this attribute', wbsTypeId);
   }
 
   onKeyDownSelectedTakeOffItems(event: KeyboardEvent, index: number) {
@@ -746,6 +792,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   clearSelection() {
     this.selectedIndexes = [];
     this.previouslySelected = undefined;
+    this.removeFocusOfTakeoff();
   }
 
   applyUserAppData() {

@@ -1,15 +1,20 @@
-import { Component, Input, EventEmitter, HostListener, Output } from "@angular/core";
+import { Component, Input, EventEmitter, Output } from '@angular/core';
 
-@Component({ 
-    selector: 'dx-button', template: '',
-    host: { "(click)": "clicked()"}
+@Component({
+  selector: 'dx-button',
+  template: '',
+  host: { '(click)': 'clicked()' }
 })
 export class DxButtonTestDoubleComponent {
-    @Input() useSubmitBehavior;
-    @Input() text;
-    @Input() disabled;
-    @Input() validationGroup;
-    @Output() onClick = new EventEmitter<any>();;
+  @Input() useSubmitBehavior;
+  @Input() text;
+  @Input() disabled;
+  @Input() validationGroup;
+  @Output() onClick = new EventEmitter<any>();
+  @Input() options;
+  @Input() focusStateEnabled;
 
-    clicked() { this.onClick.emit(); }
+  clicked() {
+    this.onClick.emit();
+  }
 }

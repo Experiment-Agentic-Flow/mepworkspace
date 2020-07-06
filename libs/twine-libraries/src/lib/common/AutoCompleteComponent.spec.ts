@@ -154,7 +154,23 @@ describe(AutoCompleteComponent.name, () => {
 
     component.onFocusOut();
     expect(component.textInput.focused).toBeFalsy();
+
+    component.onFocusDropdown();
+    expect(component.textInput.errorCode).toBe("");        
+    expect(component.dropdownFocused).toBe(true);
+
+    const checkForClosedSpy = spyOn(component, 'checkForClosed');
+    component.onBlurDropdown();
+    expect(component.dropdownFocused).toBeFalsy();    
+    expect(component.textInput.errorCode).toBe('noMatchesFound');
+    expect(checkForClosedSpy).toHaveBeenCalled();
+    
+    component.isSelected = true;
+    component.onBlurDropdown();
+    expect(component.textInput.errorCode).toBe("");
+    expect(component.isSelected).toBe(false);    
   })
+
   it('should get correct background color', () => {
     component.backgroundColor;
     expect(component.backgroundColor).toBe('white');
