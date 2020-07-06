@@ -117,7 +117,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('tbQuantity', { static: true }) tbQuantity;
   @ViewChild('groupedSystemsSelectBox', { static: true }) groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox', { static: true }) groupedItemsSelectBox;
-  @ViewChild('groupedCatalogueNrSelectBox', { static: true }) groupedCatalogueNrSelectBox;
   @ViewChild('sizesSelectBox', { static: true }) sizesSelectBox;
 
   isManageDrawingsAllowed$: Observable<boolean>;
