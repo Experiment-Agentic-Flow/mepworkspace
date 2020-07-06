@@ -275,7 +275,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // TODO: Delete if unused
   onCloseSidePanel() {
     this.isCreatePanelViewMode = false;
-    this.sidePanel.hide();
+    //this.sidePanel.hide();
     //this.isSidePanel = false;
   }
 
