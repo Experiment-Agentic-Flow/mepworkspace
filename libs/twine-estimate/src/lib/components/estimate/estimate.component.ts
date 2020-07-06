@@ -61,7 +61,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   selectedEstimateView: string;
   takeoffLoading = false;
   showAddItemScreen: boolean;
-  //isSidePanel: boolean = false;
   chipItems: EditingViewSortInfo[] = [];
 
   isChipRow: boolean = false;
@@ -274,11 +273,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.onOpenSidePanel();
     }
   }
-  // TODO: Delete if unused
+
   onCloseSidePanel() {
+    if(this.sidePanel) {
     this.isCreatePanelViewMode = false;
-    //this.sidePanel.hide();
-    //this.isSidePanel = false;
+    this.sidePanel.isVisible = false;
+    }
   }
 
   ngAfterViewChecked() {
