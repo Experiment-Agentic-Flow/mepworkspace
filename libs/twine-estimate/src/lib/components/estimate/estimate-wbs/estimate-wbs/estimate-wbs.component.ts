@@ -1,5 +1,11 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { SidePanelComponent, DropdownItem, MoreKeys } from '@hcworkspace/twine-libraries';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import {
+  DropdownItem,
+  MoreKeys,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  SnackbarService
+} from '@hcworkspace/twine-libraries';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsTypeClients, SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twine-persist';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -18,7 +24,11 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject<void>();
 
-  constructor(private translation: TranslocoService, private systemWbsesFacade: SystemwbsesFacade) {}
+  constructor(
+    private translation: TranslocoService,
+    private systemWbsesFacade: SystemwbsesFacade,
+    private readonly _snackbarService: SnackbarService
+  ) {}
 
   ngOnInit() {
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -36,6 +46,17 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
       if (data) {
         this.allEstimateWbsTypes = data.filter(wt => wt.wbsTypeClient == WbsTypeClients.estimate);
       }
+    });
+
+    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
+      if (id) {
+        this.showSnackbar(
+          this.translation.translate('libraries.systemLevelTables.snackBar.successfullyDeleted'),
+          SnackbarEntryActionType.None
+        );
+      }
+
+      this.systemWbsesFacade.clearDeletedWbsType();
     });
   }
 
@@ -57,5 +78,19 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+  }
+
+  moreClicked(key: string, wbsType: WbsTypeDto) {
+    if (key === MoreKeys.Delete) {
+      this.systemWbsesFacade.deleteWbsType(wbsType.id);
+    }
+  }
+
+  public showSnackbar(
+    messageId: string,
+    actionType: SnackbarEntryActionType,
+    messageType = SnackbarEntryMessageType.Success
+  ) {
+    this._snackbarService.show('WBS Type', messageType, messageId, actionType);
   }
 }
