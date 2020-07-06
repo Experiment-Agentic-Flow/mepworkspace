@@ -70,6 +70,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   deleteSortedChip: EditingViewSortInfo;
   removeNewRow: string = 'false';
   createPanelTitle: string;
+  isCreatePanelViewMode: boolean = false;
 
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -103,7 +104,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //this.transition = new Transition(this.viewStatePreMep, this.estimateLoader, this.estimatesService, this.estimateItemsService, this.translation, this.viewInfoLoader);
     this.createPanelTitle = this.translation.translate('estimates.estimate.estimateWbs.createPanelTitle');
 
-    this.createPanelToolbarItems()
+    this.createPanelToolbarItems();
     // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.gotLanguage();
@@ -118,18 +119,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         this.gotLanguage();
       });
 
-      this.featureFacade.featureFlagsAcquired$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(flag => {
-        this.featureFacade.featureFlagData$
-          .pipe(takeUntil(this.unsubscribe))
-          .subscribe(data => {
-            if (flag && data != null) {
-              this.addAttributeEnabled = data.Twine_Attribute_Section;
-              this.panelToolbarItems[1].visible = this.addAttributeEnabled;
-            }
-          })
+    this.featureFacade.featureFlagsAcquired$.pipe(takeUntil(this.unsubscribe)).subscribe(flag => {
+      this.featureFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+        if (flag && data != null) {
+          this.addAttributeEnabled = data.Twine_Attribute_Section;
+          this.panelToolbarItems[1].visible = this.addAttributeEnabled;
+        }
       });
+    });
   }
 
   // Public for UT
@@ -187,14 +184,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.estimatesService.getById(estimateId),
       this.estimateItemsService.getById(estimateId)
     ])
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe(([ct, wt, wi, es, ei]) => {
-      // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-      StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
-      
-      this.gotEstimateData([ct, wt, wi, es, ei]);
-      watch.end();
-    });
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([ct, wt, wi, es, ei]) => {
+        // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
+        StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+
+        this.gotEstimateData([ct, wt, wi, es, ei]);
+        watch.end();
+      });
   }
 
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
@@ -213,7 +210,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimate.lastModifiedBy = mepEst.estimatorName;
     this.estimate.lastModifiedOn = mepEst.modifiedDate;
     this.estimate.createdOn = mepEst.createdDate;
-    
+
     this.estimateItemsLoaded(data[4]);
 
     // At this time, TWINE views can be created properly since cost types are loaded
@@ -247,8 +244,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  isCreatePanelViewMode: boolean = false;
-
   displayCreatePanelView() {
     this.sidePanel.focusCloseButton();
     this.isCreatePanelViewMode = true;
@@ -268,7 +263,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       }, 0);
     }
   }
-  
+
   removeEmptyRow() {
     this.removeNewRow = 'true';
   }
@@ -692,7 +687,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     item.name = PtbItemNames.estimateWbs;
     item.caption = 'Estimate WBS';
     item.icon = 'wbs_type';
-   // item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
+    // item.disabled = this.selectedEstimateView == ViewInfoKeys.Takeoff;
     this.panelToolbarItems.push(item);
     //item.visible = this.attributeFeatureEnabled;
 
@@ -722,7 +717,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   private updatePanelToolbarTexts() {
-    const prefix = 'estimates.estimate.panelToolbar.'
+    const prefix = 'estimates.estimate.panelToolbar.';
     this.panelToolbarItems[0].caption = this.translation.translate(prefix + PtbItemNames.estimateInfo + '.itemCaption');
     this.panelToolbarItems[1].caption = this.translation.translate(prefix + PtbItemNames.estimateWbs + '.itemCaption');
     this.panelToolbarItems[2].caption = this.translation.translate(prefix + PtbItemNames.groupSort + '.itemCaption');
