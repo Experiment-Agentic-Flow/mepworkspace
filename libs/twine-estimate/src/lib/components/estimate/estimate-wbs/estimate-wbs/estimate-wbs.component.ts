@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { SidePanelComponent, DropdownItem, MoreKeys } from '@hcworkspace/twine-libraries';
 import { TranslocoService } from '@ngneat/transloco';
 import { WbsTypeClients, SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twine-persist';
@@ -10,7 +10,7 @@ import { Subject } from 'rxjs';
   templateUrl: './estimate-wbs.component.html',
   styleUrls: ['./estimate-wbs.component.scss']
 })
-export class EstimateWbsComponent implements OnInit {
+export class EstimateWbsComponent implements OnInit, OnDestroy {
   moreItems: DropdownItem[] = [];
   allEstimateWbsTypes: WbsTypeDto[];
 
