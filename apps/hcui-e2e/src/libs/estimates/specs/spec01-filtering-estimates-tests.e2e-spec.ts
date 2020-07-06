@@ -5,7 +5,7 @@ import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../pages/create-estimate-pop-up.page';
 
-xdescribe('Spec01 - Filtering estimates tests', () => {
+describe('Spec01 - Filtering estimates tests', () => {
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
 
