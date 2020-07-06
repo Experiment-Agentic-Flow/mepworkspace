@@ -105,6 +105,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isUKLicense$: Observable<boolean>;
+  filteredPartsByCatalog: TakeoffPartView[] = null;
+  isCatalogListFiltered: Boolean = false;
 
   constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
@@ -144,6 +146,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.sizeId = newObject.sizeId;
     this.newTakeoff.catalog = newObject.catalog;
     this.newTakeoff.catalogueNumber = newObject.catalogueNumber;
+    this.isCatalogListFiltered = false;
 
     if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
       this.openSystem = false;
@@ -319,5 +322,15 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     inputEl.selectionEnd = inputEl.value.length;
   }
 
-  log(val) { console.log(val); }
+  /**
+   * filter materialParts with null CatalogNumber to not show an empty option in the dropdown
+   * CatalogueNumber is null for custom items
+   */
+  filterMaterialPartsForCatalogNr(materialParts: TakeoffPartView[]){
+    this.filteredPartsByCatalog = materialParts;
+    if(materialParts && materialParts.length > 0){
+      this.filteredPartsByCatalog = materialParts.filter(item => item.catalogueNumber !== null);
+      this.isCatalogListFiltered = true;
+    }
+  }
 }

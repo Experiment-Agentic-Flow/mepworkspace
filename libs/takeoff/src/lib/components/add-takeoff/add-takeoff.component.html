@@ -83,7 +83,7 @@
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             #addNewTakeoffCatalogueNrSelect
             id="addNewTakeoffCatalogueNrSelect"
-            [items]="configureMaterialParts"
+            [items]="isCatalogListFiltered ? filteredPartsByCatalog : filterMaterialPartsForCatalogNr(configureMaterialParts)"
             bindLabel="catalogueNumber"
             bindValue="catalogueNumber"
             ngDefaultControl
@@ -91,10 +91,7 @@
             (change)="addNewTakeoffItemChanged($event)"
           >
             <ng-template ng-option-tmp let-item="item">
-              <ng-container *ngIf="item.catalogueNumber">
-                {{log(item.catalogueNumber)}}
                 {{ item.catalogueNumber }}
-              </ng-container>
             </ng-template>
           </ng-select>
         </div>
