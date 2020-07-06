@@ -102,7 +102,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       };
       break;
     }
-
     case TakeoffActionTypes.NewRunStarted: {
       const valid = validateRun(action.payload.secondaryPayload);
       state = {
@@ -181,6 +180,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         runValid: valid
       };
 
+      break;
+    }
+    case TakeoffActionTypes.CollapseTicksheetPanel: {
+      state = {
+        ...state,
+        isTicksheetCollapsed: action.payload
+      };
       break;
     }
   }

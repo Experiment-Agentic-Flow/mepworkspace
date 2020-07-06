@@ -461,7 +461,8 @@
       "totalPrice": "Prix total",
       "totalLabor": "Travail total",
       "discountMultiplier": "Multiplicateur de réduction",
-      "netPrice": "Prix net"
+      "netPrice": "Prix net",
+      "sizeRequired": "Veuillez entrer une taille"
     },
     "footer": {
       "takeoffLabor": "Lancement des heures de travail",

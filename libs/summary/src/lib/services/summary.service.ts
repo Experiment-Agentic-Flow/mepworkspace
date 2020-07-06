@@ -6,7 +6,8 @@ import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
-import { Estimate, Region } from '@hcworkspace/data-models/estimate-models';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
 
