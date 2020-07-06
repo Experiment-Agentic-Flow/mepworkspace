@@ -5,12 +5,13 @@ import { MoreMenuComponent, PrimaryButtonComponent } from '@hcworkspace/twine-li
 import { of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { SystemwbsesFacade, TwinePersistConfigService } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, TwinePersistConfigService, WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EventEmitter } from '@angular/core';
 
 describe('EstimateWbsComponent', () => {
   let component: EstimateWbsComponent;
@@ -58,4 +59,46 @@ describe('EstimateWbsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should check ngOnInit - AllSystemWbses', () => {
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    let wbses = [];
+    let wbs = new WbsTypeDto();
+    wbs.id = '1';
+    wbs.isOnline = true;
+    wbs.wbsTypeClient = WbsTypeClients.system;
+    wbses.push(wbs);
+
+    wbs = new WbsTypeDto();
+    wbs.id = '2';
+    wbs.isOnline = true;
+    wbs.wbsTypeClient = WbsTypeClients.estimate;
+    wbses.push(wbs);
+
+    spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
+    component.ngOnInit();
+    expect(component.allEstimateWbsTypes.length).toBe(1);
+  });
+
+  it('should check else part of ngOnInit - AllSystemWbses', () => {
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(undefined));
+    component.ngOnInit();
+    expect(component.allEstimateWbsTypes.length).toBe(0);
+  });
+
+  it('should open create panel', () => {
+    component.createPanelView = undefined;
+    component.onOpenSidePanel();
+    expect(component.createPanelView).toBeUndefined();
+    
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    const spy1 = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
+    component.createPanelView = new EventEmitter();
+    const spy = spyOn(component.createPanelView, 'emit');
+    component.onOpenSidePanel();
+    expect(spy).toHaveBeenCalled();
+    expect(spy1).toHaveBeenCalled();
+  })
+  
 });

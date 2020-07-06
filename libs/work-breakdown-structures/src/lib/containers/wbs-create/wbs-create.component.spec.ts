@@ -652,4 +652,10 @@ it("should be focused out", () => {
     component.hierarchyLevels[1].name.setInitialValue('new');
     expect(component.showingDefineWbsTypesHierarchical).toBeTruthy();
   });
+
+  it('should close panel emit on cancel click', () => {
+    const spy = spyOn(component.cancelClicked, 'emit').and.callThrough();
+    component.closePanelOnCancelClick();
+    expect(spy).toHaveBeenCalled();
+  })
 });
