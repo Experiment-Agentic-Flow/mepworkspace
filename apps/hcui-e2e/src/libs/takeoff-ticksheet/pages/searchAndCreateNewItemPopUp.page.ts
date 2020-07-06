@@ -1,5 +1,6 @@
 import { browser, by, ElementFinder, ElementArrayFinder } from "protractor";
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
+import { GridsPage, Grids } from "../../common/pages/grids.page";
 
 export enum ContentSearchGridColumns {
   "Description" = "description",
@@ -27,6 +28,9 @@ export class SearchAndCreateNewItemPopUpPage {
 
   noResultsFound = browser.element(by.cssContainingText('span.dx-datagrid-nodata','No results found'));
 
+  allPages = this.contentSearchResultsGrid.element(by.css('div[class="dx-pages"]')).all(by.css('div[class^="dx-page"]'));
+  dataGridPager = this.contentSearchResultsGrid.element(by.css('div[class^="dx-datagrid-pager"]'));
+
   getGridCell(rowNumber: number, column): ElementFinder {
     return this.contentSearchResultsGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
   }
@@ -47,6 +51,18 @@ export class SearchAndCreateNewItemPopUpPage {
     }, () => {
       return false;
     })
+  }
+
+  async isPagerDisplayed(): Promise<boolean> {
+    return this.dataGridPager.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+  async getNumberOfPages(): Promise<number> {
+    return await this.allPages.count();
   }
 
   async getTextInSeachInputBox(): Promise<string> {
