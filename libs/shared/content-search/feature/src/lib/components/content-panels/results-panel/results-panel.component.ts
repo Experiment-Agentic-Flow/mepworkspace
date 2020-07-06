@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
-import { takeWhile, map, filter } from 'rxjs/operators';
+import { takeWhile, map, filter, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -21,7 +21,6 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
     componentCreatorService: ComponentCreatorService,
-    private ref: ChangeDetectorRef
   ) {
     super(componentCreatorService);
   }
@@ -47,18 +46,28 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     this.isAlive = false;
   }
 
-  bindComponentInputs(component: ISearchResultsPanelComponent) {
-    this.contentSearchFacade.searchResults$.subscribe(searchResults => {
-      component.searchResults = searchResults;
-      this.ref.markForCheck();
+  bindComponentInputs = (component: ISearchResultsPanelComponent) => {
+    this.contentSearchFacade.searchResults$.pipe(
+      takeWhile(() => this.isAlive),
+    )
+      .subscribe(searchResults => {
+        component.searchResults = searchResults;
+      })
+
+    this.contentProviderFacade.selectedContentProvider$.pipe(
+      takeWhile(() => this.isAlive),
+    ).subscribe(provider => {
+      component.pageSize = provider.searchProvider.pageSize;
     });
   }
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
     component.changePage.pipe(
       takeWhile(() => this.isAlive),
-      filter(x => component.config.paginationMode === 'server') // page results need to be retreived from the server
+      withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
+      filter(([_, provider]) => provider.searchProvider.paginationMode === 'server'),
+      map(([pageParams, _]) => pageParams)
     )
-      .subscribe((pageParams) => this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize));
+      .subscribe(pageParams => this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize));
   }
 }

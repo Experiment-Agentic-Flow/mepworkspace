@@ -24,27 +24,28 @@ export class DxDataGridTestDoubleComponent {
   @Input() remoteOperations;
 
   instance = {
-    on() {},
-    columnOption() {},
-    cellValue() {},
-    addRow() {},
-    deleteRow() {},
-    filter() {},
-    clearFilter() {},
-    clearGrouping() {},
+    on() { },
+    columnOption() { },
+    cellValue() { },
+    addRow() { },
+    deleteRow() { },
+    filter() { },
+    clearFilter() { },
+    clearGrouping() { },
     getDataSource() {
-      return { load() {} };
+      return { load() { } };
     },
-    saveEditData() {},
+    saveEditData() { },
     hasEditData() {
       return false;
     },
-    totalCount() {},
+    totalCount() { },
     getVisibleRows() {
       return [{ row: { rowIndex: null }, rowIndex: null }];
-    }
+    },
+    pageIndex() { return 0; }
   };
-  constructor() {}
+  constructor() { }
 }
 
 @Component({ selector: 'dxo-header-filter', template: '' })
@@ -64,6 +65,7 @@ export class DxoPagerTestDoubleComponent {
   @Input() showNavigationButtons;
   @Input() showInfo;
   @Input() infoText;
+  @Input() visible;
 }
 
 @Component({ selector: 'dxo-search-panel', template: '' })

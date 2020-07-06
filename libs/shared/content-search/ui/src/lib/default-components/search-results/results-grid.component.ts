@@ -13,15 +13,13 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   @Input() config: ResultsComponentConfig;
   @Input() searchResults: any[] = [];
+  @Input() pageSize: number;
 
   changePage: EventEmitter<PageChangeParams> = new EventEmitter();
-
-  pageSize: number;
 
   constructor() { }
 
   ngOnInit(): void {
-    this.pageSize = this.config.pageSize || 7;
   }
 
   showPager() {

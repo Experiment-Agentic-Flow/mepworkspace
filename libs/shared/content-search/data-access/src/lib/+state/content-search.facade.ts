@@ -17,7 +17,7 @@ export class ContentSearchFacade {
   }
 
   gotoPage(pageNumber: number, pageSize: number) {
-    this.store.dispatch(ContentSearchActions.gotoPage({ pageNumber, pageSize }));
+    this.store.dispatch(ContentSearchActions.loadPagedSearchResults({ pageNumber, pageSize }));
   }
 
   cancelSearch() {
