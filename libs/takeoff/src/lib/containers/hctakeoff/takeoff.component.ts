@@ -164,6 +164,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.takeoffStateService.isEUContent$.pipe(
       take(1)
     ).subscribe(result => this.isEUContent = result);
+
+    this.takeoffFacade.isTicksheetCollapsed$.pipe(
+      take(1)
+    ).subscribe(isCollapsed => {
+      if(isCollapsed) {
+        this.collapsePanel();
+      }
+    });
   }
 
   private streamActiveScale() {

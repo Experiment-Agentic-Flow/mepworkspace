@@ -1,18 +1,17 @@
 import { Injectable } from '@angular/core';
-import { ContentSearchProvider, SearchParams, PagedSearchParams } from '@hcworkspace/shared/content-search/data-access';
 import { SharedContentProvidersMockContentFeatureModule } from '../shared-content-providers-mock-content-feature.module';
 import { MockContentService } from '@hcworkspace/shared/content-providers/mock-content/data-access';
 import { delay } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { ContentSearchProvider, SearchParams } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({ providedIn: SharedContentProvidersMockContentFeatureModule })
 export class MockContentSearchAdapter implements ContentSearchProvider {
+  paginationMode: 'client'| 'server' = 'client';
+  pageSize = 10;
   constructor(private mockContentService: MockContentService) { }
-
-  runSearchQuery(searchParams: SearchParams) {
+  
+  runSearchQuery(searchParams: SearchParams): Observable<any[]> {
     return this.mockContentService.searchProducts(searchParams.searchTerm).pipe(delay(2000));
-  }
-
-  runPagedSearchQuery(pagedSearchParams: PagedSearchParams) {
-    return undefined;
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { of, EMPTY } from 'rxjs';
-import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
+import { map, catchError, switchMap, withLatestFrom, tap } from 'rxjs/operators';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as ContentSearchActions from './content-search.actions';
 import { ContentProviderFacade } from './content-provider.facade';
@@ -21,36 +21,41 @@ export class ContentSearchEffects {
       if (action.type === ContentSearchActions.cancelSearch.type) {
         return EMPTY;
       }
-      const resultAction = selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(
-        map(results => {
-          return ContentSearchActions.loadSearchResultsSuccess(results);
-        }),
-        catchError(() => {
-          return of(ContentSearchActions.loadSearchResultsFailed());
-        })
-      )
-      return resultAction;
+      else if (selectedContent.searchProvider.paginationMode === 'server') {
+        return of(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: selectedContent.searchProvider.pageSize }))
+      }
+      else {
+        return selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(
+          map(results => {
+            return ContentSearchActions.loadSearchResultsSuccess(results);
+          }),
+          catchError(() => {
+            return of(ContentSearchActions.loadSearchResultsFailed());
+          })
+        )
+      }
     })
   ));
 
-  loadGotoPageResults$ = createEffect(() => this.actions$.pipe(
-    ofType(ContentSearchActions.gotoPage, ContentSearchActions.cancelSearch),
+  loadPagedResults$ = createEffect(() => this.actions$.pipe(
+    ofType(ContentSearchActions.loadPagedSearchResults, ContentSearchActions.cancelSearch),
     withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.searchTerm$),
     switchMap(([action, selectedContent, searchTerm]) => {
       if (action.type === ContentSearchActions.cancelSearch.type) {
         return EMPTY;
       }
-      const resultAction = selectedContent.searchProvider.runPagedSearchQuery({
-        searchTerm: searchTerm, pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize
-      }).pipe(
-        map(results => {
-          return ContentSearchActions.gotoPageSuccess(results);
-        }),
-        catchError(() => {
-          return of(ContentSearchActions.gotoPageFailed());
-        })
-      )
-      return resultAction;
+      else {
+        return selectedContent.searchProvider.runPagedSearchQuery({
+          searchTerm: searchTerm, pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize
+        }).pipe(
+          map(results => {
+            return ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize, ...results });
+          }),
+          catchError(() => {
+            return of(ContentSearchActions.loadPagedSearchResultsFailed());
+          })
+        )
+      }
     })
   ));
 }
