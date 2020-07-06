@@ -354,5 +354,10 @@ export class TicksheetPage {
   async openSearchAndCreateItemPopUp(): Promise<void> {
     await openSearchAndCreateItemPopUp();
   }
+
+  async clickQuantityTab(): Promise<void> { 
+    const addTakeoffPage = new AddTakeoffPage();
+    await addTakeoffPage.clickQuantityTab();
+  }
 }
 
