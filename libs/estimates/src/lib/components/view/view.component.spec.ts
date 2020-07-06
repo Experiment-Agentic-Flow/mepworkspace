@@ -248,7 +248,7 @@ describe('ViewComponent', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(true);
     const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
-    component.copyEstimate('1234');
+    component.copyEstimate('1234', 'en');
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isDuplicateEstimatePopupVisible$).toBeDefined();
 
@@ -341,7 +341,8 @@ describe('ViewComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
     const index = 1;
 

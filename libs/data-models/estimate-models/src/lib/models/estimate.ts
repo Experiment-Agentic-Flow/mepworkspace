@@ -14,6 +14,12 @@ export enum LaborUnits {
   CHLabour = "CH Labour"
 }
 
+export enum ContentLanguages {
+  EnContentLanguage = "en",
+  DeChContentLanguage = "de-CH",
+  FrChContentLanguage = "fr-CH"
+}
+
 export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
 export type statusRecord = Record<estimateStatus, string>;
 export const draft: estimateStatus = 'Draft';
