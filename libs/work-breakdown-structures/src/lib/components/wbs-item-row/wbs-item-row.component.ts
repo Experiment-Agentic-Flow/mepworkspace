@@ -18,6 +18,7 @@ import { EditingWbsRow } from '../../models/wbs-model';
 })
 export class WbsItemRowComponent implements OnInit {
   @Input() wbsHierarchies: any;
+  @Input() clientInfo;
   private unsubscribe = new Subject<void>();
 
   // wbs type
@@ -151,8 +152,13 @@ export class WbsItemRowComponent implements OnInit {
       if (this.wbs.isNewParentWbs) {
         this.deleteWbs();
       } else {
+        if(this.clientInfo && this.clientInfo === 1){
+          this.wbsItemsDeleteConfirmOk();
+        }
+        else{
         this.checkWbsItemIsInUse();
       }
+    }
     }
   }
 

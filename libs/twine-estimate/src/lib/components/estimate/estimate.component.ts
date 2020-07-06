@@ -3,7 +3,7 @@ import { Component, ViewChild, OnInit, OnDestroy, ElementRef, ChangeDetectorRef,
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ActivatedRoute, Params } from '@angular/router';
 import { AddEstimateItemComponent } from '../add-estimate-item/add-estimate-item.component';
-import { AppconfigFacade, CostTypeDto, MEPEstimateDto } from '@hcworkspace/twine-persist';
+import { AppconfigFacade, CostTypeDto, MEPEstimateDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from '@hcworkspace/twine-persist';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject, forkJoin } from 'rxjs';
@@ -71,6 +71,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   removeNewRow: string = 'false';
   createPanelTitle: string;
   isCreatePanelViewMode: boolean = false;
+  clientInfo:any;
 
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -246,6 +247,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   displayCreatePanelView() {
     this.sidePanel.focusCloseButton();
+    this.clientInfo = { clientType: WbsTypeClients.estimate, clientId: this.estimate.id, clientName: this.estimate.name };
     this.isCreatePanelViewMode = true;
   }
 
@@ -275,13 +277,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   // TODO: Delete if unused
   onCloseSidePanel() {
     this.isCreatePanelViewMode = false;
-    this.sidePanel.hide();
+    //this.sidePanel.hide();
     //this.isSidePanel = false;
   }
 
   ngAfterViewChecked() {
     this.calculateHeight();
     this.changeDetectionRef.detectChanges();
+    if(this.route.toString().includes('wbs')){
+      this.panelToolbarItems.find(x=> x.name == 'estimateWbs').selected = true;
+      this.onPanelTooblarItem('estimateWbs');
+    }
   }
 
   calculateHeight() {
