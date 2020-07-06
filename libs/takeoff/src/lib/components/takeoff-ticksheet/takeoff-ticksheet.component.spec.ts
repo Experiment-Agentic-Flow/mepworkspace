@@ -2616,7 +2616,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
     fixture.detectChanges();
 
-    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', true);
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 
  it('should display catalogueNumber column when isEUContent is true', () => {

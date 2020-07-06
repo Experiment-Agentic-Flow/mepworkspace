@@ -248,14 +248,14 @@
                 </dxi-column>
 
                 <dxi-column
-                dataField="catalogueNumber"
-                [visible] = "false"
-                [caption]="t('articleNr')"
-                cellTemplate="articleNrTemplate"
-                editCellTemplate="articleNrEditTemplate"
-                [cssClass]="'editable-cell'"
-                [allowEditing]="false" [cssClass]="'editable-cell'"
-                [width]="enableOST ? '90' : null"
+                  dataField="catalogueNumber"
+                  [visible] = "false"
+                  [caption]="t('articleNr')"
+                  cellTemplate="articleNrTemplate"
+                  editCellTemplate="articleNrEditTemplate"
+                  [cssClass]="'editable-cell'"
+                  [allowEditing]="false" [cssClass]="'editable-cell'"
+                  [width]="enableOST ? '90' : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'articleNrTemplate'">
