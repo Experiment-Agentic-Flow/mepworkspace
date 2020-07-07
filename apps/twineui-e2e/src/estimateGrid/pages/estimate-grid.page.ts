@@ -261,7 +261,6 @@ export class EstimateGridPage {
         await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
       }
     } catch (error) {}
-    await browser.sleep(2000);
   }
 
   public async clickViewPopupInputText() {
