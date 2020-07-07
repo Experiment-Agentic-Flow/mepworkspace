@@ -1,14 +1,14 @@
 <div class="row align-items-center w-100" style="color: black;">
   <div class="col">
     <wbs-item-row class="w-100" [wbs]="wbs" [parentWbses]="parentWbses" [wbsHierarchies]="wbsHierarchies"
-      [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
+      [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel" [wbsTypeClient]="wbsTypeClient">
     </wbs-item-row>
   </div>
 </div>
 <div class="row" *ngIf="wbs?.isExpanded">
   <div class="col">
     <wbs-items-container *ngFor="let child of wbs?.children" [wbs]="child" [wbsHierarchies]="wbsHierarchies"
-      [parentWbses]="parentWbses" [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
+      [parentWbses]="parentWbses" [wbsTypeClient]="wbsTypeClient" [allWbses]="allWbses" [showSettingsPanel]="showSettingsPanel">
     </wbs-items-container>
   </div>
 </div>

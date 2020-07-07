@@ -792,6 +792,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   clearSelection() {
     this.selectedIndexes = [];
     this.previouslySelected = undefined;
+    //this.removeFocusOfTakeoff();
   }
 
   applyUserAppData() {
@@ -832,7 +833,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  removeFocusOfTakeoff(){
-    this.takeOffList.map(x=> x.isRowSelected = false);
-  }
+  // commenting this out - while assigning attributes, we want to show the user which takeoff item is selected even when it loses focus
+  // removeFocusOfTakeoff(){
+  //   this.takeOffList.map(x=> x.isRowSelected = false);
+  // }
 }

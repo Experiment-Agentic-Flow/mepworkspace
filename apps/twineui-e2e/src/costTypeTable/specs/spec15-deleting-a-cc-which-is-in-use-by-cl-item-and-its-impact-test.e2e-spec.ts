@@ -6,11 +6,11 @@ import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper.util";
 import { ItemsPageGlobals } from "../../globals/items-page-global";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 
-const navigateToCTT = new NavigateToCTT();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 const createNewLibraryUtil = new CreateNewLibraryUtil();
@@ -21,9 +21,9 @@ describe("Deleting a cost category which is in use by a CL item and its impact",
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await createNewLibraryUtil.createNewCostCategoryAndAssignItToACLItem();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await costTypeTablePage.deleteNewlyAddedCostCategory();
     await costTypeTablePage.getCostCategoryNameList();
     await costTypeTablePage.clickBreadcrumb();
