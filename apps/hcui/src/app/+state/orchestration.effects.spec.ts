@@ -5,7 +5,7 @@ import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError, 
+import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError,
   CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade } from "@hcworkspace/persist";
 import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
@@ -89,7 +89,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(true);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user','en');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -110,7 +110,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(false);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user','en');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
