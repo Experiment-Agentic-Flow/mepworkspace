@@ -48,19 +48,39 @@ export class EstimateInfoComponent {
         this.unitLogic.showError = false;
     }
 
-    ngOnInit() {
-        this.name.setInitialValue(this.estimate.name);
-        this.size.setInitialValue(this.estimate.info.projectSize);
-        this.unitLogic.value = this.estimate.info.projectUnit;
-    
-        this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
-            if (estimates) {
-                this.estimates = estimates;
-
+    @Input() set sidePanelVisible(value: boolean) {
+        if (value == true) {
+            setTimeout(() => {
                 const elem = document.getElementById("estimate-name");
                 if (elem) {
                     elem.focus();
                 }
+              }, 250);
+
+            // Clear errors
+            this.name.errorCode = '';
+            this.size.errorCode = '';
+            this.size.errorArgs = undefined;
+            this.unitLogic.errorCode = '';
+
+            this.setValues();
+        }
+    }
+
+    private setValues() {
+        if (this.estimate) {
+            this.name.setInitialValue(this.estimate.name);
+            this.size.setInitialValue(this.estimate.info.projectSize);
+            this.unitLogic.setInitialValue(this.estimate.info.projectUnit);
+        }
+    }
+
+    ngOnInit() {
+        this.setValues();
+    
+        this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
+            if (estimates) {
+                this.estimates = estimates;
             }
         })
     
@@ -81,7 +101,7 @@ export class EstimateInfoComponent {
     
         this.estimatesFacade.loadAll();
         this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
-      }
+    }
     
     ngOnDestroy() {
         this.estimatesFacade.clearEstimatesState();
@@ -147,7 +167,7 @@ export class EstimateInfoComponent {
     }
 
     validateNameBlur(): boolean {
-        return EstimateValidator.validateNameBlur(this.name, this.estimates);
+        return EstimateValidator.validateNameBlur(this.name, this.estimates.filter(es => es.id !== this.estimate.id));
     }
 
     validateProjectSizeKey(): boolean {
