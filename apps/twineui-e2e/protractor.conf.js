@@ -258,6 +258,7 @@ exports.config = {
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
+        // './src/**/specs/grid/spec8-hide-unhide-est-grid-column-test.e2e-spec.ts',
 
         /***************************** Insert Column *****************************/
 
@@ -282,7 +283,8 @@ exports.config = {
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
         // './src/**/specs/views/spec5-verify-manage-current-view-options-test.e2e-spec.ts',
-        // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts'
+        // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
+        './src/**/specs/views/spec7-manage-current-view-save-options-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
