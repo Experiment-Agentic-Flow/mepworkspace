@@ -84,7 +84,6 @@ export class CostLibraryCardsPage {
     } catch (error) {
 
     }
-    await browser.sleep(2000);
   };
 
   public async clickCLMoreDeleteOption(indexNumber: number) {
@@ -100,7 +99,7 @@ export class CostLibraryCardsPage {
     } catch (error) {
 
     }
-    await browser.sleep(2000);
+    await browserWaitUntilVisibilityOf(this.clDeleteConfModal, CostLibraryCardsPage.timeout);
   };
 
   public async clickNewlyCreatedClTile(): Promise<void> {
@@ -173,7 +172,7 @@ export class CostLibraryCardsPage {
   public async clickCLDeleteConfModalDeleteButton(): Promise<void> {
     await this.modalDeleteButton.click();
     await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
-    await browser.sleep(5000);
+    await browser.sleep(4000);
   };
 
   public async clickCancelButtonConfirmDeleteCLModal() {
@@ -245,7 +244,6 @@ export class CostLibraryCardsPage {
   }
 
   public async clickEnableDisableLibrarySharing(indexNumber: number) {
-    // await browser.sleep(2000);
     await this.clickCLMoreButton(indexNumber);
     let result = await this.costLibrarySharingOption.getText();
     await this.costLibrarySharingOption.get(indexNumber).click();
@@ -258,7 +256,7 @@ export class CostLibraryCardsPage {
       await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.offline);
     }
 
-    await browser.sleep(5000);
+    await browser.sleep(4000);
   };
 
   public async deleteACostLibrary(indexNumber: number) {
