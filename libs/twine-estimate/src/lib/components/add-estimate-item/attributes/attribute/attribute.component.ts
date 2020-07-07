@@ -31,12 +31,28 @@ export class AttributeComponent implements OnInit {
             let bottomWbsType = this.attribute.wbsTypeHierarchy.last();
             let assignedWbsId = this._selectedTakeOffItem.workBreakDownIds[bottomWbsType.code];
             if (assignedWbsId) {
+                this.dropdownVisible = false;
                 let assignedWbs = this.allWbsDtos.find(w=>w.id == assignedWbsId);
                 if (assignedWbs) {
-                    //rebuild the drilled path and bookmarks, and display the selected bottom level wbs in the text input box
                     let wbs = assignedWbs;
+                    // display the selected item's assigned bottom level wbs in the text input box
                     this.filterText = wbs.code + " " + wbs.name;
                     let level = this.attribute.wbsTypeHierarchy.length;
+
+                    if (level > 1) {
+                        // if more than one level, load the bottom level list with siblings
+                        this.attribute.wbsItemsList = this.allWbsDtos
+                        .filter( w => w.parentWorkBreakDownId == wbs.parentWorkBreakDownId)
+                        .sort((a,b) => {
+                            if (a.code > b.code) return 1;
+                            else if (a.code < b.code) return -1;
+                            else if (a.name > b.name) return 1;
+                            else if (a.name < b.name) return -1;
+                            return 0;
+                        });
+                    }
+
+                    //rebuild the drilled path and breadcrumbs
                     while (wbs && level) {
                         --level;
                         this.attribute.drilledWbsItems[level] = wbs;
@@ -49,7 +65,10 @@ export class AttributeComponent implements OnInit {
                         breadcrumb.text += wbs.code + " " + wbs.name;
                         this.breadcrumbs[level] = breadcrumb;
 
-                        wbs = this.allWbsDtos.find( w => w.id == wbs.parentWorkBreakDownId);
+                        let parentId = wbs.parentWorkBreakDownId;
+                        if (parentId) {
+                            wbs = this.allWbsDtos.find( w => w.id == parentId);
+                        }
                     }
                 }
             }
@@ -68,10 +87,12 @@ export class AttributeComponent implements OnInit {
     filterText: string = "";
     breadcrumbs: Breadcrumb[] = [];
     expanded: boolean = false;
-    get dropdownVisible() : boolean {
-        return this.attribute.drilledWbsItems.length < this.attribute.wbsTypeHierarchy.length;
-    }
-  
+
+    dropdownVisible : boolean = true;
+    // get dropdownVisible() : boolean {
+    //     return this.attribute.drilledWbsItems.length < this.attribute.wbsTypeHierarchy.length;
+    // }
+
     constructor() { }
   
     ngOnInit() {
@@ -169,6 +190,7 @@ export class AttributeComponent implements OnInit {
                 this.filterText = "";
                 this.breadcrumbs = [];
                 this.attribute.drilledWbsItems = [];
+                this.dropdownVisible = true;
             }
             else if (index < this.attribute.wbsTypeHierarchy.length) {
                 let wbs = this.breadcrumbs[index - 1].wbsItem;
@@ -185,6 +207,7 @@ export class AttributeComponent implements OnInit {
                 this.filterText = "";
                 this.breadcrumbs.splice(index);
                 this.attribute.drilledWbsItems.splice(index);
+                this.dropdownVisible = true;
             }
         }
     }
@@ -235,6 +258,8 @@ export class AttributeComponent implements OnInit {
     reset() {
         //reset
         this.attribute.drilledWbsItems = [];
+        this.dropdownVisible = true;
+
         let topTypeId = this.attribute.wbsTypeHierarchy[0].id;
         this.attribute.wbsItemsList = this.allWbsDtos
             .filter( w => w.workBreakDownTypeId == topTypeId)
@@ -305,6 +330,7 @@ export class AttributeComponent implements OnInit {
 
             //if this is the bottom level
             if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
+                this.dropdownVisible = false;
                 this.filterText = wbs.code + " " + wbs.name;
 
                 let breadcrumb = new Breadcrumb();
