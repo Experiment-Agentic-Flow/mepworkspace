@@ -808,6 +808,18 @@ describe('EstimateComponent', () => {
     // TODO: Est Wbs
   });
 
+  it('should display create panel view mode', () => {
+    component.isCreatePanelViewMode = false;
+    component.displayCreatePanelView();
+    expect(component.isCreatePanelViewMode).toBe(true);
+  });
+
+  it('should close side panel', () => {
+    component.isCreatePanelViewMode = true;
+    component.onCloseSidePanel();
+    expect(component.isCreatePanelViewMode).toBe(false);
+  });
+
   /*describe('group/sort', () => {
     // TODO: Group/sort row and chip DnD
     // TODO:  toggleCollapseExpand
