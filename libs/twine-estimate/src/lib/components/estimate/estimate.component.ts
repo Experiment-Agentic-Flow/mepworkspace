@@ -70,7 +70,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   removeNewRow: string = 'false';
   createPanelTitle: string;
   isCreatePanelViewMode: boolean = false;
-  clientInfo:any;
+  clientInfo: { clientType: number; clientId: string; clientName: string };
 
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -246,7 +246,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   displayCreatePanelView() {
     this.sidePanel.focusCloseButton();
-    this.clientInfo = { clientType: WbsTypeClients.estimate, clientId: this.estimate.id, clientName: this.estimate.name };
+    this.clientInfo = {
+      clientType: WbsTypeClients.estimate,
+      clientId: this.estimate.id,
+      clientName: this.estimate.name
+    };
     this.isCreatePanelViewMode = true;
   }
 
@@ -275,17 +279,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onCloseSidePanel() {
-    if(this.sidePanel) {
-    this.isCreatePanelViewMode = false;
-    this.sidePanel.isVisible = false;
+    if (this.sidePanel) {
+      this.isCreatePanelViewMode = false;
+      this.sidePanel.isVisible = false;
     }
   }
 
   ngAfterViewChecked() {
     this.calculateHeight();
     this.changeDetectionRef.detectChanges();
-    if(this.route.toString().includes('wbs')){
-      this.panelToolbarItems.find(x=> x.name == 'estimateWbs').selected = true;
+    if (this.route.toString().includes('wbs')) {
+      this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
       this.onPanelTooblarItem('estimateWbs');
     }
   }
