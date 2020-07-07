@@ -60,13 +60,11 @@ describe('Verify Manage Current View Save option', () => {
 
   it('Test03 - Changes made to the layout of a particular view should reflect in all the existing estimates', async () => {
     await naviageToAnEstimateUtil.navigateToAnEstimate(1);
-    await estimateGridPage.selectAnUserDefinedView(EstimateGridGlobals.viewName);
     expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
   });
 
   it('Test04 - Changes made to the layout of a particular view should be reflected in the newly created estimate too', async () => {
     await createEstimateUtil.createNewEstimate();
-    await estimateGridPage.selectAnUserDefinedView(EstimateGridGlobals.viewName);
     expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
   });
 });
