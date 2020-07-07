@@ -1,7 +1,7 @@
 <!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
 <div class="row h-100">
   <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
-    <div class="row h-100 row-of-icons" (click)="removeFocusOfTakeoff()">
+    <div class="row h-100 row-of-icons">
       <div class="col-8 p-4  h-100">
         <div class="row" (click)="clearSelection()">
           <div id="add-estimate-items-title" class="col title add-estimate-items-title">
@@ -149,7 +149,7 @@
               <div class="col d-flex justify-content-end align-items-center">
                 <secondary-button id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
                   [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true"
-                  (onButton)="onCancelAddItems()" (keyup)="removeFocusOfTakeoff()" style="margin-right: 8px"></secondary-button>
+                  (onButton)="onCancelAddItems()" style="margin-right: 8px"></secondary-button>
                 <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
                   [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="addButtonDisabled"
                   (onButton)="onAddTakeOffItems()">
