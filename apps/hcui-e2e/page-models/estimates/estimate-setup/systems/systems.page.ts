@@ -1,5 +1,7 @@
-import { by, element } from 'protractor/built';
+import { browser, by, element } from 'protractor/built';
+import { protractor } from 'protractor/built/ptor';
 import { EventHandler } from '../../../../common/handlers/event-handler';
+import * as CommonResources from '../../../../common/resources/common.resources.json';
 
 export class SystemsPage {
   constructor() {
@@ -8,13 +10,24 @@ export class SystemsPage {
 
   EventHandler: EventHandler;
 
-  AddNewSystemButton = element(by.id('btnAddSystem'));
+  AddNewSystemButton = element(by.id('btnAddSystem'));AllItemListsInDropdown = element(
+    by.css(
+      '[class="dx-overlay-wrapper dx-dropdowneditor-overlay dx-popup-wrapper dx-dropdownlist-popup-wrapper dx-selectbox-popup-wrapper"]'
+    )
+  ).all(by.css('[class="dx-item dx-list-item"]'));
+  AllItemListsSelected = element
+    .all(by.css('[class="add-system-picklist"]'))
+    .all(by.css('[class="dx-texteditor-input"]'));
   AllSystems = element.all(by.css('.system-select-name'));
   CreateNewSystemButton = element(by.id('btnCreateNewSystem'));
-  AllItemListsSelected = element.all(by.css('[aria-selected="true"]'));
+  AllItemListsDropdownEditorIcons = element.all(by.css('.dx-dropdowneditor-icon'));
 
   public async ClickAddNewSystemButton() {
     await this.EventHandler.Click(this.AddNewSystemButton);
+  }
+
+  public async ClickAllItemListsDropdownEditorIcons(index) {
+    await this.EventHandler.Click(this.AllItemListsDropdownEditorIcons, index);
   }
 
   public async ClickCreateNewSystemButton() {
@@ -25,8 +38,19 @@ export class SystemsPage {
     this.EventHandler.Click(this.AllSystems, index);
   }
 
-  public async ReturnSpecificItemListName(index) {
-    return await this.EventHandler.GetElementText(this.AllItemListsSelected, index);
+  public async ReturnItemListName(index) {
+    return await this.EventHandler.GetElementAttribute(this.AllItemListsSelected, CommonResources.Value, index);
+  }
+
+  public async ReturnItemListsInDropdownName(index) {
+    if (index === 0) {
+      return await this.ReturnItemListName(0);
+    }
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.DOWN)
+      .perform();
+    return await this.ReturnItemListName(0);
   }
 
   public async ReturnSpecificSystemName(index) {
@@ -35,6 +59,10 @@ export class SystemsPage {
 
   public async ReturnCountOfAllItemListsSelected() {
     return await this.EventHandler.CountOfElements(this.AllItemListsSelected);
+  }
+
+  public async ReturnCountOfAllItemListsInDropdown() {
+    return await this.EventHandler.CountOfElements(this.AllItemListsInDropdown);
   }
 
   public async ReturnCountOfAllSystems() {

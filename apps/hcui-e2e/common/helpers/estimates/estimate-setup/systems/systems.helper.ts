@@ -29,7 +29,7 @@ export class SystemsHelper {
     await this.EstimateSetupForNewSystem(region, industry, estimate);
     const countOfAllSystemsFound = await new SystemsPage().ReturnCountOfAllSystems();
     for (let i = 0; i < countOfAllSystemsFound; i++) {
-      const systemNameFound = await new SystemsPage().ReturnSpecificSystemName(i)
+      const systemNameFound = await new SystemsPage().ReturnSpecificSystemName(i);
       if (systemNameFound === system) {
         await this.SystemsPage.ClickSpecificSystem(i);
         break;
@@ -37,5 +37,7 @@ export class SystemsHelper {
     }
     await this.SystemsPage.ClickCreateNewSystemButton();
     await browser.sleep(8000);
+    await this.SystemsPage.ClickAllItemListsDropdownEditorIcons(0);
+    await browser.sleep(5000);
   }
 } // end SystemsHelper
