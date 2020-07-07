@@ -15,6 +15,7 @@
   "retry": "OPNIEUW",
   "settings": "Instellingen",
   "filterIcon": "Filter",
+  "moreButtonTooltip": "nl - More Options",
   "somethingWentWrong": "nl - Something Went Wrong",
   "add": "NL - ADD",
   "app": {
