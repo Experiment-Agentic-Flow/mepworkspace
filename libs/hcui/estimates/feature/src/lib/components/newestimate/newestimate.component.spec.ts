@@ -1372,11 +1372,32 @@ describe('NewestimateComponent', () => {
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
+      component.isExistingEstimate = false;
+      component.localizationLanguage = 'de';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
 
       expect(ContentLanguages.DeChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+    });
+
+    it('should set content language to fr when localization language is fr and CH Feature Flag is set on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'CH';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.isExistingEstimate = false;
+      component.localizationLanguage = 'fr';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(ContentLanguages.FrChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should set content language to de when CH Feature Flag is disabled and region is CH on create estimate', () => {
@@ -1389,6 +1410,8 @@ describe('NewestimateComponent', () => {
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
+      component.isExistingEstimate = false;
+      component.localizationLanguage = 'de';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
