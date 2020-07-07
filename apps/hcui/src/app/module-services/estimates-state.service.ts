@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { StateService } from '@hcworkspace/estimates';
+import { StateService } from '@hcworkspace/hcui/estimates/feature';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {

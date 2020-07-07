@@ -11,7 +11,8 @@ import { PicklistComponent } from '../../components/picklist/picklist.component'
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, SystemViewModel, ContextSetting, PickListViewModel, SeedSystemPayload, FittingDetail, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { SystemViewModel, ContextSetting, PickListViewModel, SeedSystemPayload, FittingDetail, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('AdminpicklistComponent', () => {
 

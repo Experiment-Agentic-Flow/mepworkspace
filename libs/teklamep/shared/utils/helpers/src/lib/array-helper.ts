@@ -20,6 +20,30 @@ export const findArrayInAnotherArray = (firstArray: any[], secondArray: any[]) =
 };
 
 /**
+ * Verify if parameter is string, if yes apply toLowerCase
+ */
+export const transformToLowerIfString = (property: any) => {
+  return typeof property === 'string' ? String.prototype.toLowerCase.call(property) : property;
+};
+
+/**
+ * Helper function to compare 2 properties in the given order
+ * @param property1 first property to compare
+ * @param property2 second property to compare
+ * @param desc descending
+ * @returns number
+ */
+const compare = (property1: any, property2: any, desc: boolean) => {
+  if (property1 < property2) {
+    return desc ? 1 : -1;
+  }
+  if (property1 > property2) {
+    return desc ? -1 : 1;
+  }
+  return 0;
+};
+
+/**
  * Sort a objects array based on property send as parameter.
  * Accept max two properties for sorting
  * Default sorting is ascending. Set desc boolean on true for descending sort.
@@ -55,28 +79,4 @@ export const sortObjectsArrayByProperties = (
       return compare(aSecondProperty, bSecondProperty, desc);
     }
   });
-};
-
-/**
- * Helper function to compare 2 properties in the given order
- * @param property1 first property to compare
- * @param property2 second property to compare
- * @param desc descending
- * @returns number
- */
-const compare = (property1: any, property2: any, desc: boolean) => {
-  if (property1 < property2) {
-    return desc ? 1 : -1;
-  }
-  if (property1 > property2) {
-    return desc ? -1 : 1;
-  }
-  return 0;
-};
-
-/**
- * Verify if parameter is string, if yes apply toLowerCase
- */
-export const transformToLowerIfString = (property: any) => {
-  return typeof property === 'string' ? String.prototype.toLowerCase.call(property) : property;
 };

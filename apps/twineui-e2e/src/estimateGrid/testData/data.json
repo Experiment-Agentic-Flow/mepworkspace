@@ -30,7 +30,8 @@
       "Subcontractor",
       "Incomplete Takeoff",
       "Unit Costs"
-    ]
+    ],
+    "editedTag": "EDITED"
   },
   "snackbarText": {
     "viewUpdate": "View successfully updated."
@@ -276,5 +277,28 @@
     "manageGroupSortText": "Manage Group/Sort",
     "addGroupSortText": "Add Group/Sort",
     "manageGroupSortPanelText": "Manage Grouping/Sorting"
+  },
+  "manageCurrentViewOptions": {
+    "twineViews": [
+      "Set As Default View",
+      "Duplicate View"
+    ],
+    "userDefinedViews": [
+      "Set As Default View",
+      "Change View Name",
+      "Duplicate View",
+      "Delete View"
+    ],
+    "twineViewsWhenEdited": [
+      "Save As",
+      "Set As Default View"
+    ],
+    "userDefinedViewsWhenEdited": [
+      "Save",
+      "Save As",
+      "Set As Default View",
+      "Delete View"
+    ]
   }
+
 }
