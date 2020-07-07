@@ -209,6 +209,7 @@ export class EstimateGridPage {
         await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
       }
     } catch (error) {}
+    await browser.sleep(2000);
   }
 
   public async clickViewPopupInputText() {
@@ -928,7 +929,8 @@ export class EstimateGridPage {
   }
 
   public async selectAFieldToBeInserted(fieldToBeInserted: string) {
-    const field = element(by.xpath("//div[@title='" + fieldToBeInserted + "']//parent::div[@id='field-row']"));
+    const field = await element(by.xpath("//div[@title='" + fieldToBeInserted + "']//parent::div[@id='field-row']"));
+    await this.expandAllWBSAndCostTypesSectionHeaders();
     await field.click();
     // const columnHeader = element(
     //   by.xpath(
