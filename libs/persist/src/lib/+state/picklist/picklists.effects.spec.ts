@@ -36,7 +36,8 @@ describe('PicklistsEffects', () => {
   };
   const initialState = {
     estimates: {
-      selectedId: 'selectId123'
+      selectedId: 'selectId123',
+      estimateList: []
     },
     picklists: {
       takeoffPicklistId: 'takeoffPick123'
