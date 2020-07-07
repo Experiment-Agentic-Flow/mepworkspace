@@ -88,7 +88,6 @@ describe('WbsSettingsComponent', () => {
     wbsType.name = 'Test wbs';
     wbsType.id = '2';
     component.wbsHierarchies.push(wbsType);
-    component.setWbsSettingsData = new WbsSettingsVM();
     fixture.detectChanges();
   });
 
@@ -312,13 +311,15 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('Should be able to set WBS Settings Data', () => {
+    component.estimateWbs = false;
     let wbsType = new WbsTypeVM();
     wbsType.name = 'Test';
     wbsType.id = '1';
+    wbsType.wbsTypeClient = WbsTypeClients.estimate;
 
     let wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
-    component.setWbsSettingsData = wbsSettingsVM;
     wbsSettingsVM.wbsTypeData = { ...wbsType };
+    component.setWbsSettingsData = wbsSettingsVM;
 
     wbsType = new WbsTypeVM();
     wbsType.name = 'Test wbs';
