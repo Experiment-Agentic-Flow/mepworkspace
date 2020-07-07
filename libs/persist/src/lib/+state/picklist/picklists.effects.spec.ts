@@ -12,11 +12,13 @@ import {
   PicklistsLoaded,
   CreateNewJobItem,
   CustomItemAdded,
-  CreateNewItemError
+  CreateNewItemError,
+  LoadPicklistsForTenant,
+  PicklistsLoadedForTenant
 } from './picklists.actions';
 import { ItemService } from '../../item/services/item.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
+import { CreateJobItemModel, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TicksheetService } from '../../services/ticksheet.service';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
@@ -29,7 +31,8 @@ describe('PicklistsEffects', () => {
     saveLog(): any {}
   };
   const itemServiceStub: ItemService = <any>{
-    getEstimateSystemSetupForEstimate(id: string) {}
+    getEstimateSystemSetupForEstimate(id: string) {},
+    getEstimateTenantSetup(id: string, industry?: DiscriminatorIndustry) {}
   };
   const ticksheetServiceStub: TicksheetService = <any>{
     addCustomItem(item: CreateJobItemModel) {}
@@ -74,6 +77,19 @@ describe('PicklistsEffects', () => {
 
       actions$ = hot('-a', { a: new LoadPicklists() });
       expect(subject.loadPicklists$).toBeObservable(hot('-a', { a: new PicklistsLoaded(pickListData) }));
+    });
+  });
+
+  describe('loadPicklistsForTenant$', () => {
+    it('should work', () => {
+      const pickListData = [<any>{ id: 'pick1111' }];
+      const loadResponse = cold('a', { a: pickListData });
+
+      const itemService = TestBed.get(ItemService);
+      spyOn(itemService, 'getEstimateTenantSetup').and.returnValue(loadResponse);
+
+      actions$ = hot('-a', { a: new LoadPicklistsForTenant() });
+      expect(subject.loadPicklistsForTenant$).toBeObservable(hot('-a', { a: new PicklistsLoadedForTenant(pickListData) }));
     });
   });
 
