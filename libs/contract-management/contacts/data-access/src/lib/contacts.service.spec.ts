@@ -39,7 +39,7 @@ describe('ContactsService', () => {
         emits = data;
       });
 
-      const req = httpTestingController.expectOne('./data.json');
+      const req = httpTestingController.expectOne('http://localhost:49791/contacts');
       req.flush(dummyContacts);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyContacts);
@@ -52,7 +52,7 @@ describe('ContactsService', () => {
 
       contactsService.getContacts().subscribe();
 
-      const req = httpTestingController.expectOne('./data.json');
+      const req = httpTestingController.expectOne('http://localhost:49791/contacts');
       expect(req.request.method).toEqual('GET');
       httpTestingController.verify();
     });
@@ -60,7 +60,7 @@ describe('ContactsService', () => {
     it('should receive an error on getting contacts', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const contactsUri = './data.json';
+      const contactsUri = 'http://localhost:49791/contacts';
 
       const errors = [];
       contactsService.getContacts().subscribe({

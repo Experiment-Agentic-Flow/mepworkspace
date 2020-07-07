@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Contact, ContactsFacade } from '@hcworkspace/contract-management/contacts/data-access';
 
 
 @Component({
@@ -8,21 +10,16 @@ import { Component, OnInit } from '@angular/core';
 })
 
 export class ContactsComponent implements OnInit {
-  contacts: any[];
-  constructor() { }
-  
+  contacts$: Observable<Contact[]>;
+
+  constructor(private contactsFacade: ContactsFacade) { }
+
   ngOnInit() {
-    this.contacts = [
-      { name: 'Vlad Popescu', email: 'vlad@trimble.com', company: 'Stabiplan' },
-      { name: 'Smith Anna', email: 'anna_smith@trimble.com', company: 'Stabiplan' },
-      { name: 'Alex', email: 'alex@trimble.com', company: 'Stabiplan' },
-      { name: 'Stabiplan', email: 'stabiplan@trimble.com', company: '' },
-    ]
+    this.contactsFacade.loadContacts();
+    this.contacts$ = this.contactsFacade.contacts$;
+  }
+
+  calculateName(data) {
+    return [data.firstName, data.lastName].join(" ").trim();
   }
 }
-
-
-
-
-
-

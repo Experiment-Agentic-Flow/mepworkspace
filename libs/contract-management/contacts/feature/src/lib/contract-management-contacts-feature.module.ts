@@ -9,10 +9,11 @@ import { DxDataGridModule } from 'devextreme-angular';
 
 export const contractManagementContactsFeatureRoutes: Route[] = [
   {
-    path: '',
+    path: 'contacts',
     resolve: [
       ContactsResolverService
-    ]
+    ],
+    component:ContactsComponent
     //TODO: add children paths here
   }
 ]
