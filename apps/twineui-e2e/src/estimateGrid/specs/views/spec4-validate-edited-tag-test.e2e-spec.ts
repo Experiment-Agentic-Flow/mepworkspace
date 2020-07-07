@@ -77,7 +77,7 @@ describe('Validate Edited tag appended to the view name', () => {
       jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
     );
     await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
-    await estimateGridPage.clickApplyButtonInsertColumnModal();
+    await estimateGridPage.clickApplyButtonInsertColumnModal(); 
     expect(await estimateGridPage.getAvailableViewsComboBoxButtonText()).toBe(EstimateGridGlobals.viewName + ' ' + jsonEstimateGridData.availableViews.editedTag);
   });
 
