@@ -288,10 +288,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
   ngAfterViewChecked() {
     this.calculateHeight();
     this.changeDetectionRef.detectChanges();
-    if (this.route.toString().includes('wbs')) {
-      this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
-      this.onPanelTooblarItem('estimateWbs');
-    }
   }
 
   calculateHeight() {
@@ -314,6 +310,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
+    if (this.route.toString().includes('wbs')) {
+      this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
+      this.onPanelTooblarItem('estimateWbs');
+    }
     // commented below lines since they are added on contructors- for translation
     //this._commandInfo.createEntries();
     //this.menu.createItems();
