@@ -9,6 +9,7 @@ import { browser, protractor } from "protractor";
 import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { UnitsTablePage } from "../../unitsTable/pages/units-table.page";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const estimateCreationPage = new EstimateCreationPage();
@@ -16,6 +17,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const unitsTablePage = new UnitsTablePage();
 const systemLevelTablePage = new SystemLevelTablePage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const jsonEstimateCreationData = require('../../estimateCreationWizard/testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
@@ -23,8 +25,7 @@ const jsonCommon = require('../../common/testData/data.json');
 describe("Units dropdown validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
+    await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
     await unitsTablePage.getUnitsList();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await estimateLandingPage.clickCreateEstimateButton();
