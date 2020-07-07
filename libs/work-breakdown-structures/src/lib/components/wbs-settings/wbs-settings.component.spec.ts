@@ -7,7 +7,7 @@ import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/mod
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import { SystemwbsesFacade, WbsItemsFacade, JsonPatch, CostLibraryService, TwinePersistConfigService, WbsItem } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsItemsFacade, JsonPatch, CostLibraryService, TwinePersistConfigService, WbsItem, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
@@ -88,6 +88,7 @@ describe('WbsSettingsComponent', () => {
     wbsType.name = 'Test wbs';
     wbsType.id = '2';
     component.wbsHierarchies.push(wbsType);
+    component.setWbsSettingsData = new WbsSettingsVM();
     fixture.detectChanges();
   });
 
@@ -322,6 +323,7 @@ describe('WbsSettingsComponent', () => {
     wbsType = new WbsTypeVM();
     wbsType.name = 'Test wbs';
     wbsType.id = '2';
+    wbsType.wbsTypeClient = WbsTypeClients.estimate;
 
     wbsSettingsVM.wbsHierarchies = [{ ...wbsType }];
     wbsSettingsVM.lastModified = new Date();
@@ -330,6 +332,7 @@ describe('WbsSettingsComponent', () => {
 
     component.setWbsSettingsData = wbsSettingsVM;
     component.loadWbsSettingsData(wbsSettingsVM, true);
+    expect(component.estimateWbs).toBe(true);
     expect(spy).toBeTruthy();
   })
 });
