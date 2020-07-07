@@ -320,7 +320,7 @@
     "removeWbs_para1": "Als u de geselecteerde werkverdelingsstructuur verwijdert, worden alle gekoppelde items uit WBS-hiërarchieën in deze kostenbibliotheek verwijderd. Deze bewerking kan niet ongedaan worden gemaakt."
    },
   "sidePanel": {
-    "close": "TODO - Sluit de lade"
+    "close": "Sluit de lade"
   },
   "itemsContainer": {
     "code": "Item code",

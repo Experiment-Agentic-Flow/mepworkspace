@@ -123,8 +123,10 @@ export class EstimateInfoComponent {
 
     onSuggestionSelected(selected: SuggestionSelection) {
         const value = this.unitSearchProvider.getSelectedValue(selected);
-        this.unitLogic.value = value;
-        this.changeUnit();
+        if (this.unitLogic.value != value) {
+            this.unitLogic.value = value;
+            this.changeUnit();
+        }
     }
 
     onSuggestionEntered(acId: string) {
@@ -132,7 +134,7 @@ export class EstimateInfoComponent {
             const value = this.unitSearchProvider.getEnteredValue(this.unitLogic.value);
             if (!value) {
                 this.unitLogic.errorCode = "noMatchesFound"
-            } else {
+            } else if (this.unitLogic.value != value) {
                 this.changeUnit();
             }
         }
