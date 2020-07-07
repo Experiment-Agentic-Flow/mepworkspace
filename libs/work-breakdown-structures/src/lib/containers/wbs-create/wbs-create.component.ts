@@ -218,13 +218,10 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
-    if(this.isEstimateWbsType) {
-      wbsTypeDto.wbsTypeClient = WbsTypeClients.estimate;
-    }
     // For estimate WBS
     if (this.clientInfo) {
-      //wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
-      //wbsTypeDto.clientId = this.clientInfo.clientId;
+      wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
+      wbsTypeDto.clientId = this.clientInfo.clientId;
     }
 
     let wbsCreateCollection = [];
