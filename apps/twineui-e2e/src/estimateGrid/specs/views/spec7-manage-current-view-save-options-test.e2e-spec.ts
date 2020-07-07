@@ -43,6 +43,13 @@ describe('Verify Manage Current View Save option', () => {
       expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
   });
 
+  it('Test02 - Verify the remove column validation', async () => {
+    await naviageToAnEstimateUtil.navigateToAnEstimate(0);
+    await estimateGridPage.selectAnUserDefinedView(EstimateGridGlobals.viewName);
+    await estimateGridPage.selectContextMenuOption(jsonEstimateGridData.defaultColumns.allDetailsView[1], jsonEstimateGridData.contextMenu.whenMoreThan1Column[3]);
+    await estimateGridPage.clickSaveOptionFromManageViews();
+  });
+
   it("Test02 - Verify that the items added in the previous session should be saved", async () => {
     await naviageToAnEstimateUtil.navigateToAnEstimate(1);
     await estimateGridPage.selectAnUserDefinedView(EstimateGridGlobals.viewName);
