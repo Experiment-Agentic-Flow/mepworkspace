@@ -41,10 +41,13 @@ export class EstimateGridPage {
   availableViewsCombobox = element(by.id('allDetailsViewComboboxButton'));
   availableViewsComboboxSel = element(by.id('allDetailsViewComboboxSel'));
   availableViewsComboboxList = element(by.id('allDetailsViewComboboxList'));
+  searchInputViewsDropdown = element(by.id('search-input'));
+  searchClearViewsDropdown = element(by.id('ViewsDropdown'));
   availableViewsCount = element(by.id('available-views'));
   manageCurrentView = element(by.id('manage-view'));
   saveAsOption = element(by.id('saveAs'));
   saveOption = element(by.id('save'));
+  setAsDefaultOption = element(by.id('default'));
   viewPopupInput = element(by.id('view-popup-input'));
   viewPopupOkButton = element(by.id('view-popup-okButton'));
   snackbar = element(by.css("tr td[class='snacktext']"));
@@ -194,6 +197,49 @@ export class EstimateGridPage {
     await this.clickAvailableViewsCombobox();
     await this.clickManageCurrentViewOption();
     await this.saveAsOption.click();
+  }
+
+  public async clickSearchInputViewsDropdown() {
+    await this.searchInputViewsDropdown.click();
+  }
+
+  public async clearSearchInputTextViewsDropdown() {
+    try {
+      let result = await this.searchClearViewsDropdown.isDisplayed();
+
+      if (result === true) {
+        await this.searchClearViewsDropdown.click();
+      }
+    } catch (error) {}
+  }
+
+  public async enterTheSearchTermViewsDropdown(searchTerm: string) {
+    await this.clearSearchInputTextViewsDropdown();
+    await this.clickSearchInputViewsDropdown();
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(searchTerm);
+  }
+
+  public async selectAViewFromAvailableViewsSearchResults(viewToBeSelected: string) {
+    const view = await element(
+      by.xpath("//div[@id='search-result']/child::div/child::a[@title='" + viewToBeSelected + "']")
+    );
+    await view.click();
+  }
+
+  public async clickSetAsDefaultOptionFromManageViews() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.setAsDefaultOption.click();
+  }
+
+  public async setAViewAsDefaultView(viewToBeSelected: string) {
+    await this.clickAvailableViewsCombobox();
+    await this.enterTheSearchTermViewsDropdown(viewToBeSelected);
+    await this.selectAViewFromAvailableViewsSearchResults(viewToBeSelected);
+    await this.clickSetAsDefaultOptionFromManageViews();
   }
 
   public async clickSaveOptionFromManageViews() {
