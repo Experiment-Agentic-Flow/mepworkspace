@@ -1,5 +1,6 @@
 import { async, TestBed } from '@angular/core/testing';
-import { PicklistsFacade, SystemSetupViewModel, EstimatesFacade }  from '@hcworkspace/persist';
+import { PicklistsFacade, SystemSetupViewModel }  from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
