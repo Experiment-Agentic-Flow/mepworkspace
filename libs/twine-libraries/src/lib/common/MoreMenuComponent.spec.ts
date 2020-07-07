@@ -4,6 +4,7 @@ import { MatIconModule } from "@angular/material/icon";
 
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MoreMenuComponent } from "./MoreMenuComponent";
 
 describe(MoreMenuComponent.name, () => {
@@ -12,8 +13,9 @@ describe(MoreMenuComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule],
-      declarations: [MoreMenuComponent]
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule],
+      declarations: [MoreMenuComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
 
