@@ -117,8 +117,10 @@ export class EstimateInfoComponent {
     }
 
     private changeUnit() {
-        this.estimate.info.projectUnit = this.unitLogic.value;
-        this.updated.emit('unit');
+        if (this.estimate.info.projectUnit != this.unitLogic.value) {
+            this.estimate.info.projectUnit = this.unitLogic.value;
+            this.updated.emit('unit');
+        }
     }
 
     onSuggestionSelected(selected: SuggestionSelection) {
@@ -134,7 +136,7 @@ export class EstimateInfoComponent {
             const value = this.unitSearchProvider.getEnteredValue(this.unitLogic.value);
             if (!value) {
                 this.unitLogic.errorCode = "noMatchesFound"
-            } else if (this.unitLogic.value != value) {
+            } else  {
                 this.changeUnit();
             }
         }

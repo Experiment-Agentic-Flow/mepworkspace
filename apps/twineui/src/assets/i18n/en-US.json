@@ -15,6 +15,7 @@
   "retry": "RETRY",
   "settings": "Settings",
   "filterIcon": "Filter",
+  "moreButtonTooltip": "More Options",
   "somethingWentWrong": "Something Went Wrong",
   "add": "ADD",
   "app": {
