@@ -232,7 +232,13 @@ export class EstimateGridPage {
   public async clickSetAsDefaultOptionFromManageViews() {
     await this.clickAvailableViewsCombobox();
     await this.clickManageCurrentViewOption();
-    await this.setAsDefaultOption.click();
+    try {
+      let result = await this.setAsDefaultOption.isEnabled();
+      await console.log(result);
+      if (result === true) {
+        await this.setAsDefaultOption.click();
+      }
+    } catch (error) {}
   }
 
   public async setAViewAsDefaultView(viewToBeSelected: string) {
