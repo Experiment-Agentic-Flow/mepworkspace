@@ -1,7 +1,8 @@
 import { element, by, browser, protractor } from 'protractor';
 import {
   browserWaitUntilVisibilityOf,
-  browserWaitUntilInvisibilityOf
+  browserWaitUntilInvisibilityOf,
+  browserWaitUntilElementIsClickable
 } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 import { WBSCreationPage } from '../../wbsCreationWizard/pages/wbs-creation.page';
 import { SLTGlobals } from '../../globals/system-level-table-global';
@@ -73,7 +74,7 @@ export class SystemLevelTablePage {
   public async selectWBSFromNewTable() {
     await this.newTableDropDownListItems.first().click();
     await browserWaitUntilVisibilityOf(wbsCreationPage.createButton, SystemLevelTablePage.timeout);
-    await browser.sleep(3000);
+    await browser.sleep(2000);
   }
 
   public async expandCostTypes(): Promise<void> {
@@ -235,11 +236,12 @@ export class SystemLevelTablePage {
   public async clickWBSMoreDeleteOption(indexNumber: number) {
     await this.clickWBSMoreButton(indexNumber);
     await this.wbsMoreDeleteOption.get(indexNumber).click();
+    await browserWaitUntilElementIsClickable(this.wbsTypeDeleteTextInput, SystemLevelTablePage.timeout);
   }
 
   public async deleteAWBSTable(indexNumber: number) {
     await this.pressEnterKeyWhenWBSMoreDeleteHasTabFocus(indexNumber);
-    await browser.sleep(2000);
+    await browser.sleep(1000);
     await browser.driver
       .switchTo()
       .activeElement()
@@ -268,7 +270,7 @@ export class SystemLevelTablePage {
   public async clickWBSDeleteConfModalOkButton() {
     await this.wbsDeleteConfModalOkButton.click();
     await waitForTextToBePresentInElement(this.snackbar, jsonSystemLevelTableData.snackbar.wbsTableDelete);
-    await browser.sleep(5000);
+    await browser.sleep(4000);
   }
 
   public async deleteWBSByPressingEnterKeyAfterTypingInDeleteText() {
@@ -278,7 +280,7 @@ export class SystemLevelTablePage {
       .activeElement()
       .sendKeys(protractor.Key.ENTER);
     await waitForTextToBePresentInElement(this.snackbar, jsonSystemLevelTableData.snackbar.wbsTableDelete);
-    await browser.sleep(5000);
+    await browser.sleep(4000);
   }
 
   public async getListOfOnlineWBSTables(): Promise<string[]> {
@@ -301,13 +303,14 @@ export class SystemLevelTablePage {
   }
 
   public async isStatusOfAWBSOnline(wbsName: string): Promise<boolean> {
+    await browser.waitForAngular();
     let title = await wbsName;
 
     let wbsStatus = await element(
       by.xpath(
         "//div[@title='" +
-        title +
-        "']/following-sibling::div[@class='col-auto d-flex status']/descendant::div/descendant::span/child::i"
+          title +
+          "']/following-sibling::div[@class='col-auto d-flex status']/descendant::div/descendant::span/child::i"
       )
     );
     let wbsStatusIndicator = await element(
@@ -332,7 +335,7 @@ export class SystemLevelTablePage {
         ) {
           return false;
         }
-      } catch (error) { }
+      } catch (error) {}
     }
   }
 
@@ -369,7 +372,7 @@ export class SystemLevelTablePage {
       if (result === true) {
         await this.cantTakeWBSOfflineModalOkButton.click();
       }
-    } catch (error) { }
+    } catch (error) {}
   }
 
   public async getCantTakeWBSOfflineModalTitle(): Promise<string> {
@@ -381,7 +384,7 @@ export class SystemLevelTablePage {
   }
 
   public async getCantDeleteWBSModalTitle(): Promise<string> {
-    await browser.sleep(2000);
+    await browserWaitUntilVisibilityOf(this.cantDeleteWBSModal, SystemLevelTablePage.timeout);
     return await this.cantDeleteWBSModalTitle.getText();
   }
 
@@ -447,7 +450,7 @@ export class SystemLevelTablePage {
       if (result === true) {
         await this.wbsDeleteConfModalCancelButton.click();
       }
-    } catch (error) { }
+    } catch (error) {}
   }
 
   public async getListOfWBSesUnderSystemTables(): Promise<string[]> {
@@ -481,6 +484,6 @@ export class SystemLevelTablePage {
       if (result === true) {
         await this.cantDeleteWBSModalOkButton.click();
       }
-    } catch (error) { }
+    } catch (error) {}
   }
 }

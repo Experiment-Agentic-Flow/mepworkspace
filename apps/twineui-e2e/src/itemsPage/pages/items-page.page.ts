@@ -1273,7 +1273,7 @@ export class ItemsPage {
 
   public async removeCCOrWBS(costCenterOrWBSName: string) {
     const title = await costCenterOrWBSName
-    const chipDeleteIcon = await element(by.xpath("//div[@title='" + title + "']/parent::div/child::mat-icon"));
+    const chipDeleteIcon = await element(by.xpath("//div[@title='" + title + "']/parent::div/child::i"));
     await browserWaitUntilVisibilityOf(chipDeleteIcon, ItemsPage.timeout);
     await chipDeleteIcon.click();
     await browserWaitUntilVisibilityOf(this.removeConfDialog, ItemsPage.timeout);
