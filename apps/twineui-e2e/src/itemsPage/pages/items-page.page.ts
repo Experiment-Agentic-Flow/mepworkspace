@@ -133,11 +133,6 @@ export class ItemsPage {
     await browser.sleep(2000);
   };
 
-  public async clickCLNameBreadCrumb() {
-    await this.bcrumbCLName.click();
-    await browser.sleep(2000);
-  };
-
   public async isItemRowExpanded(indexNumber): Promise<boolean> {
     const result = await this.expandCollapseIcon.get(indexNumber).getAttribute("class");
 
@@ -445,11 +440,11 @@ export class ItemsPage {
   public async isItemDescriptionFieldBorderBottomRed(indexNumber: number): Promise<boolean> {
     const result = await this.itemDescriptionBar.get(indexNumber).getCssValue("border-bottom-color");
 
-    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
     }
 
-    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
       return true;
     }
 
@@ -1177,16 +1172,16 @@ export class ItemsPage {
     await browser.sleep(5000);
   };
 
-  public async assignUnAssignAllCostCategories(): Promise<any> {
+  public async assignUnAssignAllCostCategories(): Promise<string[]> {
     ItemsPageGlobals.costCategoryDropdownListItems = await new Array();
     await this.costCategoryDropdownListItem.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
       const costCategory = await item.getText();
       await item.click();
-      await browser.sleep(4000);
       await ItemsPageGlobals.costCategoryDropdownListItems.push(costCategory);
+      await browser.sleep(2000);
     });
-    return ItemsPageGlobals.costCategoryDropdownListItems;
+    return await ItemsPageGlobals.costCategoryDropdownListItems;
   };
 
   public async selectAllCostCategoriesFromCostCategoryDropdownReverse() {
@@ -1204,7 +1199,7 @@ export class ItemsPage {
     await this.costCategoryDropdownListItem.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
       await item.click();
-      await browser.sleep(4000);
+      await browser.sleep(2000);
     });
   };
 
@@ -1271,8 +1266,6 @@ export class ItemsPage {
     await browser.sleep(3000);
   };
 
-
-
   // public async clickGearIcon() {
   //   await this.gearIcon.click();
   //   await browser.sleep(1000);
@@ -1280,7 +1273,7 @@ export class ItemsPage {
 
   public async removeCCOrWBS(costCenterOrWBSName: string) {
     const title = await costCenterOrWBSName
-    const chipDeleteIcon = await element(by.xpath("//div[@title='" + title + "']/parent::div/child::mat-icon"));
+    const chipDeleteIcon = await element(by.xpath("//div[@title='" + title + "']/parent::div/child::i"));
     await browserWaitUntilVisibilityOf(chipDeleteIcon, ItemsPage.timeout);
     await chipDeleteIcon.click();
     await browserWaitUntilVisibilityOf(this.removeConfDialog, ItemsPage.timeout);
