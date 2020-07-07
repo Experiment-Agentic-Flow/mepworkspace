@@ -12,7 +12,13 @@ import { WbsHierarchyDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Key } from '@grapecity/wijmo';
-import { TwineCommonModule, TextInputComponent, PlusMinusTextInputComponent, TextInputLogic } from '@hcworkspace/twine-libraries';
+import {
+  TwineCommonModule,
+  TextInputComponent,
+  PlusMinusTextInputComponent,
+  TextInputLogic,
+  SecondaryButtonComponent
+} from '@hcworkspace/twine-libraries';
 import { PrimaryButtonComponent } from '@hcworkspace/twine-libraries';
 import { TextInputErrorComponent } from '@hcworkspace/twine-libraries';
 import { InputLabelComponent } from '@hcworkspace/twine-libraries';
@@ -38,9 +44,11 @@ describe('WbsCreateComponent', () => {
         return of([]);
       },
 
-      loadAllSystemWbses() { },
-      clearSelectedWbsTypes() { },
-      createWbs(wbs: any) { return of([]); },
+      loadAllSystemWbses() {},
+      clearSelectedWbsTypes() {},
+      createWbs(wbs: any) {
+        return of([]);
+      },
 
       get error$() {
         return of([]);
@@ -48,7 +56,15 @@ describe('WbsCreateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
+      imports: [
+        RouterTestingModule,
+        MatIconModule,
+        FormsModule,
+        HttpClientModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        StoreModule.forRoot({})
+      ],
       declarations: [
         WbsCreateComponent,
         PrimaryButtonComponent,
@@ -56,11 +72,13 @@ describe('WbsCreateComponent', () => {
         PlusMinusTextInputComponent,
         InputLabelComponent,
         TextInputErrorComponent,
-        ErrorMessagesComponent
+        ErrorMessagesComponent,
+        SecondaryButtonComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        { provide: Store },
+        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
         //{ provide: Router, useValue: { url: [{ path: 'WbsCreate' }] } }
       ]
     }).compileComponents();
@@ -89,7 +107,7 @@ describe('WbsCreateComponent', () => {
       let wbsHierarchy: String[] = [];
       for (let i = 0; i < 4; i++) {
         wbsHierarchy[i] = 'wbsHierarchy' + i;
-      };
+      }
       let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
       let spy = spyOnProperty(systemWbsesFacade, 'allSystemWbses$').and.returnValue(of(wbsHierarchy));
 
@@ -98,8 +116,27 @@ describe('WbsCreateComponent', () => {
     });
 
     it('should call ngOnInit()-getSelectedWbsTypes', () => {
-      let selectedWbsTypes: WbsTypeEntities = [{ id: '1', name: 'wbs@3', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: 'wbs1', isDefault:true,  rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', wbses: [],
-      wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
+      let selectedWbsTypes: WbsTypeEntities = [
+        {
+          id: '1',
+          name: 'wbs@3',
+          code: '001',
+          createdBy: 'User1',
+          created: new Date(),
+          isJobCostCategory: false,
+          lastModifiedBy: 'user1',
+          isOnline: true,
+          lastModified: new Date(),
+          order: 1,
+          parentWorkBreakDownTypeId: 'wbs1',
+          isDefault: true,
+          rootWorkBreakDownTypeId: null,
+          wbsHierarchyId: 'wbs1',
+          wbses: [],
+          wbsTypeClient: WbsTypeClients.system,
+          clientId: undefined
+        }
+      ];
       let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
       let spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
       const router = TestBed.get(Router);
@@ -108,8 +145,27 @@ describe('WbsCreateComponent', () => {
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
 
-      selectedWbsTypes = [{ id: '2', name: 'wbs', code: '002', createdBy: 'User2', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user2', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null,isDefault:true, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs2', wbses: [],
-      wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
+      selectedWbsTypes = [
+        {
+          id: '2',
+          name: 'wbs',
+          code: '002',
+          createdBy: 'User2',
+          created: new Date(),
+          isJobCostCategory: false,
+          lastModifiedBy: 'user2',
+          isOnline: true,
+          lastModified: new Date(),
+          order: 1,
+          parentWorkBreakDownTypeId: null,
+          isDefault: true,
+          rootWorkBreakDownTypeId: null,
+          wbsHierarchyId: 'wbs2',
+          wbses: [],
+          wbsTypeClient: WbsTypeClients.system,
+          clientId: undefined
+        }
+      ];
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
     });
@@ -163,8 +219,7 @@ describe('WbsCreateComponent', () => {
   });
 
   it('Should test call on ngOnInit - error$', () => {
-
-    let error: any = { 'status': 409 };
+    let error: any = { status: 409 };
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     spyOnProperty(systemWbsesFacade, 'error$', 'get').and.returnValue(of(error));
 
@@ -213,7 +268,7 @@ describe('WbsCreateComponent', () => {
 
     component.step = 2;
     component.lastStep = 5;
-    expect(component.createButtonDisabled).toBeFalsy();;
+    expect(component.createButtonDisabled).toBeFalsy();
   });
 
   it('should disable next button', () => {
@@ -229,7 +284,6 @@ describe('WbsCreateComponent', () => {
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('on Tab by enter key should navigate back to libraries page', () => {
@@ -257,7 +311,6 @@ describe('WbsCreateComponent', () => {
     component.onTabKeyEsc({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('on Tab Key Space Validation', () => {
@@ -265,7 +318,6 @@ describe('WbsCreateComponent', () => {
     component.onTabKeyEsc({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('should remove hierarchyLevel onKey', () => {
@@ -352,7 +404,6 @@ it("should be focused out", () => {
     });*/
 
   it('should focus out hierarchy Level', () => {
-
     component.hierarchyAdd();
 
     component.hierarchyLevels[0].name.setInitialValue('add');
@@ -377,7 +428,7 @@ it("should be focused out", () => {
     component.hierarchyLevels[2].name.setInitialValue('Largest name ti test Maximum length Validation');
     component.hierarchyAdd();
     expect(component.numberOfLevelsLogic.errorCode).toBe('maximumSupportedLevelsReached');
-  })
+  });
 
   it('should do hierarchy add', () => {
     component.spinnerFocusOutCalled = true;
@@ -387,7 +438,7 @@ it("should be focused out", () => {
     component.hierarchyAdd();
     fixture.detectChanges();
     expect(component.hierarchyAdd).toBeTruthy();
-  })
+  });
 
   it('should set creating single', () => {
     component.spinnerFocusOutCalled = true;
@@ -401,7 +452,7 @@ it("should be focused out", () => {
     hierarchy.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels.push(hierarchy);
 
-    hierarchy.name.setInitialValue("hierarachy2");
+    hierarchy.name.setInitialValue('hierarachy2');
     hierarchy.name.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels.push(hierarchy);
     component.hierarchyRemove();
@@ -412,13 +463,13 @@ it("should be focused out", () => {
     component.setCreatingSingle();
     fixture.detectChanges();
     expect(component.setCreatingSingle).toBeTruthy();
-  })
+  });
 
   it('Should set creating Hierarchy', () => {
     component.createHierarchyOfWbsTypes = false;
     component.setCreatingHierarchy();
     expect(component.createHierarchyOfWbsTypes).toBeTruthy();
-  })
+  });
 
   it('should find duplicate Wbs Name', () => {
     component.name.value = 'wbs';
@@ -429,7 +480,7 @@ it("should be focused out", () => {
     fixture.detectChanges();
     expect(component.name.errorCode).toBeFalsy();
     //expect(component.name.errorCode).toBe('wbsAlreadyExists');
-  })
+  });
 
   it('Should be able to cancel', () => {
     const router = TestBed.get(Router);
@@ -439,7 +490,7 @@ it("should be focused out", () => {
     component.wbsCreateURL = router.url;
     component.cancel();
     expect(routerSpy).toHaveBeenCalled();
-  })
+  });
 
   it('Should validate the name', () => {
     component.name.value = '';
@@ -467,8 +518,7 @@ it("should be focused out", () => {
     component.name.dirty = true;
     expect(component.validateNameBlur()).toBeTruthy();
     expect(component.name.errorCode).toBe('wbsAlreadyExists');
-
-  })
+  });
 
   it('Should go to the previous', () => {
     component.step = 1;
@@ -486,8 +536,7 @@ it("should be focused out", () => {
 
     component.previous();
     expect(spy).toHaveBeenCalled();
-
-  })
+  });
 
   it('Should go to the Next', () => {
     component.step = 1;
@@ -505,8 +554,7 @@ it("should be focused out", () => {
 
     component.previous();
     expect(spy).toHaveBeenCalled();
-
-  })
+  });
 
   it('Should be able to get Step Indicator', () => {
     component.firstStep = 1;
@@ -545,7 +593,7 @@ it("should be focused out", () => {
     component.step = 4;
     stepIndicator = component.stepIndicator;
     expect(stepIndicator).toBe(0);
-  })
+  });
 
   it('should be able to get current step is First or Last', () => {
     component.firstStep = 1;
@@ -557,7 +605,7 @@ it("should be focused out", () => {
     component.step = 5;
     let isLast = component.currentStepIsLast;
     expect(isLast).toBeTruthy();
-  })
+  });
 
   it('Should be able to set step', () => {
     let spy = spyOn(component.focusHelper, 'requestFocusOnId');
@@ -579,8 +627,7 @@ it("should be focused out", () => {
     component.step = 3;
     component.initializePanelFocus();
     expect(spy).toHaveBeenCalled();
-
-  })
+  });
 
   it('Should validate hierarchy level', () => {
     component.hierarchyLevels[0].name.value = 'Largest name ti test Maximum length Validation';
@@ -590,7 +637,7 @@ it("should be focused out", () => {
     component.hierarchyLevels[0].name.value = 'name';
     component.validateHierarchyLevel(0, false);
     //expect(component.hierarchyLevels[0].name.errorCode).toBe('fieldMustBeFewerChars');
-  })
+  });
 
   it('Should check showing defined Wbs types', () => {
     component.allowFlat = true;
@@ -604,7 +651,11 @@ it("should be focused out", () => {
     component.hierarchyLevels[1].name = new TextInputLogic();
     component.hierarchyLevels[1].name.setInitialValue('new');
     expect(component.showingDefineWbsTypesHierarchical).toBeTruthy();
+  });
 
+  it('should close panel emit on cancel click', () => {
+    const spy = spyOn(component.cancelClicked, 'emit').and.callThrough();
+    component.closePanelOnCancelClick();
+    expect(spy).toHaveBeenCalled();
   })
 });
-

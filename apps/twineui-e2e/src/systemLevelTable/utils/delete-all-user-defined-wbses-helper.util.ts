@@ -1,5 +1,6 @@
 import { SystemLevelTablePage } from "../pages/system-level-table.page";
 import { browser } from "protractor";
+import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 
@@ -13,7 +14,7 @@ export class DeleteAllUserDefinedWBSesUtil {
       if (wbsesCount > 2) {
         for (let i = wbsesCount; i > 2; i--) {
           await systemLevelTablePage.clickWBSMoreDeleteOption(2);
-          await browser.sleep(2000);
+          await browserWaitUntilVisibilityOf(systemLevelTablePage.wbsTypeDeleteTextInput, 30000);
           await systemLevelTablePage.wbsTypeDeleteTextInput.sendKeys(jsonCommon.textInput.delete);
           await systemLevelTablePage.clickWBSDeleteConfModalOkButton();
         };
