@@ -7,7 +7,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
-import { PersistConfig, Discriminator, SeedSystemPayload, ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { PersistConfig, Discriminator, SeedSystemPayload, ContextSetting, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 const config: PersistConfig = <any>{};
 
@@ -386,6 +386,36 @@ describe('ItemService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.picklistURI + '/estimatelist/' + id + '/' + discriminator);
+    });
+
+    it('should call getEstimateTenantSetup(id, industry) and httpClient get with correct URL and US discriminator.', () => {
+      const service: ItemService = TestBed.get(ItemService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const id = "1234US";
+      const discriminator = Discriminator.US;
+      const industry = DiscriminatorIndustry.Electrical;
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      config.picklistURI = 'https://dev-estimateserviceTest/picklist/v2';
+
+      let data: PickListSetupViewModel[];
+      service.getEstimateTenantSetup(id, DiscriminatorIndustry.Electrical).subscribe(result => data = result);
+
+      const resultToReturn = <any>[{
+        id: id,
+        discriminator: discriminator
+      }];
+
+      const testRequest = httpTestingController.expectOne(config.picklistURI + '/estimatelist/' + id + '/' + discriminator + '/' + industry);
+      testRequest.flush(resultToReturn);
+
+      expect(data.length).toBe(1);
+      expect(data[0]).toEqual(resultToReturn[0]);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.picklistURI + '/estimatelist/' + id + '/' + discriminator + '/' + industry);
     });
 
     it('should catchError when the httpClient get throws an error for getEstimateTenantSetup()', () => {
