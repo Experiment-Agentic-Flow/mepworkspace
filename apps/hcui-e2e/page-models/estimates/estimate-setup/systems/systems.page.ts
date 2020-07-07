@@ -10,7 +10,8 @@ export class SystemsPage {
 
   EventHandler: EventHandler;
 
-  AddNewSystemButton = element(by.id('btnAddSystem'));AllItemListsInDropdown = element(
+  AddNewSystemButton = element(by.id('btnAddSystem'));
+  AllItemListsInDropdown = element(
     by.css(
       '[class="dx-overlay-wrapper dx-dropdowneditor-overlay dx-popup-wrapper dx-dropdownlist-popup-wrapper dx-selectbox-popup-wrapper"]'
     )
