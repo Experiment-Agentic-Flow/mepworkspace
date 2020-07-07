@@ -205,7 +205,7 @@ export class Transition {
         // someday we will have a patch on the estimateService, and we won't need the dto
         this._mepEstimateDto = dto;
 
-        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto, this.estimate);
         this.loadEstimateFromMepEstimateDto();
     }
 

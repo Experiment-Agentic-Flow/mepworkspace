@@ -21,7 +21,9 @@ export class EstimateDataAccess {
     constructor(
         public estimateService: EstimateService,
         public estimateItemService: EstimateItemService,
-        public mepEstimate: MEPEstimateDto) { // not happy about having to pass this in, estimateService needs a patch method
+        public mepEstimate: MEPEstimateDto, // not happy about having to pass this in, estimateService needs a patch method
+        public estimate: Estimate
+        ) {
         this._pendingUpdates = undefined;
         this._pendingAdds = undefined;
         this._pendingDeletes = undefined;
@@ -32,7 +34,9 @@ export class EstimateDataAccess {
             this.mepEstimate.modifiedDate = new Date(Date.now());
             this.estimateService.update(this.mepEstimate).subscribe(
                 result => {
-                    //console.log(`Updated estimate ${result.name}: modifiedDate=${result.modifiedDate}`);
+                    //console.log(`Updated estimate ${result.name}: modifiedDate=${result.modifiedDate}, ${result.estimatorName}`);
+                    if (this.estimate)
+                        this.estimate.copyModified(result);
                 },
                 error => {
                     console.log("Error updating estimate", error)
@@ -40,7 +44,6 @@ export class EstimateDataAccess {
             );
         }
     }
-
 
     updateItem(typeId: string, entity: EstimatingEntity, changedFieldName: string, cascadedChanges: object, changeMethod: string): void {
 
