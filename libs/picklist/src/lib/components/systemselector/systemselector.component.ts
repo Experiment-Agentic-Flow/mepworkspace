@@ -1,7 +1,8 @@
 import { take, tap } from 'rxjs/operators';
-import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
 import { SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
-import { System, ContextSetting, MeasurementSystem, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { System, ContextSetting, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
 import { StateService } from '@hcworkspace/content-data';
@@ -17,6 +18,7 @@ export class SystemselectorComponent implements OnInit {
 
   @ViewChild(NgSelectComponent, { static: true }) selectBox: NgSelectComponent;
   @ViewChild(DxFormComponent, { static: false }) form: DxFormComponent;
+  @Input() estimateIndustry: DiscriminatorIndustry;
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
 
   systems$;
@@ -27,6 +29,7 @@ export class SystemselectorComponent implements OnInit {
   defaultMeasurementSystem: MeasurementSystem;
   uoms: string[];
   translationSystems: { saveSystem: any, selectSystem: any, createSystem: any, addSystem: any };
+  estimateIndustry$
 
   submitButtonOptions: any = {
     type: 'default',
@@ -35,8 +38,8 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private itemsService: ItemService, 
-    private contentDataStateService: StateService, 
+  constructor(private itemsService: ItemService,
+    private contentDataStateService: StateService,
     translocoService: TranslocoService) {
     this.translationSystems = translocoService.translateObject('systems');
     this.submitButtonOptions.text = this.translationSystems.saveSystem;
@@ -45,7 +48,7 @@ export class SystemselectorComponent implements OnInit {
   ngOnInit() {
     this.initUomOptions();
     
-    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x => {
+    this.systems$ = this.itemsService.getEstimateSystemSetup(this.estimateIndustry).pipe(tap(x => {
       this.defaultMeasurementSystem = x[0].measurementSystem;
          this.selectBox.open();
     }));
@@ -80,14 +83,18 @@ export class SystemselectorComponent implements OnInit {
       const uomNewSystem = this.defaultMeasurementSystem;
 
       let isUkLicense = false;
+      let isCHLicense = false;
+
       this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => isUkLicense = result);
+      this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(result => isCHLicense = result);
+
 
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
         id: Guid.create().toString(),
         context: ContextSetting.Estimate,
         estimateId: '',
         name: name,
-        color: "", 
+        color: "",
         createdDate: null,
         modifiedDate: null,
         delete: false,
@@ -96,16 +103,16 @@ export class SystemselectorComponent implements OnInit {
         jobItem: false,
         measurementSystem: uomNewSystem,
         originalSeedSystemId: null,
-        discriminator: isUkLicense ? Discriminator.UK : Discriminator.US
+        discriminator: isUkLicense ? Discriminator.UK : (isCHLicense ? Discriminator.CH : Discriminator.US)
       }
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
     }
-    
+
 
     return { id: Guid.create().toString(), name: name, tag: true };
   }
 
 
-  
+
 }

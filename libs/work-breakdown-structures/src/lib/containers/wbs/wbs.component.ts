@@ -1,5 +1,11 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, WbsEntities } from '@hcworkspace/twine-persist';
+import {
+  SystemwbsesFacade,
+  WbsEntities,
+  EstimateService,
+  MEPEstimateDto,
+  WbsTypeClients
+} from '@hcworkspace/twine-persist';
 import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
@@ -8,7 +14,10 @@ import { ActivatedRoute } from '@angular/router';
 import { EditingWbsRow, WbsSettingsVM } from '../../models/wbs-model';
 import { SidePanelComponent, SnackbarService } from '@hcworkspace/twine-libraries';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
-import { SortInfo, SortCompareMode } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/SortInfo';
+import {
+  SortInfo,
+  SortCompareMode
+} from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/SortInfo';
 import { DataType } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/DataType';
 import { FieldPath } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/FieldPath';
 import { FieldUtils } from '../../../../../twine-estimate/src/lib/components/estimate/spreadsheet/field/FieldUtils';
@@ -31,18 +40,34 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsLoaded = false;
   private sortInfos: SortInfo[];
   private unsubscribe = new Subject<void>();
+  estimateInfo = new MEPEstimateDto();
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel', { static: false }) wbsSettingsPanel: WbsSettingsComponent;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade,
+  constructor(
+    private systemWbsesFacade: SystemwbsesFacade,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
-    private route: ActivatedRoute) { 
-    let sortInfoCode: SortInfo = { fieldName: FieldPath.nameof<WbsVM>("code"), fieldDisplayName: "Code", dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal }
-    let sortInfoName: SortInfo = { fieldName: FieldPath.nameof<WbsVM>("name"), fieldDisplayName: "Name", dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal }
+    private readonly estimatesService: EstimateService,
+    private route: ActivatedRoute
+  ) {
+    let sortInfoCode: SortInfo = {
+      fieldName: FieldPath.nameof<WbsVM>('code'),
+      fieldDisplayName: 'Code',
+      dataType: DataType.String,
+      descending: false,
+      compareMode: SortCompareMode.Normal
+    };
+    let sortInfoName: SortInfo = {
+      fieldName: FieldPath.nameof<WbsVM>('name'),
+      fieldDisplayName: 'Name',
+      dataType: DataType.String,
+      descending: false,
+      compareMode: SortCompareMode.Normal
+    };
     this.sortInfos = [sortInfoCode, sortInfoName];
-    }
+  }
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
@@ -53,7 +78,7 @@ export class WbsComponent implements OnInit, OnDestroy {
       if (wbsId) {
         this.systemWbsesFacade.selectWbsTypes(wbsId);
       }
-    })
+    });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       if (selectedWbsTypes && selectedWbsTypes.length > 0) {
@@ -74,6 +99,16 @@ export class WbsComponent implements OnInit, OnDestroy {
         if (this.wbses.length === 0) {
           this.addLevel();
         }
+
+        if (this.wbsTypeData.wbsTypeClient == WbsTypeClients.estimate && this.wbsTypeData.clientId) {
+          this.estimatesService
+            .getById(this.wbsTypeData.clientId)
+            .pipe(takeUntil(this.unsubscribe))
+            .subscribe(estimateData => {
+              this.estimateInfo = estimateData;
+              this.setBreadcrumbs(this.wbsTypeData.name);
+            });
+        }
       }
     });
 
@@ -85,13 +120,11 @@ export class WbsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        if (this.wbsTypeData) {
-          this.setBreadcrumbs(this.wbsTypeData.name);
-        }
-      });
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      if (this.wbsTypeData) {
+        this.setBreadcrumbs(this.wbsTypeData.name);
+      }
+    });
 
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
@@ -117,7 +150,7 @@ export class WbsComponent implements OnInit, OnDestroy {
     if (!this.hasWbsError) {
       this.wbses.forEach(w => {
         w.isExpanded = false;
-      })
+      });
 
       const wbs = new WbsVM();
       wbs.workBreakDownTypeId = this.wbsHierarchies[0].id;
@@ -141,9 +174,15 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
-    // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([this.translation.translate('wbs.breadcrumbTitle'), '/libraries/wbsType']);
-    this.breadcrumbItems.push([libName, '']);
+    if (this.wbsTypeData.wbsTypeClient === WbsTypeClients.estimate) {
+      this.breadcrumbItems.push([this.estimateInfo.name, '/estimates/' + this.wbsTypeData.clientId]);
+      this.breadcrumbItems.push(['WBS', '/estimates/' + this.wbsTypeData.clientId + '/wbs']);
+      this.breadcrumbItems.push([libName, '']);
+    } else {
+      // TODO: Use right path if other than libraries
+      this.breadcrumbItems.push([this.translation.translate('wbs.breadcrumbTitle'), '/libraries/wbsType']);
+      this.breadcrumbItems.push([libName, '']);
+    }
   }
 
   formWbses(wbses: WbsEntities): EditingWbsRow[] {
@@ -185,14 +224,10 @@ export class WbsComponent implements OnInit, OnDestroy {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
       .sort((a, b) => {
-        if (a.code > b.code)
-          return 1;
-        else if (a.code < b.code)
-          return -1
-        else if (a.name > b.name)
-          return 1;
-        else if (a.name < b.name)
-          return -1;
+        if (a.code > b.code) return 1;
+        else if (a.code < b.code) return -1;
+        else if (a.name > b.name) return 1;
+        else if (a.name < b.name) return -1;
 
         return 0;
       })
@@ -223,12 +258,14 @@ export class WbsComponent implements OnInit, OnDestroy {
         };
       });
       lastModifiedDetails.push(
-        ...this.allWbses.filter(wbs => wbs.wbs.lastModified && wbs.wbs.lastModifiedBy).map(h => {
-          return {
-            lastModified: h.wbs.lastModified,
-            lastModifiedBy: h.wbs.lastModifiedBy
-          };
-        })
+        ...this.allWbses
+          .filter(wbs => wbs.wbs.lastModified && wbs.wbs.lastModifiedBy)
+          .map(h => {
+            return {
+              lastModified: h.wbs.lastModified,
+              lastModifiedBy: h.wbs.lastModifiedBy
+            };
+          })
       );
       const item = lastModifiedDetails.max((item1, item2) => {
         if (item1.lastModified > item2.lastModified) {

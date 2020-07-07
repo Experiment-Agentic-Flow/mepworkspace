@@ -1,17 +1,38 @@
 import { Injectable } from '@angular/core';
-import { ContentSearchProvider, SearchParams } from '@hcworkspace/shared/content-search/data-access';
-import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
-import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { map, mergeMap, toArray, tap } from 'rxjs/operators';
+import { ContentSearchProvider, PagedSearchParams, PagedSearchResults } from '@hcworkspace/shared/content-search/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
-@Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
+@Injectable({ providedIn: 'root' })
 export class LuckinsSearchProvider implements ContentSearchProvider {
-  constructor(private searchService: LuckinsSearchService) {}
+  paginationMode: 'client'|'server' = 'server';
+  pageSize = 7;
+  private searchResults = [];
 
-  pageSize = 5;
-
-  runSearchQuery(searchParams: SearchParams): Observable<any[]> {
-    return this.searchService.getContentData({searchWords: searchParams.searchTerm}).pipe(map(results => results.slice(0, this.pageSize)));
+  constructor(
+    private luckinsSearchService: LuckinsSearchService) {
   }
+
+  runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
+
+    if (pagedSearchParams.pageNumber === 1) {
+      return this.luckinsSearchService.search({ searchWords: pagedSearchParams.searchTerm, pageSize: pagedSearchParams.pageSize }).pipe(
+        tap(results => this.searchResults = [...results]),
+        mergeMap(r => r),
+        map(i => ({ id: i.tsiItemCode, ...i })),
+        toArray(),
+        map(results => ({ data: results.slice(0, pagedSearchParams.pageSize), totalCount: results.length }))
+      );
+    }
+
+    const startIndex = (pagedSearchParams.pageNumber - 1) * pagedSearchParams.pageSize;
+    const pageResults = this.searchResults.slice(startIndex, startIndex + pagedSearchParams.pageSize);
+    return this.luckinsSearchService.lookupItems(pageResults).pipe(
+      mergeMap(r => r),
+      map(i => ({ id: i.tsiItemCode, ...i })),
+      toArray(),
+      map(results => ({ data: results, totalCount: this.searchResults.length }))
+    );
+  };
 }

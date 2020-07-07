@@ -13,6 +13,7 @@ import { browser } from "protractor";
 import { Driver } from "selenium-webdriver/ie";
 import { protractor } from "protractor/built/ptor";
 import { WBSGlobals } from "../../../globals/wbs-global";
+import { NavigateToAnyOfTheSLTUtil } from "../../../systemLevelTable/utils/navigation-helper.util";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
@@ -23,6 +24,7 @@ const createNewWBSUtil = new CreateNewWBSUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const getOnlineWBSTypesFromUIUtil = new GetOnlineWBSTypesFromUIUtil();
 const getCCAndItsTypeUtil = new GetCCAndItsTypeUtil();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
@@ -38,8 +40,7 @@ describe("Verify the content of sort/group by field dropdownlist", () => {
         await createNewWBSUtil.createRequiredNoOfWBSesAndEnableTableSharing(2, 3);
         await systemLevelTablePage.clickEnableDisableWBSTableSharing(3);
         await getOnlineWBSTypesFromUIUtil.getOnlineWBSTypesFromUI();
-        await systemLevelTablePage.expandCostTypes();
-        await systemLevelTablePage.clickCostTypeTable();
+        await navigateToAnyOfTheSLTUtil.navigateToCTT();
         await getCCAndItsTypeUtil.getListOfCCAndItsType();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
@@ -47,7 +48,6 @@ describe("Verify the content of sort/group by field dropdownlist", () => {
         await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[1]);
         await estimateGridPage.clickManageGroupSort();
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER, protractor.Key.ENTER);
-
     });
 
     afterAll(async () => {
@@ -55,12 +55,12 @@ describe("Verify the content of sort/group by field dropdownlist", () => {
     });
 
     it("Test01 - Verify the flat list of fields that are displayed at the top of the sort/group by dropdown list", async () => {
-        expect(await estimateGridPage.getTheFlatListOfFieldsFromTheInsertColumnModal()).toEqual(jsonEstimateGridData.insertColumnModal.flatListOfFields);
+        expect(await estimateGridPage.getTheFlatListOfWBSAndCostTypesFields()).toEqual(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields);
     });
 
     it("Test02 - WBS section should contain the list of online WBS type code and name fields sorted in ascending order", async () => {
-        await estimateGridPage.expandAllTheInsertColumnFieldHeaders();
-        expect(await estimateGridPage.getFieldsListedUnderAHeaderInsertColModal(jsonEstimateGridData.insertColumnModal.wbsFieldsHeaderText)).toEqual(WBSGlobals.onlineWBSTypeCodeAndDesList)
+        await estimateGridPage.expandAllWBSAndCostTypesSectionHeaders();
+        expect(await estimateGridPage.getFieldsListedUnderWBSCostTypeHeader(jsonEstimateGridData.costTypesAndWBSFields.wbsFieldsHeaderText)).toEqual(WBSGlobals.onlineWBSTypeCodeAndDesList);
     });
 
     it("Test03 - Make sure that the appropriate fields are displayed under each cost type section", async () => {

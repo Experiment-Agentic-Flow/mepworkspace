@@ -1,7 +1,9 @@
 import { element, by, browser, protractor } from 'protractor';
 import {
   browserWaitUntilVisibilityOf,
-  browserWaitUntilElementIsClickable
+  browserWaitUntilElementIsClickable,
+  browserWaitUntilInvisibilityOf,
+  browserWaitUntilStalenessOf
 } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 import { async } from 'q';
 import { EstimateGridGlobals } from '../../globals/estimate-grid-globals';
@@ -18,6 +20,7 @@ import { resource } from 'selenium-webdriver/http';
 import { GetCCAndItsTypeUtil } from '../../costTypeTable/util/get-list-of-cost-category-along-with-its-type-helper.util';
 import { CostTypeTableGlobals } from '../../globals/cost-type-table-global';
 import { RetryHelper } from 'common_e2e_files/utils/retryHelper.util';
+import { waitForTextToBePresentInElement } from '../../common/utils/browser-wait-helper.util';
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
@@ -38,13 +41,25 @@ export class EstimateGridPage {
   availableViewsCombobox = element(by.id('allDetailsViewComboboxButton'));
   availableViewsComboboxSel = element(by.id('allDetailsViewComboboxSel'));
   availableViewsComboboxList = element(by.id('allDetailsViewComboboxList'));
+  searchInputViewsDropdown = element(by.id('search-input'));
+  searchClearViewsDropdown = element(by.id('ViewsDropdown'));
   availableViewsCount = element(by.id('available-views'));
+  manageCurrentView = element(by.id('manage-view'));
+  saveAsOption = element(by.id('saveAs'));
+  saveOption = element(by.id('save'));
+  setAsDefaultOption = element(by.id('default'));
+  viewPopupInput = element(by.id('view-popup-input'));
+  viewPopupOkButton = element(by.id('view-popup-okButton'));
+  snackbar = element(by.css("tr td[class='snacktext']"));
+  visualCueUnhide = element.all(by.css("div[id*='unhideleft']"));
   takeoffViewOption = element(by.id('takeoff-list'));
   twineViewsSectionHeader = element(by.id('TrimbleSupplied-view'));
   twineViewsOptions = element.all(by.css("div[id='TrimbleSupplied-list'] a span"));
+  userDefinedViewsOptions = element.all(by.css("div[id='User-list'] a span"));
   systemViewsSection = element(by.id('views-dropdown-list'));
   systemViewsOptions = element.all(by.className('dropdown-item useEllipses centerVertical justify-content-between'));
   expandCollapseIconTwineViews = element(by.id('TrimbleSupplied-expand-collapse-icon'));
+  expandCollapseIconUserDefinedViews = element(by.id('User-expand-collapse-icon'));
   gridColumnHeaders = element.all(
     by.xpath(
       "//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate']"
@@ -116,7 +131,7 @@ export class EstimateGridPage {
   subcontractorUnitCostCells = element.all(by.id('cellcostItemsByCode.Subcontractor.unitCost'));
   materialUnitCostCells = element.all(by.id('cellcostItemsByCode.Material.unitCost'));
   equipmentUnitCostCells = element.all(by.id('cellcostItemsByCode.Equipment.unitCost'));
-  manageGroupSortButton = element(by.id('add-sort-button'));
+  manageGroupSortIcon = element(by.id('ptb-groupSortSvg'));
   addGroupSortButton = element(by.id('addNewSortButton'));
   manageGroupSortPanel = element(by.id('sidePanel'));
   closeButtonRightPanel = element(by.id('closeButton'));
@@ -126,14 +141,16 @@ export class EstimateGridPage {
   cancelButtonInsertColumnModal = element(by.id('insertColumnCancel'));
   insertColumnModalFieldHeadersExpandCollapseIcon = element.all(by.id('field-expand-collapse-icon'));
   insertColumnFieldHeaders = element.all(by.className('col-auto pl-2 text-truncate field-header-label'));
-  insertColumnModalFields = element.all(by.id('field-row-title'));
+  flatListOfFields = element.all(by.id('field-row-title'));
   searchTextInputInsertColumnSortGroupBy = element.all(by.id('searchTextInput'));
   searchTextInputBarInsertColSortGroupBy = element.all(by.id('searchTextInputBar'));
   confirmSaveCancelButton = element(by.id('cancel-bs-confirmButton'));
   sortAscendingIcon = element.all(by.css("div[id='sortAscending'] i"));
   sortDescendingIcon = element.all(by.css("div[id='sortDescending'] i"));
   groupByToggle = element.all(by.css("div[id*='toggleGroupingSwitch-'] i"));
-  expandCollapseIcon = element.all(by.id('expandCollapseIcon'));
+  expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
+  editedTag = element(by.id('edited'));
+  managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -161,12 +178,160 @@ export class EstimateGridPage {
     return await this.availableViewsComboboxSel.getText();
   }
 
+  public async getAvailableViewsComboBoxButtonText(): Promise<string> {
+    await browserWaitUntilElementIsClickable(this.availableViewsCombobox, EstimateGridPage.timeout);
+    const text = await this.availableViewsCombobox.getText();
+    const result = await text.replace(/\n/g, ' ').trim();
+    return await result;
+  }
+
   public async clickAvailableViewsCombobox() {
     await this.availableViewsCombobox.click();
   }
 
+  public async clickManageCurrentViewOption() {
+    await this.manageCurrentView.click();
+  }
+
+  public async clickSaveAs() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.saveAsOption.click();
+  }
+
+  public async clickSearchInputViewsDropdown() {
+    await this.searchInputViewsDropdown.click();
+  }
+
+  public async clearSearchInputTextViewsDropdown() {
+    try {
+      let result = await this.searchClearViewsDropdown.isDisplayed();
+
+      if (result === true) {
+        await this.searchClearViewsDropdown.click();
+      }
+    } catch (error) {}
+  }
+
+  public async enterTheSearchTermViewsDropdown(searchTerm: string) {
+    await this.clearSearchInputTextViewsDropdown();
+    await this.clickSearchInputViewsDropdown();
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(searchTerm);
+  }
+
+  public async selectAViewFromAvailableViewsSearchResults(viewToBeSelected: string) {
+    const view = await element(
+      by.xpath("//div[@id='search-result']/child::div/child::a[@title='" + viewToBeSelected + "']")
+    );
+    await view.click();
+  }
+
+  public async clickSetAsDefaultOptionFromManageViews() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    try {
+      let result = await this.setAsDefaultOption.isEnabled();
+      await console.log(result);
+      if (result === true) {
+        await this.setAsDefaultOption.click();
+      }
+    } catch (error) {}
+  }
+
+  public async setAViewAsDefaultView(viewToBeSelected: string) {
+    await this.clickAvailableViewsCombobox();
+    await this.enterTheSearchTermViewsDropdown(viewToBeSelected);
+    await this.selectAViewFromAvailableViewsSearchResults(viewToBeSelected);
+    await this.clickSetAsDefaultOptionFromManageViews();
+  }
+
+  public async clickSaveOptionFromManageViews() {
+    try {
+      const result = await this.saveOption.isPresent();
+
+      if (result === true) {
+        await this.clickAvailableViewsCombobox();
+        await this.clickManageCurrentViewOption();
+        await this.saveOption.click();
+        await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
+        await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+        await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+      }
+    } catch (error) {}
+  }
+
+  public async clickViewPopupInputText() {
+    await this.viewPopupInput.click();
+  }
+
+  public async getViewPopupInputText(): Promise<string> {
+    EstimateGridGlobals.viewName = await this.viewPopupInput.getAttribute('title');
+    return await EstimateGridGlobals.viewName;
+  }
+
+  public async clearViewPopupInputText() {
+    await this.clickViewPopupInputText();
+    let text = await this.getViewPopupInputText();
+
+    for (let i = text.length; i > 0; i--) {
+      await browser.driver
+        .switchTo()
+        .activeElement()
+        .sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver
+        .switchTo()
+        .activeElement()
+        .sendKeys(protractor.Key.DELETE);
+    }
+  }
+
+  public async enterViewName(viewName: string = generateUniqueName(4)) {
+    await this.viewPopupInput.sendKeys(viewName);
+  }
+
+  public async editViewName(viewName: string = generateUniqueName(4)) {
+    await this.clearViewPopupInputText();
+    await this.enterViewName(viewName);
+    await this.getViewPopupInputText();
+  }
+
+  public async clickViewPopupOkButton() {
+    await this.viewPopupOkButton.click();
+    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    await browserWaitUntilInvisibilityOf(this.snackbar, EstimateGridPage.timeout);
+  }
+
+  public async saveAsOnlyIfCurrentViewIsAllDetailsView(viewName: string = generateUniqueName(4)) {
+    const currentView = await this.getAvailableViewsComboboxSelectedValue();
+
+    try {
+      const result = await this.editedTag.isDisplayed();
+
+      if (currentView === jsonEstimateGridData.availableViews.twineViews[0] && result === true) {
+        await this.clickSaveAs();
+        await this.editViewName(viewName);
+        await this.clickViewPopupOkButton();
+        await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
+        await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+        await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+      }
+    } catch (error) {}
+  }
+
+  public async saveCurrentViewAs(viewName: string = generateUniqueName(4)) {
+    await this.clickSaveAs();
+    await this.editViewName(viewName);
+    await this.clickViewPopupOkButton();
+    await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
+    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+  }
+
   public async clickManageGroupSort() {
-    await this.manageGroupSortButton.click();
+    await this.manageGroupSortIcon.click();
   }
 
   public async clickAddGroupSort() {
@@ -356,6 +521,7 @@ export class EstimateGridPage {
   public async selectATwineView(viewToBeSelected: string) {
     await this.zoomIn();
     await this.clickAvailableViewsCombobox();
+    await browser.sleep(3000);
     await this.expandTwineViews();
     await this.twineViewsOptions
       .filter(async view => {
@@ -363,6 +529,12 @@ export class EstimateGridPage {
         return (await twineView) === viewToBeSelected;
       })
       .click();
+    await browser.waitForAngular();
+  }
+
+  public async selectTakeOffView() {
+    await this.clickAvailableViewsCombobox();
+    await this.takeoffViewOption.click();
     await browser.waitForAngular();
   }
 
@@ -407,6 +579,34 @@ export class EstimateGridPage {
 
   public async clickMaterialTotalColumnHeader() {
     await this.materialTotalColHeader.click();
+  }
+
+  public async rightClickOnColumnHeader(headerText: string) {
+    const columnHeader = element(
+      by.xpath(
+        "//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate'][@title='" +
+          headerText +
+          "']"
+      )
+    );
+    await browser
+      .actions()
+      .mouseMove(columnHeader)
+      .perform();
+    await browser
+      .actions()
+      .click(protractor.Button.RIGHT)
+      .perform();
+  }
+
+  public async selectContextMenuOption(columnHeaderText: string, optionToBeSelected: string) {
+    await this.rightClickOnColumnHeader(columnHeaderText);
+    await this.contextMenuItems
+      .filter(async option => {
+        const menuItem = await option.getText();
+        return (await menuItem) === optionToBeSelected;
+      })
+      .click();
   }
 
   public async rightClickOnItemDescriptionColumnHeader() {
@@ -576,7 +776,7 @@ export class EstimateGridPage {
     return await results.every(result => result === true);
   }
 
-  public async expandAllTheInsertColumnFieldHeaders() {
+  public async expandAllWBSAndCostTypesSectionHeaders() {
     await this.insertColumnModalFieldHeadersExpandCollapseIcon.each(async icon => {
       await browser.driver
         .actions()
@@ -604,7 +804,7 @@ export class EstimateGridPage {
 
     await this.rightClickOnItemDescriptionColumnHeader();
     await this.clickContextMenuOption(0);
-    await this.expandAllTheInsertColumnFieldHeaders();
+    await this.expandAllWBSAndCostTypesSectionHeaders();
 
     for (let i = 0; i <= arr.length - 1; i++) {
       const insertColumnField = element(by.xpath("//div[@title='" + arr[i] + "']//parent::div[@id='field-row']"));
@@ -642,9 +842,9 @@ export class EstimateGridPage {
     }
   }
 
-  public async getTheFlatListOfFieldsFromTheInsertColumnModal(): Promise<string[]> {
+  public async getTheFlatListOfWBSAndCostTypesFields(): Promise<string[]> {
     const arr = await [];
-    await this.insertColumnModalFields.each(async field => {
+    await this.flatListOfFields.each(async field => {
       await browser.driver
         .actions()
         .mouseMove(field)
@@ -655,7 +855,7 @@ export class EstimateGridPage {
     return await arr;
   }
 
-  public async getFieldsListedUnderAHeaderInsertColModal(headerName: string): Promise<string[]> {
+  public async getFieldsListedUnderWBSCostTypeHeader(headerName: string): Promise<string[]> {
     const arr = await [];
     const fieldHeaderName = await headerName;
     const fieldsList = element.all(
@@ -696,47 +896,57 @@ export class EstimateGridPage {
 
     for (let i = 0; i < CostTypeTableGlobals.ccAlongWithItsTypeList.length; i++) {
       let arr = await [];
-      arr = await this.getFieldsListedUnderAHeaderInsertColModal(CostTypeTableGlobals.ccAlongWithItsTypeList[i][0]);
+      arr = await this.getFieldsListedUnderWBSCostTypeHeader(CostTypeTableGlobals.ccAlongWithItsTypeList[i][0]);
 
       if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Labor') {
-        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.laborFields));
+        await results.push(
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.laborFields)
+        );
       } else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Equipment') {
         await results.push(
-          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.equipmentFields)
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.equipmentFields)
         );
       } else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Material') {
         await results.push(
-          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.materialFields)
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.materialFields)
         );
       } else if (CostTypeTableGlobals.ccAlongWithItsTypeList[i][1] === 'Subcontractor') {
         await results.push(
-          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.subcontractorFields)
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.subcontractorFields)
         );
       } else {
-        await results.push(JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.insertColumnModal.othersFields));
+        await results.push(
+          JSON.stringify(arr) === JSON.stringify(jsonEstimateGridData.costTypesAndWBSFields.othersFields)
+        );
       }
     }
     return await results.every(result => result === true);
   }
 
-  public async getInsertColumnSuggestionsForGivenSearchTerm(
+  public async getWBSAndCostTypesSuggestionsForGivenSearchTerm(
     entireListOfItems: string[],
     searchTerm: string
   ): Promise<string[]> {
-    EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm = await [];
-    EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm = await entireListOfItems.filter(x =>
-      x.toString().includes(searchTerm)
+    EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm = await [];
+    EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm = await entireListOfItems.filter(
+      x =>
+        x.toString().includes(searchTerm) ||
+        x.toString().includes(searchTerm.toLocaleUpperCase()) ||
+        x.toString().includes(searchTerm.toLocaleLowerCase())
     );
-    return await EstimateGridGlobals.insertColumnSuggestionsForGivenSearchTerm;
+    return await EstimateGridGlobals.costTypesAndWBSSuggestionsForGivenSearchTerm;
   }
 
   public async clickSearchTextInputInsertColumnSortGroupBy(index: number) {
     await this.searchTextInputInsertColumnSortGroupBy.get(index).click();
   }
 
-  public async enterSearchTermInsertColumnModal(index: number, searchTerm: string) {
+  public async enterSearchTermWBSAndCostTypeFields(index: number, searchTerm: string) {
     await this.clearSearchTermInsertColumnSortGroupBy(index);
-    await this.searchTextInputInsertColumnSortGroupBy.sendKeys(searchTerm);
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(searchTerm);
   }
 
   public async clearSearchTermInsertColumnSortGroupBy(index: number) {
@@ -770,10 +980,17 @@ export class EstimateGridPage {
   }
 
   public async selectAFieldToBeInserted(fieldToBeInserted: string) {
-    const fieldName = await fieldToBeInserted;
-    const field = element(by.xpath("//div[@title='" + fieldName + "']//parent::div[@id='field-row']"));
+    const field = await element(by.xpath("//div[@title='" + fieldToBeInserted + "']//parent::div[@id='field-row']"));
+    await this.expandAllWBSAndCostTypesSectionHeaders();
     await field.click();
-    await browser.sleep(3000);
+    // const columnHeader = element(
+    //   by.xpath(
+    //     "//div[@class='wj-colheaders']//child::div[@class='wj-cell wj-header']//child::div[contains(@id,'header')][@class='col-auto headerText centerVertical align-items-center text-truncate'][@title='" +
+    //     fieldToBeInserted +
+    //       "']"
+    //   ))
+    // await browserWaitUntilVisibilityOf(columnHeader, EstimateGridPage.timeout);
+    // await browser.sleep(3000);
   }
 
   public async selectMultipleFieldsAndClickApplyButtonInsertColumnModal(fieldsToBeInserted: string[]) {
@@ -826,6 +1043,10 @@ export class EstimateGridPage {
 
   public async clickVerticalCueInTheColumnHeader(indexNumber: number) {
     await this.verticalCue.get(indexNumber).click();
+  }
+
+  public async clickVisualCueUnhide(visualCueIndex: number = 0) {
+    await this.visualCueUnhide.get(visualCueIndex).click();
   }
 
   public async clickItemDescSortIndicator() {
@@ -1822,6 +2043,14 @@ export class EstimateGridPage {
     await this.confirmSaveCancelButton.click();
   }
 
+  public async clickSortAscendingIcon(index: number) {
+    await this.sortAscendingIcon.get(index).click();
+  }
+
+  public async clickSortDescendingIcon(index: number) {
+    await this.sortDescendingIcon.get(index).click();
+  }
+
   public async isSortAscendingIconInSelectedState(index: number): Promise<boolean> {
     const result = await this.sortAscendingIcon.get(index).getAttribute('class');
 
@@ -1830,6 +2059,10 @@ export class EstimateGridPage {
     } else {
       return false;
     }
+  }
+
+  public async turnOnOrOffGroupByToggle(index: number) {
+    await this.groupByToggle.get(index).click();
   }
 
   public async isGroupByToggleEnabled(index: number): Promise<boolean> {
@@ -1843,12 +2076,51 @@ export class EstimateGridPage {
   }
 
   public async isNewlyAddedSortGroupRowExpanded(index: number): Promise<boolean> {
-    const result = await this.expandCollapseIcon.get(index).getAttribute('class');
+    const result = await this.expandCollapseIconSortGroupByRow.get(index).getAttribute('class');
 
     if (result === 'cursor-pointer ticons ticons-chevron_down') {
       return true;
     } else {
       return false;
     }
+  }
+
+  public async getListOfManageCurrentViewOptions(): Promise<string[]> {
+    EstimateGridGlobals.currentViewOptionsList = await [];
+    await this.managecurrentViewOptionsList.each(async item => {
+      await browser.actions().mouseMove(item);
+      const text = await item.getText();
+      await EstimateGridGlobals.currentViewOptionsList.push(text);
+    });
+    return await EstimateGridGlobals.currentViewOptionsList;
+  }
+
+  public async expandUserDefinedViews() {
+    const result = await this.expandCollapseIconUserDefinedViews.getAttribute('class');
+
+    if (result === 'vm-icon ticons ticons-chevron_right') {
+      await this.expandCollapseIconUserDefinedViews.click();
+    }
+  }
+
+  public async getListOfViewsUnderUserDefinedViews(): Promise<string[]> {
+    EstimateGridGlobals.availableUserDefinedViews = [];
+    await this.userDefinedViewsOptions.each(async option => {
+      const text = await option.getText();
+      await EstimateGridGlobals.availableUserDefinedViews.push(text);
+    });
+    return EstimateGridGlobals.availableUserDefinedViews;
+  }
+
+  public async selectAnUserDefinedView(viewToBeSelected: string) {
+    await this.clickAvailableViewsCombobox();
+    await this.expandUserDefinedViews();
+    await this.userDefinedViewsOptions
+      .filter(async view => {
+        const userDefinedView = await view.getText();
+        return (await userDefinedView) === viewToBeSelected;
+      })
+      .click();
+    await browser.waitForAngular();
   }
 }

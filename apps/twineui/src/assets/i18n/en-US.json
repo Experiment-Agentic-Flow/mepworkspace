@@ -2,6 +2,7 @@
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
+  "createNew": "Create New",
   "delete": "Delete",
   "owner": "Owner",
   "cancel": "Cancel",
@@ -411,7 +412,6 @@
       },
       "groupSort": {
         "manageGroup": "Manage Group/Sort",
-        "sortPanelTitle": "Manage Grouping/Sorting",
         "addGroupSort": "Add Group/Sort",
         "noSortApplied": "No Sort/Group Applied",
         "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
@@ -420,8 +420,27 @@
         "ascendingIcon": "Ascending",
         "descendingIcon": "Descending"
       },
+      "estimateWbs": {
+        "createPanelTitle": "Define Work Breakdown Structure Hierarchy"
+      },
       "saveViewTitle": "Confirm Save View",
-      "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?"
+      "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
+      "panelToolbar": {
+        "exapnd": "Expand",
+        "collapse": "Collapse",
+        "estimateInfo": {
+          "itemCaption": "Estimate Info",
+          "panelTitle": "Estimate Info"
+        },
+        "estimateWbs": {
+          "itemCaption": "Estimate WBS",
+          "panelTitle": "Estimate Level WBS"
+        },
+        "groupSort": {
+          "itemCaption": "Group/Sort",
+          "panelTitle": "Manage Grouping/Sorting"
+        }
+      }
     },
     "title": "Estimates",
     "createButton": "+ CREATE ESTIMATE",
