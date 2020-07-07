@@ -4,7 +4,8 @@ import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { CrudService } from '../../CrudService';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { Observable } from 'rxjs';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
+import { UnitDto } from '../models/dto/unit-dto';
+import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 
 @Injectable({
   providedIn: 'root'
@@ -19,5 +20,9 @@ export class UnitService extends CrudService {
   // Somehow, UnitsEffects doesn't like get<T>
   getUnits(): Observable<UnitDto[]> {
     return this.get<UnitDto[]>();
+  }
+
+  getUnitsMetaData(): Observable<UnitOfMeasureAndMetadata> {
+    return this.getRequest<UnitOfMeasureAndMetadata>('UnitsMetadata');
   }
 }

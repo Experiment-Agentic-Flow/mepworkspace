@@ -5,7 +5,8 @@ import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { MeasurementSystem,SystemViewModel, Hardware, PickListViewModel, PickListViewModelClass , SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { SystemViewModel, Hardware, PickListViewModel, PickListViewModelClass , SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 // class PicklistData implements PickListViewModel {
 //   id: string;

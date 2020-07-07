@@ -140,7 +140,8 @@
       "pricedItems": "Éléments tarifés",
       "labor": "Main d'œuvre",
       "total": "Total",
-      "loading": "Chargement en cours..."
+      "loading": "Chargement en cours...",
+      "noData":"Pas de données"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -427,6 +428,9 @@
       "general": "Général",
       "expenses": "Frais",
       "finalTotalMarkup": "Majorations et taxes définitives totales"
+    },
+    "grid":{
+      "noData":"Pas de données"
     }
   },
   "ticksheet": {
@@ -455,7 +459,8 @@
       "totalPrice": "Prix total",
       "totalLabor": "Travail total",
       "discountMultiplier": "Multiplicateur de réduction",
-      "netPrice": "Prix net"
+      "netPrice": "Prix net",
+      "sizeRequired": "Veuillez entrer une taille"
     },
     "footer": {
       "takeoffLabor": "Lancement des heures de travail",

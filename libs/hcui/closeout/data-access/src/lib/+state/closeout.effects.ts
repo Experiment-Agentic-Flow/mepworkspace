@@ -15,7 +15,7 @@ import {
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
-import { EstimatesActionTypes, EstimateCreated, ESTIMATE_FEATURE_KEY } from '@hcworkspace/persist';
+import { EstimatesActionTypes, EstimateCreated, ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
 

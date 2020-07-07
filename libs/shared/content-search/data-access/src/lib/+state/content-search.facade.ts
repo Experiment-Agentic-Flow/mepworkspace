@@ -8,13 +8,18 @@ import { contentSearchQuery } from '../+state/content-search.selectors';
 export class ContentSearchFacade {
   searchTerm$ = this.store.select(contentSearchQuery.getSearchTerm);
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
+  isSearching$ = this.store.select(contentSearchQuery.getIsSearching);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
   updateSearchTerm(searchTerm: string) {
     this.store.dispatch(ContentSearchActions.updateSearchTerm(searchTerm));
   }
-  
+
+  gotoPage(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ContentSearchActions.loadPagedSearchResults({ pageNumber, pageSize }));
+  }
+
   cancelSearch() {
     this.store.dispatch(ContentSearchActions.cancelSearch());
   }

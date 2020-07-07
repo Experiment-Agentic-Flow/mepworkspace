@@ -6,10 +6,12 @@ import { pageScrollTop } from "../../common/utils/page-scroll-helper.util";
 import { browser } from "protractor";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
@@ -17,8 +19,7 @@ describe("Add new unit button", () => {
 
     beforeAll(async () => {
       await loginIfUserIsNotAlreadyLoggedIn();
-      await systemLevelTablePage.expandUnits();
-      await systemLevelTablePage.clickUnitsTable();
+      await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
     });
 
     afterAll(async () => {

@@ -15,7 +15,7 @@ import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 
 @Component({
-  selector: 'app-product-list',
+  selector: 'hcworkspace-product-list',
   templateUrl: './product-list.component.html',
   styleUrls: ['./product-list.component.scss']
 })

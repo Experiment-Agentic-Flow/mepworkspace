@@ -7,10 +7,12 @@ import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
@@ -21,8 +23,7 @@ describe("Validate base units", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
+    await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
   });
 
   afterAll(async () => {

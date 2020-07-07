@@ -7,7 +7,8 @@ import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, ContextSetting, SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { ContextSetting, SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
