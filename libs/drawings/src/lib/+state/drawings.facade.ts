@@ -10,7 +10,7 @@ import { StateService } from '../application-services/state.service';
 export class DrawingsFacade implements OnDestroy {
 
   selectedEstimateId = null;
-  private alive = true;
+  alive = true;
 
   constructor(private store: Store<any>, private stateService: StateService) {
     this.stateService.selectedEstimateId$
