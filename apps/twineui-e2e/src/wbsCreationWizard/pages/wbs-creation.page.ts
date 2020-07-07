@@ -85,7 +85,6 @@ export class WBSCreationPage {
   };
 
   public async clickEscButton() {
-    await browser.sleep(3000);
     
     try {
 
