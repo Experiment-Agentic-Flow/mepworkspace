@@ -50,6 +50,13 @@ export const estimatingRoutes: Route[] = [
       userAppData: UserAppDataResolverService,
       systemWbses: SystemWbsesResolverService
     }
+  },
+    {
+      path: ':estimateId/wbs', component: EstimateComponent, canActivate: [...authGuards], canDeactivate: [EstimateCanDeactivateGuard], resolve: {
+      costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
+      userAppData: UserAppDataResolverService,
+      systemWbses: SystemWbsesResolverService
+    }
   }
 ];
 

@@ -33,7 +33,7 @@ describe("Confirm Delete WBS Hierarchy Modal - OK and CANCEL button validations"
     await systemLevelTablePage.clickCancelButtonConfirmDeleteWBSHierarchyModal();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     await systemLevelTablePage.clickWBSMoreDeleteOption(2);
-    await browser.sleep(2000);
+    // await browser.sleep(2000);
   });
 
   afterAll(async () => {
@@ -42,7 +42,7 @@ describe("Confirm Delete WBS Hierarchy Modal - OK and CANCEL button validations"
   });
 
   it("Test01 - Ok button on the Confirm Delete WBS Hierarchy should not be enabled upon typing something other than 'delete'", async () => {
-    await browser.sleep(2000);
+    // await browser.sleep(2000);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
     expect(await systemLevelTablePage.isOkButtonOnTheConfirmDeleteWBSHierarchyModalEnabled()).toBe(false);
   });
