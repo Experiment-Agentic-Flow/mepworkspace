@@ -15,11 +15,10 @@ export class ContactsComponent implements OnInit {
   constructor(private contactsFacade: ContactsFacade) { }
 
   ngOnInit() {
-    this.contactsFacade.loadContacts();
     this.contacts$ = this.contactsFacade.contacts$;
   }
 
-  calculateName(data) {
-    return [data.firstName, data.lastName].join(" ").trim();
+  calculateName(contact: Contact) {
+    return [contact.firstName, contact.lastName].join(" ").trim();
   }
 }

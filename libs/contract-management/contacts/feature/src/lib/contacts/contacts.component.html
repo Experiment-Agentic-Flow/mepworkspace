@@ -15,7 +15,13 @@
         [showColumnLines]="false"
         [showRowLines]="true"
         [showBorders]="true">
-        
+
+        <dxi-column
+          id="sorter"
+          [visible]="false"
+          [calculateCellValue]="calculateName"
+          sortOrder="asc">
+        </dxi-column>
         <dxi-column [width]="64" id="spacer"></dxi-column>
         <dxi-column 
           dataField="name"
