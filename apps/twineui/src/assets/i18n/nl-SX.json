@@ -2,6 +2,7 @@
   "lastModified": "Laatst gewijzigd",
   "lastModifiedBy": "Laatst gewijzigd door",
   "createdOn": "Aanmaakdatum",
+  "createNew": "nl - Create New",
   "delete": "Wis",
   "owner": "Eigenaar",
   "cancel": "Annuleren",
@@ -418,6 +419,9 @@
         "groupBy": "nl - Group By",
         "ascendingIcon": "nl - Ascending",
         "descendingIcon": "nl - Descending"
+      },
+      "estimateWbs": {
+        "createPanelTitle": "nl - Define Work Breakdown Structure Hierarchy"
       },
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",

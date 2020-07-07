@@ -60,7 +60,7 @@
     <div class="contanier scroll-box" id="wbs-hierarchy-rows"
       style="margin: 0px 12px 0px 15px; height: calc(100vh - 290px);" *ngIf="wbsLoaded">
       <wbs-items-container #wbsItemContainer *ngFor="let wbs of wbses" [wbsHierarchies]="wbsHierarchies" [wbs]="wbs"
-        [parentWbses]="wbses" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
+        [parentWbses]="wbses" [clientInfo]="wbsTypeData.wbsTypeClient" [allWbses]="allWbses" [showSettingsPanel]="showSettings"></wbs-items-container>
     </div>
 
     <side-panel #settingsPanel id="settingsPanel" width="360" class="drop-shadow-left" (close)="onCloseSettings()"

@@ -24,7 +24,7 @@ export class GridsPage {
         }
     }
 
-    private async getNumberOfAllDataRows(grid: Grids): Promise<number> {
+    async getNumberOfAllDataRows(grid: Grids): Promise<number> {
         if (grid === Grids.ContentSearchGrid) {
             return await searchAndCreateNewItemPopUpPage.allDataRows.count();
         }

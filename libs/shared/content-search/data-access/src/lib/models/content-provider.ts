@@ -1,4 +1,4 @@
-import { ContentSearchProvider } from './content-search-provider';
+import { ContentSearchProvider } from "./content-search-provider";
 
 /**
  * Wrapper for the the content search and filter provider adapters

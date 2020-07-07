@@ -72,7 +72,7 @@ describe('ComponentCreatorService', () => {
   it('should set the components configuration', () => {
     const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
     registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.
-      returnValue({ component: MockComponent, componentConfig: { } });
+      returnValue({ component: MockComponent, componentConfig: {} });
 
     const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
     componentFactoryResolver.resolveComponentFactory = () => <any>{};
@@ -92,4 +92,36 @@ describe('ComponentCreatorService', () => {
 
     expect(emits[0].config).toBeDefined();
   });
+
+  it('should mark the the component for change detection when an input property is changed', () => {
+    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.
+      returnValue({ component: MockComponent, componentConfig: {} });
+
+    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    componentFactoryResolver.resolveComponentFactory = () => <any>{};
+
+    const componentInstance = { property: undefined };
+    const componentRef = {
+      instance: componentInstance,
+      changeDetectorRef: { markForCheck: jasmine.createSpy('markForCheck') }
+    }
+    const contentHostStub = {
+      viewContainerRef: {
+        clear() { },
+        createComponent: jasmine.createSpy('createComponent').and.returnValue(componentRef)
+      }
+    };
+
+    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+    let loadedComponent;
+    subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => loadedComponent = instance);
+    loadedComponent.property = 'updated-value';
+
+    expect(componentRef.changeDetectorRef.markForCheck).toHaveBeenCalled();
+    expect(loadedComponent.property).toEqual('updated-value');
+  });
+
+
 });

@@ -1,0 +1,24 @@
+<div class="row mt-4">
+  <div class="col">
+    <div *ngFor="let wbsType of allEstimateWbsTypes" class="row align-items-center" style="height: 32px;">
+      <div class="col pl-2 wbs-type-name">{{ wbsType.name }}</div>
+      <div id="wbs-more-menu" class="col-auto pl-2">
+        <more-menu id="wbs-more-menu" [items]="moreItems" (onItem)="moreClicked($event, wbsType)"> </more-menu>
+      </div>
+    </div>
+    <div class="row mt-4" style="float: right">
+      <div class="col">
+        <primary-button
+          id="estimate-create-wbs-button"
+          [text]="'createNew' | transloco | uppercase"
+          [title]="'createNew' | transloco | uppercase"
+          [rightIcon]="false"
+          isButtonMedium="true"
+          height="2.5em"
+          (onButton)="onOpenSidePanel()"
+        >
+        </primary-button>
+      </div>
+    </div>
+  </div>
+</div>
