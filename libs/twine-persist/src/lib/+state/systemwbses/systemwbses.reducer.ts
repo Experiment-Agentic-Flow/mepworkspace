@@ -45,6 +45,8 @@ export interface WbsEntity {
   lastModifiedBy: string;
   createdBy: string;
   created: Date;
+  wbsTypeClient: WbsTypeClients;
+  clientId: string;
 }
 
 export interface WbsTypeEntities extends Array<WbsTypeEntity | WbsTypeDto> { }

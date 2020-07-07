@@ -8,7 +8,7 @@
     <div class="settings-popover" [hidden]="!popupVisible">
 
       <!-- Hide MCAA if no feature flag or if industry is Electrical -->
-      <div *ngIf="!(featureMCAALabor$ | async) || industry === 'Electrical'" class="settings-user">
+      <div *ngIf="!(featureToggleData$ | async).TruEst_MCAA_Labor || industry === 'Electrical'" class="settings-user">
         <i class="ticons ticons-account_circle user-photo-no-mcaa"></i>
         <div class="settings-user-info-no-mcaa">
           <div class="company-name">
@@ -21,7 +21,7 @@
       </div>
 
       <!-- Show MCAA if has feature flag and if industry is not Electrical -->
-      <div *ngIf="(featureMCAALabor$ | async) && industry !== 'Electrical'"  class="settings-user">
+      <div *ngIf="(featureToggleData$ | async).TruEst_MCAA_Labor && industry !== 'Electrical'"  class="settings-user">
         <i class="ticons ticons-account_circle user-photo"></i>
         <div>
           <div class="settings-user-info">
