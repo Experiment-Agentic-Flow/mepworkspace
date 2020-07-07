@@ -83,22 +83,22 @@ exports.config = {
 
         /***************************** System Level Tables *****************************/
 
-        './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
-        './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
-        './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
-        './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-test.e2e-spec.ts',
-        './src/**/specs/spec5-wbs-page-navigation-from-system-tables-test.e2e-spec.ts',
-        './src/**/specs/spec6-units-table-navigation-from-system-tables-test.e2e-spec.ts',
-        './src/**/specs/spec7-sample-wbs-fundamental-checks-test.e2e-spec.ts',
-        './src/**/specs/spec8-verify-wbs-more-menu-content-test.e2e-spec.ts',
-        './src/**/specs/spec9-unused-wbs-online-offline-test.e2e-spec.ts',
-        './src/**/specs/spec10-wbs-in-use-online-offline-test.e2e-spec.ts',
-        './src/**/specs/spec11-cannot-take-wbs-offline-prompt-test.e2e-spec.ts',
-        './src/**/specs/spec12-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
-        './src/**/specs/spec13-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
-        './src/**/specs/spec14-cant-delete-wbs-which-is-in-use-test.e2e-spec.ts',
-        './src/**/specs/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
-        './src/**/specs/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts',
+        // './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
+        // './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
+        // './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-test.e2e-spec.ts',
+        // './src/**/specs/spec5-wbs-page-navigation-from-system-tables-test.e2e-spec.ts',
+        // './src/**/specs/spec6-units-table-navigation-from-system-tables-test.e2e-spec.ts',
+        // './src/**/specs/spec7-sample-wbs-fundamental-checks-test.e2e-spec.ts',
+        // './src/**/specs/spec8-verify-wbs-more-menu-content-test.e2e-spec.ts',
+        // './src/**/specs/spec9-unused-wbs-online-offline-test.e2e-spec.ts',
+        // './src/**/specs/spec10-wbs-in-use-online-offline-test.e2e-spec.ts',
+        // './src/**/specs/spec11-cannot-take-wbs-offline-prompt-test.e2e-spec.ts',
+        // './src/**/specs/spec12-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
+        // './src/**/specs/spec13-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/specs/spec14-cant-delete-wbs-which-is-in-use-test.e2e-spec.ts',
+        // './src/**/specs/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
+        // './src/**/specs/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts',
 
         /***************************** Estimate Landing Page *****************************/
 
