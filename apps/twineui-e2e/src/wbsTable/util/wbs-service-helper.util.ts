@@ -3,11 +3,14 @@ import { HttpService } from '../../../../hcui-e2e/src/libs/summary/pricedItems/u
 import { async } from "q";
 import { WBSGlobals } from "../../globals/wbs-global";
 
+const params = browser.params;
+
 export class WBSService {
 
   private httpService = new HttpService();
 
-  private wbsTypesUrl = "https://dev-services.trimbleplatform.ninja/workbreakdowns/WbsTypes";
+  private wbsTypesUrlDev = "https://dev-services.trimbleplatform.ninja/workbreakdowns/WbsTypes";
+  private wbsTypesUrlStg = "https://stg-services.trimbleplatform.ninja/workbreakdowns/WbsTypes"
 
   public async getAuthInfo(): Promise<{ accessToken: string }> {
     const authInfo = await <string><any>browser.executeScript('return localStorage.getItem(\'auth\');');
@@ -16,7 +19,12 @@ export class WBSService {
   }
   
   public async getWBSTypesHeaders(): Promise<any> {
-    WBSGlobals.wbsTypesHeaders = await this.httpService.get(this.wbsTypesUrl + '/headers');
+    if (params.baseUrl === 'https://stg-twine.trimbleplatform.ninja/') {
+      WBSGlobals.wbsTypesHeaders = await this.httpService.get(this.wbsTypesUrlStg + '/headers');
+    }
+    else {
+      WBSGlobals.wbsTypesHeaders = await this.httpService.get(this.wbsTypesUrlDev + '/headers');
+    }
     return WBSGlobals.wbsTypesHeaders;
   };
   
@@ -34,8 +42,14 @@ export class WBSService {
         rootWBSTypeId = WBSGlobals.wbsTypesHeaders[i].rootWorkBreakDownTypeId;
       }
     };
+
+    if (params.baseUrl === 'https://stg-twine.trimbleplatform.ninja/') {
+      WBSGlobals.wbsTypesHierarchy =  await this.httpService.get(this.wbsTypesUrlStg + '/' + rootWBSTypeId + '/hierarchy');
+    }
+    else {
+      WBSGlobals.wbsTypesHierarchy =  await this.httpService.get(this.wbsTypesUrlDev + '/' + rootWBSTypeId + '/hierarchy');
+    }
   
-    WBSGlobals.wbsTypesHierarchy =  await this.httpService.get(this.wbsTypesUrl + '/' + rootWBSTypeId + '/hierarchy');
     return WBSGlobals.wbsTypesHierarchy;
   };
 

@@ -3,9 +3,9 @@ import { browser, protractor } from "protractor";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
-const navigateToCTT = new NavigateToCTT();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const costTypeTablePage = new CostTypeTablePage();
 const systemLevelTablePage = new SystemLevelTablePage();
 const jsonCommon = require('../../common/testData/data.json');
@@ -16,7 +16,7 @@ describe("Cost category name min length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await costTypeTablePage.clickAddButton();
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDown();
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDownListItem(1);
