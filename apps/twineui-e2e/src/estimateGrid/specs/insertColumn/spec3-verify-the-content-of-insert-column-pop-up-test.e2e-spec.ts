@@ -11,6 +11,7 @@ import { CreateNewWBSUtil } from "../../../wbsCreationWizard/utils/create-wbs-he
 import { GetOnlineWBSTypesFromUIUtil } from "../../../wbsTable/util/get-online-wbs-type-from-ui-helper";
 import { WBSGlobals } from "../../../globals/wbs-global";
 import { GetCCAndItsTypeUtil } from "../../../costTypeTable/util/get-list-of-cost-category-along-with-its-type-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../../systemLevelTable/utils/navigation-helper.util";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
@@ -20,6 +21,7 @@ const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const getOnlineWBSTypesFromUIUtil = new GetOnlineWBSTypesFromUIUtil();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const getCCAndItsTypeUtil = new GetCCAndItsTypeUtil();
 
 const jsonEstimateGridData = require('../../testData/data.json');
@@ -33,8 +35,7 @@ describe("Verify the content of insert column modal", () => {
         await createNewWBSUtil.createRequiredNoOfWBSesAndEnableTableSharing(2, 3);
         await systemLevelTablePage.clickEnableDisableWBSTableSharing(3);
         await getOnlineWBSTypesFromUIUtil.getOnlineWBSTypesFromUI();
-        await systemLevelTablePage.expandCostTypes();
-        await systemLevelTablePage.clickCostTypeTable();
+        await navigateToAnyOfTheSLTUtil.navigateToCTT();
         await getCCAndItsTypeUtil.getListOfCCAndItsType();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await createEstimateUtil.createNewEstimate();
