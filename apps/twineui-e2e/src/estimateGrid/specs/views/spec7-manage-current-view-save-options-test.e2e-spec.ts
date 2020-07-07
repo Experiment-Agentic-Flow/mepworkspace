@@ -28,38 +28,45 @@ describe('Verify Manage Current View Save option', () => {
     await estimateGridPage.clickManageGroupSort();
     await estimateGridPage.turnOnOrOffGroupByToggle(0);
     await estimateGridPage.saveAsOnlyIfCurrentViewIsAllDetailsView();
-    await estimateGridPage.selectContextMenuOption(jsonEstimateGridData.defaultColumns.allDetailsView[5], jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]);
+    await estimateGridPage.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.allDetailsView[5],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
+    );
     await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.laborFields[1]);
     await estimateGridPage.clickApplyButtonInsertColumnModal();
   });
 
   afterEach(async () => {
+    await estimateGridPage.setAViewAsDefaultView(EstimateGridGlobals.viewName);
     await leftNavigationPage.selectEstimatesFromLeftNav();
   });
 
-  it('Test01 - Verify manage current view options displayed for a twine view which has edited tag appended to it', async () => {
-      await estimateGridPage.clickSaveOptionFromManageViews();
-      await arr.splice(6, 0, jsonEstimateGridData.costTypesAndWBSFields.laborFields[1].toString());
-      expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
-  });
-
-  it('Test02 - Verify the remove column validation', async () => {
-    await naviageToAnEstimateUtil.navigateToAnEstimate(0);
-    await estimateGridPage.selectAnUserDefinedView(EstimateGridGlobals.viewName);
-    await estimateGridPage.selectContextMenuOption(jsonEstimateGridData.defaultColumns.allDetailsView[1], jsonEstimateGridData.contextMenu.whenMoreThan1Column[3]);
+  it('Test01 - The user should be able to save view after inserting a column', async () => {
     await estimateGridPage.clickSaveOptionFromManageViews();
+    await arr.splice(6, 0, jsonEstimateGridData.costTypesAndWBSFields.laborFields[1].toString());
+    expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
   });
 
-  it("Test02 - Verify that the items added in the previous session should be saved", async () => {
+  it('Test02 - The user should be able to save view after removing a column', async () => {
+    await naviageToAnEstimateUtil.navigateToAnEstimate(0);
+    await estimateGridPage.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.allDetailsView[1],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[3]
+    );
+    await estimateGridPage.clickSaveOptionFromManageViews();
+    await arr.splice(1, 1);
+    expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
+  });
+
+  it('Test03 - Changes made to the layout of a particular view should reflect in all the existing estimates', async () => {
     await naviageToAnEstimateUtil.navigateToAnEstimate(1);
     await estimateGridPage.selectAnUserDefinedView(EstimateGridGlobals.viewName);
     expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
   });
 
-  it("Test03 - Verify the changes are shown in newly created estimate", async () => {
+  it('Test04 - Changes made to the layout of a particular view should be reflected in the newly created estimate too', async () => {
     await createEstimateUtil.createNewEstimate();
     await estimateGridPage.selectAnUserDefinedView(EstimateGridGlobals.viewName);
     expect(await estimateGridPage.getGridColumnHeaders()).toEqual(arr);
   });
-
 });
