@@ -2,9 +2,9 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { browser, protractor } from "protractor";
-import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
-const navigateToCTT = new NavigateToCTT();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 
@@ -14,7 +14,7 @@ describe("Max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await costTypeTablePage.clickAddButton();
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDown();
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDownListItem(1);

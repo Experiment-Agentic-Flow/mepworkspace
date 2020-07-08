@@ -1,5 +1,5 @@
 import { Wbs as WbsVM } from './wbs';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
+import { WbsTypeDto , WbsTypeClients } from '@hcworkspace/twine-persist';
 import { WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { WbsHierarchy } from './wbshierarchy';
 
@@ -20,6 +20,7 @@ export class WbsType {
     created: Date;
     isOnline: boolean;
     lastModifiedBy: string;
+    wbsTypeClient: WbsTypeClients;
 
   static fromDto(dto: WbsTypeDto | WbsTypeEntity): WbsType {
     const vm = new WbsType();
@@ -37,6 +38,7 @@ export class WbsType {
     vm.lastModified = dto.lastModified;
     vm.createdBy = dto.createdBy;
     vm.lastModifiedBy = dto.lastModifiedBy;
+    vm.wbsTypeClient = dto.wbsTypeClient
 
     //vm.wbses = ???
 

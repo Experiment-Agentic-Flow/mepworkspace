@@ -2,9 +2,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent, DxoPagingTestDoubleComponent, DxoPagerTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
-  
+
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
   let fixture: ComponentFixture<ResultsGridComponent>;
@@ -24,6 +24,7 @@ describe('ResultsGridComponent', () => {
       .compileComponents();
   }));
 
+
   beforeEach(() => {
     fixture = TestBed.createComponent(ResultsGridComponent);
     component = fixture.componentInstance;
@@ -40,8 +41,24 @@ describe('ResultsGridComponent', () => {
     fixture.detectChanges();
 
     const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
-  
+
     expect(grid.dataSource).toBeDefined();
+  });
+
+  it('should emit a changePage event when the grid option is page change', () => {
+    const changePage = spyOn(component.changePage, 'emit');
+
+    component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+
+    expect(changePage).toHaveBeenCalled();
+  });
+
+  it('should NOT emit a changePage event when the grid option is not page change', () => {
+    const changePage = spyOn(component.changePage, 'emit');
+
+    component.onOptionChanged({ fullName: 'other.option', value: 1 });
+
+    expect(changePage).not.toHaveBeenCalled();
   });
 
   describe('Grid Display Configuration', () => {
@@ -49,7 +66,7 @@ describe('ResultsGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.height).toEqual("100%");
     });
-  
+
     it('should display a border around the grid', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showBorders).toBeTruthy();
@@ -64,7 +81,7 @@ describe('ResultsGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showColumnLines).toBeTruthy();
     });
-   
+
     it('should display a message when there are no results to be displayed', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.noDataText).toBeDefined();
@@ -73,11 +90,48 @@ describe('ResultsGridComponent', () => {
     it('should display row highlighting when hovered over', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.hoverStateEnabled).toBeTruthy();
-    });    
+    });
   });
 
-  describe('Grid Column Configuration', ()=> {
+  describe('Paging', () => {
+    it('should configure the grid paging size', () => {
+      component.pageSize = 7;
+      fixture.detectChanges();
 
+      const paging = fixture.debugElement.query(By.directive(DxoPagingTestDoubleComponent)).injector.get(DxoPagingTestDoubleComponent);
+
+      expect(paging.pageSize).toEqual(7);
+    });
+
+    it('should show grid paging when result count > page size', () => {
+      component.pageSize = 2;
+      component.searchResults = ['item-1', 'item-2', 'item-3'];
+      fixture.detectChanges();
+
+      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      expect(pager.visible).toEqual(true);
+    });
+
+    it('should hide grid paging when result count < page size', () => {
+      component.pageSize = 4;
+      component.searchResults = ['item-1', 'item-2', 'item-3'];
+      fixture.detectChanges();
+
+      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      expect(pager.visible).toEqual(false);
+    });
+
+    it('should hide grid paging when result count equals the page size', () => {
+      component.pageSize = 3;
+      component.searchResults = ['item-1', 'item-2', 'item-3'];
+      fixture.detectChanges();
+
+      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      expect(pager.visible).toEqual(false);
+    });
+  });
+
+  describe('Grid Column Configuration', () => {
     it('should allow columns to be resized', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.allowColumnResizing).toBeTruthy();
@@ -91,9 +145,9 @@ describe('ResultsGridComponent', () => {
     it('should configure the grid columns to display the correct header', () => {
       component.config = <any>{ columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b' }] };
       fixture.detectChanges();
-      
+
       const columns = fixture.debugElement.queryAll(By.directive(DxiColumnTestDoubleComponent)).map(e => e.injector.get(DxiColumnTestDoubleComponent));
-      
+
       expect(columns[0].caption).toEqual('cell-header-a');
       expect(columns[1].caption).toEqual('cell-header-b');
     });
@@ -101,9 +155,9 @@ describe('ResultsGridComponent', () => {
     it('should configure the grid columns to display the correct value', () => {
       component.config = <any>{ columnDefinitions: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b' }] };
       fixture.detectChanges();
-      
+
       const columns = fixture.debugElement.queryAll(By.directive(DxiColumnTestDoubleComponent)).map(e => e.injector.get(DxiColumnTestDoubleComponent));
-      
+
       expect(columns[0].dataField).toEqual('cell-value-a');
       expect(columns[1].dataField).toEqual('cell-value-b');
     });

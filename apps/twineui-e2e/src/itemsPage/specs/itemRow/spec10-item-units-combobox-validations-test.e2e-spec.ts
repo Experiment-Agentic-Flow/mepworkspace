@@ -9,6 +9,7 @@ import { UnitsTableGlobals } from "../../../globals/units-table-globals";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
 import { browser, protractor } from "protractor";
+import { NavigateToAnyOfTheSLTUtil } from "../../../systemLevelTable/utils/navigation-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
@@ -17,6 +18,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const jsonItems = require('../../../itemsPage/testData/data.json');
 const jsonCommon = require('../../../common/testData/data.json');
@@ -27,8 +29,7 @@ describe("Units dropdown field validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
+    await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
     await unitsTablePage.getUnitsList();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
     await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
@@ -50,7 +51,7 @@ describe("Units dropdown field validations", () => {
   });
   
   it("Test03 - The user should be able to assign an unit to the item", async () => {
-    await itemsPage.clickCLNameBreadCrumb();
+    // await itemsPage.clickCLNameBreadCrumb();
     await itemsPage.assignAnUnit(0);
     expect(await itemsPage.getUnitsComboBoxValue(0)).toEqual(ItemsPageGlobals.unitsDropdownListItems[0]);
   });

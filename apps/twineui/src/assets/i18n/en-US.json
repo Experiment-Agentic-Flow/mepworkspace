@@ -2,6 +2,7 @@
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
+  "createNew": "Create New",
   "delete": "Delete",
   "owner": "Owner",
   "cancel": "Cancel",
@@ -14,6 +15,7 @@
   "retry": "RETRY",
   "settings": "Settings",
   "filterIcon": "Filter",
+  "moreButtonTooltip": "More Options",
   "somethingWentWrong": "Something Went Wrong",
   "add": "ADD",
   "app": {
@@ -319,7 +321,7 @@
     "removeWbs_para1": "Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone."
   },
   "sidePanel": {
-    "close": "Close"
+    "close": "Close Drawer"
   },
   "itemsContainer": {
     "code": "Item Code",
@@ -419,11 +421,14 @@
         "ascendingIcon": "Ascending",
         "descendingIcon": "Descending"
       },
+      "estimateWbs": {
+        "createPanelTitle": "Define Work Breakdown Structure Hierarchy"
+      },
       "saveViewTitle": "Confirm Save View",
       "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
       "panelToolbar": {
-        "exapnd": "Expand",
-        "collapse": "Collapse",
+        "exapnd": "Expand Toolbar",
+        "collapse": "Collapse Toolbar",
         "estimateInfo": {
           "itemCaption": "Estimate Info",
           "panelTitle": "Estimate Info"
