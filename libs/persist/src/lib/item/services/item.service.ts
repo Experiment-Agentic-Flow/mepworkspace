@@ -241,16 +241,23 @@ export class ItemService {
     );
   }
 
-  getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
+  getEstimateTenantSetup(id: string, industry?: DiscriminatorIndustry): Observable<PickListSetupViewModel[]> {
     return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense]) => {
         return isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US);
       }),
       switchMap( discriminator => {
-        return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator).pipe(
-          catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
-        ));
+        if(industry) {
+          return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator + '/' + industry).pipe(
+            catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
+          ));
+        }
+        else {
+          return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator).pipe(
+            catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
+          ));
+        }
     }));
   }
 

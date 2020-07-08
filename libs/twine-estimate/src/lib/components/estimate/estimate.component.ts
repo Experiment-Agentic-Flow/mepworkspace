@@ -207,9 +207,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.mepEstimate = mepEst;
 
     // Copy some props for others like est info
-    this.estimate.lastModifiedBy = mepEst.estimatorName;
-    this.estimate.lastModifiedOn = mepEst.modifiedDate;
-    this.estimate.createdOn = mepEst.createdDate;
+    this.estimate.copyModified(mepEst);
 
     this.estimateItemsLoaded(data[4]);
 
