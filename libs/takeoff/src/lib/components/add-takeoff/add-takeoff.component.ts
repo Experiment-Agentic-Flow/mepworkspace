@@ -357,7 +357,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   filterMaterialPartsForCatalogNr(materialParts: TakeoffPartView[]){
     this.filteredPartsByCatalog = materialParts;
     if(materialParts && materialParts.length > 0){
-      this.filteredPartsByCatalog = materialParts.filter(item => item.catalogueNumber !== null);
+      this.filteredPartsByCatalog = materialParts.filter(item => item.catalogueNumber && item.catalogueNumber.trim());
       this.isCatalogListFiltered = true;
     }
   }

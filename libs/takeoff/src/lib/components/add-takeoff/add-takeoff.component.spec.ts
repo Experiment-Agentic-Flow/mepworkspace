@@ -366,25 +366,38 @@ describe('AddTakeoffComponent', () => {
     });
 
     describe('filterMaterialPartsForCatalogNr() ', () => {
-      it('should filter parts with null catalogueNumber', () => {
+      it('should filter parts with null, undefined or whitespace catalogueNumber', () => {
         const materialParts: TakeoffPartView[] = [
           <any>{itemName: "LuckinsPipe", catalogueNumber : 'catalogNr1'},
-          <any>{itemName: "customItem", catalogueNumber : null},
+          <any>{itemName: "customItem1", catalogueNumber : null },
+          <any>{itemName: "customItem2", catalogueNumber : undefined},
+          <any>{itemName: "customItem3", catalogueNumber : "   "},
+          <any>{itemName: "customItem4", catalogueNumber : " "},
+          <any>{itemName: "customItem5", catalogueNumber : ""},
+          <any>{itemName: "customItem6", catalogueNumber : "catalog / 10"},
           <any>{itemName: "LuckinsBend", catalogueNumber : 'catalogNr2'},
         ];
-        component.filterMaterialPartsForCatalogNr(materialParts);
-        const expectedItems = materialParts.filter(item => item.catalogueNumber !== null);
+        const expectedItems = [
+          <any>{itemName: "LuckinsPipe", catalogueNumber : 'catalogNr1'},
+          <any>{itemName: "customItem6", catalogueNumber : "catalog / 10"},
+          <any>{itemName: "LuckinsBend", catalogueNumber : 'catalogNr2'},
+        ];
 
-        expect(component.filteredPartsByCatalog).toBeDefined();
+        component.filterMaterialPartsForCatalogNr(materialParts);
+
         expect(component.filteredPartsByCatalog.length).toEqual(expectedItems.length);
+        expect(component.filteredPartsByCatalog[0].catalogueNumber).toEqual(expectedItems[0].catalogueNumber);
+        expect(component.filteredPartsByCatalog[1].catalogueNumber).toEqual(expectedItems[1].catalogueNumber);
+        expect(component.filteredPartsByCatalog[2].catalogueNumber).toEqual(expectedItems[2].catalogueNumber);
+
         expect(component.isCatalogListFiltered).toBeTruthy();
       });
 
-      it('should not filter parts when materialParts is empty', () => {
-        component.filterMaterialPartsForCatalogNr(<any>[]);
+      it('should not filter parts when materialParts is undefined or empty', () => {
+        const materialParts: TakeoffPartView[] = [];
+        component.filterMaterialPartsForCatalogNr(materialParts);
 
-        expect(component.filteredPartsByCatalog).toBeDefined();
-        expect(component.filteredPartsByCatalog.length).toEqual(0);
+        expect(component.filteredPartsByCatalog.length).toEqual(materialParts.length);
         expect(component.isCatalogListFiltered).toBeFalsy();
       });
     });
