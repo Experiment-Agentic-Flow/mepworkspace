@@ -151,7 +151,6 @@ export class EstimateGridPage {
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
   editedTag = element(by.id('edited'));
   managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
-  setAsDefaultView = element(by.css("a[id='default']"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -234,8 +233,9 @@ export class EstimateGridPage {
     await this.clickAvailableViewsCombobox();
     await this.clickManageCurrentViewOption();
     try {
-      let result = await this.setAsDefaultOption.isEnabled();
-      if (result === true) {
+      const result = await this.setAsDefaultOption.getAttribute('class');
+
+      if (result !== 'dropdown-item useEllipses centerVertical disabled') {
         await this.setAsDefaultOption.click();
       }
     } catch (error) {}
@@ -2124,17 +2124,13 @@ export class EstimateGridPage {
     await browser.waitForAngular();
   }
 
-  public async clickSetAsDefaultViewOption() {
-    await this.setAsDefaultView.click();
-  }
-
-  public async isSetAsDefaultViewDisabled(): Promise<boolean> {
-    const result = await this.setAsDefaultView.getAttribute('class');
+  public async isSetAsDefaultViewOptionEnabled(): Promise<boolean> {
+    const result = await this.setAsDefaultOption.getAttribute('class');
 
     if (result === 'dropdown-item useEllipses centerVertical disabled') {
-      return true;
-    } else {
       return false;
+    } else {
+      return true;
     }
   }
 }
