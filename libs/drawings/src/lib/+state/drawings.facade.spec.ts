@@ -335,7 +335,7 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  it('should set alive to false when destoryed', () => {
+  it('should set alive to false when destroyed', () => {
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isSelectedEstimateImperial$ = of(true);
 
