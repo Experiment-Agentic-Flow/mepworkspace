@@ -1,4 +1,5 @@
 import { by, ElementFinder, browser, ElementArrayFinder, protractor } from "protractor";
+import { formatNumber } from "@angular/common";
 
 export class CommonGridsPage {
     private grid;
@@ -17,7 +18,7 @@ export class CommonGridsPage {
 
     //element finders
     private getGridCell(rowNumber: number, column: string): ElementFinder {
-        const rowIndex = rowNumber-1;
+        const rowIndex = rowNumber - 1;
         return this.grid.all(by.css('[data-test-field="' + column + '"]')).get(rowIndex);
     }
 
@@ -25,9 +26,9 @@ export class CommonGridsPage {
         return this.grid.all(by.css('tr[class^="dx-row dx-data-row"]'));
     }
 
-    private getRequiredRow(rowNumber: number): ElementFinder { 
-        const rowIndex = rowNumber-1;
-        return this.getAllDataRowsInGrid().get(rowIndex); 
+    private getRequiredRow(rowNumber: number): ElementFinder {
+        const rowIndex = rowNumber - 1;
+        return this.getAllDataRowsInGrid().get(rowIndex);
     }
     private getColumnIndex(column: string): number {
         return Object.keys(this.columns).map(key => this.columns[key]).indexOf(column);
@@ -37,7 +38,7 @@ export class CommonGridsPage {
         return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('[class^="dx-show-invalid-badge"]')).element(by.css('input[class="dx-texteditor-input"]'));
     }
     private getDeleteButton(rowNumber: number): ElementFinder {
-        return this.getRequiredRow(rowNumber).element(by.id(''+this.deleteButtonId));
+        return this.getRequiredRow(rowNumber).element(by.id('' + this.deleteButtonId));
     }
 
     //grid cell functions
@@ -59,7 +60,7 @@ export class CommonGridsPage {
         if (gridInputBoxDisplayed === false) {
             await this.clickGridCell(rowNumber, column);
         }
-        await this.getGridCellInputBox(rowNumber, column).sendKeys(value);
+        await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',',''));
     }
 
     async tabToNextCell(rowNumber: number, column): Promise<void> {
@@ -69,8 +70,19 @@ export class CommonGridsPage {
     async acceptNewGridValueUsingEnterKey(rowNumber: number, column): Promise<void> {
         await this.getGridCellInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
     }
+    
+    async enterNewVaueInMultipleGridCells(rowNumber: number, columns: string[], values: string[]): Promise<void> {
+        for (let i = 0; i <= columns.length-1; i++) {
+            await this.enterNewValueInGridCell(rowNumber, columns[i], values[i]);
+            if (i === values.length - 1) {
+                await this.acceptNewGridValueUsingEnterKey(rowNumber, columns[i]);
+            } else {
+                await this.tabToNextCell(rowNumber, columns[i]);
+            }
+        }
+    }
 
-    //adding, deleteing rows 
+    //adding, deleteing row
     async addNewRow(values: string[], readOnlyColumns: string[]): Promise<void> {
         await this.addButton.click();
         const keys = Object.keys(this.columns);
@@ -83,28 +95,13 @@ export class CommonGridsPage {
                 await this.tabToNextCell(1, this.columns[keys[colNumber]]);
             }
             if (readOnlyColumns.includes(this.columns[keys[colNumber]])) {
-                colNumber = colNumber+1;
+                colNumber = colNumber + 1;
             }
-        }
-    }
-
-    async addMultipleRows(noOfRows: number, values: string[][], readOnlyColumns: string[]): Promise<void> {
-        for (let i = 0; i <= noOfRows - 1; i++) {
-            await this.addNewRow(values[i], readOnlyColumns);
         }
     }
 
     async deleteRow(rowNumber: number): Promise<void> {
         await this.getDeleteButton(rowNumber).click();
-    }
-
-    async deleteMultipleRows(rowNumbers: number[]): Promise<void> {
-        let noOfRowsDeleted = 0;
-
-        for (let i = 0; i <= rowNumbers.length - 1; i++) {
-          await this.deleteRow(rowNumbers[i-noOfRowsDeleted]);
-          noOfRowsDeleted++;
-        }
     }
 
     //validation functions
@@ -125,6 +122,32 @@ export class CommonGridsPage {
         }
         return allCellValues;
     }
-  
+
+    //calculation functions
+    async calculateTotalCost(totalColumn: string): Promise<string> {
+        let totalCost = 0;
+        const noOfRows = await this.getNumberOfAllDataRows();
+        for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+            const rowTotal = await this.getValueInGridCell(rowNumber, totalColumn);
+            totalCost = parseFloat(rowTotal.replace(',', '')) + totalCost;
+        }
+        return formatNumber(totalCost, '' + browser.params.login.browserLocale, '1.2-2');
+    }
+
+    async calculateInitialCost(subTotalColumn: string): Promise<string> {
+        let initialCost = 0;
+        const noOfRows = await this.getNumberOfAllDataRows();
+        for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+            const rowSubTotal = await this.getValueInGridCell(rowNumber, subTotalColumn);
+            initialCost = parseFloat(rowSubTotal.replace(',', '')) + initialCost;
+        }
+        return formatNumber(initialCost, '' + browser.params.login.browserLocale, '1.2-2');
+    }
+
+    async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {
+        const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
+        return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
+    }
+
 }
 
