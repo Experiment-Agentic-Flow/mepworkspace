@@ -124,9 +124,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           wt =>
             wt.parentWorkBreakDownTypeId == null &&
             // Include all estimate WBSes for now; project-specific only in the future
-            // Commented out estimate type for 6/29 release to staging
-            // BP team: Please use feature flag when picking up Estimate WBS story
-            wt.wbsTypeClient == WbsTypeClients.system //|| wt.wbsTypeClient == WbsTypeClients.estimate
+            wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate
         );
         this.allWbsTypes = allWbsTypes;
 
