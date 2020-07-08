@@ -145,6 +145,7 @@
             <estimate-info
               *ngSwitchCase="'estimateInfo'"
               [estimate]="estimate"
+              [sidePanelVisible]="sidePanel.isVisible"
               (updated)="updateEstimate($event)"
             ></estimate-info>
 

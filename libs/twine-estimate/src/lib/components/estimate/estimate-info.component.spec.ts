@@ -86,11 +86,11 @@ describe(EstimateInfoComponent.name, () => {
         component.unitSearchProvider.setItems([u1, u2]);
 
         component.unitLogic.value = 'sqft';
-        component.onSuggestionEntered('');
+        component.onSuggestionEntered(undefined);
         expect(component.estimate.info.projectUnit).toBe('sqft');
 
         component.unitLogic.value = 'aaa';
-        component.onSuggestionEntered('');
+        component.onSuggestionEntered(undefined);
         expect(component.unitLogic.hasError).toBeTruthy();
     });
 });
