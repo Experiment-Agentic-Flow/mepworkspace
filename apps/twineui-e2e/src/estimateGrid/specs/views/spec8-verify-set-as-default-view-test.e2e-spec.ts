@@ -15,6 +15,8 @@ const naviageToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
 const jsonEstimateGridData = require('../../testData/data.json');
 
+let viewWithEditedTag: string;
+
 describe('Verify Manage Current View Options', () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -24,6 +26,10 @@ describe('Verify Manage Current View Options', () => {
     await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
     await estimateGridPage.clickManageGroupSort();
     await estimateGridPage.turnOnOrOffGroupByToggle(0);
+    await estimateGridPage.saveCurrentViewAs();
+    await estimateGridPage.clickManageGroupSort();
+    await estimateGridPage.turnOnOrOffGroupByToggle(0);
+    viewWithEditedTag = await estimateGridPage.getAvailableViewsComboboxSelectedValue();
   });
 
   afterAll(async () => {
@@ -37,7 +43,7 @@ describe('Verify Manage Current View Options', () => {
     await estimateGridPage.saveCurrentViewAs();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await naviageToAnEstimateUtil.navigateToAnEstimate(0);
-    expect(await estimateGridPage.getAvailableViewsComboboxSelectedValue()).toBe(jsonEstimateGridData.availableViews.twineViews[0]);
+    expect(await estimateGridPage.getAvailableViewsComboboxSelectedValue()).toBe(viewWithEditedTag);
   });
 
   it('Test02 - The user should be able to change the default view', async () => {
