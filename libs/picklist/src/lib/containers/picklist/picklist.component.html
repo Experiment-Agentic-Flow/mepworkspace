@@ -26,7 +26,8 @@
             <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)"
               (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
               (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid"
-              [nextAvailableColor]="nextAvailableColor" [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy">
+              [nextAvailableColor]="nextAvailableColor" [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy"
+              [estimateIndustry]="selectedEstimate ? selectedEstimate.industry : null">
             </mep-systemhost>
           </div>
 
@@ -36,7 +37,7 @@
               mepBusyPosition="centre" [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy"
               (isUpdating)="onUpdating($event)" (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)"
               (saveSystem)="onSaveSystem($event)" (moveScheduleItems)="onMoveScheduleItems($event)"
-              [selectedScheduleItems]="selectedScheduleItems">
+              [selectedScheduleItems]="selectedScheduleItems" [estimateIndustry]="selectedEstimate ? selectedEstimate.industry : null">
             </mep-systemhostlist>
           </div>
         </div>
