@@ -152,8 +152,10 @@ exports.config = {
       customerId: process.env.E2E_USER_CUSTOMER_ID,
       customerName: process.env.E2E_USER_CUSTOMER_NAME,
       customerName1: process.env.E2E_USER_CUSTOMER_NAME1,
-      browserLocale: process.env.E2E_BROWSER_LOCALE,
-      currencyLocale: process.env.E2E_CURRENCY_LOCALE
+      browserLocale:process.env.E2E_BROWSER_LOCALE,
+      currencyLocale: process.env.E2E_CURRENCY_LOCALE,
+      region: process.env.E2E_COMPANY_REGION,
+      currency: process.env.E2E_CURRENCY,
     },
     regionLogin: {
       email: process.env.E2E_REGION_EMAIL,
