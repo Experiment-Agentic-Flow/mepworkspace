@@ -11,6 +11,7 @@ import { WbsTypeClients, SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twin
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Estimate } from '../../spreadsheet/data/Estimate';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs',
@@ -29,7 +30,8 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   constructor(
     private translation: TranslocoService,
     private systemWbsesFacade: SystemwbsesFacade,
-    private readonly _snackbarService: SnackbarService
+    private readonly _snackbarService: SnackbarService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -95,5 +97,10 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     messageType = SnackbarEntryMessageType.Success
   ) {
     this._snackbarService.show('WBS Type', messageType, messageId, actionType);
+  }
+
+  navigateToWBSPage(id:string){
+    this.systemWbsesFacade.clearSelectedWbsTypes();
+    this.router.navigate([`/wbs/${id}`])
   }
 }
