@@ -1,9 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
-const navigateToCTT = new NavigateToCTT();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const costTypeTablePage = new CostTypeTablePage();
 const systemLevelTablePage = new SystemLevelTablePage();
 
@@ -11,7 +11,7 @@ describe("Add new cost category row", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await costTypeTablePage.clickAddButton();
   });
 

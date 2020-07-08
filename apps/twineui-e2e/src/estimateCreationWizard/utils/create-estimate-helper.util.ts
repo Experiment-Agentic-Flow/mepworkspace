@@ -32,9 +32,9 @@ export class CreateEstimateUtil {
     });
   }
 
-  public async createMultipleEstimates(): Promise<string[]> {
+  public async createMultipleEstimates(numberOfEstimates: number = 3): Promise<string[]> {
     EstimateCreationGlobals.newlyCreatedEstimatesList = await [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < numberOfEstimates; i++) {
       await estimateLandingPage.clickCreateEstimateButton();
       await estimateCreationPage.getEstimateName();
       await EstimateCreationGlobals.newlyCreatedEstimatesList.push(EstimateCreationGlobals.estimateName);

@@ -1,10 +1,13 @@
 import { element, by, browser, protractor, promise } from "protractor";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { pageScrollTop } from "../../common/utils/page-scroll-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { async } from "q";
+import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
+
+const systemLevelTablePage = new SystemLevelTablePage();
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonUnitsTableData = require('../testData/data.json');
@@ -79,8 +82,8 @@ export class UnitsTablePage {
   };
 
   public async clickBreadcrumb() {
-    await browser.sleep(3000);
     await this.breadcrumb.click();
+    await browserWaitUntilElementIsClickable(systemLevelTablePage.newTablebutton, UnitsTablePage.timeout);
   };
 
   public async getUnitsNameList(): Promise<any> {

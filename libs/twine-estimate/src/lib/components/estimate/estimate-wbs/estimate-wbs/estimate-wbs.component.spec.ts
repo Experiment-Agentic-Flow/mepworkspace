@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsComponent } from './estimate-wbs.component';
-import { MoreMenuComponent, PrimaryButtonComponent } from '@hcworkspace/twine-libraries';
+import { MoreMenuComponent, PrimaryButtonComponent, SnackbarEntryActionType, SnackbarEntryMessageType } from '@hcworkspace/twine-libraries';
 import { of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
@@ -60,7 +60,7 @@ describe('EstimateWbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should check ngOnInit - AllSystemWbses', () => {
+  it('should check ngOnInit - AllSystemWbses, delete wbstype', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     let wbses = [];
     let wbs = new WbsTypeDto();
@@ -78,6 +78,16 @@ describe('EstimateWbsComponent', () => {
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.ngOnInit();
     expect(component.allEstimateWbsTypes.length).toBe(1);
+
+    const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
+    component.moreClicked('delete', wbses[1]);
+    expect(spy).toHaveBeenCalled();
+
+    const spy1 = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
+    spy1.and.returnValue(of(wbses[1].id));
+    spyOn(component, 'showSnackbar');
+    component.ngOnInit();
+    expect(component.showSnackbar).toHaveBeenCalled();
   });
 
   it('should check else part of ngOnInit - AllSystemWbses', () => {
@@ -99,6 +109,29 @@ describe('EstimateWbsComponent', () => {
     component.onOpenSidePanel();
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
-  })
+  });
+
+  it('should show the snackbar', () => {
+    component.showSnackbar('snackbar', SnackbarEntryActionType.None);
+    fixture.detectChanges();
+    expect(component.showSnackbar).toBeTruthy();
+
+    component.showSnackbar('snackbar', SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+    expect(component.showSnackbar).toBeTruthy();
+
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
+    spy.and.returnValue(of(undefined));
+    spyOn(component, 'showSnackbar');
+    component.ngOnInit();
+    expect(component.showSnackbar).not.toHaveBeenCalled();
+  });
+
+  it('else part of more clicked', () => {
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
+    component.moreClicked('undefined', undefined);
+    expect(spy).not.toHaveBeenCalled();
+  });
   
 });

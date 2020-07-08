@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
-import { SystemwbsesFacade, WbsItemsFacade, CostLibraryService, JsonPatch } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsItemsFacade, CostLibraryService, JsonPatch, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { Key } from '@grapecity/wijmo';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -28,6 +28,8 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   wbsType: WbsTypeVM;
   wbsHierarchies: WbsTypeVM[] = [];
+  estimateWbs = false;
+
   @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {
     if (value != null) {
       this.loadWbsSettingsData(value, false);
@@ -39,6 +41,10 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     this.wbsHierarchies = value.wbsHierarchies;
     this.lastModified = value.lastModified;
     this.lastModifiedBy = value.lastModifiedBy;
+
+    if (this.wbsType.wbsTypeClient == WbsTypeClients.estimate) {
+      this.estimateWbs = true;
+    } 
 
     if (this.wbsType && this.wbsType.name) {
       this.name.setInitialValue(this.wbsType.name);
