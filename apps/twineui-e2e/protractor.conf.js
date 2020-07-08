@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'bharathkumar_subramani+auto@trimble.com',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -250,7 +250,7 @@ exports.config = {
         // './src/**/specs/views/spec5-verify-manage-current-view-options-test.e2e-spec.ts',
         // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
         // './src/**/specs/views/spec7-manage-current-view-save-options-test.e2e-spec.ts'
-        './src/**/specs/views/spec6-verify-set-as-default-view-test.e2e-spec.ts'
+        './src/**/specs/views/spec8-verify-set-as-default-view-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
