@@ -124,7 +124,7 @@ describe('Verify currency across application', () => {
     expect(await closeoutSubContractorsPage.getProjectTotal()).toContain(locale.currency);
   });
 
-  it('Test010 Ensure '+regionLocale+ ' UK currency in Tender - Final Pricing', async () => {
+  it('Test010 Ensure '+regionLocale+ ' currency in Tender - Final Pricing', async () => {
     await closeoutPage.clickFinalPricingTab();
     expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(locale.currency);
     expect(await closeoutFinalPricingPage.getLaborSubTotal()).toContain(locale.currency);

@@ -420,7 +420,7 @@ export class WBSItemsPage {
 
   public async clickTableSharingToggle() {
     await this.tableSharingToggle.click();
-    await browser.sleep(2000);
+    await browser.sleep(1000);
   };
 
   public async clickWBSItemCode(indexNumber: number) {
@@ -596,7 +596,6 @@ export class WBSItemsPage {
 
   public async clickWBSHierarchyMoreDeleteOption(indexNumber: number) {
     const result = await this.moreMenu.get(indexNumber).isDisplayed();
-    await console.log(result);
     if (result === false) {
       await this.clickWBSHierarchyMoreButton(indexNumber);
     }

@@ -158,26 +158,7 @@ exports.config = {
         // './src/**/specs/settingsPanel/spec14-unable-to-disable-multi-dimensional-pricing-modal-test.e2e-spec.ts',
         // './src/**/specs/settingsPanel/spec15-settings-panel-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
         // './src/**/specs/settingsPanel/spec16-settings-panel-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
-
-        /***************************** CL Settings Panel Row *****************************/
-        // './src/**/specs/settingsPanel/spec1-blank-cl-name-settings-panel-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec2-cl-name-settings-panel-min-length-validation-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec3-cl-name-settings-panel-max-length-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec4-cl-name-settings-panel-allowed-characters-validations-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec5-duplicate-cl-name-settings-panel-validations-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec6-edit-cl-name-settings-panel-validations-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec7-settings-panel-toggle-validations-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec8-cost-center-modal-validation-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec9-cost-center-modal-ok-buttons-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec10-cost-center-remove-modal-validation-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec11-cost-center-remove-modal-remove-button-validation-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec12-wbs-remove-modal-validation-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec13-wbs-remove-modal-remove-button-validation-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec14-unable-to-disable-multi-dimensional-pricing-modal-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec15-settings-panel-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec16-settings-panel-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
-        // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts'
+        // './src/**/specs/settingsPanel/spec17-settings-panel-max-length-editing-cost-center-test.e2e-spec.ts',
 
         /***************************** CL Cost Tab / Cost center chips *****************************/
         // './src/**/specs/costTypeTab/spec1-cost-center-container-default-state-validation-test.e2e-spec.ts',
@@ -210,25 +191,9 @@ exports.config = {
         // "./src/**/spec7-blank-project-size-test.e2e-spec.ts",
         // "./src/**/spec8-estimate-project-size-min&max-length-test.e2e-spec.ts",
         // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
-        // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts"
-        // './src/**/spec8-estimate-delete-undo-validations-test.e2e-spec.ts',
-        // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
-        // './src/**/spec6-estimate-delete-cofirmation-modal-test.e2e-spec.ts',
-        // './src/**/specs/spec1-add-item-button-test.e2e-spec.ts',
-        // './src/**/specs/spec2-blank-item-code-test.e2e-spec.ts',
-        // './src/**/specs/spec3-add-new-item-test.e2e-spec.ts',
-        // './src/**/specs/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec10-item-units-combobox-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec12-item-more-button-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec13-item-delete-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec14-item-undo-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
+        // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts",
+        // './src/**/spec11-create-button-validations-test.e2e-spec.ts'
+        
 
         /***************************** Add Item To Estimate Dialog *****************************/
         // './src/**/specs/addEstimateItemDialog/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
@@ -258,6 +223,7 @@ exports.config = {
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
         // './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
+        // './src/**/specs/grid/spec8-hide-unhide-est-grid-column-test.e2e-spec.ts',
 
         /***************************** Insert Column *****************************/
 
@@ -281,7 +247,9 @@ exports.config = {
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
-        // './src/**/specs/views/spec5-verify-manage-current-views-options-test.e2e-spec.ts',
+        // './src/**/specs/views/spec5-verify-manage-current-view-options-test.e2e-spec.ts',
+        // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
+        // './src/**/specs/views/spec7-manage-current-view-save-options-test.e2e-spec.ts'
         './src/**/specs/views/spec6-verify-set-as-default-view-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
