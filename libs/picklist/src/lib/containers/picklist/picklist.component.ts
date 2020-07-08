@@ -1,4 +1,5 @@
 import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map, distinctUntilChanged, mapTo } from 'rxjs/operators';
@@ -8,6 +9,7 @@ import { PicklistNavigationService } from '../../application-services/picklist-n
 import { Router } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-picklist',
@@ -26,9 +28,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
   hasUnassignedScheduleItems: boolean;
 
   selectedScheduleItems: PickListSetupViewModel[];
+  selectedEstimate: EstimateViewModel;
 
   constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
-    private scheduleItemsFacade: ScheduleItemsFacade) {
+    private scheduleItemsFacade: ScheduleItemsFacade, private estimateFacade: EstimatesFacade) {
 
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
@@ -68,6 +71,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
     this.scheduleItemsFacade.unassignedScheduleItems$.pipe(takeWhile( () => this.alive)).subscribe(list => {
       this.hasUnassignedScheduleItems = list.length > 0 ? true : false;
+    });
+
+    this.estimateFacade.selectedEstimates$.pipe(takeWhile( () => this.alive)).subscribe(estimate => {
+      this.selectedEstimate = estimate;
     })
   }
 

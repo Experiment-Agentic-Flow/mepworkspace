@@ -5,9 +5,9 @@ import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { protractor } from "protractor/built/ptor";
 import { browser } from "protractor";
-import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
-const navigateToCTT = new NavigateToCTT();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 const createNewLibraryUtil = new CreateNewLibraryUtil();
@@ -18,10 +18,10 @@ describe("Edit the cost category name which is in use by a CL item", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await costTypeTablePage.deleteAllExistingCostCategory();
     await createNewLibraryUtil.createNewCostCategoryAndAssignItToACLItem();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
   });
 
   beforeEach(async () => {

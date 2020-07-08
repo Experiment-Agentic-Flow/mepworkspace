@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHandler, HttpHeaders } from '@angular/common/http';
 import { combineLatest, Observable } from 'rxjs';
-import { switchMap, take, filter, map } from 'rxjs/operators';
+import { switchMap, take, map } from 'rxjs/operators';
 import { UKSettings } from '@hcworkspace/data-models/estimate-models';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -24,7 +24,7 @@ export class LuckinsHttpClientService extends HttpClient {
       switchMap((luckinsHeader: any) => {
         options.headers = new HttpHeaders({ ...(options.headers || {}), ...{ 'Content-Type': 'application/json' }, ...luckinsHeader });
         return super.request(method, url, options);
-       })
+      })
     );
   }
 
