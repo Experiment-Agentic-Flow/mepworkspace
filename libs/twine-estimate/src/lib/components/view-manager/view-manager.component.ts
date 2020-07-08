@@ -411,7 +411,9 @@ export class ViewManagerComponent extends BaseDropdown {
 
   onSearchCleared() {
     this.isSearching = false;
-    this.items.forEach(it => (it.visible = true));
+    if (this.items) {
+      this.items.forEach(it => (it.visible = true));
+    }
   }
 
   toggleMenu() {
