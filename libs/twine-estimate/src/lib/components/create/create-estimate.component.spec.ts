@@ -32,8 +32,8 @@ describe('CreateEstimateComponent', () => {
 
     const estimatesFacadeStub = <any>{
       get allEstimates$() { return of(null); },
-      get error$() { return of(null); },
-      get createdEstimate$() { return of(null); },
+      get error$() { return of(undefined); },
+      get createdEstimate$() { return of(undefined); },
       loadAll() { },
       clearEstimatesState() { },
       createEstimate() { }
