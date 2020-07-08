@@ -4,9 +4,11 @@ import { SystemLevelTablePage } from "../pages/system-level-table.page";
 import { CostTypeTablePage } from "../../costTypeTable/pages/cost-type-table.page";
 import { browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../utils/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const jsonCostTypeTableData = require('../../costTypeTable/testData/data.json');
 
@@ -17,7 +19,6 @@ describe("Cost Type Table navigation from System Tables", () => {
     await systemLevelTablePage.expandUnits();
     await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.expandCostTypes();
-
   });
 
   afterAll(async () => {
@@ -27,7 +28,7 @@ describe("Cost Type Table navigation from System Tables", () => {
   });
 
   it("Test01 - Clicking the Cost Type Table submenu should take the user to the Cost Type Table page", async () => {
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     expect(await costTypeTablePage.getCostTypeTableNameFromBreadcrumb()).toBe(jsonCostTypeTableData.expectedText.breadcrumbCTTableName);
   });
 
@@ -58,11 +59,6 @@ describe("Cost Type Table navigation from System Tables", () => {
   it("Test07 - Expanding the Units header row should not collapse the Cost Types header row which is in the expanded state", async () => {
     await systemLevelTablePage.expandUnits();
     expect(await systemLevelTablePage.isCostTypeTableSubmenuDisplayed()).toBe(true);
-  });
- 
-  it("Test05 - User should still stay in the current page on refreshing the application", async () => {
-    await browser.refresh();
-    expect(await systemLevelTablePage.isCostTypeTableSubmenuDisplayed()).toBe(false);
   });
 
 });
