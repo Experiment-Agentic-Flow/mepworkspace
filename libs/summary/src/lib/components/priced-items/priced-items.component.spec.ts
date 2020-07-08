@@ -1852,7 +1852,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const articleNumberVisible = fixture.debugElement.query(By.css('.articleNr')).attributes['ng-reflect-visible'];
+    const articleNumberVisible = fixture.debugElement.query(By.css('.catalogueNumber')).attributes['ng-reflect-visible'];
 
     expect(articleNumberVisible).toEqual('false');
   });
@@ -1865,7 +1865,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const articleNumberVisible = fixture.debugElement.query(By.css('.articleNr')).attributes['ng-reflect-visible'];
+    const articleNumberVisible = fixture.debugElement.query(By.css('.catalogueNumber')).attributes['ng-reflect-visible'];
 
     expect(articleNumberVisible).toEqual('true');
   });
