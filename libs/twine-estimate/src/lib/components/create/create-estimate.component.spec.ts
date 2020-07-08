@@ -198,13 +198,15 @@ describe('CreateEstimateComponent', () => {
     expect(component.creating).toBeFalsy();
     expect(routerSpy).toHaveBeenCalled();
 
+    let units= new  UnitOfMeasureAndMetadata();
     let unit = new UnitDto();
     unit.unit = "sqft";
     let allUnitOfMeasureAndMetadata = [new UnitDto(), unit]
-    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(allUnitOfMeasureAndMetadata));
+    units.uom = allUnitOfMeasureAndMetadata;
+    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
     component.ngOnInit();
     component.onSuggestionEntered('test');
-    expect(component.unitLogic.errorCode).toBe('noMatchesFound');
+    expect(component.unitLogic.errorCode).toBe('');
   });
 
   it('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => {
