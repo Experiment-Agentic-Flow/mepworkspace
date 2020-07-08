@@ -47,6 +47,26 @@ export class RentalEquipmentGrid extends CommonGridsPage {
         return super.addNewRow(values, [USGridColumns.RentalRate, USGridColumns.Markup]);
     }
   }
+
+  async calculateTotalEquipmentCost(totalColumn: string): Promise<string> {
+    let totalCost = 0;
+    const noOfRows = await this.getNumberOfAllDataRows();
+    for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+      const rowTotal = await this.getValueInGridCell(rowNumber, totalColumn);
+      totalCost = parseFloat(rowTotal.replace(',', '')) + totalCost;
+    }
+    return formatNumber(totalCost, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+
+  async calculateEquipmentInitialCost(subTotalColumn: string): Promise<string> {
+    let initialCost = 0;
+    const noOfRows = await this.getNumberOfAllDataRows();
+    for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+      const rowSubTotal = await this.getValueInGridCell(rowNumber, subTotalColumn);
+      initialCost = parseFloat(rowSubTotal.replace(',', '')) + initialCost;
+    }
+    return formatNumber(initialCost, '' + browser.params.login.browserLocale, '1.2-2');
+  }
 }
 export class CloseoutRentalEquipmentPage {
   get grid(): RentalEquipmentGrid {
@@ -63,7 +83,7 @@ export class CloseoutRentalEquipmentPage {
   equipmentInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
- 
+
 
   async getEquipmentInitialCost(): Promise<string> {
     return await this.equipmentInitialCost.getText();
@@ -75,5 +95,10 @@ export class CloseoutRentalEquipmentPage {
 
   async getProjectTotal(): Promise<string> {
     return await this.projectTotal.getText();
+  }
+
+  async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {
+    const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
+    return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
   }
 }; 
