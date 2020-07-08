@@ -17,7 +17,7 @@ import { Observable } from 'rxjs';
 import { take, map } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-product-details',
+  selector: 'hcworkspace-product-details',
   templateUrl: './product-details.component.html',
   styleUrls: ['./product-details.component.scss']
 })

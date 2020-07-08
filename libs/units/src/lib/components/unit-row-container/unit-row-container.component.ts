@@ -6,11 +6,18 @@ import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { EditingUnitRow } from '../../models/units-model';
-import { UnitType as UnitTypeVM } from 'libs/units/src/lib/models/viewmodel/unittype';
-import { BsBaseItem, TextInputComponent, DropdownItem, SnackbarService, MoreKeys, SnackbarEntryActionType } from '@hcworkspace/twine-libraries';
-import { UnitSystem as UnitSystemVM } from 'libs/units/src/lib/models/viewmodel/unitsystem';
-import { UnitOfMeasureToFrom } from 'libs/units/src/lib/models/viewmodel/unit';
-import { Unit as UnitVM } from 'libs/units/src/lib/models/viewmodel/unit';
+import { UnitType as UnitTypeVM } from '../../models/viewmodel/unittype';
+import {
+  BsBaseItem,
+  TextInputComponent,
+  DropdownItem,
+  SnackbarService,
+  MoreKeys,
+  SnackbarEntryActionType
+} from '@hcworkspace/twine-libraries';
+import { UnitSystem as UnitSystemVM } from '../../models/viewmodel/unitsystem';
+import { UnitOfMeasureToFrom } from '../../models/viewmodel/unit';
+import { Unit as UnitVM } from '../../models/viewmodel/unit';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -125,7 +132,7 @@ export class UnitRowContainerComponent implements OnInit {
     private unitsFacade: UnitsFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -241,10 +248,11 @@ export class UnitRowContainerComponent implements OnInit {
         patch.replace('unitSystemId', unit.unitSystemId);
       }
 
-      if (unit.defaultConversionUnitID !== unit.unit.defaultConversionUnitID) {
-        patch.replace('defaultConversionUnitID', unit.defaultConversionUnitID);
+      if (unit.defaultConversionUnitID !== undefined) {
+        if (unit.defaultConversionUnitID !== unit.unit.defaultConversionUnitID) {
+          patch.replace('defaultConversionUnitID', unit.defaultConversionUnitID);
+        }
       }
-
       let definition = this.getDefinition(unit);
 
       if (definition !== unit.unit.definition) {
@@ -311,8 +319,7 @@ export class UnitRowContainerComponent implements OnInit {
     if (EditingUnitRow.splitAlias(this.unit.aliases).indexOf(this.unit.unitText) > -1) {
       this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
       return false;
-    }
-    else {
+    } else {
       if (this.unit.aliasesLogic.errorCode === 'unitAliasAlreadyExists') {
         this.unit.aliasesLogic.errorCode = '';
       }

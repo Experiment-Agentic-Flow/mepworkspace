@@ -15,7 +15,8 @@ describe('TicksheetService', () => {
   const config: PersistConfig = <any>{};
 
   const licenseFacadeStub = <any>{
-    isEUContent$: of()
+    isCHLicenseFlag$: of(),
+    isUkLicenseFlag$: of()
   }
 
   const logsFacade: LogsFacade = <any>{
@@ -90,9 +91,10 @@ describe('TicksheetService', () => {
   });
 
   describe('getFlatSystems()', () => {
-    it('should call getFlatSystems() and httpClient get with correct URL.', () => {
+    it('should call getFlatSystems() and httpClient get with correct URL and UK discriminator.', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isEUContent$ = of(true);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isCHLicenseFlag$ = of(false);
 
       const service: TicksheetService = TestBed.get(TicksheetService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
@@ -111,15 +113,108 @@ describe('TicksheetService', () => {
       expect(testRequest.request.url).toEqual(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
     });
 
-    it('should return an observable that emits the result.', () => {
+    it('should call getFlatSystems() and httpClient get with correct URL and US discriminator.', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isEUContent$ = of(true);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+
+      const service: TicksheetService = TestBed.get(TicksheetService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+      const discriminator = Discriminator.US;
+      config.systemURI = 'https://systems';
+
+      const result = service.getFlatSystems(estimateId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+    });
+
+    it('should call getFlatSystems() and httpClient get with correct URL and CH discriminator.', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(true);
+
+      const service: TicksheetService = TestBed.get(TicksheetService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+      const discriminator = Discriminator.CH;
+      config.systemURI = 'https://systems';
+
+      const result = service.getFlatSystems(estimateId);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+    });
+
+    it('should return an observable that emits the result for UK discriminator.', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isCHLicenseFlag$ = of(false);
 
       const service: TicksheetService = TestBed.get(TicksheetService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const estimateId: string = 'estimateId';
       const discriminator = Discriminator.UK;
+      config.systemURI = 'https://systems';
+
+      let resultSystems: FlatSystemsView[];
+      const result = service.getFlatSystems(estimateId);
+      expect(result).toBeTruthy();
+      result.subscribe(result => resultSystems = result);
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+      const expected: FlatSystemsView[] = [<any>{ id: '1234' }];
+      testRequest.flush(expected);
+
+      expect(resultSystems).toEqual(expected);
+    });
+
+    it('should return an observable that emits the result for US discriminator.', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+
+      const service: TicksheetService = TestBed.get(TicksheetService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+      const discriminator = Discriminator.US;
+      config.systemURI = 'https://systems';
+
+      let resultSystems: FlatSystemsView[];
+      const result = service.getFlatSystems(estimateId);
+      expect(result).toBeTruthy();
+      result.subscribe(result => resultSystems = result);
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/listflattenedsystems/' + estimateId + '/' + discriminator);
+      const expected: FlatSystemsView[] = [<any>{ id: '1234' }];
+      testRequest.flush(expected);
+
+      expect(resultSystems).toEqual(expected);
+    });
+
+    it('should return an observable that emits the result for CH discriminator.', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(true);
+
+      const service: TicksheetService = TestBed.get(TicksheetService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const estimateId: string = 'estimateId';
+      const discriminator = Discriminator.CH;
       config.systemURI = 'https://systems';
 
       let resultSystems: FlatSystemsView[];

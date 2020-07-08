@@ -1,0 +1,25 @@
+import { Observable } from "rxjs";
+import { Inject, Injectable } from "@angular/core";
+import { LuckinsConfig } from "../config/luckins.config";
+import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/luckins/data-access";
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class LuckinsSetupService {
+  constructor(
+    @Inject(LuckinsConfig) private config: LuckinsConfig,
+    private luckinsHttpClient: LuckinsHttpClientService,
+  ) {}
+
+  createCustomer(customerName: string): Observable<string> {
+    return this.luckinsHttpClient
+      .post<string>(this.config.luckinsURI + '/luckins/customer', JSON.stringify(customerName), { responseType: 'text' as 'json' })
+  }
+
+  createContractManagementDb(): Observable<any> {
+    return this.luckinsHttpClient
+    .post<any>(this.config.contractManagementURI + '/createdatabase', null)
+  }
+}

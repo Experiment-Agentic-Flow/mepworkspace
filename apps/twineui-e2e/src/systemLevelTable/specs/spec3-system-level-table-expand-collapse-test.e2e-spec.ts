@@ -20,7 +20,6 @@ describe("System Level Table expand/collapse validations", () => {
   });
 
   it("Test01 - Clicking the expand/collapse icon on the Cost Types header row should expand the cost types row", async () => {
-    await browser.sleep(3000);
     await systemLevelTablePage.expandCostTypes();
     expect(await systemLevelTablePage.isCostTypesRowExpanded()).toBe(true);
   });

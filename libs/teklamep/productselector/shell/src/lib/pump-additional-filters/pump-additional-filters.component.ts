@@ -5,7 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'app-pump-additional-filters',
+  selector: 'hcworkspace-pump-additional-filters',
   templateUrl: './pump-additional-filters.component.html',
   styleUrls: []
 })

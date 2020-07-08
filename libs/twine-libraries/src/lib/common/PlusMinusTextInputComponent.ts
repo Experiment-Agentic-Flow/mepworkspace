@@ -65,14 +65,16 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         if (this.textInput.validatorKey == undefined) {
             this.textInput.validatorKey = () => {
-                const res = this.textInput.value.isInt();
-                if (!res) {
-                    this.textInput.errorCode = "fieldMustBeNumeric";
+                if (this.textInput.value.trim().length > 0) {
+                  const res = this.textInput.value.isInt();
+                  if (!res) {
+                    this.textInput.errorCode = 'fieldMustBeNumeric';
                     return false;
-                }
+                  }
 
-                this.textInput.errorCode = "";
-                return true;
+                  this.textInput.errorCode = '';
+                  return true;
+                }
             };
         }
 
