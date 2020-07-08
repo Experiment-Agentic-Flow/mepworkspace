@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
 import { CreateEstimateComponent } from './create-estimate.component';
-import { UnitDto } from '@hcworkspace/twine-persist';
+import { UnitDto, UnitOfMeasureAndMetadata } from '@hcworkspace/twine-persist';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AuthFacade } from '@hcworkspace/persist';
 import { MEPEstimateDto, EstimatesFacade, UnitsFacade, EstimateError, TwinePersistConfigService, CreateMEPEstimateDto } from '@hcworkspace/twine-persist';
@@ -216,11 +216,13 @@ describe('CreateEstimateComponent', () => {
     component.ngOnInit();
     expect(createErrorSpy).toHaveBeenCalled();
     fixture.detectChanges();
-
+    
+    let units= new  UnitOfMeasureAndMetadata();
     let unit = new UnitDto();
     unit.unit = "m";
     let allUnitOfMeasureAndMetadata = [new UnitDto(), unit]
-    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(allUnitOfMeasureAndMetadata));
+    units.uom = allUnitOfMeasureAndMetadata;
+    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
     spyOn(component.unitSearchProvider,'findItem').and.returnValue(undefined);
     component.ngOnInit();
     component.onSuggestionEntered('test');
