@@ -23,7 +23,7 @@
     <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
         <div [class]="(isUKLicense$ | async) ? 'add-takeoff-section grid-takeoff grid-takeoff-picklist-uk' : 'add-takeoff-section grid-takeoff grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
-        <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-articleNr">{{ t('articleNr') }}</div>
+        <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr">{{ t('catalogueNumber') }}</div>
         <div  [class]="(isUKLicense$ | async) ? 'add-takeoff-section grid-takeoff grid-takeoff-long-description' : 'add-takeoff-section grid-takeoff grid-takeoff-item'">{{ t('grid.itemDescription') }}</div>
         <div *ngIf="!(isCHLicense$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
@@ -76,9 +76,9 @@
             </div>
           </dx-select-box>
         </div>
-        <div *ngIf="(isEUContent$ | async)" class="grid-takeoff grid-takeoff-articleNr nopad">
+        <div *ngIf="(isEUContent$ | async)" class="grid-takeoff grid-takeoff-catalogNr nopad">
           <ng-select
-            class="grid-takeoff grid-takeoff-articleNr"
+            class="grid-takeoff grid-takeoff-catalogNr"
             name="catalogueNrSelectNewTakeoff"
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             #addNewTakeoffCatalogueNrSelect

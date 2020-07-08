@@ -142,7 +142,7 @@
       "total": "Total",
       "loading": "Chargement en cours...",
       "noData":"Pas de données",
-      "articleNr": "Numéro d'article"
+      "catalogueNumber": "Numéro d'article"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -435,7 +435,7 @@
     }
   },
   "ticksheet": {
-    "articleNr": "Numéro d'article",
+    "catalogueNumber": "Numéro d'article",
     "projectDrawings": "Dessins du projet",
     "noDrawing": "Aucun dessin",
     "startTakeoff": "Débuter le lancement",

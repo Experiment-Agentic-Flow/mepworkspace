@@ -142,7 +142,7 @@
       "total": "Total",
       "loading": "Loading...",
       "noData":"No data",
-      "articleNr": "Catalogue Number"
+      "catalogueNumber": "Catalogue Number"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -435,7 +435,7 @@
     }
   },
   "ticksheet": {
-    "articleNr": "Catalogue Number",
+    "catalogueNumber": "Catalogue Number",
     "projectDrawings": "Estimate drawings",
     "noDrawing": "No drawing",
     "startTakeoff": "Start Takeoff",

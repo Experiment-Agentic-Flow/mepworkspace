@@ -250,19 +250,19 @@
                 <dxi-column
                   dataField="catalogueNumber"
                   [visible] = "false"
-                  [caption]="t('articleNr')"
-                  cellTemplate="articleNrTemplate"
-                  editCellTemplate="articleNrEditTemplate"
+                  [caption]="t('catalogueNumber')"
+                  cellTemplate="catalogueNrTemplate"
+                  editCellTemplate="catalogueNrEditTemplate"
                   [cssClass]="'editable-cell'"
                   [allowEditing]="false" [cssClass]="'editable-cell'"
                   [width]="enableOST ? '90' : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-                  <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'articleNrTemplate'">
+                  <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'catalogueNrTemplate'">
                     <!-- READ ONLY -->
                     <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
                   </div>
-                  <div *dxTemplate="let ekp of 'articleNrEditTemplate'">
+                  <div *dxTemplate="let ekp of 'catalogueNrEditTemplate'">
                     <ng-select
                       class="ticksheetItemSelect"
                       [disabled]="ekp.data.quantity > 0"
