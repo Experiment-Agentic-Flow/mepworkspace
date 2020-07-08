@@ -156,7 +156,6 @@ exports.config = {
       currencyLocale: process.env.E2E_CURRENCY_LOCALE,
       region: process.env.E2E_COMPANY_REGION,
       currency: process.env.E2E_CURRENCY,
-      currencyLocale: process.env.E2E_CURRENCY_LOCALE
     },
     regionLogin: {
       email: process.env.E2E_REGION_EMAIL,
