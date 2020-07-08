@@ -169,7 +169,6 @@ describe('AddTakeoffComponent', () => {
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
         expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();
-        expect(component.isCatalogListFiltered).toBeFalsy();
       }))
 
       it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
@@ -191,7 +190,6 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(openSpy).toHaveBeenCalled();
         expect(sizesSelectBoxNgNewTakeoff.isOpen).toBeTruthy();
-        expect(component.isCatalogListFiltered).toBeFalsy();
       }))
 
       it('should focus tbNewTakeoffQuantity', fakeAsync(() => {
@@ -215,7 +213,6 @@ describe('AddTakeoffComponent', () => {
 
         // Assert
         expect(focusSpy).toHaveBeenCalled();
-        expect(component.isCatalogListFiltered).toBeFalsy();
       }))
 
       it('should focus and open addNewTakeoffSystemSelect', fakeAsync(() => {
@@ -240,10 +237,25 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
-        expect(component.isCatalogListFiltered).toBeFalsy();
-      }))
+      }));
 
-    })
+      it('should set isCatalogListFiltered to false when setSelectedValues is called on newRun', fakeAsync(() => {
+        const mock = {
+          ...mockNewTakeoff,
+          flatId: ''
+        };
+        component.newRun = mockNewRun;
+        component.addNewTakeoffSystemSelect = { instance: {
+          focus() {},
+          open() {}
+        }}
+        component.setSelectedValues(mock);
+        flush(); // let setTimeout run
+        fixture.detectChanges();
+
+        expect(component.isCatalogListFiltered).toBeFalsy();
+      }));
+    });
 
     describe('start takeoff button', () => {
       it('should have a method to start new takeoff that shows the add new takeoff form and emits an event to the parent container', () => {
