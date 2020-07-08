@@ -6,10 +6,12 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { browser, protractor } from "protractor";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
 
@@ -17,8 +19,7 @@ describe("Unit min and max length check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
+    await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
   });
 
   afterAll(async () => {

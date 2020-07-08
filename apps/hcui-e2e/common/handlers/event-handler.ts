@@ -28,9 +28,13 @@ export class EventHandler {
     return await element.getText();
   }
 
-  public async GetElementAttribute(element: any, attribute: string) {
+  public async CountOfElements(element: any) {
+    return await element.count();
+  }
+
+  public async GetElementAttribute(element: any, attribute: string, index?: number) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    return await element.getAttribute(attribute);
+    return index == null ? await element.getAttribute(attribute) : await element.get(index).getAttribute(attribute);
   }
 
   public async GetElementMaxLength(element: any) {
@@ -48,9 +52,9 @@ export class EventHandler {
     return await element.getAttribute(CommonResources.Value);
   }
 
-  public async GetElementText(element: any) {
+  public async GetElementText(element: any, index?) {
     await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    return await element.getText();
+    return index == null ? await element.getText() : await element.get(index).getText();
   }
 
   public async GetValueFromRadioButton(element: any) {

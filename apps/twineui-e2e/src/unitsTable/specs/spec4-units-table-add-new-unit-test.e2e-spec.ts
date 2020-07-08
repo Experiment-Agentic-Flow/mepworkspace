@@ -6,17 +6,18 @@ import { UnitsTablePage } from "../pages/units-table.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { browser, protractor } from "protractor";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const unitsTablePage = new UnitsTablePage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 describe("Add new unit", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
+    await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
   });
 
   afterAll(async () => {

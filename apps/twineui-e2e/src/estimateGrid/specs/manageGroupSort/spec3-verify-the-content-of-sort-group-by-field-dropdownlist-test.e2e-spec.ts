@@ -13,6 +13,7 @@ import { browser } from "protractor";
 import { Driver } from "selenium-webdriver/ie";
 import { protractor } from "protractor/built/ptor";
 import { WBSGlobals } from "../../../globals/wbs-global";
+import { NavigateToAnyOfTheSLTUtil } from "../../../systemLevelTable/utils/navigation-helper.util";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
@@ -23,6 +24,7 @@ const createNewWBSUtil = new CreateNewWBSUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const getOnlineWBSTypesFromUIUtil = new GetOnlineWBSTypesFromUIUtil();
 const getCCAndItsTypeUtil = new GetCCAndItsTypeUtil();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
 
@@ -38,8 +40,7 @@ describe("Verify the content of sort/group by field dropdownlist", () => {
         await createNewWBSUtil.createRequiredNoOfWBSesAndEnableTableSharing(2, 3);
         await systemLevelTablePage.clickEnableDisableWBSTableSharing(3);
         await getOnlineWBSTypesFromUIUtil.getOnlineWBSTypesFromUI();
-        await systemLevelTablePage.expandCostTypes();
-        await systemLevelTablePage.clickCostTypeTable();
+        await navigateToAnyOfTheSLTUtil.navigateToCTT();
         await getCCAndItsTypeUtil.getListOfCCAndItsType();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
