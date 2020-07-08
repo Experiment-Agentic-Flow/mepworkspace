@@ -1,5 +1,7 @@
 {
   "Estimates": "/estimates",
+  "EstimateSetup": "/estimate-setup",
   "ItemManager": "/itemmanager",
-  "Region": "/region"
+  "Region": "/region",  
+  "Systems": "/systems"
 }

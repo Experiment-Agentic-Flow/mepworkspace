@@ -41,7 +41,7 @@ describe('Crudtem4Estimate', () => {
         const svc = TestBed.get(EstimateItemService);
         const spy = svc.spyAdd();
 
-        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined, undefined);
         subject.addItem(EstimateItem.typeId, entity.estimate, entity, "Paste");
 
         expect(spy).toHaveBeenCalled();
@@ -51,7 +51,7 @@ describe('Crudtem4Estimate', () => {
         const svc = EstimateItemServiceStub.theStub;
         const spy = svc.spyDelete();
 
-        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined, undefined);
         subject.deleteItem(EstimateItem.typeId, entity, "DeleteKey");
 
         expect(spy).toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe('Crudtem4Estimate', () => {
         const svc = TestBed.get(EstimateItemService);
         const spy = svc.spyAdd();
 
-        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined);
+        const subject = new EstimateDataAccess(undefined, TestBed.get(EstimateItemService), undefined, undefined);
         subject.updateItem(EstimateItem.typeId, entity, "fieldName", {}, "Paste");
 
         expect(spy).toHaveBeenCalled();
