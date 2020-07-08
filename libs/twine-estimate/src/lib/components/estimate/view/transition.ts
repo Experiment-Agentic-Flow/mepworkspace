@@ -205,12 +205,19 @@ export class Transition {
         // someday we will have a patch on the estimateService, and we won't need the dto
         this._mepEstimateDto = dto;
 
-        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto, this.estimate);
         this.loadEstimateFromMepEstimateDto();
     }
 
     get mepEstimate(): MEPEstimateDto {
         return this._mepEstimateDto;
+    }
+
+    updateMepEstimateName() {
+        this._mepEstimateDto.name = this._estimate.name;
+        if (this.estimateViewManager.estimateDataAccess) {
+            this.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+        }
     }
 
     updateMepEstimatePayload() {

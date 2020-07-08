@@ -15,6 +15,7 @@ export class SystemhostComponent implements OnInit {
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() nextAvailableColor: () => string;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
+  @Input() estimateIndustry;
   @Output() cancelSystemEdit: EventEmitter<any> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() removeSystemPicklist: EventEmitter<SystemSetupViewModel> = new EventEmitter();

@@ -1,0 +1,287 @@
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded } from './estimates.actions';
+import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
+import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, draft } from '../models';
+import { Currency } from '@hcworkspace/utils-common';
+import { ROUTER_NAVIGATED } from '@ngrx/router-store';
+
+describe('Estimates Reducer', () => {
+  const getEstimatesId = it => it['id'];
+  let createEstimates;
+
+  beforeEach(() => {
+    createEstimates = (id: string, //uniqueid
+      name: string,
+      isDeleted: boolean,
+      measurementSystem: MeasurementSystem,
+      projectId: string,
+      estimateid: string,
+      estimatorName: string,
+      dueDate: Date): Estimate => ({
+        id,
+        name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
+        projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
+        dueDate: dueDate,
+        createdDate: new Date(),
+        laborUnits: null,
+        priceUpdateAvailable: null,
+        datePriceUpdateAvailable: new Date(),
+        physicalDrawings: [],
+        currency: Currency.USD,
+        mcaaLaborChosen: false,
+        region: 'US',
+        industry: 'Mechanical',
+        status: draft,
+        isFinalPricingLoaded: false
+      });
+  });
+
+    describe('valid Estimates actions ', () => {
+      it('should return set the list of known Estimates', () => {
+        const estimates = [
+          createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
+        ];
+        const action = new EstimatesLoaded(estimates);
+        const result: EstimatesState = estimatesReducer(initialStateEst, action);
+        const selId: string = getEstimatesId(result.estimateList[1]);
+
+        expect(result.loaded).toBe(true);
+        expect(result.estimateList.length).toBe(2);
+        expect(selId).toBe('PRODUCT-BBB');
+      });
+    });
+
+    it('should copy drawing data to estimate when thumbnail loaded', () => {
+
+      const estimates = [
+        createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
+        createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
+      ];
+
+      const action = new EstimatesLoaded(estimates);
+      const result: EstimatesState = estimatesReducer(initialStateEst, action);
+      expect(result.loaded).toBe(true);
+      expect(result.estimateList.length).toBe(2);
+
+      const drawData = [{'estimateId': 'PRODUCT-AAA', 'rotation': 0, 'thumbnailPath': 'a'}, {'estimateId': 'PRODUCT-BBB', 'rotation': 0, 'thumbnailPath': 'b'}];
+      const nextAction = new ThumbNailsLoaded( <any>drawData );
+
+      const nextResult = estimatesReducer(result, nextAction);
+
+      expect(nextResult.estimateList[0].firstDrawingThumbUri).toBe('a');
+      expect(nextResult.estimateList[1].firstDrawingThumbUri).toBe('b');
+    });
+
+    describe('SelectPhysicalDrawing', () => {
+      it('SelectDrawing - should set the selectedId', () => {
+        const state = <any>{ selectedPhysicalDrawingId: null};
+        const result = estimatesReducer(<any>state, new SelectPhysicalDrawing('drawing-id'));
+
+        expect(result).toEqual(<any>{
+          selectedPhysicalDrawingId: "drawing-id"
+        });
+      });
+    });
+
+
+    describe('ROUTER_NAVIGATED', () => {
+      it('Should add the current estimates estimate setup url when the router navigates to a link which starts with /estimate-setup', () => {
+        const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: []};
+        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED,
+          payload: {
+            routerState: {url: '/estimate-setup/testurl'}
+          }
+        });
+
+        expect(result).toEqual(<any>{
+          selectedId: 'selectedEstimateId',
+          estimatesNavigationList: {selectedEstimateId: '/estimate-setup/testurl' }
+        });
+      });
+
+      it('Should not add the current estimates estimate setup url when the router navigates to a link which doesnt start with /estimate-setup', () => {
+        const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: []};
+        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED,
+          payload: {
+            routerState: {url: '/otherStartValue/testurl'}
+          }
+        });
+
+        expect(result).toEqual(<any>{
+          selectedId: 'selectedEstimateId',
+          estimatesNavigationList: []
+
+        });
+      });
+    });
+
+
+
+    describe('EstimateFirstDrawingLoaded', () => {
+      it('should set the firstDrawingThumbUri on the correct estimate', () => {
+        const state: EstimatesState = <any>{
+          estimateList: [
+            { id: 'estimate-1' },
+            { id: 'estimate-2' },
+            { id: 'estimate-3' },
+            { id: 'estimate-4' }
+          ]
+        };
+
+        const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg', rotation: 0 }))
+
+        expect(result.estimateList.length).toBe(4);
+        expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
+          { id: 'estimate-1' },
+          { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
+          { id: 'estimate-3' },
+          { id: 'estimate-4' }
+        ]));
+      });
+
+    it('should set the firstDrawingThumbUri to null if payload has thumbnailPath == null', () => {
+      const state: EstimatesState = <any>{
+        estimateList: [
+          { id: 'estimate-1' },
+          { id: 'estimate-2', firstDrawingThumbUri: 'http://www.example.com/image.jpg', firstDrawingRotation: 0 },
+          { id: 'estimate-3' },
+          { id: 'estimate-4' }
+        ]
+      };
+
+      const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: null, rotation: 0 }));
+
+      expect(result.estimateList.length).toBe(4);
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
+        { id: 'estimate-1' },
+        { id: 'estimate-2', firstDrawingThumbUri: null, firstDrawingRotation: 0 },
+        { id: 'estimate-3' },
+        { id: 'estimate-4' }
+      ]));
+    });
+  });
+
+  describe('unknown action', () => {
+    it('should return the initial state', () => {
+      const action = {} as any;
+      const result = estimatesReducer(initialStateEst, action);
+
+      expect(result).toBe(initialStateEst);
+    });
+  });
+
+  describe('LoadEstimateSuccess', () => {
+    it('should replace the existing estimate', () => {
+      const state = {
+        estimateList: [
+          { id: 'estimate-id-1', name: 'existing-estimate-1' },
+          { id: 'estimate-id-2', name: 'existing-estimate-2' }
+        ]
+      }
+      const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{
+        id: 'estimate-id-1', name: 'latest-estimate-1',
+        physicalDrawings: [
+          { id: '1', name: 'Test Drawing 1', code: '1234' },
+          { id: '2', name: 'Test Drawing 2', code: '456' },
+          { id: '3', name: 'Test Drawing 3', code: '678' },
+        ]
+      }));
+
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+        <any>{
+          id: 'estimate-id-1', name: 'latest-estimate-1', physicalDrawings: [
+            { id: '1', name: 'Test Drawing 1', code: '1234' },
+            { id: '2', name: 'Test Drawing 2', code: '456' },
+            { id: '3', name: 'Test Drawing 3', code: '678' },
+          ]
+        },
+        <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
+      ]));
+    });
+  });
+
+  it('should set the uniqueLuckinsTakeoffItems on UniqueLuckinsTakeoffItemsLoaded', () => {
+    const state = {
+      uniqueLuckinsTakeoffItems: []
+    };
+
+    const result = estimatesReducer(<any>state, new UniqueLuckinsTakeoffItemsLoaded(<UniqueTakeoffs[]>[{
+         fittingEntryId: '123', unitPrice: 2, unitLabor: 1
+    }]));
+
+    expect(result.uniqueLuckinsTakeoffItems).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
+      {
+        fittingEntryId: '123', unitPrice: 2, unitLabor: 1
+      }
+    ]));
+  });
+
+  it('should add new item in uniqueLuckinsTakeoffItems on NewLuckinsTakeoffItemAdded', () => {
+    const state = {
+      uniqueLuckinsTakeoffItems: [
+        { fittingEntryId: '123', unitPrice: 2, unitLabor: 1 }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new NewLuckinsTakeoffItemAdded(<UniqueTakeoffs>{
+         fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
+    }));
+
+    expect(result.uniqueLuckinsTakeoffItems).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
+      {
+        fittingEntryId: '123', unitPrice: 2, unitLabor: 1
+      },
+      {
+        fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
+      }
+    ]));
+  });
+
+  it('should reload estimateList on ReloadEstimate', () => {
+    const estimate = <any>{ id: 'id1', status: 'Pending' };
+    const previousState = <any>{
+      estimateList: [estimate, { id: 'id2', status: 'Lost' }]
+    };
+
+    const result = estimatesReducer(previousState, new ReloadEstimate(estimate));
+
+    expect(result.estimateList).toEqual(previousState.estimateList);
+  });
+
+  it('should set estimateLaborChangeSaving to false on EditEstimateError', () => {
+     const previousState = <any>{
+      estimateLaborChangeSaving: true
+    };
+
+    const result = estimatesReducer(previousState, new EditEstimateError('error'));
+
+    expect(result.estimateLaborChangeSaving).toEqual(false);
+  });
+
+  it('should set estimateLaborChangeSaving to false on EstimateLaborUpdated', () => {
+     const previousState = <any>{
+      estimateLaborChangeSaving: true
+    };
+
+    const result = estimatesReducer(previousState, new EstimateLaborUpdated());
+
+    expect(result.estimateLaborChangeSaving).toEqual(false);
+  });
+
+  it('should load final pricing on EstimateFinalPricingLoaded', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', isFinalPricingLoaded: false }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new EstimateFinalPricingLoaded(true, 'id1'));
+
+    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+      {
+         id: 'id1', isFinalPricingLoaded: true
+      }
+    ]));
+  });
+});

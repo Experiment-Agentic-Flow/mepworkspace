@@ -18,6 +18,7 @@ export interface TakeoffState {
   takeoffDeleting: boolean; //provides the busy spinner when deleting takeoff
   runActive: boolean;
   runValid: boolean;
+  isTicksheetCollapsed: boolean; // determines if takeoff list is hidden or not
 }
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';
@@ -37,5 +38,6 @@ export const initialTakeoffState: TakeoffState = {
   takeoffSaving: false,
   takeoffDeleting: false,
   runActive: false,
-  runValid: false
+  runValid: false,
+  isTicksheetCollapsed: false
 };

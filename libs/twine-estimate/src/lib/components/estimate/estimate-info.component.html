@@ -1,0 +1,47 @@
+<div *transloco="let tl" style="padding-left: 8px">
+    <div style="padding-top: 36px">
+        <text-input [id]="'estimate-name'" [textInput]="name" [includeMagicLabel]="true"
+            label="{{tl('estimates.createEstimate.estimateName')}}"
+            placeHolder="{{tl('estimates.createEstimate.estimateName')}}"
+            [maxLength]="consts.name.maxLength+1" [title]="toolTipEstimateName" [isBubbleErrorToolTip]="true"
+            (editingComplete)="changeName()">
+        </text-input>
+    </div>
+    
+    <div class="row m-0" style="padding-top: 20px;">
+        <div *ngIf="estimate" class="col">
+            <attribute-list-panel id="attribute-list" class="attribute-list-panel">
+                <!-- For strange reason, tl() doesn't work here! -->
+                <input type="hidden" attribute attribute-name="{{myTl('lastModified')}}" [attribute-value]="estimate.lastModifiedOn | date: dateTimeFormats.mediumDateAndTime" />
+                <input type="hidden" attribute attribute-name="{{myTl('lastModifiedBy')}}" [attribute-value]="estimate.lastModifiedBy" />
+                <input type="hidden" attribute attribute-name="{{myTl('createdOn')}}" [attribute-value]="estimate.createdOn | date: dateTimeFormats.mediumDateAndTime" />
+            </attribute-list-panel>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2em">
+        <text-input [id]="'project-size'" [textInput]="size" [includeMagicLabel]="true"
+            [title]="toolTipProjectSize" [maxLength]="consts.projectSize.maxLength+1"
+            label="{{tl('estimates.createEstimate.projectSize')}}"
+            placeHolder="{{tl('estimates.createEstimate.projectSize')}}"
+            [isBubbleErrorToolTip]="true" (editingComplete)="changeSize()">
+        </text-input>
+    </div>
+    
+    <!-- 354px temp width -->
+    <div style="margin-top: 2em">
+        <auto-complete 
+            rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px"
+            height="48px" width="354px" menuWidth="100%"
+            [id]="'units-combo'"
+            label="{{tl('libraries.systemLevelTables.tableName.units')}}" includeMagicLabel="true"
+            placeHolder="{{tl('itemsContainer.placeHolders.takeOffUnit')}}"
+            [textInput]="unitLogic"
+            [searchProvider]="unitSearchProvider"
+            [escapeKeyReverts]="unitEscapeKeyReverts"
+            [isBubbleErrorToolTip]="true"
+            (suggestionSelected)="onSuggestionSelected($event)"
+            (suggestionEntered)="onSuggestionEntered($event)">
+        </auto-complete>
+    </div>
+</div>

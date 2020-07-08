@@ -50,6 +50,7 @@ describe("Not in use WBS online/offline validations", () => {
 
   it("Test04 - The user can take a WBS offline by clicking on the Disable WBS Table Sharing option from the more menu", async () => {
     await navigateToSLTFromWBSUtil.clickBreadcrumb();
+    await browser.sleep(2000);
     await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
     expect(await systemLevelTablePage.isStatusOfAWBSOnline(WBSGlobals.wbsName)).toBe(false);
   });

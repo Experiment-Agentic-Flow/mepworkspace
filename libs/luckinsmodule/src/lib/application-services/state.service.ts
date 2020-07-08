@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { LuckinsItemPriceUpdate } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 export abstract class StateService {
   selectedEstimateId$: Observable<string>;

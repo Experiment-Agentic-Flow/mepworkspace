@@ -1,3 +1,3 @@
-export interface IpaddressConfig {
+export interface IpAddressConfig {
   ipServiceURI: string;
 }

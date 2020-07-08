@@ -140,7 +140,8 @@
       "pricedItems": "Priced Items",
       "labor": "Labour",
       "total": "Total",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "noData":"No data"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -427,6 +428,9 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes"
+    },
+    "grid":{
+      "noData":"No data"
     }
   },
   "ticksheet": {
@@ -455,7 +459,8 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
       "discountMultiplier": "Discount Multiplier",
-      "netPrice": "Net Price"
+      "netPrice": "Net Price",
+      "sizeRequired": "Please enter a size"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",

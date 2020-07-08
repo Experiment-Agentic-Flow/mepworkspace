@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
-import { TeklamepSharedDevextremeTestDoublesModule } from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('OkCancelButtonsComponent', () => {
@@ -14,7 +14,7 @@ describe('OkCancelButtonsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [OkCancelButtonsComponent],
-      imports: [TeklamepSharedDevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,

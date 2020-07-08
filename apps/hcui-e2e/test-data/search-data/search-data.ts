@@ -28,8 +28,11 @@ export const searchData = {
     "searchInputData": {
       "abd": "abd",
       "bend": "bend",
+      "bendSearchKey": "ACONLED/FBEND",
       "system": "Circuit Protection",
+      "swissSystem": "Swiss Example System",
       "picklistitem": "Circuit Breakers-Circuit Protection",
+      "swissPicklistitem": "Swiss Example Item List-Swiss Example System",
       "picklist": "Hot water picklist - UK",
       "reducerManufacturer":"Metsec Cable Management",
       "spotlightManufacturer":"Ansell Lighting",

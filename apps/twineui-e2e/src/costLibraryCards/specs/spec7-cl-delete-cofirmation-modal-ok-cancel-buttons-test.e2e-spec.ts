@@ -11,7 +11,8 @@ const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const jsonCommon = require('../../common/testData/data.json');
-describe("Cost library tile - Newly created CL State Validation", () => {
+
+describe("Cost library tile - Delete Confirmation Modal OK Button", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();

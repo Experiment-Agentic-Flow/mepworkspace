@@ -1,8 +1,8 @@
 import { WindowToken } from './window';
-import { IpaddressConfigService } from './config/services/ipaddress-config.service';
-import { IpaddressConfig } from '@hcworkspace/ipaddress';
+import { IpAddressConfigService } from './config/services/ipaddress-config.service';
 import { TestBed } from '@angular/core/testing';
 import { ClientService } from './client.service';
+import { IpAddressConfig } from './config/models/ipaddress-config';
 
 describe('ClientService', () => {
   beforeEach(() => {
@@ -10,13 +10,13 @@ describe('ClientService', () => {
       fetch() {}
     };
 
-    const ipConfig: IpaddressConfig = <any>{
+    const ipConfig: IpAddressConfig = <any>{
       ipServiceURI: 'http://ipServiceUriTest'
     };
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: IpaddressConfigService, useFactory: () => ipConfig },
+        { provide: IpAddressConfigService, useFactory: () => ipConfig },
         { provide: WindowToken, useFactory: () => windowMock }
       ]
     });

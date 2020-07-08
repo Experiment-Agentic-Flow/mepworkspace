@@ -56,7 +56,6 @@ describe("WBS in use online/offline validations", () => {
     await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);
     await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
-    await browser.sleep(1500);
     expect(await systemLevelTablePage.isStatusOfAWBSOnline(WBSGlobals.wbsName)).toBe(false);
   });
 
