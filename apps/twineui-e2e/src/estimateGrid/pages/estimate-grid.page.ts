@@ -235,7 +235,6 @@ export class EstimateGridPage {
     await this.clickManageCurrentViewOption();
     try {
       let result = await this.setAsDefaultOption.isEnabled();
-      await console.log(result);
       if (result === true) {
         await this.setAsDefaultOption.click();
       }
@@ -2130,28 +2129,12 @@ export class EstimateGridPage {
   }
 
   public async isSetAsDefaultViewDisabled(): Promise<boolean> {
-    const result = await this.setAsDefaultView.getAttribute("class");
+    const result = await this.setAsDefaultView.getAttribute('class');
 
-    if (result === "dropdown-item useEllipses centerVertical disabled") {
+    if (result === 'dropdown-item useEllipses centerVertical disabled') {
       return true;
-    }
-
-    else {
+    } else {
       return false;
     }
-  };
-
-  public async clickSetAsDefaultViewFromManageViews() {
-    try {
-      const result = await this.setAsDefaultView.isPresent();
-
-      if (result === true) {
-        await this.clickAvailableViewsCombobox();
-        await this.clickManageCurrentViewOption();
-        await this.isSetAsDefaultViewDisabled();
-        await this.setAsDefaultView.click();
-      }
-    } catch (error) {}
   }
-
 }
