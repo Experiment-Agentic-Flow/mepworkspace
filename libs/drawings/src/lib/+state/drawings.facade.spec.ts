@@ -18,7 +18,7 @@ describe('DrawingsFacade', () => {
       select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }
-     
+
   });
 
   describe('loaded$', () => {
@@ -124,7 +124,7 @@ describe('DrawingsFacade', () => {
 
       stateService.selectedEstimateId$ = of('estimate-id-1');
       stateService.isSelectedEstimateImperial$ = of(false);
-      
+
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if (selector === drawingsQuery.getAllScales) {
           return of(scalelist)
@@ -145,7 +145,7 @@ describe('DrawingsFacade', () => {
       });
     });
   });
- 
+
   describe('LoadAll', () => {
     it('should dispatch a load drawings action', () => {
       stateService.selectedEstimateId$ = of('estimate-id-1');
@@ -333,6 +333,16 @@ describe('DrawingsFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({id: 'abc123'}));
     });
+  });
+
+  it('should set alive to false when destroyed', () => {
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.isSelectedEstimateImperial$ = of(true);
+
+    const subject = new DrawingsFacade(storeStub, stateService);
+
+    subject.ngOnDestroy();
+    expect(subject.alive).toBeFalsy();
   });
 
 });
