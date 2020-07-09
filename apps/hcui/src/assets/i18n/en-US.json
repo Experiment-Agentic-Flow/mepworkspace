@@ -669,6 +669,12 @@
     }
   },
   "contacts": {
-    "createNew" :"Create New"
+    "title":"Contacts",
+    "createNew" :"Create New",
+    "person":"Person",
+    "company":"Company",
+    "name":"Name",
+    "email":"Email",
+    "category":"Category"
   }
 }

@@ -1,16 +1,43 @@
+@import 'libs/ui-common/src/lib/styles/font.scss';
+@import 'libs/ui-common/src/lib/styles/colors.scss';
 
-::ng-deep #createNewContact { 
-    .btn-primary {
-        width: 111px;
-        height: 32px; 
-        padding: 5px 0px 5px 0px;       
-    }
+#contacts-title{
+  line-height: 27px;
+  margin-top: 16px;
+  color: $col_trimble_gray;
 }
 
+.row{
+  margin-left: -24px;
+  margin-right: -24px;
+}
 
+.row-spaced{
+  padding-left: 16px;
+}
 
+::ng-deep #gridContacts{
+  margin-top: 16px;
+}
 
- 
+ ::ng-deep #gridContacts .dx-datagrid .dx-row> td{
+  background-color: $col_white;
+}
 
+::ng-deep #gridContacts .dx-datagrid .dx-header-row{
+  height: 40px;
+}
 
+::ng-deep #gridContacts .dx-row{
+  height: 48px;
+  font-size: $font-size-regular;
+  line-height: 19px;
+}
 
+::ng-deep #createNewContact { 
+  .btn-primary {
+      width: 111px;
+      height: 32px; 
+      padding: 5px 0px 5px 0px;       
+  }
+}
