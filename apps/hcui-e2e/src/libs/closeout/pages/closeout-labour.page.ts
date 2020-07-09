@@ -4,8 +4,7 @@ import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
 
  
 export class LabourPage {
-    
-    projectTotalValue = element.all(by.css('.total-value')).last();
+        projectTotalValue = element.all(by.css('.total-value')).last();
     totalLabourCostValue = element.all(by.css('.closeout-footer-value')).last();
     directLabourTotalCostValue = element.all(by.css('.labor-section-incomplete strong')).get(1);
     breakdownFactoringTotalCostValue = element.all(by.css('.labor-section-incomplete .col-2 strong')).get(3);

@@ -32,7 +32,8 @@ describe('Estimates Reducer', () => {
         region: 'US',
         industry: 'Mechanical',
         status: draft,
-        isFinalPricingLoaded: false
+        isFinalPricingLoaded: false,
+        contentLanguage: 'en'
       });
   });
 

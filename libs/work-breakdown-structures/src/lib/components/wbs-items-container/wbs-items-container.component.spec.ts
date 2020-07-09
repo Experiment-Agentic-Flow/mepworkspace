@@ -52,7 +52,7 @@ describe('WbsItemsContainerComponent', () => {
         WbsSettingsLevelComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: WbsService },
@@ -71,5 +71,8 @@ describe('WbsItemsContainerComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+
+    // else part for code coverage
+    component.setLevel = null;
   });
 });

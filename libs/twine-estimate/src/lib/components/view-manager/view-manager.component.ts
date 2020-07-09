@@ -404,12 +404,16 @@ export class ViewManagerComponent extends BaseDropdown {
   onSearching(input: string) {
     this.isSearching = true;
     const lo = input.toLocaleLowerCase();
-    this.items.forEach(it => (it.visible = it.text.toLocaleLowerCase().indexOf(lo) != -1));
+    if (this.items) {
+      this.items.forEach(it => (it.visible = it.text.toLocaleLowerCase().indexOf(lo) != -1));
+    }
   }
 
   onSearchCleared() {
     this.isSearching = false;
-    this.items.forEach(it => (it.visible = true));
+    if (this.items) {
+      this.items.forEach(it => (it.visible = true));
+    }
   }
 
   toggleMenu() {

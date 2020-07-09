@@ -241,6 +241,11 @@
     height: 42px;
   }
 
+  & #addNewTakeoffCatalogueNrSelect .ng-select-container {
+    border-bottom-width: 0;
+    height: 42px;
+  }
+
   & .grid-takeoff-picklist {
     border-style: solid;
     border-top-width: 1px;
@@ -284,6 +289,19 @@
     }
   }
 
+  & .grid-takeoff-picklist-uk {
+    width: 90px;
+
+    & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+      height: 40px;
+      margin-top: 1px;
+    }
+    & .dx-template-wrapper {
+      padding-left: 16px !important;
+    }
+  }
+
+
   & .grid-takeoff-item {
     width: 150px;
 
@@ -293,7 +311,7 @@
   }
 
   & .grid-takeoff-long-description {
-    width: 240px;
+    width: 110px;
 
     & .ng-value-container {
       padding-left: 8px !important;
@@ -302,6 +320,10 @@
 
   & .grid-takeoff-size {
     width: 90px;
+  }
+
+  & .grid-takeoff-catalogNr {
+    width: 85px;
   }
 
   & .grid-takeoff-quantity {

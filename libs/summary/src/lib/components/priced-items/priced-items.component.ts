@@ -112,6 +112,7 @@ export class PricedItemsComponent implements OnDestroy {
   isExportButtonEnabled = false;
 
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
+  isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
   //Added for the task HON-3696. In the test, checking passed value (isExportButtonEnabled) is  right or wrong
