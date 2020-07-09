@@ -22,17 +22,18 @@
   <div [hidden]="!showNewTakeoffForm">
     <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
-        <div [class]="(isUKLicense$ | async) ? 'add-takeoff-section grid-takeoff grid-takeoff-picklist-uk' : 'add-takeoff-section grid-takeoff grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
+        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
         <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr">{{ t('catalogueNumber') }}</div>
-        <div  [class]="(isUKLicense$ | async) ? 'add-takeoff-section grid-takeoff grid-takeoff-long-description' : 'add-takeoff-section grid-takeoff grid-takeoff-item'">{{ t('grid.itemDescription') }}</div>
+        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item'">{{ t('grid.itemDescription') }}</div>
         <div *ngIf="!(isCHLicense$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
-        <div [class]="(isUKLicense$ | async) ? 'grid-takeoff grid-takeoff-picklist-uk nopad' : 'grid-takeoff grid-takeoff-picklist nopad'">
+        <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
           <dx-select-box
             #addNewTakeoffSystemSelect
-            [class]="(isUKLicense$ | async) ? 'grid-takeoff grid-takeoff-picklist-uk': 'grid-takeoff grid-takeoff-picklist'"
+            class="grid-takeoff"
+            [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'"
             id="addNewTakeoffSystemSelect"
             [dataSource]="groupedSystems"
             [value]="newTakeoff.flatId"
@@ -95,7 +96,7 @@
             </ng-template>
           </ng-select>
         </div>
-        <div  [class]="(isUKLicense$ | async) ? 'grid-takeoff grid-takeoff-long-description nopad' : 'grid-takeoff grid-takeoff-item nopad'">
+        <div class="grid-takeoff nopad" [class]="(isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item'">
           <ng-select
             class="ticksheetItemSelect"
             name="itemSelectNewTakeoff"
