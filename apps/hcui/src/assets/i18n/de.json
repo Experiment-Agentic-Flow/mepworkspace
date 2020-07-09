@@ -670,6 +670,12 @@
     }
   },
   "contacts": {
-    "createNew" :"Neu Erstellen"
+    "title":"Kontakte",
+    "createNew" :"Neu Erstellen",
+    "person":"Person",
+    "company":"Unternehmen",
+    "name":"Name",
+    "email":"Email",
+    "category":"Kategorie"
   }
 }

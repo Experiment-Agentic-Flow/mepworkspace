@@ -83,6 +83,7 @@ import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
+import { ContractManagementContactsFeatureModule } from '@hcworkspace/contract-management/contacts/feature';
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -133,6 +134,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     HotkeyModule.forRoot(),
     EstimatesModule,
     TakeoffModule,
+    ContractManagementContactsFeatureModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule.forRoot(itemManagerConfig),

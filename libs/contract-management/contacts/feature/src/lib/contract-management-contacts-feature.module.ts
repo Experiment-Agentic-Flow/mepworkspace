@@ -5,13 +5,15 @@ import { ContactsComponent } from './contacts/contacts.component';
 import { ContractManagementContactsDataAccessModule, ContactsFacade, ContactsResolverService } from '@hcworkspace/contract-management/contacts/data-access';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { DxDataGridModule } from 'devextreme-angular';
 
 export const contractManagementContactsFeatureRoutes: Route[] = [
   {
-    path: '',
+    path: 'contacts',
     resolve: [
       ContactsResolverService
-    ]
+    ],
+    component:ContactsComponent
     //TODO: add children paths here
   }
 ]
@@ -22,7 +24,8 @@ export const contractManagementContactsFeatureRoutes: Route[] = [
     RouterModule.forChild(contractManagementContactsFeatureRoutes), //TODO: it has to be discussed if it should be or not forChiled route
     ContractManagementContactsDataAccessModule,
     TranslocoModule, 
-    UiCommonModule
+    UiCommonModule,
+    DxDataGridModule
   ],
   declarations: [
     ContactsComponent
@@ -32,4 +35,4 @@ export const contractManagementContactsFeatureRoutes: Route[] = [
     ContactsResolverService
   ]
 })
-export class ContractManagementContactsFeatureModule {}
+export class ContractManagementContactsFeatureModule { }
