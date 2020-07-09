@@ -7,7 +7,7 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import moment = require('moment');
+import * as moment from 'moment'
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { Region, AuthState, McaaAuthDetails, Industry } from '@hcworkspace/data-models/estimate-models';
 import { AuthFacade } from '@hcworkspace/persist';
@@ -74,7 +74,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       return value;
     },
     parser: (value) => {
-      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true);  return date.isValid() ? date.toDate() : '';
+      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
     }
   };
 
@@ -100,7 +100,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
       /// NOTE: Remove this hardcoded 'Mechanical' string here after fully wired-up to App Settings service ///
       this.industry = companySettings.industry || 'Mechanical';
-
     });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
@@ -113,7 +112,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           return true;
         }
         return false;
-
       }));
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
@@ -124,10 +122,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-            } else if(this.isCHLicense) {
-                this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-              } else {
-                this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+            } else if (this.isCHLicense) {
+              this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+            } else {
+              this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
           }
         }
@@ -171,7 +169,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-      } else if(this.isCHLicense) {
+      } else if (this.isCHLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
@@ -261,7 +259,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       if (this.estimateViewModel.estimateid) {
         this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
         // Convert empty string to null. Avoids dupe estimate ID bug where orig estimateid was empty string.
-        if ( this.estimateViewModel.estimateid === "" ) { this.estimateViewModel.estimateid = null; }
+        if (this.estimateViewModel.estimateid === "") { this.estimateViewModel.estimateid = null; }
       }
       if (this.estimateViewModel.name) {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();
