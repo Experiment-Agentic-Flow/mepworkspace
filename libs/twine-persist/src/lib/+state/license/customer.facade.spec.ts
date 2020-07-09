@@ -33,13 +33,14 @@ describe('CustomerFacade', () => {
   let store: Store<TestSchema>;
   let createCustomer;
 
+  // Function names must match TeklaLicenseService's
   const mockTeklaLicenseService = jasmine.createSpyObj('TeklaLicenseService', [
-    'getCustomers',
+    'getCustomer',  // Fixed a typo of getCustomers
     'addCustomerClaim',
     'activateLicense'
   ]);
   mockTeklaLicenseService.addCustomerClaim.and.returnValue(of(new AddCustomerClaim(customer)));
-  mockTeklaLicenseService.getCustomers.and.returnValue(of(customer));
+  mockTeklaLicenseService.getCustomer.and.returnValue(of(customer));
 
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any { }
