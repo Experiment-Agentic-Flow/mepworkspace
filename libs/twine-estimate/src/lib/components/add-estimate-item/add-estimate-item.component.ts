@@ -482,6 +482,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   updateSelectedAttributesCount() {
     let c = 0;
 
+    if (!this.attributes)
+      return;
+ 
     this.attributes.forEach(choice => {
       if (choice.included) {
         ++c;
@@ -493,6 +496,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   updateAttributeWbsTypeIds() {
     let index = 0;
+
+    if (!this.attributes)
+      return;
 
     this.attributes.forEach(choice => {
       if (choice.included) {
