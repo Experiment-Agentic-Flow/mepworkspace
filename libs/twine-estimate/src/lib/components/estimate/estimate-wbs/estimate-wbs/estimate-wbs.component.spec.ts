@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EventEmitter } from '@angular/core';
+import { Estimate } from '../../spreadsheet/data/Estimate';
 
 describe('EstimateWbsComponent', () => {
   let component: EstimateWbsComponent;
@@ -61,6 +62,7 @@ describe('EstimateWbsComponent', () => {
   });
 
   it('should check ngOnInit - AllSystemWbses, delete wbstype', () => {
+    component.estimate = new Estimate('3', 'test')
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     let wbses = [];
     let wbs = new WbsTypeDto();
@@ -73,21 +75,12 @@ describe('EstimateWbsComponent', () => {
     wbs.id = '2';
     wbs.isOnline = true;
     wbs.wbsTypeClient = WbsTypeClients.estimate;
+    wbs.clientId = '3'
     wbses.push(wbs);
 
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.ngOnInit();
     expect(component.allEstimateWbsTypes.length).toBe(1);
-
-    const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
-    component.moreClicked('delete', wbses[1]);
-    expect(spy).toHaveBeenCalled();
-
-    const spy1 = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
-    spy1.and.returnValue(of(wbses[1].id));
-    spyOn(component, 'showSnackbar');
-    component.ngOnInit();
-    expect(component.showSnackbar).toHaveBeenCalled();
   });
 
   it('should check else part of ngOnInit - AllSystemWbses', () => {
