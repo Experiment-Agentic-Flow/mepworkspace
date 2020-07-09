@@ -120,11 +120,35 @@ describe('EstimateWbsComponent', () => {
     expect(component.showSnackbar).not.toHaveBeenCalled();
   });
 
+  it('should get deleted wbs id and display snackbar', () => {
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    const spy = spyOnProperty(systemWbsesFacade, 'deletedWbsType$', 'get');
+    spy.and.returnValue(of('123'));
+    spyOn(component, 'showSnackbar');
+    component.ngOnInit();
+    expect(component.showSnackbar).toHaveBeenCalled();
+  })
+
   it('else part of more clicked', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
     component.moreClicked('undefined', undefined);
     expect(spy).not.toHaveBeenCalled();
   });
-  
+
+  it('delete on more clicked', () => {
+    let wbs = new WbsTypeDto();
+    wbs.id = '1';
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
+    component.moreClicked('delete', wbs);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should navigate to wbs page',() => {
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes')
+    component.navigateToWBSPage('123');
+    expect(spy).toHaveBeenCalled();
+  })  
 });
