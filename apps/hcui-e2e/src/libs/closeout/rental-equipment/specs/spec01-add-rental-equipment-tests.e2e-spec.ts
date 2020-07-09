@@ -39,6 +39,11 @@ describe('Spec01 - add rental equipment tests - region ' + browser.params.login.
     expect(await closeoutRentalEquipmentPage.grid.getNumberOfAllDataRows()).toEqual(2);
   })
 
+  it('Test02 ensure that project total is zero by default before adding any equipment', async () => {
+    const totalCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
+    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.calculateProjectTotal(totalCost, projectTotal));
+  })
+
   it('Test02 ensure that new row added is saved correctly and subtotal and total are correct', async () => {
     switch (browser.params.login.region) {
       case 'UK':
