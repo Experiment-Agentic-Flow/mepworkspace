@@ -17,6 +17,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   drawingIdSelected: string;
   popupVisible: boolean;
   alive = true;
+  selectedEstimate: any;
   sortedDrawings$: Observable<any[]>;
   hasPhysicalDrawings$: Observable<boolean>;
   physicalDrawings$: Observable<any[]>;
@@ -135,6 +136,11 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
     this.showUploadDrawing$ = this.drawingsFacade.allDrawings$.pipe(
       map(drawings => this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
+
+    this.stateService.selectedEstimate$
+      .pipe(
+        takeWhile(() => this.alive))
+      .subscribe((estimate) => this.selectedEstimate = estimate);
   }
 
   onUploadNewDrawing() {
@@ -146,10 +152,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   }
 
   savePhysicalDrawings(physicalDrawings) {
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
-      const updatedEstimate = { ...estimate, physicalDrawings: physicalDrawings };
-      this.stateService.saveEstimate(updatedEstimate);
-    });
+    const updatedEstimate = { ...this.selectedEstimate, physicalDrawings: physicalDrawings };
+    this.stateService.saveEstimate(updatedEstimate);
   }
 
   closePhysicalDrawings() {
