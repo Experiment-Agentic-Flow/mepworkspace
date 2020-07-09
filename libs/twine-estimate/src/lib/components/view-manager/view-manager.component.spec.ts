@@ -231,6 +231,8 @@ describe(ViewManagerComponent.name, () => {
   })
 
   it('toggleMenu',()=>{
+    testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
+
     component.search.input = 'Hi';
     component.toggleMenu();
     expect(component.search.input).toBe('');
@@ -261,6 +263,10 @@ describe(ViewManagerComponent.name, () => {
     expect(spy).toHaveBeenCalled();
 
   })
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
   /*it('onKeyUpSearch', () => {
     testNgOnChange();
     document.getElementById('search-input').focus();
