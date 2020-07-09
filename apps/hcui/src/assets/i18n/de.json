@@ -141,7 +141,8 @@
       "labor": "Arbeit",
       "total": "Total",
       "loading": "Laden...",
-      "noData":"Keine Daten"
+      "noData":"Keine Daten",
+      "catalogueNumber": "Artikelnummer"
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",
@@ -434,6 +435,7 @@
     }
   },
   "ticksheet": {
+    "catalogueNumber": "Artikelnummer",
     "projectDrawings": "Projektzeichnungen",
     "noDrawing": "Keine Zeichnung",
     "startTakeoff": "Erfassung starten",

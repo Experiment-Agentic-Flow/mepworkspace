@@ -212,8 +212,6 @@ describe('AttributeComponent', () => {
     it('should click breadcrumb', () => {
       component.clickWbs(1);
       component.clickWbs(1);
-      expect(component.breadcrumbs.length).toBe(2);
-      component.clickBreadcrumb(1);
       expect(component.breadcrumbs.length).toBe(1);
       component.clickBreadcrumb(0);
       expect(component.breadcrumbs.length).toBe(0);
