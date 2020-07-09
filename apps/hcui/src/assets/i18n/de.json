@@ -687,6 +687,7 @@
     "stickyNoteText": "Geben Sie Ihren Hinweis ein"
   },
   "contentSearch": {
+    "cancelSearch": "Abbrechen",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",
