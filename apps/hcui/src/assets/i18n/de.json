@@ -275,8 +275,6 @@
     "addScheduleItem": "Zeitplanelementen hinzufügen",
     "noItems": "Keine Artikeln",
     "title": "Artikeln aus Zeitplänen hinzufügen",
-    "subtitle1": "Fügen Sie alle Artikeln von Ihrem Gerät, Ihrer Ausrüstung und anderen Zeitplänen zur folgenden Liste hinzu, um Sie während des Starts verfügbar zu machen.",
-    "subtitle2": "Geben Sie einen beschreibenden Artikeltyp ein, um anzugeben, welcher Artikeltyp abgehoben werden soll, z \"Apparate\" oder \"Armaturen\". Sie können diese Artikeltypen zu einem späteren Zeitpunkt Systemen für den Start zuweisen.",
     "symbol": "Symbol",
     "description": "Bezeichnung",
     "itemType": "Artikeltyp",

@@ -275,8 +275,6 @@
     "addScheduleItem": "Ajouter un élément de schéma",
     "noItems": "Aucun élément",
     "title": "Ajouter des éléments depuis les schémas",
-    "subtitle1": "Ajoutez à la liste ci-dessous tous les éléments de votre installation, équipement et autres schémas pour les rendre disponibles pendant le lancement.",
-    "subtitle2": "Pour spécifier le type d'élément pour le lancement, entrez un type d'élément descriptif, tel que \"Équipement\" ou \"Appareils de plomberie\". Vous pourrez attribuer ces types d'éléments à des systèmes pour le lancement plus tard.",
     "symbol": "Symbole",
     "description": "Description",
     "itemType": "Type d'élément",
