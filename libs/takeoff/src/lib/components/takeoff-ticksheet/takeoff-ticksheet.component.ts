@@ -604,11 +604,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return true;
   }
 
-  onSysSelContentReady(e, sys) {
-    if (sys.data.quantity > 0) {
-      e.component.disabled = true;
-    }
-  }
+  // onSysSelContentReady(e, sys) {
+  //   if (sys.data.quantity > 0) {
+  //     e.component.disabled = true;
+  //   }
+  // }
 
   setDrawMode(drawMode) {
     this.drawMode = drawMode;
@@ -942,50 +942,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.picklistFacade.selectTakeoffPicklist(material.picklistId);
   }
 
-  takeoffItemChanged(event, ekp, setValueMethod) {
-    if (event) {
-      let isCustomItem = false;
-      if (event.fittingEntryId) {
-        ekp.data.isValid = true;
-        this.cancelRun();
-        const itemType = event.type;
-
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalogueNumber', event.catalogueNumber);
-
-        if (event.catalog === Catalog.Custom) {
-          isCustomItem = true;
-          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
-        } else {
-          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
-        }
-        setValueMethod(event.fittingEntryId);
-        this.picklistFacade.selectTakeoffItem(event.fittingEntryId);
-      } else {
-        //perform a search in the dialog to create a new custom item
-        this.createCustomItem(event.name, ekp.data.picklistId);
-      }
-      if (this.autoAssignedSize !== 'sizeNotFound') {
-        ekp.data.sizeId = this.autoAssignedSize;
-        ekp.data.type = event.type;
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
-
-        this.loadPriceBasedOnSize(ekp.data.sizeId, event.fittingEntryId, ekp.rowIndex);
-
-        if (ekp.data.quantity === 0) {
-          //start a new run if quantity is 0 and size has been changed
-          this.initNewRun = true;
-          this.newRunInfo = ekp;
-          this.loadingEvent.emit(true);
-        }
-      }
-    } else {
-      ekp.data.isValid = false;
-    }
-  }
-
   itemSizeChanged(event, ekp, setValueMethod) {
     if (event) {
       this.currentSizeOnEdit = event.value == null ? event : event.value;
@@ -1118,6 +1074,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     );
   }
 
+  
   itemSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length === 0) {
       const createItemDiv = document.getElementById('createNewItemDiv');
