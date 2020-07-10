@@ -241,16 +241,19 @@ exports.config = {
         // './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts',
         // './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts',
 
+        /***************************** Manage Current View *****************************/
+        
+        './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts'
+
         /***************************** Views *****************************/
 
         // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
-        // './src/**/specs/views/spec5-verify-manage-current-view-options-test.e2e-spec.ts',
-        // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
-        // './src/**/specs/views/spec7-manage-current-view-save-options-test.e2e-spec.ts'
-        './src/**/specs/views/spec8-verify-set-as-default-view-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
