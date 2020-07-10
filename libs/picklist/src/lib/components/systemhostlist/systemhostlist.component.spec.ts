@@ -1,4 +1,4 @@
-import { PersistConfigService, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, SystemSetupViewModel, PickListSetupViewModel, ItemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,6 +17,10 @@ describe('SystemhostlistComponent', () => {
   let fixture: ComponentFixture<SystemhostlistComponent>;
 
   beforeEach(async(() => {
+
+    const itemServiceStub = <any>{
+      getEstimateSystemSetupForEstimate:()=> of([])
+    }
 
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},
@@ -38,7 +42,8 @@ describe('SystemhostlistComponent', () => {
         {provide: PersistConfigService, useValue: {}},
         { provide: MepFeatureConfigService, useValue: {}},
         { provide: LogsFacade, useFactory: () => logsFacade},
-        {provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) }
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: ItemService, useFactory: () => itemServiceStub }
       ]
 
     })

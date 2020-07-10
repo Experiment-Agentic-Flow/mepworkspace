@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { AuthFacade, LicenseFacade, Logout } from '@hcworkspace/persist';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
@@ -16,4 +16,6 @@ export class MepFeatureApiService extends MepFeatureApi {
     this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
     this.region$ = appSettingsFacade.region$;
   }
+  
 }
+
