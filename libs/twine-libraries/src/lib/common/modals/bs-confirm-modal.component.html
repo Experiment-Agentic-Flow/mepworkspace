@@ -10,7 +10,7 @@
       </div>
 
       <table class="modal-input-outer-div" *ngIf="showInput">
-        <tr>
+        <tr *ngIf="inputType == 'text'">
           <td style="width: 40%;">
             <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
           </td>
@@ -32,6 +32,24 @@
                 </text-input-error>
               </div>
             </div>
+          </td>
+        </tr>
+        <tr *ngIf="inputType == 'number'">
+          <td style="padding: 0 12.5%">
+            <plusminus-text-input
+              [id]="'logic-' + id"
+              [textInput]="numberConfig.logic"
+              [minimumValue]="numberConfig.minimumValue"
+              [maximumValue]="numberConfig.maximumValue"
+              (onClickPlusEvent)="numberConfig.add()"
+              [title]="numberConfig.logic.value"
+              (focusout)="numberConfig.add($event)"
+              (onClickMinusEvent)="numberConfig.minus()"
+              (index)="numberConfig.add($event)"
+              (keyup)="numberConfig.validate()"
+              style="cursor: pointer"
+              [isBubbleErrorToolTip]="true">
+            </plusminus-text-input>
           </td>
         </tr>
       </table>
