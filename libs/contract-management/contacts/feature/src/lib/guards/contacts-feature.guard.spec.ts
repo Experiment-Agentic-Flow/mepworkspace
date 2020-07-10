@@ -48,23 +48,9 @@ describe('ContactsFeatureGuard', () => {
     const testFacade = TestBed.get(LicenseFacade);
     spyOnProperty(testFacade, 'featureContacts$').and.returnValue(cold('a|', { a: false }));
 
-    // buildTree() should be called and output URLTree
-    spyOn(contactsFeatureGuard, 'buildTree').and.callThrough();
-    expect(contactsFeatureGuard.buildTree()).toBeTruthy();
-
-    // can activate should output URLTree
-    expect(contactsFeatureGuard.canActivate()).toBeTruthy();
-
-    // Can activate - should output URLTree
-   //const x = contactsFeatureGuard.canActivate();//.toBeTruthy();
-   // expect(buildTree).toHaveBeenCalled();
-  //  let b ;
-  //  x.subscribe( () => {
-  //   a=> b = a;
-  //   done();
-  //  } );
-  //  expect(b).toEqual(jasmine.);
-    //expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
+    const expected$ = cold('d|', { d: 'TEST' });
+    spyOn(contactsFeatureGuard, 'buildTree').and.callFake(() => expected$);
+    expect(contactsFeatureGuard.canActivate()).toBeObservable(expected$);
 
   });
 });
