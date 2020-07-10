@@ -19,14 +19,18 @@ export class NewSizeComponent implements OnInit {
   @ViewChild(DxFormComponent, { static: true }) newSizeForm: DxFormComponent;
   @ViewChild("sizeTwoDDL", { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
   @ViewChild("sizeThreeDDL", { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
+
+  isSizeTwoDisabled: boolean;
+  isSizeThreeDisabled: boolean;
+
   constructor() {
     this.sizeOneChanged = this.sizeOneChanged.bind(this);
     this.sizeTwoChanged = this.sizeTwoChanged.bind(this);
   }
 
   ngOnInit() {
-    this.disableSizeTwoCb.disabled = true;
-    this.disableSizeThreeCb.disabled = true;
+    this.isSizeTwoDisabled = true;
+    this.isSizeThreeDisabled = true;
   }
 
   onFormSubmit() {
@@ -46,22 +50,25 @@ export class NewSizeComponent implements OnInit {
     this.sizeDataCopy.size = sizeDataSizeCollapse;
     this.createCustomSize.emit(this.sizeDataCopy);
     this.newSizeForm.instance.resetValues();
+    this.isSizeTwoDisabled = true;
+    this.isSizeThreeDisabled = true;
   }
 
   onCancel() {
-    this.disableSizeTwoCb.disabled = true;
-    this.disableSizeThreeCb.disabled = true;
     this.cancelItem.emit();
     this.newSizeForm.instance.resetValues();
+    // disble after resetting values ; resetting enables them through the change handlers
+    this.isSizeTwoDisabled = true;
+    this.isSizeThreeDisabled = true;
   }
 
   sizeOneChanged() {
-    this.disableSizeTwoCb.disabled = false;
-    }
+    this.isSizeTwoDisabled = false;
+  }
 
-    sizeTwoChanged() {
-     this.disableSizeThreeCb.disabled = false;
-    }
+  sizeTwoChanged() {
+    this.isSizeThreeDisabled = false;
+  }
 
   onFocusInAction(e: any) {
     const inputEl = e.element.querySelector(".dx-texteditor-input");
