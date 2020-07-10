@@ -857,7 +857,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
     this.duplicateItem = item;
-    console.log("getDuplicatedTakeOffItem", this.numberConfig)
     const data = new ConfirmModalData();
     data.width = '460px';
 
