@@ -217,6 +217,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
     if (this.selectedEstimateView) this.changeView(this.selectedEstimateView);
+
+    if (this.route.toString().includes('wbs')) {
+      this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
+      this.onPanelTooblarItem('estimateWbs');
+    }
   }
 
   private estimateItemsLoaded(result: any) {
@@ -308,10 +313,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
-    if (this.route.toString().includes('wbs')) {
-      this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
-      this.onPanelTooblarItem('estimateWbs');
-    }
+
     // commented below lines since they are added on contructors- for translation
     //this._commandInfo.createEntries();
     //this.menu.createItems();

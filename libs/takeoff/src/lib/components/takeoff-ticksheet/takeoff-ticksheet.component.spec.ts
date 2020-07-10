@@ -167,7 +167,8 @@ describe('TakeoffTicksheetComponent', () => {
       manufacturerName: 'manufacturer',
       isValid: true,
       sortOrder: new Date(),
-      version: 1
+      version: 1,
+      catalogueNumber: 'catalogNr'
     }
   ];
 
@@ -183,7 +184,8 @@ describe('TakeoffTicksheetComponent', () => {
     drawingName: '',
     itemType: '',
     manufacturerName: '',
-    catalog: null
+    catalog: null,
+    catalogueNumber: ''
   }
 
   beforeEach(async(() => {
@@ -1625,7 +1627,8 @@ describe('TakeoffTicksheetComponent', () => {
       manufacturerName: null,
       sizeId: '29mm',
       itemId: '123',
-      laborUnits: LaborUnits.TrimbleLabor
+      laborUnits: LaborUnits.TrimbleLabor,
+      catalogueNumber: null
     };
 
     subject.addNewTakeoffItemChanged(event);
@@ -2379,6 +2382,7 @@ describe('TakeoffTicksheetComponent', () => {
       itemName: '',
       size: '',
       shortDescription: '',
+      catalogueNumber: ''
     };
     const contentServiceStub = TestBed.get(ContentDataService);
     const pickListFacadeStub = TestBed.get(PicklistsFacade);
@@ -2613,5 +2617,17 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
 
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+ it('should display catalogueNumber column when isEUContent is true', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    fixture.detectChanges();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('catalogueNumber', 'visible', true);
   });
 });

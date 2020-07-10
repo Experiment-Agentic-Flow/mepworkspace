@@ -270,7 +270,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             laborHours: undefined,
             unitPrice: undefined,
             fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null,
-            luckinsManufacturerName: luckinsFitting.manufacturerName
+            luckinsManufacturerName: luckinsFitting.manufacturerName,
+            catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
           };
           this.picklistFacade.createNewJobItem(customItem);
         }
@@ -855,6 +856,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       newRecord.catalog = selectedFitting.catalog;
       newRecord.laborUnits = this.laborUnit;
+      newRecord.catalogueNumber = selectedFitting.catalogueNumber;
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
@@ -951,6 +953,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
+        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalogueNumber', event.catalogueNumber);
 
         if (event.catalog === Catalog.Custom) {
           isCustomItem = true;
@@ -1303,7 +1306,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       materialName: null,
       itemType: null,
       manufacturerName: null,
-      sizeId: null
+      sizeId: null,
+      catalogueNumber: null
     };
 
     if (event.fittingEntryId) {
@@ -1325,6 +1329,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         options.catalog = selectedFitting.catalog;
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
+        options.catalogueNumber = selectedFitting.catalogueNumber;
 
         if(selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1) {
           this.autoAssignedSize = selectedFitting.sizes[0];
@@ -1414,6 +1419,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   ngAfterViewInit() {
     if(this.isCHLicense) {
       this.tickSheetDataGrid.instance.columnOption("sizeId", "visible", false);
+    }
+    if(this.isEUContent) {
+      this.tickSheetDataGrid.instance.columnOption("catalogueNumber", "visible", true);
     }
   }
 

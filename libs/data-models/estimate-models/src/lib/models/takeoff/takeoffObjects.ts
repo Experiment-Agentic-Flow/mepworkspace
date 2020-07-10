@@ -38,6 +38,7 @@ export interface AuditTrailRecord {
   netPriceManuallyChanged?: boolean;
   catalog?: Catalog;
   laborUnits?: LaborUnits;
+  catalogueNumber?: string;
 }
 
 export interface RunIncludes {

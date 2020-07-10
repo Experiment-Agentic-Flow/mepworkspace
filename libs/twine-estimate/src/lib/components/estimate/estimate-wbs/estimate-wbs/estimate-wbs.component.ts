@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import {
   DropdownItem,
   MoreKeys,
@@ -10,6 +10,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { WbsTypeClients, SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twine-persist';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { Estimate } from '../../spreadsheet/data/Estimate';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs',
@@ -19,7 +21,8 @@ import { Subject } from 'rxjs';
 export class EstimateWbsComponent implements OnInit, OnDestroy {
   moreItems: DropdownItem[] = [];
   allEstimateWbsTypes: WbsTypeDto[];
-
+  
+  @Input() estimate: Estimate;
   @Output() createPanelView = new EventEmitter();
 
   private unsubscribe = new Subject<void>();
@@ -27,7 +30,8 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   constructor(
     private translation: TranslocoService,
     private systemWbsesFacade: SystemwbsesFacade,
-    private readonly _snackbarService: SnackbarService
+    private readonly _snackbarService: SnackbarService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -44,8 +48,9 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
       if (data) {
-        this.allEstimateWbsTypes = data.filter(wt => wt.wbsTypeClient == WbsTypeClients.estimate);
-      }
+        let estimateWbses = data.filter(wbs=> wbs.clientId == this.estimate.id)
+        this.allEstimateWbsTypes = estimateWbses.filter(wt => wt.wbsTypeClient == WbsTypeClients.estimate);
+       }
     });
 
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
@@ -92,5 +97,10 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     messageType = SnackbarEntryMessageType.Success
   ) {
     this._snackbarService.show('WBS Type', messageType, messageId, actionType);
+  }
+
+  navigateToWBSPage(id:string){
+    this.systemWbsesFacade.clearSelectedWbsTypes();
+    this.router.navigate([`/wbs/${id}`])
   }
 }

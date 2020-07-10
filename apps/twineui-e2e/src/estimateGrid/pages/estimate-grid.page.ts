@@ -233,9 +233,9 @@ export class EstimateGridPage {
     await this.clickAvailableViewsCombobox();
     await this.clickManageCurrentViewOption();
     try {
-      let result = await this.setAsDefaultOption.isEnabled();
-      await console.log(result);
-      if (result === true) {
+      const result = await this.setAsDefaultOption.getAttribute('class');
+
+      if (result !== 'dropdown-item useEllipses centerVertical disabled') {
         await this.setAsDefaultOption.click();
       }
     } catch (error) {}
@@ -2122,5 +2122,15 @@ export class EstimateGridPage {
       })
       .click();
     await browser.waitForAngular();
+  }
+
+  public async isSetAsDefaultViewOptionEnabled(): Promise<boolean> {
+    const result = await this.setAsDefaultOption.getAttribute('class');
+
+    if (result === 'dropdown-item useEllipses centerVertical disabled') {
+      return false;
+    } else {
+      return true;
+    }
   }
 }
