@@ -853,6 +853,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // }
 
   // Duplicate
+  // TODO: UT
   @ViewChild('duplicateItemModal', { static: false }) duplicateItemModal: BsConfirmModalComponent;
 
   getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
@@ -873,7 +874,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   duplicateItemOk() {
-    console.log("duplicateItemOk", this.numberConfig.logic.value)
+    if (this.duplicateItem) {
+      for(let i = 0; i < this.numberConfig.logic.integerValue; i++) {
+        let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
+          ...this.duplicateItem,
+          id: Guid.create().toString()
+          // TODO: Attributes
+        });
+        result.descriptionLogic.setInitialValue(result.description);
+        this.takeOffList.push(result);
+      }
+    }
     this.duplicateItemCancel();
   }
 
