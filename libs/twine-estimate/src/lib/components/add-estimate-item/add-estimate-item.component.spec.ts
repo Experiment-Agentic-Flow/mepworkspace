@@ -1,19 +1,22 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElementRef } from '@angular/core';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MatIconModule } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule, Store } from '@ngrx/store';
+import { Key } from '@grapecity/wijmo';
+import { of } from 'rxjs';
 
 import { AddEstimateItemComponent } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateClItemRowComponent } from './estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { EstimateWbsItemContainerComponent } from './estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { EstimateWbsItemRowComponent } from './estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { TakeoffItemsComponent } from './takeoff-items/takeoff-items.component';
-import { MatIconModule } from '@angular/material/icon';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-import { StoreModule, Store } from '@ngrx/store';
-import { of } from 'rxjs';
+
 import {
   CostLibrariesFacade,
   SystemwbsesFacade,
@@ -21,17 +24,12 @@ import {
   TwinePersistConfigService,
   WbsTypeService,
   FeatureFacade,
-  WbsService
+  WbsService,
+  CostLibraryDto, ItemDto, LibraryDataDto, WbsDto, WbsTypeDto
 } from '@hcworkspace/twine-persist';
-import { Key } from '@grapecity/wijmo';
-import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
-import { ElementRef } from '@angular/core';
-import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
-import { CostLibraryDto } from '@hcworkspace/twine-persist';
-import { WbsDto } from '@hcworkspace/twine-persist';
-import { ItemDto } from '@hcworkspace/twine-persist';
-import { LibraryDataDto } from '@hcworkspace/twine-persist';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+
+import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { Attribute } from './attributes/models/attribute';
 import { AttributeComponent } from './attributes/attribute/attribute.component';
 
@@ -116,9 +114,8 @@ describe('AddEstimateItemComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
-        TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.init()
+        TranslocoTestingModule
       ],
       declarations: [
         AddEstimateItemComponent,
