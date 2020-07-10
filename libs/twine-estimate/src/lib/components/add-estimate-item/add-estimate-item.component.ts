@@ -1,28 +1,32 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Key } from '@grapecity/wijmo';
+import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
+import { Subject, combineLatest, Observable } from 'rxjs';
+import { takeUntil, take } from 'rxjs/operators';
+
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   SystemwbsesFacade,
   CostLibrariesFacade,
+  CostLibraryService,
   CostLibraryDto,
   WbsTypeEntities,
-  WbsTypeEntity,
+  CostCenterDto, WbsTypeClients, WbsTypeDto, ItemDto,
   WbsTypeService,
   WbsDto,
   WbsService,
   FeatureFacade
 } from '@hcworkspace/twine-persist';
-import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
-import { Subject, combineLatest, Observable } from 'rxjs';
-import { CostLibraryService } from '@hcworkspace/twine-persist';
+import {
+  ConfirmModalData, BsConfirmModalComponent
+} from '@hcworkspace/twine-libraries';
+
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
-import { Key } from '@grapecity/wijmo';
-import { CostCenterDto, WbsTypeClients, WbsTypeDto } from '@hcworkspace/twine-persist';
-import { ItemDto } from '@hcworkspace/twine-persist';
-import { Guid } from 'guid-typescript';
+
 //import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Attribute } from './attributes/models/attribute';
 import { UserAppDataViewModel } from '../../models/user-app-data-model';
-import { getElement } from 'devextreme-angular';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -97,7 +101,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private featureFacade: FeatureFacade
+    private featureFacade: FeatureFacade,
+    private translation: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -841,4 +846,34 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // removeFocusOfTakeoff(){
   //   this.takeOffList.map(x=> x.isRowSelected = false);
   // }
+
+  // Duplicate
+  @ViewChild('duplicateModal', { static: false }) duplicateModal: BsConfirmModalComponent;
+
+  getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
+    this.duplicateItem = item;
+    const data = new ConfirmModalData();
+    data.width = '460px';
+
+    data.title = this.translation.translate('estimates.takeOffItem.duplicateItemTooltip');
+    data.paragraphs = [
+      this.translation.translate('estimates.estimate.addEstimateItem.duplicateItemLabel')
+    ];
+    data.cancelText = this.translation.translate('cancel');
+    data.okText = this.translation.translate('duplicate');
+    data.confirmText = '';
+
+    this.duplicateModal.init(data);
+    this.duplicateModal.show();
+  }
+
+  duplicateOk() {
+    this.duplicateCancel();
+  }
+
+  duplicateCancel() {
+    this.duplicateItem = undefined;
+  }
+
+  private duplicateItem: AddEstimateTakeOffItem;
 }
