@@ -1,0 +1,5 @@
+registry=https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/
+//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:_password=<BASE64_PASSWORD>
+//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:username=<USERNAME>
+//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:email=<USERNAME>
+//artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/:always-auth=true
