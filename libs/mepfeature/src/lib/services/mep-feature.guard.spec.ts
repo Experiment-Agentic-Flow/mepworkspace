@@ -3,7 +3,7 @@ import { hot, getTestScheduler } from '@nrwl/nx/testing';
 import { Router } from '@angular/router';
 import { MepFeatureApi } from './../publicapi/MepFeatureApi';
 import { MepFeatureGuard } from './mep-feature.guard';
-import { MepFeatureService } from './rest-feature.service';
+import { MepFeatureService } from './mep-feature.service';
 import { EMPTY, BehaviorSubject } from 'rxjs';
 
 describe('MepFeatureGuard', () => {
