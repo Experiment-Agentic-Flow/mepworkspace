@@ -44,21 +44,27 @@ describe('ContactsFeatureGuard', () => {
     expect(contactsFeatureGuard.canActivate()).toBeObservable(expected$);
   });
 
-  // it('should not activate', async () => {
-  //   const testFacade = TestBed.get(LicenseFacade);
-  //   spyOnProperty(testFacade, 'featureContacts$').and.returnValue(cold('-a|', { a: false }));
+  it('should not activate', async () => {
+    const testFacade = TestBed.get(LicenseFacade);
+    spyOnProperty(testFacade, 'featureContacts$').and.returnValue(cold('a|', { a: false }));
 
-  //   // buildTree() should be called and output URLTree
-  //   //const buildTree = spyOn(contactsFeatureGuard, 'buildTree').and.callThrough();
-  //   //expect(contactsFeatureGuard.buildTree()).toBeTruthy();
+    // buildTree() should be called and output URLTree
+    spyOn(contactsFeatureGuard, 'buildTree').and.callThrough();
+    expect(contactsFeatureGuard.buildTree()).toBeTruthy();
 
-  //   // Can activate - should output URLTree
-  //  let x = contactsFeatureGuard.canActivate();//.toBeTruthy();
-  //  // expect(buildTree).toHaveBeenCalled();
+    // can activate should output URLTree
+    expect(contactsFeatureGuard.canActivate()).toBeTruthy();
+
+    // Can activate - should output URLTree
+   //const x = contactsFeatureGuard.canActivate();//.toBeTruthy();
+   // expect(buildTree).toHaveBeenCalled();
   //  let b ;
-  //  x.subscribe(a=> b = a);
-  //  expect(b).toEqual(new UrlTree());
-  //   //expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
+  //  x.subscribe( () => {
+  //   a=> b = a;
+  //   done();
+  //  } );
+  //  expect(b).toEqual(jasmine.);
+    //expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
 
-  // });
+  });
 });
