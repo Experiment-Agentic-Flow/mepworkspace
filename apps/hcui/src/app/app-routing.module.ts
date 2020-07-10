@@ -144,7 +144,7 @@ const appRoutes: Routes = [
     {
         path: 'contacts',  
         children: [...contractManagementContactsFeatureRoutes], 
-        canActivate: [MepFeatureGuard]
+        canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard]
     }
 ];
 
