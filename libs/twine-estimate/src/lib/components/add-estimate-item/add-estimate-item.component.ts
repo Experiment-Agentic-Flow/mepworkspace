@@ -19,7 +19,7 @@ import {
   FeatureFacade
 } from '@hcworkspace/twine-persist';
 import {
-  ConfirmModalData, BsConfirmModalComponent
+  ConfirmModalData, NumberConfig, BsConfirmModalComponent, TextInputLogic, TextInputLogicMode
 } from '@hcworkspace/twine-libraries';
 
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
@@ -103,7 +103,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private featureFacade: FeatureFacade,
     private translation: TranslocoService
-  ) {}
+  ) {
+    this.numberConfig.minimumValue = 1;
+    this.numberConfig.maximumValue = 10;
+    this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
+    this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+  }
 
   ngOnInit() {
     // Need to use the service directly to get all the wbs types.
@@ -848,10 +853,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // }
 
   // Duplicate
-  @ViewChild('duplicateModal', { static: false }) duplicateModal: BsConfirmModalComponent;
+  @ViewChild('duplicateItemModal', { static: false }) duplicateItemModal: BsConfirmModalComponent;
 
   getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
     this.duplicateItem = item;
+    console.log("getDuplicatedTakeOffItem", this.numberConfig)
     const data = new ConfirmModalData();
     data.width = '460px';
 
@@ -863,17 +869,19 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     data.okText = this.translation.translate('duplicate');
     data.confirmText = '';
 
-    this.duplicateModal.init(data);
-    this.duplicateModal.show();
+    this.duplicateItemModal.init(data);
+    this.duplicateItemModal.show();
   }
 
-  duplicateOk() {
-    this.duplicateCancel();
+  duplicateItemOk() {
+    console.log("duplicateItemOk", this.numberConfig.logic.value)
+    this.duplicateItemCancel();
   }
 
-  duplicateCancel() {
+  duplicateItemCancel() {
     this.duplicateItem = undefined;
   }
 
+  readonly numberConfig = new NumberConfig();
   private duplicateItem: AddEstimateTakeOffItem;
 }
