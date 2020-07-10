@@ -9,8 +9,9 @@ export interface CreateJobItemModel
     unitPrice?: number;
     size: string;
     shortDescription: string;
-    fittingEntryId?: string;   
-    luckinsManufacturerName?: string; 
+    fittingEntryId?: string;
+    luckinsManufacturerName?: string;
+    catalogueNumber: string;
 }
 
 export class NewJobItemViewModel implements CreateJobItemModel {
@@ -24,9 +25,9 @@ export class NewJobItemViewModel implements CreateJobItemModel {
          this.size = null;
          this.shortDescription = null;
          this.itemType=false;
+         this.catalogueNumber = '';
 
   }
-
   estimateId: string;
   picklistId: string;
   itemName: string;
@@ -39,6 +40,7 @@ export class NewJobItemViewModel implements CreateJobItemModel {
   shortDescription: string;
   itemType: boolean;
   fittingEntryId?: string;
+  catalogueNumber: string;
 }
 
 export class NewJobItemViewModelCopy implements CreateJobItemModel {
@@ -52,8 +54,8 @@ export class NewJobItemViewModelCopy implements CreateJobItemModel {
          this.size = null;
          this.shortDescription = null;
          this.itemType=false;
-      }
-
+         this.catalogueNumber = '';
+  }
   estimateId: string;
   picklistId: string;
   itemName: string;
@@ -63,6 +65,7 @@ export class NewJobItemViewModelCopy implements CreateJobItemModel {
   shortDescription: string;
   itemType: boolean;
   fittingEntryId?: string;
+  catalogueNumber: string;
 }
 
 

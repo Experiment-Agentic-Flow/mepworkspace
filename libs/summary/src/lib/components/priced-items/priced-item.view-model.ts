@@ -22,6 +22,7 @@ export class PricedItemViewModel {
   originId: string;
   vendorQuotes: VendorQuoteView[];
   isMultipleVendorQuote: boolean;
+  catalogueNumber: string;
 
   private pricedItems: PricedItem[] = [];
 
@@ -50,6 +51,7 @@ export class PricedItemViewModel {
       this.originId = item.originId;
       this.vendorQuotes = item.vendorQuotes;
       this.isMultipleVendorQuote = item.isMultipleVendorQuote;
+      this.catalogueNumber = item.catalogueNumber;
     }
 
     this.pricedItems.push(item);

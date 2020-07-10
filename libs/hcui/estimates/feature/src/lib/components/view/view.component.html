@@ -31,7 +31,7 @@
                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" (click)="openStatusDropDown(estimate)"></i>
 
                   <div *ngIf="estimate.isCardClicked" class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                    <a id="copyEstimateKebabMenu" class="dropdown-item clickable" (click)="copyEstimate(estimate.id)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
+                    <a id="copyEstimateKebabMenu" class="dropdown-item clickable" (click)="copyEstimate(estimate.id, estimate.contentLanguage)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
                       {{ t('duplicate') }}</a>
                     <a id="deleteEstimateKebabMenu" class="dropdown-item clickable" (click)="deleteEstimate(estimate)" data-test="estimate-delete"><i
                         class="fas fa-fw ticons ticons-solid_trash default-height"></i> {{ t('delete') }}</a>
