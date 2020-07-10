@@ -1,16 +1,26 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale, EditDrawingRotation } from './drawings.actions';
-import { take, switchMap, map, combineLatest } from 'rxjs/operators';
+import { switchMap, map, takeWhile } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
-import { watch } from 'rxjs-watcher';
 
 @Injectable()
-export class DrawingsFacade {
+export class DrawingsFacade implements OnDestroy {
 
-  constructor(private store: Store<any>, private stateService: StateService) { }
+  selectedEstimateId = null;
+  alive = true;
+
+  constructor(private store: Store<any>, private stateService: StateService) {
+    this.stateService.selectedEstimateId$
+      .pipe(
+        takeWhile(() => this.alive)
+      )
+      .subscribe(estimateId => {
+        this.selectedEstimateId = estimateId;
+      });
+  }
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
@@ -43,9 +53,9 @@ export class DrawingsFacade {
       })
     ))
   );
-  
+
   allScales$ = this.store.select(drawingsQuery.getAllScales);
- 
+
   convertingDrawings$ = this.stateService.selectedEstimateId$.pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {
@@ -67,9 +77,7 @@ export class DrawingsFacade {
   }
 
   convertDrawing(convertId: string, filename: string) {
-    this.stateService.selectedEstimateId$
-      .pipe((take(1)))
-      .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId)));
+    this.store.dispatch(new ConvertDrawing(convertId, filename, this.selectedEstimateId))
   }
 
   selectDrawing(drawingId: string) {
@@ -110,6 +118,10 @@ export class DrawingsFacade {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 }
 
