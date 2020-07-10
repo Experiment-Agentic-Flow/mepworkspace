@@ -3,14 +3,18 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { ContactsComponent } from './contacts/contacts.component';
 import { ContractManagementContactsDataAccessModule, ContactsFacade, ContactsResolverService } from '@hcworkspace/contract-management/contacts/data-access';
+import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 
 export const contractManagementContactsFeatureRoutes: Route[] = [
   {
     path: '',
     component: ContactsComponent,
     resolve: [
-      ContactsResolverService
+     ContactsResolverService
     ],
+    canActivate: [
+      ContactsFeatureGuard
+    ]
     //TODO: add children paths here
     // children: [
     //   {
