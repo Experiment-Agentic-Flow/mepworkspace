@@ -311,14 +311,10 @@
     }
   }
 
-  & .quantity-save-cell {
+  & .save-cell {
     width:66px;
     background-color: transparent;
     height: 100%;
-
-    // & .delete-row-button {
-    //   display:none;
-    // }
   }
 }
 
@@ -338,7 +334,7 @@ label.quantity-label {
   border-top: none;
 }
 
-:host ::ng-deep .quantity-save-cell dx-text-box{
+:host ::ng-deep .save-cell dx-text-box{
   padding: 0px;
   & div.dx-texteditor-container {
     width:48px;
@@ -350,7 +346,7 @@ label.quantity-label {
   }
 }
 
-:host ::ng-deep .ostTicksheet .quantity-save-cell dx-number-box {
+:host ::ng-deep .ostTicksheet .save-cell dx-number-box {
 
   & div.dx-texteditor-input-container {
     width: 48px;
@@ -362,7 +358,7 @@ label.quantity-label {
   }
 }
 
-:host ::ng-deep .noOstTicksheet .quantity-save-cell dx-number-box {
+:host ::ng-deep .noOstTicksheet .save-cell dx-number-box {
   min-width: 100%;
   & div.dx-texteditor-input-container input {
     min-width: 100%;
@@ -409,8 +405,6 @@ label.quantity-label {
     display: none;
   }
 }
-
-// ::ng-deep .noOstTicksheet #ticksheetGridView .quantity-save-cell
 
 .ng-tag-label {
   cursor: pointer;
