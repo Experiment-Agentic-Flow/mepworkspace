@@ -2,10 +2,10 @@
   <div class="card-body p-0 takeoff-ticksheet">
     <div class="container" style="max-width: 100%; position: relative;">
       <div [ngClass]="
-        showTakeoffInstructions
-          ? 'row align-items-start instructions-shown'
-          : 'row align-items-start sidebar-inner-container'
-      ">
+          showTakeoffInstructions
+            ? 'row align-items-start instructions-shown'
+            : 'row align-items-start sidebar-inner-container'
+        ">
         <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
           <div *transloco="let t; read: 'ticksheet'">
             <!-- Full Screen Detailed View -->
@@ -77,15 +77,15 @@
           </div>
 
           <div class="grid-scroll-helper" [ngClass]="{
-            'hide-scroll-helper': showScaleInstructions || showTakeoffInstructions || activeAuditTrail?.length > 0,
-            'visible-overflow': ticksheetCollapsed$ | async,
-            'show-delete-button': editIndex >= 0 && pendingRunTakeoffId == null }">
+              'hide-scroll-helper': showScaleInstructions || showTakeoffInstructions || activeAuditTrail?.length > 0,
+              'visible-overflow': ticksheetCollapsed$ | async,
+              'show-delete-button': editIndex >= 0 && pendingRunTakeoffId == null }">
 
 
             <div [mepBusy]="isLoadingParts" [ngClass]="{
-              'hide-data-grid': !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
-              'grid-collapsed': ticksheetCollapsed$ | async,
-              'sidebar-grid': enableOST }">
+                'hide-data-grid': !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
+                'grid-collapsed': ticksheetCollapsed$ | async,
+                'sidebar-grid': enableOST }">
 
               <div *transloco="let t; read: 'ticksheet'">
                 <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="activeAuditTrail" keyExpr="id"
@@ -122,7 +122,7 @@
                   <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
                   <dxi-column dataField="flatId" [caption]="t('grid.picklist')" [setCellValue]="setMaterialValue"
                     cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'"
-                    [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '140' : null">
+                    [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? (isUKLicense ? '90' : '140') : null">
                     <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                     <div style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
                       *dxTemplate="let sys of 'systemsTemplate'">
@@ -168,9 +168,30 @@
                     </div>
                   </dxi-column>
 
+                  <dxi-column dataField="catalogueNumber" [visible]="false" [caption]="t('catalogueNumber')"
+                    cellTemplate="catalogueNrTemplate" editCellTemplate="catalogueNrEditTemplate"
+                    [cssClass]="'editable-cell'" [allowEditing]="false" [cssClass]="'editable-cell'"
+                    [width]="enableOST ? '90' : null">
+                    <dxi-validation-rule type="required" message=""></dxi-validation-rule>
+                    <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'catalogueNrTemplate'">
+                      <!-- READ ONLY -->
+                      <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
+                    </div>
+                    <div *dxTemplate="let ekp of 'catalogueNrEditTemplate'">
+                      <ng-select class="ticksheetItemSelect" [disabled]="ekp.data.quantity > 0"
+                        #groupedCatalogueNrSelectBox [items]="configureMaterialParts$ | async"
+                        bindLabel="catalogueNumber" bindValue="fittingEntryId" [(ngModel)]="ekp.data.fittingEntryId"
+                        appendTo="dx-data-grid" (change)="takeoffItemChanged($event, ekp, ekp.setValue)">
+                        <ng-template ng-option-tmp let-item="item">
+                          {{ item.catalogueNumber }}
+                        </ng-template>
+                      </ng-select>
+                    </div>
+                  </dxi-column>
+
                   <dxi-column dataField="itemId" [caption]="t('grid.itemDescription')" [setCellValue]="setItemValue"
                     cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'"
-                    [width]="enableOST ? (isCHLicense ? '240' : '150') : null">
+                    [width]="enableOST ? (isUKLicense ? '110' : '150') : null">
                     <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                     <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
                       <!-- READ ONLY -->
@@ -237,7 +258,7 @@
                     </div>
 
                     <!-- edit mode button and quantity input -->
-                    <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
+                    <div *dxTemplate="let data of 'quantityEditTemplate'" class="save-cell">
                       <dx-number-box #tbQuantity id="tbQuantity" value="{{data.data.quantity}}"
                         (onValueChanged)="onQuantityChanged(data, this.tbQuantity.value)" valueChangeEvent="change"
                         format="#,##0.##" [step]="0" dataType="number" (onFocusIn)="onFocusInAction($event)">

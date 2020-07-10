@@ -34,7 +34,8 @@ describe('Estimates Selectors', () => {
           region: 'US',
           industry: 'Mechanical',
           status: draft,
-          isFinalPricingLoaded: isPricingLoaded
+          isFinalPricingLoaded: isPricingLoaded,
+          contentLanguage: 'en'
         });
 
     const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>

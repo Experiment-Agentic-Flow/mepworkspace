@@ -13,9 +13,20 @@ export enum LaborUnits {
   CHLabour = "CH Labour"
 }
 
+export enum ContentLanguages {
+  EnContentLanguage = "en",
+  DeChContentLanguage = "de-CH",
+  FrChContentLanguage = "fr-CH"
+}
+
 export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
 export type statusRecord = Record<estimateStatus, string>;
 export const draft: estimateStatus = 'Draft';
+
+export interface ContentLanguage {
+  key: string;
+  displayName?: string;
+}
 
 export interface Estimate {
   id: string; //uniqueid
@@ -39,6 +50,7 @@ export interface Estimate {
   industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
+  contentLanguage: string;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -47,6 +59,7 @@ export class EstimateViewModel implements Estimate {
     this.name = '';
     this.estimatorName = user;
     this.laborUnits = LaborUnits.TrimbleLabor;
+    this.contentLanguage = 'en';
   }
 
   id: string;
@@ -69,6 +82,7 @@ export class EstimateViewModel implements Estimate {
   industry: Industry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
+  contentLanguage: string;
 }
 
 export class DuplicateEstimateViewModel {
@@ -82,10 +96,12 @@ export class DuplicateEstimateViewModel {
   duplicate: boolean;
   scheduleItemsFlagSet: boolean;
   isMCaaAuthenticated: boolean;
+  contentLanguage: string;
 
-  constructor(id: string, user: string) {
+  constructor(id: string, user: string, contentLanguage: string) {
     this.originalId = id;
     this.estimatorName = user;
+    this.contentLanguage = contentLanguage;
     this.name = '';
     this.scheduleItems = true;
     this.systems = true;

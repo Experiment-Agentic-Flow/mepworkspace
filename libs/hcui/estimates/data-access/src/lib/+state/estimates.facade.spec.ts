@@ -61,7 +61,8 @@ describe('EstimatesFacade', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: true
+      isFinalPricingLoaded: true,
+      contentLanguage: 'en'
     });
   });
 
