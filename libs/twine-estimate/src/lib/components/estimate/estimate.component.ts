@@ -358,7 +358,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
       addEstimateTakeOffItems.map(item => {
         item.code = item.code.split(':')[1].trim();
       });
-      console.log("hideEstimateAddItemPopup ok", event[1].length)
       this.processAddedEstimateItems(addEstimateTakeOffItems);
     }
 
