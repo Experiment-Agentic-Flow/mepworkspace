@@ -764,6 +764,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       // Save WBS type ids of selected choices in attributeWbsTypeIds
       let selected = this.attributes.filter(a => a.included);
       if (selected.length) {
+        console.log("onAddTakeOffItems", selected.length, this.takeOffList.length)
         this.attributeWbsTypeIds = [];
         selected.forEach(s => this.attributeWbsTypeIds.push(s.wbsType.id));
       }
