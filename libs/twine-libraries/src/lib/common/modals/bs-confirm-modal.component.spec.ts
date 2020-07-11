@@ -159,10 +159,11 @@ describe(BsConfirmModalComponent.name, () => {
 
     it('should handle numberConfig', () => {
         component.inputType = "number";
+        component.numberConfig = new NumberConfig();
         component.numberConfig.minimumValue = 1;
         component.numberConfig.maximumValue = 10;
         component.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
-        component.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+        component.numberConfig.logic.setInitialValue(component.numberConfig.minimumValue);
 
         fixture.detectChanges();
         expect(component.okDisabled).toBeFalsy();
