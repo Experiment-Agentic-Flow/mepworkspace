@@ -103,9 +103,11 @@
                 <div id="estimate-takeoff-items-card" (drop)="drop($event)" (dragover)="allowDrop($event)"
                   class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
                   <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
-                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item" [items]="takeOffList"
+                    [item]="item" [items]="takeOffList" [index]="i"
+                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)"
                     (takeOffItemSelectedEvent)="onSelectedTakeOffItem($event)"
-                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)" [index]="i">
+                    (takeOffItemDuplicateEvent)="getDuplicatedTakeOffItem($event)"
+                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)">
                   </hcworkspace-takeoff-items>
                 </div>
               </div>
@@ -163,3 +165,10 @@
   </div>
 </div>
 <hcworkspace-spinner [loading]="itemsLoaded"></hcworkspace-spinner>
+<bs-confirm-modal
+  #duplicateItemModal
+  [id]="'duplicateItem'"
+  inputType="number" [numberConfig]="numberConfig"
+  (okClicked)="duplicateItemOk()"
+  (cancelClicked)="duplicateItemCancel()"
+></bs-confirm-modal>
