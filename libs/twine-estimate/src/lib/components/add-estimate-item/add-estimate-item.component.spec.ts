@@ -7,6 +7,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { Key } from '@grapecity/wijmo';
 import { of } from 'rxjs';
+import * as $ from 'jquery';
 
 import { AddEstimateItemComponent } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
@@ -690,6 +691,23 @@ describe('AddEstimateItemComponent', () => {
     component.updateSelectedAttributes();
     expect(component.attributes.filter(at => at.included).length).toBe(1);
     expect(component.attributes[0].included).toBeTruthy();
+  });
+
+  it('should duplicate takeoff item', () => {
+    expect(component.duplicateItemModal).toBeDefined();
+    expect(component.numberConfig.minimumValue).toBe(1);
+    expect($('#duplicateItem').hasClass('show')).toBeFalsy();
+
+    let item = new AddEstimateTakeOffItem();
+    component.takeOffList = [item];
+    expect(component.takeOffList.length).toBe(1);
+
+    component.getDuplicatedTakeOffItem(item);
+    expect($('#duplicateItem').hasClass('show')).toBeTruthy();
+
+    component.duplicateItemModal.onOk();
+    expect(component.takeOffList.length).toBe(2);
+    expect($('#duplicateItem').hasClass('show')).toBeFalsy();
   });
 
   afterAll(() => {
