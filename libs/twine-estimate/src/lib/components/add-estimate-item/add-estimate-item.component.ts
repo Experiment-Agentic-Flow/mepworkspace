@@ -104,6 +104,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private featureFacade: FeatureFacade,
     private translation: TranslocoService
   ) {
+    this.numberConfig.maxLength = 2;
     this.numberConfig.minimumValue = 1;
     this.numberConfig.maximumValue = 10;
     this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
