@@ -77,7 +77,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
             };
         }
 
-        if ((this.hasMaximum || this.hasMaximum) && this.textInput.validatorBlur == undefined) {
+        if ((this.hasMinimum || this.hasMaximum) && this.textInput.validatorBlur == undefined) {
             this.textInput.validatorBlur = () => {
                 this.textInput.errorCode = "";
                 if (this.hasMaximum && this.textInput.integerValue > this.maximumValue ||
@@ -108,8 +108,10 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         let newValue = numberValue + this.increment;
 
-        if (!this.hasMaximum || newValue <= this.maximumValue)
+        if (!this.hasMaximum || newValue <= this.maximumValue) {
             this.textInput.value = newValue.toString();
+            this.textInput.commitChanges();
+        }
 
         this.textInput.focused = true;
         this.onClickPlusEvent.emit();
@@ -124,6 +126,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         if (!this.hasMinimum || newValue >= this.minimumValue) {
             this.textInput.value = newValue.toString();
+            this.textInput.commitChanges();
         }
 
         this.textInput.focused = true;
@@ -133,7 +136,8 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     onKeyUp(event: KeyboardEvent) {
         //if (event.keyCode <= Key.Delete)
         //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && this.textInput.validatorBlur()) {
+            this.textInput.commitChanges();
             this.index.emit(this.textInput.value);
         }
     }

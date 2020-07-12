@@ -141,7 +141,9 @@ export class NumberConfig {
   maximumValue: number;
   logic: TextInputLogic;
 
-  add() {}
-  minus() {}
-  validate() {}
+  onFocusOut() {
+    if (this.logic.value == '') {
+      this.logic.revertToOriginal();
+    }
+  }
 }
