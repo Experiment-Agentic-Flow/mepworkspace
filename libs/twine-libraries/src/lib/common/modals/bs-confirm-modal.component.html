@@ -41,12 +41,9 @@
               [textInput]="numberConfig.logic"
               [minimumValue]="numberConfig.minimumValue"
               [maximumValue]="numberConfig.maximumValue"
-              (onClickPlusEvent)="numberConfig.add()"
+              [maxLength]="2"
               [title]="numberConfig.logic.value"
-              (focusout)="numberConfig.add($event)"
-              (onClickMinusEvent)="numberConfig.minus()"
-              (index)="numberConfig.add($event)"
-              (keyup)="numberConfig.validate()"
+              (focusout)="numberConfig.onFocusOut()"
               style="cursor: pointer"
               [isBubbleErrorToolTip]="true">
             </plusminus-text-input>
