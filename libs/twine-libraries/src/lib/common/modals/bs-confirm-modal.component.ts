@@ -137,6 +137,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
 }
 
 export class NumberConfig {
+  maxLength: number;
   minimumValue: number;
   maximumValue: number;
   logic: TextInputLogic;
