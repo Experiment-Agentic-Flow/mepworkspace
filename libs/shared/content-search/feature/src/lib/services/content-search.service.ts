@@ -1,14 +1,28 @@
-import { Injectable } from '@angular/core';
+import { Injectable, EventEmitter } from '@angular/core';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentRegistrationService } from './component-registration.service';
 import { SearchBarComponent, ResultsGridComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentProviderConfig } from '../models/content-provider-config';
+import { ContentSearchOptions } from '../models/content-search-options';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
-  defaultSelected = false;
 
+  events : { onSearchItemAdded?: (addedItem: any) => void; } = {
+
+  }
+  
+
+  private defaultSelected = false;
+  private contentSearchOptions = new ContentSearchOptions();
+  
+  get options() {
+    if (!this.contentSearchOptions) { throw new Error('Content Search Options are missing. Provide via setContentSearchOptions.'); }
+    return this.contentSearchOptions;
+  }
+ 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private componentRegistrationService: ComponentRegistrationService) {
@@ -45,5 +59,9 @@ export class ContentSearchService {
       this.contentProviderFacade.selectContentProvider(providerId);
       this.defaultSelected = true;
     }
+  }
+
+  setContentSearchOptions(options: ContentSearchOptions) {
+    this.contentSearchOptions = options;
   }
 }

@@ -682,6 +682,9 @@
     "stickyNoteText": "Geben Sie Ihren Hinweis ein"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addItem": "[Artikel hinzufügen]"
+    },
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",

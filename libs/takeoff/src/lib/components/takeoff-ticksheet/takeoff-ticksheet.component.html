@@ -669,10 +669,10 @@
 <dx-popup *featureToggle="'TruEst_ContentSearch'"
   id="contentSearchNewModal"
   [width]="1050"
-  [height]="678"
+  [height]="590"
   [showTitle]="true"
   titleTemplate="searchTitle"
-  [resizeEnabled]="true"
+  [resizeEnabled]="false"
   [shading]="true"
   [dragEnabled]="true"
   [visible]="isSearchVisible$ | async"
@@ -684,7 +684,8 @@
   <div *dxTemplate="let data of 'content'">
     <div class="content-search-dialog-container">
       <div class="content-main">
-        <mep-content-search data-test="new-content-search"></mep-content-search>
+        <mep-content-search data-test="new-content-search">
+        </mep-content-search>
       </div>
       <div class="content-footer">
         <dx-button class="content-footer-button" text="Cancel" id="btnCancel" (onClick)="onCancelContentSearch()"></dx-button>

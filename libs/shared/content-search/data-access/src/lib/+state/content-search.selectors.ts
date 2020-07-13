@@ -28,10 +28,21 @@ const getSelectedProvider = createSelector(
   (state: ContentSearchState) => state.selectedProviderId
 );
 
+const getSelectedSearchResults = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => {
+    if(state.selectedSearchResultsKeys.length > 0) {
+     return state.searchResults.filter(x => state.selectedSearchResultsKeys.indexOf(x.id) >= 0);
+    }
+    return [];
+  }
+);
+
 export const contentSearchQuery = {
   getSearchTerm,
   getIsSearching,
   getSearchResults,
   getContentProviders,
   getSelectedProvider,
+  getSelectedSearchResults
 };

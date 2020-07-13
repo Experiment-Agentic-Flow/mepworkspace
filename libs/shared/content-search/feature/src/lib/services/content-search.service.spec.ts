@@ -44,8 +44,9 @@ class MockProviderConfig extends ContentProviderConfig { }
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   searchResults: any[];
-  changePage: EventEmitter<PageChangeParams>;
+  pageChanged: EventEmitter<PageChangeParams>;
   pageSize: number;
+  selectionChanged: EventEmitter<string[]>;
 }
 
 describe('ContentSearchService', () => {

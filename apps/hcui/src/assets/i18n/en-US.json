@@ -682,6 +682,9 @@
     "stickyNoteText": "Enter your note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addItem": "Add Item"
+    },
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
