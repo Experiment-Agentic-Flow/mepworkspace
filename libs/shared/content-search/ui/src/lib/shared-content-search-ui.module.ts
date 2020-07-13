@@ -6,6 +6,7 @@ import { ResultsGridComponent } from './default-components/search-results/result
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
+import { DxButtonModule, DxTextBoxModule, DxFormModule, DxValidatorModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -13,6 +14,7 @@ import { FormsModule } from '@angular/forms';
     DxDataGridModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
+    DxButtonModule,   DxTextBoxModule, DxFormModule, DxValidatorModule,  
     FormsModule
   ],
   exports: [SearchBarComponent, ResultsGridComponent],
