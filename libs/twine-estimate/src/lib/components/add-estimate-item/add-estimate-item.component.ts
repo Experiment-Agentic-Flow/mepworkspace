@@ -1,28 +1,32 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Key } from '@grapecity/wijmo';
+import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
+import { Subject, combineLatest, Observable } from 'rxjs';
+import { takeUntil, take } from 'rxjs/operators';
+
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
   SystemwbsesFacade,
   CostLibrariesFacade,
+  CostLibraryService,
   CostLibraryDto,
   WbsTypeEntities,
-  WbsTypeEntity,
+  CostCenterDto, WbsTypeClients, WbsTypeDto, ItemDto,
   WbsTypeService,
   WbsDto,
   WbsService,
   FeatureFacade
 } from '@hcworkspace/twine-persist';
-import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
-import { Subject, combineLatest, Observable } from 'rxjs';
-import { CostLibraryService } from '@hcworkspace/twine-persist';
+import {
+  ConfirmModalData, NumberConfig, BsConfirmModalComponent, TextInputLogic, TextInputLogicMode
+} from '@hcworkspace/twine-libraries';
+
 import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
-import { Key } from '@grapecity/wijmo';
-import { CostCenterDto, WbsTypeClients, WbsTypeDto } from '@hcworkspace/twine-persist';
-import { ItemDto } from '@hcworkspace/twine-persist';
-import { Guid } from 'guid-typescript';
+
 //import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Attribute } from './attributes/models/attribute';
 import { UserAppDataViewModel } from '../../models/user-app-data-model';
-import { getElement } from 'devextreme-angular';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -97,8 +101,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private featureFacade: FeatureFacade
-  ) {}
+    private featureFacade: FeatureFacade,
+    private translation: TranslocoService
+  ) {
+    this.numberConfig.maxLength = 2;
+    this.numberConfig.minimumValue = 1;
+    this.numberConfig.maximumValue = 10;
+    this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
+    this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+  }
 
   ngOnInit() {
     // Need to use the service directly to get all the wbs types.
@@ -841,4 +852,48 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // removeFocusOfTakeoff(){
   //   this.takeOffList.map(x=> x.isRowSelected = false);
   // }
+
+  // Duplicate
+  @ViewChild('duplicateItemModal', { static: false }) duplicateItemModal: BsConfirmModalComponent;
+
+  getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
+    this.duplicateItem = item;
+    // Reset
+    this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+
+    const data = new ConfirmModalData();
+    data.width = '460px';
+
+    data.title = this.translation.translate('estimates.takeOffItem.duplicateItemTooltip');
+    data.paragraphs = [
+      this.translation.translate('estimates.estimate.addEstimateItem.duplicateItemLabel')
+    ];
+    data.cancelText = this.translation.translate('cancel');
+    data.okText = this.translation.translate('duplicate');
+    data.confirmText = '';
+
+    this.duplicateItemModal.init(data);
+    this.duplicateItemModal.show();
+  }
+
+  duplicateItemOk() {
+    if (this.duplicateItem) {
+      for(let i = 0; i < this.numberConfig.logic.integerValue; i++) {
+        let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
+          ...this.duplicateItem,
+          id: Guid.create().toString()
+        });
+        result.descriptionLogic.setInitialValue(result.description);
+        this.takeOffList.push(result);
+      }
+    }
+    this.duplicateItemCancel();
+  }
+
+  duplicateItemCancel() {
+    this.duplicateItem = undefined;
+  }
+
+  readonly numberConfig = new NumberConfig();
+  private duplicateItem: AddEstimateTakeOffItem;
 }

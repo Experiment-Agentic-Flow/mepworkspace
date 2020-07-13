@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core"
 import { Key } from '@grapecity/wijmo';
 import { BsBaseModal, BaseModalData } from "./bs-base-modal"
+import { TextInputLogic } from "../textinput/TextInputLogic";
 
 export class ConfirmModalData extends BaseModalData
 {
@@ -30,6 +31,9 @@ export class BsConfirmModalComponent extends BsBaseModal {
   @Input() showInput = true;
   inputLabel: string;
   confirmText: string = "";
+
+  @Input() inputType = "text";
+  @Input() numberConfig: NumberConfig;  // For number input only
 
   private _value: string = "";
   get value() { return this._value; }
@@ -94,9 +98,11 @@ export class BsConfirmModalComponent extends BsBaseModal {
 
   show() {
     super.show();
-    const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
-    if (input) {
-      input.focus()
+    if (this.showInput) {
+      const input = document.getElementById(`logic-${this.id}`) as HTMLInputElement;
+      if (input) {
+        input.focus()
+      }
     }
   }
 
@@ -126,6 +132,19 @@ export class BsConfirmModalComponent extends BsBaseModal {
     this.focused = false;
     if (this.validatorBlur) {
       this.validatorBlur(this);
+    }
+  }
+}
+
+export class NumberConfig {
+  maxLength: number;
+  minimumValue: number;
+  maximumValue: number;
+  logic: TextInputLogic;
+
+  onFocusOut() {
+    if (this.logic.value == '') {
+      this.logic.revertToOriginal();
     }
   }
 }
