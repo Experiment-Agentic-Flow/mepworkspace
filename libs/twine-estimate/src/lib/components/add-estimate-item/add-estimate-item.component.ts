@@ -150,11 +150,16 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
         this.applyUserAppData();
 
+        //system wbstypes, and this estimate's wbstypes
         this.attributes = [];
         this.allTopWbsTypes.forEach(wbsType => {
-          let attribute = new Attribute(wbsType, this.allWbsTypes, this.allWbsDtos);
-          attribute.included = false; //TODO: include if this wbs type is in saved list
-          this.attributes.push(attribute);
+          if (wbsType.wbsTypeClient == WbsTypeClients.system || 
+              (wbsType.wbsTypeClient == WbsTypeClients.estimate && wbsType.clientId == this.estimateId))
+          {
+            let attribute = new Attribute(wbsType, this.allWbsTypes, this.allWbsDtos);
+            attribute.included = false; //TODO: include if this wbs type is in saved list
+            this.attributes.push(attribute);
+          }
         });
 
         // Fix for build server error: An error was thrown in afterAll
