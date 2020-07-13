@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { BsComponentModalComponent } from './bs-component-modal.component';
 
 describe('BsComponentModalComponent', () => {
