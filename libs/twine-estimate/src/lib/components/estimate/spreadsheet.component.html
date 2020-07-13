@@ -7,7 +7,7 @@
   [keyActionTab]="keyActionTab" [allowSorting]="false" 
   (keydown)="onKeyDownGrid($event)">
 
-  <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName"
+  <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName" 
     [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
     [allowDragging]="true" [width]="column.width" [wordWrap]="false">
 
@@ -51,10 +51,10 @@
     <!-- Grid cells -->
     <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
       <div class="row" [id]="'cell' + column.fieldName">
-        <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
+        <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate', 'text-display']"
           [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}"
           (mousedown)="clickCell($event, cell)"
-          (dblclick)="dblClickCell($event, cell)">
+          (dblclick)="dblClickCell($event, cell)" [title]="getFormattedGridText(cell.row, column)">
           {{getFormattedGridText(cell.row, column)}}
         </div>
       </div>
