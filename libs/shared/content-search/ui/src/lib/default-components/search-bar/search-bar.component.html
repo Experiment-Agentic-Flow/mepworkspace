@@ -1,17 +1,28 @@
-<div class="row" *transloco="let t; read:'contentSearch.defaultComponents.searchBar'">
-  <div class="col pr-2">
-    <div class="input-group">
-      <div class="input-group-prepend">
-        <span class="input-group-text" id="contentSearchIcon"><i class="fa fa-search"></i></span>
+<form (submit)="onSearch()">
+  <div class="row" *transloco="let t; read:'contentSearch.defaultComponents.searchBar'">
+    <div class="col pr-2">
+      <div class="input-group">
+        <div class="input-group-prepend">
+          <span class="input-group-text" id="contentSearchIcon"><i class="fa fa-search"></i></span>
+        </div>
+        <dx-text-box id="contentSearchInput" 
+          [(value)]="searchText" placeholder="{{ t('searchTextPlaceHolder') }}"
+          class="form-control"
+          aria-describedby="contentSearchIcon" [showClearButton]="true">
+          <dx-validator>
+            <dxi-validation-rule type="required" message="Search text is required"></dxi-validation-rule>
+            <dxi-validation-rule type="stringLength" [min]="1" message="Search text is required">
+            </dxi-validation-rule>
+          </dx-validator>
+        </dx-text-box>
       </div>
-      <input type="text" id="contentSearchInput" class="form-control" [(ngModel)]="searchText"
-        placeholder="{{ t('searchTextPlaceHolder') }}" aria-describedby="contentSearchIcon" (keyup.enter)="onSearch()">
+    </div>
+    <div class="col-auto">
+      <dx-button id="btnSearch" text=" {{ t('search') }} " class="btn btn-secondary search-bar-buttons" type="normal" [useSubmitBehavior]="true">
+      </dx-button>
+      <dx-button id="btnClear" text=" {{ t('clear') }} " class="btn btn-secondary search-bar-buttons" type="normal" (onClick)="onClear()">
+      </dx-button>
     </div>
   </div>
-  <div class="col-auto">
-    <button type="button" id="btnSearch" class="btn btn-secondary search-bar-buttons" (click)="onSearch()"> {{ t('search') }}
-    </button>
-    <button type="button" id="btnClear" class="btn btn-secondary search-bar-buttons" (click)="onClear()"> {{ t('clear') }}
-    </button>
-  </div>
-</div>
+
+</form>
