@@ -38,6 +38,8 @@ import { ContentSearchService, ContentProviderConfig } from '@hcworkspace/shared
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { ContentSearchOptions } from 'libs/shared/content-search/feature/src/lib/models/content-search-options';
+import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -180,8 +182,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private ticksheetStateService: StateService,
     private contentSearchService: ContentSearchService,
     private mockContentProviderConfig: MockContentProviderConfig,
-    private luckinsProviderConfig: LuckinsProviderConfig
+    private luckinsProviderConfig: LuckinsProviderConfig,
+    private translocoService: TranslocoService
   ) {
+
   }
 
   ngOnInit() {
@@ -338,10 +342,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       );
     }
 
-    this.getContentProvider()
-      .subscribe((provider) => {
-        this.contentSearchService.addContentProvider(provider);
-    });
+    this.configureContentSearch();
+    
 
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
       if (isCHLicense) {
@@ -362,6 +364,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }),
       takeWhile(() => this.alive),
     );
+  }
+
+  private configureContentSearch() {
+    const options = new ContentSearchOptions();
+    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
+    this.contentSearchService.setContentSearchOptions(options);
+    
+    this.contentSearchService.events.onSearchItemAdded = (addedItem) => this.contentDataService.setItemEntryId(addedItem.id);
+    
+    this.getContentProvider()
+      .subscribe(provider => {
+        this.contentSearchService.addContentProvider(provider);
+    });
   }
 
   bindHotkeys() {
@@ -1159,7 +1174,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         if (isExisting) {
           this.getPriceAndLaborForUkItem(result.fittingEntryId);
         } else {
-          console.log('fetching price for Luckins items..');
           this.fetchPriceForLuckinsItems(result.fittingEntryId);
         }
       });

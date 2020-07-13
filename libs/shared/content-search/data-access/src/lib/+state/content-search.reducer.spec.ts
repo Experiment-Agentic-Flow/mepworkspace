@@ -179,4 +179,14 @@ describe('Content Search Reducer', () => {
       expect(newState.isSearching).toBeFalsy();
     });
   })
+
+  describe('searchItemsSelected', () => {
+    it('should update the selected items', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: true };
+      const action = ContentSearchActions.searchResultsSelected(['key-1', 'key-2']);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedSearchResults).toEqual(['key-1', 'key-2']);
+    });
+  });
 });

@@ -682,6 +682,9 @@
     "stickyNoteText": "Entrer votre note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addItem": "[Ajouter un point]"
+    },
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",

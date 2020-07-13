@@ -1,6 +1,19 @@
-.search-bar-buttons {
-  height: 32px;
-  padding-top: 2px;
-  padding-bottom: 2px;
-  margin-left: 10px;
+#search-bar-view {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+.search-input {
+  flex: 2;
+  margin-right: 5px;
+}
+.search-buttons {
+  display: flex;
+  flex: 1;
+}
+.search-bar-button {
+  flex: 1;
+  margin: 3px;
 }
