@@ -35,18 +35,20 @@
           </td>
         </tr>
         <tr *ngIf="inputType == 'number'">
-          <td style="padding: 0 12.5%">
-            <plusminus-text-input
-              [id]="'logic-' + id"
-              [textInput]="numberConfig.logic"
-              [maxLength]="numberConfig.maxLength"
-              [minimumValue]="numberConfig.minimumValue"
-              [maximumValue]="numberConfig.maximumValue"
-              [title]="numberConfig.logic.value"
-              (focusout)="numberConfig.onFocusOut()"
-              style="cursor: pointer"
-              [isBubbleErrorToolTip]="true">
-            </plusminus-text-input>
+          <td style="justify-content: center; display: flex;">
+            <div style="width: 240px">
+              <plusminus-text-input
+                [id]="'logic-' + id"
+                [textInput]="numberConfig.logic"
+                [maxLength]="numberConfig.maxLength"
+                [minimumValue]="numberConfig.minimumValue"
+                [maximumValue]="numberConfig.maximumValue"
+                [title]="numberConfig.logic.value"
+                (focusout)="numberConfig.onFocusOut()"
+                style="cursor: pointer"
+                [isBubbleErrorToolTip]="true">
+              </plusminus-text-input>
+            </div>
           </td>
         </tr>
       </table>
