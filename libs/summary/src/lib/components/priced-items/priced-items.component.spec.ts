@@ -2,8 +2,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
-import { SendQuoteComponent } from "../../../../../share/src/lib/components/send-quote/send-quote.component"
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
@@ -18,6 +17,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngn
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
+import { SendQuoteComponent } from "@hcworkspace/share";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -511,11 +511,13 @@ describe('Priced items component', () => {
 
       component.isExportButtonEnabled = true;
       fixture.detectChanges();
-      expect(component.dataGridExport.enabled).toBeTruthy();
+      let dataGridExport = fixture.debugElement.query(By.directive(DxoExportTestDoubleComponent)).injector.get(DxoExportTestDoubleComponent);
+      expect(dataGridExport.enabled).toBeTruthy();
 
       component.isExportButtonEnabled = false;
       fixture.detectChanges();
-      expect(component.dataGridExport.enabled).toBeFalsy();
+      dataGridExport = fixture.debugElement.query(By.directive(DxoExportTestDoubleComponent)).injector.get(DxoExportTestDoubleComponent);
+      expect(dataGridExport.enabled).toBeFalsy();
     })
   });
 
