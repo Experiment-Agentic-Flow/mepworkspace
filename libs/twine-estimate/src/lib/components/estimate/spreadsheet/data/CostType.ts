@@ -13,22 +13,19 @@ import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
 import { DxToastComponent } from 'devextreme-angular'
 import { CostType as CostTypeVM } from "@hcworkspace/twine-libraries";
 
-// This is just an idea of how to direct recalc and generate field display names
-// NOTE: IsDefaultCost is for when we are pushing grand total changes into the costItem totals and we need a default place
-// export enum CostTypeFlags {
-//     None = 0x00000000,
-//     IsDefaultCostType = 1 << 0, 
-//     //HasRate = 1 << 1,
-//     //HasProdAndHours = 1 << 2,
-//     //HasMaterialQuantity = 1 << 3,
-//     //TotalizableQuantity = 1 << 4,
-//     //IsLaborCostType = 1 << 8, 
-//     //IsEquipmentCostType = 1 << 16, 
-//     //IsMaterialCostType = 1 << 32, 
-//     //IsSubcontractorCostType = 1 << 64, 
-//     //IsOtherCostType = 1 << 128, 
 
-// }
+// tslint:disable:member-ordering
+
+// info that will help the analytics folks
+export enum CostCategory {
+    None = "",
+    Labor = "labor", 
+    Material = "material", 
+    Equipment = "equipment", 
+    Subcontractor = "subcontractor", 
+    Other = "other"
+}
+
 
 export class CostTypeBase extends EstimatingEntity {
     public name: string;
@@ -55,6 +52,7 @@ export class CostTypeBase extends EstimatingEntity {
     public displayNameTotalAdjusted: string;
 
     public iconName: string;    
+    public costCategory: string;   
 }
 
 export class CostType extends CostTypeBase implements FieldValueRec, ViewRecParent {
@@ -81,12 +79,14 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         //DVRBCB if (!this.costItems)
             this.costItems = new RepositoryById<CostItem>(ci => this.addCostItem(this, ci), ci => this.removeCostItem(this, ci));
 
-        // TODO: move iconName into CostType so we don't need to go to the template
-        if (!this.iconName) {
+        // TODO: move iconName and costCategory into CostType so we don't need to go to the template
+        if (!this.iconName || !this.costCategory) {
             let dto = this.toDto() as CostTypeDto;
             let template = CostTypeTemplates.matchTemplate(dto);
-            if (template && template.iconName)
+            if (template && template.iconName && !this.iconName)
                 this.iconName = template.iconName
+            if (template && template.costCategory && !this.costCategory)
+                this.costCategory = template.costCategory
         }
     }
 
@@ -131,6 +131,7 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         defaultRec.costAdjustmentMethod = 0;
 
         defaultRec.iconName = "";
+        defaultRec.costCategory = "";  
         defaultRec.order = 0;
 
         defaultRec.displayNameConversion = "";
@@ -192,6 +193,11 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
             else if (!sparse)
                 this[key] = defaultCostType[key];
         });
+
+        
+        if ( ! this.costCategory) {
+            this.costCategory = CostType.iconNameToCostCategory(this.iconName);
+        }
 
         // TODO: remove this hack at some point, we added a flag that existing costTypes don't have set
         if ( this.displayNameCostAdjustment == "Adjustment") {
@@ -260,6 +266,8 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         costItem.costTypeId = costType.id;
         costItem.estimate = costType.estimate;
         costItem.estimateId = costType.estimate.id;
+        if (costItem.costType)
+           costItem.costCategory = costType.costCategory;        
     }
 
     public removeCostItem(costType: CostType, costItem: CostItem): void {
@@ -273,44 +281,46 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         return ((this.conversionFlags & CostTypeFlags.QuantityIsNotTotalizable) !== 0);
     }
 
-    // still trying to avoid this
+    public costCategory: string;
+
+    // transitional, to silently repair old data
+    public static iconNameToCostCategory(iconName: string): string { 
+        if (iconName == CostTypeVM.iconNames.Labor)
+            return CostCategory.Labor;
+            
+        if (iconName == CostTypeVM.iconNames.Equipment)
+            return CostCategory.Equipment;
+
+        if (iconName == CostTypeVM.iconNames.Material)
+            return CostCategory.Material;
+
+        if (iconName == CostTypeVM.iconNames.Subcontractor)
+            return CostCategory.Subcontractor;
+
+        if (iconName == CostTypeVM.iconNames.Other)
+            return CostCategory.Other;
+ 
+        return CostCategory.None;
+    }
+
     get isLaborCostType(): boolean {
-        return this.iconName == CostTypeVM.iconNames.Labor; 
+        return this.costCategory === CostCategory.Labor; 
     }
 
     get isEquipmentCostType(): boolean {
-        return this.iconName == CostTypeVM.iconNames.Equipment; 
+        return this.costCategory === CostCategory.Equipment;
     }
 
     get isMaterialCostType(): boolean {
-        return this.iconName == CostTypeVM.iconNames.Material;
+        return this.costCategory === CostCategory.Material; 
     }
 
     get isSubcontractorCostType(): boolean {
-         return this.iconName == CostTypeVM.iconNames.Subcontractor; 
+        return this.costCategory === CostCategory.Subcontractor; 
      }
 
     get isOtherCostType(): boolean {
-        return this.iconName == CostTypeVM.iconNames.Other;
-    }
-
-    get tag(): string {
-        if (this.isLaborCostType)
-            return "labor"; 
-
-        if (this.isMaterialCostType)
-            return "material"; 
-        
-        if (this.isEquipmentCostType)
-            return "equipment"; 
-        
-        if (this.isSubcontractorCostType)
-            return "subcontractor"; 
-        
-        if (this.isOtherCostType)
-            return "other"; 
-        
-        return "";
+        return this.costCategory === CostCategory.Other; 
     }
 
     // public getDefaultDescriptionOrName(): { fieldName: string, value: string } | undefined {
