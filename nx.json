@@ -238,6 +238,15 @@
     },
     "systemmanager-e2e": {
       "tags": []
+    },
+    "teklamep-systemmanager-shell": {
+      "tags": []
+    },
+    "teklamep-shared-button": {
+      "tags": []
+    },
+    "teklamep-shared-single-option-list": {
+      "tags": []
     }
   }
 }
