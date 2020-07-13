@@ -22,7 +22,7 @@
     <dxo-header-filter [visible]="false" [allowSearch]="false"></dxo-header-filter>
     <dxo-sorting mode="single"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="pageSize" [pageIndex]="0"></dxo-paging>
+    <dxo-paging [pageSize]="pageSize" [pageIndex]="pageIndex"></dxo-paging>
     <dxo-pager [visible]="showPager()" [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
     <ng-container *ngFor="let column of config.columnDefinitions">
       <dxi-column

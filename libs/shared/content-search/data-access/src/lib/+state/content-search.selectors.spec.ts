@@ -85,4 +85,28 @@ describe('content search selectors', () => {
       expect(result).toEqual('providerid');
     })
   });
+
+  describe('getTotalCount', () => {
+    it('should return the total count of search results', () => {
+      const storeState = {
+        contentSearch: {
+          totalCount: 9
+        }
+      };
+      const result = contentSearchQuery.getTotalCount(storeState);
+      expect(result).toEqual(9);
+    })
+  })
+
+  describe('getPageNumber', () => {
+    it('should return the page number of search results paging', () => {
+      const storeState = {
+        contentSearch: {
+          pageNumber: 1
+        }
+      };
+      const result = contentSearchQuery.getPageNumber(storeState);
+      expect(result).toEqual(1);
+    })
+  })
 });
