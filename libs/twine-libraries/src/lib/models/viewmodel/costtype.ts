@@ -6,15 +6,16 @@ export class CostType {
     static iconNames = {
         Labor: "user",
         Equipment: "equipment_cost",
-		Material: "material_cost",
-		Subcontractor: "hard_hat",
-		Other: "other_cost"
+        Material: "material_cost",
+        Subcontractor: "hard_hat",
+        Other: "other_cost"
     };
 
     id: string;
     code: string;
     name: string;
     order: number;
+    costCategory: string;      
     iconName: string;
     lastModified: Date;
     quantityAdjustmentMethod: number;
