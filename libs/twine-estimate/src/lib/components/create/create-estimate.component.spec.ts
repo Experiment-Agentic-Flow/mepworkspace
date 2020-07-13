@@ -156,8 +156,7 @@ describe('CreateEstimateComponent', () => {
     expect(component.unitLogic.hasError).toBeTruthy();
   });
 
-  // TODO: Fix it
-  xit('ngOninit', () => {
+  it('ngOninit', () => {
     const estimatesFacade = TestBed.get(EstimatesFacade);
     const unitsFacade = TestBed.get(UnitsFacade);
     const translation = TestBed.get(TranslocoService);
@@ -219,7 +218,7 @@ describe('CreateEstimateComponent', () => {
     component.ngOnInit();
     expect(createErrorSpy).toHaveBeenCalled();
     fixture.detectChanges();
-    
+
     let units= new  UnitOfMeasureAndMetadata();
     let unit = new UnitDto();
     unit.unit = "m";
