@@ -28,6 +28,7 @@ export class TakeoffItemsComponent implements OnInit {
   @Input() index: number;
   @Output() takeOffItemRemoveEvent = new EventEmitter<AddEstimateTakeOffItem>();
   @Output() takeOffItemSelectedEvent = new EventEmitter<AddEstimateTakeOffItem>();
+  @Output() takeOffItemDuplicateEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   focused = false;
   consts = TakeOffItemsComponentConsts;
@@ -101,5 +102,18 @@ export class TakeoffItemsComponent implements OnInit {
         this.descriptionInput.input.nativeElement.focus();
       }
     }, 0);
+  }
+
+  // Duplicate
+  duplicateTakeOffItem(item: AddEstimateTakeOffItem) {
+    this.takeOffItemDuplicateEvent.emit(item);
+  }
+
+  onKeyupDuplicateTakeoffItems(event: KeyboardEvent, item: AddEstimateTakeOffItem) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.duplicateTakeOffItem(item);
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 }
