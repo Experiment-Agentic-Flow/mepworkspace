@@ -59,8 +59,14 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
   })
 
   it('Test01 ensure that project total is correct before get into editting an expense', async () => {
-    const totalCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
-    expect(await closeoutGeneralExpensesPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.calculateProjectTotal(totalCost, projectTotal));
+    switch (browser.params.login.region) {
+      case 'UK':
+        expect(await closeoutGeneralExpensesPage.getProjectTotal()).toEqual(browser.params.login.currency + '6,100.00');
+        break;
+      case 'US':
+        expect(await closeoutGeneralExpensesPage.getProjectTotal()).toEqual(browser.params.login.currency + '8,580.00');
+        break;
+    }
   })
 
   it('Test02 ensure that sub-total is correct when quantity and cost are changed', async () => {

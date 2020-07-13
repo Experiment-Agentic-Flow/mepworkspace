@@ -40,8 +40,7 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
   })
 
   it('Test02 ensure that project total is zero by default before adding any expenses', async () => {
-    const totalCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
-    expect(await closeoutGeneralExpensesPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.calculateProjectTotal(totalCost, projectTotal));
+    expect(await closeoutGeneralExpensesPage.getProjectTotal()).toEqual(browser.params.login.currency + '0.00');
   })
 
   it('Test03 ensure that new row added is saved correctly and subtotal and total are correct', async () => {
