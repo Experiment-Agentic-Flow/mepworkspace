@@ -687,6 +687,7 @@
     "stickyNoteText": "Entrer votre note"
   },
   "contentSearch": {
+    "cancelSearch": "Annuler",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
