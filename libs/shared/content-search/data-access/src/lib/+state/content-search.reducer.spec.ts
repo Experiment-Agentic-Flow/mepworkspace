@@ -178,5 +178,14 @@ describe('Content Search Reducer', () => {
 
       expect(newState.isSearching).toBeFalsy();
     });
+
+    it('should empty the existing search results in state', () => {
+      const initialState: ContentSearchState = <any>{ searchResults: ['searchResults1', 'searchResults2'] };
+      const action = ContentSearchActions.cancelSearch();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.searchResults).not.toBe(initialState.searchResults);
+      expect(newState.searchResults).toEqual([]);
+    })
   })
 });
