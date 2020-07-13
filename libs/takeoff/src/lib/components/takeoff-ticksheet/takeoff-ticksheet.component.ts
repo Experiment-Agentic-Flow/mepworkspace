@@ -612,12 +612,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     return true;
   }
 
-  // onSysSelContentReady(e, sys) {
-  //   if (sys.data.quantity > 0) {
-  //     e.component.disabled = true;
-  //   }
-  // }
-
   setDrawMode(drawMode) {
     this.drawMode = drawMode;
     if (!drawMode) {
