@@ -4,7 +4,7 @@
   <div id="takeoff-item-row-haticon" class="col-auto pl-3 pr-3" style="height: 17px;">
     <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
   </div>
-  <div class="col-auto h-100" style="width: calc(100% - 70px);">
+  <div class="col h-100" style="width: calc(100% - 70px);">
     <div id="takeoff-item-row-code-desc" class="row align-items-center h-100">
       <div id="takeoff-item-row-code" class="col-auto pr-2 takeoff-item-text text-truncate" title="{{item?.code}}"
         style="width: 75px;">{{item?.code}}</div>
@@ -28,8 +28,12 @@
       </div>
     </div>
   </div>
-  <div id="takeoff-item-cancel-icon" class="col-auto pr-3" style="height: 15px;">
-    <i class="ticons ticons-cancel" (click)="removeTakeOffItem(item)" tabindex="0"
-      (keydown)="onKeyupRemoveTakeoffItems($event, item)" style="font-size: 16px; color: #6A6976;cursor:pointer;"></i>
+  <div id="takeoff-item-duplicate-icon" class="col-auto pr-3" style="height: 15px;" title="{{tl('duplicateItemTooltip')}}">
+    <i class="ticons ticons-library_add takeoff-item-icon" (click)="duplicateTakeOffItem(item)" tabindex="0"
+      (keydown)="onKeyupDuplicateTakeoffItems($event, item)"></i>
+  </div>
+  <div id="takeoff-item-cancel-icon" class="col-auto pr-3" style="height: 15px;" title="{{tl('deleteItemTooltip')}}">
+    <i class="ticons ticons-cancel takeoff-item-icon" (click)="removeTakeOffItem(item)" tabindex="0"
+      (keydown)="onKeyupRemoveTakeoffItems($event, item)"></i>
   </div>
 </div>
