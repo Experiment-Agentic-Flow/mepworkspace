@@ -13,7 +13,9 @@ import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -66,6 +68,14 @@ const scheduleItemsFacadeStub = <any>{
   resetUnassignedScheduleItems: () => {}
 }
 
+const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
+  companySettings$: of(<any>{ region: 'US' })
+}
+
+const appSettingsConfig: ApplicationSettingsConfig = <any> {
+  regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
+};
+
 describe('PicklistComponent', () => {
 
   let router: Router;
@@ -87,6 +97,8 @@ describe('PicklistComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ColorSelectorService, useValue: { } },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade},
+        { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         {
           provide: PicklistsFacade,
           useValue: {
