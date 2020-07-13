@@ -2,7 +2,13 @@ import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent, DxiColumnTestDoubleComponent, DxoPagingTestDoubleComponent, DxoPagerTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DevextremeTestDoublesModule,
+  DxDataGridTestDoubleComponent,
+  DxiColumnTestDoubleComponent,
+  DxoPagingTestDoubleComponent,
+  DxoPagerTestDoubleComponent
+} from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
 
 describe('ResultsGridComponent', () => {
@@ -12,18 +18,10 @@ describe('ResultsGridComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ResultsGridComponent],
-      imports: [
-        TranslocoTestingModule,
-        FormsModule,
-        DevextremeTestDoublesModule
-      ],
-      providers: [
-        { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
-      ]
-    })
-      .compileComponents();
+      imports: [TranslocoTestingModule, FormsModule, DevextremeTestDoublesModule],
+      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' }]
+    }).compileComponents();
   }));
-
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ResultsGridComponent);
@@ -40,39 +38,53 @@ describe('ResultsGridComponent', () => {
     component.searchResults = ['search 1', 'search 2'];
     fixture.detectChanges();
 
-    const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+    const grid = fixture.debugElement
+      .query(By.directive(DxDataGridTestDoubleComponent))
+      .injector.get(DxDataGridTestDoubleComponent);
 
     expect(grid.dataSource).toBeDefined();
   });
 
   describe('Grid Display Configuration', () => {
-    it('should configure the grid\'s height to expand to the size of its parent', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
-      expect(grid.height).toEqual("100%");
+    it("should configure the grid's height to expand to the size of its parent", () => {
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
+      expect(grid.height).toEqual('100%');
     });
 
     it('should display a border around the grid', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showBorders).toBeTruthy();
     });
 
     it('should display grid row lines', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showRowLines).toBeTruthy();
     });
 
     it('should display grid column lines', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.showColumnLines).toBeTruthy();
     });
 
     it('should display a message when there are no results to be displayed', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.noDataText).toBeDefined();
     });
 
     it('should display row highlighting when hovered over', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
       expect(grid.hoverStateEnabled).toBeTruthy();
     });
   });
@@ -114,7 +126,9 @@ describe('ResultsGridComponent', () => {
       component.pageSize = 7;
       fixture.detectChanges();
 
-      const paging = fixture.debugElement.query(By.directive(DxoPagingTestDoubleComponent)).injector.get(DxoPagingTestDoubleComponent);
+      const paging = fixture.debugElement
+        .query(By.directive(DxoPagingTestDoubleComponent))
+        .injector.get(DxoPagingTestDoubleComponent);
 
       expect(paging.pageSize).toEqual(7);
     });
@@ -124,7 +138,9 @@ describe('ResultsGridComponent', () => {
       component.searchResults = ['item-1', 'item-2', 'item-3'];
       fixture.detectChanges();
 
-      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      const pager = fixture.debugElement
+        .query(By.directive(DxoPagerTestDoubleComponent))
+        .injector.get(DxoPagerTestDoubleComponent);
       expect(pager.visible).toEqual(true);
     });
 
@@ -133,7 +149,9 @@ describe('ResultsGridComponent', () => {
       component.searchResults = ['item-1', 'item-2', 'item-3'];
       fixture.detectChanges();
 
-      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      const pager = fixture.debugElement
+        .query(By.directive(DxoPagerTestDoubleComponent))
+        .injector.get(DxoPagerTestDoubleComponent);
       expect(pager.visible).toEqual(false);
     });
 
@@ -142,7 +160,9 @@ describe('ResultsGridComponent', () => {
       component.searchResults = ['item-1', 'item-2', 'item-3'];
       fixture.detectChanges();
 
-      const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
+      const pager = fixture.debugElement
+        .query(By.directive(DxoPagerTestDoubleComponent))
+        .injector.get(DxoPagerTestDoubleComponent);
       expect(pager.visible).toEqual(false);
     });
 

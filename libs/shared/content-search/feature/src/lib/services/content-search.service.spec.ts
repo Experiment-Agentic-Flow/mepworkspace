@@ -51,6 +51,9 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   pageChanged: EventEmitter<PageChangeParams>;
   pageSize: number;
   selectionChanged: EventEmitter<string[]>;
+  pageNumber: number;
+  paginationMode: 'client'|'server';
+  totalCount: number;
 }
 
 describe('ContentSearchService', () => {

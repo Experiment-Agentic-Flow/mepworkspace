@@ -9,7 +9,6 @@ import { By } from '@angular/platform-browser';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 describe('ResultsPanelComponent', () => {
-
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
@@ -39,16 +38,15 @@ describe('ResultsPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() { },
-      isSearching$: of(false)
+      updateSearchTerm() {},
+      isSearching$: of(false),
+      pageNumber$: of(1),
+      totalCount$: of(0),
+      searchResults$: of([])
     };
 
     TestBed.configureTestingModule({
-      declarations: [
-        ResultsPanelComponent,
-        ContentHostDirective,
-        BusyStubDirective
-      ],
+      declarations: [ResultsPanelComponent, ContentHostDirective, BusyStubDirective],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
@@ -104,7 +102,6 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('Results Component Inputs', () => {
-
     it('should provide the search results', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
@@ -139,9 +136,58 @@ describe('ResultsPanelComponent', () => {
       expect(resultsComponentMock.pageSize).toEqual(10);
     });
 
+    it('should provide the total count', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.totalCount$ = of(9);
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentInstanceStub = <any>{ totalCount: 0, changePage: of() };
+      componentCreatorService.loadComponent = () => of(componentInstanceStub);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(componentInstanceStub.totalCount).toEqual(9);
+    });
+
+    it('should provide the page number', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.pageNumber$ = of(2);
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentInstanceStub = <any>{ pageNumber: 2, changePage: of() };
+      componentCreatorService.loadComponent = () => of(componentInstanceStub);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(componentInstanceStub.pageNumber).toEqual(2);
+    });
+
+    it('should provide the pagination mode', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client'} });
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentInstanceStub = <any>{ paginationMode: undefined, changePage: of() };
+      componentCreatorService.loadComponent = () => of(componentInstanceStub);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(componentInstanceStub.paginationMode).toBeDefined();
+      expect(componentInstanceStub.paginationMode).toEqual('client');
+    });
+
     it('should stop subscriptions after the panel is destroyed', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { } });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       const resultsSource = new BehaviorSubject([]);
@@ -165,7 +211,10 @@ describe('ResultsPanelComponent', () => {
   describe('Results Component Outputs', () => {
     it('should load page results when server side paging is configured', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'server' } });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{
+        id: '1',
+        searchProvider: { paginationMode: 'server' }
+      });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
@@ -180,12 +229,15 @@ describe('ResultsPanelComponent', () => {
 
       resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1});
 
-      expect(contentSearchFacade.gotoPage).toHaveBeenCalledWith(1,1);
+      expect(contentSearchFacade.gotoPage).toHaveBeenCalledWith(1, 1);
     });
 
     it('should NOT load page results when client side paging is configured', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client' } });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{
+        id: '1',
+        searchProvider: { paginationMode: 'client' }
+      });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);

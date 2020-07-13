@@ -12,16 +12,35 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @ViewChild('resultsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   @Input() config: ResultsComponentConfig;
-  @Input() searchResults: any[] = [];
+  private _searchResults: any[] = [];
+  get searchResults() {
+    return this._searchResults;
+  }
+  @Input() set searchResults(value: any[]) {
+    if (value) {
+      this.formSearchResults(value);
+    }
+  }
   @Input() pageSize: number;
+  @Input() totalCount: number;
+  @Input() set pageNumber(value: number) {
+    const pageIndex = value - 1;
+    if (this.pageIndex !== pageIndex) {
+      this.pageIndex = pageIndex;
+      this.isPageChanged = true;
+    }
+  }
+  @Input() paginationMode: 'client' | 'server';
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();
 
-  constructor() { }
+  pageIndex = 0;
+  private isPageChanged = false;
 
-  ngOnInit(): void {
-  }
+  constructor() {}
+
+  ngOnInit(): void {}
 
   showPager() {
     return this.searchResults.length > this.pageSize;

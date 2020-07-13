@@ -1,9 +1,12 @@
-import { ContentSearchState, contentSearchReducer, initialState as reducerInitialState } from "./content-search.reducer";
+import {
+  ContentSearchState,
+  contentSearchReducer,
+  initialState as reducerInitialState
+} from './content-search.reducer';
 import * as ContentSearchActions from './content-search.actions';
 
 describe('Content Search Reducer', () => {
-  beforeEach(() => {
-  });
+  beforeEach(() => {});
 
   it('should return initial state', () => {
     const action = {} as any;
@@ -22,7 +25,7 @@ describe('Content Search Reducer', () => {
       expect(newState.contentProviders).not.toBe(initialState.contentProviders);
       expect(newState.contentProviders).toEqual([{ id: '1', name: 'provider 1' }, { id: '2', name: 'provider 2' }]);
     });
-  })
+  });
 
   describe('selectContentProvider', () => {
     it('should update the selectedProviderId', () => {
@@ -32,7 +35,7 @@ describe('Content Search Reducer', () => {
 
       expect(newState.selectedProviderId).toEqual('provider-id');
     });
-  })
+  });
 
   describe('loadSearchResultsSuccess', () => {
     it('should replace the existing search results with the new list of results', () => {
@@ -42,6 +45,9 @@ describe('Content Search Reducer', () => {
 
       expect(newState.searchResults).not.toBe(initialState.searchResults);
       expect(newState.searchResults).toEqual([{ id: 'search-b-result-1' }, { id: 'search-b-result-2'}]);
+      expect(newState.searchResults).toEqual(['search-b-result-1', 'search-b-result-2']);
+      expect(newState.totalCount).toEqual(2);
+      expect(newState.pageNumber).toEqual(1);
     });
 
     it('should flag the search as no longer being in progress when the search completes', () => {
@@ -59,7 +65,7 @@ describe('Content Search Reducer', () => {
 
       expect(newState.isSearching).toBeFalsy();
     });
-  })
+  });
 
   describe('updateSearchTerm', () => {
     it('should update the existing search term in state', () => {
@@ -78,7 +84,7 @@ describe('Content Search Reducer', () => {
 
       expect(newState.isSearching).toBeTruthy();
     });
-  })
+  });
 
   describe('loadPagedSearchResults', () => {
     it('should flag the search as being in progress', () => {
@@ -88,60 +94,41 @@ describe('Content Search Reducer', () => {
 
       expect(newState.isSearching).toBeTruthy();
     });
-  })
+  });
 
   describe('loadPagedSearchResultsSuccess', () => {
-    it('should update the search results to include the first page of results', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: [], isSearching: true };
-      const action = ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: 1, pageSize: 3, data: [{ id: '1'},{ id: '2'},{ id: '3'}], totalCount: 9 });
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.searchResults[0].id).toEqual('1');
-      expect(newState.searchResults[1].id).toEqual('2');
-      expect(newState.searchResults[2].id).toEqual('3');
-    });
-
-    it('should update the search results to include a middle page of results', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: [], isSearching: true };
-      const action = ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: 2, pageSize: 3, data: [{ id: '4'},{ id: '5'},{ id: '6'}], totalCount: 9 });
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.searchResults[3].id).toEqual('4');
-      expect(newState.searchResults[4].id).toEqual('5');
-      expect(newState.searchResults[5].id).toEqual('6');
-    });
-
-    it('should update the search results to include the last page of results', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: [], isSearching: true };
-      const action = ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: 3, pageSize: 3, data: [{ id: '7'},{ id: '8'},{ id: '9'}], totalCount: 9 });
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.searchResults[6].id).toEqual('7');
-      expect(newState.searchResults[7].id).toEqual('8');
-      expect(newState.searchResults[8].id).toEqual('9');
-    });
-
-    it('should pad the search results with empty results', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: [], isSearching: true };
-      const action = ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: 2, pageSize: 2, data: [{ id: '3'}, { id: '4' }], totalCount: 5 });
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.searchResults[0].id).toBeNull();
-      expect(newState.searchResults[1].id).toBeNull();
-      expect(newState.searchResults[2].id).toBe('3');
-      expect(newState.searchResults[3].id).toBe('4');
-      expect(newState.searchResults[4].id).toBeNull();
-      expect(newState.searchResults.length).toEqual(5);
-    });
-
     it('should flag the search as no longer being in progress', () => {
       const initialState: ContentSearchState = <any>{ searchResults: [], isSearching: true };
-      const action = ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: 0, pageSize: 0, data: [], totalCount: 0 });
+      const action = ContentSearchActions.loadPagedSearchResultsSuccess({
+        pageNumber: 0,
+        data: [],
+        totalCount: 0
+      });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeFalsy();
     });
-  })
+
+    it('should set appropriate values to searchResults, totalCount, pageNumber', () => {
+      const initialState: ContentSearchState = <any>{
+        searchResults: [],
+        totalCount: 0,
+        pageNumber: 0,
+        isSearching: true
+      };
+      const action = ContentSearchActions.loadPagedSearchResultsSuccess({
+        pageNumber: 1,
+        data: [{ id: 1 }, { id: 2 }],
+        totalCount: 9
+      });
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeFalsy();
+      expect(newState.searchResults).toEqual([{ id: 1 }, { id: 2 }]);
+      expect(newState.totalCount).toBe(9);
+      expect(newState.pageNumber).toBe(1);
+    });
+  });
 
   describe('loadPagedSearchResultsFailed', () => {
     it('should flag the search as no longer being in progress', () => {
@@ -153,7 +140,7 @@ describe('Content Search Reducer', () => {
     });
 
     it('should clear the search results', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: [{ id: '1'}] };
+      const initialState: ContentSearchState = <any>{ searchResults: [{ id: '1' }] };
       const action = ContentSearchActions.loadPagedSearchResultsFailed();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
