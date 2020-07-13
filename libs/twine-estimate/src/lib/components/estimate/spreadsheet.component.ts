@@ -157,7 +157,8 @@ export class SpreadsheetComponent {
         //console.log(`onKeyDownGrid: key=${event.code} ctrl=${event.ctrlKey} shift=${event.shiftKey} alt=${event.altKey}` )
         switch (event.code) {
             case "Delete":
-                event.preventDefault();
+            //commented the below line for MEPTW-1955, Pressing the delete to clear the text when the grid cell is in edit mode
+                // event.preventDefault();
                 this.clipboardDelete();
                 break;
 
@@ -183,6 +184,8 @@ export class SpreadsheetComponent {
                 break;
 
             case "Enter":
+            // added below case for bugfix/MEPTW-1949, numeric enter key should invoke the edit mode.
+            case "NumpadEnter":
                 if (!this.flexGrid.activeEditor &&
                     this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
                     this.flexGrid.selection.col == this.flexGrid.selection.col2) {
