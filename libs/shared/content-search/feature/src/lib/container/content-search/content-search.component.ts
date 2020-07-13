@@ -1,14 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 
 @Component({
   selector: 'mep-content-search',
   templateUrl: './content-search.component.html',
   styleUrls: ['./content-search.component.scss']
 })
-export class ContentSearchComponent implements OnInit {
+export class ContentSearchComponent implements OnInit, OnDestroy {
+  constructor(private contentSearchFacade: ContentSearchFacade) {}
 
-  constructor() { }
+  ngOnInit() {}
 
-  ngOnInit() {
+  ngOnDestroy() {
+    this.contentSearchFacade.cancelSearch();
   }
 }
