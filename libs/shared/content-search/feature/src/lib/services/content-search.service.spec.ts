@@ -37,6 +37,7 @@ class MockContentSearchProvider implements ContentSearchProvider {
 class MockSearchBarComponent implements ISearchPanelComponent {
   searchTermChange = new EventEmitter<string>();
   clearSearch = new EventEmitter<void>();
+  searchText = '';
 }
 
 class MockProviderConfig extends ContentProviderConfig { }
