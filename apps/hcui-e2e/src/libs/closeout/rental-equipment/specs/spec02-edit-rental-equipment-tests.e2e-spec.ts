@@ -67,8 +67,14 @@ describe('Spec02 - edit rental equipment tests- region ' + browser.params.login.
   })
 
   it('Test01 ensure that project total is correct before get into editting an equipment', async () => {
-    const totalCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
-    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.calculateProjectTotal(totalCost, projectTotal));
+    switch (browser.params.login.region) {
+      case 'UK':
+        expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + '10,142.58');
+        break;
+      case 'US':
+        expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + '11,996.59');
+        break;
+    }
   })
 
   it('Test02 ensure that sub-total is correct when quantity, duration and rate are changed', async () => {
