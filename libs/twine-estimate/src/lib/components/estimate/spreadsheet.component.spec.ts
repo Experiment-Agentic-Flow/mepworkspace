@@ -137,6 +137,19 @@ describe(SpreadsheetComponent.name, () => {
         sender.selectedIndex = 0;
         fixture.detectChanges();
         component.menuItemClicked(sender);
+    });
+
+    it('should click numpadEnter to enable edit mode', () => {        
+        component.flexGrid.selection = new CellRange(0, 2, 0, 2);
+        const startEditingSpy = spyOn(component.flexGrid, 'startEditing');
+        component.onKeyDownGrid({code: 'NumpadEnter', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)                    
+        expect(startEditingSpy).toHaveBeenCalled();
+    });
+
+    it('should delete the text in edit mode', () => {
+        const clipboardDeleteSpy = spyOn(component, 'clipboardDelete');
+        component.onKeyDownGrid({code: 'Delete'} as KeyboardEvent)                    
+        expect(clipboardDeleteSpy).toHaveBeenCalled();
     })
 
     // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!

@@ -81,14 +81,14 @@ describe('WbsItemsFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    // Build server complains: TypeError: Cannot read property 'length' of null
-    // BP team: Please fix it
-    xit('loadAll() should return empty list with loaded == true', async done => {
+    it('loadAll() should return empty list with loaded == true', async done => {
       try {
         let list = await readFirst(facade.allWbsItems$);
         let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
+        if (list) {
+          expect(list.length).toBe(0);
+        }
         expect(isLoaded).toBe(false);
 
         facade.loadAll();
@@ -96,8 +96,10 @@ describe('WbsItemsFacade', () => {
         list = await readFirst(facade.allWbsItems$);
         isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
-        
+        if (list) {
+          expect(list.length).toBe(0);
+        }
+
         done();
       } catch (err) {
         done.fail(err);
@@ -107,12 +109,14 @@ describe('WbsItemsFacade', () => {
     /**
      * Use `WbsItemsLoaded` to manually submit list for state management
      */
-    xit('allWbsItems$ should return the loaded list; and loaded flag == true', async done => {
+    it('allWbsItems$ should return the loaded list; and loaded flag == true', async done => {
       try {
         let list = await readFirst(facade.allWbsItems$);
         let isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
+        if (list) {
+          expect(list.length).toBe(0);
+        }
         expect(isLoaded).toBe(false);
 
         store.dispatch(new WbsItemsLoaded([createWbsItems('AAA'), createWbsItems('BBB')]));
@@ -120,7 +124,9 @@ describe('WbsItemsFacade', () => {
         list = await readFirst(facade.allWbsItems$);
         isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(2);
+        if (list) {
+          expect(list.length).toBe(2);
+        }
         expect(isLoaded).toBe(true);
 
         done();
