@@ -688,7 +688,7 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addItem": "[Artikel hinzufügen]"
+      "addSearchItem": "[Artikel hinzufügen]"
     },
     "cancelSearch": "Abbrechen",
     "defaultComponents": {

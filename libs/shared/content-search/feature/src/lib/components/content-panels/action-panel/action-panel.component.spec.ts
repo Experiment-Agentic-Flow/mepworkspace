@@ -3,6 +3,7 @@ import { ActionPanelComponent } from './action-panel.component';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 
 describe('ActionPanelComponent', () => {
@@ -17,6 +18,7 @@ describe('ActionPanelComponent', () => {
       }
     };
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [ActionPanelComponent],
       providers: [
         { provide: ContentSearchFacade, useValue: contentSearchFacadeStub },
@@ -77,7 +79,7 @@ describe('ActionPanelComponent', () => {
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
-      expect(addSelectedButton.nativeElement.textContent.trim()).toBeDefined();
+      expect(addSelectedButton.nativeElement.textContent.trim()).toBeTruthy();
     });
 
     it('should display customized action text', () => {
