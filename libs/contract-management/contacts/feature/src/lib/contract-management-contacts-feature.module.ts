@@ -7,23 +7,35 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule } from 'devextreme-angular';
 
+import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
+
 export const contractManagementContactsFeatureRoutes: Route[] = [
   {
     path: 'contacts',
+    component: ContactsComponent,
     resolve: [
-      ContactsResolverService
+     ContactsResolverService
     ],
-    component:ContactsComponent
+    canActivate: [
+      ContactsFeatureGuard
+    ]
     //TODO: add children paths here
+    // children: [
+    //   {
+    //     path: 'contacts/:id',
+
+    //   },
+    // ]
+
   }
 ]
 
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(contractManagementContactsFeatureRoutes), //TODO: it has to be discussed if it should be or not forChiled route
+    RouterModule,
     ContractManagementContactsDataAccessModule,
-    TranslocoModule, 
+    TranslocoModule,
     UiCommonModule,
     DxDataGridModule
   ],
