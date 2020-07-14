@@ -21,6 +21,9 @@ import {
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentProviderConfig } from '../models/content-provider-config';
+import { EventPublisherService } from './event-publisher.service';
+import { ContentSearchOptions } from '../models/content-search-options';
+import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 
 class MockContentSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
@@ -63,12 +66,15 @@ describe('ContentSearchService', () => {
       registerComponent() { }
     };
 
+    const eventPublisherService = { }
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         ContentSearchService,
         { provide: ContentProviderFacade, useFactory: () => contentProviderFacadeStub },
-        { provide: ComponentRegistrationService, useFactory: () => componentRegistrationServiceStub }
+        { provide: ComponentRegistrationService, useFactory: () => componentRegistrationServiceStub },
+        { provide: EventPublisherService, useFactory: () => eventPublisherService },
       ]
     });
   });
@@ -330,6 +336,39 @@ describe('ContentSearchService', () => {
           { type: 'results-config' }
         ]);
       });
+    });
+  });
+
+  describe('Content Search Options', () => {
+    it('should set the configured content search options', () => {
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+      const options = new ContentSearchOptions();
+      subject.setContentSearchOptions(new ContentSearchOptions())
+
+      expect(subject.options).toEqual(options);
+    });
+
+    it('should throw an error if content search options have not been provided', () => {
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+      
+      expect(() => subject.options).toThrowError(
+        'Content Search Options are missing. Provide via setContentSearchOptions.'
+      );
+    });
+  });
+
+  describe('Event Streams', () => {
+    it('should expose an event stream that publishes the search item that was selected to be added', () => {
+      const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
+      eventService.getEventObservable = jasmine.createSpy('getEventObservable')
+        .withArgs(ContentSearchEventKeys.actions.addSearchItem)
+        .and.returnValue(of({ id: '1'}));
+
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+      let addedItem;
+      subject.events.searchItemAdded$.subscribe(data => addedItem = data);
+
+      expect(addedItem).toEqual({ id: '1'});
     });
   });
 });

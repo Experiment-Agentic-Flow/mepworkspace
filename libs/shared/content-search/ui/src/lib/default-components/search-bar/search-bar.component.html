@@ -4,12 +4,12 @@
       <div class="input-group-prepend">
         <span class="input-group-text" id="contentSearchIcon"><i class="fa fa-search"></i></span>
       </div>
-      <input type="text" id="contentSearchInput" class="form-control" [(ngModel)]="searchText"
+      <input type="text" id="contentSearchInput" class="form-control" [(ngModel)]="searchText" autocomplete="off"
         placeholder="{{ t('searchTextPlaceHolder') }}" aria-describedby="contentSearchIcon" (keyup.enter)="onSearch()">
     </div>
   </div>
   <div class="search-buttons">
-      <button type="button" id="btnSearch" class="t-button secondary-color --small search-bar-button" (click)="onSearch()"> {{ t('search') }}
+      <button type="button" id="btnSearch" class="btn btn-secondary --small search-bar-button" (click)="onSearch()"> {{ t('search') }}
       </button>
       <button type="button" id="btnClear" class="t-button secondary-color --small search-bar-button" (click)="onClear()"> {{ t('clear') }}
       </button>
