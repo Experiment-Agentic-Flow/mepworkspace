@@ -103,6 +103,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
+      this.industry = companySettings.industry;
     });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
