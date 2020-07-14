@@ -19,7 +19,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 import { Location } from '@angular/common';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { TeklaLicenseApi } from '@hcworkspace/teklalicense';
+import { MepAuthApi } from '@hcworkspace/mepauthenticate';
 
 @Component({
   selector: 'twine-root',
@@ -75,7 +75,7 @@ export class AppComponent implements OnInit {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private location: Location,
-    private licenseApi: TeklaLicenseApi,
+    private appApi: MepAuthApi,
   ) {
     this.estimateURL = '/estimates';
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
@@ -142,7 +142,7 @@ export class AppComponent implements OnInit {
       });
 
     // //TODO: Fix it once feature flag ready
-    this.licenseApi.validAuthentication$
+    this.appApi.validAuthentication$
     .pipe(takeUntil(this.unsubscribe))
     .subscribe(valid => {
     this.featureFacade.featureFlagsAcquired$
