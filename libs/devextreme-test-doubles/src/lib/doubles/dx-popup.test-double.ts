@@ -1,9 +1,13 @@
-import { Component, Input, ContentChild, TemplateRef } from "@angular/core";
+import { Component, Input, TemplateRef, ContentChildren, QueryList } from '@angular/core';
 
-
-@Component({ selector: 'dx-popup',
-  template: `<ng-template *ngIf="visible" [ngTemplateOutlet]="contentTemplateRef"></ng-template>` }
-)
+@Component({
+  selector: 'dx-popup',
+  template: `
+    <ng-container *ngIf="visible">
+      <ng-template *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()" [ngTemplateOutlet]="contentTemplateRef"></ng-template>
+    </ng-container>
+  `
+})
 export class DxPopupTestDoubleComponent {
   @Input() title: any;
   @Input() width;
@@ -16,12 +20,11 @@ export class DxPopupTestDoubleComponent {
   @Input() shading;
   @Input() showCloseButton;
   @Input() deferRendering;
-  @Input() contentTemplate = "content";
+  @Input() contentTemplate = 'content';
   @Input() elementAttr;
 
-  @ContentChild(TemplateRef, /* TODO: add static flag */ {static: false}) contentTemplateRef: TemplateRef<any>;
+  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }
 
 @Component({ selector: 'dxo-position', template: '' })
-export class DxoPositionTestDoubleComponent {
-}
+export class DxoPositionTestDoubleComponent {}
