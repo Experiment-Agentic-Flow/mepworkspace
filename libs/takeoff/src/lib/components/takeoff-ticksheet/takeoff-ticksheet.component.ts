@@ -41,7 +41,11 @@ import {
   CanvasCommand,
   CanvasCommandRequest,
   COMMAND,
-  UniqueTakeoffs
+  UniqueTakeoffs,
+  Industry,
+  Region,
+  DiscriminatorIndustry,
+  Discriminator
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -54,6 +58,7 @@ import {
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -123,6 +128,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   pendingRunRowIdx = null;
   userQuantityEdit = false;
   laborUnit: LaborUnits;
+  region: Region;
+  industry: Industry;
 
   //devnote: historical sortDate used to persist the ticksheet grid row to the topmost row during takeoff
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.
@@ -197,7 +204,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private ticksheetStateService: StateService,
     private contentSearchService: ContentSearchService,
     private mockContentProviderConfig: MockContentProviderConfig,
-    private luckinsProviderConfig: LuckinsProviderConfig
+    private luckinsProviderConfig: LuckinsProviderConfig,
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {}
 
   ngOnInit() {
@@ -359,6 +367,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       if (isCHLicense) {
         this.isCHLicense = isCHLicense;
       }
+    });
+
+    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.region = companySettings.region;
+      this.industry = companySettings.industry;
     });
   }
 
@@ -1435,6 +1448,24 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     }
     if(this.isEUContent) {
       this.tickSheetDataGrid.instance.columnOption("catalogueNumber", "visible", true);
+    }
+  }
+
+  // TODO: HON-4196 change logic and return values. FYI there are unit tests stubbed-out for this method.
+  getPricePerValue = (rowData) => {
+    if ( this.region == Discriminator.UK || this.region == Discriminator.CH ) {
+      if ( this.industry == DiscriminatorIndustry.Mechanical || this.industry == DiscriminatorIndustry.Electrical ) {
+        return "";
+      }
+    }
+    
+    if ( this.region == Discriminator.US || this.region == Discriminator.CA  ) {
+      if ( this.industry == DiscriminatorIndustry.Mechanical ) {
+        return "";
+      }
+      else if ( this.industry == DiscriminatorIndustry.Electrical ) {
+        return "";
+      }
     }
   }
 
