@@ -27,6 +27,9 @@ class DevExtremeFileUploaderStubComponent {
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onUploadInvalidType = new EventEmitter<Event>();
 
+  instance = {
+    reset: () => {}
+  }
 }
 
 describe('UploadComponent', () => {
