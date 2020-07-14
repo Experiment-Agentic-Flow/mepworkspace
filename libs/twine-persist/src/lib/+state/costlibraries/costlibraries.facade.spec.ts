@@ -56,7 +56,7 @@ describe(CostLibrariesFacade.name, () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list', async done => {
+    xit('loadAll() should return empty list', async done => {
       try {
         let list = await readFirst(facade.allCostlibraries$);
 
