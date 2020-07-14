@@ -9,7 +9,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 
-export const contractManagementContactsFeatureRoutes: Route[] = [
+export const contactsFeatureRoutes: Route[] = [
   {
     path: 'contacts',
     component: ContactsComponent,
