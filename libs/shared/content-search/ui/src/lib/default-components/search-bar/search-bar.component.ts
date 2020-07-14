@@ -11,10 +11,12 @@ export class SearchBarComponent implements ISearchPanelComponent {
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
 
-  constructor() {}
+  constructor() { }
 
   onSearch() {
-    this.searchTermChange.emit(this.searchText);
+    if (this.searchText) {
+      this.searchTermChange.emit(this.searchText);
+    }
   }
 
   onClear() {

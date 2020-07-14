@@ -18,9 +18,9 @@
       </div>
     </div>
     <div class="col-auto">
-      <dx-button id="btnSearch" text=" {{ t('search') }} " class="btn btn-secondary search-bar-buttons" type="normal" [useSubmitBehavior]="true">
+      <dx-button id="btnSearch" text=" {{ t('search') }} " class="btn btn-secondary search-bar-buttons" type="normal" [useSubmitBehavior]="true" (onClick)="onSearch()">
       </dx-button>
-      <dx-button id="btnClear" text=" {{ t('clear') }} " class="btn btn-secondary search-bar-buttons" type="normal" (onClick)="onClear()">
+      <dx-button id="btnClear" text=" {{ t('clear') }} " class="btn btn-secondary search-bar-buttons" type="normal" [useSubmitBehavior]="false" (onClick)="onClear()">
       </dx-button>
     </div>
   </div>
