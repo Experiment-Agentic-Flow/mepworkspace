@@ -137,11 +137,14 @@ export class BsConfirmModalComponent extends BsBaseModal {
 }
 
 export class NumberConfig {
+  maxLength: number;
   minimumValue: number;
   maximumValue: number;
   logic: TextInputLogic;
 
-  add() {}
-  minus() {}
-  validate() {}
+  onFocusOut() {
+    if (this.logic.value == '') {
+      this.logic.revertToOriginal();
+    }
+  }
 }

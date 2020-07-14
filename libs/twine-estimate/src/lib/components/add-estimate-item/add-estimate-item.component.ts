@@ -104,6 +104,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private featureFacade: FeatureFacade,
     private translation: TranslocoService
   ) {
+    this.numberConfig.maxLength = 2;
     this.numberConfig.minimumValue = 1;
     this.numberConfig.maximumValue = 10;
     this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
@@ -149,11 +150,16 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
         this.applyUserAppData();
 
+        //system wbstypes, and this estimate's wbstypes
         this.attributes = [];
         this.allTopWbsTypes.forEach(wbsType => {
-          let attribute = new Attribute(wbsType, this.allWbsTypes, this.allWbsDtos);
-          attribute.included = false; //TODO: include if this wbs type is in saved list
-          this.attributes.push(attribute);
+          if (wbsType.wbsTypeClient == WbsTypeClients.system || 
+              (wbsType.wbsTypeClient == WbsTypeClients.estimate && wbsType.clientId == this.estimateId))
+          {
+            let attribute = new Attribute(wbsType, this.allWbsTypes, this.allWbsDtos);
+            attribute.included = false; //TODO: include if this wbs type is in saved list
+            this.attributes.push(attribute);
+          }
         });
 
         // Fix for build server error: An error was thrown in afterAll
@@ -764,7 +770,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       // Save WBS type ids of selected choices in attributeWbsTypeIds
       let selected = this.attributes.filter(a => a.included);
       if (selected.length) {
-        console.log("onAddTakeOffItems", selected.length, this.takeOffList.length)
         this.attributeWbsTypeIds = [];
         selected.forEach(s => this.attributeWbsTypeIds.push(s.wbsType.id));
       }
@@ -854,11 +859,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // }
 
   // Duplicate
-  // TODO: UT
   @ViewChild('duplicateItemModal', { static: false }) duplicateItemModal: BsConfirmModalComponent;
 
   getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
     this.duplicateItem = item;
+    // Reset
+    this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+
     const data = new ConfirmModalData();
     data.width = '460px';
 
@@ -880,7 +887,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
           ...this.duplicateItem,
           id: Guid.create().toString()
-          // TODO: Attributes
         });
         result.descriptionLogic.setInitialValue(result.description);
         this.takeOffList.push(result);
