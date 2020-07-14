@@ -257,7 +257,6 @@
                   [allowEditing]="false" [cssClass]="'editable-cell'"
                   [width]="enableOST ? '90' : null"
                 >
-                  <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'catalogueNrTemplate'">
                     <!-- READ ONLY -->
                     <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
