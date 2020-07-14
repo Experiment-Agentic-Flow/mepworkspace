@@ -13,6 +13,7 @@ import { LicenseFacade } from '../../license/license.facade';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
 import { CUSTOMER_FEATURE_KEY, AUTH_FEATURE_KEY, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 
 @Injectable({
@@ -58,6 +59,7 @@ export class AuthEffects {
       userFields.subscriptionId = licenseState.license.productSku;
       userFields.RegionNameCustom = customerState.companySettings.region;
       userFields.IndustryNameCustom = customerState.companySettings.industry;
+      userFields.BrowserLanguage = this.translocoService.getActiveLang();
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
@@ -167,6 +169,7 @@ export class AuthEffects {
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
     private licenseFacade: LicenseFacade,
-    private aptrinsicService: AptrinsicService
+    private aptrinsicService: AptrinsicService,
+    private translocoService: TranslocoService
   ) { }
 }

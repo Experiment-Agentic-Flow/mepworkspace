@@ -15,6 +15,7 @@ import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -60,6 +61,10 @@ describe('Auth Effects', () => {
       aptrinsicIdentify(u,a){}
     }
 
+    const translocoServiceStub: TranslocoService = <any>{
+        getActiveLang() {return ""}
+    }
+
     beforeEach(() => {
         const credentialService = <any>{
             logout(uuid: string) { },
@@ -71,7 +76,8 @@ describe('Auth Effects', () => {
                 HttpClientTestingModule,
                 NxModule.forRoot(),
                 //   StoreModule.forRoot({}),
-                EffectsModule.forRoot([])
+                EffectsModule.forRoot([]),
+                TranslocoTestingModule
             ],
             providers: [
                 AuthEffects,
@@ -82,6 +88,7 @@ describe('Auth Effects', () => {
                 { provide: CookieService, useValue: {} },
                 { provide: LicenseFacade, useValue: {} },
                 { provide: AptrinsicService, useFactory: () => aptrinsicStub},
+                { provide: TranslocoService, useFactory: () => translocoServiceStub },
                 provideMockActions(() => actions$)
             ]
         });
@@ -123,6 +130,9 @@ describe('Auth Effects', () => {
             const emissions = [];
             spyOn(aptrinsicStub, 'aptrinsicIdentify').and.callFake( (u, a) => {});
 
+            const translocoService = TestBed.get(TranslocoService);
+            spyOn(translocoService, 'getActiveLang').and.returnValue('en-GB');
+
             const userFields = new GainsightUser();
             userFields.id = 'abc';
             userFields.email = 'email';
@@ -130,7 +140,7 @@ describe('Auth Effects', () => {
             userFields.subscriptionId = 'sku';
             userFields.RegionNameCustom ='UK';
             userFields.IndustryNameCustom ='Mechanical';
-
+            userFields.BrowserLanguage = 'en-GB';
 
             const accountFields = new GainsightAccount();
             accountFields.id = '123';
