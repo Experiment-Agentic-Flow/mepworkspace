@@ -315,10 +315,9 @@ export class ViewState {
         try {
             let previousViewInfo = this._viewInfo;
             
-            let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
-            console.log(`VS.setViewInfo: Sorts/conds match? ${match}`)
             // Fix MEPTW-1824: Force refresh during view switch
             // Dan, please double check when you have time
+            // let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
             /*if (match) {
                 refreshRows = false;
             }*/

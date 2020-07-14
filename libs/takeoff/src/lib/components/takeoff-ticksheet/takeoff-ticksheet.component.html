@@ -718,10 +718,10 @@
   <div *dxTemplate="let data of 'content'">
     <div class="content-search-dialog-container">
       <div class="content-main">
-        <mep-content-search data-test="new-content-search"></mep-content-search>
+        <mep-content-search data-test="new-content-search" *ngIf="isSearchVisible$ | async"></mep-content-search>
       </div>
       <div class="content-footer">
-        <dx-button class="content-footer-button" text="Cancel" id="btnCancel" (onClick)="onCancelContentSearch()"></dx-button>
+        <dx-button class="content-footer-button" text="{{ 'contentSearch.cancelSearch' | transloco }}" id="btnCancel" (onClick)="onCancelContentSearch()"></dx-button>
       </div>
     </div>
   </div>

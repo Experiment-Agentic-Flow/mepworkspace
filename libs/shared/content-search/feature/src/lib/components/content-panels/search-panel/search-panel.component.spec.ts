@@ -5,6 +5,7 @@ import { of, EMPTY } from 'rxjs';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { EventEmitter } from '@angular/core';
+import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 describe('SearchPanelComponent', () => {
   let component: SearchPanelComponent;
@@ -22,8 +23,9 @@ describe('SearchPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() { },
-      cancelSearch() {}
+      updateSearchTerm() {},
+      cancelSearch() {},
+      searchTerm$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -59,6 +61,27 @@ describe('SearchPanelComponent', () => {
     );
   });
 
+  describe('Search Bar Component Inputs', () => {
+    it('should update the search text', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.searchTerm$ = of('Search Text');
+
+      const mockComponent = {
+        searchTermChange: new EventEmitter<string>(),
+        clearSearch: new EventEmitter<void>(),
+        searchText: ''
+      } as ISearchPanelComponent;
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      expect(mockComponent.searchText).toEqual('Search Text');
+    });
+  });
+
   describe('Search Bar Component Outputs', () => {
     it('should report updates to the search term', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
@@ -67,11 +90,16 @@ describe('SearchPanelComponent', () => {
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
 
-      const mockComponent = { searchTermChange: new EventEmitter<string>(), clearSearch: new EventEmitter<void>() };
-      componentCreatorService.loadComponent = () => of(mockComponent); 
+      const mockComponent = {
+        searchTermChange: new EventEmitter<string>(),
+        clearSearch: new EventEmitter<void>(),
+        searchText: ''
+      } as ISearchPanelComponent;
+      
+      componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
-      mockComponent.searchTermChange.emit('search-term')
+      mockComponent.searchTermChange.emit('search-term');
 
       expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
     });
@@ -83,8 +111,13 @@ describe('SearchPanelComponent', () => {
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.cancelSearch = jasmine.createSpy('cancelSearch');
 
-      const mockComponent = { searchTermChange: new EventEmitter<string>(), clearSearch: new EventEmitter<void>() };
-      componentCreatorService.loadComponent = () => of(<any>mockComponent);
+      const mockComponent = {
+        searchTermChange: new EventEmitter<string>(),
+        clearSearch: new EventEmitter<void>(),
+        searchText: ''
+      } as ISearchPanelComponent;
+
+      componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
       mockComponent.clearSearch.emit();
