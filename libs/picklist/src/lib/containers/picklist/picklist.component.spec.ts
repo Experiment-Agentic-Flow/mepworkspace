@@ -252,6 +252,58 @@ describe('PicklistComponent', () => {
 
   })
 
+  describe('Card Body Text Visibility', ()=> {
+    it('should set isRegionUSCA to true if the region is in North America', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.isRegionUSCA).toBeTruthy();
+    });
+
+    it('should set isRegionUSCA to false if the region is NOT in North America', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.isRegionUSCA).toBeFalsy();
+    });
+
+    it('should not show Card Body Text if isRegionUSCA is true', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const cardBodyText = fixture.debugElement.query(By.css("#txtSystemPicklists"));
+      
+      expect(subject.isRegionUSCA).toBeTruthy();
+      expect(cardBodyText).toBeFalsy();
+    });
+
+    it('should show Card Body Text if isRegionUSCA is false', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const cardBodyText = fixture.debugElement.query(By.css("#txtSystemPicklists"));
+
+      expect(subject.isRegionUSCA).toBeFalsy();
+      expect(cardBodyText).toBeTruthy();
+    });
+  });
+
   describe('Add New System Button', ()=> {
     it('should be enabled when the component loads', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
