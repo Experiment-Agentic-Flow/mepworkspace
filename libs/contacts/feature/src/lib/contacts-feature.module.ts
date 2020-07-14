@@ -11,7 +11,7 @@ import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 
 export const contactsFeatureRoutes: Route[] = [
   {
-    path: 'contacts',
+    path: '',
     component: ContactsComponent,
     resolve: [
      ContactsResolverService
