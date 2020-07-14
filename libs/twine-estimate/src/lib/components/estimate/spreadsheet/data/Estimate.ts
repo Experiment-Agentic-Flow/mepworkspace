@@ -348,6 +348,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         }
     }
     
+    copyModified(mepEstimateDto: MEPEstimateDto) {
+        this.lastModifiedBy = mepEstimateDto.estimatorName;
+        this.lastModifiedOn = mepEstimateDto.modifiedDate;
+        this.createdOn = mepEstimateDto.createdDate;
+    }
+
     // Do any final sorting out of stuff after the estimate has completed loading
     estimateIsLoaded(): void {
         this.ensureDefaultCostType();

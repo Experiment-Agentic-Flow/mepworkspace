@@ -5,7 +5,8 @@ import { SearchBarComponent, ISearchPanelComponent } from '@hcworkspace/shared/c
 
 class MockSearchBarComponent implements ISearchPanelComponent {
   searchTermChange = new EventEmitter<string>();
-  clearSearch = new EventEmitter<void>()
+  clearSearch = new EventEmitter<void>();
+  searchText = '';
 }
 
 describe('ComponentRegistrationService', () => {

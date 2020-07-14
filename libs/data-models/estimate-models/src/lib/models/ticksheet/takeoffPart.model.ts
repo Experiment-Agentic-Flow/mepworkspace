@@ -13,4 +13,5 @@ export interface TakeoffPartView {
   itemType: string;
   manufacturerName: string;
   catalog: Catalog;
+  catalogueNumber: string;
 }

@@ -9,4 +9,5 @@ export interface BasicDetailsViewModel {
   sortkey: string;
   status: string;
   supplierDiscountCode: string;
+  catalogueNumber: string;
 }
