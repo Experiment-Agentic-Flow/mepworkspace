@@ -99,7 +99,8 @@
         "libs/contract-management/contacts/data-access/src/index.ts"
       ],
       "@hcworkspace/contract-management/contacts/feature": ["libs/contract-management/contacts/feature/src/index.ts"],
-      "@hcworkspace/contacts/data-access": ["libs/contacts/data-access/src/index.ts"]
+      "@hcworkspace/contacts/data-access": ["libs/contacts/data-access/src/index.ts"],
+      "@hcworkspace/contacts/feature": ["libs/contacts/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
