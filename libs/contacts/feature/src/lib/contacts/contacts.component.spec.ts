@@ -3,11 +3,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContactsComponent } from './contacts.component';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ContactsFacade } from '@hcworkspace/contract-management/contacts/data-access';
+import { ContactsFacade } from '@hcworkspace/contacts/data-access';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { DxDataGridModule } from 'devextreme-angular';
-import { Contact } from './contact';
+import { Contact } from '@hcworkspace/contacts/data-access';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -15,12 +15,12 @@ describe('ContactsComponent', () => {
   let contactsFacadeStub: ContactsFacade;
 
   const contacts: Contact[] = [
-    { name: 'Alin Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot', category: '' },
-    { name: 'Vlad Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s', category: '' },
-    { name: 'Ana Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt', category: '' },
+    { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+    { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+    { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
   ];
 
-  contactsFacadeStub = <any>{
+  contactsFacadeStub = <any> {
     get contacts$() { return of(contacts); }
   };
 
@@ -49,13 +49,15 @@ describe('ContactsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all contacts', () => {
+  it('should load all contacts', async (() => {
     fixture.whenStable().then(() => {
+      let emits: Contact[];
       component.contacts$.subscribe(data => {
-        expect(data).toEqual(contacts as any);
-      })
+        emits = data;
+      });
+      expect(emits).toEqual(contacts);
     });
-  });
+  }));
 
   using.
     cases(

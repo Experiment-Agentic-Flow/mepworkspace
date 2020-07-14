@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Contact, ContactsFacade } from '@hcworkspace/contract-management/contacts/data-access';
+import { Contact, ContactsFacade } from '@hcworkspace/contacts/data-access';
 
 
 @Component({
