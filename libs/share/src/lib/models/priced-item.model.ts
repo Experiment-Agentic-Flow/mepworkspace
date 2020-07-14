@@ -27,6 +27,7 @@ export class PricedItem {
   isMultipleVendorQuote: boolean;
   originId: string;
   vendorQuotes: VendorQuoteView[];
+  catalogueNumber: string;
 }
 
 export interface VendorQuoteView
@@ -37,10 +38,10 @@ export interface VendorQuoteView
 export class VendorQuoteViewModel implements VendorQuoteView {
 
   constructor() {
-   
+
  }
 
-  
+
   subject: string = null;
- 
+
 }

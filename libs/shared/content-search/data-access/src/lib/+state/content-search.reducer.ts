@@ -1,5 +1,4 @@
 import * as ContentSearchActions from './content-search.actions';
-import { empty } from 'rxjs';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
@@ -68,6 +67,7 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
       state = {
         ...state,
         searchTerm: '',
+        searchResults: [],
         isSearching: false
       }
       break;

@@ -38,7 +38,11 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       });
   }
 
-  bindComponentInputs(component: ISearchPanelComponent) { }
+  bindComponentInputs(component: ISearchPanelComponent) {
+    this.contentSearchFacade.searchTerm$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(searchTerm => (component.searchText = searchTerm));
+  }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
     component.searchTermChange

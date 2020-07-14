@@ -133,16 +133,16 @@ describe('Spec03 - delete rental equipment tests - region ' + browser.params.log
   })
 
   it('Test02 ensure that initial equipment cost is correct when equipments are deleted', async () => {
-    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateInitialCost(GridColumns.SubTotal))
+    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateEquipmentInitialCost(GridColumns.SubTotal))
   })
 
   it('Test03 ensure that total equipment cost is correct when equipments are deleted', async () => {
-    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalCost(GridColumns.Total));
+    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalEquipmentCost(GridColumns.Total));
   })
 
   it('Test04 ensure that project total is correct when equipments are deleted', async () => {
     const totalCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
-    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateProjectTotal(totalCost, projectTotal));
+    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.calculateProjectTotal(totalCost, projectTotal));
   })
 
   it('Test05 ensure that new grid with deleted items is saved ', async () => {

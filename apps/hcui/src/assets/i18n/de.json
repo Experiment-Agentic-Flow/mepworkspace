@@ -29,6 +29,7 @@
     "systems": "Systeme",
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
+    "contentLanguage": "Sprache des Inhalts",
     "deleteEstimate": "Offerte löschen",
     "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
     "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",
@@ -72,7 +73,9 @@
     "transferWonEstimate": "Der Kostenvoranschlag wurde erfolgreich übertragen",
     "estimateTransferError": "Der Kostenvoranschlag wurde nicht übertragen",
     "estimateUpdated": "Kostenvoranschlag aktualisiert",
-    "estimateCreated": "Kostenvoranschlag erstellt"
+    "estimateCreated": "Kostenvoranschlag erstellt",
+    "languageGermanSwitzerland": "Deutsch (Schweiz)",
+    "languageFrenchSwitzerland": "Französisch (Schweiz)"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -141,7 +144,8 @@
       "labor": "Arbeit",
       "total": "Total",
       "loading": "Laden...",
-      "noData":"Keine Daten"
+      "noData":"Keine Daten",
+      "catalogueNumber": "Artikelnummer"
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",
@@ -434,6 +438,7 @@
     }
   },
   "ticksheet": {
+    "catalogueNumber": "Artikelnummer",
     "projectDrawings": "Projektzeichnungen",
     "noDrawing": "Keine Zeichnung",
     "startTakeoff": "Erfassung starten",
@@ -685,6 +690,7 @@
     "actionPanel": {
       "addItem": "[Artikel hinzufügen]"
     },
+    "cancelSearch": "Abbrechen",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",

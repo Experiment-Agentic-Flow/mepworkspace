@@ -37,20 +37,23 @@ describe('NewSizeComponent', () => {
   });
 
   it('should emit on cancel', () => {
+    component.isSizeTwoDisabled = false;
+    component.isSizeThreeDisabled = false;
     component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
     const spy = spyOn(component.cancelItem, 'emit');
     component.onCancel();
     expect(spy).toHaveBeenCalled();
+    expect(component.isSizeTwoDisabled).toEqual(true);
+    expect(component.isSizeThreeDisabled).toEqual(true);
   });
 
   it('should enable on size one changed', () => {
     component.sizeOneChanged();
-    expect(component.disableSizeTwoCb.disabled).toBe(false);
+    expect(component.isSizeTwoDisabled).toBe(false);
   });
 
   it('should enable on size two changed', () => {
     component.sizeTwoChanged();
-    expect(component.disableSizeThreeCb.disabled).toBe(false);
-
+    expect(component.isSizeThreeDisabled).toBe(false);
   })
 });
