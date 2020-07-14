@@ -29,6 +29,7 @@
     "systems": "Systems",
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
+    "contentLanguage": "Content language",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -72,7 +73,9 @@
     "transferWonEstimate": "The estimate has been successfully transferred",
     "estimateTransferError": "The estimate has not been transferred",
     "estimateUpdated": "Estimate updated",
-    "estimateCreated": "Estimate created"
+    "estimateCreated": "Estimate created",
+    "languageGermanSwitzerland": "German (Switzerland)",
+    "languageFrenchSwitzerland": "French (Switzerland)"
   },
   "menu": {
     "drawings": "Drawings",
@@ -141,7 +144,8 @@
       "labor": "Labour",
       "total": "Total",
       "loading": "Loading...",
-      "noData":"No data"
+      "noData":"No data",
+      "catalogueNumber": "Catalogue Number"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -434,6 +438,7 @@
     }
   },
   "ticksheet": {
+    "catalogueNumber": "Catalogue Number",
     "projectDrawings": "Estimate drawings",
     "noDrawing": "No drawing",
     "startTakeoff": "Start Takeoff",
@@ -686,6 +691,7 @@
     "actionPanel": {
       "addItem": "Add Item"
     },
+    "cancelSearch": "Cancel",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",

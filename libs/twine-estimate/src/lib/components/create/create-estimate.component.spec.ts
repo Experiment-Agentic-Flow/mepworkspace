@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
 import { CreateEstimateComponent } from './create-estimate.component';
-import { UnitDto } from '@hcworkspace/twine-persist';
+import { UnitDto, UnitOfMeasureAndMetadata } from '@hcworkspace/twine-persist';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AuthFacade } from '@hcworkspace/persist';
 import { MEPEstimateDto, EstimatesFacade, UnitsFacade, EstimateError, TwinePersistConfigService, CreateMEPEstimateDto } from '@hcworkspace/twine-persist';
@@ -32,8 +32,8 @@ describe('CreateEstimateComponent', () => {
 
     const estimatesFacadeStub = <any>{
       get allEstimates$() { return of(null); },
-      get error$() { return of(null); },
-      get createdEstimate$() { return of(null); },
+      get error$() { return of(undefined); },
+      get createdEstimate$() { return of(undefined); },
       loadAll() { },
       clearEstimatesState() { },
       createEstimate() { }
@@ -198,13 +198,15 @@ describe('CreateEstimateComponent', () => {
     expect(component.creating).toBeFalsy();
     expect(routerSpy).toHaveBeenCalled();
 
+    let units= new  UnitOfMeasureAndMetadata();
     let unit = new UnitDto();
     unit.unit = "sqft";
     let allUnitOfMeasureAndMetadata = [new UnitDto(), unit]
-    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(allUnitOfMeasureAndMetadata));
+    units.uom = allUnitOfMeasureAndMetadata;
+    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
     component.ngOnInit();
     component.onSuggestionEntered('test');
-    expect(component.unitLogic.errorCode).toBe('noMatchesFound');
+    expect(component.unitLogic.errorCode).toBe('');
   });
 
   it('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => {
@@ -217,10 +219,12 @@ describe('CreateEstimateComponent', () => {
     expect(createErrorSpy).toHaveBeenCalled();
     fixture.detectChanges();
 
+    let units= new  UnitOfMeasureAndMetadata();
     let unit = new UnitDto();
     unit.unit = "m";
     let allUnitOfMeasureAndMetadata = [new UnitDto(), unit]
-    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(allUnitOfMeasureAndMetadata));
+    units.uom = allUnitOfMeasureAndMetadata;
+    spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
     spyOn(component.unitSearchProvider,'findItem').and.returnValue(undefined);
     component.ngOnInit();
     component.onSuggestionEntered('test');

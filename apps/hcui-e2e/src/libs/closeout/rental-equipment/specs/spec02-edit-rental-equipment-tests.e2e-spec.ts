@@ -86,16 +86,16 @@ describe('Spec02 - edit rental equipment tests- region ' + browser.params.login.
   })
 
   it('Test03 ensure that initial cost is correct when quantity, duration and rate are changed', async () => {
-    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateInitialCost(GridColumns.SubTotal))
+    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateEquipmentInitialCost(GridColumns.SubTotal))
   })
 
   it('Test04 ensure that total equipment cost is correct when quantity, duration and rate are changed', async () => {
-    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalCost(GridColumns.Total));
+    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalEquipmentCost(GridColumns.Total));
   })
 
   it('Test05 ensure that project total is correct when quantity, duration and rate are changed', async () => {
     const totalCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
-    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateProjectTotal(totalCost, projectTotal));
+    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.calculateProjectTotal(totalCost, projectTotal));
   })
 
   it('Test06 ensure that total is correct when tax, overhead and marrkup are changed', async () => {
@@ -114,15 +114,15 @@ describe('Spec02 - edit rental equipment tests- region ' + browser.params.login.
   })
   
   it('Test07 ensure that initial cost is correct when tax, overhead and markup are changed', async () => {
-    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateInitialCost(GridColumns.SubTotal))
+    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateEquipmentInitialCost(GridColumns.SubTotal))
   })
 
   it('Test08 ensure that total equipment cost is correct when tax, overhead and markup are changed', async () => {
-    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalCost(GridColumns.Total));
+    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalEquipmentCost(GridColumns.Total));
   })
 
   it('Test09 ensure that project total is correct when tax, overhead and markup are changed', async () => {
     const totalCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
-    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateProjectTotal(totalCost, projectTotal));
+    expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.calculateProjectTotal(totalCost, projectTotal));
   })
 })

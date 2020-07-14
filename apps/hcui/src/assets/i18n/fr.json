@@ -29,6 +29,7 @@
     "systems": "Systèmes",
     "closeoutInfo": "Informations de clôture",
     "laborUnits": "Unités de main d'œuvre",
+    "contentLanguage": "Langue du contenu",
     "deleteEstimate": "Supprimer l'estimation",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
@@ -72,7 +73,9 @@
     "transferWonEstimate": "L'estimation a bien été transférée",
     "estimateTransferError": "L'estimation n'a pas été transférée",
     "estimateUpdated": "Estimation mise à jour",
-    "estimateCreated": "Estimation créée"
+    "estimateCreated": "Estimation créée",
+    "languageGermanSwitzerland": "Allemand (Suisse)",
+    "languageFrenchSwitzerland": "Français (Suisse)"
   },
   "menu": {
     "drawings": "Dessins",
@@ -141,7 +144,8 @@
       "labor": "Main d'œuvre",
       "total": "Total",
       "loading": "Chargement en cours...",
-      "noData":"Pas de données"
+      "noData":"Pas de données",
+      "catalogueNumber": "Numéro d'article"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -434,6 +438,7 @@
     }
   },
   "ticksheet": {
+    "catalogueNumber": "Numéro d'article",
     "projectDrawings": "Dessins du projet",
     "noDrawing": "Aucun dessin",
     "startTakeoff": "Débuter le lancement",
@@ -685,6 +690,7 @@
     "actionPanel": {
       "addItem": "[Ajouter un point]"
     },
+    "cancelSearch": "Annuler",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",

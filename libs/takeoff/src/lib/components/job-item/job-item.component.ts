@@ -27,6 +27,9 @@ export class JobItemComponent implements OnInit {
   @ViewChild('sizeThreeDDL', { static: true }) sizeThreeCb: DxSelectBoxComponent;
   isCHLicense: boolean;
 
+  isSizeTwoDisabled: boolean;
+  isSizeThreeDisabled: boolean;
+
   constructor(private picklistFacade: PicklistsFacade, private takeoffStateService: StateService) {
     this.sizeOneChanged = this.sizeOneChanged.bind(this);
     this.sizeTwoChanged = this.sizeTwoChanged.bind(this);
@@ -40,17 +43,17 @@ export class JobItemComponent implements OnInit {
       this.sizeTwoCb.visible = false;
       this.sizeThreeCb.visible = false;
     } else {
-      this.sizeTwoCb.disabled = true;
-      this.sizeThreeCb.disabled = true;
+      this.isSizeTwoDisabled = true;
+      this.isSizeThreeDisabled = true;
     }
   }
 
   sizeOneChanged() {
-    this.sizeTwoCb.disabled = false;
+    this.isSizeTwoDisabled = false;
   }
 
   sizeTwoChanged() {
-    this.sizeThreeCb.disabled = false;
+    this.isSizeThreeDisabled = false;
   }
 
   onFormSubmit() {
@@ -74,13 +77,16 @@ export class JobItemComponent implements OnInit {
     this.jobItemCopy.size = jobItemSizeCollapse;
     this.createItem.emit(this.jobItemCopy);
     this.jobItemForm.instance.resetValues();
+    this.isSizeTwoDisabled = true;
+    this.isSizeThreeDisabled = true;
   }
 
   onCancel() {
-    this.sizeTwoCb.disabled = true;
-    this.sizeThreeCb.disabled = true;
     this.cancelItem.emit();
     this.jobItemForm.instance.resetValues();
+    // disble after resetting values ; resetting enables them through the change handlers
+    this.isSizeTwoDisabled = true;
+    this.isSizeThreeDisabled = true;
   }
 
   onFocusInAction(e: any) {

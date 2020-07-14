@@ -144,8 +144,10 @@ describe('WbsCreateComponent', () => {
 
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
+    });
 
-      selectedWbsTypes = [
+    it('getSelectedWbsTypes with parentWorkBreakDownTypeId as null', () => {
+      let selectedWbsTypes = [
         {
           id: '2',
           name: 'wbs',
@@ -166,9 +168,11 @@ describe('WbsCreateComponent', () => {
           clientId: undefined
         }
       ];
+      let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+      let spy = spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$').and.returnValue(of(selectedWbsTypes));
       component.ngOnInit();
       expect(spy).toHaveBeenCalled();
-    });
+    })
 
     it('should assign wbses observables.', () => {
       const systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
@@ -472,8 +476,12 @@ it("should be focused out", () => {
   });
 
   it('should find duplicate Wbs Name', () => {
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    let spy = spyOn(systemWbsesFacade, 'createWbs');
     component.name.value = 'wbs';
+    component.clientInfo = {clientType: 1, clientId: '2', clientName: 'test'}
     component.createWbs();
+    expect(spy).toHaveBeenCalled();
 
     component.name.value = 'wbs';
     component.name.validateBlur();
