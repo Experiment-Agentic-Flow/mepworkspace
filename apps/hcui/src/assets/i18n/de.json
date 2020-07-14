@@ -29,6 +29,7 @@
     "systems": "Systeme",
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
+    "contentLanguage": "Sprache des Inhalts",
     "deleteEstimate": "Offerte löschen",
     "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
     "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",
@@ -72,7 +73,9 @@
     "transferWonEstimate": "Der Kostenvoranschlag wurde erfolgreich übertragen",
     "estimateTransferError": "Der Kostenvoranschlag wurde nicht übertragen",
     "estimateUpdated": "Kostenvoranschlag aktualisiert",
-    "estimateCreated": "Kostenvoranschlag erstellt"
+    "estimateCreated": "Kostenvoranschlag erstellt",
+    "languageGermanSwitzerland": "Deutsch (Schweiz)",
+    "languageFrenchSwitzerland": "Französisch (Schweiz)"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -276,8 +279,6 @@
     "addScheduleItem": "Zeitplanelementen hinzufügen",
     "noItems": "Keine Artikeln",
     "title": "Artikeln aus Zeitplänen hinzufügen",
-    "subtitle1": "Fügen Sie alle Artikeln von Ihrem Gerät, Ihrer Ausrüstung und anderen Zeitplänen zur folgenden Liste hinzu, um Sie während des Starts verfügbar zu machen.",
-    "subtitle2": "Geben Sie einen beschreibenden Artikeltyp ein, um anzugeben, welcher Artikeltyp abgehoben werden soll, z \"Apparate\" oder \"Armaturen\". Sie können diese Artikeltypen zu einem späteren Zeitpunkt Systemen für den Start zuweisen.",
     "symbol": "Symbol",
     "description": "Bezeichnung",
     "itemType": "Artikeltyp",
@@ -684,6 +685,7 @@
     "stickyNoteText": "Geben Sie Ihren Hinweis ein"
   },
   "contentSearch": {
+    "cancelSearch": "Abbrechen",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",

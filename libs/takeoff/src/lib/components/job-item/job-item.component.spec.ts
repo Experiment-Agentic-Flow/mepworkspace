@@ -52,20 +52,24 @@ describe('JobItemComponent', () => {
 
   it('should enable size 2 on size 1 changed', () => {
     component.sizeOneChanged();
-    expect(component.sizeTwoCb.disabled).toBe(false);
+    expect(component.isSizeTwoDisabled).toBe(false);
   });
 
   it('should enable size 3 on size 2 changed', () => {
     component.sizeTwoChanged();
-    expect(component.sizeThreeCb.disabled).toBe(false);
+    expect(component.isSizeThreeDisabled).toBe(false);
   });
 
   it('should emit cancel on cancel', () => {
+    component.isSizeTwoDisabled = false;
+    component.isSizeThreeDisabled = false;
     component.jobItemForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
     spyOn(component.cancelItem, 'emit');
     component.onCancel();
     fixture.detectChanges();
     expect(component.cancelItem.emit).toHaveBeenCalled();
+    expect(component.isSizeTwoDisabled).toEqual(true);
+    expect(component.isSizeThreeDisabled).toEqual(true);
   });
 
   it('should emit on form submit', () => {
