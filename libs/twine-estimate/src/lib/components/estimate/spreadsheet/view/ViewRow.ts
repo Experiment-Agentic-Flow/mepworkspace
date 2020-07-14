@@ -46,6 +46,12 @@ export class ViewRow extends wjRow {
 }
 
 export class ViewGroupRow extends wjGroupRow {
+    constructor(dataItem?: any) {
+        super(dataItem);
+        // Apply same fix for ViewRow
+        this.height = 57;
+    }
+
     get isGroupRow(): boolean {
         return true;
     }
