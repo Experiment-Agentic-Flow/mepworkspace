@@ -92,7 +92,6 @@ import * as wijmo from '@grapecity/wijmo';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { ContractManagementContactsFeatureModule } from '@hcworkspace/contract-management/contacts/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
