@@ -2761,9 +2761,9 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined } };
-    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
     fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
 
     expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith('sizeId', 'visible', false);
   });
@@ -2774,9 +2774,9 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined } };
-    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
     fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
 
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
@@ -2787,9 +2787,9 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined } };
-    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
     fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
 
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('catalogueNumber', 'visible', true);
   });
