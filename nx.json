@@ -238,6 +238,9 @@
     },
     "contract-management-contacts-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "contacts-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
     }
   }
 }
