@@ -3358,6 +3358,189 @@
         }
       },
       "schematics": {}
+    },
+    "systemmanager": {
+      "projectType": "application",
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/systemmanager",
+      "sourceRoot": "apps/systemmanager/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/systemmanager",
+            "index": "apps/systemmanager/src/index.html",
+            "main": "apps/systemmanager/src/main.ts",
+            "polyfills": "apps/systemmanager/src/polyfills.ts",
+            "tsConfig": "apps/systemmanager/tsconfig.app.json",
+            "aot": false,
+            "assets": ["apps/systemmanager/src/favicon.ico", "apps/systemmanager/src/assets"],
+            "styles": ["apps/systemmanager/src/styles.scss"],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/systemmanager/src/environments/environment.ts",
+                  "with": "apps/systemmanager/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/systemmanager/src/environments/environment.ts",
+                  "with": "apps/systemmanager/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/systemmanager/src/environments/environment.ts",
+                  "with": "apps/systemmanager/src/environments/environment.stg.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "systemmanager:build"
+          },
+          "configurations": {
+            "dev": {
+              "browserTarget": "systemmanager:build:dev"
+            },
+            "stg": {
+              "browserTarget": "systemmanager:build:stg"
+            },
+            "production": {
+              "browserTarget": "systemmanager:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "systemmanager:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/systemmanager/tsconfig.app.json", "apps/systemmanager/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!apps/systemmanager/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/systemmanager/src/test.ts",
+            "tsConfig": "apps/systemmanager/tsconfig.spec.json",
+            "karmaConfig": "apps/systemmanager/karma.conf.js",
+            "polyfills": "apps/systemmanager/src/polyfills.ts",
+            "styles": [],
+            "scripts": [],
+            "assets": []
+          }
+        }
+      }
+    },
+    "systemmanager-e2e": {
+      "root": "apps/systemmanager-e2e",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/systemmanager-e2e/protractor.conf.js",
+            "devServerTarget": "systemmanager:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "systemmanager:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": "apps/systemmanager-e2e/tsconfig.e2e.json",
+            "exclude": ["**/node_modules/**", "!apps/systemmanager-e2e/**"]
+          }
+        }
+      }
     }
   },
   "cli": {

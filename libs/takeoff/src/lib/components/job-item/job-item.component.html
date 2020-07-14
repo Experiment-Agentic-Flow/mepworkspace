@@ -13,19 +13,19 @@
     </div>
 
     <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeOne' | transloco}" #sizeOneDDL
-        [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }"></dxi-item>
+        [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }"></dxi-item>
     <div *ngIf="!(isCHLicense)">
       <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     </div>
 
     <dxi-item dataField="sizeTwo" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeTwo' | transloco}" #sizeTwoDDL
-      [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged  }"></dxi-item>
+      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged, disabled: isSizeTwoDisabled }"></dxi-item>
     <div *ngIf="!(isCHLicense)">
       <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     </div>
 
     <dxi-item dataField="sizeThree" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeThree' | transloco}" #sizeThreeDDL
-      [editorOptions]="{ items: sizeLov, placeholder: '', width:'90'}"></dxi-item>
+      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', disabled: isSizeThreeDisabled }"></dxi-item>
 
     <div *transloco="let t; read:'ticksheet.customItem'">
       <dxi-item dataField="unitPrice" [label]="{text: t('price')}" editorType="dxNumberBox"

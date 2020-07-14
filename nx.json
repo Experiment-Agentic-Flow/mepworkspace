@@ -87,7 +87,7 @@
       "tags": []
     },
     "ipaddress": {
-      "tags": ["scope:shared","type:util"]
+      "tags": ["scope:shared", "type:util"]
     },
     "gainsight": {
       "tags": []
@@ -232,6 +232,12 @@
     },
     "hcui-estimates-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "systemmanager": {
+      "tags": []
+    },
+    "systemmanager-e2e": {
+      "tags": []
     }
   }
 }
