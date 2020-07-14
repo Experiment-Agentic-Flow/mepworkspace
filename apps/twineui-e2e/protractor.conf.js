@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'bharathkumar_subramani@trimble.com',
-        password: '',
+        username: 'bharathkumar_subramani+auto@trimble.com',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -243,11 +243,11 @@ exports.config = {
 
         /***************************** Manage Current View *****************************/
         
-        './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts'
-
+        // './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec5-verify-change-view-name-test.e2e-spec.ts'
         /***************************** Views *****************************/
 
         // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
