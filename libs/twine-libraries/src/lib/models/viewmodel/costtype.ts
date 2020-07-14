@@ -49,6 +49,7 @@ export class CostType {
         this.name = dto.name;
         this.order = dto.order;
         this.iconName = dto.iconName;
+        this.costCategory = dto.costCategory;      
         this.lastModified = dto.lastModified;
         this.quantityAdjustmentMethod = dto.quantityAdjustmentMethod;
         this.costAdjustmentMethod = dto.costAdjustmentMethod;
@@ -70,6 +71,7 @@ export class CostType {
         dto.name = this.name;
         dto.order = this.order;
         dto.iconName = this.iconName;
+        dto.costCategory = this.costCategory;
         dto.lastModified = this.lastModified;
         dto.quantityAdjustmentMethod = this.quantityAdjustmentMethod;
         dto.costAdjustmentMethod = this.costAdjustmentMethod;
