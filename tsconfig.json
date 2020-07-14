@@ -95,10 +95,6 @@
         "libs/shared/content-providers/mock-content/feature/src/index.ts"
       ],
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
-      "@hcworkspace/contract-management/contacts/data-access": [
-        "libs/contract-management/contacts/data-access/src/index.ts"
-      ],
-      "@hcworkspace/contract-management/contacts/feature": ["libs/contract-management/contacts/feature/src/index.ts"],
       "@hcworkspace/contacts/data-access": ["libs/contacts/data-access/src/index.ts"],
       "@hcworkspace/contacts/feature": ["libs/contacts/feature/src/index.ts"]
     }
