@@ -1,7 +1,3 @@
 export class ActionsOptions {
-  addSearchItem: { 
-    text: string, 
-  } = { 
-    text: '',
-  }
+  addSearchItem: { text: string } = { text: '' }
 }

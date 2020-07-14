@@ -356,7 +356,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
     }
 
-    this.configureContentSearch();
+    this.featureFlagData$.pipe(
+      withLatestFrom(this.ticksheetStateService.isUkLicense$),
+      filter(([data, _]) => data && data.TruEst_ContentSearch),
+      map(([_, isUkLicense]) => isUkLicense ? this.luckinsProviderConfig : this.mockContentProviderConfig),
+      take(1),
+    ).subscribe(provider => {
+      this.configureContentSearch(provider);
+    });
     
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
       if (isCHLicense) {
@@ -365,31 +372,16 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     });
   }
 
-  private getContentProvider(): Observable<ContentProviderConfig> {
-    return this.featureFlagData$.pipe(
-      withLatestFrom(this.ticksheetStateService.isUkLicense$),
-      filter(([data, _]) => data && data.TruEst_ContentSearch),
-      map(([_, isUkLicense]) => {
-        if (isUkLicense) {
-          return this.luckinsProviderConfig;
-        }
-        return this.mockContentProviderConfig;
-      }),
-      takeWhile(() => this.alive)
-    );
-  }
-
-  private configureContentSearch() {
+  private configureContentSearch(provider: ContentProviderConfig) {
     const options = new ContentSearchOptions();
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
     this.contentSearchService.setContentSearchOptions(options);
-    
-    this.contentSearchService.events.onSearchItemAdded = (addedItem) => this.contentDataService.setItemEntryId(addedItem.id);
-    
-    this.getContentProvider()
-      .subscribe(provider => {
-        this.contentSearchService.addContentProvider(provider);
+  
+    this.contentSearchService.events.searchItemAdded$.subscribe(addedItem => {
+      this.contentDataService.setItemEntryId(addedItem.id)
     });
+    
+    this.contentSearchService.addContentProvider(provider);
   }
 
   bindHotkeys() {

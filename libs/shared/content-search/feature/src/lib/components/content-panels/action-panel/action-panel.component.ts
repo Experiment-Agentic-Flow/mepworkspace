@@ -1,14 +1,15 @@
-import { Component, OnInit, EventEmitter, Output, Input } from '@angular/core';
+import { Component, EventEmitter, Output, Input } from '@angular/core';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
-import { map, withLatestFrom, take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel-options';
-
+import { ContentSearchEventKeys } from '../../../models/content-search-event-keys';
+import { EMPTY } from 'rxjs';
 @Component({
   selector: 'mep-content-search-action-panel',
   templateUrl: './action-panel.component.html',
   styleUrls: ['./action-panel.component.scss']
 })
-export class ActionPanelComponent implements OnInit {
+export class ActionPanelComponent {
   showAddSearchItemButton$;
   @Input() actionOptions: ActionsOptions;
   @Output() actionClicked = new EventEmitter<any>()
@@ -19,16 +20,13 @@ export class ActionPanelComponent implements OnInit {
     );
   }
 
-  ngOnInit() {
-  }
-
   addSearchItemClicked() {
     this.contentSearchFacade.selectedSearchResults$.pipe(
       take(1),
       map(results => results[0])
     )
     .subscribe(selectedResult => {
-      this.actionClicked.emit({ actionName: 'addSearchItem', data: selectedResult});
+      this.actionClicked.emit({ actionKey: ContentSearchEventKeys.actions.addSearchItem, data: selectedResult});
     });
   }
 }

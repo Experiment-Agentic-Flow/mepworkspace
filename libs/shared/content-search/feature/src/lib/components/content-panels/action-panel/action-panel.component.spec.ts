@@ -38,7 +38,7 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#addSearchItem'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
       expect(addSelectedButton).not.toBeNull();
     });
@@ -49,7 +49,7 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#addSearchItem'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
       expect(addSelectedButton).toBeNull();
     });
@@ -60,7 +60,7 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#addSearchItem'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
       expect(addSelectedButton).toBeNull();
     });
@@ -70,12 +70,12 @@ describe('ActionPanelComponent', () => {
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.options = {
-        actions: { addSearchItem: { text: undefined } }
+      fixture.componentInstance.actionOptions = {
+         addSearchItem: { text: undefined } 
       };
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#addSearchItem'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
       expect(addSelectedButton.nativeElement.textContent.trim()).toBeDefined();
     });
@@ -83,21 +83,35 @@ describe('ActionPanelComponent', () => {
     it('should display customized action text', () => {
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
-
       
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.options = {
-        actions: { addSearchItem: { text: 'custom-action-text' } }
+      fixture.componentInstance.actionOptions = {
+        addSearchItem: { text: 'custom-action-text' }
       };
       fixture.detectChanges();
 
-      const addSelectedButton = fixture.debugElement.query(By.css('#addSearchItem'));
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
 
       expect(addSelectedButton.nativeElement.textContent.trim()).toEqual('custom-action-text');
     });
 
-    it('should emit the currently selected search result', () => {
-      expect(1).toEqual(2);
+    it('should emit the action with the currently selected search result', () => {
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
+
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+
+      fixture.detectChanges();
+      const subject = fixture.componentInstance;
+
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item')).nativeElement;
+      
+      let action;
+      subject.actionClicked.subscribe(actionInfo => action = actionInfo);
+      
+      addSelectedButton.click();
+
+      expect(action).toEqual({ actionKey: 'addSearchItem', data: {} });
     });
   });
 });

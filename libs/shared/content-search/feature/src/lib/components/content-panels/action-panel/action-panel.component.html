@@ -1,7 +1,7 @@
 <div id="action-panel-view">
     <div class="action-items">
         <button id="add-search-item" class="btn btn-primary --small action-item" (click)="addSearchItemClicked()" *ngIf="showAddSearchItemButton$ | async">
-            {{ actionOptions.addSearchItem.text }}
+            {{ actionOptions?.addSearchItem.text }}
         </button>
     </div>
 </div>
