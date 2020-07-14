@@ -90,9 +90,22 @@
             ngDefaultControl
             [(ngModel)]="newTakeoff.catalogueNumber"
             (change)="addNewTakeoffItemChanged($event)"
+            [searchFn]="itemCustomSearch"
+            (keydown.enter)="catalogSearchEnterClick()"
           >
             <ng-template ng-option-tmp let-item="item">
                 {{ item.catalogueNumber }}
+            </ng-template>
+
+            <ng-template ng-footer-tmp let-search="searchTerm">
+              <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
+              <div
+                class="ng-tag-label"
+                id="createNewItemByCatalog"
+                (click)="createCustomItem('cat:' + search || '', newTakeoff.picklistId)"
+              >
+                {{ t('searchAndCreateItem') }}<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
+              </div>
             </ng-template>
           </ng-select>
         </div>

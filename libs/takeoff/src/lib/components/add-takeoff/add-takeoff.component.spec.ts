@@ -470,4 +470,15 @@ describe('AddTakeoffComponent', () => {
     })
   });
 
+  it('should trigger click() on catalogSearchEnterclick()', ()=>{
+    const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+    const dummyElement = document.createElement('div');
+    const getElementSpy = spyOn(document, "getElementById").and.returnValue(dummyElement);
+    const clickSpy = spyOn(document.getElementById('createNewItemByCatalog'), 'click').and.returnValue();
+
+    subject.catalogSearchEnterClick();
+
+    expect(clickSpy).toHaveBeenCalled();
+  });
+
 });
