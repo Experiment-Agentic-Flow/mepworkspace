@@ -3463,6 +3463,34 @@
           "styleext": "scss"
         }
       }
+    },
+    "contacts-feature": {
+      "projectType": "library",
+      "root": "libs/contacts/feature",
+      "sourceRoot": "libs/contacts/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/contacts/feature/tsconfig.lib.json", "libs/contacts/feature/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/contacts/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/contacts/feature/src/test.ts",
+            "tsConfig": "libs/contacts/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/contacts/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {

@@ -241,6 +241,9 @@
     },
     "contacts-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "contacts-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
