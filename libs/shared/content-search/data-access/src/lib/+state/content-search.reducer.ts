@@ -81,7 +81,8 @@ export function contentSearchReducer(
         ...state,
         searchTerm: '',
         searchResults: [],
-        isSearching: false
+        isSearching: false,
+        totalCount: 0
       };
       break;
     }
