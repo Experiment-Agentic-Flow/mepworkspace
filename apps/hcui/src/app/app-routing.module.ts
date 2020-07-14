@@ -25,7 +25,7 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/item-manager';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import {contractManagementContactsFeatureRoutes} from '@hcworkspace/contract-management/contacts/feature';
+import { contactsFeatureRoutes} from '@hcworkspace/contacts/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -142,8 +142,8 @@ const appRoutes: Routes = [
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute],
     canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
     {
-        path: 'contacts',  
-        children: [...contractManagementContactsFeatureRoutes], 
+        path: 'contacts',
+        children: [...contactsFeatureRoutes],
         canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard]
     }
 ];
