@@ -48,13 +48,11 @@ describe('EventPublisherService', () => {
     const eventStream$ = subject.getEventObservable('expected-event-key')
     
     let isCompleted = false;
-    const emits = [];
     eventStream$.subscribe(()=>{}, ()=>{}, ()=> isCompleted = true);
     
     subject.publishEvent('expected-event-key', {});
     subject.completeEventStreams();
 
     expect(isCompleted).toBeTruthy();
-    expect(emits).toBeTruthy();
   });
 });
