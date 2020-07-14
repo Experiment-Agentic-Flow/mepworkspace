@@ -1,0 +1,28 @@
+.container {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 200px;
+  grid-template-rows: 1fr 50px 50px;
+  grid-template-areas:
+    'list1 list2 list3 input'
+    '. . list3-action-buttons .'
+    'app-buttons . . .';
+  .list1-area {
+    grid-area: list1;
+  }
+  .list2-area {
+    grid-area: list2;
+  }
+  .list3-area {
+    grid-area: list3;
+  }
+  .input-area {
+    grid-area: input;
+  }
+  .list3-action-buttons-area {
+    grid-area: list3-action-buttons;
+  }
+  .app-buttons-area {
+    grid-area: app-buttons;
+  }
+}
