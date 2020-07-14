@@ -435,34 +435,37 @@
 
                 </div>
 
-                  <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
-                    headerCellTemplate="unitLaborHeader">
+                <dxi-column [caption]="t('grid.pricePer')" [calculateCellValue]="getPricePerValue">
+                </dxi-column>
+
+                <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
+                  headerCellTemplate="unitLaborHeader">
+                </dxi-column>
+
+                <dxi-column dataField="unitLaborChanged" [visible]="false">
+                </dxi-column>
+
+                <div *featureToggle="'TruEst_Takeoff_FullPricing'">
+                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                    cellTemplate="ptTemplate">
+                    <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
+                      [attr.data-test-field]="mkc.column.dataField">
+                      <label> {{ formatTotalValue(mkc.data.netPrice, mkc.data.quantity, 2)}} </label>
+                    </div>
+                  </dxi-column>
+                </div>
+
+                <div *featureToggleWhenDisabled="'TruEst_Takeoff_FullPricing'">
+
+                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                    cellTemplate="ptTemplate">
+                    <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
+                      [attr.data-test-field]="mkc.column.dataField">
+                      <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
+                    </div>
                   </dxi-column>
 
-                  <dxi-column dataField="unitLaborChanged" [visible]="false">
-                  </dxi-column>
-
-                  <div *featureToggle="'TruEst_Takeoff_FullPricing'">
-                    <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
-                      cellTemplate="ptTemplate">
-                      <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
-                        [attr.data-test-field]="mkc.column.dataField">
-                        <label> {{ formatTotalValue(mkc.data.netPrice, mkc.data.quantity, 2)}} </label>
-                      </div>
-                    </dxi-column>
-                  </div>
-
-                  <div *featureToggleWhenDisabled="'TruEst_Takeoff_FullPricing'">
-
-                    <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
-                      cellTemplate="ptTemplate">
-                      <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
-                        [attr.data-test-field]="mkc.column.dataField">
-                        <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
-                      </div>
-                    </dxi-column>
-
-                  </div>
+                </div>
 
                 <dxi-column dataField="laborTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="laborTotalHeader"
                   cellTemplate="ltTemplate">
@@ -526,6 +529,10 @@
                 <div *dxTemplate="let cell of 'laborTotalHeader'" [attr.data-test-header]="cell.column.dataField">
                   {{ t('grid.totalLabor') }} (Hrs)
                 </div>
+
+                <!-- <div *dxTemplate="let cell of 'pricePerHeader'" [attr.data-test-header]="cell.column.dataField">
+                  {{ t('grid.pricePer') }}
+                </div> -->
 
                 <!-- Cell Templates-->
                 <div
