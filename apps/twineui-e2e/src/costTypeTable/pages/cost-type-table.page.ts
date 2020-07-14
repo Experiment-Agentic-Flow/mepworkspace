@@ -1,6 +1,6 @@
 import { element, by, promise, browser } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
@@ -16,14 +16,7 @@ import { ItemsPageGlobals } from "../../globals/items-page-global";
 const jsonCommon = require('../../common/testData/data.json');
 const jsonCostTypeTableData = require('../testData/data.json');
 
-const librariesPage = new CostLibraryCardsPage();
-const costLibraryCreationPage = new CostLibraryCreationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
-const leftNavigationPage = new LeftNavigationPage();
-const navigateToCLUtil = new NavigateToCLUtil();
-const itemsPage = new ItemsPage();
-
-const jsonItems = require('../../itemsPage/testData/data.json');
 
 export class CostTypeTablePage {
 
@@ -88,9 +81,8 @@ export class CostTypeTablePage {
   };
 
   public async clickBreadcrumb() {
-    await browser.sleep(5000);
     await this.breadCrumb.click();
-    await browserWaitUntilVisibilityOf(systemLevelTablePage.sectionHeader, CostTypeTablePage.timeout);
+    await browserWaitUntilElementIsClickable(systemLevelTablePage.newTablebutton, CostTypeTablePage.timeout);
   };
 
   public async getExistingCostCategoryName(indexNumber: number): Promise<string> {

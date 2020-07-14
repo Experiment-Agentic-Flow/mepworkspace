@@ -75,7 +75,8 @@ export class TakeoffService {
       discountMultiplierManuallyChanged: false,
       unitLaborManuallyChanged: false,
       netPriceManuallyChanged: false,
-      catalog: null
+      catalog: null,
+      catalogueNumber: null
     };
 
     if(this.isEUContent) {
@@ -116,6 +117,7 @@ export class TakeoffService {
       materialName: includes && includes.item ? lastRun.materialName : null,
       itemType: includes && includes.item ? lastRun.itemType : null,
       manufacturerName: includes && includes.item ? lastRun.manufacturerName : null,
+      catalogueNumber: includes && includes.item ? lastRun.catalogueNumber : null,
       //size
       sizeId: includes && includes.size ? lastRun.sizeId : null,
       unitPrice: includes && includes.size ? lastRun.unitPrice : null,

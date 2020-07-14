@@ -74,7 +74,7 @@ describe('DupestimateComponent', () => {
 
   it('should emit on submit', () => {
     spyOn(component.duplicateComplete, 'emit');
-    component.model = new DuplicateEstimateViewModel('a', 'user');
+    component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
     component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit({ preventDefault() { } });
@@ -84,7 +84,7 @@ describe('DupestimateComponent', () => {
 
   it('shouid emit on cancel', () => {
     spyOn(component.duplicateComplete, 'emit');
-    component.model = new DuplicateEstimateViewModel('a', 'user');
+    component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
     component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onCancel();
@@ -113,7 +113,8 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
 
     const allEstimates = [est];
@@ -153,7 +154,8 @@ describe('DupestimateComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
 
     const allEstimates = [est];

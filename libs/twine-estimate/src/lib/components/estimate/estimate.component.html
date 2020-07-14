@@ -1,56 +1,128 @@
-<div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
+<div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read: 'estimates.estimate'">
   <div class="col row-header h-100">
-    <combo-title title="{{estimate?.name}}" isSearchIconVisible="true" style="width: 100%"></combo-title>
+    <combo-title title="{{ estimate?.name }}" isSearchIconVisible="true" style="width: 100%"></combo-title>
 
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
       <div class="col-auto ml-4" style="width:240px;">
-        <view-manager [id]="'allDetailsViewCombobox'" [itemsSource]="views"
-          [selectedValue]="selectedEstimateView" [keyPath]="'id'" [textPath]="'name'" height="48px" width="100%"
-          menuWidth="360px" menuHeight="410px" [icon]="'arrow_drop_down'" [edited]="viewHasBeenEdited"
-          [viewManaged]="viewMenuResult" [defaultViewId]="viewInfoLoader.getDefaultViewId()"
-          (onItem)="changeView($event)" (onSubItem)="onViewMenu($event)" (promptSave)="onPromptSave($event)">
+        <view-manager
+          [id]="'allDetailsViewCombobox'"
+          [itemsSource]="views"
+          [selectedValue]="selectedEstimateView"
+          [keyPath]="'id'"
+          [textPath]="'name'"
+          height="48px"
+          width="100%"
+          menuWidth="360px"
+          menuHeight="410px"
+          [icon]="'arrow_drop_down'"
+          [edited]="viewHasBeenEdited"
+          [viewManaged]="viewMenuResult"
+          [defaultViewId]="viewInfoLoader.getDefaultViewId()"
+          (onItem)="changeView($event)"
+          (onSubItem)="onViewMenu($event)"
+          (promptSave)="onPromptSave($event)"
+        >
         </view-manager>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
-        <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
-          (onButton)="showEstimateAddItemPopup()"></primary-button>
+        <primary-button
+          text="+ {{ tl('addItems') | uppercase }}"
+          [rightIcon]="false"
+          isButtonMedium="true"
+          height="2.5em"
+          (onButton)="showEstimateAddItemPopup()"
+        ></primary-button>
       </div>
       <!-- These can be icon-button -->
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
-        <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
-          tabindex="0" (click)="spreadsheet.clipboardDelete()" (keyup)="spreadsheet.onKeyUpDelete($event)"></i>
+        <i
+          ngClass="ticons ticons-delete"
+          style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
+          tabindex="0"
+          (click)="spreadsheet.clipboardDelete()"
+          (keyup)="spreadsheet.onKeyUpDelete($event)"
+        ></i>
       </div>
       <div class="col-auto pr-3" style="font-size:24px" *ngIf="devConfig.showFilter">
-        <i ngClass="ticons ticons-filter" (click)="filterClicked()"
-          style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
+        <i
+          ngClass="ticons ticons-filter"
+          (click)="filterClicked()"
+          style="line-height: inherit !important; color: #6A6976; cursor: pointer;"
+        ></i>
       </div>
       <!-- TODO: Bring back twine-menu from old TWINE -->
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="spreadsheet.clipboardCopy()" (keyup)="spreadsheet.onKeyUpCopy($event)">
-        <i ngClass="ticons ticons-content_copy"
-          style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
+      <div
+        class="col-auto pr-3"
+        style="font-size:24px"
+        tabindex="0"
+        (click)="spreadsheet.clipboardCopy()"
+        (keyup)="spreadsheet.onKeyUpCopy($event)"
+      >
+        <i
+          ngClass="ticons ticons-content_copy"
+          style="line-height: inherit !important; color: #6A6976; cursor: pointer;"
+        ></i>
       </div>
-      <div class="col-auto pr-3" style="font-size:24px" tabindex="0" (click)="spreadsheet.clipboardPaste()" (keyup)="spreadsheet.onKeyUpPaste($event)">
+      <div
+        class="col-auto pr-3"
+        style="font-size:24px"
+        tabindex="0"
+        (click)="spreadsheet.clipboardPaste()"
+        (keyup)="spreadsheet.onKeyUpPaste($event)"
+      >
         <!-- TODO: Enable paste by copiedItemIds -->
-        <i ngClass="ticons ticons-content_paste"
-          style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
+        <i
+          ngClass="ticons ticons-content_paste"
+          style="line-height: inherit !important; color: #6A6976; cursor: pointer;"
+        ></i>
       </div>
-      <div *ngIf="!addAttributeEnabled" class="col-auto pr-3 focus-button" style=" cursor: pointer;" tabindex="0" (click)="removeEmptyRow();onOpenSidePanel();"
-        (keyup)="onKeyupOpenSidePanel($event)" [ngClass]="{'disabled':selectedEstimateView == 'Takeoff'}">
+      <div
+        *ngIf="!addAttributeEnabled"
+        class="col-auto pr-3 focus-button"
+        style=" cursor: pointer;"
+        tabindex="0"
+        (click)="removeEmptyRow(); onOpenSidePanel()"
+        (keyup)="onKeyupOpenSidePanel($event)"
+        [ngClass]="{ disabled: selectedEstimateView == 'Takeoff' }"
+      >
         <div id="add-sort-button" class="row align-items-center">
-          <i id="add-group-sort-icon" ngClass="ticons ticons ticons-add_circle" class="col-auto"
-            style="line-height: inherit !important; font-size:23px"></i>
-          <span id="group-sort-button" style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;"
-            class="col-auto">{{tl('groupSort.manageGroup')}}</span>
+          <i
+            id="add-group-sort-icon"
+            ngClass="ticons ticons ticons-add_circle"
+            class="col-auto"
+            style="line-height: inherit !important; font-size:23px"
+          ></i>
+          <span
+            id="group-sort-button"
+            style="font-size: 12px; font-family: 'Open Sans';padding-left: 5px;"
+            class="col-auto"
+            >{{ tl('groupSort.manageGroup') }}</span
+          >
         </div>
       </div>
     </div>
 
     <!-- Chip List -->
-    <div *ngIf="isChipRow" #chipListRow id="chipListRow" class="row bg-white"
-      cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="dropChip($event)" >
-      <chip-lite-delete *ngFor="let chip of chipItems" [id]="chip.id + '-sortItems'" [applyLabelWhite]="true" [applyBgBlue]="true" class="m-1 drop-box" [label]="chip.name"
-        cdkDrag (delete)="onRemoveChip(chip)">
+    <div
+      *ngIf="isChipRow"
+      #chipListRow
+      id="chipListRow"
+      class="row bg-white"
+      cdkDropList
+      cdkDropListOrientation="horizontal"
+      (cdkDropListDropped)="dropChip($event)"
+    >
+      <chip-lite-delete
+        *ngFor="let chip of chipItems"
+        [id]="chip.id + '-sortItems'"
+        [applyLabelWhite]="true"
+        [applyBgBlue]="true"
+        class="m-1 drop-box"
+        [label]="chip.name"
+        cdkDrag
+        (delete)="onRemoveChip(chip)"
+      >
       </chip-lite-delete>
     </div>
 
@@ -58,37 +130,90 @@
       <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
         <twine-spreadsheet #spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
 
-        <side-panel #sidePanel id="sidePanel" class="drop-shadow-left" width="400" (close)="onCloseSidePanel()"
-          [title]="sidePanelTitle" style="top: 0px; right: 0;" backgroundColor="#F3F3F7"
-          [isFocusedClosedButton]="false" [focusOutHide]="true">
+        <side-panel
+          #sidePanel
+          id="sidePanel"
+          class="drop-shadow-left"
+          width="400"
+          [title]="isCreatePanelViewMode ? createPanelTitle : sidePanelTitle"
+          style="top: 0px; right: 0;"
+          backgroundColor="#FFFFFF"
+          [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateWbs' ? true : false"
+          [focusOutHide]="true"
+        >
           <ng-container [ngSwitch]="selectedPanelToolbarName">
-            <estimate-info *ngSwitchCase="'estimateInfo'" [estimate]="estimate" (updated)="updateEstimate($event)"></estimate-info>
+            <estimate-info
+              *ngSwitchCase="'estimateInfo'"
+              [estimate]="estimate"
+              [sidePanelVisible]="sidePanel.isVisible"
+              (updated)="updateEstimate($event)"
+            ></estimate-info>
 
-            <div *ngSwitchCase="'estimateWbs'">TODO: Estimate WBS</div>
+            <div *ngSwitchCase="'estimateWbs'">
+              <hcworkspace-estimate-wbs
+                *ngIf="!isCreatePanelViewMode"
+                [estimate]="estimate"
+                (createPanelView)="displayCreatePanelView()"
+              ></hcworkspace-estimate-wbs>
+              <hcworkspace-wbs-create
+                *ngIf="isCreatePanelViewMode"
+                #wbsCreate
+                [notVisible]="true"
+                [isEstimateWbsType]="true"
+                [clientInfo]="clientInfo"
+                (cancelClicked)="onCloseSidePanel()"
+              ></hcworkspace-wbs-create>
+            </div>
 
-            <hcworkspace-group-sort-panel *ngSwitchCase="'groupSort'" [selectedView]="selectedEstimateView" [allViewSortInfo]="allViewSortInfo"
-              (onViewSortInfoUpdate)="updateViewSortInfo($event)" (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
-              [deleteSortedChip]="deleteSortedChip" [removeEmptyRow]="removeNewRow">
+            <hcworkspace-group-sort-panel
+              *ngSwitchCase="'groupSort'"
+              [selectedView]="selectedEstimateView"
+              [allViewSortInfo]="allViewSortInfo"
+              (onViewSortInfoUpdate)="updateViewSortInfo($event)"
+              (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
+              [deleteSortedChip]="deleteSortedChip"
+              [removeEmptyRow]="removeNewRow"
+            >
             </hcworkspace-group-sort-panel>
           </ng-container>
         </side-panel>
       </div>
       <div class="col-auto" *ngIf="addAttributeEnabled">
-        <panel-toolbar [sidePanelVisible]="sidePanel.isVisible" [items]="panelToolbarItems" [expandCollapseTitles]="expandCollapseTitles"
-          (itemClicked)="onPanelTooblarItem($event)"></panel-toolbar>
+        <panel-toolbar
+          [sidePanelVisible]="sidePanel.isVisible"
+          [items]="panelToolbarItems"
+          [expandCollapseTitles]="expandCollapseTitles"
+          (itemClicked)="onPanelTooblarItem($event)"
+        ></panel-toolbar>
       </div>
     </div>
 
-    <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
-      [class]="['h-100', 'p-4']" #estimateAddItemPopup>
-      <hcworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [attributeWbsTypeIds]="attributeWbsTypeIds" [estimateId]="estimate?.id"
+    <hcworkspace-bs-component-modal
+      [id]="'add-item-estimate-modal'"
+      [backgroundColor]="'#F3F3F7'"
+      [class]="['h-100', 'p-4']"
+      #estimateAddItemPopup
+    >
+      <hcworkspace-add-estimate-item
+        *ngIf="showAddItemScreen"
+        [id]="'add-item-estimate'"
+        [attributeWbsTypeIds]="attributeWbsTypeIds"
+        [estimateId]="estimate?.id"
         (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
-        (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
+        (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')"
+        #estimateAddItem
+      ></hcworkspace-add-estimate-item>
     </hcworkspace-bs-component-modal>
   </div>
 </div>
 <hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'"[showInput]="false" (okClicked)="confirmSaveOk()" (cancelClicked)="confirmSaveCancel()"></bs-confirm-modal>
+<bs-confirm-modal
+  #confirmModal
+  [id]="'bs-confirm'"
+  [showInput]="false"
+  (okClicked)="confirmSaveOk()"
+  (cancelClicked)="confirmSaveCancel()"
+></bs-confirm-modal>
 <!-- Can't be inside 2nd div or UT will have null ref -->
 <hcworkspace-bs-component-modal [id]="'view-modal'" #viewModal [style]="viewModalStyle">
   <view-popup #viewPopup [id]="'view-popup'" (close)="closeViewModal($event)"></view-popup>
