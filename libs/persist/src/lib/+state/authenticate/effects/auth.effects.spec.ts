@@ -15,7 +15,7 @@ import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -61,10 +61,6 @@ describe('Auth Effects', () => {
       aptrinsicIdentify(u,a){}
     }
 
-    const translocoServiceStub: TranslocoService = <any>{
-        getActiveLang() {return ""}
-    }
-
     beforeEach(() => {
         const credentialService = <any>{
             logout(uuid: string) { },
@@ -88,7 +84,6 @@ describe('Auth Effects', () => {
                 { provide: CookieService, useValue: {} },
                 { provide: LicenseFacade, useValue: {} },
                 { provide: AptrinsicService, useFactory: () => aptrinsicStub},
-                { provide: TranslocoService, useFactory: () => translocoServiceStub },
                 provideMockActions(() => actions$)
             ]
         });
@@ -127,11 +122,7 @@ describe('Auth Effects', () => {
     describe('gainSight$ (AuthActionTypes.SessionAcquired action)', () => {
         it('should call gainsight', () => {
             actions$ = of(new SessionAcquired());
-            const emissions = [];
             spyOn(aptrinsicStub, 'aptrinsicIdentify').and.callFake( (u, a) => {});
-
-            const translocoService = TestBed.get(TranslocoService);
-            spyOn(translocoService, 'getActiveLang').and.returnValue('en-GB');
 
             const userFields = new GainsightUser();
             userFields.id = 'abc';
@@ -148,8 +139,10 @@ describe('Auth Effects', () => {
             accountFields.Program = 'sku';
 
             const authEffects = TestBed.get(AuthEffects);
-            authEffects.gainSight$.subscribe((x => { emissions.push }));
+            spyOn(authEffects, '_getBrowserCultureLang').and.returnValue('en-GB');
 
+            authEffects.gainSight$.subscribe(); 
+           
             expect(aptrinsicStub.aptrinsicIdentify).toHaveBeenCalledWith(userFields,accountFields);
         });
     });
