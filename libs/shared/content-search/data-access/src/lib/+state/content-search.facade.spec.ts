@@ -88,4 +88,17 @@ describe('ContentSearchFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.cancelSearch())
     });
   });
+
+  describe('itemsSelected', () => {
+    it('should dispatch an action to store the list of currently selected item ids', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+
+      subject.searchResultsSelected(['key-1', 'key-2']);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.searchResultsSelected(['key-1', 'key-2']))
+    });
+  });
+  
 });
