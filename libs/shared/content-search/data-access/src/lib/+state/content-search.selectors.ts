@@ -54,7 +54,7 @@ export const contentSearchQuery = {
   getSearchResults,
   getContentProviders,
   getSelectedProvider,
-  getSelectedSearchResults
+  getSelectedSearchResults,
   getTotalCount,
   getPageNumber
 };
