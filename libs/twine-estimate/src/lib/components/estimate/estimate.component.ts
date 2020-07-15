@@ -409,7 +409,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     if (estimateItems.length) {
-      this.transition.refreshGridAfterAddingItems(estimateItems[0].id);
+      this.transition.refreshGridAfterAddingItems(estimateItems[0].id); 
     }
   }
 
