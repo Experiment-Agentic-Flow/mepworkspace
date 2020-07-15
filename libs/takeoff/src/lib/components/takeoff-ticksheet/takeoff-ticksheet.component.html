@@ -281,38 +281,41 @@
                   </dxi-column>
             
                 </div>
-            
-                <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold"
-                  [allowEditing]="false" headerCellTemplate="unitLaborHeader">
+
+                <dxi-column [caption]="t('grid.pricePer')" [calculateCellValue]="getPricePerValue">
                 </dxi-column>
-            
+
+                <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
+                  headerCellTemplate="unitLaborHeader">
+                </dxi-column>
+
                 <dxi-column dataField="unitLaborChanged" [visible]="false">
                 </dxi-column>
-            
+
                 <div *featureToggle="'TruEst_Takeoff_FullPricing'">
-                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false"
-                    headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate">
+                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                    cellTemplate="ptTemplate">
                     <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
                       [attr.data-test-field]="mkc.column.dataField">
                       <label> {{ formatTotalValue(mkc.data.netPrice, mkc.data.quantity, 2)}} </label>
                     </div>
                   </dxi-column>
                 </div>
-            
+
                 <div *featureToggleWhenDisabled="'TruEst_Takeoff_FullPricing'">
-            
-                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false"
-                    headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate">
+
+                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                    cellTemplate="ptTemplate">
                     <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
                       [attr.data-test-field]="mkc.column.dataField">
                       <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
                     </div>
                   </dxi-column>
-            
+
                 </div>
-            
-                <dxi-column dataField="laborTotal" [visible]="!enableOST" [allowEditing]="false"
-                  headerCellTemplate="laborTotalHeader" cellTemplate="ltTemplate">
+
+                <dxi-column dataField="laborTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="laborTotalHeader"
+                  cellTemplate="ltTemplate">
                   <div style="text-align: right;" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
                     [attr.data-test-field]="mkc.column.dataField">
                     <label> {{ formatTotalValue(mkc.data.unitLabor, mkc.data.quantity, 3) }} </label>
