@@ -28,7 +28,9 @@ import {
   Catalog,
   AuditTrailRecord,
   CreateJobItemModel,
-  CustomSizeData
+  CustomSizeData,
+  Discriminator,
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
@@ -36,6 +38,7 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Directive({ selector: '[mepBusy]' })
 class MepBusyStubDirective {
@@ -219,6 +222,10 @@ describe('TakeoffTicksheetComponent', () => {
       isDigitalDrawing$: of()
     };
 
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
+    }
+
     const takeoffFacadeStub: TakeoffFacade = <any>{
       get loaded$() {
         return of(false);
@@ -373,7 +380,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: LicenseFacade, useValue: <any>{} },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: MockContentProviderConfig, useFactory: () => mockProviderConfigStub },
-        { provide: LuckinsProviderConfig, useFactory: () => ({}) }
+        { provide: LuckinsProviderConfig, useFactory: () => ({}) },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -2247,6 +2255,54 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(deleteSpy).toHaveBeenCalled();
+  });
+
+
+  // TODO: result values need to be changed per HON-4196
+  describe('getPricePerValue()', () => {
+
+    it('should return a value if CH||UK and Mechanical||Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {};
+
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
+    it('should return a value if CA||US and Mechanical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
+    it('should return a value if CA||US and Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
   });
 
   describe('onRowUpdating()', () => {
