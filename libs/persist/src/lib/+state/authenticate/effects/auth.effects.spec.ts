@@ -140,9 +140,8 @@ describe('Auth Effects', () => {
 
             const authEffects = TestBed.get(AuthEffects);
             spyOn(authEffects, '_getBrowserCultureLang').and.returnValue('en-GB');
+            authEffects.gainSight$.subscribe();
 
-            authEffects.gainSight$.subscribe(); 
-           
             expect(aptrinsicStub.aptrinsicIdentify).toHaveBeenCalledWith(userFields,accountFields);
         });
     });
