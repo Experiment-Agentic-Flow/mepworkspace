@@ -494,6 +494,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem":"Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
