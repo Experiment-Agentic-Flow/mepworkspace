@@ -463,7 +463,8 @@
       "totalLabor": "Total Labor",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
-      "sizeRequired": "Please enter a size"
+      "sizeRequired": "Please enter a size",
+      "pricePer": "Price Per"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor Hours",
