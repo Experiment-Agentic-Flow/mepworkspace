@@ -5,7 +5,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of, EMPTY } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { hot } from 'jasmine-marbles';
+import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
@@ -61,7 +61,7 @@ describe('NewestimateComponent', () => {
     }
 
     const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
-      companySettings$: of(<any>{ region: 'US' })
+      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
     }
 
     const appSettingsConfig: ApplicationSettingsConfig = <any> {
@@ -423,6 +423,19 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
+  });
+
+  it('should set Industry when creating component', () => {
+    const expected = 'Healthcare';
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ = cold('a', { a: { region: 'CA', industry: expected } });
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(appSettingsFacade.companySettings$).toBeObservable(hot('a', { a: { region: 'CA', industry: expected } }));
+    expect(component.industry).toEqual(expected);
   });
 
   it('should set Industry on Form Submit', () => {
