@@ -35,7 +35,7 @@ import { Storage } from './+state/app.reducer';
 import { SpinnerComponent } from 'libs/twine-libraries/src/lib/common/spinner/spinner.component';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { TeklaLicenseApi } from '@hcworkspace/teklalicense';
+import { MepAuthApi } from '@hcworkspace/mepauthenticate';
 
 interface TestSchema {
   app: AppState;
@@ -97,7 +97,7 @@ const customerFacadeStub = {
   }
 };
 
-const teklaLicenseAPIStub = {
+const mepAuthApiStub = {
   get validAuthentication$(){
     return of();
   }
@@ -193,7 +193,7 @@ describe('AppComponent', () => {
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: TeklaLicenseApi, useFactory: () => teklaLicenseAPIStub }
+        { provide: MepAuthApi, useFactory: () => mepAuthApiStub }
       ]
     }).compileComponents();
     store = TestBed.get(Store);
@@ -316,7 +316,7 @@ describe('AppComponent', () => {
     let featureFacade = TestBed.get(FeatureFacade);
     let featureFlagsAcquired = spyOnProperty(featureFacade, 'featureFlagsAcquired$', 'get');
     let featureFlagData = spyOnProperty(featureFacade, 'featureFlagData$', 'get');
-    let licenseApi= TestBed.get(TeklaLicenseApi);
+    let licenseApi= TestBed.get(MepAuthApi);
     let validAuthentication = spyOnProperty(licenseApi, 'validAuthentication$', 'get');
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');

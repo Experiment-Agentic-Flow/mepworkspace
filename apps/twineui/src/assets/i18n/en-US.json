@@ -404,7 +404,8 @@
         "addAttribute": "Add Attribute",
         "noItemsSelected": "No items selected yet!",
         "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "No items available!"
+        "noItemsAvailable": "No items available!",
+        "duplicateItemLabel": "How many times would you like to duplicate this item?"
       },
       "addItems": "Add Items",
       "insertColumns": {
@@ -458,7 +459,9 @@
       "untitled": "Estimate"
     },
     "takeOffItem": {
-      "placeHolder": "Provide a brief description..."
+      "placeHolder": "Provide a brief description...",
+      "duplicateItemTooltip": "Duplicate Item",
+      "deleteItemTooltip": "Delete Item"
     },
     "views": {
       "twineViews": {

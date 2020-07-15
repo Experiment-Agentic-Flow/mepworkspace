@@ -28,6 +28,7 @@ export class TakeoffItemsComponent implements OnInit {
   @Input() index: number;
   @Output() takeOffItemRemoveEvent = new EventEmitter<AddEstimateTakeOffItem>();
   @Output() takeOffItemSelectedEvent = new EventEmitter<AddEstimateTakeOffItem>();
+  @Output() takeOffItemDuplicateEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   focused = false;
   consts = TakeOffItemsComponentConsts;
@@ -69,6 +70,21 @@ export class TakeoffItemsComponent implements OnInit {
       //this.item.isRowSelected = false;
       this.item.description = this.item.descriptionLogic.value;
     }
+
+    setTimeout(() => {
+      if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
+        this.descriptionInput.input.nativeElement.style.backgroundColor = "transparent";
+      }
+    }, 0);
+
+  }
+
+  onFocusDescription() {
+    setTimeout(() => {
+      if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
+        this.descriptionInput.input.nativeElement.style.backgroundColor = "white";
+      }
+    }, 0);
   }
 
   validateItemKey(): boolean {
@@ -96,10 +112,24 @@ export class TakeoffItemsComponent implements OnInit {
     //this.item.isRowSelected = true;
     this.selectSingleItem(this.item);
 
-    setTimeout(() => {
-      if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
-        this.descriptionInput.input.nativeElement.focus();
-      }
-    }, 0);
+    // no! - do not set focus to the description text input when the takeoff item is selected !
+    // setTimeout(() => {
+    //   if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
+    //     this.descriptionInput.input.nativeElement.focus();
+    //   }
+    // }, 0);
+  }
+
+  // Duplicate
+  duplicateTakeOffItem(item: AddEstimateTakeOffItem) {
+    this.takeOffItemDuplicateEvent.emit(item);
+  }
+
+  onKeyupDuplicateTakeoffItems(event: KeyboardEvent, item: AddEstimateTakeOffItem) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.duplicateTakeOffItem(item);
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 }
