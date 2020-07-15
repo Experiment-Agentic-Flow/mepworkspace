@@ -25,7 +25,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   _pageIndex = 0;
   searchResults: any[] = [];
 
-  private isPageChanged = false;
+  private isResettingPageIndex = false;
 
   constructor() {}
 
@@ -45,7 +45,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private changePageIndex(pageIndex: number){
     if (this.pageIndex !== pageIndex) {
       this._pageIndex = pageIndex;
-      this.isPageChanged = true;
+      this.isResettingPageIndex = true;
     }
   }
 
@@ -70,12 +70,12 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   gridOptionChanged(event) {
     if (event.fullName === 'paging.pageIndex') {
-      if (this.paginationMode === 'server' && !this.isPageChanged) {
+      if (this.paginationMode === 'server' && !this.isResettingPageIndex) {
         this._pageIndex = this.dataGrid.instance.pageIndex();
         this.pageChanged.emit({ pageNumber: this.pageIndex + 1, pageSize: this.pageSize });
       }
 
-      this.isPageChanged = false;
+      this.isResettingPageIndex = false;
     }
   }
 
