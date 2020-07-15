@@ -17,7 +17,7 @@ export const loadPagedSearchResults = createAction(
 );
 export const loadPagedSearchResultsSuccess = createAction(
   '[Content Search] SEARCH_RESULTS_PAGE_LOAD_SUCCESS',
-  (payload: { pageNumber: number, pageSize: number, data: any[], totalCount: number }) => ({ payload }),
+  (payload: { pageNumber: number, data: any[], totalCount: number }) => ({ payload }),
 );
 export const loadPagedSearchResultsFailed = createAction(
   '[Content Search] SEARCH_RESULTS_PAGE_LOAD_FAILED'

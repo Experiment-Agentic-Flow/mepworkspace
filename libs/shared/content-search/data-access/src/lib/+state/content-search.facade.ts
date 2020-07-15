@@ -12,6 +12,8 @@ export class ContentSearchFacade {
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
   isSearching$ = this.store.select(contentSearchQuery.getIsSearching);
   selectedSearchResults$ = this.store.select(contentSearchQuery.getSelectedSearchResults);
+  totalCount$ = this.store.select(contentSearchQuery.getTotalCount);
+  pageNumber$ = this.store.select(contentSearchQuery.getPageNumber);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
