@@ -53,11 +53,12 @@ import { TakeoffFacade } from '../../+state/takeoff.facade';
 import {
   ContentSearchService,
   ContentProviderConfig,
-  ContentSearchComponent
+  ContentSearchOptions
 } from '@hcworkspace/shared/content-search/feature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -205,9 +206,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private contentSearchService: ContentSearchService,
     private mockContentProviderConfig: MockContentProviderConfig,
     private luckinsProviderConfig: LuckinsProviderConfig,
+    private translocoService: TranslocoService,
     private appSettingsFacade: ApplicationSettingsFacade
-  ) {}
-
+  ) {
+  }
+    
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
     this.onLoadSystemPicklists();
@@ -355,10 +358,15 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
     }
 
-    this.getContentProvider().subscribe(provider => {
-      this.contentSearchService.addContentProvider(provider);
+    this.featureFlagData$.pipe(
+      withLatestFrom(this.ticksheetStateService.isUkLicense$),
+      filter(([data, _]) => data && data.TruEst_ContentSearch),
+      map(([_, isUkLicense]) => isUkLicense ? this.luckinsProviderConfig : this.mockContentProviderConfig),
+      take(1),
+    ).subscribe(provider => {
+      this.configureContentSearch(provider);
     });
-
+    
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
       if (isCHLicense) {
         this.isCHLicense = isCHLicense;
@@ -371,18 +379,19 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     });
   }
 
-  private getContentProvider(): Observable<ContentProviderConfig> {
-    return this.featureFlagData$.pipe(
-      withLatestFrom(this.ticksheetStateService.isUkLicense$),
-      filter(([data, _]) => data && data.TruEst_ContentSearch),
-      map(([_, isUkLicense]) => {
-        if (isUkLicense) {
-          return this.luckinsProviderConfig;
-        }
-        return this.mockContentProviderConfig;
-      }),
+  private configureContentSearch(provider: ContentProviderConfig) {
+    const options = new ContentSearchOptions();
+    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
+    this.contentSearchService.setContentSearchOptions(options);
+  
+    this.contentSearchService.events.searchItemAdded$.pipe(
       takeWhile(() => this.alive)
-    );
+      )
+      .subscribe(addedItem => {
+      this.contentDataService.setItemEntryId(addedItem.id)
+    });
+    
+    this.contentSearchService.addContentProvider(provider);
   }
 
   bindHotkeys() {
@@ -1135,7 +1144,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         if (isExisting) {
           this.getPriceAndLaborForUkItem(result.fittingEntryId);
         } else {
-          console.log('fetching price for Luckins items..');
           this.fetchPriceForLuckinsItems(result.fittingEntryId);
         }
       });

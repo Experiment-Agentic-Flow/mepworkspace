@@ -493,6 +493,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem":"Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -686,6 +687,9 @@
     "stickyNoteText": "Enter your note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "Add Item"
+    },
     "cancelSearch": "Cancel",
     "defaultComponents": {
       "searchBar": {

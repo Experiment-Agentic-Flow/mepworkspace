@@ -35,6 +35,11 @@ export const cancelSearch = createAction(
   '[Content Search] CANCEL_SEARCH',
 );
 
+export const searchResultsSelected = createAction(
+  '[Content Search] SEARCH_RESULTS_SELECTED',
+  (payload: string[]) => ({ payload }),
+);
+
 const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
@@ -46,7 +51,9 @@ const contentSearchActions = union({
 
   addContentProvider,
   selectContentProvider,
-  cancelSearch
+  cancelSearch,
+
+  searchResultsSelected
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;

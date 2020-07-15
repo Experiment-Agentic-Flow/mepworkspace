@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
-import { takeWhile, map, filter, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, map, filter, withLatestFrom, tap } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -62,12 +62,19 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   }
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
-    component.changePage.pipe(
+    component.pageChanged.pipe(
       takeWhile(() => this.isAlive),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
       filter(([_, provider]) => provider.searchProvider.paginationMode === 'server'),
       map(([pageParams, _]) => pageParams)
     )
       .subscribe(pageParams => this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize));
+
+
+    component.selectionChanged.pipe(
+      takeWhile(() => this.isAlive),
+    )
+      .subscribe(selectedItemKeys => this.contentSearchFacade.searchResultsSelected(selectedItemKeys));
   }
+
 }
