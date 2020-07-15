@@ -22,9 +22,6 @@ export class ContentSearchService {
     return this.contentSearchOptions;
   }
 
-  /**
-   * All event streams will be completed when the component is destroyed resulting in any subscribers being automatically unsubscribed.
-   **/
   get events() {
     const eventService = this.eventPublisherService;
     return {

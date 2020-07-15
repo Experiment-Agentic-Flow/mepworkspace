@@ -42,17 +42,4 @@ describe('EventPublisherService', () => {
     expect(emits[0]).toEqual({});
     
   });
-
-  it('should complete all streams so that subscribers will be unsubscribed', () => {
-    const subject = TestBed.get(EventPublisherService) as EventPublisherService;
-    const eventStream$ = subject.getEventObservable('expected-event-key')
-    
-    let isCompleted = false;
-    eventStream$.subscribe(()=>{}, ()=>{}, ()=> isCompleted = true);
-    
-    subject.publishEvent('expected-event-key', {});
-    subject.completeEventStreams();
-
-    expect(isCompleted).toBeTruthy();
-  });
 });

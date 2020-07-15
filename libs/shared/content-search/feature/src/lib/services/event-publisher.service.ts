@@ -25,9 +25,4 @@ export class EventPublisherService {
   publishEvent(key: string, args: any) {
     this.eventSource.next({ key, args });
   }
-
-  completeEventStreams() {
-    this.eventSource.complete();
-    this.eventStreamMap.clear();
-  }
 }

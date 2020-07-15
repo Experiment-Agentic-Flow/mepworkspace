@@ -114,14 +114,5 @@ describe('ContentSearchComponent', () => {
       // Assert
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', { id: '1' });
     });
-
-    it('should ensure all events are completed when the component is destroyed', () => {
-      const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
-      eventService.completeEventStreams = jasmine.createSpy('completeEventStreams');
-      fixture = TestBed.createComponent(ContentSearchComponent);
-      fixture.destroy();
-  
-      expect(eventService.completeEventStreams).toHaveBeenCalled();
-    })
   });
 });
