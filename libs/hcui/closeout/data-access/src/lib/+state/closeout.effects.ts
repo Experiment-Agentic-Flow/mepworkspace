@@ -40,32 +40,6 @@ export class CloseoutEffects {
     }
   });
 
-  // @Effect()
-  // cloneCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateDuplicated, {
-  //   run: (action: EstimateDuplicated) => {
-  //     if (action.payload.closeout) {
-  //       return this.closeoutService.duplicateCloseoutData(action.payload.originalId, action.duplicateEstimate.id).pipe(
-  //         map(() => {
-  //           return new CloseoutDataInitialized();
-  //         })
-  //       )
-
-  //     }
-  //     else {
-  //       return this.closeoutService.initCloseData(action.duplicateEstimate.id).pipe(
-  //         map(() => {
-  //           return new CloseoutDataInitialized();
-  //         })
-  //       )
-  //     }
-  //   },
-  //   onError: (action: EstimateDuplicated, error) => {
-  //     console.error('Error', error);
-  //     this.apiErrorRaise(error, 'EstimateDuplicated');
-  //     return new CloseoutDataInitializedError(error);
-  //   }
-  // });
-
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {
