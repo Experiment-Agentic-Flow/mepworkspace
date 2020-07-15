@@ -16,7 +16,8 @@ export const systemsData =
     'Lighting',
     'Pipe Systems',
     'Plumbing & Drainage',
-    'Wiring Accessories'
+    'Wiring Accessories',
+    'Test System - UK'
   ],
   "swissSystems": [
     'Swiss Example System'

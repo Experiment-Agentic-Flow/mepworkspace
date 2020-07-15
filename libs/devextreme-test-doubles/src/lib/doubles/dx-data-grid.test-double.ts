@@ -135,6 +135,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortOrder;
   @Input() groupIndex;
   @Input() showEditorAlways;
+  @Input() calculateCellValue;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
