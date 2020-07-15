@@ -48,7 +48,7 @@ export class ViewRow extends wjRow {
 export class ViewGroupRow extends wjGroupRow {
     constructor(dataItem?: any) {
         super(dataItem);
-        // Apply same fix for ViewRow but different height 
+        // Apply same fix for ViewRow but different height  
         this.height = 57;
     }
 
