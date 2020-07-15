@@ -129,7 +129,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //ref: https://www.w3schools.com/jsref/tryit.asp?filename=tryjsref_date_obj
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   sortOrder = 'desc';
-  @ViewChild('ticksheetGridView', { static: true }) tickSheetDataGrid;
+  @ViewChild('ticksheetGridView', { static: false }) tickSheetDataGrid;
   @ViewChild('tbQuantity', { static: true }) tbQuantity;
   @ViewChild('groupedSystemsSelectBox', { static: true }) groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox', { static: true }) groupedItemsSelectBox;
@@ -197,7 +197,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private contentSearchService: ContentSearchService,
     private mockContentProviderConfig: MockContentProviderConfig,
     private luckinsProviderConfig: LuckinsProviderConfig
-  ) {}
+  ) { }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -228,10 +228,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         this.autoAssignedSize = x;
       }
     });
-
-    if (this.enableOST) {
-      this.monitorTicksheetCollapse();
-    }
 
     //devnote: this could probably be a straight boolean per
     //activeAuditTrail input var is streaming in from smart container
@@ -1110,7 +1106,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //devnote: without this, spinner was eternally spinning with no way to stop it
   //when escape key used in new size or job item popup
   onInitialized(e) {
-    e.component.registerKeyHandler('escape', function(arg) {
+    e.component.registerKeyHandler('escape', function (arg) {
       arg.stopPropagation();
     });
   }
@@ -1433,10 +1429,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   ngAfterViewInit() {
+    if (this.enableOST) {
+      this.monitorTicksheetCollapse();
+    }
+
     if (this.isCHLicense) {
       this.tickSheetDataGrid.instance.columnOption('sizeId', 'visible', false);
     }
-    if(this.isEUContent) {
+    if (this.isEUContent) {
       this.tickSheetDataGrid.instance.columnOption("catalogueNumber", "visible", true);
     }
   }

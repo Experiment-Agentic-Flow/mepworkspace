@@ -9,18 +9,18 @@
   </div>
 
   <div class="equipment-grid-holder">
-    <dx-data-grid id="gridContainerEquipment" id="gridRentalEquipment" #equipmentGrid showRowLines="true"
-      [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40" data-test="dxDataGrid">
+    <div *transloco="let t; read:'closeout'">
+      <dx-data-grid id="gridContainerEquipment" id="gridRentalEquipment" #equipmentGrid showRowLines="true"
+        [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40" data-test="dxDataGrid">
 
-      <dxo-load-panel [enabled]="false"></dxo-load-panel>
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
-        <dxo-texts confirmDeleteMessage=""></dxo-texts>
-      </dxo-editing>
+        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+        <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
+        <dxo-scrolling mode="virtual"></dxo-scrolling>
+        <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+          <dxo-texts confirmDeleteMessage=""></dxo-texts>
+        </dxo-editing>
 
-      <div *transloco="let t; read:'closeout'">
-        <!-- Column Definitions-->
+        <!--Column Definitions-->
         <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="200"
           [editorOptions]="{ placeholder: t('rentalEquipmentTab.descriptionPlaceholder') }">
@@ -106,7 +106,8 @@
           </div>
         </dxi-column>
 
-        <!-- Column Header Templates-->
+        <!--Column Header Templates-->
+
         <div *dxTemplate="let cell of 'rentalLengthHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{ t('rentalEquipmentTab.rentalLength') }}
         </div>
@@ -134,28 +135,29 @@
         <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">
           {{ t('overhead') }} (%)</div>
         <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('markup') }}
-          (%)</div>
-      </div>
+          (%)
+        </div>
 
-      <!-- Cell Templates-->
+        <!--Cell Templates-->
 
-     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        {{cell.text}}
-      </div>
+        <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          {{cell.text}}
+        </div>
 
-      <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        <div style="font-weight: bold;">
+        <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          <div style="font-weight: bold;">
+            {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+          </div>
+        </div>
+
+        <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
           {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
-      </div>
-
-      <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-      </div>
-    </dx-data-grid>
+      </dx-data-grid>
+    </div>
   </div>
 </div>
 
