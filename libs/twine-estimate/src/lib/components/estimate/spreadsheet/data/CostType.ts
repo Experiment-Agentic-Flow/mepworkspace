@@ -2,30 +2,16 @@ import { EstimatingEntity } from './TwineRec'
 import { Estimate } from './Estimate'
 import { CostItem } from './CostItem'
 import { ViewRecParent } from '../view/ViewRec'
-import { FieldInfo, FieldValueRec } from '../field/FieldInfo'
-import { EstimateFieldsLoader } from './EstimateFieldsLoader'
+import { FieldValueRec } from '../field/FieldInfo'
 import { RepositoryById } from '../util/RepositoryById'
 import { TypeId } from './TypeId'
 import { CostTypeFlags } from '@hcworkspace/twine-libraries';
 import { CostTypeDto  } from '@hcworkspace/twine-persist';
-import { FieldPath } from "../field/FieldPath";
-import { CostTypeTemplates } from "@hcworkspace/twine-libraries";
-import { DxToastComponent } from 'devextreme-angular'
+import { CostTypeTemplates, CostCategory } from "@hcworkspace/twine-libraries";
 import { CostType as CostTypeVM } from "@hcworkspace/twine-libraries";
 
 
 // tslint:disable:member-ordering
-
-// info that will help the analytics folks
-export enum CostCategory {
-    None = "",
-    Labor = "labor", 
-    Material = "material", 
-    Equipment = "equipment", 
-    Subcontractor = "subcontractor", 
-    Other = "other"
-}
-
 
 export class CostTypeBase extends EstimatingEntity {
     public name: string;

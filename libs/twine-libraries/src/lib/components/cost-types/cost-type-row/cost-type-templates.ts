@@ -4,6 +4,16 @@ import { AdjustmentMethod, CostTypeFlags } from "libs/twine-libraries/src/lib/mo
 
 export type CostTypeTemplate = CostTypeDto;
 
+// info that will help the analytics folks
+export enum CostCategory {
+    None = "",
+    Labor = "labor", 
+    Material = "material", 
+    Equipment = "equipment", 
+    Subcontractor = "subcontractor", 
+    Other = "other"
+}
+
 
 // these are templates for creating cost types with the correct initial fields
 // TODO: get the correct iconName values
@@ -19,7 +29,7 @@ export class CostTypeTemplates {
       name: "Labor",
       order: 1,
       iconName: "user",
-      costCategory: "labor",
+      costCategory: CostCategory.Labor,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -49,7 +59,7 @@ export class CostTypeTemplates {
       name: "Equipment",
       order: 2,
       iconName: "equipment_cost",
-      costCategory: "equipment",
+      costCategory: CostCategory.Equipment,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -79,7 +89,7 @@ export class CostTypeTemplates {
       name: "Material",
       order: 3,
       iconName: "material_cost",
-      costCategory: "material",
+      costCategory: CostCategory.Material,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -109,7 +119,7 @@ export class CostTypeTemplates {
       name: "Subcontractor",
       order: 4,
       iconName: "hard_hat",
-      costCategory: "subcontractor",
+      costCategory: CostCategory.Subcontractor,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -139,7 +149,7 @@ export class CostTypeTemplates {
       name: "Other",
       order: 5,
       iconName: "other_cost",
-      costCategory: "other",
+      costCategory: CostCategory.Other,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -174,7 +184,7 @@ export class CostTypeTemplates {
       name: "Field Labor",
       order: 1,
       iconName: "user",
-      costCategory: "labor",
+      costCategory: CostCategory.Labor,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -204,7 +214,7 @@ export class CostTypeTemplates {
       name: "Office Labor",
       order: 1,
       iconName: "user",
-      costCategory: "labor",
+      costCategory: CostCategory.Labor,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -234,7 +244,7 @@ export class CostTypeTemplates {
       name: "Material",
       order: 2,
       iconName: "material_cost",
-      costCategory: "material",
+      costCategory: CostCategory.Material,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -264,7 +274,7 @@ export class CostTypeTemplates {
       name: "Temp Material",
       order: 2,
       iconName: "material_cost",
-      costCategory: "material",
+      costCategory: CostCategory.Material,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.MarkupPercent,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -294,7 +304,7 @@ export class CostTypeTemplates {
       name: "Equipment",
       order: 3,
       iconName: "equipment_cost",
-      costCategory: "equipment",
+      costCategory: CostCategory.Equipment,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
@@ -324,7 +334,7 @@ export class CostTypeTemplates {
       name: "Subcontractor",
       order: 4,
       iconName: "hard_hat",
-      costCategory: "subcontractor",
+      costCategory: CostCategory.Subcontractor,
       lastModified: undefined,
       quantityAdjustmentMethod: AdjustmentMethod.Multiply,
       costAdjustmentMethod: AdjustmentMethod.Multiply,
