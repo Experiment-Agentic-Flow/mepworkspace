@@ -1453,17 +1453,17 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
   // TODO: HON-4196 change logic and return values. FYI there are unit tests stubbed-out for this method.
   getPricePerValue = (rowData) => {
-    if ( this.region == Discriminator.UK || this.region == Discriminator.CH ) {
-      if ( this.industry == DiscriminatorIndustry.Mechanical || this.industry == DiscriminatorIndustry.Electrical ) {
+    if ( this.region === Discriminator.UK || this.region === Discriminator.CH ) {
+      if ( this.industry === DiscriminatorIndustry.Mechanical || this.industry === DiscriminatorIndustry.Electrical ) {
         return "";
       }
     }
     
-    if ( this.region == Discriminator.US || this.region == Discriminator.CA  ) {
-      if ( this.industry == DiscriminatorIndustry.Mechanical ) {
+    if ( this.region === Discriminator.US || this.region === Discriminator.CA  ) {
+      if ( this.industry === DiscriminatorIndustry.Mechanical ) {
         return "";
       }
-      else if ( this.industry == DiscriminatorIndustry.Electrical ) {
+      else if ( this.industry === DiscriminatorIndustry.Electrical ) {
         return "";
       }
     }
