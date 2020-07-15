@@ -151,7 +151,7 @@ export class TextInputLogic extends BaseInputLogic {
     parseNumberValues(value: string) {
         if (this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint) {
             let result = 0;
-            let validNumber = false;
+            let validNumber = true; // Valid for empty string
             value = value.trim();
             if (value) {
                 validNumber = TextInputValidator.isNumber(value);
