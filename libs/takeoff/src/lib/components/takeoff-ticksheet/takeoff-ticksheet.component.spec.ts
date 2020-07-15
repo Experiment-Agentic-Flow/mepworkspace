@@ -204,11 +204,6 @@ describe('TakeoffTicksheetComponent', () => {
     estimatesStub = <any>{
       selectedEstimates$: of(['123']),
       selectedEstimateId$: of('1234'),
-      get uniqueLuckinsTakeoffItems$() {
-        return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
-      },
-      loadUniqueLuckinsTakeoffItems() {},
-      addUniqueLuckinsTakeoffItem() {},
       selectedEstimateLabor$: of('Trimble Labor')
     };
 
@@ -239,7 +234,12 @@ describe('TakeoffTicksheetComponent', () => {
       cancelNewRun() {},
       runCancelled() {},
       endNewRun() {},
-      deleteTakeoff() {}
+      deleteTakeoff() {},
+      get uniqueLuckinsTakeoffItems$() {
+        return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
+      },
+      loadUniqueLuckinsTakeoffItems() { },
+      addUniqueLuckinsTakeoffItem() { },
     };
 
     logsFacadeStub = <any>{
@@ -1162,10 +1162,8 @@ describe('TakeoffTicksheetComponent', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123', catalog: Catalog.Luckins });
 
-    const estimatesFacade = TestBed.get(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(
-      of(<any>[{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }])
-    );
+    const takeoffFacade = TestBed.get(TakeoffFacade);
+    spyOnProperty(takeoffFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of(<any>[{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }]));
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1197,8 +1195,8 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const estimatesFacade = TestBed.get(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of([]));
+    const takeoffFacade = TestBed.get(TakeoffFacade);
+    spyOnProperty(takeoffFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of([]));
 
     const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Luckins };
     component.addNewTakeoffItemChanged(event);

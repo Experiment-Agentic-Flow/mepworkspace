@@ -48,8 +48,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
 import {
   ContentSearchService,
-  ContentProviderConfig,
-  ContentSearchComponent
+  ContentProviderConfig
 } from '@hcworkspace/shared/content-search/feature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
@@ -92,7 +91,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isEditing = false;
   editIndex = -1;
   drawMode = true; //default to draw takeoff mode
-  selectedEstimates$ = this.estimatesService.selectedEstimates$;
+  selectedEstimates$ = this.estimatesFacade.selectedEstimates$;
   configureMaterialParts$ = this.picklistFacade.allPicklistParts$;
   sizes$ = this.picklistFacade.allItemSizes$;
   private alive = true;
@@ -184,7 +183,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isCHLicense = false;
 
   constructor(
-    private estimatesService: EstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
@@ -309,7 +308,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
           key: 0 // row index is always 0 (the first item from take-off list)
         });
 
-        this.estimatesService.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs>{
+        this.takeoffFacade.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs>{
           fittingEntryId: result.tsiItemCode,
           unitLabor: result.labor,
           unitPrice: result.price
@@ -345,10 +344,12 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     // load the takeoff list per estimate only for EU (UK/CH) users
     if (this.isEUContent) {
-      this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-        this.estimateId = result;
-        this.estimatesService.loadUniqueLuckinsTakeoffItems(this.estimateId);
-      });
+      this.estimatesFacade.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
+        result => {
+          this.estimateId = result;
+          this.takeoffFacade.loadUniqueLuckinsTakeoffItems(this.estimateId);
+        }
+      );
     }
 
     this.getContentProvider().subscribe(provider => {
@@ -523,7 +524,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   spyEstimateLaborUnits() {
-    this.estimatesService.selectedEstimateLabor$
+    this.estimatesFacade.selectedEstimateLabor$
       .pipe(
         takeWhile(() => this.alive),
         watch('labor units')
@@ -1182,18 +1183,20 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getPriceAndLaborForUkItem(id: string) {
-    this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(take(1)).subscribe(takeoff => {
-      if (!(takeoff === null)) {
-        const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
-        if (!(usedTakeoff === null)) {
-          this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+    this.takeoffFacade.uniqueLuckinsTakeoffItems$.pipe(
+      take(1)).subscribe(takeoff => {
+        if (!(takeoff === null)) {
+          const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
+          if (!(usedTakeoff === null)) {
+            this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+          }
         }
-      }
-    });
-  }
+      });
+  };
+
 
   isExistingTakeoff(id: string): Observable<boolean> {
-    return this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
+    return this.takeoffFacade.uniqueLuckinsTakeoffItems$.pipe(
       take(1),
       map((result: UniqueTakeoffs[]) => {
         if (!(result == null) && result.some(x => x.fittingEntryId === id)) {
