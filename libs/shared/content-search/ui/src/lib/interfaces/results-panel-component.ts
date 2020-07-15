@@ -1,5 +1,5 @@
-import { ResultsComponentConfig } from "./results-component-config";
-import { EventEmitter } from "@angular/core";
+import { ResultsComponentConfig } from './results-component-config';
+import { EventEmitter } from '@angular/core';
 
 export class PageChangeParams {
   pageNumber: number;
@@ -8,8 +8,10 @@ export class PageChangeParams {
 
 export interface ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
-  searchResults: any[];
   pageChanged?: EventEmitter<PageChangeParams>;
   pageSize: number;
+  paginationMode: 'client' | 'server';
   selectionChanged: EventEmitter<string[]>;
+  setSearchResults: (results: any[]) => void;
+  setPagedSearchResults: (results, pageNumber, totalCount) => void; 
 }

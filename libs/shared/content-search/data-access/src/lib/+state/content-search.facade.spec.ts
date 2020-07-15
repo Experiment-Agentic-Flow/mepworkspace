@@ -3,22 +3,14 @@ import { ContentSearchFacade } from './content-search.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import * as ContentSearchActions from './content-search.actions';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
+import { contentSearchQuery } from './content-search.selectors';
 
 describe('ContentSearchFacade', () => {
-
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ContentSearchFacade,
-        provideMockStore()
-      ]
+      providers: [ContentSearchFacade, provideMockStore()]
     });
-  });
-
-  it('should be created', () => {
-    const subject = TestBed.get(ContentSearchFacade);
-    expect(subject).toBeTruthy();
   });
 
   it('should be created', () => {
@@ -29,7 +21,13 @@ describe('ContentSearchFacade', () => {
   describe('searchTerm$', () => {
     it('should return the current search term', () => {
       const mockStore = TestBed.get(Store);
-      mockStore.select = jasmine.createSpy('select').and.returnValue(of('search-term'));
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getSearchTerm) {
+          return of('search-term');
+        }
+
+        return EMPTY;
+      });
 
       const subject = TestBed.get(ContentSearchFacade);
 
@@ -42,14 +40,60 @@ describe('ContentSearchFacade', () => {
   describe('searchResults$', () => {
     it('should return the list of search results', () => {
       const mockStore = TestBed.get(Store);
-      mockStore.select = jasmine.createSpy('select').and.returnValue(of(['search-result-1', 'search-result-2']));
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getSearchResults) {
+          return of(['search-result-1', 'search-result-2']);
+        }
+
+        return EMPTY;
+      });
 
       const subject = TestBed.get(ContentSearchFacade);
 
       const emits = [];
-      subject.searchTerm$.subscribe(result => emits.push(result));
+      subject.searchResults$.subscribe(result => emits.push(result));
 
       expect(emits[0]).toEqual(['search-result-1', 'search-result-2']);
+    });
+  });
+
+  describe('totalCount$', () => {
+    it('should return the total count of search results', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getTotalCount) {
+          return of(9);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.get(ContentSearchFacade);
+
+      const emits = [];
+      subject.totalCount$.subscribe(result => emits.push(result));
+
+      expect(emits[0]).toEqual(9);
+    });
+  });
+
+  describe('pageNumber$', () => {
+    it('should return the page number of search results paging', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getPageNumber) {
+          return of(2);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.get(ContentSearchFacade);
+
+      const emits = [];
+      subject.pageNumber$.subscribe(result => emits.push(result));
+
+      expect(emits[0]).toEqual(2);
     });
   });
 
@@ -73,7 +117,9 @@ describe('ContentSearchFacade', () => {
 
       subject.gotoPage(2, 4);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.loadPagedSearchResults({ pageNumber: 2, pageSize: 4 }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ContentSearchActions.loadPagedSearchResults({ pageNumber: 2, pageSize: 4 })
+      );
     });
   });
 
@@ -85,7 +131,7 @@ describe('ContentSearchFacade', () => {
 
       subject.cancelSearch();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.cancelSearch())
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.cancelSearch());
     });
   });
 
