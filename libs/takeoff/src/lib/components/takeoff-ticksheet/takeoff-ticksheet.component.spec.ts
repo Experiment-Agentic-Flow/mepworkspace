@@ -1862,21 +1862,6 @@ describe('TakeoffTicksheetComponent', () => {
     });
   });
 
-  it('onSysSelContentReady() should set disabled true', () => {
-    // Arrange
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-    const fakeEvent = { component: { disabled: false } };
-    const sysStub = { data: { quantity: 1 } };
-
-    // Act
-    component.onSysSelContentReady(fakeEvent, sysStub);
-
-    // Assert
-    expect(fakeEvent.component.disabled).toBeTruthy();
-  });
-
   it('setDrawMode() should focus', fakeAsync(() => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
