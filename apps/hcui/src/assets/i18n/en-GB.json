@@ -279,8 +279,6 @@
     "addScheduleItem": "Add a Schedule Item",
     "noItems": "No Items",
     "title": "Add items from schedules",
-    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
-    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
     "symbol": "Symbol",
     "description": "Description",
     "itemType": "Item Type",

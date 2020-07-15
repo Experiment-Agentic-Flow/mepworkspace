@@ -1,4 +1,4 @@
-import { Component, Input, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, Input, EventEmitter, Output, ViewChild, AfterViewInit } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./indirectlabor.component.scss'],
   providers: [GridRowManagerService]
 })
-export class IndirectlaborComponent {
+export class IndirectlaborComponent implements AfterViewInit {
 
   @ViewChild('indirectLaborGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
@@ -23,7 +23,7 @@ export class IndirectlaborComponent {
 
   _payloadModel: LaborPayloadModel;
   @Input() set payloadModel(updatedPayload) {
-    if (!this._payloadModel){
+    if (!this._payloadModel) {
       this._payloadModel = updatedPayload;
     }
     else {
@@ -43,9 +43,6 @@ export class IndirectlaborComponent {
   updatedLaborPayload: LaborPayloadModel;
   rateTypesData: any;
 
-  isUKLicense: boolean;
-  isCHLicense: boolean;
-
   constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>, private translocoService: TranslocoService) {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
@@ -62,11 +59,6 @@ export class IndirectlaborComponent {
       deletedItem.delete = true;
       this.save.emit(this.generatePayload(deletedItem));
     });
-
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
-      this.isUKLicense = featureFlagData.TruEst_UKLicense;
-      this.isCHLicense = featureFlagData.TruEst_SwissLicense;
-    });
   }
 
   private generatePayload(item: IndirectLaborCrewItemModel) {
@@ -75,20 +67,25 @@ export class IndirectlaborComponent {
     if (targetIndex === -1) {
       this._payloadModel.indirectLaborCrewItemList.push(item);
     }
-    else  {
+    else {
       this._payloadModel.indirectLaborCrewItemList[targetIndex] = item;
     }
     return this._payloadModel;
   }
 
   ngAfterViewInit() {
-    if(this.isUKLicense) {
-      this.dataGrid.instance.columnOption("burden", "visible", false);
-      this.dataGrid.instance.columnOption("fringe", "visible", false);
-      this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
-    } else if(this.isCHLicense) {
-        this.dataGrid.instance.columnOption("fringe", "visible", false);
-    }
+    this.licenseFacade.featureFlagData$.pipe(
+      take(1)
+    )
+      .subscribe(featureFlagData => {
+        if (featureFlagData.TruEst_UKLicense) {
+          this.dataGrid.instance.columnOption("burden", "visible", false);
+          this.dataGrid.instance.columnOption("fringe", "visible", false);
+          this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
+        } else if (featureFlagData.TruEst_SwissLicense) {
+          this.dataGrid.instance.columnOption("fringe", "visible", false);
+        }
+      });
 
     const config = new NewRowConfig<IndirectLaborCrewItemModel>();
     config.newRowPosition = 'top';
@@ -103,7 +100,7 @@ export class IndirectlaborComponent {
       delete: false
     };
 
-    const noDataText=this.translocoService.translate('closeout.grid.noData');
+    const noDataText = this.translocoService.translate('closeout.grid.noData');
     this.gridService.initialize(this.dataGrid, config, this._payloadModel.indirectLaborCrewItemList, noDataText);
   }
 

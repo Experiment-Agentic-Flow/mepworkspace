@@ -16,7 +16,6 @@ import { FieldListDropdownComponent } from 'libs/twine-libraries/src/lib/common/
   styleUrls: ['./group-sort-row.component.scss']
 })
 export class GroupSortRowComponent implements OnInit {
-
   @ViewChild('fieldListDropdownPanel', { static: false })
   set setFieldListDropdownPanel(value: FieldListDropdownComponent) {
     if (this.editingViewSortInfo) {
@@ -54,8 +53,8 @@ export class GroupSortRowComponent implements OnInit {
   editingViewSortInfo: EditingViewSortInfo;
   allEditingViewSortInfo: EditingViewSortInfo[];
   disabledMembers: string[];
-  
-  constructor(public viewStatePreMep: ViewState) { }
+
+  constructor(public viewStatePreMep: ViewState) {}
 
   ngOnInit() {
     this.displayCategory = this.viewStatePreMep.insertColumnManager.displayCategories;
@@ -66,16 +65,18 @@ export class GroupSortRowComponent implements OnInit {
       if (this.editingViewSortInfo.isNewSortRow) {
         this.editingViewSortInfo.isCreateSave = true;
         this.editingViewSortInfo.isRowSelected = true;
-        this.editingViewSortInfo.id = Guid.create().toString()
+        this.editingViewSortInfo.id = Guid.create().toString();
         let selectedFieldData: FieldInfo;
-        selectedFieldData = this.displayCategory.find(x => x.categoryName == selectedField.headerName).members.find(x => x.fieldDisplayName == selectedField.displayName);
+        selectedFieldData = this.displayCategory
+          .find(x => x.categoryName == selectedField.headerName)
+          .members.find(x => x.fieldDisplayName == selectedField.displayName);
         this.generateGroupSortInfoFromFieldInfo(selectedFieldData);
         this.restrictFocusOut();
         // Delay it a bit or it'll cause trouble for restrictFocusOut
         setTimeout(() => {
-          let elem = document.getElementById("expandCollapseIcon");
+          let elem = document.getElementById('expandCollapseIcon-' + this.editingViewSortInfo.name);
           if (elem) elem.focus();
-        }, 250);
+        });
       }
     }
   }
@@ -119,14 +120,22 @@ export class GroupSortRowComponent implements OnInit {
 
   toggleGroupingInfo() {
     this.editingViewSortInfo.grouping = !this.editingViewSortInfo.grouping;
-    this.editingViewSortInfo.viewSortInfo.grouping = this.editingViewSortInfo.grouping ? GroupMode.HeadTotals : GroupMode.None;
-    document.getElementById("toggleGroupingSwitch-"+this.editingViewSortInfo.id).focus();
+    this.editingViewSortInfo.viewSortInfo.grouping = this.editingViewSortInfo.grouping
+      ? GroupMode.HeadTotals
+      : GroupMode.None;
     //the default sort of twine views doesn't contain any info about group by header description. So added below If condition
-    if (this.editingViewSortInfo.viewSortInfo.groupHeadDescripOrName == null || this.editingViewSortInfo.viewSortInfo.groupHeadDescripOrName == undefined) {
+    if (
+      this.editingViewSortInfo.viewSortInfo.groupHeadDescripOrName == null ||
+      this.editingViewSortInfo.viewSortInfo.groupHeadDescripOrName == undefined
+    ) {
       this.assignGroupHeaderDescDetails(this.editingViewSortInfo.viewSortInfo);
     }
     this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
     this.restrictFocusOut();
+    setTimeout(() => {
+      const elem = document.getElementById('toggleGroupingSwitch-' + this.editingViewSortInfo.name);
+      if (elem) elem.focus();
+    });
   }
 
   onToggleGroupKeyup(event: KeyboardEvent) {
@@ -135,24 +144,37 @@ export class GroupSortRowComponent implements OnInit {
     }
   }
 
-  toggleSortDirection(element :HTMLElement) {
-    if ((element.id == "sortAscending" && this.editingViewSortInfo.descending) || (element.id == "sortDescending" && !this.editingViewSortInfo.descending)) {
+  toggleSortDirection(element: HTMLElement) {
+    if (
+      (element.id == 'sortAscending-' + this.editingViewSortInfo.name && this.editingViewSortInfo.descending) ||
+      (element.id == 'sortDescending-' + this.editingViewSortInfo.name && !this.editingViewSortInfo.descending)
+    ) {
       this.editingViewSortInfo.descending = !this.editingViewSortInfo.descending;
       this.editingViewSortInfo.viewSortInfo.descending = this.editingViewSortInfo.descending;
       this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
+      this.restrictFocusOut();
+      setTimeout(() => {
+        let id = this.editingViewSortInfo.descending
+          ? 'sortDescending-' + this.editingViewSortInfo.name
+          : 'sortAscending-' + this.editingViewSortInfo.name;
+        const elem = document.getElementById(id);
+        if (elem) elem.focus();
+      });
     }
-    this.restrictFocusOut();
   }
 
-  //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid. 
+  //the Sort and Grouping information in the form of ViewSortInfo is constructed in the below function, which will be passed to grid.
   private generateGroupSortInfoFromFieldInfo(selectedFieldData: FieldInfo) {
     this.assignGroupHeaderDescDetails(selectedFieldData);
     this.editingViewSortInfo.viewSortInfo.descending = this.editingViewSortInfo.descending;
     this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
   }
 
-  assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo){
-    this.editingViewSortInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSortHeadingTotals(selectedFieldData, this.editingViewSortInfo.grouping);
+  assignGroupHeaderDescDetails(selectedFieldData: FieldInfo | ViewSortInfo) {
+    this.editingViewSortInfo.viewSortInfo = ViewSortOrGroup.createGroupOrSortHeadingTotals(
+      selectedFieldData,
+      this.editingViewSortInfo.grouping
+    );
   }
 
   // Keep side panel open
@@ -160,7 +182,7 @@ export class GroupSortRowComponent implements OnInit {
     //commented below line because it affects dropdown down arrow. it was not working as expected so added this function on item select.
     //event.stopPropagation();
     // Focus on this so that clicking outside the panel will close it
-    const elem = document.getElementById("addNewSortButton");
+    const elem = document.getElementById('addNewSortButton');
     if (elem) elem.focus();
   }
 }
