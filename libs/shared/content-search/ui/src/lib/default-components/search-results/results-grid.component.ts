@@ -12,35 +12,57 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @ViewChild('resultsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   @Input() config: ResultsComponentConfig;
-  private _searchResults: any[] = [];
-  get searchResults() {
-    return this._searchResults;
-  }
-  @Input() set searchResults(value: any[]) {
-    if (value) {
-      this.formSearchResults(value);
-    }
-  }
-  @Input() pageSize: number;
-  @Input() totalCount: number;
-  @Input() set pageNumber(value: number) {
-    const pageIndex = value - 1;
-    if (this.pageIndex !== pageIndex) {
-      this.pageIndex = pageIndex;
-      this.isPageChanged = true;
-    }
-  }
   @Input() paginationMode: 'client' | 'server';
+  @Input() pageSize: number;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();
 
-  pageIndex = 0;
+  get pageIndex(){
+    return this._pageIndex;
+  }
+
+  _pageIndex = 0;
+  searchResults: any[] = [];
+
   private isPageChanged = false;
 
   constructor() {}
 
   ngOnInit(): void {}
+
+  setSearchResults(results: any[] = []) {
+      this.changePageIndex(0);
+      this.searchResults = [...results];
+  }
+
+  setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
+      this.changePageIndex(pageNumber - 1);
+      this.formPagedSearchResults(results, totalCount);
+  }
+
+  //Specific to devextreme grid. When the datasource changes grid's pageIndex not changing automatically
+  private changePageIndex(pageIndex: number){
+    if (this.pageIndex !== pageIndex) {
+      this._pageIndex = pageIndex;
+      this.isPageChanged = true;
+    }
+  }
+
+  private formPagedSearchResults(searchResults: any[] = [], totalCount: number) {
+    let paddedResults = [];
+
+    if (totalCount > 0 && searchResults.length > 0) {
+      const emptyItem = { ...searchResults[0] };
+      Object.keys(emptyItem).forEach(propertyName => (emptyItem[propertyName] = null));
+      paddedResults = Array.from(new Array(totalCount), () => ({
+        ...emptyItem
+      }));
+      paddedResults.splice(this.pageIndex * this.pageSize, this.pageSize, ...searchResults.slice(0, this.pageSize));
+    }
+
+    this.searchResults = [...paddedResults];
+  }
 
   showPager() {
     return this.searchResults.length > this.pageSize;
@@ -48,12 +70,16 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   gridOptionChanged(event) {
     if (event.fullName === 'paging.pageIndex') {
-      const pageIndex = this.dataGrid.instance.pageIndex();
-      this.pageChanged.emit({ pageNumber: pageIndex + 1, pageSize: this.pageSize });
+      if (this.paginationMode === 'server' && !this.isPageChanged) {
+        this._pageIndex = this.dataGrid.instance.pageIndex();
+        this.pageChanged.emit({ pageNumber: this.pageIndex + 1, pageSize: this.pageSize });
+      }
+
+      this.isPageChanged = false;
     }
   }
 
-  selectedItemsChanged(e: { selectedRowKeys: string[], selectedRowsData: any[] }) {
+  selectedItemsChanged(e: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     this.selectionChanged.emit(e.selectedRowKeys);
   }
 }

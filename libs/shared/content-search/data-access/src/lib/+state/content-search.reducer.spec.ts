@@ -45,9 +45,6 @@ describe('Content Search Reducer', () => {
 
       expect(newState.searchResults).not.toBe(initialState.searchResults);
       expect(newState.searchResults).toEqual([{ id: 'search-b-result-1' }, { id: 'search-b-result-2'}]);
-      expect(newState.searchResults).toEqual(['search-b-result-1', 'search-b-result-2']);
-      expect(newState.totalCount).toEqual(2);
-      expect(newState.pageNumber).toEqual(1);
     });
 
     it('should flag the search as no longer being in progress when the search completes', () => {
@@ -118,13 +115,13 @@ describe('Content Search Reducer', () => {
       };
       const action = ContentSearchActions.loadPagedSearchResultsSuccess({
         pageNumber: 1,
-        data: [{ id: 1 }, { id: 2 }],
+        data: [{ id: '1' }, { id: '2' }],
         totalCount: 9
       });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeFalsy();
-      expect(newState.searchResults).toEqual([{ id: 1 }, { id: 2 }]);
+      expect(newState.searchResults).toEqual([{ id: '1' }, { id: '2' }]);
       expect(newState.totalCount).toBe(9);
       expect(newState.pageNumber).toBe(1);
     });

@@ -18,14 +18,15 @@ describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
 
   beforeEach(async(() => {
-
-    resultsComponentMock = { 
+    resultsComponentMock = {
       config: undefined,
-      searchResults: undefined,
-      pageSize: undefined, 
-      pageChanged: new EventEmitter(), 
-      selectionChanged: new EventEmitter() 
-    }
+      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
+      setSearchResults: (results: any[]) => {},
+      paginationMode: 'client',
+      pageSize: undefined,
+      pageChanged: new EventEmitter(),
+      selectionChanged: new EventEmitter()
+    };
 
     const componentCreatorServiceStub = <any>{
       loadComponent() {
@@ -102,30 +103,17 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('Results Component Inputs', () => {
-    it('should provide the search results', () => {
+    it('should set search results', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{
+        id: '1',
+        searchProvider: { paginationMode: 'client' }
+      });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      
-      componentCreatorService.loadComponent = ()=> of(resultsComponentMock);
-
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.detectChanges();
-
-      expect(resultsComponentMock.searchResults).toBeDefined();
-      expect(resultsComponentMock.searchResults).toEqual([]);
-    });
-
-    it('should provide the search page size', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { pageSize: 10 } });
-
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.searchResults$ = of([]);
+      resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -133,78 +121,70 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(resultsComponentMock.pageSize).toEqual(10);
+      expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([]);
     });
 
-    it('should provide the total count', () => {
+    it('should set paged search results', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{
+        id: '1',
+        searchProvider: { paginationMode: 'server' }
+      });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.searchResults$ = of([]);
       contentSearchFacade.totalCount$ = of(9);
+      contentSearchFacade.pageNumber$ = of(1);
+
+      resultsComponentMock.setPagedSearchResults = jasmine.createSpy('setPagedSearchResults');
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ totalCount: 0, changePage: of() };
-      componentCreatorService.loadComponent = () => of(componentInstanceStub);
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(componentInstanceStub.totalCount).toEqual(9);
-    });
-
-    it('should provide the page number', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
-
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.pageNumber$ = of(2);
-
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ pageNumber: 2, changePage: of() };
-      componentCreatorService.loadComponent = () => of(componentInstanceStub);
-
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.detectChanges();
-
-      expect(componentInstanceStub.pageNumber).toEqual(2);
+      expect(resultsComponentMock.setPagedSearchResults).toHaveBeenCalledWith([], 1, 9);
     });
 
     it('should provide the pagination mode', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client'} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{
+        id: '1',
+        searchProvider: { paginationMode: 'client' }
+      });
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ paginationMode: undefined, changePage: of() };
-      componentCreatorService.loadComponent = () => of(componentInstanceStub);
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(componentInstanceStub.paginationMode).toBeDefined();
-      expect(componentInstanceStub.paginationMode).toEqual('client');
+      expect(resultsComponentMock.paginationMode).toBeDefined();
+      expect(resultsComponentMock.paginationMode).toEqual('client');
     });
 
     it('should stop subscriptions after the panel is destroyed', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client'} });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       const resultsSource = new BehaviorSubject([]);
       contentSearchFacade.searchResults$ = resultsSource.asObservable();
 
+      resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
+
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
-      
-      resultsSource.next([{ id: '1'}]);
+
+      resultsSource.next([{ id: '1' }]);
       fixture.componentInstance.ngOnDestroy();
-      resultsSource.next([{ id: '2'}]);
-      
-      expect(resultsComponentMock.searchResults).toEqual([{ id: '1'}]);
+      resultsSource.next([{ id: '2' }]);
+
+      expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([{ id: '1' }]);
     });
   });
 
@@ -221,13 +201,13 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.gotoPage = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      
+
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1});
+      resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1 });
 
       expect(contentSearchFacade.gotoPage).toHaveBeenCalledWith(1, 1);
     });
@@ -244,27 +224,27 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.gotoPage = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-    
+
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1});
+      resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1 });
 
       expect(contentSearchFacade.gotoPage).not.toHaveBeenCalled();
     });
 
     it('should report which items have been selected', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { } });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
       contentSearchFacade.searchResultsSelected = jasmine.createSpy('searchItemsSelected');
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      
+
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
@@ -274,5 +254,5 @@ describe('ResultsPanelComponent', () => {
 
       expect(contentSearchFacade.searchResultsSelected).toHaveBeenCalledWith(['key-1', 'key-2']);
     });
-  })
+  });
 });
