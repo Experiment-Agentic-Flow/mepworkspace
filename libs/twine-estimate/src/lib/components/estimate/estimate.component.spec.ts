@@ -627,6 +627,7 @@ describe('EstimateComponent', () => {
 
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
+      component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
       expect(component.viewState.viewStateRows.rowCount).toBe(3);
       expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
       expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
@@ -663,6 +664,7 @@ describe('EstimateComponent', () => {
       ei.code = '10';
       ei.description = 'U210';
       component.transition.addEstimateItems(component.estimate, [ei]);
+      component.transition.refreshGridAfterAddingItems(ei.id);
 
       component.spreadsheet.flexGrid.select(new CellRange(0, 1, 0, 1));
       expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('U210');
