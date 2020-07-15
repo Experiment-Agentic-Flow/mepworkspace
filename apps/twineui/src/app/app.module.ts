@@ -122,7 +122,18 @@ const env = browserWindow['__environment'] || {};
     TeklalicenseModule.forRoot(teklaLicenseConfig),
     UnitsModule,
     TwinePersistModule.forRoot(persistConfig),
-    StoreModule.forRoot(reducers, { metaReducers }),
+    StoreModule.forRoot(
+      reducers,
+      {
+        metaReducers,
+        runtimeChecks: {
+          strictStateImmutability: false,
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false
+        }
+      }
+    ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
