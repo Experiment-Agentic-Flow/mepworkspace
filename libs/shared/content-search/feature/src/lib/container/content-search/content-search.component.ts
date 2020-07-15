@@ -18,7 +18,6 @@ export class ContentSearchComponent implements OnDestroy {
 
   ngOnDestroy() {
     this.contentSearchFacade.cancelSearch();
-    this.eventPublisherService.completeEventStreams();
   }
 
   onActionClicked = (e: { actionKey: string, data: any; }) => {
