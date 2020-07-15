@@ -198,7 +198,7 @@ describe('ResultsGridComponent', () => {
       expect(pageChangedSpy).not.toHaveBeenCalled();
     });
 
-    it('should not emit the page details when set page number from outside', () => {
+    it('should not emit the page details when resetting the paging due to a new search', () => {
       const pageChangedSpy = spyOn(component.pageChanged, 'emit');
       component.dataGrid.instance.pageIndex = jasmine.createSpy('pageIndex').and.returnValue(2);
       component.paginationMode = 'server';
