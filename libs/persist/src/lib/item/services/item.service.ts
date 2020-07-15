@@ -197,7 +197,8 @@ export class ItemService {
       ));
   }
 
-  getEstimateSystemSetup(industry: DiscriminatorIndustry = DiscriminatorIndustry.Mechanical): Observable<SystemSetupViewModel[]> {
+  getEstimateSystemSetup(industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
+    industry = industry || DiscriminatorIndustry.Mechanical;
     return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$, this.licenseFacade.featureIndustrySetting$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense, industryFlag]) => {
@@ -219,7 +220,8 @@ export class ItemService {
     );
   }
 
-  getEstimateSystemSetupForEstimate(id: string, industry: DiscriminatorIndustry = DiscriminatorIndustry.Mechanical): Observable<SystemSetupViewModel[]> {
+  getEstimateSystemSetupForEstimate(id: string, industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
+    industry = industry || DiscriminatorIndustry.Mechanical;
     return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$, this.licenseFacade.featureIndustrySetting$]).pipe(
       take(1),
       map(([isUkLicense, isChLicense, industryFlag]) => {

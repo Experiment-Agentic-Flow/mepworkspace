@@ -11,34 +11,35 @@
     </header>
   </div>
 
-  <dx-data-grid
-    id="gridIndirectLabor"
-    #indirectLaborGrid
-    showRowLines="true"
-    [showBorders]="true"
-    [allowColumnResizing]="true"
-    columnAutoWidth="true"
-  >
-    <dxo-load-panel [enabled]="false"></dxo-load-panel>
-    <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-    <dxo-scrolling mode="virtual"></dxo-scrolling>
-    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
-      <dxo-texts confirmDeleteMessage=""></dxo-texts>
-    </dxo-editing>
-    <div *transloco="let t; read: 'closeout'">
-        <!-- Column Definitions-->
-        <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'" width="200"
-          [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }">
-          <dxi-validation-rule
-            type="required"
-            message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
-          </dxi-validation-rule>
-        </dxi-column>
+  <div *transloco="let t; read: 'closeout'">
+    <dx-data-grid
+      id="gridIndirectLabor"
+      #indirectLaborGrid
+      showRowLines="true"
+      [showBorders]="true"
+      [allowColumnResizing]="true"
+      columnAutoWidth="true"
+    >
+      <dxo-load-panel [enabled]="false"></dxo-load-panel>
+      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
+      <dxo-scrolling mode="virtual"></dxo-scrolling>
+      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+        <dxo-texts confirmDeleteMessage=""></dxo-texts>
+      </dxo-editing>
+
+      <!--Column Definitions-->
+
+      <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" width="200"
+        [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }">
+        <dxi-validation-rule
+          type="required"
+          message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
+        </dxi-validation-rule>
+      </dxi-column>
 
       <dxi-column dataField="hours" headerCellTemplate="hoursHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{ step:0 }">
-        <!--[editorOptions]="{onKeyPress: onKeyPress}" -->
 
         <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
           message="{{ t('laborTab.indirectLaborTab.hoursMessage') }}"></dxi-validation-rule>
@@ -87,44 +88,49 @@
         </div>
       </dxi-column>
 
-      <!-- Column Header Templates-->
+      <!--Column Header Templates-->
+
       <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
         {{ t('description') }}
       </div>
       <div *dxTemplate="let cell of 'hoursHeader'" [attr.data-test-header]="cell.column.dataField">
           {{ t('laborTab.indirectLaborTab.hours') }}
-        </div>
+      </div>
       <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('cost') }}
-        ({{currencySymbol$ | async}})</div>
+        ({{currencySymbol$ | async}})
+      </div>
       <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.fringe') }}
-        ({{currencySymbol$ | async}})</div>
+        ({{currencySymbol$ | async}})
+      </div>
       <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.indirectLaborTab.hourlyCost') }}
-        ({{currencySymbol$ | async}})</div>
+        ({{currencySymbol$ | async}})
+      </div>
       <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.burden') }} (%)</div>
       <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco }}
-        ({{currencySymbol$ | async}})</div>
-    </div>
-
-    <!-- Cell Templates-->
-    <div *dxTemplate="let cell of 'descriptionCell'" [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
-      {{ cell.text }}
-    </div>
-
-    <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
-      {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
-    </div>
-
-    <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
-      {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-    </div>
-
-    <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
-      <div style="font-weight: bold;">{{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        ({{currencySymbol$ | async}})
       </div>
-    </div>
-  </dx-data-grid>
+
+      <!--Cell Templates-->
+
+      <div *dxTemplate="let cell of 'descriptionCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{ cell.text }}
+      </div>
+
+      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+      </div>
+
+      <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      </div>
+
+      <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        <div style="font-weight: bold;">{{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
+      </div>
+    </dx-data-grid>
+  </div>
 </div>
