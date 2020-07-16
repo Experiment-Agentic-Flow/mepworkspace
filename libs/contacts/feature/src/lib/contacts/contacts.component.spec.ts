@@ -77,7 +77,7 @@ describe('ContactsComponent', () => {
       expect(name).toEqual(expectedName);
     });
 
-    it('should navigate to details page', () => {
+    it('should navigate to details page when the create new button is pressed', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
       component.createNew();
