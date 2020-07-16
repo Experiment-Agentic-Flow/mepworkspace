@@ -16,13 +16,12 @@ describe('CrewrateComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
 
   const dummyPayload: LaborPayloadModel = {
-
     id: 'a',
     estimateId: '',
     rateType: 0,
     crewItemList: [],
     indirectLaborCrewItemList: [],
-    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
+    blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
     directLaborCostTotal: 0,
@@ -36,9 +35,9 @@ describe('CrewrateComponent', () => {
     breakdownStarted: false
   }
 
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) {}
+    LaborLandingShow(x: boolean) { }
   };
 
   const featureToggleData: any = {
@@ -46,7 +45,7 @@ describe('CrewrateComponent', () => {
     TruEst_SwissLicense: false
   };
 
-  const licenseFacadeStub = <any> {
+  const licenseFacadeStub = <any>{
     get featureFlagData$() {
       return of(featureToggleData);
     }
@@ -54,35 +53,35 @@ describe('CrewrateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CrewrateComponent,
+      declarations: [CrewrateComponent,
         MockComponent(SwitchRateComponent)
-       ],
-       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CrewrateComponent);
     component = fixture.componentInstance;
-    component.dataGrid = <any> {
+    fixture.detectChanges();
+    component.dataGrid = <any>{
       instance: {
         columnOption: jasmine.createSpy('columnOption')
       }
     }
     component.getValidValue = (value: any) => 42;
-    fixture.detectChanges();
+    component.ngAfterViewInit();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 
   it('should update correct field with dataSourceUpdating', () => {
     const dummyCrewList: LaborCrewItemModel = {
@@ -100,19 +99,19 @@ describe('CrewrateComponent', () => {
     component.updatedLaborPayload = dummyPayload;
     spyOn(component.saveLabor, 'emit');
 
-    component.dataSourceUpdating("1", {'description': 'newDescription'});
+    component.dataSourceUpdating("1", { 'description': 'newDescription' });
     expect(dummyPayload.crewItemList[0].description).toEqual('newDescription');
 
-    component.dataSourceUpdating("1", {'quantity': 27});
+    component.dataSourceUpdating("1", { 'quantity': 27 });
     expect(dummyPayload.crewItemList[0].quantity).toEqual(27);
 
-    component.dataSourceUpdating("1", {'cost': 65});
+    component.dataSourceUpdating("1", { 'cost': 65 });
     expect(dummyPayload.crewItemList[0].cost).toEqual(65);
 
-    component.dataSourceUpdating("1", {'burden': 17});
+    component.dataSourceUpdating("1", { 'burden': 17 });
     expect(dummyPayload.crewItemList[0].burden).toEqual(17);
 
-    component.dataSourceUpdating("1", {'fringe': 1.9});
+    component.dataSourceUpdating("1", { 'fringe': 1.9 });
     expect(dummyPayload.crewItemList[0].fringe).toEqual(1.9);
 
     expect(component.updatedLaborPayload.rateType).toEqual(LaborRateType.Crew);
@@ -120,10 +119,10 @@ describe('CrewrateComponent', () => {
   });
 
   it('should change cell background with onCellPrepared call', () => {
-    var fakeEl = {
+    const fakeEl = {
       rowType: 'data',
-      column: { dataField : 'total'},
-      cellElement: {bgColor: '#000000'}
+      column: { dataField: 'total' },
+      cellElement: { bgColor: '#000000' }
     };
 
     component.onCellPrepared(fakeEl);
@@ -133,7 +132,7 @@ describe('CrewrateComponent', () => {
   it('should add function to element with onEditorPreparing call', () => {
     const fakeEl = {
       parentType: 'dataRow',
-      editorOptions: {onFocusIn: null}
+      editorOptions: { onFocusIn: null }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -143,7 +142,7 @@ describe('CrewrateComponent', () => {
   it('should not add function to element with onEditorPreparing call', () => {
     const fakeEl = {
       parentType: 'invalid',
-      editorOptions: {onFocusIn: null}
+      editorOptions: { onFocusIn: null }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -160,7 +159,7 @@ describe('CrewrateComponent', () => {
 
     const fakeEl = {
       parentType: 'dataRow',
-      editorOptions: {onFocusIn: mockParentEl}
+      editorOptions: { onFocusIn: mockParentEl }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -172,8 +171,8 @@ describe('CrewrateComponent', () => {
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
     const fakeEvent = {
       event: {
-        keyCode : 14, // Random number not 46 (46 is delete)
-        preventDefault: function() {}
+        keyCode: 14, // Random number not 46 (46 is delete)
+        preventDefault: function () { }
       }
     };
     spyOn(fakeEvent.event, 'preventDefault');
@@ -207,12 +206,13 @@ describe('CrewrateComponent', () => {
 
       fixture = TestBed.createComponent(CrewrateComponent);
       component = fixture.componentInstance;
-      component.dataGrid = <any> {
+      fixture.detectChanges();
+      component.dataGrid = <any>{
         instance: {
           columnOption: jasmine.createSpy('columnOption')
         }
       };
-      fixture.detectChanges();
+      component.ngAfterViewInit();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
@@ -223,12 +223,13 @@ describe('CrewrateComponent', () => {
 
       fixture = TestBed.createComponent(CrewrateComponent);
       component = fixture.componentInstance;
-      component.dataGrid = <any> {
+      fixture.detectChanges();
+      component.dataGrid = <any>{
         instance: {
           columnOption: jasmine.createSpy('columnOption')
         }
       };
-      fixture.detectChanges();
+      component.ngAfterViewInit();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
@@ -279,5 +280,4 @@ describe('CrewrateComponent', () => {
     expect(validSpy).toHaveBeenCalledWith(newValue);
     expect(mockData.fringe).toEqual(newValue);
   });
-
 });
