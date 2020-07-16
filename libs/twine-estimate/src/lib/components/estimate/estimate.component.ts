@@ -352,6 +352,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
   attributeWbsTypeIds: string[] = [];
 
   hideEstimateAddItemPopup(event: [AddEstimateTakeOffItem[], string[]], type: string) {
+    if (this.estimateAddItemPopup) {
+      // Hide it first or it'll cover busy spinner
+      this.estimateAddItemPopup.hide();
+      //Dont remove commented below. Need for future use.
+      //this.estimateAddItem.clear();
+    }
+
     if (type === 'ok') {
       this.takeoffLoading = true;
       let addEstimateTakeOffItems = event[0] as AddEstimateTakeOffItem[];
@@ -365,18 +372,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //save selected wbs attributes even if cancel the dialog
     this.estimate.info.attributeWbsTypeIds = event[1];
     this.transition.updateMepEstimatePayload();
-
-    if (this.estimateAddItemPopup) {
-      this.estimateAddItemPopup.hide();
-      //Dont remove commented below. Need for future use.
-      //this.estimateAddItem.clear();
-    }
   }
 
   processAddedEstimateItems(addEstimateTakeOffItems: AddEstimateTakeOffItem[]) {
     if (addEstimateTakeOffItems.length) {
       // convert the items to real estimateitems and process that
       this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+    } else {
       this.takeoffLoading = false;
     }
   }
@@ -409,7 +411,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     if (estimateItems.length) {
-      this.transition.refreshGridAfterAddingItems(estimateItems[0].id); 
+      // Give it time to add (to server AND grid)
+      setTimeout(() => {
+        this.transition.refreshGridAfterAddingItems(estimateItems[0].id);
+        this.takeoffLoading = false;
+      }, 1000);
     }
   }
 
