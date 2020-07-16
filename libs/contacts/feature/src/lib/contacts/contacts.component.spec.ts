@@ -8,6 +8,8 @@ import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { DxDataGridModule } from 'devextreme-angular';
 import { Contact } from '@hcworkspace/contacts/data-access';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -29,7 +31,8 @@ describe('ContactsComponent', () => {
       imports: [
         DxDataGridModule,
         UiCommonTestDoublesModule,
-        TranslocoTestingModule],
+        TranslocoTestingModule,
+        RouterTestingModule],
       declarations: [ContactsComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -72,5 +75,13 @@ describe('ContactsComponent', () => {
       const name = component.calculateName(contact as any);
 
       expect(name).toEqual(expectedName);
+    });
+
+    it('should navigate to details page', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+      component.createNew();
+      expect(router.navigate).toHaveBeenCalled();
+  
     });
 });
