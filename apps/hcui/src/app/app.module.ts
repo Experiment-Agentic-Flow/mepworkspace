@@ -56,8 +56,9 @@ import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
-import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
@@ -110,10 +111,11 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService },
-    { provide: MepLicenseApi, useExisting: MepLicenseApiService },
+    { provide: MepAuthApi, useExisting: MepAuthApiService},
+    { provide: MepLicenseApi, useExisting: MepLicenseApiService},
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService

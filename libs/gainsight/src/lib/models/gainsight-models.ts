@@ -8,6 +8,7 @@ export interface IGainsightUser{
     subscriptionId: string;
     RegionNameCustom: string;
     IndustryNameCustom: string;
+    BrowserLanguage: string;
 }
 
 export class GainsightUser implements IGainsightUser {
@@ -20,6 +21,7 @@ export class GainsightUser implements IGainsightUser {
     subscriptionId: string;
     RegionNameCustom: string;
     IndustryNameCustom: string;
+    BrowserLanguage: string;  
 }
 
 export interface IGainsightAccount{

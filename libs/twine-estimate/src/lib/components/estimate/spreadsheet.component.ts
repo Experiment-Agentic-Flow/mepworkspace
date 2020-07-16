@@ -442,9 +442,17 @@ export class SpreadsheetComponent {
     queryClipboardDelete(): boolean {
         return this.commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
     }
+   
+    private isGroupRowHeader(): boolean {        
+        let returnVal = false;
+        if(this.flexGrid.selectedRows[0] instanceof GroupRow) {
+            returnVal = true;
+        }       
+        return returnVal; 
+    }
 
     clipboardDelete() {
-        if (this.queryClipboardDelete())
+        if (this.queryClipboardDelete() && !this.isGroupRowHeader())
             this.commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
     }
 
