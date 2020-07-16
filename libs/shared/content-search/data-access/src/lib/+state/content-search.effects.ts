@@ -49,7 +49,7 @@ export class ContentSearchEffects {
           searchTerm: searchTerm, pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize
         }).pipe(
           map(results => {
-            return ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: action.payload.pageNumber, pageSize: action.payload.pageSize, ...results });
+            return ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: action.payload.pageNumber, ...results });
           }),
           catchError(() => {
             return of(ContentSearchActions.loadPagedSearchResultsFailed());

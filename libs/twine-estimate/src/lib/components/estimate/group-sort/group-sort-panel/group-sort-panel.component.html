@@ -1,4 +1,4 @@
-<div class="m-3 h-100" *transloco="let tl; read:'estimates.estimate.groupSort'">
+<div class="m-3 h-100" (focusout)="onFocusOut($event)" *transloco="let tl; read:'estimates.estimate.groupSort'">
   <div>
     <div class="row mb-2">
       <div id="addNewSortButton" class="col-auto pr-3 focus-button mt-3 mb-3" style=" cursor: pointer;" title="{{tl('addGroupSort')}}" tabindex="0"
@@ -29,7 +29,7 @@
   <div *ngIf="allEditingViewSortInfo?.length > 0; else noSortGroupApplied">
     <div #divSortGroupRow *ngFor="let editingSortInfo of allEditingViewSortInfo">
       <hcworkspace-group-sort-row [editingViewSortInfo]="editingSortInfo" [allEditingViewSortInfo]="allEditingViewSortInfo"
-        (onEditingViewSortInfoUpdate)="updateSortRow($event)" [divSortGroupRow]="divSortGroupRow">
+        (onEditingViewSortInfoUpdate)="updateSortRow($event)" (keepSidePanelOpen)="restrictSidePanelClosing($event)" [divSortGroupRow]="divSortGroupRow">
       </hcworkspace-group-sort-row>
     </div>
   </div>

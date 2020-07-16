@@ -10,7 +10,8 @@ import {
   BuildCompanySettings,
   ClearCompanySettings,
   LoadUserAppSettings,
-  SaveUserAppSettings
+  SaveUserAppSettings,
+  AddCompanySettings
 } from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
@@ -106,7 +107,17 @@ describe('ApplicationSettings Facade', () => {
     expect(action).toEqual(jasmine.any(BuildCompanySettings));
   });
 
-  it('loadCompanySettings() should dispatch a LoadCompanySettings action when region is null', () => {
+  it('saveCompanySettings() should dispatch a the Add action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new ApplicationSettingsFacade(store);
+    facade.saveCompanySettings(<any>{});
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(AddCompanySettings));
+  });
+
+  it('loadCompanySettings() should dispatch a AddCompanySettings action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === applicationSettingsQuery.getCompanySettings) {

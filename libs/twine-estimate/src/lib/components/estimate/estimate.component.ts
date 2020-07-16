@@ -71,7 +71,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   createPanelTitle: string;
   isCreatePanelViewMode: boolean = false;
   clientInfo: { clientType: number; clientId: string; clientName: string };
-
+  keepSidePanelOpen : boolean = false;
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
@@ -323,6 +323,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // }, 1);
   }
 
+  // Just use this.flexGrid
+  initializeGrid() {
+    //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
+    //DW: Let SP do it
+    /*this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
+    this.viewStatePreMep.initialize(this._gridWrapper);
+    this.menu.setupGrid(this._gridWrapper);*/
+  }
+
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
       //Dont remove commented below. Need for future use.
@@ -342,17 +351,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   attributeWbsTypeIds: string[] = [];
 
-  // Just use this.flexGrid
-  initializeGrid() {
-    //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
-    //DW: Let SP do it
-    /*this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
-    this.viewStatePreMep.initialize(this._gridWrapper);
-    this.menu.setupGrid(this._gridWrapper);*/
-  }
-
   hideEstimateAddItemPopup(event: [AddEstimateTakeOffItem[], string[]], type: string) {
     if (type === 'ok') {
+      this.takeoffLoading = true;
       let addEstimateTakeOffItems = event[0] as AddEstimateTakeOffItem[];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
       addEstimateTakeOffItems.map(item => {
@@ -376,6 +377,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (addEstimateTakeOffItems.length) {
       // convert the items to real estimateitems and process that
       this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+      this.takeoffLoading = false;
     }
   }
 
@@ -404,6 +406,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
       } finally {
         estimateDataAccess.batchAddEnd();
       }
+    }
+
+    if (estimateItems.length) {
+      this.transition.refreshGridAfterAddingItems(estimateItems[0].id); 
     }
   }
 
@@ -470,6 +476,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.allViewSortInfo = this.viewState.sorts;
 
           this.panelToolbarItems[2].disabled = view.name == ViewInfoKeys.Takeoff;
+          //Added below changes to load Chips for default sort/group
+          let viewSortInfoList= new EditingViewSortInfo();
+          this.allViewSortInfo.map(x=>{
+            viewSortInfoList = EditingViewSortInfo.fromViewSortInfo(x);
+            this.displayViewSortInfoChip(viewSortInfoList);
+          });
+          
 
           // For MEPTW-1824, uncomment to see the difference
           /*if (view.name != "empty") {
@@ -742,6 +755,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     } else {
       this.transition.updateMepEstimatePayload();
     }
+  }
+
+  restrictSidePanelClosing(event){
+    this.keepSidePanelOpen = event;
   }
 }
 

@@ -39,4 +39,9 @@ export class SelectedItemDataSourceComponent {
   select(predicate: (item: any) => boolean) {
     this.selectedItem = this.items.find(i => predicate(i));
   }
+
+  onBlur() {
+    this.itemSelected.emit(this._selectedItem);
+    this._cdr.markForCheck();
+  }
 }

@@ -101,7 +101,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   get liveBackgroundColor() {
-    if (this.inheritBackground) {
+    if (this.textInput.focused) {
+      return 'white';
+    } else if (this.inheritBackground) {
       return 'inherit';
     } else if (this.disabled) {
       return '#F9F9FB';

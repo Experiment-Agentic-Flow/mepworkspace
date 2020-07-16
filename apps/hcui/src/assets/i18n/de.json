@@ -279,8 +279,6 @@
     "addScheduleItem": "Zeitplanelementen hinzufügen",
     "noItems": "Keine Artikeln",
     "title": "Artikeln aus Zeitplänen hinzufügen",
-    "subtitle1": "Fügen Sie alle Artikeln von Ihrem Gerät, Ihrer Ausrüstung und anderen Zeitplänen zur folgenden Liste hinzu, um Sie während des Starts verfügbar zu machen.",
-    "subtitle2": "Geben Sie einen beschreibenden Artikeltyp ein, um anzugeben, welcher Artikeltyp abgehoben werden soll, z \"Apparate\" oder \"Armaturen\". Sie können diese Artikeltypen zu einem späteren Zeitpunkt Systemen für den Start zuweisen.",
     "symbol": "Symbol",
     "description": "Bezeichnung",
     "itemType": "Artikeltyp",
@@ -465,7 +463,8 @@
       "totalLabor": "Gesamtarbeit",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
-      "sizeRequired": "Bitte geben Sie eine Größe ein"
+      "sizeRequired": "Bitte geben Sie eine Größe ein",
+      "pricePer": "Preis pro"
     },
     "footer": {
       "takeoffLabor": "Arbeitszeiten",
@@ -494,6 +493,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem":"Start-Artikel",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
@@ -687,6 +687,10 @@
     "stickyNoteText": "Geben Sie Ihren Hinweis ein"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "[Artikel hinzufügen]"
+    },
+    "cancelSearch": "Abbrechen",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",
