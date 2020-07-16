@@ -336,6 +336,15 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     }
   }
 
+  catalogSearchEnterClick() {
+    if (document.getElementsByClassName('ng-option-marked').length === 0) {
+      const createItemDiv = document.getElementById('createNewItemByCatalog');
+      if (createItemDiv) {
+        createItemDiv.click();
+      }
+    }
+  }
+
   createCustomItem(itemName: string, picklistId: string) {
     this.onCreateCustomItem.emit({ itemName: itemName, picklistId: picklistId });
   }
