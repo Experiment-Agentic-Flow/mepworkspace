@@ -1,12 +1,6 @@
 import { browser, by, element } from 'protractor/built';
 import { CommonGridsPage } from '../../../../../common/pages/common-grids.page';
 
-// export class GridColumns {
-//     static Description = "equipment";
-//     static Quantity = "quantity";
-//     static Cost = "cost";
-// }
-
 export enum UKGridColumns {
     Description = "equipment",
     Quantity = "quantity",

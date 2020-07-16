@@ -16,7 +16,7 @@ import { addTakeoffItem } from "../../../../../ticksheet/utils/upload-takeoff-it
 import { calculatedCrewRateData } from "../test-data/calculated-crew-rate-grid-data";
 
 describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.region, () => {
-  const estimateName = generateUniqueName('CalculatedCrewRateTests');
+  const estimateName = generateUniqueName('CalculatedCrewRateBasicTests');
   const systemsPage = new SystemsPage();
   const closeoutPage = new CloseoutPage();
   const closeoutLaborPage = new CloseoutLaborPage();
@@ -38,7 +38,6 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
         break;
     }
     await navigateToCloseoutPage();
