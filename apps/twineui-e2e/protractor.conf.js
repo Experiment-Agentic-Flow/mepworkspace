@@ -11,10 +11,10 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
-        // baseUrl:  'http://localhost:4200/'
-        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        username: 'poovinraj_rajan+auto@trimble.com',
+        password: 'Twine@987',
+        baseUrl:  'http://localhost:4200/'
+        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
@@ -243,10 +243,10 @@ exports.config = {
 
         /***************************** Manage Current View *****************************/
         
-        './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts'
+        // './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts'
 
         /***************************** Views *****************************/
 
@@ -254,6 +254,7 @@ exports.config = {
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
+        './src/**/specs/views/spec5-twine-view-default-sort-group-by-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
@@ -367,8 +368,8 @@ exports.config = {
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
-        // browser.get("http://localhost:4200/");
-        browser.get("https://dev-twine.trimbleplatform.ninja/");
+        browser.get("http://localhost:4200/");
+        // browser.get("https://dev-twine.trimbleplatform.ninja/");
         //  browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
