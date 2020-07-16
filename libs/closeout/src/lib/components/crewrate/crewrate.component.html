@@ -1,6 +1,6 @@
 <div class="center-grid">
   <div *transloco="let t; read:'closeout'">
-    <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
+    <dx-data-grid #gridContainerCrewRate id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled">
 
