@@ -8,6 +8,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule } from 'devextreme-angular';
 
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
+import { ContactDetailsComponent } from './contact-details/contact-details.component';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -18,17 +19,18 @@ export const contactsFeatureRoutes: Route[] = [
     ],
     canActivate: [
       ContactsFeatureGuard
-    ]
-    //TODO: add children paths here
-    // children: [
-    //   {
-    //     path: 'contacts/:id',
-
-    //   },
-    // ]
-
+    ],
+  },
+  {
+    path: 'details',
+    component: ContactDetailsComponent,
+    canActivate: [
+      ContactsFeatureGuard
+    ],    
   }
 ]
+
+
 
 @NgModule({
   imports: [
@@ -40,7 +42,8 @@ export const contactsFeatureRoutes: Route[] = [
     DxDataGridModule
   ],
   declarations: [
-    ContactsComponent
+    ContactsComponent,
+    ContactDetailsComponent
   ],
   providers: [
     ContactsFacade,
