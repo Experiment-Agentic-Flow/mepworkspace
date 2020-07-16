@@ -2,7 +2,7 @@ import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models
 
 export const environment = {
     isUnitTestEnvironment : false,
-    production : false,
+    production : true,
     showToasts: true,
     tpassUrl : "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl : "https://stg-hcui.trimbleplatform.ninja/login",
