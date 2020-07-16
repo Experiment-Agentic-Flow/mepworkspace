@@ -118,8 +118,16 @@ export class AttributeComponent implements OnInit {
 
     removeAttribute(event: MouseEvent) {
         this.removeAttributeEvent.emit(this.attribute.wbsType.id);
-        event.preventDefault();
-        event.stopPropagation();
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }
+
+    keyUpTrashcan(event: KeyboardEvent) {
+        if (event.code == "Enter" || event.code == "Space") {
+            this.removeAttribute(undefined);
+        }
     }
 
     keyUpAttribute(event: KeyboardEvent) {
@@ -132,6 +140,12 @@ export class AttributeComponent implements OnInit {
                         filterTextInput.focus();
                 }, 5);
             }
+        }
+    }
+
+    keyUpDropdownExpandCollapse(event: KeyboardEvent) {
+        if (event.code == "Enter" || event.code == "Space") {
+            this.dropdownVisible = !this.dropdownVisible;
         }
     }
 
