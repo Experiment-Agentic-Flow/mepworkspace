@@ -5,12 +5,12 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of, EMPTY } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { hot } from 'jasmine-marbles';
+import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguages } from '@hcworkspace/hcui/estimates/data-access';
 import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -61,7 +61,7 @@ describe('NewestimateComponent', () => {
     }
 
     const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
-      companySettings$: of(<any>{ region: 'US' })
+      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
     }
 
     const appSettingsConfig: ApplicationSettingsConfig = <any> {
@@ -116,7 +116,8 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
 
     const allEstimates = [est];
@@ -160,7 +161,8 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
 
     const allEstimates = [est];
@@ -211,7 +213,8 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
     const allEstimates = [est];
 
@@ -260,7 +263,8 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
 
     const allEstimates = [est];
@@ -315,7 +319,8 @@ describe('NewestimateComponent', () => {
       region: 'US',
       industry: 'Mechanical',
       status: draft,
-      isFinalPricingLoaded: false
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
     };
 
     const allEstimates = [est];
@@ -418,6 +423,19 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
+  });
+
+  it('should set Industry when creating component', () => {
+    const expected = 'Healthcare';
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ = cold('a', { a: { region: 'CA', industry: expected } });
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(appSettingsFacade.companySettings$).toBeObservable(hot('a', { a: { region: 'CA', industry: expected } }));
+    expect(component.industry).toEqual(expected);
   });
 
   it('should set Industry on Form Submit', () => {
@@ -1355,6 +1373,111 @@ describe('NewestimateComponent', () => {
 
       expect(LaborUnits.CHLabour).toEqual(component.estimateViewModel.laborUnits);
       expect(MeasurementSystem.MetricScale).toEqual(component.estimateViewModel.measurementSystem);
+    });
+
+    it('should set content language to de when CH Feature Flag is set on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'CH';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.isExistingEstimate = false;
+      component.localizationLanguage = 'de';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(ContentLanguages.DeChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+    });
+
+    it('should set content language to fr when localization language is fr and CH Feature Flag is set on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(true);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'CH';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.isExistingEstimate = false;
+      component.localizationLanguage = 'fr';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(ContentLanguages.FrChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+    });
+
+    it('should set content language to de when CH Feature Flag is disabled and region is CH on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCHLicense$ = of(false);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'CH';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.isExistingEstimate = false;
+      component.localizationLanguage = 'de';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(ContentLanguages.DeChContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+    });
+
+    it('should set content language to en when region is US on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'US';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(ContentLanguages.EnContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+    });
+
+    it('should set content language to en when region is UK on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'UK';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(ContentLanguages.EnContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
+    });
+
+    it('should set content language to en when region is CA on create estimate', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+
+      const fixture = TestBed.createComponent(NewestimateComponent);
+      const component = fixture.componentInstance;
+      component.region = 'CA';
+      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel.name = 'testName';
+      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
+      component.ngOnInit();
+
+      expect(ContentLanguages.EnContentLanguage).toEqual(component.estimateViewModel.contentLanguage);
     });
 
     it('should not show the "CH Labour" as an option when CH feature flag is disabled', () => {

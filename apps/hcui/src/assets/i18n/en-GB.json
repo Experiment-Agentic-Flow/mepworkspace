@@ -29,6 +29,7 @@
     "systems": "Systems",
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
+    "contentLanguage": "Content language",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -72,7 +73,9 @@
     "transferWonEstimate": "The estimate has been successfully transferred",
     "estimateTransferError": "The estimate has not been transferred",
     "estimateUpdated": "Estimate updated",
-    "estimateCreated": "Estimate created"
+    "estimateCreated": "Estimate created",
+    "languageGermanSwitzerland": "German (Switzerland)",
+    "languageFrenchSwitzerland": "French (Switzerland)"
   },
   "menu": {
     "drawings": "Drawings",
@@ -276,8 +279,6 @@
     "addScheduleItem": "Add a Schedule Item",
     "noItems": "No Items",
     "title": "Add items from schedules",
-    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
-    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
     "symbol": "Symbol",
     "description": "Description",
     "itemType": "Item Type",
@@ -462,7 +463,8 @@
       "totalLabor": "Total Labour",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
-      "sizeRequired": "Please enter a size"
+      "sizeRequired": "Please enter a size",
+      "pricePer": "Price Per"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
@@ -491,6 +493,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem":"Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -684,6 +687,10 @@
     "stickyNoteText": "Enter your note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "Add Item"
+    },
+    "cancelSearch": "Cancel",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",

@@ -6,16 +6,16 @@
       <dxi-validation-rule type="required" message="Size is required"></dxi-validation-rule>
     </dxi-item> -->
     <dxi-item dataField="sizeOne" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeOne' | transloco}"
-      [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }">
+      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }">
       <dxi-validation-rule type="required" message="{{'ticksheet.customItem.sizeRequired' | transloco}}"></dxi-validation-rule>
     </dxi-item>
     <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     <dxi-item dataField="sizeTwo" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeTwo' | transloco}" #sizeTwoDDL
-      [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged }">
+      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged, disabled: isSizeTwoDisabled }">
     </dxi-item>
     <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     <dxi-item dataField="sizeThree" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeThree' | transloco}"
-      #sizeThreeDDL [editorOptions]="{ items: sizeLov, placeholder: '', width:'90' }"></dxi-item>
+      #sizeThreeDDL [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', disabled: isSizeThreeDisabled }"></dxi-item>
     <div *transloco="let t; read:'ticksheet.customItem'">
       <dxi-item dataField="unitPrice" [label]="{text: t('price')}" editorType="dxNumberBox"
         [editorOptions]="{ format:{ style: 'currency', currency: currencySymbol$ | async, useGrouping: true}, placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }"

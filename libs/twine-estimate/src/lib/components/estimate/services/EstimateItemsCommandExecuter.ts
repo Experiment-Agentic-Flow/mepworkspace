@@ -174,10 +174,8 @@ export class EstimateItemsExecuter extends CommandExecuter {
     }
 
     public queryClipboardDelete(state: CommandState, arg?: any): boolean {
-
         return this._viewState.queryDeleteSelection();
     }
-
 
     public executeClipboardCopy(arg?: any): boolean {
         let actionCompleted = false;
@@ -187,7 +185,7 @@ export class EstimateItemsExecuter extends CommandExecuter {
             let estimate = vrm.viewRecParent as Estimate;
 
             let rows = this._viewState.grid.getSelectedRows();
-            if (rows) {
+            if (rows.length) {
                 rows.forEach(row => {
                     if (!ViewRow.isDummyRow(row) && ! (row instanceof ViewGroupRow)) {
                         let entity = row.dataItem as EstimatingEntity;
@@ -202,6 +200,10 @@ export class EstimateItemsExecuter extends CommandExecuter {
                         }
                     }
                 });
+            } else {
+                // No selected rows, but how about cells?
+                // TODO: Finish
+                //console.log("executeClipboardCopy", this._viewState.grid.getSelectedCells())
             }
 
             return actionCompleted;
@@ -285,5 +287,4 @@ export class EstimateItemsExecuter extends CommandExecuter {
     public queryClipboardPaste(state: CommandState, arg?: any): boolean {
         return this._clipboard.entities.length > 0;
     }
-
 }
