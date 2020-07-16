@@ -8,7 +8,7 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 
 const config: TwinePersistConfig = <any>{costLibraryURI : 'https://dev-costlibraryTest'};
 
-xdescribe(CostLibraryItemService.name, () => {
+describe(CostLibraryItemService.name, () => {
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule, HttpClientTestingModule],
     providers: [{ provide: TwinePersistConfigService, useFactory: () => config }]
