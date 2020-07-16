@@ -1,4 +1,4 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, DefaultFallbackStrategy } from '@ngneat/transloco';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -7,8 +7,8 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import moment = require('moment');
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import * as moment from 'moment';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
 import { Region, AuthState, McaaAuthDetails, Industry } from '@hcworkspace/data-models/estimate-models';
 import { AuthFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -52,6 +52,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
+  frenchContentLanguage: ContentLanguage = {key: 'fr-CH', displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland')};
+  germanContentLanguage: ContentLanguage = {key: 'de-CH', displayName: this.translocoService.translate('estimates.languageGermanSwitzerland')};
+  preselectedContentLanguage ='en';
+  contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
+  isContentLanguageSelectionDisabled = false;
+
   region: Region;
   industry: Industry;
 
@@ -74,7 +80,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       return value;
     },
     parser: (value) => {
-      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true);  return date.isValid() ? date.toDate() : '';
+      const date: moment.Moment = moment(value, "L, kk:mm", this.localizationLanguage, true); return date.isValid() ? date.toDate() : '';
     }
   };
 
@@ -97,10 +103,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
-
-      /// NOTE: Remove this hardcoded 'Mechanical' string here after fully wired-up to App Settings service ///
-      this.industry = companySettings.industry || 'Mechanical';
-
+      this.industry = companySettings.industry;
     });
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
@@ -113,7 +116,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           return true;
         }
         return false;
-
       }));
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
@@ -124,10 +126,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-            } else if(this.isCHLicense) {
-                this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
-              } else {
-                this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
+            } else if (this.isCHLicense) {
+              this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
+            } else {
+              this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
           }
         }
@@ -171,7 +173,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
-      } else if(this.isCHLicense) {
+      } else if (this.isCHLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.CHLabour;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
@@ -181,6 +183,24 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.spyCreateEstimatePopupVisible();
     this.spyEditEstimatePopupVisible();
+
+    // defoult the content language based on browser locale only when a new estimate is created
+    if (!this.isExistingEstimate) {
+
+      switch (this.localizationLanguage) {
+        case 'de':
+          this.preselectedContentLanguage = this.germanContentLanguage.key;
+          this.estimateViewModel.contentLanguage = this.germanContentLanguage.key;
+          break;
+        case 'fr':
+          this.preselectedContentLanguage = this.frenchContentLanguage.key;
+          this.estimateViewModel.contentLanguage = this.frenchContentLanguage.key;
+          break;
+      }
+    } else {
+      this.preselectedContentLanguage = this.estimateViewModelClone.contentLanguage;
+      this.isContentLanguageSelectionDisabled = true;
+    }
   }
 
   addDays(date, daysToAdd) {
@@ -243,9 +263,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
+
+
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
-
     this.setEstimateBasedOnRegion();
 
     if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
@@ -261,7 +282,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       if (this.estimateViewModel.estimateid) {
         this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
         // Convert empty string to null. Avoids dupe estimate ID bug where orig estimateid was empty string.
-        if ( this.estimateViewModel.estimateid === "" ) { this.estimateViewModel.estimateid = null; }
+        if (this.estimateViewModel.estimateid === "") { this.estimateViewModel.estimateid = null; }
       }
       if (this.estimateViewModel.name) {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();

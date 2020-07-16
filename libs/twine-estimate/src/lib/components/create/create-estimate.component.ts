@@ -199,9 +199,7 @@ export class EstimateValidator {
   //Assumption of project size field validation because its pretty similar to the project fields
   static validateProjectSizeKey(size: TextInputLogic, maxLength: number): boolean {
     if (size && size.hasChanges && size.value && size.value.length > 0) {
-      // Allow digits, commas, periods only
-      // TODO: LOC , and . for EU
-      if (size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
+      if (!TextInputValidator.isNumber(size.value)) {
         size.errorCode = "fieldMustBeNumeric";
         return false;
       }

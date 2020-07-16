@@ -29,6 +29,7 @@
     "systems": "Systèmes",
     "closeoutInfo": "Informations de clôture",
     "laborUnits": "Unités de main d'œuvre",
+    "contentLanguage": "Langue du contenu",
     "deleteEstimate": "Supprimer l'estimation",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
@@ -72,7 +73,9 @@
     "transferWonEstimate": "L'estimation a bien été transférée",
     "estimateTransferError": "L'estimation n'a pas été transférée",
     "estimateUpdated": "Estimation mise à jour",
-    "estimateCreated": "Estimation créée"
+    "estimateCreated": "Estimation créée",
+    "languageGermanSwitzerland": "Allemand (Suisse)",
+    "languageFrenchSwitzerland": "Français (Suisse)"
   },
   "menu": {
     "drawings": "Dessins",
@@ -276,8 +279,6 @@
     "addScheduleItem": "Ajouter un élément de schéma",
     "noItems": "Aucun élément",
     "title": "Ajouter des éléments depuis les schémas",
-    "subtitle1": "Ajoutez à la liste ci-dessous tous les éléments de votre installation, équipement et autres schémas pour les rendre disponibles pendant le lancement.",
-    "subtitle2": "Pour spécifier le type d'élément pour le lancement, entrez un type d'élément descriptif, tel que \"Équipement\" ou \"Appareils de plomberie\". Vous pourrez attribuer ces types d'éléments à des systèmes pour le lancement plus tard.",
     "symbol": "Symbole",
     "description": "Description",
     "itemType": "Type d'élément",
@@ -462,7 +463,8 @@
       "totalLabor": "Travail total",
       "discountMultiplier": "Multiplicateur de réduction",
       "netPrice": "Prix net",
-      "sizeRequired": "Veuillez entrer une taille"
+      "sizeRequired": "Veuillez entrer une taille",
+      "pricePer": "Prix par"
     },
     "footer": {
       "takeoffLabor": "Lancement des heures de travail",
@@ -491,6 +493,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem": "Éléments de lancement",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer une liste de dessins",
     "addTakeoffText": "Cliquez sur la toile pour ajouter la quantité ou le type d'élément à droite.",
@@ -684,6 +687,10 @@
     "stickyNoteText": "Entrer votre note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "[Ajouter un point]"
+    },
+    "cancelSearch": "Annuler",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
