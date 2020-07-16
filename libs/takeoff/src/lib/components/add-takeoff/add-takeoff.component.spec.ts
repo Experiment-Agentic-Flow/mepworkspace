@@ -470,4 +470,21 @@ describe('AddTakeoffComponent', () => {
     })
   });
 
+  it('should trigger click() on catalogSearchEnterclick()', ()=>{
+     const fixture = TestBed.createComponent(AddTakeoffComponent);
+     const component = fixture.componentInstance;
+     const emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
+     document.getElementsByClassName = jasmine.createSpy().and.returnValue(emptyNgOptionCollection);
+     const createCatalogDiv = document.createElement('div');
+     createCatalogDiv.click = jasmine.createSpy();
+     document.getElementById = jasmine.createSpy().and.returnValue(createCatalogDiv);
+
+     component.catalogSearchEnterClick();
+     fixture.detectChanges();
+
+     expect(document.getElementsByClassName).toHaveBeenCalled();
+     expect(document.getElementById).toHaveBeenCalledWith('createNewItemByCatalog');
+     expect(createCatalogDiv.click).toHaveBeenCalled();
+  });
+
 });

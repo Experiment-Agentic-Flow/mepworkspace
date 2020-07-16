@@ -170,7 +170,7 @@ describe('Content Search Effects', () => {
       actions$.next(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 2 }));
 
       // Assert
-      expect(dispatchedAction).toEqual(ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: 1, pageSize: 2, data: ['paged-result-1', 'paged-result-2'], totalCount: 3 }));
+      expect(dispatchedAction).toEqual(ContentSearchActions.loadPagedSearchResultsSuccess({ pageNumber: 1, data: ['paged-result-1', 'paged-result-2'], totalCount: 3 }));
     });
 
     it('should dispatch a failure action when there is an error while loading the paged results from the selected content provider', () => {
