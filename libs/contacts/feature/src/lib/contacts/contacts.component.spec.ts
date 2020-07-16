@@ -82,6 +82,5 @@ describe('ContactsComponent', () => {
       spyOn(router, 'navigate');
       component.createNew();
       expect(router.navigate).toHaveBeenCalled();
-  
     });
 });
