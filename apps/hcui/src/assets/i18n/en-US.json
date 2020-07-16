@@ -675,6 +675,12 @@
     "company":"Company",
     "name":"Name",
     "email":"Email",
-    "category":"Category"
+    "category":"Category",
+    "details":"Details",
+    "createNewContact":"Create New Contact",
+    "firstName":"First Name",
+    "lastName":"Last Name",
+    "create":"Create",
+    "cancel":"Cancel"
   }
 }

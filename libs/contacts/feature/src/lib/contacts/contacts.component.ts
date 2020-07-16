@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 
 
 @Component({
-  selector: 'hcworkspace-contacts',
+  selector: 'mep-contacts',
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss']
 })
@@ -24,6 +24,6 @@ export class ContactsComponent implements OnInit {
   }
 
   createNew() {
-    this.router.navigate(['contacts/details']);
+    this.router.navigate(['contacts/create']);
   }
 }

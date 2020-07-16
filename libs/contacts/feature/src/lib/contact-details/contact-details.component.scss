@@ -1,0 +1,52 @@
+@import 'libs/ui-common/src/lib/styles/colors.scss';
+
+#contactContainer{
+    background-color: #F9F9FB;
+    width: 376px;
+}
+
+#pageTitle{
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+  
+#wrapper{
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+
+#contactForm{
+  width: 344px;
+}
+  
+#formTitle{
+  margin-bottom: 8px; 
+}
+  
+.form-control{
+  width: 344px;
+  height: 32px;
+  margin-bottom: 2px;
+  font-size: 12px;
+  color: $col_trimble_gray;
+
+  &:focus{
+    border-bottom: 1px solid $col_gray_1;
+  }
+}
+  
+.form-control-half{
+  width: 164px;
+}
+  
+.form-buttons{
+  margin-top: 8px;
+}
+
+.form-button { 
+  height: 32px; 
+}
+
+#cancelButton{
+  margin-right: 8px;
+}

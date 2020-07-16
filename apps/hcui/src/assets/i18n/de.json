@@ -676,6 +676,12 @@
     "company":"Unternehmen",
     "name":"Name",
     "email":"Email",
-    "category":"Kategorie"
+    "category":"Kategorie",
+    "details":"Details",
+    "createNewContact":"Neuen Kontakt Erstellen",
+    "firstName":"Vorname",
+    "lastName":"Nachname",
+    "create":"Erstellen",
+    "cancel":"Abbrechen"
   }
 }
