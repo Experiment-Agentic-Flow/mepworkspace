@@ -11,7 +11,7 @@
   class="dropdown" 
   tabindex="0" 
   (focus)="input?.focus()"
-  (blurbranch)="dropdownSource.selectedItem || dropdownSource.select(findMatch.bind(this)) ; leaving = true"
+  (blurbranch)="dropdownSource.selectedItem || dropdownSource.onBlur() ; leaving = true"
   jquery-event-to-dom-event="hide.bs.dropdown"
   (hide.bs.dropdown)="leaving ? !(leaving = false) : false">
   <!-- Data source used to get suggestions for wbs type adds. -->
