@@ -1507,16 +1507,54 @@ describe('Priced items component', () => {
       expect(fixture.componentInstance.loadState()).toBeUndefined();
     });
 
-    it('loadState should return parsed object from state', () => {
+    it('loadState should return null if pricePer colummn isnt in state', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
 
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('{ "otherState": "other" }');
+      const returnedState = `{ 
+        "otherState": "other",
+        "columns": [
+          {
+            "name": "otherColumn"
+          }
+        ] 
+      }`
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);
       fixture.componentInstance.loadState();
 
-      expect(fixture.componentInstance.loadState()).toEqual({ otherState: 'other' });
+      expect(fixture.componentInstance.loadState()).toEqual(null);
+    });
+
+
+    it('loadState should return parsed object from state if pricePer colummn already exists in state', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+
+      const returnedState = `{ 
+        "otherState": "other",
+        "columns": [
+          {
+            "name": "pricePer"
+          }
+        ] 
+      }`
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);
+      fixture.componentInstance.loadState();
+
+      expect(fixture.componentInstance.loadState()).toEqual({ 
+        otherState: "other",
+        columns: [
+          {
+            name: "pricePer"
+          }
+        ] 
+      });
     });
 
     it('loadState should return call getItem with the correct key', () => {
