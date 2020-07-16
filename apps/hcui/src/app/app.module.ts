@@ -84,6 +84,8 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
+import { StateService as ContactsStateServiceInterface} from  '@hcworkspace/contacts/feature';
+import { ContactsStateService } from './module-services/contacts-state.service';
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -106,6 +108,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
+    { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},

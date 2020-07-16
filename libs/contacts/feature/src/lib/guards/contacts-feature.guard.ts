@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, UrlTree, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { switchMap } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ContactsFeatureGuard implements CanActivate {
-  constructor(private licenseFacade: LicenseFacade, private router: Router){}
+  constructor(private stateService: StateService, private router: Router){}
 
   buildTree(): Observable<UrlTree> {
     const url = 'estimates';
@@ -17,7 +17,7 @@ export class ContactsFeatureGuard implements CanActivate {
   }
 
   canActivate(): Observable<boolean | UrlTree> {
-    return this.licenseFacade.featureContacts$.pipe(
+    return this.stateService.featureContacts$.pipe(
       switchMap((hasFeature) => {
         return hasFeature ? of(true) : this.buildTree();
       })
