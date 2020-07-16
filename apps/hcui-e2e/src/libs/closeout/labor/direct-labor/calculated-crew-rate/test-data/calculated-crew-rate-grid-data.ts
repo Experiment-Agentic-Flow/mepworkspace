@@ -27,9 +27,9 @@ export const calculatedCrewRateData = {
     },
     "USData":{
         AverageRatePerManHour: '67.48',     // ((quantity1 * total1) + (quantity2 * total2) + (quantity3 * total3))/(quantity1+quantity2+quantity3)
-        TotalHours: '11.085',
-        TotalLaborCost: '748.02',       // = avereageRatePerManHour * totalHours
-        ProjectTotal: '2,294.02'
+        TotalHours: '8.700',
+        TotalLaborCost: '587.08',       // = avereageRatePerManHour * totalHours
+        ProjectTotal: '1,850.03'
     },
 
     "UKData1": {
