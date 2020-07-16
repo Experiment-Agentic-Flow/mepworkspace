@@ -28,23 +28,19 @@ describe('ContactsFeatureGuard', () => {
     contactsFeatureGuard = TestBed.get(ContactsFeatureGuard);
   });
 
-  it('should inject the guard', inject([ContactsFeatureGuard], (guard: ContactsFeatureGuard) => {
-    expect(guard).toBeTruthy();
-  }));
-
   it('should build a tree', async () => {
     const tree = await readFirst(contactsFeatureGuard.buildTree());
     expect(tree).toBeTruthy();
   });
 
-  it('should activate', async () => {
+  it('should activate if the feature flag is set to true', async () => {
     const testFacade = TestBed.get(LicenseFacade);
     spyOnProperty(testFacade, 'featureContacts$').and.returnValue(cold('a|', { a: true }));
     const expected$ = cold('d|', { d: true });
     expect(contactsFeatureGuard.canActivate()).toBeObservable(expected$);
   });
 
-  it('should not activate', async () => {
+  it('should not activate if the feature flag is set to false', async () => {
     const testFacade = TestBed.get(LicenseFacade);
     spyOnProperty(testFacade, 'featureContacts$').and.returnValue(cold('a|', { a: false }));
 
