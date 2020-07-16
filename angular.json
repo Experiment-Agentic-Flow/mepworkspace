@@ -3530,6 +3530,12 @@
           "configurations": {
             "production": {
               "devServerTarget": "systemmanager:serve:production"
+            },
+            "dev": {
+              "devServerTarget": "productselector:serve:dev"
+            },
+            "stg": {
+              "devServerTarget": "productselector:serve:stg"
             }
           }
         },
