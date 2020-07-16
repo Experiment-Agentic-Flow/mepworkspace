@@ -129,5 +129,25 @@ describe('RestFeatureService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.featureFlagURI + '/flags/listavailable');
     });
+
+    it('should return an observable that emits the result.', () => {
+      const service: MepFeatureService = TestBed.get(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+
+      service.fetchFeatureFlags();
+
+      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
+
+      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag'];
+      testRequest.flush(expectedFeatureFlags);
+
+      const emits = [];
+      service.featureFlagsAcquired$.subscribe(featureFlagsAcquired => emits.push(featureFlagsAcquired));
+      service.mepFeatureFlags$.subscribe(featureFlag => emits.push(featureFlag));
+
+      expect(emits[0]).toEqual(true);
+      expect(emits[1]).toEqual(['UKFeatureFlag, USFeatureFlag']);
+    });
   });
 });
