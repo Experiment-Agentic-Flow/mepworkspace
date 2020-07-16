@@ -1,9 +1,9 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { ContactsFeatureGuard } from './contacts-feature.guard';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { readFirst, cold } from '@nrwl/nx/testing';
+import { StateService } from '../application-services/state.service';
 
 describe('ContactsFeatureGuard', () => {
   let contactsFeatureGuard: ContactsFeatureGuard;
@@ -14,14 +14,14 @@ describe('ContactsFeatureGuard', () => {
     }
   }
 
-  const licenseFacade = <any>{
+  const stateServiceStub = <any>{
     get featureContacts$() { return; },
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ContactsFeatureGuard,
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useClass: RouterStub }
       ]
     });
@@ -34,15 +34,15 @@ describe('ContactsFeatureGuard', () => {
   });
 
   it('should activate if the feature flag is set to true', async () => {
-    const testFacade = TestBed.get(LicenseFacade);
-    spyOnProperty(testFacade, 'featureContacts$').and.returnValue(cold('a|', { a: true }));
+    const stateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'featureContacts$').and.returnValue(cold('a|', { a: true }));
     const expected$ = cold('d|', { d: true });
     expect(contactsFeatureGuard.canActivate()).toBeObservable(expected$);
   });
 
   it('should not activate if the feature flag is set to false', async () => {
-    const testFacade = TestBed.get(LicenseFacade);
-    spyOnProperty(testFacade, 'featureContacts$').and.returnValue(cold('a|', { a: false }));
+    const stateService = TestBed.get(StateService);
+    spyOnProperty(stateService, 'featureContacts$').and.returnValue(cold('a|', { a: false }));
 
     const expected$ = cold('d|', { d: 'TEST' });
     spyOn(contactsFeatureGuard, 'buildTree').and.callFake(() => expected$);
