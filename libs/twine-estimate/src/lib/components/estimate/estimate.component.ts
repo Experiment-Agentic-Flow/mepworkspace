@@ -71,7 +71,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   createPanelTitle: string;
   isCreatePanelViewMode: boolean = false;
   clientInfo: { clientType: number; clientId: string; clientName: string };
-
+  keepSidePanelOpen : boolean = false;
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
@@ -482,6 +482,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.allViewSortInfo = this.viewState.sorts;
 
           this.panelToolbarItems[2].disabled = view.name == ViewInfoKeys.Takeoff;
+          //Added below changes to load Chips for default sort/group
+          let viewSortInfoList= new EditingViewSortInfo();
+          this.allViewSortInfo.map(x=>{
+            viewSortInfoList = EditingViewSortInfo.fromViewSortInfo(x);
+            this.displayViewSortInfoChip(viewSortInfoList);
+          });
+          
 
           // For MEPTW-1824, uncomment to see the difference
           /*if (view.name != "empty") {
@@ -754,6 +761,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     } else {
       this.transition.updateMepEstimatePayload();
     }
+  }
+
+  restrictSidePanelClosing(event){
+    this.keepSidePanelOpen = event;
   }
 }
 
