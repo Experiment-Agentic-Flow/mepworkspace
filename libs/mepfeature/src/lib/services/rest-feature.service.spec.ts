@@ -50,7 +50,7 @@ describe('RestFeatureService', () => {
   });
 
   describe('getFeatureFlagsByGroup()', () => {
-    it('should call getFeatureFlagsByGroup() and httpClient get with correct URL.', () => {
+    it('should call httpClient GET with correct URL', () => {
       const service: MepFeatureService = TestBed.get(MepFeatureService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -114,6 +114,40 @@ describe('RestFeatureService', () => {
         `Request feature flags based on region failed: ${expectedError}`,
         'error'
       );
+    });
+  });
+
+  describe('requestFeatureFlags()', async () => {
+    it('should call httpClient GET with correct URL', () => {
+      const service: MepFeatureService = TestBed.get(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+      service.fetchFeatureFlags();
+
+      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.featureFlagURI + '/flags/listavailable');
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: MepFeatureService = TestBed.get(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+
+      service.fetchFeatureFlags();
+
+      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
+
+      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag'];
+      testRequest.flush(expectedFeatureFlags);
+
+      const emits = [];
+      service.featureFlagsAcquired$.subscribe(featureFlagsAcquired => emits.push(featureFlagsAcquired));
+      service.mepFeatureFlags$.subscribe(featureFlag => emits.push(featureFlag));
+
+      expect(emits[0]).toEqual(true);
+      expect(emits[1]).toEqual(['UKFeatureFlag, USFeatureFlag']);
     });
   });
 });
