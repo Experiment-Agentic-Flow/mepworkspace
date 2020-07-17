@@ -463,7 +463,8 @@
       "totalLabor": "Travail total",
       "discountMultiplier": "Multiplicateur de réduction",
       "netPrice": "Prix net",
-      "sizeRequired": "Veuillez entrer une taille"
+      "sizeRequired": "Veuillez entrer une taille",
+      "pricePer": "Prix par"
     },
     "footer": {
       "takeoffLabor": "Lancement des heures de travail",
@@ -492,6 +493,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem": "Éléments de lancement",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer une liste de dessins",
     "addTakeoffText": "Cliquez sur la toile pour ajouter la quantité ou le type d'élément à droite.",
@@ -685,6 +687,9 @@
     "stickyNoteText": "Entrer votre note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "[Ajouter un point]"
+    },
     "cancelSearch": "Annuler",
     "defaultComponents": {
       "searchBar": {

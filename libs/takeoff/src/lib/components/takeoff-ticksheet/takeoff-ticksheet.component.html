@@ -159,51 +159,23 @@
                 </dxi-column>
                 <dxi-column dataField="version" [visible]="false"></dxi-column>
                 <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
-                <dxi-column dataField="flatId" [caption]="t('grid.picklist')" [setCellValue]="setMaterialValue"
-                  cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'"
-                  [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? (isUKLicense ? '90' : '140') : null">
-                  <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-                  <div style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
-                    *dxTemplate="let sys of 'systemsTemplate'">
+                <dxi-column
+                  dataField="flatId"
+                  [caption]="t('grid.picklist')"
+                  [setCellValue]="setMaterialValue"
+                  cellTemplate="systemsTemplate"
+                  [minWidth]="!enableOST ? '235' : ''"
+                  [allowEditing]="false"
+                  [width]="enableOST ? (isUKLicense ? '90' : '140') : null"
+                >
+                  <div
+                    style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
+                    *dxTemplate="let sys of 'systemsTemplate'"
+                  >
                     <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
                     <div style="display:inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
                       {{ sys.data.picklistName }}
                     </div>
-                  </div>
-            
-                  <div *dxTemplate="let sys of 'systemsEditTemplate'">
-                    <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250" [dataSource]="groupedSystems"
-                      [value]="sys.data.flatId" valueExpr="id" [grouped]="true" displayExpr="name"
-                      [readOnly]="sys.data.quantity > 0" groupTemplate="group" itemTemplate="item" fieldTemplate="field"
-                      (onContentReady)="onSysSelContentReady($event, sys)"
-                      (onValueChanged)="systemChanged($event, sys, sys.setValue)">
-                      >
-                      <!--sys.setValue sets the materialId column value!!-->
-            
-                      <!-- edit mode primary field -->
-                      <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
-                        <div *ngIf="data">
-                          <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
-                          <div title="{{ data.picklistName + '-' + data.systemName }}">
-                            {{ data.picklistName }}
-                          </div>
-                        </div>
-                        <i class="fas fa-caret-down fa-lg"></i>
-                        <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
-                        <!--dummy textbox is required here for dx requirement-->
-                      </div>
-                      <!-- group section header -->
-                      <div *dxTemplate="let data of 'group'">
-                        <i [ngStyle]="{ color: data.items[0].color }" class="fas fa-circle"></i> &nbsp;
-                        <span [ngStyle]="{ color: data.items[0].color }">{{ data.key }}</span>
-                      </div>
-                      <!-- individual list item-->
-                      <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
-                        <div title="{{ data.picklistName + '-' + data.systemName }}" style="display:inline-block">
-                          {{ data.picklistName }}
-                        </div>
-                      </div>
-                    </dx-select-box>
                   </div>
                 </dxi-column>
             
@@ -225,32 +197,18 @@
                     </ng-select>
                   </div>
                 </dxi-column>
-            
-                <dxi-column dataField="itemId" [caption]="t('grid.itemDescription')" [setCellValue]="setItemValue"
-                  cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'"
-                  [width]="enableOST ? (isUKLicense ? '110' : '150') : null">
-                  <dxi-validation-rule type="required" message=""></dxi-validation-rule>
+
+                <dxi-column
+                  dataField="itemId"
+                  [caption]="t('grid.itemDescription')"
+                  [setCellValue]="setItemValue"
+                  cellTemplate="fooTemplate"
+                  [allowEditing]="false"
+                  [width]="enableOST ? (isUKLicense ? '110' : '150') : null"
+                >
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
                     <!-- READ ONLY -->
                     <label title="{{ pkp.data.itemName }}">{{ pkp.data.itemName }}</label>
-                  </div>
-                  <div *dxTemplate="let ekp of 'fooEditTemplate'">
-                    <ng-select class="ticksheetItemSelect" [disabled]="ekp.data.quantity > 0" #groupedItemsSelectBox
-                      [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId" groupBy="product"
-                      [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid"
-                      (change)="takeoffItemChanged($event, ekp, ekp.setValue)" [placeholder]="t('enterItem')"
-                      [searchFn]="itemCustomSearch" (keydown.enter)="itemSearchEnterClick()">
-                      <ng-template ng-option-tmp let-item="item">
-                        {{ item.itemName }}
-                      </ng-template>
-                      <ng-template ng-footer-tmp let-search="searchTerm">
-                        <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
-                        <div class="ng-tag-label" id="createNewItemDiv"
-                          (click)="createCustomItem(search || '', ekp.data.picklistId)">
-                          {{t('searchAndCreateItem')}}<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
-                        </div>
-                      </ng-template>
-                    </ng-select>
                   </div>
                 </dxi-column>
                 <dxi-column dataField="sizeId" [caption]="t('grid.size')" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
@@ -323,38 +281,41 @@
                   </dxi-column>
             
                 </div>
-            
-                <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold"
-                  [allowEditing]="false" headerCellTemplate="unitLaborHeader">
+
+                <dxi-column [caption]="t('grid.pricePer')" [calculateCellValue]="getPricePerValue">
                 </dxi-column>
-            
+
+                <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
+                  headerCellTemplate="unitLaborHeader">
+                </dxi-column>
+
                 <dxi-column dataField="unitLaborChanged" [visible]="false">
                 </dxi-column>
-            
+
                 <div *featureToggle="'TruEst_Takeoff_FullPricing'">
-                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false"
-                    headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate">
+                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                    cellTemplate="ptTemplate">
                     <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
                       [attr.data-test-field]="mkc.column.dataField">
                       <label> {{ formatTotalValue(mkc.data.netPrice, mkc.data.quantity, 2)}} </label>
                     </div>
                   </dxi-column>
                 </div>
-            
+
                 <div *featureToggleWhenDisabled="'TruEst_Takeoff_FullPricing'">
-            
-                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false"
-                    headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate">
+
+                  <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                    cellTemplate="ptTemplate">
                     <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
                       [attr.data-test-field]="mkc.column.dataField">
                       <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
                     </div>
                   </dxi-column>
-            
+
                 </div>
-            
-                <dxi-column dataField="laborTotal" [visible]="!enableOST" [allowEditing]="false"
-                  headerCellTemplate="laborTotalHeader" cellTemplate="ltTemplate">
+
+                <dxi-column dataField="laborTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="laborTotalHeader"
+                  cellTemplate="ltTemplate">
                   <div style="text-align: right;" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
                     [attr.data-test-field]="mkc.column.dataField">
                     <label> {{ formatTotalValue(mkc.data.unitLabor, mkc.data.quantity, 3) }} </label>
@@ -415,9 +376,13 @@
                   [attr.data-test-field]="cell.column.dataField">
                   {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
                 </div>
-            
-                <div *dxTemplate="let cell of 'precisionThreeCellBold'" [attr.data-test-row]="cell.rowIndex"
-                  [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
+
+               <div
+                  *dxTemplate="let cell of 'precisionThreeCellBold'"
+                  [attr.data-test-row]="cell.rowIndex"
+                  [attr.data-test-field]="cell.column.dataField"
+                  [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}"
+                >
                   {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
                 </div>
             
@@ -556,10 +521,10 @@
   <dx-popup *featureToggle="'TruEst_ContentSearch'"
     id="contentSearchNewModal"
     [width]="1050"
-    [height]="678"
+    [height]="590"
     [showTitle]="true"
     titleTemplate="searchTitle"
-    [resizeEnabled]="true"
+    [resizeEnabled]="false"
     [shading]="true"
     [dragEnabled]="true"
     [visible]="isSearchVisible$ | async"
@@ -574,7 +539,9 @@
           <mep-content-search data-test="new-content-search" *ngIf="isSearchVisible$ | async"></mep-content-search>
         </div>
         <div class="content-footer">
-          <dx-button class="content-footer-button" text="{{ 'contentSearch.cancelSearch' | transloco }}" id="btnCancel" (onClick)="onCancelContentSearch()"></dx-button>
+          <button class="btn btn-secondary --small cancel-button" id="btnCancel" (click)="onCancelContentSearch()">
+            {{ 'contentSearch.cancelSearch' | transloco }}
+          </button>
         </div>
       </div>
     </div>
