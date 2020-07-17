@@ -7,13 +7,13 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
-import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled, TakeoffSaved, TakeoffSaveError } from './takeoff.actions';
-import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
+import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled, TakeoffSaved, TakeoffSaveError, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, NewLuckinsTakeoffItemAdded, UniqueLuckinsTakeoffItemsLoaded, TakeoffLoadError } from './takeoff.actions';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '@hcworkspace/canvas';
 import { TakeoffDataModel, TakeoffView, TakeoffViewModel, AuditTrailRecord, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY,
-  CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+  CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore } from '@ngrx/store/testing';
 
 describe('TakeoffEffects', () => {
@@ -39,7 +39,8 @@ describe('TakeoffEffects', () => {
 
   const takeoffServiceStub: TakeoffService = <any>{
     saveTakeoffRecords() { return of() },
-    getAllTakeoffRecordsByDrawingId() { return of(takeoffViewMock) }
+    getAllTakeoffRecordsByDrawingId() { return of(takeoffViewMock) },
+    getUniqueTakeoffForUkEstimate() { }
   };
 
   const initialState = {
@@ -47,15 +48,19 @@ describe('TakeoffEffects', () => {
       list: [
         <any>{ itemId: 'item1', groupOrder: 2,  primaryPayload: null, secondaryPayload: null }
       ],
-      auditTrail: [ <any>{ id: 'item1'} ]
+      auditTrail: [ <any>{ id: 'item1'} ],
+      uniqueLuckinsTakeoffItems: [
+        { fittingEntryId: '222', unitPrice: 1.5, unitLabor: 0.5 },
+        { fittingEntryId: '236', unitPrice: 2.1, unitLabor: 3 }
+      ]
     },
     estimates: {
       selectedId: 'item1'
     }
   };
 
-  beforeEach(() => {
 
+  beforeEach(() => {
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},
       loadUserLogs() {},
@@ -206,6 +211,45 @@ describe('TakeoffEffects', () => {
           a: new TakeoffSaveError('error!')
         })
       );
+    });
+  });
+
+  describe('getTakeoffList$', () => {
+    it('should return a TakeoffListLoaded action with the payload that include a takeoff list', () => {
+      const takeoffService = TestBed.get(TakeoffService);
+
+      const uniqueLuckinsTakeoffItems = [{ fittingEntryId: '123', unitPrice: 1, unitLabor: 1 },
+                        { fittingEntryId: '345', unitPrice: 2, unitLabor: 0} ];
+
+      const takeoffListResponse = cold('a', { a: uniqueLuckinsTakeoffItems });
+      spyOn(takeoffService, 'getUniqueTakeoffForUkEstimate').and.returnValue(takeoffListResponse);
+
+      actions$ = hot('-a', { a: new LoadUniqueLuckinsTakeoffItems('estimate-id') });
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.getUniqueLuckinsTakeoffItems$).toBeObservable(hot('-a', { a: new UniqueLuckinsTakeoffItemsLoaded(uniqueLuckinsTakeoffItems) }));
+    });
+
+    it('should emit an ApiErrorEstimates when an error occurs', () => {
+      actions$ = hot('a', { a: new LoadUniqueLuckinsTakeoffItems(<any>{}) });
+
+      const takeoffService = TestBed.get(TakeoffService);
+      spyOn(takeoffService, 'getUniqueTakeoffForUkEstimate').and.returnValue(cold('#', {}, 'error!'));
+
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.getUniqueLuckinsTakeoffItems$).toBeObservable(hot('a', { a: new TakeoffLoadError('error!') }));
+    });
+  });
+
+  describe('addNewTakeoffItem$', () => {
+    it('should return a NewTakeoffItemAdded action with the payload that include a takeoff item', () => {
+      const takeoffLuckinsItem: UniqueTakeoffs = { fittingEntryId: '1235', unitPrice: 1, unitLabor: 1 };
+
+      actions$ = hot('-a', { a: new AddNewLuckinsTakeoffItem(takeoffLuckinsItem) });
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.addNewTakeoffItem$).toBeObservable(hot('-a', { a: new NewLuckinsTakeoffItemAdded(takeoffLuckinsItem) }));
     });
   });
 
