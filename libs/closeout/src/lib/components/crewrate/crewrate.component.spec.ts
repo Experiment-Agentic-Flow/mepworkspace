@@ -6,9 +6,10 @@ import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { By } from '@angular/platform-browser';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
@@ -16,13 +17,12 @@ describe('CrewrateComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
 
   const dummyPayload: LaborPayloadModel = {
-
     id: 'a',
     estimateId: '',
     rateType: 0,
     crewItemList: [],
     indirectLaborCrewItemList: [],
-    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
+    blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
     directLaborCostTotal: 0,
@@ -34,11 +34,11 @@ describe('CrewrateComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
-  }
+  };
 
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) {}
+    LaborLandingShow(x: boolean) { }
   };
 
   const featureToggleData: any = {
@@ -46,7 +46,7 @@ describe('CrewrateComponent', () => {
     TruEst_SwissLicense: false
   };
 
-  const licenseFacadeStub = <any> {
+  const licenseFacadeStub = <any>{
     get featureFlagData$() {
       return of(featureToggleData);
     }
@@ -54,28 +54,20 @@ describe('CrewrateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CrewrateComponent,
-        MockComponent(SwitchRateComponent)
-       ],
-       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+      declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-    })
-    .compileComponents();
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CrewrateComponent);
     component = fixture.componentInstance;
-    component.dataGrid = <any> {
-      instance: {
-        columnOption: jasmine.createSpy('columnOption')
-      }
-    }
-    component.getValidValue = (value: any) => 42;
+    component.getValidValue = () => 42;
     fixture.detectChanges();
   });
 
@@ -83,57 +75,69 @@ describe('CrewrateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
-  it('should update correct field with dataSourceUpdating', () => {
+  it('should update correct field when datasource is updated', () => {
     const dummyCrewList: LaborCrewItemModel = {
-      id: "1",
-      description: "",
+      id: '1',
+      description: '',
       quantity: 0,
       cost: 0,
       burden: 0,
       fringe: 0,
       total: 0,
       delete: false
-    }
+    };
 
     dummyPayload.crewItemList = [dummyCrewList];
     component.updatedLaborPayload = dummyPayload;
     spyOn(component.saveLabor, 'emit');
 
-    component.dataSourceUpdating("1", {'description': 'newDescription'});
+    component.dataSource.store().update('1', { description: 'newDescription' });
     expect(dummyPayload.crewItemList[0].description).toEqual('newDescription');
 
-    component.dataSourceUpdating("1", {'quantity': 27});
+    component.dataSource.store().update('1', { quantity: 27 });
     expect(dummyPayload.crewItemList[0].quantity).toEqual(27);
 
-    component.dataSourceUpdating("1", {'cost': 65});
+    component.dataSource.store().update('1', { cost: 65 });
     expect(dummyPayload.crewItemList[0].cost).toEqual(65);
 
-    component.dataSourceUpdating("1", {'burden': 17});
+    component.dataSource.store().update('1', { burden: 17 });
     expect(dummyPayload.crewItemList[0].burden).toEqual(17);
 
-    component.dataSourceUpdating("1", {'fringe': 1.9});
+    component.dataSource.store().update('1', { fringe: 1.9 });
     expect(dummyPayload.crewItemList[0].fringe).toEqual(1.9);
 
     expect(component.updatedLaborPayload.rateType).toEqual(LaborRateType.Crew);
     expect(component.saveLabor.emit).toHaveBeenCalledTimes(5);
   });
 
-  it('should change cell background with onCellPrepared call', () => {
-    var fakeEl = {
-      rowType: 'data',
-      column: { dataField : 'total'},
-      cellElement: {bgColor: '#000000'}
-    };
+  describe('onCellPrepared', () => {
+    it('should change cell background with onCellPrepared call', () => {
+      const fakeEl = {
+        rowType: 'data',
+        column: { dataField: 'total' },
+        cellElement: { bgColor: '#000000' }
+      };
 
-    component.onCellPrepared(fakeEl);
-    expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+      component.onCellPrepared(fakeEl);
+      expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+    });
+
+    it('should not change cell background with onCellPrepared call', () => {
+      const fakeEl = {
+        rowType: 'data',
+        column: { dataField: 'fringe' },
+        cellElement: { bgColor: '#000000' }
+      };
+
+      component.onCellPrepared(fakeEl);
+      expect(fakeEl.cellElement.bgColor).toEqual('#000000');
+    });
   });
 
   it('should add function to element with onEditorPreparing call', () => {
     const fakeEl = {
       parentType: 'dataRow',
-      editorOptions: {onFocusIn: null}
+      editorOptions: { onFocusIn: null }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -143,7 +147,7 @@ describe('CrewrateComponent', () => {
   it('should not add function to element with onEditorPreparing call', () => {
     const fakeEl = {
       parentType: 'invalid',
-      editorOptions: {onFocusIn: null}
+      editorOptions: { onFocusIn: null }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -156,23 +160,22 @@ describe('CrewrateComponent', () => {
     mockEl.className = 'dx-texteditor-input';
     mockEl.value = 'testword';
     mockParentEl.appendChild(mockEl);
-    spyOn(mockEl, 'select');
 
     const fakeEl = {
       parentType: 'dataRow',
-      editorOptions: {onFocusIn: mockParentEl}
+      editorOptions: { onFocusIn: (args: any) => {} }
     };
 
     component.onEditorPreparing(fakeEl);
-    expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
-    expect(mockEl.selectionStart).toEqual(8);
+    fakeEl.editorOptions.onFocusIn({ element: mockParentEl });
+    expect(mockEl.selectionStart).toEqual(0);
     expect(mockEl.selectionEnd).toEqual(8);
   });
 
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
     const fakeEvent = {
       event: {
-        keyCode : 14, // Random number not 46 (46 is delete)
+        keyCode: 14, // Random number not 46 (46 is delete)
         preventDefault: function() {}
       }
     };
@@ -185,60 +188,108 @@ describe('CrewrateComponent', () => {
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should hide "Burden" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
+  describe('check columns', () => {
+    describe('UK License', () => {
+      it('shoud check no. of visible columns', () => {
+        const columns = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .filter(c => c.visible !== false);
+
+        expect(columns.length).toEqual(3);
+      });
+
+      it('should hide "Burden" column', () => {
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'burden');
+
+        expect(column.visible).toBeFalsy();
+      });
+
+      it('should hide "Fringe" column', () => {
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'fringe');
+
+        expect(column.visible).toBeFalsy();
+      });
+
+      it('should hide "Total" column', () => {
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'total');
+
+        expect(column.visible).toBeFalsy();
+      });
     });
 
-    it('should hide "Fringe" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    describe('CH License', () => {
+      it('shoud check no. of visible columns', () => {
+        const licenseFacade = TestBed.get(LicenseFacade);
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+          of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
+        );
+
+        fixture = TestBed.createComponent(CrewrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const columns = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .filter(c => c.visible !== false);
+
+        expect(columns.length).toEqual(5);
+      });
+
+      it('should hide "Fringe" column', () => {
+        const licenseFacade = TestBed.get(LicenseFacade);
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+          of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
+        );
+
+        fixture = TestBed.createComponent(CrewrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'fringe');
+
+        expect(column.visible).toBeFalsy();
+      });
     });
 
-    it('should hide "Total" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("total", "visible", false);
-    });
+    describe('US License', () => {
+      it('shoud check no. of visible columns', () => {
+        const licenseFacade = TestBed.get(LicenseFacade);
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+          of({ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        );
 
-    it('should display "Burden" and "Fringe" columns for US license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: false, TruEst_UKLicense: false }));
+        fixture = TestBed.createComponent(CrewrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      fixture = TestBed.createComponent(CrewrateComponent);
-      component = fixture.componentInstance;
-      component.dataGrid = <any> {
-        instance: {
-          columnOption: jasmine.createSpy('columnOption')
-        }
-      };
-      fixture.detectChanges();
+        const columns = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .filter(c => c.visible !== false);
 
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
-    });
-
-    it('should hide "Fringe" column for CH license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: true, TruEst_UKLicense: false }));
-
-      fixture = TestBed.createComponent(CrewrateComponent);
-      component = fixture.componentInstance;
-      component.dataGrid = <any> {
-        instance: {
-          columnOption: jasmine.createSpy('columnOption')
-        }
-      };
-      fixture.detectChanges();
-
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+        expect(columns.length).toEqual(6);
+      });
     });
   });
 
   it('ensureValidCost() should call getValidValue() and set cost', () => {
     // Arrange
     const newValue = 42;
-    const mockData = { cost: -1 }
+    const mockData = { cost: -1 };
     const validSpy = spyOn(component, 'getValidValue').and.callThrough();
 
     // Act
@@ -253,7 +304,7 @@ describe('CrewrateComponent', () => {
   it('ensureValidBurden() should call getValidValue() and set burden', () => {
     // Arrange
     const newValue = 42;
-    const mockData = { burden: -1 }
+    const mockData = { burden: -1 };
     const validSpy = spyOn(component, 'getValidValue').and.callThrough();
 
     // Act
@@ -268,7 +319,7 @@ describe('CrewrateComponent', () => {
   it('ensureValidFringe() should call getValidValue() and set fringe', () => {
     // Arrange
     const newValue = 42;
-    const mockData = { fringe: -1 }
+    const mockData = { fringe: -1 };
     const validSpy = spyOn(component, 'getValidValue').and.callThrough();
 
     // Act
@@ -279,5 +330,4 @@ describe('CrewrateComponent', () => {
     expect(validSpy).toHaveBeenCalledWith(newValue);
     expect(mockData.fringe).toEqual(newValue);
   });
-
 });
