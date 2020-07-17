@@ -15,6 +15,7 @@ import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -71,7 +72,8 @@ describe('Auth Effects', () => {
                 HttpClientTestingModule,
                 NxModule.forRoot(),
                 //   StoreModule.forRoot({}),
-                EffectsModule.forRoot([])
+                EffectsModule.forRoot([]),
+                TranslocoTestingModule
             ],
             providers: [
                 AuthEffects,
@@ -120,7 +122,6 @@ describe('Auth Effects', () => {
     describe('gainSight$ (AuthActionTypes.SessionAcquired action)', () => {
         it('should call gainsight', () => {
             actions$ = of(new SessionAcquired());
-            const emissions = [];
             spyOn(aptrinsicStub, 'aptrinsicIdentify').and.callFake( (u, a) => {});
 
             const userFields = new GainsightUser();
@@ -130,7 +131,7 @@ describe('Auth Effects', () => {
             userFields.subscriptionId = 'sku';
             userFields.RegionNameCustom ='UK';
             userFields.IndustryNameCustom ='Mechanical';
-
+            userFields.BrowserLanguage = 'en-GB';
 
             const accountFields = new GainsightAccount();
             accountFields.id = '123';
@@ -138,7 +139,8 @@ describe('Auth Effects', () => {
             accountFields.Program = 'sku';
 
             const authEffects = TestBed.get(AuthEffects);
-            authEffects.gainSight$.subscribe((x => { emissions.push }));
+            spyOn(authEffects, '_getBrowserCultureLang').and.returnValue('en-GB');
+            authEffects.gainSight$.subscribe();
 
             expect(aptrinsicStub.aptrinsicIdentify).toHaveBeenCalledWith(userFields,accountFields);
         });
