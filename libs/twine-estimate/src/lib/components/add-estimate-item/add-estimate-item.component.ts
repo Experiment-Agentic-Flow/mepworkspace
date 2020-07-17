@@ -104,7 +104,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private featureFacade: FeatureFacade,
     private translation: TranslocoService
   ) {
-    this.numberConfig.maxLength = 2;
     this.numberConfig.minimumValue = 1;
     this.numberConfig.maximumValue = 10;
     this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
@@ -864,6 +863,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
     this.duplicateItem = item;
     // Reset
+    this.numberConfig.logic.clearError();
     this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
 
     const data = new ConfirmModalData();
@@ -876,6 +876,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     data.cancelText = this.translation.translate('cancel');
     data.okText = this.translation.translate('duplicate');
     data.confirmText = '';
+    data.inputLength = 2;
 
     this.duplicateItemModal.init(data);
     this.duplicateItemModal.show();
