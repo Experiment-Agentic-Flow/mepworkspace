@@ -16,9 +16,8 @@ export class TicksheetPage {
   ItemNameTextbox = element(by.css('[name="itemName"]'));
   ItemIsLengthBasedCheckbox = element(by.css('[name="itemType"]'));
   Items = element.all(by.css('[class="ng-option ng-option-child"]'));
-  // PriceTexbox = element(by.css('[name="unitPrice"]'));
-  PriceTexbox = element(by.css('[data-dx_placeholder="Enter price"]'));
-  SearchAndCreateTimeLink = element(by.id('createNewItemDivNewTakeoff'));
+  PriceTextbox = element(by.css('[data-dx_placeholder="Enter price"]'));
+  SearchAndCreateItemLink = element(by.id('createNewItemDivNewTakeoff'));
   Size = element.all(by.css('[class="ng-option-label"]'));
   StartTakeoffButton = element(by.id('btnAddNewTakeoff'));
   Quantity = element(by.css('[class="grid-takeoff grid-takeoff-quantity dx-show-invalid-badge dx-numberbox dx-texteditor dx-editor-outlined dx-widget"]'));
@@ -46,7 +45,7 @@ export class TicksheetPage {
   }
 
   public async ClickSearchAndCreateItemLink() {
-    await this.EventHandler.Click(this.SearchAndCreateTimeLink);
+    await this.EventHandler.Click(this.SearchAndCreateItemLink);
   }
 
   public async ClickSize(index) {
@@ -61,13 +60,13 @@ export class TicksheetPage {
     await this.EventHandler.Click(this.CopperTakeoffList);
   }
   
-  public async EnterValueInPriceTexbox(value) {
+  public async EnterValueInPriceTextbox(value) {
     // TODO: need better way to do this
     await this.EventHandler.SendKeys(protractor.Key.TAB);
     await this.EventHandler.SendKeys(value);
   }
 
-  public async EnterValueInLaborHoursTexbox(value) {
+  public async EnterValueInLaborHoursTextbox(value) {
     // TODO: need better way to do this
     await this.EventHandler.SendKeys(protractor.Key.TAB);
     await this.EventHandler.SendKeys(value);

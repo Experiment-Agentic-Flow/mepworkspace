@@ -33,9 +33,9 @@ export class BreakdownFactoringHelper {
     await browser.sleep(1000);
     await this.TicksheetPage.SelectFirstSizeInSizeOneDropdown();
     await browser.sleep(1000);
-    await this.TicksheetPage.EnterValueInPriceTexbox('100');
+    await this.TicksheetPage.EnterValueInPriceTextbox('100');
     await browser.sleep(1000);
-    await this.TicksheetPage.EnterValueInLaborHoursTexbox('10');
+    await this.TicksheetPage.EnterValueInLaborHoursTextbox('10');
     await browser.sleep(1000);
     await this.TicksheetPage.ClickItemIsLengthBasedCheckbox();
     await browser.sleep(1000);
