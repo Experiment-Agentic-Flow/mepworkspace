@@ -3,8 +3,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule, SuggestionSelection, UnitSearchType, UnitSearchProvider } from '@hcworkspace/twine-libraries';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, Translation, TranslocoService } from "@ngneat/transloco";
+import { TwineCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/twine-libraries';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
@@ -156,8 +156,7 @@ describe('CreateEstimateComponent', () => {
     expect(component.unitLogic.hasError).toBeTruthy();
   });
 
-  // TODO: Fix it
-  xit('ngOninit', () => {
+  it('ngOninit', () => {
     const estimatesFacade = TestBed.get(EstimatesFacade);
     const unitsFacade = TestBed.get(UnitsFacade);
     const translation = TestBed.get(TranslocoService);
@@ -219,7 +218,7 @@ describe('CreateEstimateComponent', () => {
     component.ngOnInit();
     expect(createErrorSpy).toHaveBeenCalled();
     fixture.detectChanges();
-    
+
     let units= new  UnitOfMeasureAndMetadata();
     let unit = new UnitDto();
     unit.unit = "m";

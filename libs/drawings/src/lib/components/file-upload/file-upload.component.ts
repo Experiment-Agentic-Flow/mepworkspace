@@ -1,6 +1,7 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { interval } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { DxFileUploaderComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-file-upload',
@@ -14,6 +15,7 @@ export class FileUploadComponent {
   @Output() uploadStarted = new EventEmitter<void>();
   @Output() uploadAborted = new EventEmitter<void>();
   @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
+  @ViewChild('fileUploader', {static:false}) uploader: DxFileUploaderComponent;
 
   fileArray = [];
 
@@ -40,6 +42,9 @@ export class FileUploadComponent {
       file: event.file
     });
 
+    //this reset the uploader controller state to new once uploded complete
+    this.uploader.instance.reset();
+    
     interval(1000).pipe(take(1)).subscribe(() => {
       if(event.component) {
         const fileNode = event.component._files.find(file => file.value.id === event.file['id']);

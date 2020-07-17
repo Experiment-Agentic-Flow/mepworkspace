@@ -17,7 +17,7 @@ export const loadPagedSearchResults = createAction(
 );
 export const loadPagedSearchResultsSuccess = createAction(
   '[Content Search] SEARCH_RESULTS_PAGE_LOAD_SUCCESS',
-  (payload: { pageNumber: number, pageSize: number, data: any[], totalCount: number }) => ({ payload }),
+  (payload: { pageNumber: number, data: any[], totalCount: number }) => ({ payload }),
 );
 export const loadPagedSearchResultsFailed = createAction(
   '[Content Search] SEARCH_RESULTS_PAGE_LOAD_FAILED'
@@ -35,6 +35,11 @@ export const cancelSearch = createAction(
   '[Content Search] CANCEL_SEARCH',
 );
 
+export const searchResultsSelected = createAction(
+  '[Content Search] SEARCH_RESULTS_SELECTED',
+  (payload: string[]) => ({ payload }),
+);
+
 const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
@@ -46,7 +51,9 @@ const contentSearchActions = union({
 
   addContentProvider,
   selectContentProvider,
-  cancelSearch
+  cancelSearch,
+
+  searchResultsSelected
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;

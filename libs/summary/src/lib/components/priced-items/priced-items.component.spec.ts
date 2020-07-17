@@ -2,8 +2,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
-import { SendQuoteComponent } from "../../../../../share/src/lib/components/send-quote/send-quote.component"
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule, DxoExportTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
@@ -18,6 +17,9 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngn
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
+import { SendQuoteComponent } from "@hcworkspace/share";
+import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
+import { Discriminator, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -111,6 +113,10 @@ describe('Priced items component', () => {
       isCHLicense$: of(false)
     };
 
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
+    }
+
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -130,7 +136,8 @@ describe('Priced items component', () => {
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade }
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -511,11 +518,13 @@ describe('Priced items component', () => {
 
       component.isExportButtonEnabled = true;
       fixture.detectChanges();
-      expect(component.dataGridExport.enabled).toBeTruthy();
+      let dataGridExport = fixture.debugElement.query(By.directive(DxoExportTestDoubleComponent)).injector.get(DxoExportTestDoubleComponent);
+      expect(dataGridExport.enabled).toBeTruthy();
 
       component.isExportButtonEnabled = false;
       fixture.detectChanges();
-      expect(component.dataGridExport.enabled).toBeFalsy();
+      dataGridExport = fixture.debugElement.query(By.directive(DxoExportTestDoubleComponent)).injector.get(DxoExportTestDoubleComponent);
+      expect(dataGridExport.enabled).toBeFalsy();
     })
   });
 
@@ -1363,6 +1372,49 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('getPricePerValue()', () => {
+
+    it('should return a value if CH||UK and Mechanical||Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const component = fixture.componentInstance;
+      const mockRowData = {};
+
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
+    it('should return a value if CA||US and Mechanical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const component = fixture.componentInstance;
+      
+      const mockRowData = {};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
+    it('should return a value if CA||US and Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
+      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const component = fixture.componentInstance;
+      const mockRowData = {};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
+  });
 
   describe('apply Missing QuoteRequest Filter', () => {
     it('should filter the grid to show only rows that have a vendor quote', async () => {
@@ -1455,16 +1507,54 @@ describe('Priced items component', () => {
       expect(fixture.componentInstance.loadState()).toBeUndefined();
     });
 
-    it('loadState should return parsed object from state', () => {
+    it('loadState should return null if pricePer colummn isnt in state', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
 
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('{ "otherState": "other" }');
+      const returnedState = `{ 
+        "otherState": "other",
+        "columns": [
+          {
+            "name": "otherColumn"
+          }
+        ] 
+      }`
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);
       fixture.componentInstance.loadState();
 
-      expect(fixture.componentInstance.loadState()).toEqual({ otherState: 'other' });
+      expect(fixture.componentInstance.loadState()).toEqual(null);
+    });
+
+
+    it('loadState should return parsed object from state if pricePer colummn already exists in state', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+
+      const returnedState = `{ 
+        "otherState": "other",
+        "columns": [
+          {
+            "name": "pricePer"
+          }
+        ] 
+      }`
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);
+      fixture.componentInstance.loadState();
+
+      expect(fixture.componentInstance.loadState()).toEqual({ 
+        otherState: "other",
+        columns: [
+          {
+            name: "pricePer"
+          }
+        ] 
+      });
     });
 
     it('loadState should return call getItem with the correct key', () => {

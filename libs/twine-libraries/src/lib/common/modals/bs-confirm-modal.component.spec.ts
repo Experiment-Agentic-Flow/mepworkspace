@@ -5,7 +5,7 @@ import { RouterTestingModule } from "@angular/router/testing"
 import { TestHelper } from "../../../test/TestHelper"
 import { Key } from "@grapecity/wijmo"
 
-import { BsConfirmModalComponent, ConfirmModalData } from "./bs-confirm-modal.component";
+import { BsConfirmModalComponent, ConfirmModalData, NumberConfig } from "./bs-confirm-modal.component";
 import { PrimaryButtonComponent } from "../buttons/PrimaryButtonComponent";
 import { InputLabelComponent } from "../inputlabel/InputLabelComponent";
 import { TextInputComponent } from "../textinput/TextInputComponent"
@@ -14,6 +14,8 @@ import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent"
 import { CostCenterDto } from "@hcworkspace/twine-persist";
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { PlusMinusTextInputComponent } from '../PlusMinusTextInputComponent';
+import { TextInputLogic, TextInputLogicMode } from "../textinput/TextInputLogic";
 
 describe(BsConfirmModalComponent.name, () => {
     let component: BsConfirmModalComponent;
@@ -22,7 +24,7 @@ describe(BsConfirmModalComponent.name, () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-            declarations: [ BsConfirmModalComponent, PrimaryButtonComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent, ErrorMessagesComponent ],
+            declarations: [ BsConfirmModalComponent, PrimaryButtonComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent, ErrorMessagesComponent, PlusMinusTextInputComponent ],
             imports: [FormsModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
         })
         .compileComponents();
@@ -154,4 +156,16 @@ describe(BsConfirmModalComponent.name, () => {
 
         return data;
     }
+
+    it('should handle numberConfig', () => {
+        component.inputType = "number";
+        component.numberConfig = new NumberConfig();
+        component.numberConfig.minimumValue = 1;
+        component.numberConfig.maximumValue = 10;
+        component.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
+        component.numberConfig.logic.setInitialValue(component.numberConfig.minimumValue);
+
+        fixture.detectChanges();
+        expect(component.okDisabled).toBeFalsy();
+    });
 });

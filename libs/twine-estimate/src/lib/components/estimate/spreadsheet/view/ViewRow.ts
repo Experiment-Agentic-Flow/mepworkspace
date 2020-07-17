@@ -46,6 +46,12 @@ export class ViewRow extends wjRow {
 }
 
 export class ViewGroupRow extends wjGroupRow {
+    constructor(dataItem?: any) {
+        super(dataItem);
+        // PM decided to use same height to cut down empty space; may reduce top/bottom padding later on
+        this.height = 38;
+    }
+
     get isGroupRow(): boolean {
         return true;
     }

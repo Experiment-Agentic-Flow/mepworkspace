@@ -10,7 +10,7 @@
       </div>
 
       <table class="modal-input-outer-div" *ngIf="showInput">
-        <tr>
+        <tr *ngIf="inputType == 'text'">
           <td style="width: 40%;">
             <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
           </td>
@@ -31,6 +31,23 @@
                   [isBubbleErrorToolTip]="isBubbleErrorToolTip" [focused]="focused" [hoverErrorIcon]="hoverErrorIcon">
                 </text-input-error>
               </div>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="inputType == 'number'">
+          <td style="justify-content: center; display: flex;">
+            <div style="width: 240px">
+              <plusminus-text-input
+                [id]="'logic-' + id"
+                [maxLength]="inputLength"
+                [textInput]="numberConfig.logic"
+                [minimumValue]="numberConfig.minimumValue"
+                [maximumValue]="numberConfig.maximumValue"
+                [title]="numberConfig.logic.value"
+                (focusout)="numberConfig.onFocusOut()"
+                style="cursor: pointer"
+                [isBubbleErrorToolTip]="true">
+              </plusminus-text-input>
             </div>
           </td>
         </tr>
