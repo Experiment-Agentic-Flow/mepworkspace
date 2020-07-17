@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/nodesolver'),
+      dir: join(__dirname, '../../coverage/apps/quickconnector'),
       thresholds: {
         emitWarning: false,
         global: {
