@@ -1,5 +1,5 @@
 import { browser, by, ElementFinder, protractor } from 'protractor/built';
-import { browserWaitUntilVisibilityOf } from '../../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../../../common/utils/browser-wait-helper.util';
 
 export class CloseoutSubcontractorsPage {
   addSubcontractorGroupButton = browser.element(by.id('btnAddSubContractorGroup'));
@@ -12,7 +12,7 @@ export class CloseoutSubcontractorsPage {
     return this.allSubContractorGroups.get(groupNumber);
   }
 
-  private getEditButtonOnSubContractorGroup(groupNumber: number): ElementFinder {
+  private getSubContractorGroupEditButton(groupNumber: number): ElementFinder {
     return this.getRequiredSubContractorGroup(groupNumber).element(by.id('iconEditSubGroup'));
   }
 
@@ -21,11 +21,11 @@ export class CloseoutSubcontractorsPage {
     return browser.element(by.id('subContractor_' + groupNumber))
   }
 
-  private getEditNameInputBoxForTheGroup(groupNumber: number): ElementFinder {
+  private getGroupEditNameInputBox(groupNumber: number): ElementFinder {
     return this.getSubContractorGroupHeader(groupNumber).element(by.tagName('input'));
   }
 
-  private getDeleteButtonForTheGroup(groupNumber: number): ElementFinder {
+  private getGroupDeleteButton(groupNumber: number): ElementFinder {
     return this.getRequiredSubContractorGroup(groupNumber).element(by.css('[class="subgroup-delete"]')).element(by.css('[class="ticons ticons-trash_outline"]'));
   }
 
@@ -38,92 +38,86 @@ export class CloseoutSubcontractorsPage {
     return this.getRequiredSubContractorGroup(groupNumber).all(by.css('div[class$="subcontrator-card"]')).get(quoteNumber);
   }
 
-  private getSubTotalElementForTheGroup(groupNumber: number): ElementFinder {
+  private getGroupSubTotalElement(groupNumber: number): ElementFinder {
     return this.getRequiredSubContractorGroup(groupNumber).element(by.css('.subtotal-section'));
   }
 
-  private getTotalCostElementForTheGroup(groupNumber: number): ElementFinder {
+  private getGroupTotalCostElement(groupNumber: number): ElementFinder {
     return this.getRequiredSubContractorGroup(groupNumber).element(by.css('.total-cost-subgroup'));
   }
 
-  private getTaxInputBoxForTheGroup(groupNumber: number): ElementFinder {
+  private getGroupTaxInputBox(groupNumber: number): ElementFinder {
     return this.getRequiredSubContractorGroup(groupNumber).element(by.id('tax')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
   }
 
-  private getOverheadInputBoxForTheGroup(groupNumber: number): ElementFinder {
+  private getGroupOverheadInputBox(groupNumber: number): ElementFinder {
     return this.getRequiredSubContractorGroup(groupNumber).element(by.id('overhead')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
   }
 
-  private getMarkupInputBoxForTheGroup(groupNumber: number): ElementFinder {
+  private getGroupMarkupInputBox(groupNumber: number): ElementFinder {
     return this.getRequiredSubContractorGroup(groupNumber).element(by.id('markup')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
   }
 
   //quote element finders
-  private getLumpSumInputBoxForTheQuote(groupNumber: number, quoteNumber: number): ElementFinder {
+  private getQuoteLumpSumInputBox(groupNumber: number, quoteNumber: number): ElementFinder {
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.id('lumpSum')).element(by.css('[class="dx-texteditor-input-container"]')).element(by.tagName('input'));
   }
 
-  private getUseQuoteLinkForTheQuote(groupNumber: number, quoteNumber: number): ElementFinder {
+  private getUseQuoteLink(groupNumber: number, quoteNumber: number): ElementFinder {
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.id('spanUseSubContractorQuote'));
   }
 
-  private getUsingTextHolderForTheQuote(groupNumber, quoteNumber): ElementFinder {
+  private getQuoteUsingTextHolder(groupNumber, quoteNumber): ElementFinder {
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.css('span[class="current-using"]'));
   }
 
-  private getEditButtonOnQuote(groupNumber: number, quoteNumber: number): ElementFinder {
+  private getQuoteEditButton(groupNumber: number, quoteNumber: number): ElementFinder {
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.id('iconEditSubContractor'));
   }
 
-  private getEditInputBoxOnQuote(groupNumber: number, quoteNumber: number): ElementFinder {
+  private getQuoteEditInputBox(groupNumber: number, quoteNumber: number): ElementFinder {
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.css('[class="subcontractor-name"]')).element(by.tagName('input'));
   }
 
-  private getDeleteButtonOnQuote(groupNumber: number, quoteNumber: number): ElementFinder {
+  private getQuoteDeleteButton(groupNumber: number, quoteNumber: number): ElementFinder {
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.id('iconDeleteSubContractor'));
   }
   //sub-contractor group functions 
-  async addSubContractorGroup(groupNumber: number): Promise<void> {
+  async addSubContractorGroup(): Promise<void> {
+    const noOfAllGroups = await this.allSubContractorGroups.count();
     await this.addSubcontractorGroupButton.click();
-    await browserWaitUntilVisibilityOf(this.getAddQuoteButtonForTheGroup(groupNumber), 1000);
-  }
-
-  async addMultipleSubContractorGroups(noOfGroups: number, startingGroupNumber: number): Promise<void> {
-    for (let groupNumber = 0; groupNumber <= noOfGroups - 1; groupNumber++) {
-      await this.addSubContractorGroup(startingGroupNumber);
-      startingGroupNumber++;
-    }
+    await browserWaitUntilExpression(async () => await this.allSubContractorGroups.count() === noOfAllGroups + 1);
   }
 
   async renameGroup(groupNumber: number, newName: string): Promise<void> {
-    await this.getEditButtonOnSubContractorGroup(groupNumber).click();
-    await this.getEditNameInputBoxForTheGroup(groupNumber).click();
-    await this.getEditNameInputBoxForTheGroup(groupNumber).clear();
-    await this.getEditNameInputBoxForTheGroup(groupNumber).sendKeys(newName + protractor.Key.ENTER);
+    await this.getSubContractorGroupEditButton(groupNumber).click();
+    await this.getGroupEditNameInputBox(groupNumber).click();
+    await this.getGroupEditNameInputBox(groupNumber).clear();
+    await this.getGroupEditNameInputBox(groupNumber).sendKeys(newName + protractor.Key.ENTER);
   }
 
   async addQuoteToTheGroup(groupNumber: number, quoteNumber: number): Promise<void> {
     await this.getAddQuoteButtonForTheGroup(groupNumber).click();
-    await browserWaitUntilVisibilityOf(this.getLumpSumInputBoxForTheQuote(groupNumber, quoteNumber), 1000);
+    await browserWaitUntilVisibilityOf(this.getQuoteLumpSumInputBox(groupNumber, quoteNumber), 1000);
   }
 
   async deleteGroup(groupNumber: number): Promise<void> {
-    await this.getDeleteButtonForTheGroup(groupNumber).click();
+    await this.getGroupDeleteButton(groupNumber).click();
   }
 
-  async getSubTotalForTheGroup(groupNumber: number): Promise<string> {
-    return await this.getSubTotalElementForTheGroup(groupNumber).getText();
+  async getGroupSubTotal(groupNumber: number): Promise<string> {
+    return await this.getGroupSubTotalElement(groupNumber).getText();
   }
 
-  async getTotalCostForTheGroup(groupNumber: number): Promise<string> {
-    return await this.getTotalCostElementForTheGroup(groupNumber).getText();
+  async getGroupTotalCost(groupNumber: number): Promise<string> {
+    return await this.getGroupTotalCostElement(groupNumber).getText();
   }
 
-  async getTotalCostForEachGroup(): Promise<string[]> {
+  async getEachGroupTotalCost(): Promise<string[]> {
     const totalCostForEachGroup: string[] = [];
     const noOfAllGroups = await this.allSubContractorGroups.count();
     for (let groupNumber = 1; groupNumber <= noOfAllGroups; groupNumber++) {
-      const groupName = await this.getTotalCostElementForTheGroup(groupNumber).getText();
+      const groupName = await this.getGroupTotalCostElement(groupNumber).getText();
       totalCostForEachGroup.push(groupName.replace(/\n/, ' '));
     }
     return totalCostForEachGroup;
@@ -145,36 +139,36 @@ export class CloseoutSubcontractorsPage {
 
   //sub-contractor quote functions
   async clickUseQuoteLink(groupNumber: number, quoteNumber: number): Promise<void> {
-    await this.getUseQuoteLinkForTheQuote(groupNumber, quoteNumber).click();
-    await browserWaitUntilVisibilityOf(this.getUsingTextHolderForTheQuote(groupNumber, quoteNumber), 1000);
+    await this.getUseQuoteLink(groupNumber, quoteNumber).click();
+    await browserWaitUntilVisibilityOf(this.getQuoteUsingTextHolder(groupNumber, quoteNumber), 1000);
   }
 
-  async getLumpSumForTheQuote(groupNumber: number, quoteNumber: number): Promise<string> {
-    return await this.getLumpSumInputBoxForTheQuote(groupNumber, quoteNumber).getAttribute('value');
+  async getQuoteLumpSum(groupNumber: number, quoteNumber: number): Promise<string> {
+    return await this.getQuoteLumpSumInputBox(groupNumber, quoteNumber).getAttribute('value');
   }
 
   async renameQuote(groupNumber: number, quoteNumber: number, newName: string): Promise<void> {
     await browser.actions().mouseMove(this.getRequiredSubContractorQuote(groupNumber, quoteNumber)).perform();
-    await this.getEditButtonOnQuote(groupNumber, quoteNumber).click();
-    await this.getEditInputBoxOnQuote(groupNumber, quoteNumber).click();
-    await this.getEditInputBoxOnQuote(groupNumber, quoteNumber).clear();
-    await this.getEditInputBoxOnQuote(groupNumber, quoteNumber).sendKeys(newName + protractor.Key.ENTER);
+    await this.getQuoteEditButton(groupNumber, quoteNumber).click();
+    await this.getQuoteEditInputBox(groupNumber, quoteNumber).click();
+    await this.getQuoteEditInputBox(groupNumber, quoteNumber).clear();
+    await this.getQuoteEditInputBox(groupNumber, quoteNumber).sendKeys(newName + protractor.Key.ENTER);
   }
 
   async deleteQuote(groupNumber: number, quoteNumber: number): Promise<void> {
     await browser.actions().mouseMove(this.getRequiredSubContractorQuote(groupNumber, quoteNumber)).perform();
-    await this.getDeleteButtonOnQuote(groupNumber, quoteNumber).click();
+    await this.getQuoteDeleteButton(groupNumber, quoteNumber).click();
   }
 
   async getQuoteName(groupNumber: number, quoteNumber: number): Promise<string> {
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.css('[class="subcontractor-name"]')).getText();
   }
 
-  async getFirstQuoteNameForEachGroup(): Promise<string[]> {
+  async getGroupFirstQuoteName(): Promise<string[]> {
     const quoteNames: string[] = [];
     const noOfAllGroups = await this.allSubContractorGroups.count();
     for (let groupNumber = 1; groupNumber <= noOfAllGroups; groupNumber++) {
-      const groupName = await this.getQuoteName(groupNumber,1);
+      const groupName = await this.getQuoteName(groupNumber, 1);
       quoteNames.push(groupName);
     }
     return quoteNames;
@@ -187,27 +181,27 @@ export class CloseoutSubcontractorsPage {
 
   //enter values functions
   async enterNewLumpSum(groupNumber: number, quoteNumber: number, value: string): Promise<void> {
-    await this.getLumpSumInputBoxForTheQuote(groupNumber, quoteNumber).click();
-    await this.getLumpSumInputBoxForTheQuote(groupNumber, quoteNumber).sendKeys(value + protractor.Key.ENTER);
+    await this.getQuoteLumpSumInputBox(groupNumber, quoteNumber).click();
+    await this.getQuoteLumpSumInputBox(groupNumber, quoteNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewTax(groupNumber: number, value: string): Promise<void> {
-    await this.getTaxInputBoxForTheGroup(groupNumber).click();
-    await this.getTaxInputBoxForTheGroup(groupNumber).sendKeys(value + protractor.Key.ENTER);
+    await this.getGroupTaxInputBox(groupNumber).click();
+    await this.getGroupTaxInputBox(groupNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewOverhead(groupNumber: number, value: string): Promise<void> {
-    await this.getOverheadInputBoxForTheGroup(groupNumber).click();
-    await this.getOverheadInputBoxForTheGroup(groupNumber).sendKeys(value + protractor.Key.ENTER);
+    await this.getGroupOverheadInputBox(groupNumber).click();
+    await this.getGroupOverheadInputBox(groupNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewMarkup(groupNumber: number, value: string): Promise<void> {
-    await this.getMarkupInputBoxForTheGroup(groupNumber).click();
-    await this.getMarkupInputBoxForTheGroup(groupNumber).sendKeys(value + protractor.Key.ENTER);
+    await this.getGroupMarkupInputBox(groupNumber).click();
+    await this.getGroupMarkupInputBox(groupNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewGroupName(groupNumber: number, newName: string): Promise<void> {
-    await this.getEditButtonOnSubContractorGroup(groupNumber).click();
-    await this.getEditNameInputBoxForTheGroup(groupNumber).sendKeys(newName + protractor.Key.ENTER);
+    await this.getSubContractorGroupEditButton(groupNumber).click();
+    await this.getGroupEditNameInputBox(groupNumber).sendKeys(newName + protractor.Key.ENTER);
   }
 }; 

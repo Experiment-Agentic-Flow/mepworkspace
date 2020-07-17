@@ -48,7 +48,7 @@ describe('Spec02 - rename sub-contractor and quote tests - region ' + browser.pa
   })
 
   it('Test02 ensure that total cost for each group is correct after groups are renamed', async () => {
-    expect(await closeoutSubContractorPage.getTotalCostForEachGroup()).toEqual(['Total Cost ' + browser.params.login.currency+'789.00','Total Cost ' + browser.params.login.currency+'211.00']);
+    expect(await closeoutSubContractorPage.getEachGroupTotalCost()).toEqual(['Total Cost ' + browser.params.login.currency+'789.00','Total Cost ' + browser.params.login.currency+'211.00']);
   })
 
   it('Test03 ensure that quotes are renamed successfully', async () => {
@@ -60,11 +60,11 @@ describe('Spec02 - rename sub-contractor and quote tests - region ' + browser.pa
     await navigateToCloseoutPage();
     await closeoutPage.clickSubContractorsTab();
 
-    expect(await closeoutSubContractorPage.getFirstQuoteNameForEachGroup()).toEqual(['Group1Quote1','Group2Quote1']);
+    expect(await closeoutSubContractorPage.getGroupFirstQuoteName()).toEqual(['Group1Quote1','Group2Quote1']);
   })
 
   it('Test04 ensure that total cost for each group is correct after quotes are renamed', async () => {
-    expect(await closeoutSubContractorPage.getTotalCostForEachGroup()).toEqual(['Total Cost ' + browser.params.login.currency+'789.00','Total Cost ' + browser.params.login.currency+'211.00']);
+    expect(await closeoutSubContractorPage.getEachGroupTotalCost()).toEqual(['Total Cost ' + browser.params.login.currency+'789.00','Total Cost ' + browser.params.login.currency+'211.00']);
   })
 
   it('Test05 ensure that project total is correct after groups and quotes are renamed', async () => {

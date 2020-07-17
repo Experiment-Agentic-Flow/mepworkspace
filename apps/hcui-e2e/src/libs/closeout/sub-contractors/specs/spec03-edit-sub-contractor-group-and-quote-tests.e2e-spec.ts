@@ -39,17 +39,17 @@ describe('Spec03 - edit sub-contractor and quote tests - region ' + browser.para
 
   it('Test01 ensure that sub-total for the group is correct when lumpsum is changed', async () => {
     await closeoutSubContractorPage.enterNewLumpSum(1,1,'999.00');
-    expect(await closeoutSubContractorPage.getSubTotalForTheGroup(1)).toContain(browser.params.login.currency+'999.00')
+    expect(await closeoutSubContractorPage.getGroupSubTotal(1)).toContain(browser.params.login.currency+'999.00')
   })
 
   it('Test02 ensure that total cost for the group and project total are correct when lumpsum is changed - group1', async () => {
     switch (browser.params.login.region) {
       case 'UK':
-        expect(await closeoutSubContractorPage.getTotalCostForTheGroup(1)).toContain(browser.params.login.currency + '1,018.98');
+        expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '1,018.98');
         expect(await closeoutSubContractorPage.getProjectTotal()).toEqual(browser.params.login.currency + '1,234.20');
         break;
       case 'US':
-        expect(await closeoutSubContractorPage.getTotalCostForTheGroup(1)).toContain(browser.params.login.currency + '1,049.75');
+        expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '1,049.75');
         expect(await closeoutSubContractorPage.getProjectTotal()).toEqual(browser.params.login.currency + '1,271.47');
         break;
     }
@@ -59,11 +59,11 @@ describe('Spec03 - edit sub-contractor and quote tests - region ' + browser.para
     await enterNewTaxOverheadAndMarkup(2,'1.5','0.9','1.8');
     switch (browser.params.login.region) {
       case 'UK':
-        expect(await closeoutSubContractorPage.getTotalCostForTheGroup(2)).toContain(browser.params.login.currency + '214.80');
+        expect(await closeoutSubContractorPage.getGroupTotalCost(2)).toContain(browser.params.login.currency + '214.80');
         expect(await closeoutSubContractorPage.getProjectTotal()).toEqual(browser.params.login.currency + '1,233.78');
         break;
       case 'US':
-        expect(await closeoutSubContractorPage.getTotalCostForTheGroup(2)).toContain(browser.params.login.currency + '219.98');
+        expect(await closeoutSubContractorPage.getGroupTotalCost(2)).toContain(browser.params.login.currency + '219.98');
         expect(await closeoutSubContractorPage.getProjectTotal()).toEqual(browser.params.login.currency + '1,269.73');
         break;
     }
@@ -73,11 +73,11 @@ describe('Spec03 - edit sub-contractor and quote tests - region ' + browser.para
     await addQuoteWithLumpSum(1, 2,'399.99',true);
     switch (browser.params.login.region) {
       case 'UK':
-        expect(await closeoutSubContractorPage.getTotalCostForTheGroup(1)).toContain(browser.params.login.currency + '407.99');
+        expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '407.99');
         expect(await closeoutSubContractorPage.getProjectTotal()).toEqual(browser.params.login.currency + '622.79');
         break;
       case 'US':
-        expect(await closeoutSubContractorPage.getTotalCostForTheGroup(1)).toContain(browser.params.login.currency + '420.31');
+        expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '420.31');
         expect(await closeoutSubContractorPage.getProjectTotal()).toEqual(browser.params.login.currency + '640.29');
         break;
     }
