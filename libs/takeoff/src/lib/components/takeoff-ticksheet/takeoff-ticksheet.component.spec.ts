@@ -1702,6 +1702,7 @@ describe('TakeoffTicksheetComponent', () => {
       manufacturerName: null,
       sizeId: '29mm',
       itemId: '123',
+      priceUnit: null,
       laborUnits: LaborUnits.TrimbleLabor,
       catalogueNumber: null
     };
@@ -2262,7 +2263,6 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
 
-  // TODO: result values need to be changed per HON-4196
   describe('getPricePerValue()', () => {
 
     it('should return a value if CH||UK and Mechanical||Electrical', () => {
@@ -2271,28 +2271,43 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {};
+      const mockRowData = {priceUnit: "other"};
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
   
-      expect(result).toEqual("");
+      expect(result).toEqual("other");
     });
 
-    it('should return a value if CA||US and Mechanical', () => {
+    it('should return a value if CA||US and Mechanical and type is count', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {};
+      const mockRowData = {type:"count"};
       
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
   
-      expect(result).toEqual("");
+      expect(result).toEqual("E");
     });
 
+    it('should return a value if CA||US and Mechanical and type is length', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {type:"length"};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("Ft");
+    });
+
+    // TODO: result values must be added once Topaz is in place
     it('should return a value if CA||US and Electrical', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
