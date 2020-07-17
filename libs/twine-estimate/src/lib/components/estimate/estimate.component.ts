@@ -222,6 +222,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
       this.onPanelTooblarItem('estimateWbs');
     }
+
+    console.log("what the", data[4]);
+
   }
 
   private estimateItemsLoaded(result: any) {
