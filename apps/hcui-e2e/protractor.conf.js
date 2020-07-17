@@ -31,6 +31,14 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
+    //'./src/**/drawings/specs/spec13*.e2e-spec.ts',
+    // './src/**/physical-drawings-tests/spec01*.e2e-spec.ts',
+    // './src/**/physical-drawings-tests/spec03*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec26*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec27*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec28*.e2e-spec.ts',
+    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec31*.e2e-spec.ts',
+    // './src/**/estimate-setup/schedule-items/specs/spec03*.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -42,7 +50,7 @@ exports.config = {
     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
     EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
+    //ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
     ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
