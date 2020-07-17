@@ -145,7 +145,8 @@
       "total": "Total",
       "loading": "Loading...",
       "noData":"No data",
-      "catalogueNumber": "Catalogue Number"
+      "catalogueNumber": "Catalogue Number",
+      "pricePer": "Price per"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -464,7 +465,7 @@
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
-      "pricePer": "Price Per"
+      "pricePer": "Price per"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
