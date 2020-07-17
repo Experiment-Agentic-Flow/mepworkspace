@@ -213,4 +213,13 @@ export class ScheduleItemsPage {
       return false;
     })
   }
+
+  async canDeleteRow(rowNumber: number): Promise<boolean> {
+    const className = await  this.getRequiredRow(rowNumber).getAttribute('class');
+    if(className.includes('disabledTrashCan')){
+      return false;
+    }else{
+      return true;
+    }
+  }
 }
