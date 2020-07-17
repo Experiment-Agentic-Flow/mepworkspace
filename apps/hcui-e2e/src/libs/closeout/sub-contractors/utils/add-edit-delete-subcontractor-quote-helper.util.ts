@@ -4,7 +4,7 @@ import { browser } from "protractor";
 const closeoutSubContractorPage = new CloseoutSubcontractorsPage();
 
 export async function addGroupWithQuote(groupNumber: number, lumpsum: string, useQuote: boolean): Promise<void> {
-    await closeoutSubContractorPage.addSubContractorGroup(groupNumber);
+    await closeoutSubContractorPage.addSubContractorGroup();
     await closeoutSubContractorPage.addQuoteToTheGroup(groupNumber, 1);
     await closeoutSubContractorPage.enterNewLumpSum(groupNumber, 1, lumpsum);
     if(useQuote === true) {

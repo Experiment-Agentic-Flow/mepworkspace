@@ -39,11 +39,11 @@ describe('Spec04 - delete sub-contractor and quote tests - region ' + browser.pa
 
   it('Test01 ensure that sub-toal for the group is correct after quote is deleted', async () => {
     await closeoutSubContractorPage.deleteQuote(1, 1);
-    expect(await closeoutSubContractorPage.getSubTotalForTheGroup(1)).toContain('Not Calculated');
+    expect(await closeoutSubContractorPage.getGroupSubTotal(1)).toContain('Not Calculated');
   })
 
   it('Test02 ensure that total for the group is correct after quote is deleted', async () => {
-    expect(await closeoutSubContractorPage.getTotalCostForTheGroup(1)).toContain('Not Calculated');
+    expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain('Not Calculated');
   })
 
   it('Test03 ensure that project total is correct after quote is deleted', async () => {
