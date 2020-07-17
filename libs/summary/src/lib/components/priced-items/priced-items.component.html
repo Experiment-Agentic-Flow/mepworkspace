@@ -107,7 +107,7 @@
         </dxi-column>
 
         <dxi-column dataField="vendor" caption="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell"
-          groupCellTemplate="vendorQuoteGroupHeaderCell" [minWidth]="150" [width]="150"
+          groupCellTemplate="vendorQuoteGroupHeaderCell" [minWidth]="70" [width]="70"
           [allowEditing]="allowEditing$ | async" [cssClass]="'vendor-column'" [groupIndex]="undefined"
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions"
           cellTemplate="defaultCellNoBold">
@@ -151,6 +151,11 @@
           <dxi-validation-rule type="range" min="0.00" max="99999.00" message="{{ ts('netPrice') }}">
           </dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
+        </dxi-column>
+
+        <dxi-column name="pricePer" caption="{{ t('pricePer') }}"  [allowSorting]="true"
+          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="80" width="80"
+          [allowEditing]="false" [calculateCellValue]="getPricePerValue">
         </dxi-column>
 
         <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell"
