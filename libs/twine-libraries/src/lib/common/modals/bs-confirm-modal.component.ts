@@ -110,7 +110,12 @@ export class BsConfirmModalComponent extends BsBaseModal {
     this.cancelClicked.emit();
     this.hide();
   }
-
+  get trimmedValue(): string {
+    if (this.hasValue) {
+      return this.value.trim().replace(/ +/g, " ");
+    }
+    return '';
+  }
   onKeyDown(event: KeyboardEvent) {
     if (this.validatorBlur) {
       if (event.keyCode == Key.Enter) {
@@ -131,6 +136,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   onFocusOut() {
     this.focused = false;
     if (this.validatorBlur) {
+      this.value = this.trimmedValue;
       this.validatorBlur(this);
     }
   }
