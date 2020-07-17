@@ -397,13 +397,13 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._flexGrid.selectedRanges.forEach(range => {
             if (range.leftCol == 0 && range.rightCol == this._flexGrid.columns.length - 1) {
                 rowIsSelected = true;
-                console.log("DeleteCells: " + this._flexGrid.columns.length, range, rowIsSelected)
+                console.log("getSelectedCells: " + this._flexGrid.columns.length, range, rowIsSelected)
             }
         });
             
-        if (rowIsSelected)
+        if (rowIsSelected) {
             return undefined;
-
+        }
 
         let cells: { rowIndex: number, colIndex: number }[] = [];
         this._flexGrid.selectedRanges.forEach(range => {

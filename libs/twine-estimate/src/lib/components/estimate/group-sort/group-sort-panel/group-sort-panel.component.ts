@@ -34,6 +34,7 @@ export class GroupSortPanelComponent implements OnInit {
 
   @Output() onViewSortInfoUpdate = new EventEmitter<ViewSortInfo[]>();
   @Output() onEditingViewSortInfo = new EventEmitter<EditingViewSortInfo>();
+  @Output() keepSidePanelOpen = new EventEmitter<boolean>();
 
   allEditingViewSortInfo: EditingViewSortInfo[] = [];
   isExpanded: boolean = false;
@@ -104,5 +105,13 @@ export class GroupSortPanelComponent implements OnInit {
       });
       this.emitChipDetails();
     }
+  }
+
+  restrictSidePanelClosing(event: boolean){
+    this.keepSidePanelOpen.emit(event);
+  }
+
+  onFocusOut(event){
+    this.keepSidePanelOpen.emit(false);
   }
 }
