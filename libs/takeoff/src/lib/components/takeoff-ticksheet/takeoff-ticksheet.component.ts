@@ -97,7 +97,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   addRowInit = false;
   isEditing = false;
   editIndex = -1;
-  drawMode = true; //default to draw takeoff mode
+  drawMode = true; // default to draw takeoff mode
   selectedEstimates$ = this.estimatesFacade.selectedEstimates$;
   configureMaterialParts$ = this.picklistFacade.allPicklistParts$;
   sizes$ = this.picklistFacade.allItemSizes$;
