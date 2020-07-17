@@ -62,7 +62,8 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         //}
 
 
-        if (this.textInput.validatorKey == undefined) {
+        // TIL.parseNumberValues already trims value and parse number
+        /*if (this.textInput.validatorKey == undefined) {
             this.textInput.validatorKey = () => {
                 if (this.textInput.value.trim().length > 0) {
                   const res = this.textInput.value.isInt();
@@ -75,7 +76,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
                   return true;
                 }
             };
-        }
+        }*/
 
         if ((this.hasMinimum || this.hasMaximum) && this.textInput.validatorBlur == undefined) {
             this.textInput.validatorBlur = () => {
