@@ -4,7 +4,7 @@ import { MepfeatureModule } from './mepfeature.module';
 describe('MepfeatureModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [MepfeatureModule]
+      imports: [MepfeatureModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
