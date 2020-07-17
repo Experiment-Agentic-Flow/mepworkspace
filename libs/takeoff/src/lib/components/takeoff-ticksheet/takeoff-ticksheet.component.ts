@@ -1288,7 +1288,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       itemType: null,
       manufacturerName: null,
       sizeId: null,
-      catalogueNumber: null
+      catalogueNumber: null,
+      priceUnit: null
     };
 
     if (event.fittingEntryId) {
@@ -1311,6 +1312,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
         options.catalogueNumber = selectedFitting.catalogueNumber;
+        options.priceUnit = selectedFitting.shortDescription;
 
         if (selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1) {
           this.autoAssignedSize = selectedFitting.sizes[0];
@@ -1410,18 +1412,23 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     }
   }
 
-  // TODO: HON-4196 change logic and return values. FYI there are unit tests stubbed-out for this method.
   getPricePerValue = (rowData) => {
     if ( this.region === Discriminator.UK || this.region === Discriminator.CH ) {
       if ( this.industry === DiscriminatorIndustry.Mechanical || this.industry === DiscriminatorIndustry.Electrical ) {
-        return "";
+        return rowData.priceUnit;
       }
     }
     
     if ( this.region === Discriminator.US || this.region === Discriminator.CA  ) {
       if ( this.industry === DiscriminatorIndustry.Mechanical ) {
-        return "";
+        if(rowData.type === "count") {
+          return "E"; // each
+        }
+        else {
+          return "Ft"; // feet
+        }
       }
+      // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
       else if ( this.industry === DiscriminatorIndustry.Electrical ) {
         return "";
       }
