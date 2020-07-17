@@ -16,4 +16,6 @@ export class MepFeatureApiService extends MepFeatureApi {
     this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
     this.region$ = appSettingsFacade.region$;
   }
+  
 }
+
