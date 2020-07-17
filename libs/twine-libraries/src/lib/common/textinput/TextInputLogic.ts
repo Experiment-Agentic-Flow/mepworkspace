@@ -219,6 +219,6 @@ export class TextInputValidator {
     static isNumber(value: string): boolean {
         // Allow digits, commas, periods only
         // TODO: Support parsing , and . for EU
-        return value.match(/^[,0-9]*\.?[0-9]+$/) != null
+        return value.match(/^[,0-9]*\.?[0-9]*$/) != null
     }
 }
