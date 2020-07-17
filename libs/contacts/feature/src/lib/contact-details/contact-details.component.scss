@@ -1,16 +1,16 @@
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 
 #contactContainer{
-    background-color: #F9F9FB;
-    width: 376px;
+  background-color: $col_gray_half;
+  width: 376px;
 }
 
-#pageTitle{
+#contactsPageTitle{
   margin-top: 16px;
   margin-bottom: 16px;
 }
   
-#wrapper{
+#contactDetailsWrapper{
   margin-top: 16px;
   margin-bottom: 24px;
 }
@@ -19,7 +19,7 @@
   width: 344px;
 }
   
-#formTitle{
+#contactDetailsGroupTitle{
   margin-bottom: 8px; 
 }
   
@@ -39,14 +39,14 @@
   width: 164px;
 }
   
-.form-buttons{
+#contactFormButtons{
   margin-top: 8px;
 }
 
-.form-button { 
+.contact-form-button { 
   height: 32px; 
 }
 
-#cancelButton{
+#cancelContactButton{
   margin-right: 8px;
 }

@@ -81,6 +81,6 @@ describe('ContactsComponent', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
       component.createNew();
-      expect(router.navigate).toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalledWith(['contacts/details']);
     });
 });

@@ -1,11 +1,11 @@
 <div *transloco="let t; read:'contacts'">
   <div class="d-flex justify-content-center">
-      <h1 id="pageTitle">{{ t('createNewContact') }}</h1>
+      <h1 id="contactsPageTitle">{{ t('createNewContact') }}</h1>
   </div>
   <div id="contactContainer" class="container p-0">
       <div class="container-fluid p-0 d-flex justify-content-center">
-          <div id="wrapper">
-              <h4 id="formTitle">{{ t('details') }}</h4>
+          <div id="contactDetailsWrapper">
+              <h4 id="contactDetailsGroupTitle">{{ t('details') }}</h4>
               <form [formGroup]="contactForm" id="contactForm" (ngSubmit)="onSubmit()">
                   <div class="d-flex">
                       <div class="form-group">
@@ -28,20 +28,20 @@
                       <input class="form-control" name="company" formControlName="company">
                   </div>
 
-                  <div class="form-buttons d-flex justify-content-end">
+                  <div id="contactFormButtons" class="d-flex justify-content-end">
                       <dx-button
                           [useSubmitBehavior]="false"
                           itemType="button"
                           text="{{ t('cancel') }}"
-                          class="btn-secondary form-button"
-                          id="cancelButton">
+                          class="btn-secondary contact-form-button"
+                          id="cancelContactButton">
                       </dx-button>
                       <dx-button 
                           [useSubmitBehavior]="true"
                           [disabled]="!contactForm.valid"
                           itemType="button"
                           text="{{ t('create') }}"
-                          class="btn-primary form-button">
+                          class="btn-primary contact-form-button">
                       </dx-button>
                   </div>
               </form>

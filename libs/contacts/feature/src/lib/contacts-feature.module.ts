@@ -22,7 +22,7 @@ export const contactsFeatureRoutes: Route[] = [
     ],
   },
   {
-    path: 'create',
+    path: 'details',
     component: ContactDetailsComponent,
     pathMatch: 'full',
     canActivate: [
