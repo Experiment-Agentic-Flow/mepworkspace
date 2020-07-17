@@ -105,10 +105,12 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   onItemFocus() {
+    if(this.itemHasError) return;
     this.selectSingleItem(this.item);
   }
 
   onItemRowFocus() {
+    if(this.itemHasError) return;
     //this.item.isRowSelected = true;
     this.selectSingleItem(this.item);
 
@@ -118,6 +120,15 @@ export class TakeoffItemsComponent implements OnInit {
     //     this.descriptionInput.input.nativeElement.focus();
     //   }
     // }, 0);
+  }
+
+  get itemHasError() : boolean {
+    let item = this.items.find(i=> i.descriptionLogic.hasError)
+    if(item){
+      return true;
+    } else {
+      return false;
+    }
   }
 
   // Duplicate
