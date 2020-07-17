@@ -5,7 +5,6 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -14,12 +13,10 @@ import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcwork
   templateUrl: './crewrate.component.html',
   styleUrls: ['./crewrate.component.scss']
 })
-export class CrewrateComponent implements OnInit, OnDestroy, AfterViewInit {
+export class CrewrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   @Input() getValidValue: (newValue: any) => number;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
-
-  @ViewChild('gridContainerCrewRate', { static: false }) dataGrid: DxDataGridComponent;
 
   updatedLaborPayload: LaborPayloadModel;
   dataSource;
@@ -124,15 +121,5 @@ export class CrewrateComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnDestroy() {
     this.alive = false;
-  }
-
-  ngAfterViewInit() {
-    if (this.isUkLicense) {
-      this.dataGrid.instance.columnOption("burden", "visible", false);
-      this.dataGrid.instance.columnOption("fringe", "visible", false);
-      this.dataGrid.instance.columnOption("total", "visible", false);
-    } else if (this.isChLicense) {
-      this.dataGrid.instance.columnOption("fringe", "visible", false);
-    }
   }
 }
