@@ -153,7 +153,7 @@
           <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column name="pricePer" caption="{{ t('pricePer') }}" headerCellTemplate="defaultHeaderCell"
+        <dxi-column name="pricePer" caption="{{ t('pricePer') }}"  [allowSorting]="true"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="80" width="80"
           [allowEditing]="false" [calculateCellValue]="getPricePerValue">
         </dxi-column>
