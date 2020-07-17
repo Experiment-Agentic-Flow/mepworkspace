@@ -25,7 +25,7 @@ export class BreakdownFactoringHelper {
     await browser.sleep(1000);
     await this.TicksheetPage.ClickStartTakeoffButton();
     await this.TicksheetPage.SelectCopperTakeoffList();
-    await this.TicksheetPage.ClickSearchAndCreateTimeLink();
+    await this.TicksheetPage.ClickSearchAndCreateItemLink();
     await browser.sleep(1000);
     await this.TicksheetPage.ClickCreateNewItemButton();
     await browser.sleep(1000);
