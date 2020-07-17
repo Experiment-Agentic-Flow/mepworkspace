@@ -6,7 +6,7 @@ import { By, DomSanitizer } from '@angular/platform-browser';
 import { PersistConfigService, TicksheetService, PicklistsFacade, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
-import { of } from 'rxjs';
+import { of, EMPTY, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
@@ -17,7 +17,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
 import { hot } from '@nrwl/nx/testing';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -28,14 +28,17 @@ import {
   Catalog,
   AuditTrailRecord,
   CreateJobItemModel,
-  CustomSizeData
+  CustomSizeData,
+  Discriminator,
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchService, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Directive({ selector: '[mepBusy]' })
 class MepBusyStubDirective {
@@ -219,6 +222,10 @@ describe('TakeoffTicksheetComponent', () => {
       isDigitalDrawing$: of()
     };
 
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
+    }
+
     const takeoffFacadeStub: TakeoffFacade = <any>{
       get loaded$() {
         return of(false);
@@ -323,7 +330,11 @@ describe('TakeoffTicksheetComponent', () => {
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
-      addContentProvider() { }
+      get events() { 
+        return { searchItemAdded$: EMPTY } 
+      },
+      addContentProvider() {},
+      setContentSearchOptions() {}
     };
 
     const mockProviderConfigStub = {};
@@ -373,7 +384,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: LicenseFacade, useValue: <any>{} },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: MockContentProviderConfig, useFactory: () => mockProviderConfigStub },
-        { provide: LuckinsProviderConfig, useFactory: () => ({}) }
+        { provide: LuckinsProviderConfig, useFactory: () => ({}) },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -1690,6 +1702,7 @@ describe('TakeoffTicksheetComponent', () => {
       manufacturerName: null,
       sizeId: '29mm',
       itemId: '123',
+      priceUnit: null,
       laborUnits: LaborUnits.TrimbleLabor,
       catalogueNumber: null
     };
@@ -1860,21 +1873,6 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(true);
       expect(component.currentTarget).not.toBeNull();
     });
-  });
-
-  it('onSysSelContentReady() should set disabled true', () => {
-    // Arrange
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-    const fakeEvent = { component: { disabled: false } };
-    const sysStub = { data: { quantity: 1 } };
-
-    // Act
-    component.onSysSelContentReady(fakeEvent, sysStub);
-
-    // Assert
-    expect(fakeEvent.component.disabled).toBeTruthy();
   });
 
   it('setDrawMode() should focus', fakeAsync(() => {
@@ -2262,6 +2260,68 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(deleteSpy).toHaveBeenCalled();
+  });
+
+
+  describe('getPricePerValue()', () => {
+
+    it('should return a value if CH||UK and Mechanical||Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {priceUnit: "other"};
+
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("other");
+    });
+
+    it('should return a value if CA||US and Mechanical and type is count', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {type:"count"};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("E");
+    });
+
+    it('should return a value if CA||US and Mechanical and type is length', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {type:"length"};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("Ft");
+    });
+
+    // TODO: result values must be added once Topaz is in place
+    it('should return a value if CA||US and Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
   });
 
   describe('onRowUpdating()', () => {
@@ -2752,6 +2812,49 @@ describe('TakeoffTicksheetComponent', () => {
         .query(By.css('#contentSearchNewModal'))
         .query(By.directive(MepContentSearchTestDoubleComponent));
       expect(contentSearch).toBeNull();
+    });
+
+    it('should customize the the content search add button text for takeoff', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
+
+      const translocoService = TestBed.get(TranslocoService) as TranslocoService;
+      translocoService.translateObject = () => <any>'customized-text';
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const expectedOptions  = new ContentSearchOptions();
+      expectedOptions.actions.addSearchItem.text = 'customized-text';
+      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
+    });
+
+    it('should add the item to the picklist when the user has added an item from content search', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+      contentDataService.setItemEntryId = jasmine.createSpy('setItemEntryId'); 
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      
+      const addSubject = new Subject();
+      spyOnProperty(contentSearchService, 'events').and.returnValue( { searchItemAdded$: addSubject.asObservable() });
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+
+      // Act
+      addSubject.next({ id: '1'});
+
+      // Assert
+      expect(contentDataService.setItemEntryId).toHaveBeenCalledWith('1');
     });
   });
 

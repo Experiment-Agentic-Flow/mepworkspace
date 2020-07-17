@@ -1,5 +1,8 @@
-<div id="action-panel-view">
-    <div>actions panel</div>
+<div id="action-panel-view" *transloco="let t; read:'contentSearch.actionPanel'">
+    <div class="action-items">
+        <button id="add-search-item" class="btn btn-primary --small action-item" (click)="addSearchItemClicked()"
+            *ngIf="showAddSearchItemButton$ | async">
+            {{ actionOptions?.addSearchItem.text || t('addSearchItem') }}
+        </button>
+    </div>
 </div>
-  
-  

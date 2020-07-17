@@ -182,6 +182,12 @@
   & > td {
     background-color: $col_gray_half;
   }
+  & > tr > td.editable-cell {
+    background-color: $col_white;
+  }
+  & > td.editable-cell {
+    background-color: $col_white;
+  }
 }
 :host ::ng-deep #priced-items-grid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused):hover {
   & > tr > td {
@@ -189,6 +195,12 @@
   }
   & > td {
     background-color: $col_yellow_pale_darkened;
+  }
+  & > tr > td.editable-cell {
+    background-color: $col_yellow_pale_2;
+  }
+  & > td.editable-cell {
+    background-color: $col_yellow_pale_2;
   }
 }
 /// End fix HON-3804 ///
