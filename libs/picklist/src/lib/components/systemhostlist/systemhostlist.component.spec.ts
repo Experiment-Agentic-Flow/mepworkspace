@@ -1,4 +1,4 @@
-import { PersistConfigService, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, SystemSetupViewModel, PickListSetupViewModel, ItemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -15,6 +15,10 @@ import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 describe('SystemhostlistComponent', () => {
   let component: SystemhostlistComponent;
   let fixture: ComponentFixture<SystemhostlistComponent>;
+
+  const itemServiceStub = <any>{
+    getEstimateSystemSetupForEstimate:()=> of([])
+  }
 
   beforeEach(async(() => {
 
@@ -38,7 +42,8 @@ describe('SystemhostlistComponent', () => {
         {provide: PersistConfigService, useValue: {}},
         { provide: MepFeatureConfigService, useValue: {}},
         { provide: LogsFacade, useFactory: () => logsFacade},
-        {provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) }
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: ItemService, useFactory: () => itemServiceStub }
       ]
 
     })
@@ -46,6 +51,19 @@ describe('SystemhostlistComponent', () => {
   }));
 
   beforeEach(() => {
+
+     // systemViewModel to revert back to when cancelling
+     const cancelSystemViewModel = {
+      id: '123',
+      context: ContextSetting.Estimate,
+      name: 'test',
+      color: null,
+      pickLists: null,
+      update: false,
+
+    };
+
+    spyOn(itemServiceStub, 'getEstimateSystemSetupForEstimate').and.returnValue(of([cancelSystemViewModel]));
 
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
@@ -55,8 +73,6 @@ describe('SystemhostlistComponent', () => {
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>();
     component.systemsForEstimate = systemSetupViewModelVar;
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
-
-
 
     component.systemsForEstimate = [{
       id: '123',
@@ -77,7 +93,6 @@ describe('SystemhostlistComponent', () => {
 
     component.selected = component.systemsForEstimate[0];
 
-
     fixture.detectChanges();
   });
 
@@ -88,16 +103,16 @@ describe('SystemhostlistComponent', () => {
   describe('change methods', () => {
     it('should emit when cancel changed', () => {
       const indexVal = 0;
-      const idVal = "1";
       let called = false;
-
+      
+      const synchronizeTrackPicklists = (sync: boolean) => {  };
 
       component.isUpdating.subscribe(() => {
         called = true;
 
       });
       component.systemsForEstimate[indexVal].update = false;
-      component.onCancelChanged(null, indexVal);
+      component.onCancelChanged(synchronizeTrackPicklists, indexVal);
       expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
 
