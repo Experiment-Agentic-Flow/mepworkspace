@@ -27,7 +27,7 @@
     (input)="suggestionSource.updateSuggestionsFor($event.target.value)"
     (focus)="input.click()"
     data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"    
-    [keysdown]="'Enter'" (keysdown)="input?.blur()" />
+    (keysdown)="input?.blur()" />
   <ul id="{{id}}-input-suggestions" 
     class="dropdown-menu dropdown-menu-right float w-100" 
     attr.aria-labelledby="{{id}}-input">
