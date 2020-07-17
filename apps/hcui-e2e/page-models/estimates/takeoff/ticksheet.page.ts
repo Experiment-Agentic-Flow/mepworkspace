@@ -45,7 +45,7 @@ export class TicksheetPage {
     await this.EventHandler.SendKeys(protractor.Key.SPACE);
   }
 
-  public async ClickSearchAndCreateTimeLink() {
+  public async ClickSearchAndCreateItemLink() {
     await this.EventHandler.Click(this.SearchAndCreateTimeLink);
   }
 
