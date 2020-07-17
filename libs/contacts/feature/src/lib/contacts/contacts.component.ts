@@ -24,6 +24,6 @@ export class ContactsComponent implements OnInit {
   }
 
   createNew() {
-    this.router.navigate(['contacts/create']);
+    this.router.navigate(['contacts/details']);
   }
 }
