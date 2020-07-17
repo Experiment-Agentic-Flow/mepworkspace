@@ -113,7 +113,7 @@ describe('Spec03 - delete indirect labor tests - region ' + browser.params.login
 
     it('Test06 ensure that Project Total is correct when indirect labors are deleted', async () => {
         const totalCost = await closeoutIndirectLaborPage.getTotalIndirectLaborCost();
-        expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateProjectTotal(totalCost, projectTotal));
+        expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.calculateProjectTotal(totalCost, projectTotal));
     });
 
     it('Test07 ensure that Total Labor Hours is correct when indirect labors are deleted', async () => {

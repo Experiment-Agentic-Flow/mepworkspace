@@ -94,7 +94,7 @@ describe('Spec02 - edit indirect labor tests- region ' + browser.params.login.re
 
     it('Test05 ensure that Project Total is correct when hours and cost are changed', async () => {
         const totalCost = await closeoutIndirectLaborPage.getTotalIndirectLaborCost();
-        expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateProjectTotal(totalCost, projectTotal));
+        expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.calculateProjectTotal(totalCost, projectTotal));
     });
 
     it('Test06 ensure that Total Labor Hours is correct when hours and cost are changed', async () => {
@@ -123,7 +123,7 @@ describe('Spec02 - edit indirect labor tests- region ' + browser.params.login.re
 
     it('Test10 ensure that Project Total is correct when burden and fringe are changed', async () => {
         const totalCost = await closeoutIndirectLaborPage.getTotalIndirectLaborCost();
-        expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateProjectTotal(totalCost, projectTotal));
+        expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.calculateProjectTotal(totalCost, projectTotal));
     });
 
     it('Test11 ensure that Total Labor Hours is correct when burden and fringe are changed', async () => {

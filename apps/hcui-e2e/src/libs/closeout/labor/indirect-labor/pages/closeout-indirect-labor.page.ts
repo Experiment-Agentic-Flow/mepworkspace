@@ -37,43 +37,6 @@ export class IndirectLaborGrid extends CommonGridsPage {
         }
       }
 
-    async calculateHourlyCost(rowNumber: number): Promise<string> {
-        let hourlyCost = 0;
-
-        const hours = await this.getValueInGridCell(rowNumber, GridColumns.Hours);
-        const cost = await this.getValueInGridCell(rowNumber, GridColumns.Cost);
-        const burden = await this.getValueInGridCell(rowNumber, USGridColumns.Burden);
-        const fringe = await this.getValueInGridCell(rowNumber, USGridColumns.Fringe);
-
-        const appliedBurden = formatNumber(((parseFloat(hours) * parseFloat(cost) * parseFloat(burden)) / 100) / parseFloat(hours), '' + browser.params.login.browserLocale, '1.2-2');
-
-        hourlyCost = parseFloat(cost) + parseFloat(fringe) + parseFloat(appliedBurden);
-
-        return formatNumber(hourlyCost, '' + browser.params.login.browserLocale, '1.2-2');
-    }
-
-    async calculateTotal(rowNumber: number): Promise<string> {
-        let totalCost = 0;
-        let hours;
-
-        switch (browser.params.login.region) {
-            case 'UK':
-                hours = await this.getValueInGridCell(rowNumber, GridColumns.Hours);
-                const cost = await this.getValueInGridCell(rowNumber, GridColumns.Cost);
-
-                totalCost = parseFloat(hours) + parseFloat(cost);
-                break;
-            case 'US':
-                hours = await this.getValueInGridCell(rowNumber, GridColumns.Hours);
-                const hourlyCost = await this.getValueInGridCell(rowNumber, USGridColumns.HourlyCost)
-
-                totalCost = parseFloat(hours) + parseFloat(hourlyCost);
-                break;
-        }
-        return formatNumber(totalCost, '' + browser.params.login.browserLocale, '1.2-2');
-
-    }
-
     async calculateTotalIndirectLaborHours(): Promise<string> {
         let totalHours = 0;
         const noOfRows = await this.getNumberOfAllDataRows();
@@ -102,11 +65,6 @@ export class IndirectLaborGrid extends CommonGridsPage {
         const expectedTotalLaborHours = parseFloat(totalLaborHours.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalIndirectLaborHours.replace(',', '').replace(browser.params.login.currency, ''));
         return formatNumber(expectedTotalLaborHours, '' + browser.params.login.browserLocale, '1.3-3');
     }
-
-    async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {
-        const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
-        return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
-      }
 }
 
 export class CloseoutIndirectLaborPage {
@@ -141,5 +99,10 @@ export class CloseoutIndirectLaborPage {
 
     async getTotalLaborHours(): Promise<string> {
         return await this.totalLaborHours.getText();
+    }
+
+    async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {
+        const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
+        return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
     }
 }; 
