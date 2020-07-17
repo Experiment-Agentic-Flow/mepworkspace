@@ -140,6 +140,7 @@
           backgroundColor="#FFFFFF"
           [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateWbs' ? true : false"
           [focusOutHide]="true"
+          [keepSidePanelOpen]="keepSidePanelOpen"
         >
           <ng-container [ngSwitch]="selectedPanelToolbarName">
             <estimate-info
@@ -173,6 +174,7 @@
               (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
               [deleteSortedChip]="deleteSortedChip"
               [removeEmptyRow]="removeNewRow"
+              (keepSidePanelOpen)="restrictSidePanelClosing($event)"
             >
             </hcworkspace-group-sort-panel>
           </ng-container>

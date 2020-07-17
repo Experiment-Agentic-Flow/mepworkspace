@@ -21,6 +21,14 @@ const getAllTakeoff = createSelector(
   }
 );
 
+const getLuckinsTakeoffItems = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.uniqueLuckinsTakeoffItems : [];
+  }
+);
+
 const getCanvasMetrics = createSelector(
   getTakeoffState,
   getLoaded,
@@ -142,5 +150,6 @@ export const takeoffQuery = {
   getRunActive,
   getRunValid,
   getNewRun,
-  getIsTicksheetCollapsed
+  getIsTicksheetCollapsed,
+  getLuckinsTakeoffItems
 };

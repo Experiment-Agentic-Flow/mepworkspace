@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -9,7 +9,8 @@ import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 @Component({
   selector: 'mep-content-search-search-panel',
   templateUrl: './search-panel.component.html',
-  styleUrls: ['./search-panel.component.scss']
+  styleUrls: ['./search-panel.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
@@ -37,7 +38,11 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       });
   }
 
-  bindComponentInputs(component: ISearchPanelComponent) { }
+  bindComponentInputs(component: ISearchPanelComponent) {
+    this.contentSearchFacade.searchTerm$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(searchTerm => (component.searchText = searchTerm));
+  }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
     component.searchTermChange
