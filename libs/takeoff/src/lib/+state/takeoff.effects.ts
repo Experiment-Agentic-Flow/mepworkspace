@@ -20,7 +20,11 @@ import {
   NewRunCancelled,
   NewRunStarted,
   EndNewRun,
-  StartNewRun
+  StartNewRun,
+  LoadUniqueLuckinsTakeoffItems,
+  UniqueLuckinsTakeoffItemsLoaded,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
@@ -281,6 +285,32 @@ export class TakeoffEffects {
       this.logsFacade.saveLog('Error deleting takeoff: ' + error, 'error');
       this.apiErrorRaise(error, 'DeleteTakeoff');
       return new DeleteTakeoffError(error);
+    }
+  });
+
+  @Effect()
+  getUniqueLuckinsTakeoffItems$ = this.dataPersistence.fetch(TakeoffActionTypes.LoadUniqueLuckinsTakeoffItems, {
+    run: (action: LoadUniqueLuckinsTakeoffItems) => {
+      return this.takeoffService.getUniqueTakeoffForUkEstimate(action.estimateId).pipe(
+        map(data => {
+          return new UniqueLuckinsTakeoffItemsLoaded(data);
+        })
+      );
+    },
+    onError: (action: LoadUniqueLuckinsTakeoffItems, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'Get Unique Luckins Takeoff Item');
+      return new TakeoffLoadError(error);
+    }
+  });
+
+  @Effect()
+  addNewTakeoffItem$ = this.dataPersistence.fetch(TakeoffActionTypes.AddNewLuckinsTakeoffItem, {
+    run: (action: AddNewLuckinsTakeoffItem, state: any) => {
+      const isExistingItem = state.takeoff.uniqueLuckinsTakeoffItems.some(x => x.fittingEntryId === action.takeoffItem.fittingEntryId);
+      if(!isExistingItem) {
+        return new NewLuckinsTakeoffItemAdded(action.takeoffItem);
+      }
     }
   });
 
