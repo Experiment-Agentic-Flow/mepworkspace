@@ -11,6 +11,11 @@ export class BaseInputLogic {
         return BaseInputLogic.getBorderBottom(this);
     }
 
+    clearError() {
+        this.errorCode = '';
+        this.errorArgs = undefined;
+    }
+    
     static getBorderBottom(value: any) {
         if (value.hasError)
             return BaseInputLogic.errorBorderBottom;

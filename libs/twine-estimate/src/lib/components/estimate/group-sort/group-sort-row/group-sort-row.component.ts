@@ -44,6 +44,7 @@ export class GroupSortRowComponent implements OnInit {
   }
 
   @Output() onEditingViewSortInfoUpdate = new EventEmitter<EditingViewSortInfo>();
+  @Output() keepSidePanelOpen = new EventEmitter<boolean>();
 
   public displayCategory: DisplayCategory[] = [];
   public allSortData: SortData[] = [];
@@ -71,12 +72,11 @@ export class GroupSortRowComponent implements OnInit {
           .find(x => x.categoryName == selectedField.headerName)
           .members.find(x => x.fieldDisplayName == selectedField.displayName);
         this.generateGroupSortInfoFromFieldInfo(selectedFieldData);
-        this.restrictFocusOut();
-        // Delay it a bit or it'll cause trouble for restrictFocusOut
         setTimeout(() => {
           let elem = document.getElementById('expandCollapseIcon-' + this.editingViewSortInfo.name);
           if (elem) elem.focus();
         });
+        this.keepSidePanelOpen.emit(true);
       }
     }
   }
@@ -131,11 +131,11 @@ export class GroupSortRowComponent implements OnInit {
       this.assignGroupHeaderDescDetails(this.editingViewSortInfo.viewSortInfo);
     }
     this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
-    this.restrictFocusOut();
     setTimeout(() => {
       const elem = document.getElementById('toggleGroupingSwitch-' + this.editingViewSortInfo.name);
       if (elem) elem.focus();
     });
+    this.keepSidePanelOpen.emit(true);
   }
 
   onToggleGroupKeyup(event: KeyboardEvent) {
@@ -152,7 +152,6 @@ export class GroupSortRowComponent implements OnInit {
       this.editingViewSortInfo.descending = !this.editingViewSortInfo.descending;
       this.editingViewSortInfo.viewSortInfo.descending = this.editingViewSortInfo.descending;
       this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
-      this.restrictFocusOut();
       setTimeout(() => {
         let id = this.editingViewSortInfo.descending
           ? 'sortDescending-' + this.editingViewSortInfo.name
@@ -160,6 +159,7 @@ export class GroupSortRowComponent implements OnInit {
         const elem = document.getElementById(id);
         if (elem) elem.focus();
       });
+        this.keepSidePanelOpen.emit(true);
     }
   }
 
@@ -177,12 +177,4 @@ export class GroupSortRowComponent implements OnInit {
     );
   }
 
-  // Keep side panel open
-  restrictFocusOut() {
-    //commented below line because it affects dropdown down arrow. it was not working as expected so added this function on item select.
-    //event.stopPropagation();
-    // Focus on this so that clicking outside the panel will close it
-    const elem = document.getElementById('addNewSortButton');
-    if (elem) elem.focus();
-  }
 }

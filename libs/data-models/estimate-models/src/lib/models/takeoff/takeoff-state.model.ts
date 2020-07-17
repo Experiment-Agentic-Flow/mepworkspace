@@ -1,5 +1,5 @@
 import { AuditTrailRecord } from "./takeoffObjects";
-import { TakeoffViewModel } from "./takeoff-model";
+import { TakeoffViewModel, UniqueTakeoffs } from "./takeoff-model";
 import { CanvasCommand } from "../canvas/canvasCommand";
 
 export interface TakeoffState {
@@ -19,6 +19,7 @@ export interface TakeoffState {
   runActive: boolean;
   runValid: boolean;
   isTicksheetCollapsed: boolean; // determines if takeoff list is hidden or not
+  uniqueLuckinsTakeoffItems: UniqueTakeoffs[];
 }
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';
@@ -39,5 +40,6 @@ export const initialTakeoffState: TakeoffState = {
   takeoffDeleting: false,
   runActive: false,
   runValid: false,
-  isTicksheetCollapsed: false
+  isTicksheetCollapsed: false,
+  uniqueLuckinsTakeoffItems: []
 };

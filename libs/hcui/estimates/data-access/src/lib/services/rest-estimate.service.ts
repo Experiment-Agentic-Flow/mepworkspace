@@ -6,7 +6,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 // Avoid circular dep from persist LicenseFacade
 import { LicenseFacade } from '../../../../../../persist/src/lib/+state/license/license.facade';
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
-import { DrawingView, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesConfig } from '../config/estimatesConfig';
 
 @Injectable({
@@ -68,15 +68,6 @@ export class RestEstimateService {
     );
   }
 
-  getUniqueTakeoffForUkEstimate(estimateId: string): Observable<UniqueTakeoffs[]> {
-    return this.licenseFacade.isEUContent$.pipe(
-      take(1),
-      switchMap(isEUContent => {
-        if (isEUContent) {
-          return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
-        }
-      }));
-  }
 
   transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
     return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);

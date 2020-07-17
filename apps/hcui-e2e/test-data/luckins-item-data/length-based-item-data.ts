@@ -73,7 +73,7 @@ export const lengthBasedItemData =
     "system":"Fire & Security",
     "picklist":"Call Systems",
     "picklistitem": "Call Systems-Fire & Security",
-    "searchKey":"Cablecraft HSAL3/1BLK",
+    "searchKey":"HSAL3/1BLK",
     "quantity":1.2,
     "itemName": "Cablecraft HSAL3/1BLK",
     "itemType":"Custom Item",
