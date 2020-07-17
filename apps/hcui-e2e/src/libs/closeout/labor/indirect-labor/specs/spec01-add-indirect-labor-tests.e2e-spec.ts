@@ -133,7 +133,7 @@ describe('Spec01 - add indirect labor tests - region ' + browser.params.login.re
   
     it('Test07 ensure that Project Total is correct when new row is added', async () => {
       const totalCost = await closeoutIndirectLaborPage.getTotalIndirectLaborCost();
-      expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateProjectTotal(totalCost, projectTotal));
+      expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.calculateProjectTotal(totalCost, projectTotal));
     });
 
     it('Test08 ensure that Total Labor Hours is correct when new row is added', async () => {
