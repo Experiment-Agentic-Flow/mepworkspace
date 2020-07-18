@@ -3,11 +3,11 @@ export const calculatedCrewRateData = {
         Description: 'Foreman',
         Quantity: '0',
         Cost: '299.99',
-        TotalAfterCost: '299.99',
+        TotalAfterCost: '299.99',  // = cost
         Burden: '1.333',
-        TotalAfterBurden: '303.99',
+        TotalAfterBurden: '303.99',   // = (cost*burden)/100 + cost
         Fringe: '7.51',
-        Total: '311.50',      // = (cost*burden)/100 + fringe
+        Total: '311.50',      // = cost + (cost*burden)/100 + fringe 
     },
     "USData2": {
         Description: 'Journeyman',
@@ -15,7 +15,7 @@ export const calculatedCrewRateData = {
         Cost: '100.00',
         Burden: '2.999',
         Fringe: '4.55',
-        Total: '107.55',      // = (cost*burden)/100 + fringe
+        Total: '107.55',      // = cost + (cost*burden)/100 + fringe
     },
     "USData3": {
         Description: 'Apprentice',
@@ -23,7 +23,7 @@ export const calculatedCrewRateData = {
         Cost: '45.00',
         Burden: '1.000',
         Fringe: '1.99',
-        Total: '47.44',      // = (cost*burden)/100 + fringe
+        Total: '47.44',      // = cost + (cost*burden)/100 + fringe
     },
     "USData":{
         AverageRatePerManHour: '67.48',     // ((quantity1 * total1) + (quantity2 * total2) + (quantity3 * total3))/(quantity1+quantity2+quantity3)
