@@ -4,10 +4,11 @@ export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
 export interface ContentSearchState {
   searchTerm: string;
-  searchResults: any[];
+  searchResults: { id: string}[];
   contentProviders: { id: string, name: string }[];
   selectedProviderId: string;
   isSearching: boolean;
+  selectedSearchResultsKeys: string[];
 }
 
 export interface ContentSearchPartialState {
@@ -19,7 +20,8 @@ export const initialState: ContentSearchState = {
   searchResults: [] = [],
   contentProviders: [],
   selectedProviderId: '',
-  isSearching: false
+  isSearching: false,
+  selectedSearchResultsKeys: []
 };
 
 export function contentSearchReducer(state: ContentSearchState = initialState, action: ContentSearchActions.ContentSearchActionsUnion): ContentSearchState {
@@ -106,6 +108,13 @@ export function contentSearchReducer(state: ContentSearchState = initialState, a
         ...state,
         searchResults: [],
         isSearching: false
+      };
+      break;
+    }
+    case ContentSearchActions.searchResultsSelected.type: {
+      state = {
+        ...state,
+        selectedSearchResultsKeys: [...action.payload],
       };
       break;
     }

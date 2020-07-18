@@ -7,7 +7,6 @@
   height: 100%;
   padding-left: 15px;
   padding-right: 15px;
-  justify-content: space-between;
 
   .content-main {
     flex: 0 0 90%;
@@ -15,10 +14,11 @@
   }
   .content-footer {
     display: flex;
-    flex: 0 0 70px;
+    flex: 0 0 10%;
     align-items: center;
+    margin-top: 10px;
   }
-  .content-footer-button {
+  .cancel-button {
     min-width: 100px;
   }
 }

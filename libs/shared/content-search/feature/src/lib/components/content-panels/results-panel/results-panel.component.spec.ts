@@ -6,6 +6,7 @@ import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { Directive, Input, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 describe('ResultsPanelComponent', () => {
 
@@ -15,7 +16,18 @@ describe('ResultsPanelComponent', () => {
     @Input() mepBusySize;
   }
 
+  let resultsComponentMock: ISearchResultsPanelComponent;
+
   beforeEach(async(() => {
+
+    resultsComponentMock = { 
+      config: undefined,
+      searchResults: undefined,
+      pageSize: undefined, 
+      pageChanged: new EventEmitter(), 
+      selectionChanged: new EventEmitter() 
+    }
+
     const componentCreatorServiceStub = <any>{
       loadComponent() {
         return EMPTY;
@@ -101,14 +113,14 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.searchResults$ = of([]);
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ searchResults: undefined, changePage: of() };
-      componentCreatorService.loadComponent = ()=> of(componentInstanceStub);
+      
+      componentCreatorService.loadComponent = ()=> of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(componentInstanceStub.searchResults).toBeDefined();
-      expect(componentInstanceStub.searchResults).toEqual([]);
+      expect(resultsComponentMock.searchResults).toBeDefined();
+      expect(resultsComponentMock.searchResults).toEqual([]);
     });
 
     it('should provide the search page size', () => {
@@ -119,13 +131,12 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.searchResults$ = of([]);
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ pageSize: undefined, changePage: of() };
-      componentCreatorService.loadComponent = () => of(<any>componentInstanceStub);
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(componentInstanceStub.pageSize).toEqual(10);
+      expect(resultsComponentMock.pageSize).toEqual(10);
     });
 
     it('should stop subscriptions after the panel is destroyed', () => {
@@ -137,8 +148,8 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.searchResults$ = resultsSource.asObservable();
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ searchResults: [], pageSize: undefined, changePage: of() };
-      componentCreatorService.loadComponent = () => of(<any>componentInstanceStub);
+      
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
@@ -147,7 +158,7 @@ describe('ResultsPanelComponent', () => {
       fixture.componentInstance.ngOnDestroy();
       resultsSource.next([{ id: '2'}]);
       
-      expect(componentInstanceStub.searchResults).toEqual([{ id: '1'}]);
+      expect(resultsComponentMock.searchResults).toEqual([{ id: '1'}]);
     });
   });
 
@@ -161,13 +172,13 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.gotoPage = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ pageSize: undefined, changePage: new EventEmitter() };
-      componentCreatorService.loadComponent = () => of(<any>componentInstanceStub);
+      
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      componentInstanceStub.changePage.emit({ pageNumber: 1, pageSize: 1});
+      resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1});
 
       expect(contentSearchFacade.gotoPage).toHaveBeenCalledWith(1,1);
     });
@@ -181,15 +192,35 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.gotoPage = jasmine.createSpy('gotoPage');
 
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-      const componentInstanceStub = <any>{ pageSize: undefined, changePage: new EventEmitter() };
-      componentCreatorService.loadComponent = () => of(<any>componentInstanceStub);
+    
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      componentInstanceStub.changePage.emit({ pageNumber: 1, pageSize: 1});
+      resultsComponentMock.pageChanged.emit({ pageNumber: 1, pageSize: 1});
 
       expect(contentSearchFacade.gotoPage).not.toHaveBeenCalled();
+    });
+
+    it('should report which items have been selected', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { } });
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.searchResults$ = of([]);
+      contentSearchFacade.searchResultsSelected = jasmine.createSpy('searchItemsSelected');
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      resultsComponentMock.selectionChanged.emit(['key-1', 'key-2']);
+
+      expect(contentSearchFacade.searchResultsSelected).toHaveBeenCalledWith(['key-1', 'key-2']);
     });
   })
 });

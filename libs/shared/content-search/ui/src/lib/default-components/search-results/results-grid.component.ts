@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, EventEmitter, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, ViewChild, Output } from '@angular/core';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../interfaces/results-panel-component';
 import { ResultsComponentConfig } from '../../interfaces/results-component-config';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -15,7 +15,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() searchResults: any[] = [];
   @Input() pageSize: number;
 
-  changePage: EventEmitter<PageChangeParams> = new EventEmitter();
+  @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
+  @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();
 
   constructor() { }
 
@@ -26,10 +27,14 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     return this.searchResults.length > this.pageSize;
   }
 
-  onOptionChanged(event) {
+  gridOptionChanged(event) {
     if (event.fullName === 'paging.pageIndex') {
       const pageIndex = this.dataGrid.instance.pageIndex();
-      this.changePage.emit({ pageNumber: pageIndex + 1, pageSize: this.pageSize });
+      this.pageChanged.emit({ pageNumber: pageIndex + 1, pageSize: this.pageSize });
     }
+  }
+
+  selectedItemsChanged(e: { selectedRowKeys: string[], selectedRowsData: any[] }) {
+    this.selectionChanged.emit(e.selectedRowKeys);
   }
 }

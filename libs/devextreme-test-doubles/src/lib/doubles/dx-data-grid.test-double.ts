@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({ selector: 'dx-data-grid', template: '<ng-content></ng-content>' })
 export class DxDataGridTestDoubleComponent {
@@ -22,6 +22,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() columnMinWidth;
   @Input() showColumnHeaders;
   @Input() remoteOperations;
+  @Output() onSelectionChanged = new EventEmitter<any>();
 
   instance = {
     on() { },
@@ -135,6 +136,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortOrder;
   @Input() groupIndex;
   @Input() showEditorAlways;
+  @Input() calculateCellValue;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
