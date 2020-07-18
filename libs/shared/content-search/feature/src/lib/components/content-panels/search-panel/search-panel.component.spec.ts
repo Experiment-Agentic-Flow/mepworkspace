@@ -104,6 +104,27 @@ describe('SearchPanelComponent', () => {
       expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
     });
 
+    it('should ignore the search term when it is blank', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+
+      const mockComponent = {
+        searchTermChange: new EventEmitter<string>(),
+        clearSearch: new EventEmitter<void>(),
+        searchText: ''
+      } as ISearchPanelComponent;
+      
+      componentCreatorService.loadComponent = () => of(mockComponent);
+      component.ngOnInit();
+
+      mockComponent.searchTermChange.emit('');
+
+      expect(contentSearchFacade.updateSearchTerm).not.toHaveBeenCalled();
+    });
+
     it('should cancel the search when the user has selected to clear the results', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });

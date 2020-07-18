@@ -36,58 +36,70 @@ describe('SearchBarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit the entered search term when the user clicks the search button', () => {
-    const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-    const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
-    
-    component.searchText='sample search item';
-    fixture.detectChanges();
+  describe('search', () => {
+    it('should emit the entered search term when the user clicks the search button', () => {
+      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'sample search item';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click();
+      
+      expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
+    });
 
-    fixture.debugElement.query(By.css('#btnSearch')).triggerEventHandler('onClick', null);     
-    fixture.detectChanges();
-    
-    expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
+    it('should emit the entered search term when the user presses the enter key from the search input', () => {
+      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      const debugElement = fixture.debugElement.query(By.css('#contentSearchInput'));
+      const searchInput: HTMLInputElement = debugElement.nativeElement;
+      searchInput.value = 'sample search item';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      debugElement.triggerEventHandler('keyup.enter', {});
+      
+      expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
+    });
+
+    it('should not emit an empty search term', () => {
+      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      //const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      
+      fixture.detectChanges();
+  
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.detectChanges();
+      
+      expect(searchTermChangeSpy).not.toHaveBeenCalled();
+    });
   });
 
-  it('should not emit the empty search strings', () => {
-    const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-    const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
-    
-    component.searchText='';
-    fixture.detectChanges();
+  describe('clear search', () => {
+    it('should clear the inputted search term', () => {
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'sample search item';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+  
+      fixture.debugElement.query(By.css('#btnClear')).nativeElement.click();
+      fixture.detectChanges();
+      
+      expect(component.searchText).toBe('');
+    });
 
-    fixture.debugElement.query(By.css('#btnSearch')).triggerEventHandler('onClick', null);     
-    fixture.detectChanges();
-    
-    component.onSearch();
-
-    expect(searchTermChangeSpy).not.toHaveBeenCalled();
-  });
-
-  it('should emit the entered search term when the user presses the enter key from the search input', () => {
-    const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-    const debugElement = fixture.debugElement.query(By.css('#contentSearchInput'));
-    const searchInput: HTMLInputElement = debugElement.nativeElement;
-    component.searchText='sample search item';
-    fixture.detectChanges();
-    fixture.debugElement.query(By.css('form')).triggerEventHandler('submit', null);     
-    fixture.detectChanges();
-    
-    expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
-  });
-
-  it('should emit the clear search term when the user clicks the clear button', () => {
-    const clearSearchSpy = spyOn(component.clearSearch, 'emit');
-    const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
-    component.searchText='sample search item';
-    fixture.detectChanges();
-
-    expect(component.searchText).toBe('sample search item');
-
-    fixture.debugElement.query(By.css('#btnClear')).triggerEventHandler('onClick', null);     
-    fixture.detectChanges();
-
-    expect(component.searchText).toBe('');
-    expect(clearSearchSpy).toHaveBeenCalled();
+    it('should emit the search term was cleared', () => {
+      const clearSearchSpy = spyOn(component.clearSearch, 'emit');
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'sample search item';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+  
+      expect(component.searchText).toBe('sample search item');
+  
+      fixture.debugElement.query(By.css('#btnClear')).nativeElement.click();
+      fixture.detectChanges();
+      
+      expect(component.searchText).toBe('');
+      expect(clearSearchSpy).toHaveBeenCalled();
+    });
   });
 });

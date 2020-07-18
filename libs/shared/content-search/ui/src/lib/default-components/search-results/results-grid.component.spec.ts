@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -45,22 +45,6 @@ describe('ResultsGridComponent', () => {
     expect(grid.dataSource).toBeDefined();
   });
 
-  it('should emit a changePage event when the grid option is page change', () => {
-    const changePage = spyOn(component.changePage, 'emit');
-
-    component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
-
-    expect(changePage).toHaveBeenCalled();
-  });
-
-  it('should NOT emit a changePage event when the grid option is not page change', () => {
-    const changePage = spyOn(component.changePage, 'emit');
-
-    component.onOptionChanged({ fullName: 'other.option', value: 1 });
-
-    expect(changePage).not.toHaveBeenCalled();
-  });
-
   describe('Grid Display Configuration', () => {
     it('should configure the grid\'s height to expand to the size of its parent', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
@@ -90,6 +74,38 @@ describe('ResultsGridComponent', () => {
     it('should display row highlighting when hovered over', () => {
       const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
       expect(grid.hoverStateEnabled).toBeTruthy();
+    });
+  });
+
+  describe('Grid Column Configuration', () => {
+    it('should allow columns to be resized', () => {
+      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      expect(grid.allowColumnResizing).toBeTruthy();
+    });
+
+    it('should allow columns to be re-ordered', () => {
+      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      expect(grid.allowColumnReordering).toBeTruthy();
+    });
+
+    it('should configure the grid columns to display the correct header', () => {
+      component.config = <any>{ columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b' }] };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement.queryAll(By.directive(DxiColumnTestDoubleComponent)).map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[1].caption).toEqual('cell-header-b');
+    });
+
+    it('should configure the grid columns to display the correct value', () => {
+      component.config = <any>{ columnDefinitions: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b' }] };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement.queryAll(By.directive(DxiColumnTestDoubleComponent)).map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      expect(columns[0].dataField).toEqual('cell-value-a');
+      expect(columns[1].dataField).toEqual('cell-value-b');
     });
   });
 
@@ -129,37 +145,29 @@ describe('ResultsGridComponent', () => {
       const pager = fixture.debugElement.query(By.directive(DxoPagerTestDoubleComponent)).injector.get(DxoPagerTestDoubleComponent);
       expect(pager.visible).toEqual(false);
     });
-  });
 
-  describe('Grid Column Configuration', () => {
-    it('should allow columns to be resized', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
-      expect(grid.allowColumnResizing).toBeTruthy();
-    });
-
-    it('should allow columns to be re-ordered', () => {
-      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
-      expect(grid.allowColumnReordering).toBeTruthy();
-    });
-
-    it('should configure the grid columns to display the correct header', () => {
-      component.config = <any>{ columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b' }] };
-      fixture.detectChanges();
-
-      const columns = fixture.debugElement.queryAll(By.directive(DxiColumnTestDoubleComponent)).map(e => e.injector.get(DxiColumnTestDoubleComponent));
-
-      expect(columns[0].caption).toEqual('cell-header-a');
-      expect(columns[1].caption).toEqual('cell-header-b');
-    });
-
-    it('should configure the grid columns to display the correct value', () => {
-      component.config = <any>{ columnDefinitions: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b' }] };
-      fixture.detectChanges();
-
-      const columns = fixture.debugElement.queryAll(By.directive(DxiColumnTestDoubleComponent)).map(e => e.injector.get(DxiColumnTestDoubleComponent));
-
-      expect(columns[0].dataField).toEqual('cell-value-a');
-      expect(columns[1].dataField).toEqual('cell-value-b');
+    it('should ONLY emit the page details when the user has selected to change page', () => {
+      const pageChangedSpy = spyOn(component.pageChanged, 'emit');
+      
+      // Act
+      component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+      component.gridOptionChanged({ fullName: 'other.option' });
+      
+      // Assert
+      expect(pageChangedSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('Item Selection', () => {
+    it('should emit the the keys of the items that have been selected', () => {
+      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      const grid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).injector.get(DxDataGridTestDoubleComponent);
+      
+      // Act
+      grid.onSelectionChanged.emit({ selectedRowKeys: ['key-1', 'key-2'] });
+  
+      // Assert
+      expect(selectionChangedSpy).toHaveBeenCalledWith(['key-1','key-2']);
+    });
+  });  
 });

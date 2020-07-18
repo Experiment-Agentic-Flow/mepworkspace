@@ -36,12 +36,12 @@ describe('Content Search Reducer', () => {
 
   describe('loadSearchResultsSuccess', () => {
     it('should replace the existing search results with the new list of results', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: ['search-a-result-1', 'search-a-result-2'] };
-      const action = ContentSearchActions.loadSearchResultsSuccess(['search-b-result-1', 'search-b-result-2']);
+      const initialState: ContentSearchState = <any>{ searchResults: [{ id: 'search-a-result-1' }, { id: 'search-a-result-2' }] };
+      const action = ContentSearchActions.loadSearchResultsSuccess([{ id: 'search-b-result-1' }, { id: 'search-b-result-2'}]);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.searchResults).not.toBe(initialState.searchResults);
-      expect(newState.searchResults).toEqual(['search-b-result-1', 'search-b-result-2']);
+      expect(newState.searchResults).toEqual([{ id: 'search-b-result-1' }, { id: 'search-b-result-2'}]);
     });
 
     it('should flag the search as no longer being in progress when the search completes', () => {
@@ -188,4 +188,14 @@ describe('Content Search Reducer', () => {
       expect(newState.searchResults).toEqual([]);
     })
   })
+
+  describe('searchItemsSelected', () => {
+    it('should update the selected items', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: true };
+      const action = ContentSearchActions.searchResultsSelected(['key-1', 'key-2']);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedSearchResultsKeys).toEqual(['key-1', 'key-2']);
+    });
+  });
 });

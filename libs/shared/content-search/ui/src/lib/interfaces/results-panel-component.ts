@@ -9,6 +9,7 @@ export class PageChangeParams {
 export interface ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   searchResults: any[];
-  changePage?: EventEmitter<PageChangeParams>;
+  pageChanged?: EventEmitter<PageChangeParams>;
   pageSize: number;
+  selectionChanged: EventEmitter<string[]>;
 }
