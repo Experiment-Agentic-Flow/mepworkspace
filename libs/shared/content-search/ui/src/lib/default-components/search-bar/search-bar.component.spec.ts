@@ -62,14 +62,22 @@ describe('SearchBarComponent', () => {
 
     it('should not emit an empty search term', () => {
       const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
-      //const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
-      
       fixture.detectChanges();
   
       fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
       fixture.detectChanges();
       
       expect(searchTermChangeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should show a message to the user when attempting to perform a search with an empty search term', () => {
+      fixture.detectChanges();
+  
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.detectChanges();
+      const validationMessage = fixture.debugElement.query(By.css('#search-term-validation-message'));
+
+      expect(validationMessage).toBeTruthy();
     });
   });
 
