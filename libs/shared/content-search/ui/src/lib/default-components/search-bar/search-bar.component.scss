@@ -17,7 +17,7 @@
   position: relative;
   display: flex;
   flex: 3;
-  margin-right: 5px;
+  margin-right: 2px;
   flex-direction: row;
 }
 .search-buttons {
@@ -26,6 +26,6 @@
 }
 .search-bar-button {
   flex: 1;
-  margin: 3px;
+  margin-left: 6px;
   min-width: 100px;
 }
