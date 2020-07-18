@@ -34,7 +34,7 @@ describe('SearchBarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('perform search', () => {
+  describe('search', () => {
     it('should emit the entered search term when the user clicks the search button', () => {
       const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
@@ -56,6 +56,18 @@ describe('SearchBarComponent', () => {
       debugElement.triggerEventHandler('keyup.enter', {});
       
       expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
+    });
+
+    it('should not emit an empty search term', () => {
+      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      //const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      
+      fixture.detectChanges();
+  
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.detectChanges();
+      
+      expect(searchTermChangeSpy).not.toHaveBeenCalled();
     });
   });
 
