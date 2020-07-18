@@ -83,6 +83,10 @@ export class CommonGridsPage {
     }
 
     //adding, deleteing row
+    async selectRow(rowNumber: number): Promise<void> {
+        await this.getRequiredRow(rowNumber).click();
+    }
+
     async addNewRow(values: string[], readOnlyColumns: string[]): Promise<void> {
         await this.addButton.click();
         const keys = Object.keys(this.columns);
@@ -121,6 +125,19 @@ export class CommonGridsPage {
             allCellValues.push(cellValue);
         }
         return allCellValues;
+    }
+
+    async getRequiredColumnValueForAllRows(column: string): Promise<string[]> {
+        const requiredColumnValueForAllRows: string[] = [];
+        let noOfAllDataRows = 0;
+
+        noOfAllDataRows = await this.getNumberOfAllDataRows();
+
+        for (let rowNumber = 0; rowNumber <= noOfAllDataRows - 1; rowNumber++) {
+            requiredColumnValueForAllRows.push(await this.getGridCell(rowNumber, column).getText());
+        }
+
+        return requiredColumnValueForAllRows;
     }
 }
 

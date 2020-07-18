@@ -31,6 +31,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
+    './src/**/spec02-add-item-to-takeoff-tests.e2e-spec.ts'
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
