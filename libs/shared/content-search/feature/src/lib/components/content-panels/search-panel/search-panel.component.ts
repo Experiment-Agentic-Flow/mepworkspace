@@ -14,7 +14,6 @@ import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 })
 export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
-
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
@@ -49,9 +48,16 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       takeWhile(() => this.isAlive),
       filter(searchTerm => !!searchTerm)
     )
-    .subscribe(searchTerm => this.contentSearchFacade.updateSearchTerm(searchTerm));
+      .subscribe(searchTerm => {
+        this.contentSearchFacade.updateSearchTerm(searchTerm)
+      });
 
-    component.clearSearch.pipe(takeWhile(() => this.isAlive)).subscribe(() => this.contentSearchFacade.cancelSearch());
+    component.clearSearch.pipe(
+      takeWhile(() => this.isAlive)
+    )
+      .subscribe(() => {
+        this.contentSearchFacade.cancelSearch()
+      });
   }
 
   ngOnDestroy() {
