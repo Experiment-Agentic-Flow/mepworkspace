@@ -1,111 +1,113 @@
-import { by, element } from 'protractor/built';
+import { by, element, protractor } from 'protractor/built';
+import { EventHandler } from '../../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../../common/helpers/common/browser-wait.helper';
 
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export var _timeout = 60000;
-
 export class BreakdownFactoringPage {
-  // text
-  DefiningBreakdownsText = element(by.css('[class="breakdown-header"]'));
-  SystemBreakdownText = element(by.css('[class="system-breakdown"]')).element(by.tagName('h4'));
-  DrawingBreakdownText = element(by.css('[class="drawing-breakdown"]')).element(by.tagName('h4'));
+  constructor() {
+    this.BrowserWaitHelper = new BrowserWaitHelper();
+    this.EventHandler = new EventHandler();
+  }
 
-  // Buttons
+  BrowserWaitHelper: BrowserWaitHelper;
+  EventHandler: EventHandler;
+
+  // Defining Breakdowns section
   AddABreakdownButton = element(by.id('btnAddBreakdown'));
-  DeleteBreakdownTrashCanButton = element(by.id('deleteBreakdownImage'));
-  RemoveBreakdownConfirmationButton = element(by.id('btnRemoveBreakdown'));
-  SwitchBreakdownButton = element(by.id('btnSwitchBreakdown'));
-
-  // Dropdowns
-  BreakdownDropdown = element(by.css('[aria-label="Select"]'));
-
-  // Breakdown list
-  SystemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
-  DrawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
+  BreakdownDropdown = element(
+    by.css('[class="dx-button-normal dx-button-mode-contained dx-widget dx-dropdowneditor-button"]')
+  );
 
   // Global Factor section
-  GlobalFactorTextBox = element(by.css('[data-test-field="globalFactor"]'));
-  GlobalFactorTextBox2 = element(by.css('[class="dx-texteditor-container"]'))
-    .element(by.css('[class="dx-texteditor-input-container"]'))
-    .element(by.css('[class="dx-texteditor-input"]'));
-  TotalGlobalHours = element(by.css('[data-test-field="totalGlobalHours"]'));
+  GlobalAdjHoursTextbox = element(by.css('[data-test-field="globalAdjHoursDisplay"]'));
+  GlobalFactorTextbox = element(by.css('[data-test-field="globalFactor"]'));
+  InitialHoursTextbox = element(by.css('[data-test-field="initialHours"]'));
+  TotalGlobalHoursTextbox = element(by.css('[data-test-field="totalGlobalHours"]'));
 
-  // Other
-  OpenSpaceOnPage = element(by.css('[class="breakdown-sidebar"]'));
+  // System Breakdown section
+  SystemAdjHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="4"]'));
+  SystemFactorTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="3"]'));
+  SystemGlobalAdjHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="5"]'));
+  SystemInitialHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="2"]'));
+  SystemTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="1"]'));
+  TotalSystemHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="6"]'));
 
-  public async ReturnDefiningBreakdownsText(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DefiningBreakdownsText);
-    return await this.DefiningBreakdownsText.getText();
+  public async ClickAddABreakdownButton() {
+    await this.EventHandler.Click(this.AddABreakdownButton);
   }
 
-  public async ClickAddABreakdownButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AddABreakdownButton);
-    await this.AddABreakdownButton.click();
+  public async ReturnGlobalAdjHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.GlobalAdjHoursTextbox);
   }
 
-  public async ClickBreakdownDropdown(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.BreakdownDropdown);
-    await this.BreakdownDropdown.click();
+  public async ReturnGlobalFactorTextboxValue() {
+    return await this.EventHandler.GetElementText(this.GlobalFactorTextbox);
   }
 
-  public async SelectSystemBreakdown(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.SystemBreakdown);
-    await this.SystemBreakdown.click();
+  public async ReturnInitialHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.InitialHoursTextbox);
   }
 
-  public async ReturnSystemBreakdownText(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.SystemBreakdownText);
-    return await this.SystemBreakdownText.getText();
+  public async ReturnSystemAdjHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.SystemAdjHoursTextbox);
   }
 
-  public async SelectDrawingBreakdown(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingBreakdown);
-    await this.DrawingBreakdown.click();
+  public async ReturnSystemFactorTextboxValue() {
+    return await this.EventHandler.GetElementText(this.SystemFactorTextbox);
   }
 
-  public async ReturnDrawingBreakdownText(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingBreakdownText);
-    return await this.DrawingBreakdownText.getText();
+  public async ReturnSystemGlobalAdjHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.SystemGlobalAdjHoursTextbox);
   }
 
-  public async ClickDeleteBreakdownTrashCanButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DeleteBreakdownTrashCanButton);
-    await this.DeleteBreakdownTrashCanButton.click();
+  public async ReturnSystemInitialHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.SystemInitialHoursTextbox);
   }
 
-  public async ClickRemoveBreakdownConfirmationButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.RemoveBreakdownConfirmationButton);
-    await this.RemoveBreakdownConfirmationButton.click();
+  public async ReturnSystemTextboxValue() {
+    return await this.EventHandler.GetElementText(this.SystemTextbox);
   }
 
-  public async ReturnIsSystemBreakdownTextPresent(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilInvisibilityOf(this.SystemBreakdownText);
-    return await this.SystemBreakdownText.isPresent();
+  public async ReturnTotalGlobalHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.TotalGlobalHoursTextbox);
   }
 
-  public async ReturnIsDrawingBreakdownTextPresent(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilInvisibilityOf(this.DrawingBreakdownText);
-    return await this.DrawingBreakdownText.isPresent();
+  public async ReturnTotalSystemHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.TotalSystemHoursTextbox);
   }
 
-  public async EnterValueInGlobalFactorTextBox(value): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.GlobalFactorTextBox);
-    await this.GlobalFactorTextBox.click();
-    await this.GlobalFactorTextBox2.sendKeys(value);
+  public async SelectSystemFromBreakdownDropdown() {
+    await this.EventHandler.Click(this.BreakdownDropdown);
+    await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 
-  public async ReturnTotalGlobalHours(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.TotalGlobalHours);
-    return await this.TotalGlobalHours.getText();
+  public async UpdateValueInGlobalFactorTextbox(value) {
+    await this.EventHandler.Click(this.GlobalFactorTextbox);
+    await this.EventHandler.SendKeys(value);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 
-  public async ClickOpenSpaceOnPage(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.OpenSpaceOnPage);
-    await this.OpenSpaceOnPage.click();
-  }
-
-  public async ClickSwitchBreakdownButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.SwitchBreakdownButton);
-    await this.SwitchBreakdownButton.click();
+  public async UpdateValueInSystemFactorTextbox(value) {
+    await this.EventHandler.Click(this.SystemFactorTextbox);
+    await this.EventHandler.SendKeys(value);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 } // end CloseoutBreakdownFactoringPage

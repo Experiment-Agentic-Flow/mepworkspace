@@ -1,10 +1,18 @@
 import { takeoffQuery } from './takeoff.selectors';
+import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 describe('Takeoff Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getTakeoffId = it => it['id'];
 //todo this needs to be typed
   let storeState;
+
+  const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
+      <any>{
+        fittingEntryId: fittingEntryId,
+        unitPrice: price,
+        unitLabor: labor
+    };
 
   beforeEach(() => {
     storeState = {
@@ -23,7 +31,11 @@ describe('Takeoff Selectors', () => {
           takeoffId: 'takeoffId'
         },
         loaded: true,
-        isTicksheetCollapsed: false
+        isTicksheetCollapsed: false,
+        uniqueLuckinsTakeoffItems: [
+          createTakeoff('123', 1, 2),
+          createTakeoff('456', 5, 0)
+        ]
       }
     };
   });
@@ -74,6 +86,23 @@ describe('Takeoff Selectors', () => {
       const result = takeoffQuery.getIsTicksheetCollapsed(storeState);
 
       expect(result).toBe(false);
+    });
+
+    it('getLuckinsTakeoffItems() should return list of unique takeoff items for UK estimates across all drawings', () => {
+      const results = takeoffQuery.getLuckinsTakeoffItems(storeState);
+
+      expect(results.length).toEqual(2);
+    });
+
+    it('getLuckinsTakeoffItems() should return an empty list if the estimate is not loaded', () => {
+      const updatedState = {
+        takeoff: {
+          loaded: false
+        }
+      };
+
+      const result = takeoffQuery.getLuckinsTakeoffItems(updatedState);
+      expect(result).toEqual([]);
     });
   });
 });
