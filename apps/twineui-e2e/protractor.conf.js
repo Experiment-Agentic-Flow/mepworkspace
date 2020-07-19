@@ -11,10 +11,10 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan+auto@trimble.com',
-        password: 'Twine@987',
-        baseUrl:  'http://localhost:4200/'
-        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        username: '',
+        password: '',
+        // baseUrl:  'http://localhost:4200/'
+        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
@@ -232,7 +232,7 @@ exports.config = {
         // './src/**/specs/insertColumn/spec3-verify-the-content-of-insert-column-pop-up-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec4-search-text-input-insert-column-modal-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec5-inserting-column-test.e2e-spec.ts',
-        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts'
+        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts',
 
         /***************************** Manage Group/sort *****************************/
 
@@ -246,7 +246,7 @@ exports.config = {
         // './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts'
+        // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts',
 
         /***************************** Views *****************************/
 
@@ -368,8 +368,8 @@ exports.config = {
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
-        browser.get("http://localhost:4200/");
-        // browser.get("https://dev-twine.trimbleplatform.ninja/");
+        // browser.get("http://localhost:4200/");
+        browser.get("https://dev-twine.trimbleplatform.ninja/");
         //  browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
