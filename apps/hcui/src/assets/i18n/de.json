@@ -145,7 +145,8 @@
       "total": "Total",
       "loading": "Laden...",
       "noData":"Keine Daten",
-      "catalogueNumber": "Artikelnummer"
+      "catalogueNumber": "Artikelnummer",
+      "pricePer": "Preis pro"
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",
