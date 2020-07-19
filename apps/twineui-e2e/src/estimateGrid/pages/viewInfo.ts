@@ -66,6 +66,7 @@ export interface AllDetailsView {
 
 export interface LaborView {
   'UniFormat: UniFormat 3 Code': string;
+  Code: string;
   Description: string;
   'Takeoff Quantity': number;
   'Takeoff Unit': string;
@@ -78,6 +79,7 @@ export interface LaborView {
 
 export interface MaterialView {
   'UniFormat: UniFormat 3 Code': string;
+  Code: string;
   Description: string;
   'Takeoff Quantity': number;
   'Takeoff Unit': string;
@@ -92,6 +94,7 @@ export interface MaterialView {
 
 export interface EquipmentView {
   'UniFormat: UniFormat 3 Code': string;
+  Code: string;
   Description: string;
   'Takeoff Quantity': number;
   'Takeoff Unit': string;
@@ -104,6 +107,7 @@ export interface EquipmentView {
 
 export interface SubcontractorView {
     'UniFormat: UniFormat 3 Code': string;
+    Code: string;
     Description: string;
     'Takeoff Quantity': number;
     'Takeoff Unit': string;
@@ -140,5 +144,5 @@ export interface SubcontractorView {
     'Equipment Unit Cost': number;
     'Other Unit Cost': number;
     'Grand Unit Cost': number;
-    'Grand Total: number';
+    'Grand Total': number;
   }
