@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef } from "@angular/core"
 import { Key } from "@grapecity/wijmo"
 import { TextInputComponent } from "../common/textinput/TextInputComponent"
+import { TextInputValidator } from "../common/textinput/TextInputLogic"
 
 @Component({
     selector: "plusminus-text-input",
@@ -65,7 +66,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         if (this.textInput.validatorKey == undefined) {
             this.textInput.validatorKey = () => {
                 if (this.textInput.value.trim().length > 0) {
-                  const res = this.textInput.value.isInt();
+                  const res = TextInputValidator.isNumber(this.textInput.value);
                   if (!res) {
                     this.textInput.errorCode = 'fieldMustBeNumeric';
                     return false;

@@ -9,9 +9,8 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/nx';
 
-import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -21,7 +20,6 @@ import {
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/persist';
@@ -305,29 +303,6 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits).toEqual([Currency.USD]);
-    });
-
-    it('loadUniqueLuckinsTakeoffItems should dispatch a LoadUniqueLuckinsTakeoffItems action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-      facade.loadUniqueLuckinsTakeoffItems('123');
-      const action = dispatchSpy.calls.first().args[0];
-
-      expect(action).toEqual(jasmine.any(LoadUniqueLuckinsTakeoffItems));
-    });
-
-    it('addUniqueLuckinsTakeoffItem should dispatch a AddNewLuckinsTakeoffItem action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-      const newItem: UniqueTakeoffs = {
-        fittingEntryId: '123',
-        unitPrice: 2,
-        unitLabor: 1
-      };
-
-      facade.addUniqueLuckinsTakeoffItem(newItem);
-      const action = dispatchSpy.calls.first().args[0];
-
-      expect(action).toEqual(jasmine.any(AddNewLuckinsTakeoffItem));
     });
 
     it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {

@@ -97,8 +97,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   addRowInit = false;
   isEditing = false;
   editIndex = -1;
-  drawMode = true; //default to draw takeoff mode
-  selectedEstimates$ = this.estimatesService.selectedEstimates$;
+  drawMode = true; // default to draw takeoff mode
+  selectedEstimates$ = this.estimatesFacade.selectedEstimates$;
   configureMaterialParts$ = this.picklistFacade.allPicklistParts$;
   sizes$ = this.picklistFacade.allItemSizes$;
   private alive = true;
@@ -192,7 +192,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isCHLicense = false;
 
   constructor(
-    private estimatesService: EstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
@@ -210,7 +210,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private appSettingsFacade: ApplicationSettingsFacade
   ) {
   }
-    
+
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
     this.onLoadSystemPicklists();
@@ -316,7 +316,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
           key: 0 // row index is always 0 (the first item from take-off list)
         });
 
-        this.estimatesService.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs>{
+        this.takeoffFacade.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs>{
           fittingEntryId: result.tsiItemCode,
           unitLabor: result.labor,
           unitPrice: result.price
@@ -352,10 +352,12 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     // load the takeoff list per estimate only for EU (UK/CH) users
     if (this.isEUContent) {
-      this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-        this.estimateId = result;
-        this.estimatesService.loadUniqueLuckinsTakeoffItems(this.estimateId);
-      });
+      this.estimatesFacade.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
+        result => {
+          this.estimateId = result;
+          this.takeoffFacade.loadUniqueLuckinsTakeoffItems(this.estimateId);
+        }
+      );
     }
 
     this.featureFlagData$.pipe(
@@ -366,7 +368,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     ).subscribe(provider => {
       this.configureContentSearch(provider);
     });
-    
+
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
       if (isCHLicense) {
         this.isCHLicense = isCHLicense;
@@ -383,14 +385,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     const options = new ContentSearchOptions();
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
     this.contentSearchService.setContentSearchOptions(options);
-  
+
     this.contentSearchService.events.searchItemAdded$.pipe(
       takeWhile(() => this.alive)
       )
       .subscribe(addedItem => {
       this.contentDataService.setItemEntryId(addedItem.id)
     });
-    
+
     this.contentSearchService.addContentProvider(provider);
   }
 
@@ -541,7 +543,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   spyEstimateLaborUnits() {
-    this.estimatesService.selectedEstimateLabor$
+    this.estimatesFacade.selectedEstimateLabor$
       .pipe(
         takeWhile(() => this.alive),
         watch('labor units')
@@ -1097,7 +1099,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     );
   }
 
-  
+
   itemSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length === 0) {
       const createItemDiv = document.getElementById('createNewItemDiv');
@@ -1150,18 +1152,20 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getPriceAndLaborForUkItem(id: string) {
-    this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(take(1)).subscribe(takeoff => {
-      if (!(takeoff === null)) {
-        const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
-        if (!(usedTakeoff === null)) {
-          this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+    this.takeoffFacade.uniqueLuckinsTakeoffItems$.pipe(
+      take(1)).subscribe(takeoff => {
+        if (!(takeoff === null)) {
+          const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
+          if (!(usedTakeoff === null)) {
+            this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+          }
         }
-      }
-    });
-  }
+      });
+  };
+
 
   isExistingTakeoff(id: string): Observable<boolean> {
-    return this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
+    return this.takeoffFacade.uniqueLuckinsTakeoffItems$.pipe(
       take(1),
       map((result: UniqueTakeoffs[]) => {
         if (!(result == null) && result.some(x => x.fittingEntryId === id)) {
@@ -1418,7 +1422,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         return rowData.priceUnit;
       }
     }
-    
+
     if ( this.region === Discriminator.US || this.region === Discriminator.CA  ) {
       if ( this.industry === DiscriminatorIndustry.Mechanical ) {
         if(rowData.type === "count") {

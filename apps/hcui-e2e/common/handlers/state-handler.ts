@@ -57,6 +57,7 @@ export class StateHandler {
   }
 
   public async ResetRegionSettings(customerName: string) {
+    await browser.sleep(500);
     const httpService = new HttpService();
     const companySettingsEndpoint = '/companysettings';
     const companySettingsUrl = this.WebServer + companySettingsEndpoint;
