@@ -48,6 +48,7 @@ export class EstimateGridPage {
   saveAsOption = element(by.id('saveAs'));
   saveOption = element(by.id('save'));
   setAsDefaultOption = element(by.id('default'));
+  duplicateView = element(by.id('duplicate'));
   viewPopupInput = element(by.id('view-popup-input'));
   viewPopupOkButton = element(by.id('view-popup-okButton'));
   snackbar = element(by.css("tr td[class='snacktext']"));
@@ -151,6 +152,12 @@ export class EstimateGridPage {
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
   editedTag = element(by.id('edited'));
   managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
+  manageViewModel = element(by.id("dialog-view-modal"));
+  manageViewModelInputBar = element(by.id("view-popup-inputBar"));
+  manageViewModelInput = element(by.id("view-popup-input"));
+  modelSaveButton = element(by.id("view-popup-okButton"));
+  modelCancelButton = element(by.id("view-popup-cancelButton"));
+  modelError = element(by.id("view-popup-inputError"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -240,6 +247,107 @@ export class EstimateGridPage {
       }
     } catch (error) {}
   }
+
+  public async clickDuplicateViewOption() {
+    await this.duplicateView.click();
+  }
+
+  public async clickDuplicateViewOptionFromManageViews() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.clickDuplicateViewOption();
+  }
+
+  public async isViewModelDisplayed(): Promise<boolean> {
+    return await this.manageViewModel.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+
+  public async isModelInputFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.manageViewModelInputBar.getCssValue('border-bottom-color');
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    } else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public async isModelInputFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.manageViewModelInputBar.getCssValue('border-bottom-color');
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    } else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public async getViewModelInputText(): Promise<any> {
+    return await this.manageViewModelInput.getAttribute('title');
+  }
+
+  public async isSaveButtonModalEnabled(): Promise<boolean> {
+    return await this.modelSaveButton.isEnabled();
+  }
+
+  public async isCancelButtonModalEnabled(): Promise<boolean> {
+    return await this.modelCancelButton.isEnabled();
+  }
+
+  public async clickCancelButtonInModel() {
+    await this.modelCancelButton.click();
+  }
+
+  public async clickSaveButtonInModel() {
+    await this.getViewPopupInputText();
+    await this.modelSaveButton.click();
+  }
+
+  public async clickManageViewModelInput() {
+    await this.manageViewModelInput.click();
+  }
+
+  public async clearDuplicateViewNameInModel() {
+    await this.clickManageViewModelInput();
+    let text = await this.getViewModelInputText();
+
+    for (let i = text.length; i > 0; i--) {
+      await browser.driver
+        .switchTo()
+        .activeElement()
+        .sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver
+        .switchTo()
+        .activeElement()
+        .sendKeys(protractor.Key.DELETE);
+    }
+  }
+
+  public async getModelErrorString(): Promise<string> {
+    return await this.modelError.getText();
+  };
+
+  public async enterDuplicateViewName(name: string = generateUniqueName(4)) {
+    await this.clearDuplicateViewNameInModel();
+    await this.manageViewModelInput.sendKeys(name);
+  };
+
+  public async createADuplicateView(name: string = generateUniqueName(4)) {
+    await this.clickDuplicateViewOptionFromManageViews();
+    await this.enterDuplicateViewName(name);
+    await this.clickSaveButtonInModel();
+  };
 
   public async setAViewAsDefaultView(viewToBeSelected: string) {
     await this.clickAvailableViewsCombobox();

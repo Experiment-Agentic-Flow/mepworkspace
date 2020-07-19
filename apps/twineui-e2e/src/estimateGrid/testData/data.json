@@ -299,6 +299,9 @@
       "Set As Default View",
       "Delete View"
     ]
+  },
+  "errorString": {
+    "duplicateViewName" : "Duplicate View names not permitted"
   }
 
 }
