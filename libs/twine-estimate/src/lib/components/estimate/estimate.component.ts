@@ -364,7 +364,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
       let addEstimateTakeOffItems = event[0] as AddEstimateTakeOffItem[];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
       addEstimateTakeOffItems.map(item => {
-        item.code = item.code.split(':')[1].trim();
+        let tokens = item.code.split(':');
+        if (tokens.length > 1) {
+          item.code = tokens[1].trim();
+        }
       });
       this.processAddedEstimateItems(addEstimateTakeOffItems);
     }

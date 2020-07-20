@@ -189,6 +189,21 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       };
       break;
     }
+    case TakeoffActionTypes.UniqueLuckinsTakeoffItemsLoaded: {
+      state = {
+        ...state,
+        uniqueLuckinsTakeoffItems: [...action.uniqueLuckinsTakeoffItems]
+      };
+      break;
+    };
+
+    case TakeoffActionTypes.NewLuckinsTakeoffItemAdded: {
+      state = {
+        ...state,
+        uniqueLuckinsTakeoffItems: [...state.uniqueLuckinsTakeoffItems, action.takeoffItem]
+      };
+      break;
+    };
   }
   return state;
 }
