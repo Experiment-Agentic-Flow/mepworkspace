@@ -14,7 +14,7 @@ export class SearchBarComponent implements ISearchPanelComponent {
   constructor() {}
 
   onSearch() {
-    if(!this.searchText) { 
+    if(!this.searchText.trim()) { 
       this.isValidOrPristine = false;
       return; 
     }
