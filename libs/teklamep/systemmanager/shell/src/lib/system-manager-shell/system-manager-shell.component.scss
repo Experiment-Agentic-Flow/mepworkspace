@@ -1,7 +1,9 @@
+@import '../../../../../shared/styles/colors.scss';
+
 .container {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 200px;
+  grid-template-columns: 1fr 1fr 1fr 256px;
   grid-template-rows: 1fr 50px 50px;
   grid-template-areas:
     'list1 list2 list3 input'
@@ -18,6 +20,9 @@
   }
   .input-area {
     grid-area: input;
+    padding: 17px 16px 0 16px;
+    color: $col_trimble_gray;
+    background-color: $col_gray_light;
   }
   .list3-action-buttons-area {
     grid-area: list3-action-buttons;
