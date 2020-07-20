@@ -1,5 +1,4 @@
-@import 'libs/ui-common/src/lib/styles/colors.scss';
-@import 'libs/ui-common/src/lib/styles/font.scss';
+@import '_colors.scss';
 
 #contactContainer{
   background-color: $col_gray_half;
@@ -25,7 +24,7 @@
 }
   
 .contact-form-input{
-  font-size: $font-size-small;
+  font-size: 12px;
   margin-bottom: 2px;
   &:focus{
     border-bottom: 1px solid $col_gray_1;
