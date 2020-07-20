@@ -1,20 +1,17 @@
-import {
-  TakeoffPartialState,
-  TAKEOFF_FEATURE_KEY
-} from './../../../../data-models/estimate-models/src/lib/models/takeoff/takeoff-state.model';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { TakeoffFacade } from './takeoff.facade';
-import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffDataModel, TakeoffView, TakeoffViewModel, TakeoffPartialState, TAKEOFF_FEATURE_KEY, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { takeoffQuery } from './takeoff.selectors';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as TakeoffActions from './takeoff.actions';
+import { LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem } from './takeoff.actions';
 
 describe('TakeoffFacade', () => {
   const initialState: TakeoffPartialState = {
@@ -30,7 +27,8 @@ describe('TakeoffFacade', () => {
       takeoffDeleting: false,
       runActive: false,
       runValid: false,
-      isTicksheetCollapsed: false
+      isTicksheetCollapsed: false,
+      uniqueLuckinsTakeoffItems: []
     }
   };
 
@@ -132,5 +130,30 @@ describe('TakeoffFacade', () => {
       emits.push(status);
     });
     expect(emits[0]).toEqual(true);
+  });
+
+  it('loadUniqueLuckinsTakeoffItems should dispatch a LoadUniqueLuckinsTakeoffItems action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const facade = new TakeoffFacade(store, dateutilsService);
+    facade.loadUniqueLuckinsTakeoffItems('123');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(LoadUniqueLuckinsTakeoffItems));
+  });
+
+  it('addUniqueLuckinsTakeoffItem should dispatch a AddNewLuckinsTakeoffItem action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const newItem: UniqueTakeoffs = {
+      fittingEntryId: '123',
+      unitPrice: 2,
+      unitLabor: 1
+    };
+
+    const facade = new TakeoffFacade(store, dateutilsService);
+    facade.addUniqueLuckinsTakeoffItem(newItem);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(AddNewLuckinsTakeoffItem));
   });
 });

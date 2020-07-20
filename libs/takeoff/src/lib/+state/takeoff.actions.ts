@@ -1,5 +1,5 @@
 import {Action} from '@ngrx/store';
-import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord, CanvasCommand, CanvasObject, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
@@ -37,7 +37,12 @@ export enum TakeoffActionTypes {
   NewRunEnded = "[Takeoff] New Run Ended",
   CancelNewRun = "[Takeoff] Cancel New Run",
   NewRunCancelled = "[Takeoff] New Run Cancelled",
-  UpdateNewRunQuantity = "[Takeoff] New Run Quantity Updated"
+  UpdateNewRunQuantity = "[Takeoff] New Run Quantity Updated",
+
+  LoadUniqueLuckinsTakeoffItems = "[Takeoff] Load Unique Luckins Takeoff Items",
+  UniqueLuckinsTakeoffItemsLoaded = "[Takeoff] Unique Luckins Takeoff Items Loaded",
+  AddNewLuckinsTakeoffItem = "[Takeoff] Add New Luckins Takeoff Item",
+  NewLuckinsTakeoffItemAdded = "[Takeoff] New Luckins Takeoff Item Added",
 }
 
 export class ApiErrorTakeoff implements Action {
@@ -167,14 +172,35 @@ export class UpdateNewRunQuantity implements Action {
 export class CollapseTicksheetPanel implements Action {
   readonly type = TakeoffActionTypes.CollapseTicksheetPanel;
   constructor(public payload: boolean) { }
- }
+}
+
+export class LoadUniqueLuckinsTakeoffItems implements Action {
+  readonly type = TakeoffActionTypes.LoadUniqueLuckinsTakeoffItems;
+  constructor(public estimateId: string) { }
+}
+
+export class UniqueLuckinsTakeoffItemsLoaded implements Action {
+  readonly type = TakeoffActionTypes.UniqueLuckinsTakeoffItemsLoaded;
+  constructor(public uniqueLuckinsTakeoffItems: UniqueTakeoffs[]) { }
+}
+
+export class AddNewLuckinsTakeoffItem implements Action {
+  readonly type = TakeoffActionTypes.AddNewLuckinsTakeoffItem;
+  constructor(public takeoffItem: UniqueTakeoffs) { }
+}
+
+export class NewLuckinsTakeoffItemAdded implements Action {
+  readonly type = TakeoffActionTypes.NewLuckinsTakeoffItemAdded;
+  constructor(public takeoffItem: UniqueTakeoffs) {}
+}
 
 export type TakeoffAction = ApiErrorTakeoff |
 LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
 TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
 ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale | StartNewRun |
-NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity | CollapseTicksheetPanel;
+NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity | CollapseTicksheetPanel
+| LoadUniqueLuckinsTakeoffItems | UniqueLuckinsTakeoffItemsLoaded | AddNewLuckinsTakeoffItem | NewLuckinsTakeoffItemAdded;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -200,5 +226,9 @@ export const fromTakeoffActions = {
   CancelNewRun: CancelNewRun,
   NewRunCancelled: NewRunCancelled,
   UpdateNewRunQuantity,
-  CollapseTicksheetPanel
+  CollapseTicksheetPanel,
+  LoadUniqueLuckinsTakeoffItems,
+  UniqueLuckinsTakeoffItemsLoaded,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded
 };

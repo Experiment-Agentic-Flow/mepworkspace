@@ -3,8 +3,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule, SuggestionSelection, UnitSearchType, UnitSearchProvider } from '@hcworkspace/twine-libraries';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, Translation, TranslocoService } from "@ngneat/transloco";
+import { TwineCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/twine-libraries';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 

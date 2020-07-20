@@ -50,6 +50,10 @@ describe('EstimateSetupComponent', () => {
     SelectedScheduleItems$: of([])
   };
 
+  const licenseFacadeStub = <any>{
+    featureScheduleItems$: of({})
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes),
@@ -65,7 +69,8 @@ describe('EstimateSetupComponent', () => {
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
         DataPersistence,
         provideMockActions(() => actions$),
-        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ],
       declarations: [EstimateSetupComponent, FakeComponent]
     });
