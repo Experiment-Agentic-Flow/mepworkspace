@@ -80,14 +80,15 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
 
   it('Test04 ensure that general expenses initial cost is correct when new row is added', async () => {
     expect(await closeoutGeneralExpensesPage.getGeneralExpensesInitialCost()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.grid.calculateGeneralExpensesInitialCost(GridColumns.SubTotal));
-  })
+  });
 
   it('Test05 ensure that total general expenses cost is correct when new row is added', async () => {
     expect(await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.grid.calculateTotalGeneralExpensesCost(GridColumns.Total));
-  })
+  });
 
   it('Test06 ensure that project total is correct when new row is added', async () => {
     const totalCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
     expect(await closeoutGeneralExpensesPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.calculateProjectTotal(totalCost, projectTotal));
-  })
+  });
+  
 })
