@@ -10,20 +10,20 @@ import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 })
 export class MepcustomerGuard implements CanActivate {
 
-  constructor(private appApi: MepLicenseApi, private router: Router ) {  }
+  constructor(private appApi: MepLicenseApi, private router: Router) { }
 
-  waitforCustomersToLoad() : Observable<boolean> {
+  waitforCustomersToLoad(): Observable<boolean> {
     return this.appApi.loaded$.pipe(
       filter(loaded => loaded),
       take(1)
     )
   }
 
-  validateCustomer() : Observable< boolean> {
+  validateCustomer(): Observable<boolean> {
     return this.appApi.customerCount$.pipe(
       withLatestFrom(this.appApi.customer$, this.appApi.allCustomer$, this.appApi.customerSelected$, this.appApi.selectedCustomer$, this.appApi.customerClaimAcquired$),
       watch("validate customer", 60),
-      switchMap( ([count, customer, customers, selected, selectedCustomer, claimAcquired] )=> {
+      switchMap(([count, customer, customers, selected, selectedCustomer, claimAcquired]) => {
         if (claimAcquired) {
           return of(true)
         }
@@ -36,27 +36,28 @@ export class MepcustomerGuard implements CanActivate {
           this.appApi.selectCustomer(customer);
           return of(true)
         }
-        else
-        if (count === 1) {
-          this.appApi.selectCustomer(customers[0]);
-          return of(true)
-        }
         else {
-          return of (false)
+          if (count === 1) {
+            this.appApi.selectCustomer(customers[0]);
+            return of(true)
+          }
+          else {
+            return of(false)
+          }
         }
       })
     )
   }
 
   // used to direct the user to the customer component when multiple customers to choose from
-  buildTree(url) : Observable<UrlTree> {
-   // const url = 'customers';
+  buildTree(url): Observable<UrlTree> {
+    // const url = 'customers';
     // redirect to the customer component
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
 
-  isValid() : Observable< boolean | UrlTree> {
+  isValid(): Observable<boolean | UrlTree> {
     return this.validateCustomer().pipe(
       switchMap(valid => {
         if (valid) {
@@ -73,18 +74,18 @@ export class MepcustomerGuard implements CanActivate {
 
     return this.appApi.validAuthentication$.pipe(
       watch('customer guard - authentication check', 60),
-      switchMap( (valid) => {
+      switchMap((valid) => {
         if (valid) {
           return this.appApi.loaded$.pipe(
             watch('customers loaded', 60),
             switchMap(loaded => {
-              if (loaded ) {
+              if (loaded) {
                 return this.isValid();
               }
               else {
                 this.appApi.loadAll();
                 return this.waitforCustomersToLoad().pipe(
-                  switchMap( () => this.isValid() )
+                  switchMap(() => this.isValid())
                 )
               }
             })
