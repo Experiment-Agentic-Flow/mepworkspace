@@ -689,9 +689,10 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "Add Item"
+      "addSearchItem": "Add Item",
+      "createNewItem": "Create new item"      
     },
-    "cancelSearch": "Cancel",
+    "cancelSearch": "Cancel",    
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",

@@ -393,6 +393,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.contentDataService.setItemEntryId(addedItem.id)
     });
 
+    this.contentSearchService.events.createNewItem$.pipe(
+      takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.onCancelContentSearch();
+        this.contentDataService.setJobItemStatus(true);
+      });
+    
     this.contentSearchService.addContentProvider(provider);
   }
 

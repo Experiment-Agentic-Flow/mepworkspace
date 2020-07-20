@@ -374,5 +374,16 @@ describe('ContentSearchService', () => {
 
       expect(addedItem).toEqual({ id: '1'});
     });
+
+    // it('should expose an event stream that requests a new item be created', () => {
+    //   const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
+    //   eventService.getEventObservable = jasmine.createSpy('getEventObservable')
+    //     .withArgs(ContentSearchEventKeys.actions.createNewItem);
+
+    //   const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+    //   subject.events.createNewItem$.subscribe();
+
+    //   //expect(addedItem).toEqual({ id: '1'});
+    // });
   });
 });
