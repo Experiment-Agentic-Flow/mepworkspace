@@ -20,6 +20,8 @@ import SelectBox from "devextreme/ui/select_box";
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
+import { CompanySettings, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 interface GroupRowInfo {
   key: string[],
@@ -64,58 +66,7 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
-  public showBusy$: Observable<boolean>;
-
-  public showSendQuote = false;
-  sendQuoteModel: MantaEmailRequestModel;
-  public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
-  public groupPickerOptions: GroupPickerInfo[] = [
-    { name: this.translocoService.translate('summary.grouping.drawing'), dataField: 'drawingName' },
-    { name: this.translocoService.translate('summary.grouping.system'), dataField: 'system' },
-    { name: this.translocoService.translate('summary.grouping.material'), dataField: 'material' },
-    { name: this.translocoService.translate('summary.grouping.itemType'), dataField: 'itemType' },
-    { name: this.translocoService.translate('summary.grouping.manufacturer'), dataField: 'manufacturer' },
-    { name: this.translocoService.translate('summary.grouping.vendor'), dataField: 'vendor' },
-    { name: this.translocoService.translate('summary.grouping.quote'), dataField: 'sendQuoteModelSubject' }
-  ];;
-
-  vendors$ = this.summaryFacade.vendors$;
-  vendorList: VendorView[];
-  alive = true;
-  public totalLaborHours$: Observable<number>;
-  public totalMaterialCost$: Observable<number>;
-  public gridStateKey$: BehaviorSubject<string> = new BehaviorSubject(null);
-
-  public dataSource$: Observable<DataSource>;
-  public pickedGroups$ = new BehaviorSubject([]);
-
-  vendorQuoteCount$: Observable<number>;
-
-  public expandedGroups: string[][] = [];
-  public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
-  public currentFilter = null;
-  public currentDate = Date.now();
-
-  private readonly keyFieldName = 'id';
-
-  currency$ = this.stateService.currency$;
-  currencySymbol$: Observable<string>;
-  countryCode: string;
-  missingInformationFilterApplied: boolean;
-
-  isUKLicense = false;
-  isEUContent = false;
-
-  takeoffSummaryModel: TakeoffSummaryModel;
-  selectedPricedItems = new Array<PricedItem>();
-  isExportButtonEnabled = false;
-
-  isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
-  isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
-
-  @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
-  @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
-  private vendorQuoteList: Set<string> = new Set();
+;
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -130,13 +81,12 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
   }
 
-  private isUpdating$ = new BehaviorSubject(false);
-
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
-    private translocoService: TranslocoService) {
+    private translocoService: TranslocoService,
+    private appSettingsFacade: ApplicationSettingsFacade) {
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
@@ -215,6 +165,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.companySettings = companySettings;
+    });
+
     this.summaryFacade.selectedPricedItems$.pipe(
       watch('selectedPricedItems', 500),
       takeWhile(() => this.alive)).subscribe(pi => {
@@ -228,6 +182,62 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         }
       });
   }
+;
+  public showBusy$: Observable<boolean>;
+
+  public showSendQuote = false;
+  sendQuoteModel: MantaEmailRequestModel;
+  public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
+  public groupPickerOptions: GroupPickerInfo[] = [
+    { name: this.translocoService.translate('summary.grouping.drawing'), dataField: 'drawingName' },
+    { name: this.translocoService.translate('summary.grouping.system'), dataField: 'system' },
+    { name: this.translocoService.translate('summary.grouping.material'), dataField: 'material' },
+    { name: this.translocoService.translate('summary.grouping.itemType'), dataField: 'itemType' },
+    { name: this.translocoService.translate('summary.grouping.manufacturer'), dataField: 'manufacturer' },
+    { name: this.translocoService.translate('summary.grouping.vendor'), dataField: 'vendor' },
+    { name: this.translocoService.translate('summary.grouping.quote'), dataField: 'sendQuoteModelSubject' }
+  ];
+  vendors$ = this.summaryFacade.vendors$;
+  vendorList: VendorView[];
+  alive = true;
+  public totalLaborHours$: Observable<number>;
+  public totalMaterialCost$: Observable<number>;
+  public gridStateKey$: BehaviorSubject<string> = new BehaviorSubject(null);
+
+  public dataSource$: Observable<DataSource>;
+  public pickedGroups$ = new BehaviorSubject([]);
+
+  vendorQuoteCount$: Observable<number>;
+
+  public expandedGroups: string[][] = [];
+  public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
+  public currentFilter = null;
+  public currentDate = Date.now();
+
+  private readonly keyFieldName = 'id';
+
+  currency$ = this.stateService.currency$;
+  currencySymbol$: Observable<string>;
+  countryCode: string;
+  missingInformationFilterApplied: boolean;
+
+  isUKLicense = false;
+  isEUContent = false;
+
+  takeoffSummaryModel: TakeoffSummaryModel;
+  selectedPricedItems = new Array<PricedItem>();
+  isExportButtonEnabled = false;
+
+  companySettings: CompanySettings;
+
+  isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
+  isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
+
+  @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
+  private vendorQuoteList: Set<string> = new Set();
+
+  private isUpdating$ = new BehaviorSubject(false);
 
   lookupColumnOptions = {
     placeholder: "Enter or Select",
@@ -323,8 +333,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     e.component.columnOption('priceUnit', 'visible', true);
     e.component.columnOption('laborFactor', 'visible', false);
     e.fileName = `${this.translocoService.translateObject('summary.grid.pricedItems')} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
-  };
-
+  }
   onExported(e) {
     e.component.columnOption('priceUnit', 'visible', false);
     e.component.columnOption('laborFactor', 'visible', true);
@@ -353,7 +362,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   onCellPrepared(e) {
     if (e.rowType === "group") { // Set group vendor dropdown
-      if (e.column && !e.column.command && e.column.dataField === "vendor"
+      if (e.column && !e.column.command && e.column.dataField == "vendor"
         && this.pickedGroups$.value.length === 1 && this.pickedGroups$.value[0] === "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
 
         const dropdownHolder = $("<div>", { "class": "raa" });
@@ -391,13 +400,31 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     }
   }
 
+  // TODO: HON-4196 change logic and return values. FYI there are unit tests stubbed-out for this method.
+  getPricePerValue = (rowData) => {
+    if (this.companySettings.region === Discriminator.UK || this.companySettings.region === Discriminator.CH) {
+      if (this.companySettings.industry === DiscriminatorIndustry.Mechanical || this.companySettings.industry === DiscriminatorIndustry.Electrical) {
+        return "";
+      }
+    }
+
+    if (this.companySettings.region === Discriminator.US || this.companySettings.region === Discriminator.CA) {
+      if (this.companySettings.industry === DiscriminatorIndustry.Mechanical) {
+        return "";
+      }
+      else if (this.companySettings.industry === DiscriminatorIndustry.Electrical) {
+        return "";
+      }
+    }
+  }
+
   getGroupedColumns(gridComponent) {
-    let colCount = 0
+    let colCount = 0;
     const colNames = [];
     for (let i = 0; i < gridComponent.columnCount(); i++) {
-      if (gridComponent.columnOption(i, 'groupIndex') > -1) {
+      if (gridComponent.columnOption(i, "groupIndex") > -1) {
         colCount++;
-        colNames.push(gridComponent.columnOption(i, '"dataField'));
+        colNames.push(gridComponent.columnOption(i, "dataField"));
       }
     }
     return colNames;
@@ -647,7 +674,22 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   loadState = () => {
     try {
-      return JSON.parse(localStorage.getItem(this.gridStateKey$.value));
+      const gridState = JSON.parse(localStorage.getItem(this.gridStateKey$.value));
+
+      let pricePerAlreadyExists = false;
+      //Reset the grid to default layout if the first time opened since pricePer column was added.
+      //Otherwise, the column will appear at the end of the row.
+      gridState.columns.forEach(column => {
+        if (column.name === "pricePer") {
+          pricePerAlreadyExists = true;
+        }
+      });
+
+      if (!pricePerAlreadyExists) {
+        return null;
+      }
+
+      return gridState;
     }
     catch {
       return undefined;

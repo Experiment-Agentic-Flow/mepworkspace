@@ -74,6 +74,10 @@ export class EventHandler {
     return await element.isEnabled();
   }
 
+  public async IsElementPresent(element: any) {
+    return element.isPresent();
+  }
+
   public async IsElementInvisible(element: any) {
     try {
       await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(element);

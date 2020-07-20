@@ -145,7 +145,8 @@
       "total": "Total",
       "loading": "Chargement en cours...",
       "noData":"Pas de données",
-      "catalogueNumber": "Numéro d'article"
+      "catalogueNumber": "Numéro d'article",
+      "pricePer": "Prix par"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",

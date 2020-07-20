@@ -11,6 +11,7 @@ export class SystemsPage {
   EventHandler: EventHandler;
 
   AddNewSystemButton = element(by.id('btnAddSystem'));
+  AllItemListsDropdownEditorIcons = element.all(by.css('.dx-dropdowneditor-icon'));
   AllItemListsInDropdown = element(
     by.css(
       '[class="dx-overlay-wrapper dx-dropdowneditor-overlay dx-popup-wrapper dx-dropdownlist-popup-wrapper dx-selectbox-popup-wrapper"]'
@@ -20,8 +21,9 @@ export class SystemsPage {
     .all(by.css('[class="add-system-picklist"]'))
     .all(by.css('[class="dx-texteditor-input"]'));
   AllSystems = element.all(by.css('.system-select-name'));
+  AddThisSystemButton = element(by.id('btnSaveSystem'))
   CreateNewSystemButton = element(by.id('btnCreateNewSystem'));
-  AllItemListsDropdownEditorIcons = element.all(by.css('.dx-dropdowneditor-icon'));
+  
 
   public async ClickAddNewSystemButton() {
     await this.EventHandler.Click(this.AddNewSystemButton);
@@ -29,6 +31,10 @@ export class SystemsPage {
 
   public async ClickAllItemListsDropdownEditorIcons(index) {
     await this.EventHandler.Click(this.AllItemListsDropdownEditorIcons, index);
+  }
+
+  public async ClickAddThisSystemButton() {
+    await this.EventHandler.Click(this.AddThisSystemButton);
   }
 
   public async ClickCreateNewSystemButton() {
