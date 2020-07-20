@@ -145,7 +145,8 @@
       "total": "Total",
       "loading": "Laden...",
       "noData":"Keine Daten",
-      "catalogueNumber": "Artikelnummer"
+      "catalogueNumber": "Artikelnummer",
+      "pricePer": "Preis pro"
     },
     "footer": {
       "summaryLabor": "Zusammenfassung",
@@ -463,7 +464,8 @@
       "totalLabor": "Gesamtarbeit",
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
-      "sizeRequired": "Bitte geben Sie eine Größe ein"
+      "sizeRequired": "Bitte geben Sie eine Größe ein",
+      "pricePer": "Preis pro"
     },
     "footer": {
       "takeoffLabor": "Arbeitszeiten",
@@ -492,6 +494,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem":"Start-Artikel",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
@@ -685,6 +688,9 @@
     "stickyNoteText": "Geben Sie Ihren Hinweis ein"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "[Artikel hinzufügen]"
+    },
     "cancelSearch": "Abbrechen",
     "defaultComponents": {
       "searchBar": {

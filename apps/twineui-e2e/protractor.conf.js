@@ -232,7 +232,7 @@ exports.config = {
         // './src/**/specs/insertColumn/spec3-verify-the-content-of-insert-column-pop-up-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec4-search-text-input-insert-column-modal-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec5-inserting-column-test.e2e-spec.ts',
-        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts'
+        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts',
 
         /***************************** Manage Group/sort *****************************/
 
@@ -243,10 +243,10 @@ exports.config = {
 
         /***************************** Manage Current View *****************************/
         
-        './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts'
+        // './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts',
 
         /***************************** Views *****************************/
 
@@ -254,6 +254,7 @@ exports.config = {
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
+        './src/**/specs/views/spec5-twine-view-default-sort-group-by-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 

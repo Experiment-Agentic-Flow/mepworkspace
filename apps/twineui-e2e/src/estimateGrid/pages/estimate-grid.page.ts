@@ -5,22 +5,28 @@ import {
   browserWaitUntilInvisibilityOf,
   browserWaitUntilStalenessOf
 } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
-import { async } from 'q';
 import { EstimateGridGlobals } from '../../globals/estimate-grid-globals';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SortTableUtil } from '../../common/utils/sort-table-helper.util';
-import { SortTableGlobals } from '../../globals/sort-table-global';
 import { WBSItemsPage } from '../../wbsTable/pages/wbs-items.page';
 import { WBSGlobals } from '../../globals/wbs-global';
 import { LeftNavigationPage } from '../../leftNavigationPanel/pages/left-navigation.page';
 import { NavigateToAnEstimateUtil } from '../../estimateLandingPage/utils/navigation-helper.util';
 import { CreateEstimateUtil } from '../../estimateCreationWizard/utils/create-estimate-helper.util';
-import { isNumber } from 'util';
-import { resource } from 'selenium-webdriver/http';
 import { GetCCAndItsTypeUtil } from '../../costTypeTable/util/get-list-of-cost-category-along-with-its-type-helper.util';
 import { CostTypeTableGlobals } from '../../globals/cost-type-table-global';
-import { RetryHelper } from 'common_e2e_files/utils/retryHelper.util';
 import { waitForTextToBePresentInElement } from '../../common/utils/browser-wait-helper.util';
+import { async } from 'q';
+import {
+  AllDetailsView,
+  LaborView,
+  MaterialView,
+  EquipmentView,
+  SubcontractorView,
+  IncompleteTakeoffView,
+  UnitPricesView,
+  TakeoffView
+} from './viewInfo';
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
@@ -77,6 +83,8 @@ export class EstimateGridPage {
   contextMenu = element(by.id('_dropdown'));
   contextMenuItems = element.all(by.css("div[id='_dropdown'] div"));
   takeoffQuantity = element.all(by.id('celltakeoffQuantity'));
+  takeoffUnit = element.all(by.id('celltakeoffUnit'));
+  materialUnit = element.all(by.id('cellcostItemsByCode.Material.unit'));
   laborHoursItem = element.all(by.id('cellLaborHours'));
   materialPriceItem = element.all(by.id('cellMaterialPrice'));
   materialTotalItem = element.all(by.id('cellMaterialTotal'));
@@ -120,9 +128,12 @@ export class EstimateGridPage {
   sortColumnZToA = element(by.xpath("//div[contains(text(),'Sort Column Z-A')]"));
   verticalCue = element.all(by.css("div[class='col-auto h-100 align-items-center']"));
   noWBSAvailable = element(by.xpath("//span[contains(text(),'No WBS available')]"));
+  wbsMinorCodeCells = element.all(by.id('cellwbsItemsByCode.UniFormat_3#UniFormat.code'));
   laborConversionCells = element.all(by.id('cellcostItemsByCode.Labor.conversion'));
   subcontractorConversionCells = element.all(by.css("div[id='cellcostItemsByCode.Subcontractor.conversion'] div"));
   materialConversionCells = element.all(by.id('cellcostItemsByCode.Material.conversion'));
+  materialWasteCells = element.all(by.id('cellcostItemsByCode.Material.quantityAdjustment'));
+  materialQuantityCells = element.all(by.id('cellcostItemsByCode.Material.quantity'));
   equipmentConversionCells = element.all(by.id('cellcostItemsByCode.Equipment.conversion'));
   laborRateCells = element.all(by.id('cellcostItemsByCode.Labor.rate'));
   materialRateCells = element.all(by.id('cellcostItemsByCode.Material.rate'));
@@ -131,6 +142,17 @@ export class EstimateGridPage {
   subcontractorUnitCostCells = element.all(by.id('cellcostItemsByCode.Subcontractor.unitCost'));
   materialUnitCostCells = element.all(by.id('cellcostItemsByCode.Material.unitCost'));
   equipmentUnitCostCells = element.all(by.id('cellcostItemsByCode.Equipment.unitCost'));
+  otherUnitCostCells = element.all(by.id('cellcostItemsByCode.Other.unitCost'));
+  grandUnitCostCells = element.all(by.id('celltotalUnitCost'));
+  laborHoursCells = element.all(by.id('cellcostItemsByCode.Labor.quantity'));
+  subcontractorHoursCells = element.all(by.id('cellcostItemsByCode.Subcontractor.quantity'));
+  equipmentHoursCells = element.all(by.id('cellcostItemsByCode.Equipment.quantity'));
+  laborTotalCells = element.all(by.id('cellcostItemsByCode.Labor.total'));
+  subcontractorTotalCells = element.all(by.id('cellcostItemsByCode.Subcontractor.total'));
+  materialTotalCells = element.all(by.id('cellcostItemsByCode.Material.total'));
+  equipmentTotalCells = element.all(by.id('cellcostItemsByCode.Equipment.total'));
+  otherTotalCells = element.all(by.id('cellcostItemsByCode.Other.total'));
+  grandTotalCells = element.all(by.id('celltotal'));
   manageGroupSortIcon = element(by.id('ptb-groupSortSvg'));
   addGroupSortButton = element(by.id('addNewSortButton'));
   manageGroupSortPanel = element(by.id('sidePanel'));
@@ -151,6 +173,7 @@ export class EstimateGridPage {
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
   editedTag = element(by.id('edited'));
   managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
+  selectedSortGroupByFieldLabels = element.all(by.css("div[id='selectedFieldlabel'] div span"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -262,6 +285,8 @@ export class EstimateGridPage {
       }
     } catch (error) {}
   }
+
+  public async;
 
   public async clickViewPopupInputText() {
     await this.viewPopupInput.click();
@@ -1587,6 +1612,28 @@ export class EstimateGridPage {
     await this.getItemDescriptionFromTakeoffPane(indexNumber);
   }
 
+  public async getListOfWBSMinorCodesFromEstGrid(): Promise<string[]> {
+    EstimateGridGlobals.listOfWBSMinorCodesEstGrid = await [];
+    await this.wbsMinorCodeCells.each(async item => {
+      await browser.actions().mouseMove(item);
+      const text = await item.getText();
+      await EstimateGridGlobals.listOfWBSMinorCodesEstGrid.push(text);
+    });
+    return await EstimateGridGlobals.listOfWBSMinorCodesEstGrid;
+  }
+
+  public async getListOfItemCodesFromEstGrid(): Promise<string[]> {
+    EstimateGridGlobals.listOfItemCodeEstGrid = await [];
+    await this.itemCodeEstGrid.each(async item => {
+      await browser.actions().mouseMove(item);
+      const text = await item.getText();
+      if (text !== '') {
+        await EstimateGridGlobals.listOfItemCodeEstGrid.push(text);
+      }
+    });
+    return await EstimateGridGlobals.listOfItemCodeEstGrid;
+  }
+
   public async getListOfItemDescriptionFromEstGrid(): Promise<string[]> {
     EstimateGridGlobals.listOfItemDescriptionEstGrid = await [];
     await this.itemDescriptionEstGrid.each(async item => {
@@ -1603,30 +1650,36 @@ export class EstimateGridPage {
     EstimateGridGlobals.takeoffQuantity = await [];
     for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
       const text = await this.takeoffQuantity.get(i).getText();
-      await EstimateGridGlobals.takeoffQuantity.push(text);
+      await EstimateGridGlobals.takeoffQuantity.push(Number(text));
     }
     return await EstimateGridGlobals.takeoffQuantity;
   }
 
-  public async getListOfItemCodesFromEstGrid(): Promise<string[]> {
-    EstimateGridGlobals.listOfItemCodeEstGrid = await [];
-    await this.itemCodeEstGrid.each(async item => {
-      await browser.actions().mouseMove(item);
-      const text = await item.getText();
-      if (text !== '') {
-        await EstimateGridGlobals.listOfItemCodeEstGrid.push(text);
-      }
-    });
-    return await EstimateGridGlobals.listOfItemCodeEstGrid;
+  public async getTakeoffUnitValuesFromEstGrid(): Promise<string[]> {
+    EstimateGridGlobals.takeoffUnit = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.takeoffUnit.get(i).getText();
+      await EstimateGridGlobals.takeoffUnit.push(text);
+    }
+    return await EstimateGridGlobals.takeoffUnit;
   }
 
   public async getLaborConversionValues(): Promise<number[]> {
     EstimateGridGlobals.laborConversion = await [];
     for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
       const text = await this.laborConversionCells.get(i).getText();
-      await EstimateGridGlobals.laborConversion.push(text);
+      await EstimateGridGlobals.laborConversion.push(Number(text));
     }
     return await EstimateGridGlobals.laborConversion;
+  }
+
+  public async getLaborHoursValuesFromEstGrid(): Promise<number[]> {
+    EstimateGridGlobals.laborHours = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.laborHoursCells.get(i).getText();
+      await EstimateGridGlobals.laborHours.push(Number(text));
+    }
+    return await EstimateGridGlobals.laborHours;
   }
 
   public async getLaborRateValues(): Promise<number[]> {
@@ -1635,9 +1688,9 @@ export class EstimateGridPage {
       const text = await this.laborRateCells.get(i).getText();
       if (text.includes('$')) {
         const rate = await text.replace('$', '');
-        await EstimateGridGlobals.laborRate.push(rate);
+        await EstimateGridGlobals.laborRate.push(Number(rate));
       } else {
-        await EstimateGridGlobals.laborRate.push(text);
+        await EstimateGridGlobals.laborRate.push(Number(text));
       }
     }
     return await EstimateGridGlobals.laborRate;
@@ -1649,19 +1702,33 @@ export class EstimateGridPage {
       const text = await this.laborUnitCostCells.get(i).getText();
       if (text.includes('$')) {
         const unitCost = await text.replace('$', '');
-        await EstimateGridGlobals.laborUnitCost.push(unitCost);
+        await EstimateGridGlobals.laborUnitCost.push(Number(unitCost));
       } else {
-        await EstimateGridGlobals.laborUnitCost.push(text);
+        await EstimateGridGlobals.laborUnitCost.push(Number(text));
       }
     }
     return await EstimateGridGlobals.laborUnitCost;
+  }
+
+  public async getLaborTotalValues(): Promise<number[]> {
+    EstimateGridGlobals.laborTotal = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.laborTotalCells.get(i).getText();
+      if (text.includes('$')) {
+        const laborTotal = await text.replace('$', '');
+        await EstimateGridGlobals.laborTotal.push(Number(laborTotal));
+      } else {
+        await EstimateGridGlobals.laborTotal.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.laborTotal;
   }
 
   public async getSubcontractorConversionValues(): Promise<number[]> {
     EstimateGridGlobals.subcontractorConversion = await [];
     for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
       const text = await this.subcontractorConversionCells.get(i).getText();
-      await EstimateGridGlobals.subcontractorConversion.push(text);
+      await EstimateGridGlobals.subcontractorConversion.push(Number(text));
     }
     return await EstimateGridGlobals.subcontractorConversion;
   }
@@ -1672,12 +1739,35 @@ export class EstimateGridPage {
       const text = await this.subcontractorUnitCostCells.get(i).getText();
       if (text.includes('$')) {
         const unitCost = await text.replace('$', '');
-        await EstimateGridGlobals.subcontractorUnitCost.push(unitCost);
+        await EstimateGridGlobals.subcontractorUnitCost.push(Number(unitCost));
       } else {
-        await EstimateGridGlobals.subcontractorUnitCost.push(text);
+        await EstimateGridGlobals.subcontractorUnitCost.push(Number(text));
       }
     }
     return await EstimateGridGlobals.subcontractorUnitCost;
+  }
+
+  public async getSubcontractorHoursValuesFromEstGrid(): Promise<number[]> {
+    EstimateGridGlobals.subcontractorHours = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.subcontractorHoursCells.get(i).getText();
+      await EstimateGridGlobals.subcontractorHours.push(Number(text));
+    }
+    return await EstimateGridGlobals.subcontractorHours;
+  }
+
+  public async getSubcontractorTotalValues(): Promise<number[]> {
+    EstimateGridGlobals.subcontractorTotal = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.subcontractorTotalCells.get(i).getText();
+      if (text.includes('$')) {
+        const subcontractorTotal = await text.replace('$', '');
+        await EstimateGridGlobals.subcontractorTotal.push(Number(subcontractorTotal));
+      } else {
+        await EstimateGridGlobals.subcontractorTotal.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.subcontractorTotal;
   }
 
   public async getMaterialUnitCostValues(): Promise<number[]> {
@@ -1686,9 +1776,9 @@ export class EstimateGridPage {
       const text = await this.materialUnitCostCells.get(i).getText();
       if (text.includes('$')) {
         const unitCost = await text.replace('$', '');
-        await EstimateGridGlobals.materialUnitCost.push(unitCost);
+        await EstimateGridGlobals.materialUnitCost.push(Number(unitCost));
       } else {
-        await EstimateGridGlobals.materialUnitCost.push(text);
+        await EstimateGridGlobals.materialUnitCost.push(Number(text));
       }
     }
     return await EstimateGridGlobals.materialUnitCost;
@@ -1698,9 +1788,36 @@ export class EstimateGridPage {
     EstimateGridGlobals.materialConversion = await [];
     for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
       const text = await this.materialConversionCells.get(i).getText();
-      await EstimateGridGlobals.materialConversion.push(text);
+      await EstimateGridGlobals.materialConversion.push(Number(text));
     }
     return await EstimateGridGlobals.materialConversion;
+  }
+
+  public async getMaterialWasteValues(): Promise<number[]> {
+    EstimateGridGlobals.materialWaste = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.materialWasteCells.get(i).getText();
+      await EstimateGridGlobals.materialWaste.push(Number(text));
+    }
+    return await EstimateGridGlobals.materialWaste;
+  }
+
+  public async getMaterialUnitValuesFromEstGrid(): Promise<string[]> {
+    EstimateGridGlobals.materialUnit = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.materialUnit.get(i).getText();
+      await EstimateGridGlobals.materialUnit.push(text);
+    }
+    return await EstimateGridGlobals.materialUnit;
+  }
+
+  public async getMaterialQuantityValues(): Promise<number[]> {
+    EstimateGridGlobals.materialQuantity = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.materialQuantityCells.get(i).getText();
+      await EstimateGridGlobals.materialQuantity.push(Number(text));
+    }
+    return await EstimateGridGlobals.materialQuantity;
   }
 
   public async getMaterialRateValues(): Promise<number[]> {
@@ -1709,19 +1826,33 @@ export class EstimateGridPage {
       const text = await this.materialRateCells.get(i).getText();
       if (text.includes('$')) {
         const rate = await text.replace('$', '');
-        await EstimateGridGlobals.materialRate.push(rate);
+        await EstimateGridGlobals.materialRate.push(Number(rate));
       } else {
-        await EstimateGridGlobals.materialRate.push(text);
+        await EstimateGridGlobals.materialRate.push(Number(text));
       }
     }
     return await EstimateGridGlobals.materialRate;
+  }
+
+  public async getMaterialTotalValues(): Promise<number[]> {
+    EstimateGridGlobals.materialTotal = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.materialTotalCells.get(i).getText();
+      if (text.includes('$')) {
+        const materialTotal = await text.replace('$', '');
+        await EstimateGridGlobals.materialTotal.push(Number(materialTotal));
+      } else {
+        await EstimateGridGlobals.materialTotal.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.materialTotal;
   }
 
   public async getEquipmentConversionValues(): Promise<number[]> {
     EstimateGridGlobals.equipmentConversion = await [];
     for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
       const text = await this.equipmentConversionCells.get(i).getText();
-      await EstimateGridGlobals.equipmentConversion.push(text);
+      await EstimateGridGlobals.equipmentConversion.push(Number(text));
     }
     return await EstimateGridGlobals.equipmentConversion;
   }
@@ -1732,12 +1863,21 @@ export class EstimateGridPage {
       const text = await this.equipmentUnitCostCells.get(i).getText();
       if (text.includes('$')) {
         const unitCost = await text.replace('$', '');
-        await EstimateGridGlobals.equipmentUnitCost.push(unitCost);
+        await EstimateGridGlobals.equipmentUnitCost.push(Number(unitCost));
       } else {
-        await EstimateGridGlobals.equipmentUnitCost.push(text);
+        await EstimateGridGlobals.equipmentUnitCost.push(Number(text));
       }
     }
     return await EstimateGridGlobals.equipmentUnitCost;
+  }
+
+  public async getEquipmentHoursValuesFromEstGrid(): Promise<number[]> {
+    EstimateGridGlobals.equipmentHours = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.equipmentHoursCells.get(i).getText();
+      await EstimateGridGlobals.equipmentHours.push(Number(text));
+    }
+    return await EstimateGridGlobals.equipmentHours;
   }
 
   public async getEquipmentRateValues(): Promise<number[]> {
@@ -1746,12 +1886,82 @@ export class EstimateGridPage {
       const text = await this.equipmentRateCells.get(i).getText();
       if (text.includes('$')) {
         const rate = await text.replace('$', '');
-        await EstimateGridGlobals.equipmentRate.push(rate);
+        await EstimateGridGlobals.equipmentRate.push(Number(rate));
       } else {
-        await EstimateGridGlobals.equipmentRate.push(text);
+        await EstimateGridGlobals.equipmentRate.push(Number(text));
       }
     }
     return await EstimateGridGlobals.equipmentRate;
+  }
+
+  public async getEquipmentTotalValues(): Promise<number[]> {
+    EstimateGridGlobals.equipmentTotal = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.equipmentTotalCells.get(i).getText();
+      if (text.includes('$')) {
+        const equipmentTotal = await text.replace('$', '');
+        await EstimateGridGlobals.equipmentTotal.push(Number(equipmentTotal));
+      } else {
+        await EstimateGridGlobals.equipmentTotal.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.equipmentTotal;
+  }
+
+  public async getOtherUnitCostValues(): Promise<number[]> {
+    EstimateGridGlobals.otherUnitCost = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.otherUnitCostCells.get(i).getText();
+      if (text.includes('$')) {
+        const unitCost = await text.replace('$', '');
+        await EstimateGridGlobals.otherUnitCost.push(Number(unitCost));
+      } else {
+        await EstimateGridGlobals.otherUnitCost.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.otherUnitCost;
+  }
+
+  public async getOtherTotalValues(): Promise<number[]> {
+    EstimateGridGlobals.otherTotal = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.otherTotalCells.get(i).getText();
+      if (text.includes('$')) {
+        const equipmentTotal = await text.replace('$', '');
+        await EstimateGridGlobals.otherTotal.push(Number(equipmentTotal));
+      } else {
+        await EstimateGridGlobals.otherTotal.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.otherTotal;
+  }
+
+  public async getGrandUnitCostValues(): Promise<number[]> {
+    EstimateGridGlobals.grandUnitCost = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.grandUnitCostCells.get(i).getText();
+      if (text.includes('$')) {
+        const unitCost = await text.replace('$', '');
+        await EstimateGridGlobals.grandUnitCost.push(Number(unitCost));
+      } else {
+        await EstimateGridGlobals.grandUnitCost.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.grandUnitCost;
+  }
+
+  public async getGrandTotalValues(): Promise<number[]> {
+    EstimateGridGlobals.grandTotal = await [];
+    for (let i = 0; i <= EstimateGridGlobals.listOfItemCodeEstGrid.length; i++) {
+      const text = await this.grandTotalCells.get(i).getText();
+      if (text.includes('$')) {
+        const equipmentTotal = await text.replace('$', '');
+        await EstimateGridGlobals.grandTotal.push(Number(equipmentTotal));
+      } else {
+        await EstimateGridGlobals.grandTotal.push(Number(text));
+      }
+    }
+    return await EstimateGridGlobals.grandTotal;
   }
 
   public async sortTakeoffViewBasedOnItemCode(takeoffViewData: string[]): Promise<string[]> {
@@ -1805,6 +2015,439 @@ export class EstimateGridPage {
 
     EstimateGridGlobals.estimateGridItemDetails = await this.sortTakeoffViewBasedOnItemCode(arr);
     return await EstimateGridGlobals.estimateGridItemDetails;
+  }
+
+  public async getEstimateItemsInfoTakeoffView(): Promise<TakeoffView[]> {
+    EstimateGridGlobals.takeoffItemsInfo = await [];
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getLaborConversionValues();
+    await this.getLaborUnitCostValues();
+    await this.getLaborHoursValuesFromEstGrid();
+    await this.getLaborRateValues();
+    await this.scrollRight();
+    await this.getLaborTotalValues();
+    await this.getSubcontractorConversionValues();
+    await this.getSubcontractorUnitCostValues();
+    await this.getSubcontractorHoursValuesFromEstGrid();
+    await this.getSubcontractorTotalValues();
+    await this.getMaterialUnitCostValues();
+    await this.getMaterialWasteValues();
+    await this.getMaterialUnitValuesFromEstGrid();
+    await this.getMaterialConversionValues();
+    await this.getMaterialQuantityValues();
+    await this.getMaterialRateValues();
+    await this.scrollRight();
+    await this.getMaterialTotalValues();
+    await this.getEquipmentConversionValues();
+    await this.getEquipmentUnitCostValues();
+    await this.getEquipmentHoursValuesFromEstGrid();
+    await this.getEquipmentRateValues();
+    await this.getEquipmentTotalValues();
+    await this.getOtherUnitCostValues();
+    await this.getOtherTotalValues();
+    await this.getGrandUnitCostValues();
+    await this.getGrandTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.takeoffItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Labor Productivity': EstimateGridGlobals.laborConversion[i],
+        'Labor Unit Cost': EstimateGridGlobals.laborUnitCost[i],
+        'Labor Hours': EstimateGridGlobals.laborHours[i],
+        'Labor Rate': EstimateGridGlobals.laborRate[i],
+        'Labor Total': EstimateGridGlobals.laborTotal[i],
+        'Subcontractor Productivity': EstimateGridGlobals.subcontractorConversion[i],
+        'Subcontractor Unit Cost': EstimateGridGlobals.subcontractorUnitCost[i],
+        'Subcontractor Hours': EstimateGridGlobals.subcontractorHours[i],
+        'Subcontractor Total': EstimateGridGlobals.subcontractorTotal[i],
+        'Material Unit Cost': EstimateGridGlobals.materialUnitCost[i],
+        'Material Waste': EstimateGridGlobals.materialWaste[i],
+        'Material Unit': EstimateGridGlobals.materialUnit[i],
+        'Material Conversion': EstimateGridGlobals.materialConversion[i],
+        'Material Quantity': EstimateGridGlobals.materialQuantity[i],
+        'Material Price': EstimateGridGlobals.materialRate[i],
+        'Material Total': EstimateGridGlobals.materialTotal[i],
+        'Equipment Productivity': EstimateGridGlobals.equipmentConversion[i],
+        'Equipment Unit Cost': EstimateGridGlobals.equipmentUnitCost[i],
+        'Equipment Hours': EstimateGridGlobals.equipmentHours[i],
+        'Equipment Rate': EstimateGridGlobals.equipmentRate[i],
+        'Equipment Total': EstimateGridGlobals.equipmentTotal[i],
+        'Other Unit Cost': EstimateGridGlobals.otherUnitCost[i],
+        'Other Total': EstimateGridGlobals.otherTotal[i],
+        'Grand Unit Cost': EstimateGridGlobals.grandUnitCost[i],
+        'Grand Total': EstimateGridGlobals.grandTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.takeoffItemsInfo;
+  }
+
+  public async getEstimateItemsInfoAllDetailsView(): Promise<AllDetailsView[]> {
+    EstimateGridGlobals.allDetailsItemsInfo = await [];
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getLaborConversionValues();
+    await this.getLaborUnitCostValues();
+    await this.getLaborHoursValuesFromEstGrid();
+    await this.getLaborRateValues();
+    await this.scrollRight();
+    await this.getLaborTotalValues();
+    await this.getMaterialUnitCostValues();
+    await this.getMaterialUnitValuesFromEstGrid();
+    await this.getMaterialWasteValues();
+    await this.getMaterialConversionValues();
+    await this.getMaterialQuantityValues();
+    await this.getMaterialRateValues();
+    await this.getMaterialTotalValues();
+    await this.getSubcontractorConversionValues();
+    await this.getSubcontractorUnitCostValues();
+    await this.getSubcontractorHoursValuesFromEstGrid();
+    await this.scrollRight();
+    await this.getSubcontractorTotalValues();
+    await this.getEquipmentConversionValues();
+    await this.getEquipmentUnitCostValues();
+    await this.getEquipmentHoursValuesFromEstGrid();
+    await this.getEquipmentRateValues();
+    await this.getEquipmentTotalValues();
+    await this.getOtherUnitCostValues();
+    await this.getOtherTotalValues();
+    await this.getGrandUnitCostValues();
+    await this.getGrandTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.allDetailsItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Labor Productivity': EstimateGridGlobals.laborConversion[i],
+        'Labor Unit Cost': EstimateGridGlobals.laborUnitCost[i],
+        'Labor Hours': EstimateGridGlobals.laborHours[i],
+        'Labor Rate': EstimateGridGlobals.laborRate[i],
+        'Labor Total': EstimateGridGlobals.laborTotal[i],
+        'Material Unit Cost': EstimateGridGlobals.materialUnitCost[i],
+        'Material Unit': EstimateGridGlobals.materialUnit[i],
+        'Material Waste': EstimateGridGlobals.materialWaste[i],
+        'Material Conversion': EstimateGridGlobals.materialConversion[i],
+        'Material Quantity': EstimateGridGlobals.materialQuantity[i],
+        'Material Price': EstimateGridGlobals.materialRate[i],
+        'Material Total': EstimateGridGlobals.materialTotal[i],
+        'Subcontractor Productivity': EstimateGridGlobals.subcontractorConversion[i],
+        'Subcontractor Unit Cost': EstimateGridGlobals.subcontractorUnitCost[i],
+        'Subcontractor Hours': EstimateGridGlobals.subcontractorHours[i],
+        'Subcontractor Total': EstimateGridGlobals.subcontractorTotal[i],
+        'Equipment Productivity': EstimateGridGlobals.equipmentConversion[i],
+        'Equipment Unit Cost': EstimateGridGlobals.equipmentUnitCost[i],
+        'Equipment Hours': EstimateGridGlobals.equipmentHours[i],
+        'Equipment Rate': EstimateGridGlobals.equipmentRate[i],
+        'Equipment Total': EstimateGridGlobals.equipmentTotal[i],
+        'Other Unit Cost': EstimateGridGlobals.otherUnitCost[i],
+        'Other Total': EstimateGridGlobals.otherTotal[i],
+        'Grand Unit Cost': EstimateGridGlobals.grandUnitCost[i],
+        'Grand Total': EstimateGridGlobals.grandTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.allDetailsItemsInfo;
+  }
+
+  public async getEstimateItemsInfoLaborView(): Promise<LaborView[]> {
+    EstimateGridGlobals.laborItemsInfo = await [];
+
+    await this.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.allDetailsView[0],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
+    );
+    await this.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
+    await this.clickApplyButtonInsertColumnModal();
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getLaborConversionValues();
+    await this.getLaborHoursValuesFromEstGrid();
+    await this.getLaborRateValues();
+    await this.getLaborUnitCostValues();
+    await this.getLaborTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.laborItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Labor Productivity': EstimateGridGlobals.laborConversion[i],
+        'Labor Hours': EstimateGridGlobals.laborHours[i],
+        'Labor Rate': EstimateGridGlobals.laborRate[i],
+        'Labor Unit Cost': EstimateGridGlobals.laborUnitCost[i],
+        'Labor Total': EstimateGridGlobals.laborTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.laborItemsInfo;
+  }
+
+  public async getEstimateItemsInfoMaterialsView(): Promise<MaterialView[]> {
+    EstimateGridGlobals.materialItemsInfo = await [];
+
+    await this.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.allDetailsView[0],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
+    );
+    await this.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
+    await this.clickApplyButtonInsertColumnModal();
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getMaterialUnitCostValues();
+    await this.getMaterialWasteValues();
+    await this.getMaterialUnitValuesFromEstGrid();
+    await this.getMaterialConversionValues();
+    await this.getMaterialQuantityValues();
+    await this.scrollRight();
+    await this.getMaterialRateValues();
+    await this.getMaterialTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.materialItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Material Unit Cost': EstimateGridGlobals.materialUnitCost[i],
+        'Material Waste': EstimateGridGlobals.materialWaste[i],
+        'Material Unit': EstimateGridGlobals.materialUnit[i],
+        'Material Conversion': EstimateGridGlobals.materialConversion[i],
+        'Material Quantity': EstimateGridGlobals.materialQuantity[i],
+        'Material Price': EstimateGridGlobals.materialRate[i],
+        'Material Total': EstimateGridGlobals.materialTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.materialItemsInfo;
+  }
+
+  public async getEstimateItemsInfoEquipmentView(): Promise<EquipmentView[]> {
+    EstimateGridGlobals.equipmentItemsInfo = await [];
+
+    await this.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.allDetailsView[0],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
+    );
+    await this.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
+    await this.clickApplyButtonInsertColumnModal();
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getEquipmentConversionValues();
+    await this.getEquipmentUnitCostValues();
+    await this.getEquipmentHoursValuesFromEstGrid();
+    await this.getEquipmentRateValues();
+    await this.getEquipmentTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.equipmentItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Equipment Productivity': EstimateGridGlobals.equipmentConversion[i],
+        'Equipment Hours': EstimateGridGlobals.equipmentHours[i],
+        'Equipment Rate': EstimateGridGlobals.equipmentRate[i],
+        'Equipment Unit Cost': EstimateGridGlobals.equipmentUnitCost[i],
+        'Equipment Total': EstimateGridGlobals.equipmentTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.equipmentItemsInfo;
+  }
+
+  public async getEstimateItemsInfoSubcontractorView(): Promise<SubcontractorView[]> {
+    EstimateGridGlobals.subcontractorItemsInfo = await [];
+
+    await this.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.allDetailsView[0],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
+    );
+    await this.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
+    await this.clickApplyButtonInsertColumnModal();
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getSubcontractorConversionValues();
+    await this.getSubcontractorUnitCostValues();
+    await this.getSubcontractorHoursValuesFromEstGrid();
+    await this.getSubcontractorTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.subcontractorItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Subcontractor Productivity': EstimateGridGlobals.subcontractorConversion[i],
+        'Subcontractor Hours': EstimateGridGlobals.subcontractorHours[i],
+        'Subcontractor Unit Cost': EstimateGridGlobals.subcontractorUnitCost[i],
+        'Subcontractor Total': EstimateGridGlobals.subcontractorTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.subcontractorItemsInfo;
+  }
+
+  public async getEstimateItemsInfoIncompleteTakeoffView(): Promise<IncompleteTakeoffView[]> {
+    EstimateGridGlobals.incompleteTakeoffItemsInfo = await [];
+
+    await this.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.allDetailsView[0],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
+    );
+    await this.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
+    await this.clickApplyButtonInsertColumnModal();
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getLaborTotalValues();
+    await this.getMaterialTotalValues();
+    await this.getSubcontractorTotalValues();
+    await this.getEquipmentTotalValues();
+    await this.scrollRight();
+    await this.getOtherTotalValues();
+    await this.getGrandUnitCostValues();
+    await this.getGrandTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.incompleteTakeoffItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Labor Total': EstimateGridGlobals.laborTotal[i],
+        'Material Total': EstimateGridGlobals.materialTotal[i],
+        'Subcontractor Total': EstimateGridGlobals.subcontractorTotal[i],
+        'Equipment Total': EstimateGridGlobals.equipmentTotal[i],
+        'Other Total': EstimateGridGlobals.otherTotal[i],
+        'Grand Unit Cost': EstimateGridGlobals.grandUnitCost[i],
+        'Grand Total': EstimateGridGlobals.grandTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.incompleteTakeoffItemsInfo;
+  }
+
+  public async getEstimateItemsInfoUnitPricesView(): Promise<UnitPricesView[]> {
+    EstimateGridGlobals.unitCostsItemsInfo = await [];
+
+    await this.getListOfWBSMinorCodesFromEstGrid();
+    await this.getListOfItemCodesFromEstGrid();
+    await this.getListOfItemDescriptionFromEstGrid();
+    await this.getTakeoffQuantityValues();
+    await this.getTakeoffUnitValuesFromEstGrid();
+    await this.getLaborUnitCostValues();
+    await this.getMaterialUnitCostValues();
+    await this.getSubcontractorUnitCostValues();
+    await this.getEquipmentUnitCostValues();
+    await this.scrollRight();
+    await this.getOtherUnitCostValues();
+    await this.getGrandUnitCostValues();
+    await this.getGrandTotalValues();
+
+    for (let i = 0; i < EstimateGridGlobals.listOfItemDescriptionEstGrid.length; i++) {
+      await EstimateGridGlobals.unitCostsItemsInfo.push({
+        'UniFormat: UniFormat 3 Code': EstimateGridGlobals.listOfWBSMinorCodesEstGrid[i],
+        Code: EstimateGridGlobals.listOfItemCodeEstGrid[i],
+        Description: EstimateGridGlobals.listOfItemDescriptionEstGrid[i],
+        'Takeoff Quantity': EstimateGridGlobals.takeoffQuantity[i],
+        'Takeoff Unit': EstimateGridGlobals.takeoffUnit[i],
+        'Labor Unit Cost': EstimateGridGlobals.laborUnitCost[i],
+        'Material Unit Cost': EstimateGridGlobals.materialUnitCost[i],
+        'Subcontractor Unit Cost': EstimateGridGlobals.subcontractorUnitCost[i],
+        'Equipment Unit Cost': EstimateGridGlobals.equipmentUnitCost[i],
+        'Other Unit Cost': EstimateGridGlobals.otherUnitCost[i],
+        'Grand Unit Cost': EstimateGridGlobals.grandUnitCost[i],
+        'Grand Total': EstimateGridGlobals.grandTotal[i]
+      });
+    }
+    return await EstimateGridGlobals.unitCostsItemsInfo;
+  }
+
+  public dynamicSort(property: string) {
+    let sortOrder = 1;
+    if (property[0] === '-') {
+      sortOrder = -1;
+      property = property.substr(1);
+    }
+    return (a, b) => {
+      const result = a[property] < b[property] ? -1 : a[property] > b[property] ? 1 : 0;
+      return result * sortOrder;
+    };
+  }
+
+  public sortMultiple(sortInfo: string[]) {
+    const props = sortInfo;
+    return (obj1, obj2) => {
+      let i = 0;
+      let result = 0;
+      const numberOfProperties = props.length;
+      while (result === 0 && i < numberOfProperties) {
+        result = this.dynamicSort(props[i])(obj1, obj2);
+        i++;
+      }
+      return result;
+    };
+  }
+
+  public async dynamicSortMultiple(estItems, sortInfo: string[]) {
+    const arr = await estItems.slice(0);
+    await arr.sort(this.sortMultiple(sortInfo));
+    return await arr;
+  }
+
+  public async getSortInfoFromRightPanel(): Promise<string[]> {
+    await this.clickManageGroupSort();
+    EstimateGridGlobals.sortInfo = await [];
+    await this.selectedSortGroupByFieldLabels.each(async field => {
+      const text = await field.getText();
+      const descendingIcon = await element(by.xpath("//div[contains(@id,'sortDescending-" + text + "')]//child::i"));
+      let result;
+      try {
+        result = await descendingIcon.getAttribute('class');
+      } catch (error) {}
+      if (result === 'ticons ticons-sort_decending sort-icon sort-selected') {
+        const prefix = await '-';
+        const resultantStr = await prefix.concat(text);
+        await EstimateGridGlobals.sortInfo.push(resultantStr);
+      } else {
+        await EstimateGridGlobals.sortInfo.push(text);
+      }
+    });
+    return await EstimateGridGlobals.sortInfo;
   }
 
   public async extractLaborItemsFromTakeoffItems(): Promise<string[]> {
@@ -2040,7 +2683,13 @@ export class EstimateGridPage {
   }
 
   public async clickCancelButtonConfirmSaveModal() {
-    await this.confirmSaveCancelButton.click();
+    try {
+      const result = await this.confirmSaveCancelButton.isPresent();
+
+      if (result === true) {
+        await this.confirmSaveCancelButton.click();
+      }
+    } catch (error) {}
   }
 
   public async clickSortAscendingIcon(index: number) {
