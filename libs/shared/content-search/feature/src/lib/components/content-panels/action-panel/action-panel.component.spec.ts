@@ -14,7 +14,8 @@ describe('ActionPanelComponent', () => {
     };
     const actionPanelConfigStub = {
       actionItems: {
-        addSelectedItem: { text: '' }
+        addSelectedItem: { text: '' },
+        createNewItem: { isVisible: false }
       }
     };
     TestBed.configureTestingModule({
@@ -72,9 +73,7 @@ describe('ActionPanelComponent', () => {
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.actionOptions = {
-         addSearchItem: { text: undefined } 
-      };
+      fixture.componentInstance.actionOptions.addSearchItem = { text: undefined };
       fixture.detectChanges();
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
@@ -87,9 +86,7 @@ describe('ActionPanelComponent', () => {
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
       
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.actionOptions = {
-        addSearchItem: { text: 'custom-action-text' }
-      };
+      fixture.componentInstance.actionOptions.addSearchItem = { text: 'custom-action-text' };
       fixture.detectChanges();
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
@@ -117,22 +114,22 @@ describe('ActionPanelComponent', () => {
     });
   });
 
-  // describe('Create new item', () => {
-  //   it('should emit the action', () => {
-  //     const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
-  //     const fixture = TestBed.createComponent(ActionPanelComponent);
+  describe('Create new item', () => {
+    it('should emit the action', () => {
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const fixture = TestBed.createComponent(ActionPanelComponent);
 
-  //     fixture.detectChanges();
-  //     const subject = fixture.componentInstance;
+      fixture.detectChanges();
+      const subject = fixture.componentInstance;
 
-  //     const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item')).nativeElement;
+      const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item')).nativeElement;
       
-  //     let action;
-  //     subject.actionClicked.subscribe(actionInfo => action = actionInfo);
+      let action;
+      subject.actionClicked.subscribe(actionInfo => action = actionInfo);
       
-  //     createNewItemButton.click();
+      createNewItemButton.click();
 
-  //     expect(action).toEqual({ actionKey: 'createNewItem' });
-  //   });
-  // });
+      expect(action).toEqual({ actionKey: 'createNewItem' });
+    });
+  });
 });

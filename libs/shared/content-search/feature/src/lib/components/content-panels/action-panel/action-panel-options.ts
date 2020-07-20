@@ -1,3 +1,4 @@
 export class ActionsOptions {
-  addSearchItem: { text: string } = { text: '' }
+  addSearchItem: { text: string } = { text: '' };
+  createNewItem: { isVisible: boolean } = { isVisible: true };
 }

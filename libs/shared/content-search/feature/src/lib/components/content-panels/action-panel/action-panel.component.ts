@@ -20,9 +20,7 @@ export class ActionPanelComponent {
       map(selected => selected.length === 1)
     );  
 
-    this.showCreateNewItemButton$ = contentProviderFacade.selectedContentProvider$.pipe(
-      map(selected => selected.searchProvider.showCreateNewItem)
-    );    
+    this.showCreateNewItemButton$ = this.actionOptions.createNewItem.isVisible;
   }
 
   addSearchItemClicked() {
