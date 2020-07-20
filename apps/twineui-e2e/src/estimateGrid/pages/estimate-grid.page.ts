@@ -53,6 +53,7 @@ export class EstimateGridPage {
   manageCurrentView = element(by.id('manage-view'));
   saveAsOption = element(by.id('saveAs'));
   saveOption = element(by.id('save'));
+  changeViewNameOption = element(by.id('rename'));
   setAsDefaultOption = element(by.id('default'));
   duplicateView = element(by.id('duplicate'));
   viewPopupInput = element(by.id('view-popup-input'));
@@ -2913,6 +2914,20 @@ public async isChangeViewPopupInputFieldBorderBottomWhite(): Promise<boolean> {
   } else {
     return false;
   }
+
+  public async clickChangeViewName() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.changeViewNameOption.click();
+  }
+
+  public async changeCurrentViewName(viewName: string = generateUniqueName(4)) {
+    await this.editViewName(viewName);
+    await this.clickViewPopupOkButton();
+    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+  }
+
 }
 
 public async isChangeViewPopupInputFieldBorderBottomBlue(): Promise<boolean> {
