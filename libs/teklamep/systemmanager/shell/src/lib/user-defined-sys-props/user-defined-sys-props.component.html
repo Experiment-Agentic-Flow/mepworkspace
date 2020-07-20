@@ -1,3 +1,28 @@
-<p>user-defined-sys-props works!</p>
-<hcworkspace-button></hcworkspace-button>
-<hcworkspace-button></hcworkspace-button>
+<p class="input-title">New system name & code</p>
+
+<form class="input-form">
+  <label class="input-label" for="system-name-input">System name</label>
+  <input
+    class="input-textbox"
+    name="systemName"
+    [(ngModel)]="systemName"
+    [ngClass]="{ 'empty-input': !systemName }"
+    type="text"
+    id="system-name-input"
+    required
+  />
+
+  <label class="input-label" for="system-code-input">System code</label>
+  <input
+    class="input-textbox"
+    name="systemCode"
+    [(ngModel)]="systemCode"
+    [ngClass]="{ 'empty-input': !systemCode }"
+    type="text"
+    id="system-code-input"
+    required
+  />
+</form>
+
+<button class="btn btn-blue" type="submit">Save</button>
+<button class="btn btn-gray" type="reset">Cancel</button>

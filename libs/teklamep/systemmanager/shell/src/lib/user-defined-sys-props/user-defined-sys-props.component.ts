@@ -6,10 +6,10 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./user-defined-sys-props.component.scss']
 })
 export class UserDefinedSysPropsComponent implements OnInit {
+  systemName = 'Default System Name';
+  systemCode = 'Default System Code';
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
