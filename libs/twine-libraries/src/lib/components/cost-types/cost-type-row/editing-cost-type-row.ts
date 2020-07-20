@@ -48,6 +48,7 @@ export class EditingCostTypeRow {
     costType.id = this.costType.id;
     costType.name = this.name;
     costType.iconName = this.costTypeTemplate.iconName;
+    costType.costCategory = this.costTypeTemplate.costCategory;    
     costType.quantityAdjustmentMethod = this.costTypeTemplate.quantityAdjustmentMethod;
     costType.costAdjustmentMethod = this.costTypeTemplate.costAdjustmentMethod;
     Object.keys(this.costTypeTemplate).forEach(key => {

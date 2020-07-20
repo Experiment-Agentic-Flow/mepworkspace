@@ -54,6 +54,7 @@ export class EstimateGridPage {
   saveAsOption = element(by.id('saveAs'));
   saveOption = element(by.id('save'));
   setAsDefaultOption = element(by.id('default'));
+  duplicateView = element(by.id('duplicate'));
   viewPopupInput = element(by.id('view-popup-input'));
   viewPopupOkButton = element(by.id('view-popup-okButton'));
   snackbar = element(by.css("tr td[class='snacktext']"));
@@ -173,7 +174,13 @@ export class EstimateGridPage {
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
   editedTag = element(by.id('edited'));
   managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
+  manageViewModal = element(by.id("dialog-view-modal"));
+  manageViewModalTitle = element(by.className("modal-title"));
+  manageViewModalInputBar = element(by.id("view-popup-inputBar"));
+  modalCancelButton = element(by.id("view-popup-cancelButton"));
+  viewPopupTextInputError = element(by.id("view-popup-inputError"));
   selectedSortGroupByFieldLabels = element.all(by.css("div[id='selectedFieldlabel'] div span"));
+  doYouWantToReplacePrompt = element(by.className("centerVertical pl-2"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -264,11 +271,78 @@ export class EstimateGridPage {
     } catch (error) {}
   }
 
+  public async clickDuplicateViewOption() {
+    await this.duplicateView.click();
+  }
+
+  public async clickDuplicateViewOptionFromManageViews() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.clickDuplicateViewOption();
+  }
+
+  public async getManageViewModalTitle(): Promise<string> {
+    await browserWaitUntilVisibilityOf(this.manageViewModalTitle, EstimateGridPage.timeout);
+    return await this.manageViewModalTitle.getText();
+  }
+
+  public async isViewModalTextInputFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.manageViewModalInputBar.getCssValue('border-bottom-color');
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    } else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public async isViewModalTextInputFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.manageViewModalInputBar.getCssValue('border-bottom-color');
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    } else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public async isSaveButtonViewModalEnabled(): Promise<boolean> {
+    return await this.viewPopupOkButton.isEnabled();
+  }
+
+  public async isCancelButtonViewModalEnabled(): Promise<boolean> {
+    return await this.modalCancelButton.isEnabled();
+  }
+
+  public async clickViewModalCancelButton() {
+    await this.modalCancelButton.click();
+  }
+
+  public async getViewModalErrorString(): Promise<string> {
+    return await this.viewPopupTextInputError.getText();
+  };
+
+  public async createADuplicateView(name: string = generateUniqueName(4)) {
+    await this.clickDuplicateViewOptionFromManageViews();
+    await this.editViewName(name);
+    await this.clickViewPopupOkButton();
+  };
+
   public async setAViewAsDefaultView(viewToBeSelected: string) {
     await this.clickAvailableViewsCombobox();
     await this.enterTheSearchTermViewsDropdown(viewToBeSelected);
     await this.selectAViewFromAvailableViewsSearchResults(viewToBeSelected);
     await this.clickSetAsDefaultOptionFromManageViews();
+  }
+
+  public async isDoYouWantReplaceItPromptDisplayed() {
+    try {
+      return await this.doYouWantToReplacePrompt.isPresent();
+    } catch (error) {}
   }
 
   public async clickSaveOptionFromManageViews() {
@@ -299,9 +373,9 @@ export class EstimateGridPage {
 
   public async clearViewPopupInputText() {
     await this.clickViewPopupInputText();
-    let text = await this.getViewPopupInputText();
+    await this.getViewPopupInputText();
 
-    for (let i = text.length; i > 0; i--) {
+    for (let i = EstimateGridGlobals.viewName.length; i > 0; i--) {
       await browser.driver
         .switchTo()
         .activeElement()
@@ -538,7 +612,6 @@ export class EstimateGridPage {
       // }
       await arr.push(text);
     });
-    await console.log(arr);
     await this.zoomIn();
     return await arr;
   }
@@ -2754,6 +2827,8 @@ export class EstimateGridPage {
 
   public async getListOfViewsUnderUserDefinedViews(): Promise<string[]> {
     EstimateGridGlobals.availableUserDefinedViews = [];
+    await this.clickAvailableViewsCombobox();
+    await this.expandUserDefinedViews();
     await this.userDefinedViewsOptions.each(async option => {
       const text = await option.getText();
       await EstimateGridGlobals.availableUserDefinedViews.push(text);
