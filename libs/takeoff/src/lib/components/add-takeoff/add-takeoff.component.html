@@ -102,7 +102,7 @@
               <div
                 class="ng-tag-label"
                 id="createNewItemByCatalog"
-                (click)="createCustomItem('cat:' + search || '', newTakeoff.picklistId)"
+                (click)="createCustomItem(search ? 'cat:' + search : '', newTakeoff.picklistId)"
               >
                 {{ t('searchAndCreateItem') }}<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
               </div>
