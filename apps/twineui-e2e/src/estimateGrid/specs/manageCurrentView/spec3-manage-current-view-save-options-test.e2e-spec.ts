@@ -4,8 +4,6 @@ import { CreateEstimateUtil } from '../../../estimateCreationWizard/utils/create
 import { EstimateGridPage } from '../../pages/estimate-grid.page';
 import { DeleteAllEstimatesUtil } from '../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
 import { EstimateGridGlobals } from '../../../globals/estimate-grid-globals';
-import { browser } from 'protractor';
-import { async } from 'q';
 import { NavigateToAnEstimateUtil } from '../../../estimateLandingPage/utils/navigation-helper.util';
 
 const leftNavigationPage = new LeftNavigationPage();
