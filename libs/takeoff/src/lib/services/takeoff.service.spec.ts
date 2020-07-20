@@ -4,19 +4,16 @@ import { TakeoffService } from './takeoff.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
-import { PersistConfigService } from '../../../../persist/src/lib/config/services/persist-config.service';
+import { PersistConfigService, LicenseFacade } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
-import { LicenseFacade } from '../../../../persist/src/lib/+state/license/license.facade';
 
+import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffService', () => {
 
-  let takeoffService: TakeoffService;
   let httpMock: HttpTestingController;
   let licenseFacadeStub: LicenseFacade;
-  const envStub = <any>{
-  };
+  const envStub = <any>{};
 
   licenseFacadeStub = <any> {
     isUkLicenseFlag$: of(false),
@@ -34,13 +31,11 @@ describe('TakeoffService', () => {
       imports:[HttpClientTestingModule],
       providers: [
         TakeoffService,
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useValue: {envStub} },
+        { provide: PersistConfigService, useFactory: () => envStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     });
-    takeoffService = TestBed.get(TakeoffService);
     httpMock = TestBed.get(HttpTestingController);
   });
 
@@ -49,21 +44,77 @@ describe('TakeoffService', () => {
   }));
 
   it('should create a new run takeoff object', inject([TakeoffService], (service: TakeoffService) => {
-   const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", null);
-   expect(newRun).toBeTruthy();
+    const takeoffService = TestBed.get(TakeoffService);
+    const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", null);
+    expect(newRun).toBeTruthy();
   }));
 
   it('should set unitPrice null when a new takeoff object is created for UK/CH users', inject([TakeoffService], (service: TakeoffService) => {
     const licenseFacade = TestBed.get(LicenseFacade);
     licenseFacade.isEUContent$ = of(true);
-    takeoffService = new TakeoffService(envStub, null,licenseFacade);
+    const takeoffService = new TakeoffService(envStub, null,licenseFacade);
 
     const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", <any> {});
 
     expect(newRun).toBeDefined();
     expect(newRun.secondaryPayload).toBeDefined();
     expect(newRun.secondaryPayload.unitPrice).toBeNull();
-   }))
+  }));
+
+  describe('getAllUniqueTakeoffs()', () => {
+    it('should return an observable that emits the result with takeoffURI_V2', () => {
+      const httpMockController: HttpTestingController = TestBed.get(HttpTestingController);
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isEUContent$ = of(true);
+
+      envStub.takeoffV2_URI = 'https://dev-takeoffTestV2';
+      const takeoffService = TestBed.get(TakeoffService);
+
+      const estimateId = '1234';
+
+      const takeoffList = [];
+      takeoffService.getUniqueTakeoffForUkEstimate(estimateId).subscribe(result => {
+        takeoffList.push(result);
+      });
+
+      const modelToReturn = <UniqueTakeoffs>{
+        fittingEntryId: '2233',
+        unitLabor: 0,
+        unitPrice: 2
+      };
+
+      const testRequest = httpMockController.expectOne(
+        envStub.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId
+      );
+      testRequest.flush(modelToReturn);
+
+      expect(takeoffList.length).toEqual(1);
+      expect(takeoffList[0]).toEqual(modelToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(envStub.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+    });
+
+    it('should call httpClient get with correct URL.', () => {
+      const httpMockController: HttpTestingController = TestBed.get(HttpTestingController);
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isEUContent$ = of(true);
+
+      envStub.takeoffV2_URI = 'https://dev-takeoffTestV2';
+
+      const takeoffService = TestBed.get(TakeoffService);
+
+      const estimateId = '1234';
+
+      takeoffService.getUniqueTakeoffForUkEstimate(estimateId).subscribe();
+
+      const testRequest = httpMockController.expectOne(
+        envStub.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId
+      );
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(envStub.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+    });
+  });
 
   // it('should return error if get takeoff request failed', (done) => {
   //   takeoffService.getAllTakeoffByDrawingId("DRAWINGID")
