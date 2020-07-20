@@ -5,7 +5,7 @@
             {{ actionOptions?.addSearchItem.text || t('addSearchItem') }}
         </button>
         <button id="create-new-item" class="t-button specialty-color --small action-item" (click)="createNewItemClicked()"
-            *ngIf="actionOptions?.createNewItem">
+            *ngIf="actionOptions?.createNewItem.isVisible">
             {{ t('createNewItem') }}
         </button>
     </div>

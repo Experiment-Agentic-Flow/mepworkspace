@@ -2856,7 +2856,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(contentDataService.setItemEntryId).toHaveBeenCalledWith('1');
     });
 
-    it('should display the create new item form if create new item is called from content search', () => {
+    it('should display the create new item form when the create new action is emitted from content search', () => {
       const ticksheetStateService = TestBed.get(StateService) as StateService;
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
@@ -2865,17 +2865,79 @@ describe('TakeoffTicksheetComponent', () => {
 
       const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
       
-      const addNewSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(addNewSubject.asObservable()); 
+      const createNewSubject = new Subject();
+      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
 
       // Act
-      addNewSubject.next({ });
+      createNewSubject.next({ });
 
       // Assert
       expect(contentDataService.setJobItemStatus).toHaveBeenCalledWith(true);
+    });
+
+    it('should close the content search screen when a new item is being created.', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+      contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus'); 
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      
+      const createNewSubject = new Subject();
+      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+
+      // Act
+      createNewSubject.next({ });
+
+      // Assert
+      expect(contentDataService.setSearchItemStatus).toHaveBeenCalledWith(false);
+    });
+
+    it('should be configured to display the "Create New Item" button for a UK license', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+      ticksheetStateService.isUkLicense$ = of(true);
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
+      // Act
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+
+      // Assert
+      const expectedOptions  = new ContentSearchOptions();
+      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
+      expectedOptions.actions.createNewItem.isVisible = true;
+      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
+    });
+
+    /**
+     * The create new button will in future be enabled always, we can remove this test and the code to toggle based on region once
+     * the configuration aspect has been tested to work.
+     **/
+    it('should be configured to NOT display the "Create New Item" button for a non-UK license', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+      ticksheetStateService.isUkLicense$ = of(false);
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
+      // Act
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
+
+      // Assert
+      const expectedOptions  = new ContentSearchOptions();
+      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
+      expectedOptions.actions.createNewItem.isVisible = false;
+      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
     });
   });
 

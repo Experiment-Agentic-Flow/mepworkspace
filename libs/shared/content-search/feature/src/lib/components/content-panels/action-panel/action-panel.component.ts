@@ -3,7 +3,6 @@ import { ContentSearchFacade, ContentSearchProvider, ContentProviderFacade } fro
 import { map, take } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel-options';
 import { ContentSearchEventKeys } from '../../../models/content-search-event-keys';
-import { EMPTY, of } from 'rxjs';
 @Component({
   selector: 'mep-content-search-action-panel',
   templateUrl: './action-panel.component.html',

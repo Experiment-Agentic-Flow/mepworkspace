@@ -363,10 +363,18 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.featureFlagData$.pipe(
       withLatestFrom(this.ticksheetStateService.isUkLicense$),
       filter(([data, _]) => data && data.TruEst_ContentSearch),
-      map(([_, isUkLicense]) => isUkLicense ? this.luckinsProviderConfig : this.mockContentProviderConfig),
+      map(([_, isUkLicense]) => {
+        const options = new ContentSearchOptions();
+        options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
+        options.actions.createNewItem.isVisible = isUkLicense;
+        return { 
+          providerConfig: isUkLicense ? this.luckinsProviderConfig : this.mockContentProviderConfig,
+          options: options
+        }
+      }),
       take(1),
-    ).subscribe(provider => {
-      this.configureContentSearch(provider);
+    ).subscribe(searchConfig => {
+      this.configureContentSearch(searchConfig.providerConfig, searchConfig.options);
     });
 
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
@@ -381,10 +389,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     });
   }
 
-  private configureContentSearch(provider: ContentProviderConfig) {
-    const options = new ContentSearchOptions();
-    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
-    options.actions.createNewItem.isVisible = true;
+  private configureContentSearch(provider: ContentProviderConfig, options: ContentSearchOptions) {
     this.contentSearchService.setContentSearchOptions(options);
 
     this.contentSearchService.events.searchItemAdded$.pipe(
