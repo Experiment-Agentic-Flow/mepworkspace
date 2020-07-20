@@ -104,7 +104,7 @@ describe('SearchPanelComponent', () => {
       expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
     });
 
-    it('should ignore the search term when it is blank', () => {
+    it('should ignore the search term when it is empty including whitespace', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
@@ -120,7 +120,7 @@ describe('SearchPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(mockComponent);
       component.ngOnInit();
 
-      mockComponent.searchTermChange.emit('');
+      mockComponent.searchTermChange.emit('  ');
 
       expect(contentSearchFacade.updateSearchTerm).not.toHaveBeenCalled();
     });
