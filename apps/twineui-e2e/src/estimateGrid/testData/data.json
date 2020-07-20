@@ -302,6 +302,9 @@
   },
   "errorString": {
     "duplicateViewName" : "Duplicate View names not permitted"
+  },
+  "viewPopupTitle": {
+    "duplicateView": "Duplicate Current View"
   }
 
 }

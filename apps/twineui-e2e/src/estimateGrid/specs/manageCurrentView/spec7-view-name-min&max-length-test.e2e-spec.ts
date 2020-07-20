@@ -26,44 +26,43 @@ describe('Min & Max length validations', () => {
   });
 
   afterAll(async () => {
-    await estimateGridPage.clickCancelButtonInModel();
+    await estimateGridPage.clickViewModalCancelButton();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Make sure that duplicate view name field has no min length restrictions", async () => {
-    await estimateGridPage.clearDuplicateViewNameInModel();
-    await estimateGridPage.enterDuplicateViewName(generateUniqueName(1));
+  it("Test01 - Make sure that view name text input field has no min length restrictions", async () => {
+    await estimateGridPage.editViewName(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB); 
-    expect(await estimateGridPage.isModelInputFieldBorderBottomRed()).toBe(false);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomRed()).toBe(false);
   });
 
-  it("Test02 - Duplicate view name field has to accept upto 100 characters", async () => {
-    await estimateGridPage.enterDuplicateViewName(generateUniqueName(100));
-    expect(await estimateGridPage.isModelInputFieldBorderBottomBlue()).toBe(true);
+  it("Test02 - View name text input field has to accept upto 100 characters", async () => {
+    await estimateGridPage.editViewName(generateUniqueName(100));
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomBlue()).toBe(true);
   })
 
-  it("Test03 - Duplicate view name field must be no more than 100 characters", async () => {
-    await estimateGridPage.enterDuplicateViewName(generateUniqueName(110));
-    expect(await estimateGridPage.isModelInputFieldBorderBottomRed()).toBe(true);
+  it("Test03 - View name text input field must be no more than 100 characters", async () => {
+    await estimateGridPage.editViewName(generateUniqueName(110));
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test04 - Verify the max length error string", async () => {
-    expect(await estimateGridPage.getModelErrorString()).toBe(jsonCommon.errorString.maxLength100char);
+  it("Test04 - Verify the max length error string displayed under view name text input field", async () => {
+    expect(await estimateGridPage.getViewModalErrorString()).toBe(jsonCommon.errorString.maxLength100char);
   });
 
-  it('Test05 - Save button should be in the disabled state when there is a max length error in the name field', async () => {
-    expect(await estimateGridPage.isSaveButtonModalEnabled()).toBe(false);
+  it('Test05 - Save button should be in the disabled state when there is a max length error in the view name field', async () => {
+    expect(await estimateGridPage.isSaveButtonViewModalEnabled()).toBe(false);
   });
 
   it("Test06 - On clearing the 101th character max length error message has to disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(await estimateGridPage.isModelInputFieldBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test08 - Save button should be in the enabled state", async () => {
-    expect(await estimateGridPage.isSaveButtonModalEnabled()).toBe(true);
+  it("Test07 - Save button should get enabled once the user rectifies the error", async () => {
+    expect(await estimateGridPage.isSaveButtonViewModalEnabled()).toBe(true);
   });
 
 });

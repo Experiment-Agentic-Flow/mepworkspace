@@ -5,7 +5,10 @@ import { EstimateGridPage } from '../../pages/estimate-grid.page';
 import { DeleteAllEstimatesUtil } from '../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
 import { EstimateGridGlobals } from '../../../globals/estimate-grid-globals';
 import { async } from 'q';
+import { browser, protractor } from 'protractor';
+import { generateUniqueName } from '../../../common/utils/name-helper.util';
 
+const jsonCommon = require('../../../common/testData/data.json');
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
@@ -13,12 +16,20 @@ const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 
 const jsonEstimateGridData = require('../../testData/data.json');
 
-describe('Verify Manage Current View Options', () => {
+describe('Duplicated view changes should not be reflected in the orginal view', () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
-    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[4]);
+    await estimateGridPage.createADuplicateView();
+    await this.selectContextMenuOption(
+      jsonEstimateGridData.defaultColumns.subcontractorView[0],
+      jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
+    );
+    await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
+    await estimateGridPage.clickApplyButtonInsertColumnModal();
+    await estimateGridPage.clickSaveOptionFromManageViews();
   });
 
   afterAll(async () => {
@@ -27,27 +38,9 @@ describe('Verify Manage Current View Options', () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it('Test01 - Clicking on the Duplicate view option from the manage views should display the model', async () => {
-    await estimateGridPage.clickDuplicateViewOptionFromManageViews();
-    expect(await estimateGridPage.isViewModelDisplayed()).toBe(true);
+  it('Test01 - Make sure that the duplicate view should not get reflect in another view', async () => {
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[4]);
+    expect(await estimateGridPage.getGridColumnHeaders()).not.toContain(jsonEstimateGridData.costTypesAndWBSFields.flatListOfFields[0]);
   });
 
-  it('Test02 - Default tab focus should be on the view name input', async () => {
-    expect(await estimateGridPage.isModelInputFieldBorderBottomBlue()).toBe(true);
-  });
-
-  it('Test03 - Default duplicate name input should be the current view name + (Duplicate)', async () => {
-    expect(await estimateGridPage.getViewModelInputText()).toBe(
-      jsonEstimateGridData.availableViews.twineViews[0] + ' (Duplicate)'
-    );
-  });
-
-  it('Test04 - By default, Save button should be in the enable state', async () => {
-    expect(await estimateGridPage.isSaveButtonModalEnabled()).toBe(true);
-  });
-
-  it('Test05 - By default, Cancel button should be in the enable state', async () => {
-    expect(await estimateGridPage.isCancelButtonModalEnabled()).toBe(true);
-  });
-  
 });
