@@ -5,7 +5,7 @@
 import { browser, by, element } from 'protractor';
 
 export class AppPage {
-  //-----------delete this after QC move---------
+  //---------------Delete this after QC libs move---------------
   navigateTo() {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
@@ -13,9 +13,9 @@ export class AppPage {
   getTitleText() {
     return element(by.css('hcworkspace-root h1')).getText() as Promise<string>;
   }
-  //----------------------------------------------
+  //-------------------------------------------------------------
 
-  //--------Decomment this after QC move----------
+  //----------------Uncomment this after QC move-----------------
   // navigateTo() {
   //   return browser.driver.get(
   //     `${browser.baseUrl}?environment=e2e-testing`
@@ -25,7 +25,7 @@ export class AppPage {
   // getTitleText() {
   //   return browser.getTitle();
   // }
-  //----------------------------------------------
+  //-------------------------------------------------------------
 
   navigateToWrongUrl() {
     return browser.driver.get(`${browser.baseUrl}?wrongURL`) as Promise<any>;

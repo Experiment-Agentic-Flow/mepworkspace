@@ -70,6 +70,7 @@
 // })
 // export class AppModule {}
 
+//---------------Delete this after QC libs move---------------
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 
