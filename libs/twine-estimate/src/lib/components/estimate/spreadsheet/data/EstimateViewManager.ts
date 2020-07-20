@@ -83,8 +83,7 @@ export class EstimateViewManager implements ViewRecManager {
             viewRecs = this.viewRecParent.getAllChildren(this.viewRecTypeId);
 
         return viewRecs;
-        }
-    
+    }
 
     // refreshRows(viewRecTypeId: string): Promise<Array<ViewRow>> {
     //     let recTypeId = viewRecTypeId;

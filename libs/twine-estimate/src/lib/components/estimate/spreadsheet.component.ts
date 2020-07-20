@@ -1,229 +1,491 @@
-// Commented out all the lines for code coverage
+import { Component, ViewChild } from '@angular/core';
+import { Key } from '@grapecity/wijmo';
+import { Menu } from '@grapecity/wijmo.input';
+import { GroupRow, FlexGrid, Row, SelectionMode, KeyAction } from '@grapecity/wijmo.grid';
+import { Subject } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
-// import { Component, ElementRef, Input, ViewChild } from "@angular/core";
-// import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "@grapecity/wijmo.grid";
-// import { Menu } from "@grapecity/wijmo.input";
+import { CommandInfo, CommandRouter, BsComponentModalComponent } from '@hcworkspace/twine-libraries';
+import { ColumnInfo } from './spreadsheet/field/ColumnInfo';
+import { ViewState } from './spreadsheet/view/ViewState';
+import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
+import { ViewRow, ViewGroupRow } from './spreadsheet/view/ViewRow';
+import { SpreadsheetClipboard } from './spreadsheet-clipboard';
+import { EstimateItemsExecuter, EstimateItemsCommandNames } from './services/EstimateItemsCommandExecuter';
+import { ContextMenuCommand, TwineContextMenu } from './view/TwineContextMenu';
+import { InsertColumnComponent } from './insert-column/insert-column.component';
 
-// import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
-// import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
-// import { ViewState } from "./view/ViewState";
-// import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
-// import { EstimateItem } from "./estimate.component";
-// import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
+// = Old TWINE's SpreadsheetComponent
+@Component({
+  selector: 'twine-spreadsheet',
+  templateUrl: './spreadsheet.component.html',
+  // TODO: Merge needed EC to SP
+  styleUrls: ['./spreadsheet.component.css', './estimate.component.css']
+})
+export class SpreadsheetComponent {
+  // Public for UT
+  @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
+  @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
+  @ViewChild('insertColumnModal', { static: false }) insertColumnModal: BsComponentModalComponent;
+  @ViewChild('insertColumn', { static: false }) insertColumn: InsertColumnComponent;
+  commandExecuter: EstimateItemsExecuter;
+  // TODO: Strange thing is More may not show up after changing view
+  hoveringColumnFieldName: string;
+  readonly numberOfPaddingRows = 100;
 
-// // = Old TWINE's SpreadsheetComponent
-// // TODO: Happy copying + UT
-// @Component({
-//   selector: "twine-spreadsheet",
-//   templateUrl: "./spreadsheet.component.html",
-//   styleUrls: [
-//     "./spreadsheet.component.css"
-//   ]
-// })
-// export class SpreadsheetComponent {
-//   // public for test
-//   @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
-//   // This is the host within the template.
-//   @ViewChild("root", { static: false }) ssRoot: ElementRef;
+  private unsubscribe = new Subject<void>();
+  private clipboard: SpreadsheetClipboard;
+  private gridWrapper: FlexGridUpdatableWrapper;
+  private menu: TwineContextMenu;
 
-//   private _gridWrapper: FlexGridUpdatableWrapper;
-//   private menu: TwineContextMenu;
-//   //public commandExecuter: SpreadsheetCommandExecuter;
+  constructor(
+    public viewState: ViewState,
+    private translation: TranslocoService,
+    private commandRouter: CommandRouter,
+    private commandInfo: CommandInfo
+  ) {
+    this.clipboard = new SpreadsheetClipboard();
+    this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
+    this.commandExecuter = new EstimateItemsExecuter(this.viewState, this.clipboard);
 
-//   columns: any[] = [];
-//   @Input() set data(value: EstimateItem[]) {
-//     if (value && this.flexGrid) {
-//       // From FlexGridUpdatableWrapper
-//       this.flexGrid.rows.beginUpdate();
-//       this.flexGrid.rows.clear();
+    // Received when languange changes, data is just the language like en-US
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => this.gotLanguage());
 
-//       value.forEach(val => {
-//         const row = new Row();
-//         row.dataItem = val;
-//         this.flexGrid.rows.push(row);
-//       });
-//       this.flexGrid.rows.endUpdate();
+    // Received after language changes, # of languages, e.g. nl-SX then en-US after switching to nl from en (in AppComp)
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => this.gotLanguage());
+  }
 
-//       this.flexGrid.columnFooters.rows.beginUpdate();
-//       this.flexGrid.columnFooters.rows.clear();
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
 
-//       // This doesn't work since it's not the same type of EI
-//       // For possible solution, see https://www.grapecity.com/forums/wijmo/grid-footer-for-the-total-
-//       // TODO: LOC
-//       //const item = {description: "Total", estimateTotal: 0};
-//       const item = {ItemDescription: "Total", TakeoffQuantity: 1} as EstimateItem;
-//       const row = new Row(item);
-//       this.flexGrid.columnFooters.rows.push(row);
-//       //Hm, doesn't work; see how to use another grid/control to do it
-//       //this.flexGrid.columnFooters.setCellData(0, 'TakeoffQuantity', 'Estimate Total');
+  ngAfterViewInit(): void {
+    if (this.commandRouter) {
+      this.commandRouter.addCommandExecuter(this.commandExecuter);
+    }
+    /*if (this.insertColumnMenu == null)
+            throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
+        this.insertColumnMenu.spreadsheetComponent = this;*/
+  }
 
-//       this.flexGrid.columnFooters.rows.endUpdate();
-//     }
-//   }
+  // Context menu
+  get menuItems(): Array<ContextMenuCommand> {
+    return this.menu.items;
+  }
 
-//   constructor(private _viewState: ViewState,
-//     private _commandRouter: CommandRouter,
-//     private _commandInfo: CommandInfo) {
+  onMouseEnterColumnHeader(fieldName: string) {
+    this.hoveringColumnFieldName = fieldName;
+  }
 
-//     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
-//     // TODO: Call this or equivalent to set menu labels
-//     //this._commandInfo.createEntries();
-//   }
+  onMouseLeaveColumnHeader(fieldName: string) {
+    this.hoveringColumnFieldName = undefined;
+  }
 
-//   ngAfterViewInit(): void {
-//     /*if (this.insertColumnMenu == null)
-//         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
-//     this.insertColumnMenu.spreadsheetComponent = this;*/
-//     this.menu.createItems();
+  isHovering(fieldName: string): boolean {
+    return fieldName === this.hoveringColumnFieldName;
+  }
 
-//     // TODO: Remove when done
-//     // Add row w/o using dialog
-//     if (!this.data || this.data.length == 0) {
-//       this.data = [{ItemDescription: "Item 1", TakeoffQuantity: 1, Unit: "sqft", LaborHours: 5.95, MaterialPrice: 1.45} as EstimateItem];
-//     }
-//   }
+  // Context menu
+  menuInit(sender: Menu) {
+    this.menu.initialize(sender);
+  }
 
-//   get menuItems(): Array<ContextMenuCommand> {
-//     return this.menu.items;
-//   }
+  menuItemClicked(sender: Menu) {
+    this.menu.itemClicked(sender);
+  }
 
-//   initialize(flexGrid: FlexGrid) {
-//     flexGrid.columnFooters.rows.defaultSize = 30;
+  onMoreClicked(event: MouseEvent) {
+    this.flexGrid.hostElement.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: false,
+        view: window,
+        button: 2,
+        buttons: 0,
+        clientX: event.x,
+        clientY: event.y
+      })
+    );
+  }
 
-//     // TODO: this should probably be in the FlexGridUpdatableWrapper
-//     /*flexGrid.resizedColumn.addHandler(
-//         (grid: FlexGrid, args: CellRangeEventArgs) => {
-//             let columns = args.panel.columns;
-//             this.viewState.columnsResized(columns)
-//         });*/
+  onContextMenu(index: number) {
+    // sorting on columsn is not allowed at the moment while we work on view UI */
+    //this._viewState.estimateColumns[index].allowSorting = false;//(!this._viewState.estimateColumns[index].disabledColumn && this.selectedEstimateView != Views.TakeOffView);
+  }
 
-//     this._gridWrapper = new FlexGridUpdatableWrapper(
-//         flexGrid
-//         /*, this._selectionManager,
-//         this._multiUserManager*/
-//         );
+  initializeGrid() {
+    //     flexGrid.columnFooters.rows.defaultSize = 30;
+    this.gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewState);
+    this.viewState.initialize(this.gridWrapper);
+    this.menu.setupGrid(this.gridWrapper);
 
-//     this._viewState.initialize(this._gridWrapper);
+    //fix for autoSizeRows event not working while refreshing the page.
+    //if we get a better solution we can change this.
+    setTimeout(() => {
+      this.flexGrid.autoSizeRows(0, this.flexGrid.rows.length, false);
+    }, 2000);
+  }
 
-//     this.columns = [
-//       {
-//         header: "Item Description", binding: "ItemDescription", hovering: false, width: "20*",
-//         footer :
-//         {
-//           type: 'single',
-//           value:
-//           {
-//             text: 'Total',
-//             style:
-//             {
-//               'font-size': '18px', 'line-height': '24px'
-//             }
-//           }
-//         }
-//       },
-//       {
-//         header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false, width: "10*",
-//         footer: { type: 'empty'}
-//       },
-//       // TODO: Load/update and format values
-//       {
-//         header: "Unit", binding: "Unit", hovering: false, width: "10*",
-//         footer: { type: "pair", label: "Estimate Total", value: {text: "$0", style: {color: '#5E9331'}}}
-//       },
-//       {
-//         header: "Labor Hours", binding: "LaborHours", hovering: false, width: "15*",
-//         footer: { type: "pair", label: "Unit Cost", value: {text: "$0/sqft"}}
-//       },
-//       {
-//         header: "Labor Total", binding: "LaborTotal", hovering: false, width: "15*",
-//         footer: { type: "pair", label: "Labor Hours", value: {text: "0"}}
-//       },
-//       {
-//         header: "Material Price", binding: "MaterialPrice", hovering: false, width: "15*",
-//         footer: { type: "pair", label: "Labor Total", value: {text: "$0"}}
-//       },
-//       {
-//         header: "Material Total", binding: "MaterialTotal", hovering: false, width: "15*",
-//         footer: { type: "pair", label: "Material Total", value: {text: "$0"}}
-//       }
-//     ];
+  // Public for UT
+  gotLanguage() {
+    //MEPTW-1781 -added to refresh the grid whenever the language gets changed
+    // getEstimateData below is overkill and causing problems
+    // No need to call below since it skips null est
+    //this.transition.setupFieldInfos(this.estimate);//this.getEstimateData();
+    // At this time, TWINE views are created w/ fewer columns since cost types aren't loaded
+    //this.initialize();
+    this.initializeMenuItems();
+  }
 
-//     // TODO: Copy more
+  //the below set of lines are called in two places, so created a method instead of repeating the code.
+  initializeMenuItems() {
+    this.commandInfo.createEntries();
+    this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
+    this.menu.createItems();
+    //this.menu.filter = this.viewStatePreMep.columnFilter.bind(this.viewStatePreMep);
+  }
 
-//     /*if (this._commandRouter) {
-//       this._commandRouter.addCommandExecuter(this.commandExecuter);
-//     }*/
+  get selectionMode(): SelectionMode {
+    return SelectionMode.MultiRange;
+  }
 
-//     this.menu.setupGrid(this._gridWrapper);
-//   }
+  get keyActionTab(): KeyAction {
+    return KeyAction.MoveAcross;
+  }
 
-//   /*columnFooterHtml(fieldName: string): string {
-//     let html = "";
-//     switch (fieldName) {
-//       case 'ItemDescription':
-//         html = "Total";
-//         break;
-//       case 'Unit':
-//         // For some reason, [innerHtml] has no effect on class and style
-//         html = `<div class="grid-footer-label">Estimate Total</div><div class="grid-footer-value" style="color: #5E9331">$0</div>`;
-//         break;
-//         case 'LaborHours':
-//           html = `<div class='grid-footer-label'>Unit Cost</div><div class='grid-footer-value'>$0/sqft</div>`;
-//           break;
-//     }
-//     return html;
-//   }*/
+  // Key event handler; move it out when the right place is ready
+  onKeyDownGrid(event: KeyboardEvent) {
+    //console.log(`onKeyDownGrid: key=${event.code} ctrl=${event.ctrlKey} shift=${event.shiftKey} alt=${event.altKey}` )
+    switch (event.code) {
+      case 'Delete':
+        //commented the below line for MEPTW-1955, Pressing the delete to clear the text when the grid cell is in edit mode
+        // event.preventDefault();
+        this.clipboardDelete();
+        break;
 
-//   // the "binding" is not required to be a simple property name.  We are not using the grid's native access of record values,
-//   // we are using angular.  So from that perspective, the binding couild be anything, actually.  "1", "2", "3", "4" if you wanted.
-//   // It is up to the ViewRec to resolve it to actual data in getFieldValue().  Not our business how it does that.
-//   // For EstimatingEntities, getFieldValue expects dotted propety notation.
-//   bindingResolver(item: any, binding: string) {
-//     let fieldName = binding;
+      case 'KeyC':
+        if (event.ctrlKey) {
+          event.preventDefault();
+          this.clipboardCopy();
+        }
+        break;
 
-//     if (item == null)// || item.getFieldValue == null
-//         return undefined;
+      case 'KeyV':
+        if (event.ctrlKey) {
+          event.preventDefault();
+          this.clipboardPaste();
+        }
+        break;
 
-//     let value = item[fieldName]
-//     //item.getFieldValue(fieldName)
-//     ;
-//     return value;
-//   }
+      case 'ArrowUp':
+      case 'ArrowDown':
+        if (this.flexGrid.activeEditor) {
+          this.flexGrid.finishEditing(false);
+        }
+        break;
 
-//   onMouseEnterColumnHeader(fieldName: string) {
-//     const col = this.columns.mustFind(c => c.binding === fieldName);
-//     col.hovering = true;
-//   }
+      case 'Enter':
+      // added below case for bugfix/MEPTW-1949, numeric enter key should invoke the edit mode.
+      case 'NumpadEnter':
+        if (
+          !this.flexGrid.activeEditor &&
+          this.flexGrid.selection.row == this.flexGrid.selection.row2 &&
+          this.flexGrid.selection.col == this.flexGrid.selection.col2
+        ) {
+          event.stopPropagation();
+          event.preventDefault();
+          this.flexGrid.startEditing();
+        }
+        break;
+    }
+  }
 
-//   onMouseLeaveColumnHeader(fieldName: string) {
-//     const col = this.columns.mustFind(c => c.binding === fieldName);
-//     col.hovering = false;
-//   }
+  get gridColumns(): ColumnInfo[] {
+    let columns = this.viewState.columns;
+    //console.log('requested estimateColumns, # of columns is:' + (columns ? columns.length.toString() : "undefined"));
+    return columns ? columns : [];
+  }
 
-//   isHovering(fieldName: string): boolean {
-//     const col = this.columns.mustFind(c => c.binding === fieldName);
-//     return col.hovering;
-//   }
+  columnHeaderBackgroundColor(columnIndex: number): string {
+    let c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+    let c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
+    if (columnIndex >= c1 && columnIndex <= c2) return '#DDDDDD';
 
-//   // Context menu
-//   menuInit(sender: Menu) {
-//     this.menu.initialize(sender);
-//   }
+    return '#EEEEEE';
+  }
 
-//   menuItemClicked(sender: Menu) {
-//     console.log("menuItemClicked", sender.selectedItem.name)
-//     this.menu.itemClicked(sender);
-//   }
+  rowHeaderBackgroundColor(rowIndex: number): string {
+    let r1 = Math.min(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+    let r2 = Math.max(this.flexGrid.selection.row, this.flexGrid.selection.row2);
+    if (rowIndex >= r1 && rowIndex <= r2) return '#DDDDDD';
 
-//   onMoreClicked(event: MouseEvent) {
-//     this.flexGrid.hostElement.dispatchEvent(new MouseEvent("contextmenu", {
-//       bubbles: true,
-//       cancelable: false,
-//       view: window,
-//       button: 2,
-//       buttons: 0,
-//       clientX: event.x,
-//       clientY: event.y
-//     }));
-//   }
-// }
+    return '#EEEEEE';
+  }
+
+  // trying to move complex logic out of the HTML and put some better error checking in
+  columnToLeftIsHidden(which: number | ColumnInfo): boolean {
+    return this.viewState.columnToLeftIsHidden(which);
+    /*
+        let columns = this.viewStatePreMep.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+        index = which;
+        else
+        index = this.columnToIndex(which as ColumnInfo);
+
+        // to left
+        index--;
+
+        if (index < 0 || index >= columns.length)
+        return false;
+
+        return columns[index].hidden;
+        */
+  }
+
+  columnIsLastVisible(columnIndex: number) {
+    //find the last visible column
+    let lastVisible = 0;
+    let index = 0;
+    this.gridColumns.forEach(column => {
+      if (!column.hidden) {
+        lastVisible = index;
+      }
+
+      ++index;
+    });
+
+    if (columnIndex == lastVisible) return true;
+
+    return false;
+  }
+
+  // trying to move complex logic out of the HTML and put some better error checking in
+  columnToRightIsHidden(which: number | ColumnInfo): boolean {
+    return this.viewState.columnToRightIsHidden(which);
+    /*
+        let columns = this.viewStatePreMep.columns || [];
+        let index = -1;
+
+        if (typeof which == "number")
+        index = which;
+        else
+        index = this.columnToIndex(which as ColumnInfo);
+
+        // to right
+        index++;
+
+        if (index < 0 || index >= columns.length)
+        return false;
+
+        return columns[index].hidden;
+        */
+  }
+
+  unhideColumnLeft(columnIndex: number): number {
+    return this.viewState.viewStateColumns.unhideColumnToTheLeft(columnIndex);
+  }
+
+  unhideColumnRight(columnIndex: number): number {
+    return this.viewState.viewStateColumns.unhideColumnToTheRight(columnIndex);
+  }
+
+  getFormattedGridText(row: { dataItem: object }, column: ColumnInfo) {
+    return this.viewState.getFormattedGridText(row, column);
+    /*
+        let text = "";
+        try {
+        if (row != undefined && column != undefined) {
+            if (!(ViewRow.isDummyRow(row) || ViewRow.isEmptyBottomRow(row)))
+            text = this.viewStatePreMep.getFormattedGridText(row.dataItem, column.fieldName, column.dataType, column.format);
+        }
+        else {
+            if (row == undefined && column == undefined)
+            console.log("getFormattedGridText had undefined row and column");
+            else if (row == undefined)
+            console.log("getFormattedGridText had undefined row");
+            else if (column == undefined)
+            console.log("getFormattedGridText had undefined column");
+        }
+        } catch {
+        alert("getFormattedGridText")
+        }
+
+        return text;
+        */
+  }
+
+  getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo) {
+    return this.viewState.getFormattedGridFooterTextWithTrans(
+      row,
+      column,
+      this.translation.translate('estimates.views.footerText.totals_for_this_view')
+    );
+  }
+
+  getRowHeaderText(row: Row | GroupRow): string {
+    return this.viewState.getRowHeaderText(row);
+    /*
+        let text = "";
+        if (row && !ViewRow.isDummyRow(row) && !ViewRow.isEmptyBottomRow(row)) {
+        if (row instanceof GroupRow)
+            text += row.isCollapsed ? "  +    " : "  -    ";
+        else
+            text += "       ";
+
+        text += (row.index + 1).toString();
+        }
+        return text;
+        */
+  }
+
+  clickCell(event: MouseEvent, cell: any) {
+    if (
+      this.flexGrid.selection.isSingleCell &&
+      this.flexGrid.selection.row == cell.row.index &&
+      this.flexGrid.selection.col == cell.col.index
+    ) {
+      //console.log("click", cell.row.index, cell.col.index);
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  dblClickCell(event: MouseEvent, cell: any) {
+    //console.log("dblclick", cell.row.index, cell.col.index, this.flexGrid.activeEditor);
+    this.flexGrid.startEditing();
+  }
+
+  toggleCollapseExpand(row: GroupRow | Row, flex: FlexGrid) {
+    if (row instanceof GroupRow) {
+      row.isCollapsed = !row.isCollapsed;
+
+      let groupRows = flex.rows.filter(x => x instanceof ViewGroupRow);
+      if (groupRows.length > 0) {
+        if (groupRows.last().dataItem.id == row.dataItem.id) {
+          let paddingRows = flex.rows.filter(x => {
+            let isViewRow = x instanceof ViewRow;
+            if (isViewRow) {
+              let viewRowtoCheckForPadding = x as ViewRow;
+              if (ViewRow.isPaddingRow(viewRowtoCheckForPadding)) {
+                return true;
+              }
+            }
+            return false;
+          });
+
+          let originalCountOfRecords = flex.rows.length - paddingRows.length;
+          let emptyRow = 1;
+          if (originalCountOfRecords < this.numberOfPaddingRows) {
+            if (row.isCollapsed) {
+              for (let rowIndex = originalCountOfRecords; rowIndex <= this.numberOfPaddingRows + emptyRow; rowIndex++) {
+                let row = ViewRow.createPaddingRow();
+                this.flexGrid.rows.push(row);
+              }
+            } else {
+              let noOfRowsToDelete = flex.rows.length - (this.numberOfPaddingRows + emptyRow);
+              if (noOfRowsToDelete < 0) {
+                noOfRowsToDelete = -noOfRowsToDelete;
+              }
+              for (let rowIndex = 0; rowIndex < noOfRowsToDelete; rowIndex++) {
+                if (flex.rows.last() instanceof ViewRow) {
+                  if (ViewRow.isPaddingRow(this.flexGrid.rows.last())) {
+                    this.flexGrid.rows.pop();
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  queryClipboardCopy(): boolean {
+    return this.commandRouter.query(EstimateItemsCommandNames.ClipboardCopy);
+  }
+
+  clipboardCopy() {
+    if (this.queryClipboardCopy()) this.commandRouter.execute(EstimateItemsCommandNames.ClipboardCopy);
+  }
+
+  queryClipboardPaste(): boolean {
+    return this.commandRouter.query(EstimateItemsCommandNames.ClipboardPaste);
+  }
+
+  clipboardPaste() {
+    if (this.queryClipboardPaste()) this.commandRouter.execute(EstimateItemsCommandNames.ClipboardPaste);
+  }
+
+  onKeyUpCopy(event: KeyboardEvent) {
+    // toolbar button
+    if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+      this.clipboardCopy();
+    }
+  }
+
+  onKeyUpPaste(event: KeyboardEvent) {
+    // toolbar button
+    if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+      this.clipboardPaste();
+    }
+  }
+
+  // Delete rows
+  onKeyUpDelete(event: KeyboardEvent) {
+    // toolbar button
+    if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+      this.clipboardDelete();
+    }
+  }
+
+    queryClipboardDelete(): boolean {
+        return this.commandRouter.query(EstimateItemsCommandNames.ClipboardDelete);
+    }
+   
+    private isGroupRowHeader(): boolean {        
+        let returnVal = false;
+        if(this.flexGrid.selectedRows[0] instanceof GroupRow) {
+            returnVal = true;
+        }       
+        return returnVal; 
+    }
+
+    clipboardDelete() {
+        if (this.queryClipboardDelete() && !this.isGroupRowHeader())
+            this.commandRouter.execute(EstimateItemsCommandNames.ClipboardDelete);
+    }
+
+  showInsertColumnModal() {
+    this.insertColumn.init(this.viewState.insertColumnManager);
+    this.insertColumnModal.show();
+    document.getElementById('searchTextInput').focus();
+  }
+
+  get insertColumnModalStyle(): { [key: string]: string } {
+    let style = { width: '374px', left: 'calc(50% - 187px)' };
+
+    // if(this.flexGrid && this.flexGrid.hostElement){
+    //   let element = this.flexGrid.hostElement;
+    //   style['height'] = Math.round(element.clientHeight) + 'px';
+    //   style['top'] = Math.round(element.getBoundingClientRect().top) + 'px';
+    // }
+
+    return style;
+  }
+
+  //To disable the context menu on right clicking the hiden column blue bar
+  contextMenu(event) {
+    let ht = this.flexGrid.hitTest(event);
+    if (ht.panel) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+}

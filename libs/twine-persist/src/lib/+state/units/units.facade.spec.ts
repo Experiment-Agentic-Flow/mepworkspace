@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/nx/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -10,13 +9,25 @@ import { NxModule } from '@nrwl/nx';
 import { UnitsEffects } from './units.effects';
 import { UnitsFacade } from './units.facade';
 
-import { UnitsLoaded, LoadUnits, CreateUnit, UnitEdit, DeleteUnit, ClearCreatedUnit, RestoreUnit, ClearUnits, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit } from './units.actions';
+import {
+  LoadUnitOfMeasureAndMetadata,
+  CreateUnit,
+  UnitEdit,
+  DeleteUnit,
+  ClearCreatedUnit,
+  RestoreUnit,
+  ClearUnits,
+  ClearUnitsError,
+  ClearDeletedUnit,
+  ClearRestoredUnit,
+  ClearUpdatedUnit
+} from './units.actions';
 import { UnitsState, initialStateUnits, unitsReducer } from './units.reducer';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { JsonPatch } from '../../CrudService';
-
+import { UnitDto, UnitSystemDto, UnitTypeDto } from '@hcworkspace/twine-persist';
+import { UnitOfMeasureAndMetadata } from '../../units/models/dto/unitOfMeasureAndMetadata';
 
 interface TestSchema {
   units: UnitsState;
@@ -26,9 +37,24 @@ describe('UnitsFacade', () => {
   let facade: UnitsFacade;
   let store: Store<TestSchema>;
   let createUnits;
+  let createUnitSystems;
+  let createUnitTypes;
+  let createUnitOfMeasureAndMetadata;
 
   beforeEach(() => {
-    createUnits = (id: string, unit = '', name: string, definition: string, unitSystemId: string, unitTypeId: string, isDefault: boolean, abbreviations: string, defaultConversionUnitID: string, isDeleted: boolean, isBaseUnit: boolean): UnitDto => ({
+    createUnits = (
+      id: string,
+      unit = '',
+      name: string,
+      definition: string,
+      unitSystemId: string,
+      unitTypeId: string,
+      isDefault: boolean,
+      abbreviations: string,
+      defaultConversionUnitID: string,
+      isDeleted: boolean,
+      isBaseUnit: boolean
+    ): UnitDto => ({
       id,
       unit,
       name,
@@ -41,58 +67,68 @@ describe('UnitsFacade', () => {
       isDeleted,
       isBaseUnit
     });
+
+    createUnitSystems = (id: string, name = '', localizedSystemName = ''): UnitSystemDto => ({
+      id,
+      systemName: name || `name-${id}`,
+      localizedSystemName
+    });
+
+    createUnitTypes = (id: string, name = '', localizedTypeName = '', iconName: string = ''): UnitTypeDto => ({
+      id,
+      typeName: name || `name-${id}`,
+      localizedTypeName,
+      iconName
+    });
+
+    createUnitOfMeasureAndMetadata = (
+      uom: UnitDto[],
+      unitSystem: UnitSystemDto[],
+      unitType: UnitTypeDto[]
+    ): UnitOfMeasureAndMetadata => ({
+      uom,
+      unitSystem,
+      unitType
+    });
   });
 
   describe('used in NgModule', () => {
     beforeEach(() => {
       @NgModule({
-        imports: [StoreModule.forFeature('units', unitsReducer, { initialState: initialStateUnits }), EffectsModule.forFeature([UnitsEffects])],
-        providers: [UnitsFacade, { provide: TwinePersistConfigService, useValue: { unitURI: "http://localhost:49791/units" } }]
+        imports: [
+          StoreModule.forFeature('units', unitsReducer, { initialState: initialStateUnits }),
+          EffectsModule.forFeature([UnitsEffects])
+        ],
+        providers: [
+          UnitsFacade,
+          { provide: TwinePersistConfigService, useValue: { unitURI: 'http://localhost:49791/units' } }
+        ]
       })
-      class CustomFeatureModule { }
+      class CustomFeatureModule {}
 
       @NgModule({
-        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [
+          HttpClientModule,
+          NxModule.forRoot(),
+          StoreModule.forRoot({}),
+          EffectsModule.forRoot([]),
+          CustomFeatureModule
+        ]
       })
-      class RootModule { }
+      class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
       facade = TestBed.get(UnitsFacade);
     });
 
-    /**
-     * Use `UnitsLoaded` to manually submit list for state management
-     */
-    it('allUnits$ should return the loaded list; and loaded flag == true', async done => {
-      try {
-        let list = await readFirst(facade.allUnits$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        store.dispatch(new UnitsLoaded([createUnits('AAA'), createUnits('BBB')]));
-
-        list = await readFirst(facade.allUnits$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
-    });
-
-    it('loadAllUnit should dispatch appropriate action', async done => {
+    it('loadAllUnitOfMeasureAndMetadata should dispatch appropriate action', async done => {
       try {
         const storeStub = TestBed.get(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        facade.loadAllUnits();
-        expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnits());
+        facade.loadAllUnitOfMeasureAndMetadata();
+        expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnitOfMeasureAndMetadata());
         done();
       } catch (err) {
         done.fail(err);
@@ -104,7 +140,7 @@ describe('UnitsFacade', () => {
         const storeStub = TestBed.get(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        let unit = createUnits('Product-AAA');
+        const unit = createUnits('Product-AAA');
         facade.createUnit(unit);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateUnit(unit));
         done();
@@ -118,8 +154,8 @@ describe('UnitsFacade', () => {
         const storeStub = TestBed.get(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-        let unit = createUnits('Product-AAA');
-        let patch = new JsonPatch();
+        const unit = createUnits('Product-AAA');
+        const patch = new JsonPatch();
         facade.editUnit(unit, patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new UnitEdit(unit, patch));
         done();
@@ -148,6 +184,19 @@ describe('UnitsFacade', () => {
 
         facade.clearCreatedUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedUnit());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('clearUpdatedUnit should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.clearUpdatedUnit();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedUnit());
         done();
       } catch (err) {
         done.fail(err);

@@ -3,7 +3,9 @@ import { WbsDto } from './wbs';
 // See Nuget for details
 export enum WbsTypeClients
 { 
-    costLibrary,
+    // System WBS
+    system,
+    // TWINE's'
     estimate
 }
 
@@ -12,6 +14,11 @@ export class WbsTypeDto {
         code: { minLength: 0, maxLength: 35 },
         name: { minLength: 0, maxLength: 35 }
     };
+    
+    constructor() {
+        this.wbsTypeClient = WbsTypeClients.system;
+    }
+
     id: string;
     code: string;
     name: string;
@@ -20,13 +27,13 @@ export class WbsTypeDto {
     rootWorkBreakDownTypeId: string;
     wbsHierarchyId: string;
     isJobCostCategory: boolean;
-    lastModifiedBy: string;
-    lastModified: Date;
     isOnline: boolean;
-    wbses: WbsDto[];
+    isDefault: boolean;
+    lastModified: Date;
+    lastModifiedBy: string;
     created: Date;
     createdBy: string;
-    isDefault: boolean;
+    wbses: WbsDto[];
     wbsTypeClient: WbsTypeClients;
     clientId: string;
 }

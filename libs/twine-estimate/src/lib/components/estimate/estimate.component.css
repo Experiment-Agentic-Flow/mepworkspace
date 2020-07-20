@@ -9,16 +9,6 @@
   background-color: #f3f3f7;
 }
 
-.estimate-tab-row {
-  height: 40px;
-  background-color: #f3f3f7;
-  align-items: flex-end;
-}
-
-.estimate-tab {
-  padding: 7px;
-}
-
 .headerText {
   font-family: 'Open Sans';
   font-size: 12px;
@@ -40,28 +30,29 @@
   max-width: 250px;
 }
 
-.grid-footer-label, .grid-footer-value {
+.grid-footer-label,
+.grid-footer-value {
   font-size: 14px;
   line-height: 19px;
 }
 
-.grid-footer-label {    
-  color: #AEAEB6;
+.grid-footer-label {
+  color: #aeaeb6;
 }
 
 .grid-footer-value {
   font-weight: 600;
-  color: #5E5E5E;
+  color: #5e5e5e;
 }
 
 .focus-button {
-  color: #6A6976;
+  color: #6a6976;
 }
 .focus-button:focus {
-  color: #07599B;
+  color: #07599b;
 }
 .focus-button:hover {
-  color: #07599B;
+  color: #07599b;
 }
 
 .disabled {

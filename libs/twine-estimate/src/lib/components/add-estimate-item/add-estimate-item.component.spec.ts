@@ -1,29 +1,36 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElementRef } from '@angular/core';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MatIconModule } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule, Store } from '@ngrx/store';
+import { Key } from '@grapecity/wijmo';
+import { of } from 'rxjs';
+import * as $ from 'jquery';
 
 import { AddEstimateItemComponent } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateClItemRowComponent } from './estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { EstimateWbsItemContainerComponent } from './estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { EstimateWbsItemRowComponent } from './estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { TakeoffItemsComponent } from './takeoff-items/takeoff-items.component';
-import { MatIconModule } from '@angular/material/icon';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-import { StoreModule, Store } from '@ngrx/store';
-import { of } from 'rxjs';
-import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryService, TwinePersistConfigService, WbsTypeService, FeatureFacade } from '@hcworkspace/twine-persist';
-import { Key } from '@grapecity/wijmo';
-import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
-import { ElementRef } from '@angular/core';
-import { WbsTypeDto } from '@hcworkspace/twine-persist';
-import { CostLibraryDto } from '@hcworkspace/twine-persist';
-import { WbsDto } from '@hcworkspace/twine-persist';
-import { ItemDto } from '@hcworkspace/twine-persist';
-import { LibraryDataDto } from '@hcworkspace/twine-persist';
+
+import {
+  CostLibrariesFacade,
+  SystemwbsesFacade,
+  CostLibraryService,
+  TwinePersistConfigService,
+  WbsTypeService,
+  FeatureFacade,
+  WbsService,
+  CostLibraryDto, ItemDto, LibraryDataDto, WbsDto, WbsTypeDto
+} from '@hcworkspace/twine-persist';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+
+import { AddEstimateWbsItem, AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { Attribute } from './attributes/models/attribute';
 import { AttributeComponent } from './attributes/attribute/attribute.component';
 
@@ -74,12 +81,25 @@ describe('AddEstimateItemComponent', () => {
       get userAppData$() {
         return of({});
       },
-      saveUserAppSettings: () => { }
-    }
+      saveUserAppSettings: () => {}
+    };
 
-    const wbsTypeServiceStub =<any>{
-      get() { return of([]); },
-      getWbsTypes() { return of([]); }
+    const wbsTypeServiceStub = <any>{
+      get() {
+        return of([]);
+      },
+      getWbsTypes() {
+        return of([]);
+      }
+    };
+
+    const wbsServiceStub = <any>{
+      get() {
+        return of([]);
+      },
+      getWbses() {
+        return of([]);
+      }
     };
 
     const featureFacadeStub = <any>{
@@ -95,9 +115,8 @@ describe('AddEstimateItemComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
-        TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.init()
+        TranslocoTestingModule
       ],
       declarations: [
         AddEstimateItemComponent,
@@ -119,7 +138,8 @@ describe('AddEstimateItemComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
+        { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -246,8 +266,7 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeOffList = undefined;
     component.addItemToTakeOff([item]);
     expect(component.takeOffList.length).toBe(1);
-    //expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1'); //bugfix/MEPTW-1796
-    expect(component.takeOffList[0].code).toBe('Item 1'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
     fixture.detectChanges();
 
     let item1 = new AddEstimateTakeOffItem();
@@ -256,8 +275,7 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeOffList = { nativeElement: undefined } as ElementRef;
     component.addItemToTakeOff([item1]);
     expect(component.takeOffList.length).toBe(2);
-    //expect(component.takeOffList[1].code).toBe('Wbs 1:Item 2'); //bugfix/MEPTW-1796
-    expect(component.takeOffList[1].code).toBe('Item 2'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[1].code).toBe('Wbs 1:Item 2');
     fixture.detectChanges();
 
     let item2 = new AddEstimateTakeOffItem();
@@ -316,6 +334,7 @@ describe('AddEstimateItemComponent', () => {
     let wbsType = new WbsTypeDto();
     wbsType.id = '1';
     wbsType.rootWorkBreakDownTypeId = '2';
+    wbsType.isOnline = true;
     component.allTopWbsTypes.push(wbsType);
     component.wbsTypes = [];
     component.estimateCostLibraryChanged('1@2');
@@ -355,10 +374,12 @@ describe('AddEstimateItemComponent', () => {
     wbs.id = '1';
     wbs.isOnline = true;
     wbses.push(wbs);
-    let wbs1 = new WbsTypeDto();
-    wbs1.id = '2';
+
+    wbs = new WbsTypeDto();
+    wbs.id = '2';
     wbs.isOnline = true;
-    wbses.push(wbs1);
+    wbses.push(wbs);
+
     spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.loaded = true;
@@ -398,6 +419,7 @@ describe('AddEstimateItemComponent', () => {
     wbs.wbses = [new WbsDto()];
     wbs.wbses[0].id = '1';
     wbses.push(wbs);
+
     let wbs1 = new WbsTypeDto();
     wbs1.id = '2';
     wbs1.order = 2;
@@ -406,6 +428,7 @@ describe('AddEstimateItemComponent', () => {
     wbs1.wbses[0].id = '2';
     wbs1.wbses[0].parentWorkBreakDownId = '1';
     wbses.push(wbs1);
+
     let wbs2 = new WbsTypeDto();
     wbs2.id = '3';
     wbs2.order = 3;
@@ -414,6 +437,7 @@ describe('AddEstimateItemComponent', () => {
     wbs2.wbses[0].id = '3';
     wbs2.wbses[0].parentWorkBreakDownId = '2';
     wbses.push(wbs2);
+
     spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(wbses));
     component.ngOnInit();
     expect(component.flatWbses.length).toBe(3);
@@ -433,7 +457,8 @@ describe('AddEstimateItemComponent', () => {
     expect(wbses[2].id).toBe('3');
   });
 
-  it('should check ngOnInit - AddEstimateItem.wbsItem', () => {
+  // all the expectations have already been commented out
+  xit('should check ngOnInit - AddEstimateItem.wbsItem', () => {
     let wbsItem = new AddEstimateWbsItem();
     wbsItem.id = '1';
     wbsItem.parentWorkBreakDownId = '12';
@@ -474,8 +499,7 @@ describe('AddEstimateItemComponent', () => {
     component.divTakeOffList = undefined;
     component.addItemToTakeOffOnDoubleClick(item);
     expect(component.takeOffList.length).toBe(1);
-    //expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1'); //bugfix/MEPTW-1796
-    expect(component.takeOffList[0].code).toBe('Item 1'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
   });
   it('should Add Item to Takeoff list on drag and dropping an item from cost library pane', () => {
     let item = new AddEstimateTakeOffItem();
@@ -565,8 +589,7 @@ describe('AddEstimateItemComponent', () => {
     } as DragEvent);
     component.allowDrop({ dataTransfer: {}, preventDefault: () => {} } as DragEvent);
     expect(component.takeOffList.length).toBe(7);
-    //expect(component.takeOffList[6].code).toBe('Wbs 1:Item 1'); //bugfix/MEPTW-1796
-    expect(component.takeOffList[6].code).toBe('Item 1'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[6].code).toBe('Wbs 1:Item 1');
 
     let item2 = new AddEstimateTakeOffItem();
     item2.code = 'Item 2';
@@ -584,8 +607,7 @@ describe('AddEstimateItemComponent', () => {
     } as DragEvent);
     component.allowDrop({ dataTransfer: {}, preventDefault: () => {} } as DragEvent);
     expect(component.takeOffList.length).toBe(8);
-    //expect(component.takeOffList[7].code).toBe('Wbs 1:Item 2'); //bugfix/MEPTW-1796
-    expect(component.takeOffList[7].code).toBe('Item 2'); //bugfix/MEPTW-1796
+    expect(component.takeOffList[7].code).toBe('Wbs 1:Item 2');
 
     let item3 = new AddEstimateTakeOffItem();
     item3.code = 'Item 1';
@@ -656,7 +678,7 @@ describe('AddEstimateItemComponent', () => {
 
   it('should select attributes', () => {
     setupAttributes();
-    
+
     //click on the first choice
     component.handleClickAttribute(0);
 
@@ -670,5 +692,26 @@ describe('AddEstimateItemComponent', () => {
     component.updateSelectedAttributes();
     expect(component.attributes.filter(at => at.included).length).toBe(1);
     expect(component.attributes[0].included).toBeTruthy();
+  });
+
+  it('should duplicate takeoff item', () => {
+    expect(component.duplicateItemModal).toBeDefined();
+    expect(component.numberConfig.minimumValue).toBe(1);
+    expect($('#duplicateItem').hasClass('show')).toBeFalsy();
+
+    let item = new AddEstimateTakeOffItem();
+    component.takeOffList = [item];
+    expect(component.takeOffList.length).toBe(1);
+
+    component.getDuplicatedTakeOffItem(item);
+    expect($('#duplicateItem').hasClass('show')).toBeTruthy();
+
+    component.duplicateItemModal.onOk();
+    expect(component.takeOffList.length).toBe(2);
+    expect($('#duplicateItem').hasClass('show')).toBeFalsy();
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
   });
 });

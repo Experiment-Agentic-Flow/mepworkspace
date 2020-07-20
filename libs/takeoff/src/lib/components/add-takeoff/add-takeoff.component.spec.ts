@@ -1,13 +1,16 @@
-import { async, ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-
+import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { AddTakeoffComponent } from './add-takeoff.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
+import { FlatSystemsView, TakeoffViewModel, AuditTrailRecord, TakeoffPartView } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { Input } from '@angular/core';
+import { equal } from 'assert';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -73,6 +76,10 @@ const mockSystems: FlatSystemsView[] = [
   }
 ];
 
+const stateServiceStub = <any> {
+  isCHLicense$: of(false)
+}
+
 describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
   let fixture: ComponentFixture<AddTakeoffComponent>;
@@ -87,7 +94,11 @@ describe('AddTakeoffComponent', () => {
         TranslocoLocaleModule.init(),
         NgSelectModule
       ],
-      declarations: [ AddTakeoffComponent ]
+      declarations: [ AddTakeoffComponent ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     })
     .compileComponents();
   }));
@@ -118,7 +129,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(spy).toHaveBeenCalled();
         expect(result).toBeTruthy();
-      })      
+      })
     })
 
     describe('quantityEnter()', () => {
@@ -132,7 +143,7 @@ describe('AddTakeoffComponent', () => {
 
         // Assert
         expect(spy).toHaveBeenCalled();
-      })      
+      })
     })
 
     describe('setSelectedValues()', () => {
@@ -157,7 +168,7 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
-        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();        
+        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();
       }))
 
       it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
@@ -194,7 +205,7 @@ describe('AddTakeoffComponent', () => {
           focus() {}
         }}
         const focusSpy = spyOn(component.tbNewTakeoffQuantity.instance, 'focus');
-  
+
         // Act
         component.setSelectedValues(mock);
         flush(); // let setTimeout run
@@ -217,7 +228,7 @@ describe('AddTakeoffComponent', () => {
         }}
         const focusSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'focus');
         const openSpy = spyOn(component.addNewTakeoffSystemSelect.instance, 'open');
-  
+
         // Act
         component.setSelectedValues(mock);
         flush(); // let setTimeout run
@@ -226,9 +237,25 @@ describe('AddTakeoffComponent', () => {
         // Assert
         expect(focusSpy).toHaveBeenCalled();
         expect(openSpy).toHaveBeenCalled();
-      }))
+      }));
 
-    })
+      it('should set isCatalogListFiltered to false when setSelectedValues is called on newRun', fakeAsync(() => {
+        const mock = {
+          ...mockNewTakeoff,
+          flatId: ''
+        };
+        component.newRun = mockNewRun;
+        component.addNewTakeoffSystemSelect = { instance: {
+          focus() {},
+          open() {}
+        }}
+        component.setSelectedValues(mock);
+        flush(); // let setTimeout run
+        fixture.detectChanges();
+
+        expect(component.isCatalogListFiltered).toBeFalsy();
+      }));
+    });
 
     describe('start takeoff button', () => {
       it('should have a method to start new takeoff that shows the add new takeoff form and emits an event to the parent container', () => {
@@ -271,8 +298,26 @@ describe('AddTakeoffComponent', () => {
 
       subject.addNewTakeoffSizeChanged({value: '1/2' });
 
+      expect(subject.sizeWarningVisible).toBeFalsy();
+
       expect(spySizeChanged).toHaveBeenCalled();
     });
+
+    it('should emit a size changed event if addNewTakeoffSizeChanged is executed with ng-select emits only the change value', ()=>{
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      subject.tbNewTakeoffQuantity = { instance: {
+        focus() {} // Mock this out so we can "call focus"
+      }}
+      const spySizeChanged = spyOn(subject.onAddNewTakeoffSizeChanged, 'emit');
+      subject.ngOnInit();
+
+      subject.addNewTakeoffSizeChanged({});
+
+      expect(subject.sizeWarningVisible).toBeFalsy();
+
+      expect(spySizeChanged).toHaveBeenCalled();
+    });
+
 
     it('should emit a quantity changed event if addNewTakeoffQuantityChanged is executed', ()=>{
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
@@ -332,6 +377,114 @@ describe('AddTakeoffComponent', () => {
       expect(spyCancelEvent).toHaveBeenCalled();
     });
 
+    describe('filterMaterialPartsForCatalogNr() ', () => {
+      it('should filter parts with null, undefined or whitespace catalogueNumber', () => {
+        const materialParts: TakeoffPartView[] = [
+          <any>{itemName: "LuckinsPipe", catalogueNumber : 'catalogNr1'},
+          <any>{itemName: "customItem1", catalogueNumber : null },
+          <any>{itemName: "customItem2", catalogueNumber : undefined},
+          <any>{itemName: "customItem3", catalogueNumber : "   "},
+          <any>{itemName: "customItem4", catalogueNumber : " "},
+          <any>{itemName: "customItem5", catalogueNumber : ""},
+          <any>{itemName: "customItem6", catalogueNumber : "catalog / 10"},
+          <any>{itemName: "LuckinsBend", catalogueNumber : 'catalogNr2'},
+        ];
+        const expectedItems = [
+          <any>{itemName: "LuckinsPipe", catalogueNumber : 'catalogNr1'},
+          <any>{itemName: "customItem6", catalogueNumber : "catalog / 10"},
+          <any>{itemName: "LuckinsBend", catalogueNumber : 'catalogNr2'},
+        ];
+
+        component.filterMaterialPartsForCatalogNr(materialParts);
+
+        expect(component.filteredPartsByCatalog.length).toEqual(expectedItems.length);
+        expect(component.filteredPartsByCatalog[0].catalogueNumber).toEqual(expectedItems[0].catalogueNumber);
+        expect(component.filteredPartsByCatalog[1].catalogueNumber).toEqual(expectedItems[1].catalogueNumber);
+        expect(component.filteredPartsByCatalog[2].catalogueNumber).toEqual(expectedItems[2].catalogueNumber);
+
+        expect(component.isCatalogListFiltered).toBeTruthy();
+      });
+
+      it('should not filter parts when materialParts is undefined or empty', () => {
+        const materialParts: TakeoffPartView[] = [];
+        component.filterMaterialPartsForCatalogNr(materialParts);
+
+        expect(component.filteredPartsByCatalog.length).toEqual(materialParts.length);
+        expect(component.isCatalogListFiltered).toBeFalsy();
+      });
+    });
+  });
+
+  describe('displaySizeWarning()', () => {
+
+    it('should display the size warning tooltip when there is no size specified', fakeAsync( () => {
+      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
+
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = null;
+      component.displaySizeWarning();
+
+      flush(); // let setTimeout run
+      fixture.detectChanges();
+      expect(component.sizeWarningVisible).toBeTruthy();
+      expect(focusSpy).toHaveBeenCalled();
+    }));
+
+    it('should not display the size warning tooltip when is size specified', fakeAsync( () => {
+      const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.sizesSelectBoxNgNewTakeoff;
+      const focusSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'focus').and.callThrough();
+
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = "1";
+      component.displaySizeWarning();
+
+      flush(); // let setTimeout run
+      fixture.detectChanges();
+      expect(component.sizeWarningVisible).toBeFalsy();
+      expect(focusSpy).not.toHaveBeenCalled();
+    }));
+  });
+
+  describe('addNewTakeoffItemClose()', () => {
+    it('should call displaySizeWarning()', () => {
+      const spy = spyOn(component, 'displaySizeWarning').and.returnValue(true);
+      component.ngOnInit();
+      component.newTakeoff.itemId="1";
+      component.newTakeoff.sizeId = null;
+
+      component.addNewTakeoffItemClose(null);
+
+      expect(spy).toHaveBeenCalled();
+    })
+  });
+
+  describe('addNewTakeoffItemKeydown()', () => {
+    it('should set sizeWarningVisible true', () => {
+
+      component.ngOnInit();
+
+      component.addNewTakeoffItemKeydown(null);
+
+      expect(component.sizeWarningVisible).toBeFalsy();
+    })
+  });
+
+  it('should trigger click() on catalogSearchEnterclick()', ()=>{
+     const fixture = TestBed.createComponent(AddTakeoffComponent);
+     const component = fixture.componentInstance;
+     const emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
+     document.getElementsByClassName = jasmine.createSpy().and.returnValue(emptyNgOptionCollection);
+     const createCatalogDiv = document.createElement('div');
+     createCatalogDiv.click = jasmine.createSpy();
+     document.getElementById = jasmine.createSpy().and.returnValue(createCatalogDiv);
+
+     component.catalogSearchEnterClick();
+     fixture.detectChanges();
+
+     expect(document.getElementsByClassName).toHaveBeenCalled();
+     expect(document.getElementById).toHaveBeenCalledWith('createNewItemByCatalog');
+     expect(createCatalogDiv.click).toHaveBeenCalled();
   });
 
 });

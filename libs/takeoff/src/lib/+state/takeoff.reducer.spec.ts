@@ -7,11 +7,14 @@ import {
   NewRunCancelled,
   NewRunEnded,
   UpdateNewRunQuantity,
-  NewRunUpdated
+  NewRunUpdated,
+  CollapseTicksheetPanel,
+  UniqueLuckinsTakeoffItemsLoaded,
+  NewLuckinsTakeoffItemAdded
 } from './takeoff.actions';
 import { takeoffReducer } from './takeoff.reducer';
-import { TakeoffViewModel, TakeoffDataModel, AuditTrailRecord, TakeoffState, TakeoffView, initialTakeoffState, CanvasCommand, 
-  COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, TakeoffDataModel, AuditTrailRecord, TakeoffState, TakeoffView, initialTakeoffState, CanvasCommand,
+  COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
@@ -105,7 +108,9 @@ describe('Takeoff Reducer', () => {
       takeoffSaving: false,
       takeoffDeleting: false,
       runActive: false,
-      runValid: false
+      runValid: false,
+      isTicksheetCollapsed: false,
+      uniqueLuckinsTakeoffItems: []
     });
   });
 
@@ -238,6 +243,63 @@ describe('Takeoff Reducer', () => {
       expect(newResult.runValid).toBe(true);
     });
 
+    it('should set the uniqueLuckinsTakeoffItems on UniqueLuckinsTakeoffItemsLoaded', () => {
+      const state = {
+        uniqueLuckinsTakeoffItems: []
+      };
+
+      const result = takeoffReducer(
+        <any>state,
+        new UniqueLuckinsTakeoffItemsLoaded(<UniqueTakeoffs[]>[
+          {
+            fittingEntryId: '123',
+            unitPrice: 2,
+            unitLabor: 1
+          }
+        ])
+      );
+
+      expect(result.uniqueLuckinsTakeoffItems).toEqual(
+        jasmine.arrayContaining(<UniqueTakeoffs[]>[
+          {
+            fittingEntryId: '123',
+            unitPrice: 2,
+            unitLabor: 1
+          }
+        ])
+      );
+    });
+
+    it('should add new item in uniqueLuckinsTakeoffItems on NewLuckinsTakeoffItemAdded', () => {
+      const state = {
+        uniqueLuckinsTakeoffItems: [{ fittingEntryId: '123', unitPrice: 2, unitLabor: 1 }]
+      };
+
+      const result = takeoffReducer(
+        <any>state,
+        new NewLuckinsTakeoffItemAdded(<UniqueTakeoffs>{
+          fittingEntryId: '1456',
+          unitPrice: 3,
+          unitLabor: 0
+        })
+      );
+
+      expect(result.uniqueLuckinsTakeoffItems).toEqual(
+        jasmine.arrayContaining(<UniqueTakeoffs[]>[
+          {
+            fittingEntryId: '123',
+            unitPrice: 2,
+            unitLabor: 1
+          },
+          {
+            fittingEntryId: '1456',
+            unitPrice: 3,
+            unitLabor: 0
+          }
+        ])
+      );
+    });
+
     it('should return runValid true when NewRunUpdated and is US license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
       const action = new NewRunStarted(newTakeoff);
@@ -335,6 +397,15 @@ describe('Takeoff Reducer', () => {
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
+    });
+
+    it('should update the isTicksheetCollapsed state property if CollapseTicksheetPanel action is executed with its payload.', () => {
+      [true, false].forEach(payload => {
+        const action = new CollapseTicksheetPanel(payload);
+        const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
+
+        expect(result.isTicksheetCollapsed).toBe(payload);
+      })
     });
   });
 

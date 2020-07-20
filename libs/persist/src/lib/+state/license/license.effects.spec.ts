@@ -19,7 +19,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
+import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
 
 const loggerConfig: LoggerConfig = <any>{};

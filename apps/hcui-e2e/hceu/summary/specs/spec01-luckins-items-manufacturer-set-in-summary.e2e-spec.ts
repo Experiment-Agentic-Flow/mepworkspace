@@ -10,7 +10,7 @@ import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { PricedItemsGridColumns } from "../../../src/libs/summary/pricedItems/pages/priced-items.page";
 
-describe('Verify UK Login Create Estimate,Systems and Search', () => {
+describe('Verify Manufacturer details for UK user', () => {
 
   const pickListArray = [searchData.searchInputData.picklistitem, searchData.searchInputData.picklistitem];
   const itemArray = [searchData.searchInputData.spotlightDescription, searchData.searchInputData.reducerDescription];
@@ -66,7 +66,7 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     expect(await summaryPage.getGroupedManufaturerValues(1)).toContain(itemManufacturerArray[1]);
   });
   afterAll(async (done) => {
-    //await deleteEstimate(estimateName);
+    await deleteEstimate(estimateName);
     done();
   });
 

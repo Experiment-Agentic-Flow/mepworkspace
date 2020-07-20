@@ -1,6 +1,7 @@
 .takeoff-item-row {
   line-height: 19px;
   flex-wrap: nowrap;
+  outline: none;
 
   &:hover, &:focus {
     background-color: #cfe1ee;
@@ -8,6 +9,7 @@
 }
 
 .row-focused {
+  outline: none;
   background-color: #cfe1ee;
 }
 
@@ -16,4 +18,10 @@
   font-family: 'Open Sans';
   font-size: 14px;
   line-height: 19px;
+}
+
+.takeoff-item-icon {
+  font-size: 18px; 
+  color: #6A6976;
+  cursor: pointer;
 }

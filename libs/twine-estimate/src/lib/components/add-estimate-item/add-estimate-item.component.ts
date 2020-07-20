@@ -1,15 +1,30 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities, WbsTypeEntity, WbsTypeService, WbsDto, FeatureFacade } from '@hcworkspace/twine-persist';
-import { takeUntil, switchMap, filter, withLatestFrom, take, map } from 'rxjs/operators';
-import { Subject, combineLatest, Observable } from 'rxjs';
-import { CostLibraryService } from '@hcworkspace/twine-persist';
-import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
 import { Key } from '@grapecity/wijmo';
-import { CostCenterDto } from '@hcworkspace/twine-persist';
-import { ItemDto } from '@hcworkspace/twine-persist';
+import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
+import { Subject, combineLatest, Observable } from 'rxjs';
+import { takeUntil, take } from 'rxjs/operators';
+
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import {
+  SystemwbsesFacade,
+  CostLibrariesFacade,
+  CostLibraryService,
+  CostLibraryDto,
+  WbsTypeEntities,
+  CostCenterDto, WbsTypeClients, WbsTypeDto, ItemDto,
+  WbsTypeService,
+  WbsDto,
+  WbsService,
+  FeatureFacade
+} from '@hcworkspace/twine-persist';
+import {
+  ConfirmModalData, NumberConfig, BsConfirmModalComponent, TextInputLogic, TextInputLogicMode
+} from '@hcworkspace/twine-libraries';
+
+import { AddEstimateWbsItem, AddEstimateTakeOffItem, AddEstimateItemUserAppData } from '../../models/estimate-model';
+
+//import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { Attribute } from './attributes/models/attribute';
 import { UserAppDataViewModel } from '../../models/user-app-data-model';
 
@@ -27,15 +42,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
-  @Input() set attributeWbsTypeIds(value: string[]) { 
+  @Input() set attributeWbsTypeIds(value: string[]) {
     this._attributeWbsTypeIds = value;
-    this.updateSelectedAttributes(); 
+    this.updateSelectedAttributes();
   }
-  get attributeWbsTypeIds() { return this._attributeWbsTypeIds; }
+  get attributeWbsTypeIds() {
+    return this._attributeWbsTypeIds;
+  }
   private _attributeWbsTypeIds: string[] = [];
 
-  @Output() cancelClicked = new EventEmitter();
+  @Input() estimateId: string;
+
+  @Output() cancelClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
   @Output() okClicked = new EventEmitter<[AddEstimateTakeOffItem[], string[]]>();
+  @Output() selectedTakeOffItemEvent = new EventEmitter<AddEstimateTakeOffItem>();
 
   loaded = false;
   costLibraryItems: AddEstimateTakeOffItem[] = [];
@@ -43,6 +63,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   wbsHierarchies: WbsTypeEntities;
   allTopWbsTypes: WbsTypeEntities;
   allWbsTypes: WbsTypeDto[];
+  allWbsDtos: WbsDto[];
   showAttributeChoices: boolean = false;
   attributes: Attribute[] = [];
   wbsTypes: WbsTypeEntities;
@@ -57,9 +78,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private subjectCount = new Subject<Number>();
   private count: number = 0;
+  private attributesCount = 0;
   itemsLoaded: boolean = false;
   takeOffList: AddEstimateTakeOffItem[] = [];
   allWbsTypes$: Observable<WbsTypeDto[]>;
+  allWbsDtos$: Observable<WbsDto[]>;
+  selectedTakeOffItemIndex: number = -1;
   featureFlagData$ = this.featureFacade.featureFlagData$;
 
   //---------for Drag and Drop---------
@@ -69,59 +93,85 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   selectedIndexes: AddEstimateTakeOffItem[] = [];
   previouslySelected: AddEstimateTakeOffItem;
   costCenter: CostCenterDto;
-  
+
   constructor(
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
     private costLibraryService: CostLibraryService,
     private wbsTypeService: WbsTypeService,
+    private wbsService: WbsService,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private featureFacade: FeatureFacade,
-    ) { }
+    private translation: TranslocoService
+  ) {
+    this.numberConfig.minimumValue = 1;
+    this.numberConfig.maximumValue = 10;
+    this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
+    this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+  }
 
   ngOnInit() {
-
     // Need to use the service directly to get all the wbs types.
     // The facade/persist doesn't seem to support getting multiple wbs type hierarchies separately.
     this.allWbsTypes$ = this.wbsTypeService.getWbsTypes();
+    this.allWbsDtos$ = this.wbsService.getWbses();
 
     combineLatest([
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$,
       this.allWbsTypes$,
+      this.allWbsDtos$,
       this.applicationSettingsFacade.userAppData$
     ])
-    .pipe(take(1)).subscribe(([costLibraries, wbsTypes, allWbsTypes, userAppDataDto]) => 
-    {
-      this.costLibraries = costLibraries.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
+      .pipe(take(1))
+      .subscribe(([costLibraries, wbsTypes, allWbsTypes, allWbsDtos, userAppDataDto]) => {
+        this.costLibraries = costLibraries
+          .filter(oc => oc.isOnline === true)
+          .sort((a, b) => a.name.localeCompare(b.name));
 
-      //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
-      this.allTopWbsTypes = wbsTypes.filter(wt => wt.parentWorkBreakDownTypeId == null);
-      this.allWbsTypes = allWbsTypes;
-
-      this.allWbsTypes = allWbsTypes;
-
-      this.userAppData.loadFromDto(userAppDataDto);
-      if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
-        this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(
-          this.userAppData.value.estimateTakeoffItemsPickWindow
+        //allSystemWbses$ are only the top level types now, but will leave the filter in place in case it changes back to all wbs types again
+        this.allTopWbsTypes = wbsTypes.filter(
+          wt =>
+            wt.parentWorkBreakDownTypeId == null &&
+            // Include all estimate WBSes for now; project-specific only in the future
+            wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate
         );
-      }
+        this.allWbsTypes = allWbsTypes;
 
-      this.applyUserAppData();
+        this.allWbsDtos = allWbsDtos;
 
-      this.attributes = [];
-      this.allTopWbsTypes.forEach( wbsType => {
-        let choice = new Attribute(wbsType, this.allWbsTypes);
-        this.attributes.push(choice);
+        this.userAppData.loadFromDto(userAppDataDto);
+        if (this.userAppData && this.userAppData.value && this.userAppData.value.estimateTakeoffItemsPickWindow) {
+          this.addEstimateItemUserAppData = new AddEstimateItemUserAppData(
+            this.userAppData.value.estimateTakeoffItemsPickWindow
+          );
+        }
+
+        this.applyUserAppData();
+
+        //system wbstypes, and this estimate's wbstypes
+        this.attributes = [];
+        this.allTopWbsTypes.forEach(wbsType => {
+          if (wbsType.wbsTypeClient == WbsTypeClients.system || 
+              (wbsType.wbsTypeClient == WbsTypeClients.estimate && wbsType.clientId == this.estimateId))
+          {
+            let attribute = new Attribute(wbsType, this.allWbsTypes, this.allWbsDtos);
+            attribute.included = false; //TODO: include if this wbs type is in saved list
+            this.attributes.push(attribute);
+          }
+        });
+
+        // Fix for build server error: An error was thrown in afterAll
+        this.attributes.sort((a, b) =>
+          a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name
+            ? a.wbsType.name.compareAlphaNumeric(b.wbsType.name)
+            : 0
+        );
+
+        // Apply selected
+        this.updateSelectedAttributes();
+        this.updateSelectedAttributesCount();
       });
-
-      // Fix for build server error: An error was thrown in afterAll
-      this.attributes.sort((a,b) => a && a.wbsType && a.wbsType.name && b && b.wbsType && b.wbsType.name && a.wbsType.name.compareAlphaNumeric(b.wbsType.name));
-
-      // Apply selected
-      this.updateSelectedAttributes();
-    });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       if (this.loaded) {
@@ -280,7 +330,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
       if (costLibrary) {
         if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
-          this.wbsTypes = this.allTopWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          let wbsTypes = this.allTopWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          this.wbsTypes = wbsTypes.filter(i => i.isOnline);
           if (this.wbsTypes && this.wbsTypes.length > 0) {
             let wbsType;
 
@@ -423,6 +474,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // }
 
   updateSelectedAttributes() {
+    /* This only includes. We must both include or exclude this.attributes based on contents of this.attributeWbsTypeIds
     if (this.attributeWbsTypeIds && this.attributeWbsTypeIds.length) {
       this.attributeWbsTypeIds.forEach(tid => {
         let attr = this.attributes.firstOrDefault(at => at.wbsType && at.wbsType.id === tid);
@@ -431,49 +483,125 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
       });
     }
+    */
+
+    if (this.attributes) {
+      this.attributes.forEach(a => {
+        a.included = this.attributeWbsTypeIds && this.attributeWbsTypeIds.includes(a.wbsType.id);
+      });
+    }
   }
 
   updateSelectedAttributesCount() {
     let c = 0;
 
+    if (!this.attributes)
+      return;
+ 
     this.attributes.forEach(choice => {
       if (choice.included) {
         ++c;
       }
     });
 
-    this.count = c;
+    this.attributesCount = c;
   }
 
-  handleClickAttribute(index) {
+  updateAttributeWbsTypeIds() {
+    let index = 0;
+
+    if (!this.attributes)
+      return;
+
+    this.attributes.forEach(choice => {
+      if (choice.included) {
+        this.attributeWbsTypeIds[index] = choice.wbsType.id;
+        ++index;
+      }
+    });
+
+    this.attributeWbsTypeIds.splice(index);
+  }
+
+  handleClickAttribute(index: number) {
     this.attributes[index].included = !this.attributes[index].included;
+    this.updateAttributeWbsTypeIds();
     this.updateSelectedAttributesCount();
     this.showAttributeChoices = false;
   }
 
+  onKeyDownAttribute(event: KeyboardEvent, index: number) {
+    if (event.code == "Enter" || event.code == "Space") {
+      this.handleClickAttribute(index);
+    }
+    else if (event.code == "ArrowDown" && index < this.attributes.length - 1) {
+      let att = document.getElementById("attribute-choice-" + (index + 1));
+      if (att) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.cancelBubble = true;
+        att.focus();
+      }
+    }
+    else if (event.code == "ArrowUp" && index > 0) {
+      let att = document.getElementById("attribute-choice-" + (index - 1));
+      if (att) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.cancelBubble = true;
+        att.focus();
+      }
+    }
+    else if (event.code == "Escape") {
+      this.showAttributeChoices = false;
+    }
+  }
+
   onAddAttributes() {
     this.showAttributeChoices = !this.showAttributeChoices;
+
+    setTimeout(() => {
+      let ac = document.getElementById("attribute-choice-0");
+      if (ac) {
+        ac.focus();
+      }
+    }, 200);
   }
 
   onKeyAddAttributes(event: KeyboardEvent) {
     if (event.keyCode === Key.Space || event.keyCode === Key.Enter) {
+      if (event.preventDefault)
+        event.preventDefault();
+      if (event.stopPropagation)
+        event.stopPropagation();
       this.onAddAttributes();
     }
   }
 
+  onBlurAttributeChoice() {
+    setTimeout(() => {
+      let focusedElement = document.activeElement;
+      if (focusedElement && !focusedElement.id.startsWith("attribute-choice")) {
+        this.showAttributeChoices = false;
+      }
+    }, 20);
+  }
+
   addItemToTakeOff(items: AddEstimateTakeOffItem[]) {
-    //comment out for bugfix/MEPTW-1796 - the item code should be copied as is
-    //let code = '';
-    //if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
-    //  code = this.selectedEstimateWbsItem.code.trim() + ':'
-    //}
+    //revoked the changes (comment out for bugfix/MEPTW-1796 - the item code should be copied as is).
+    //According to the requirement on takeoff panel should have both  WBS minor code and CL item code separated by a Colon.
+    //Instead for bugfix/MEPTW-1796, made changes in estimate component to display only CL item code.
+    let code = '';
+    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
+      code = this.selectedEstimateWbsItem.code.trim() + ':';
+    }
 
     this.takeOffList.push(
       ...items.map(item => {
         let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
           ...item,
-          id: Guid.create().toString()
-          //code: `${code}${item.code}`.trim()  //commenting out for MEPTW-1796
+          id: Guid.create().toString(),
+          code: `${code}${item.code}`.trim()
         });
         result.descriptionLogic.setInitialValue(result.description);
         return result;
@@ -593,8 +721,25 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   getRemovedTakeOffItem(item: AddEstimateTakeOffItem) {
     if (item) {
+      //if you delete the selected row, there is no row selected
+      if (item.isRowSelected) this.selectedTakeOffItemIndex = -1;
       this.takeOffList.remove(item);
     }
+  }
+
+  onSelectedTakeOffItem(item: AddEstimateTakeOffItem) {
+    if (item && this.takeOffList) {
+      this.selectedTakeOffItemIndex = this.takeOffList.indexOf(item);
+    } else {
+      this.selectedTakeOffItemIndex = -1;
+    }
+  }
+
+  onRemoveAttribute(wbsTypeId: string) {
+    this.attributeWbsTypeIds.remove(wbsTypeId);
+
+    this.updateSelectedAttributes();
+    this.updateSelectedAttributesCount();
   }
 
   onKeyDownSelectedTakeOffItems(event: KeyboardEvent, index: number) {
@@ -652,6 +797,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCancelAddItems() {
+    this.cancelClicked.emit([null, this.attributeWbsTypeIds]);
+  }
+
   get addButtonDisabled() {
     if (this.takeOffList && this.takeOffList.length > 0) {
       return this.takeOffList.any(t => t.descriptionLogic.hasError);
@@ -662,6 +811,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   clearSelection() {
     this.selectedIndexes = [];
     this.previouslySelected = undefined;
+    //this.removeFocusOfTakeoff();
   }
 
   applyUserAppData() {
@@ -701,4 +851,55 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.estimateCostLibraryChanged(this.addEstimateItemUserAppData.selectedCostLibraryIdWithCostCenter, true);
     }
   }
+
+  // commenting this out - while assigning attributes, we want to show the user which takeoff item is selected even when it loses focus
+  // removeFocusOfTakeoff(){
+  //   this.takeOffList.map(x=> x.isRowSelected = false);
+  // }
+
+  // Duplicate
+  @ViewChild('duplicateItemModal', { static: false }) duplicateItemModal: BsConfirmModalComponent;
+
+  getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
+    this.duplicateItem = item;
+    // Reset
+    this.numberConfig.logic.clearError();
+    this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
+
+    const data = new ConfirmModalData();
+    data.width = '460px';
+
+    data.title = this.translation.translate('estimates.takeOffItem.duplicateItemTooltip');
+    data.paragraphs = [
+      this.translation.translate('estimates.estimate.addEstimateItem.duplicateItemLabel')
+    ];
+    data.cancelText = this.translation.translate('cancel');
+    data.okText = this.translation.translate('duplicate');
+    data.confirmText = '';
+    data.inputLength = 2;
+
+    this.duplicateItemModal.init(data);
+    this.duplicateItemModal.show();
+  }
+
+  duplicateItemOk() {
+    if (this.duplicateItem) {
+      for(let i = 0; i < this.numberConfig.logic.integerValue; i++) {
+        let result: AddEstimateTakeOffItem = new AddEstimateTakeOffItem({
+          ...this.duplicateItem,
+          id: Guid.create().toString()
+        });
+        result.descriptionLogic.setInitialValue(result.description);
+        this.takeOffList.push(result);
+      }
+    }
+    this.duplicateItemCancel();
+  }
+
+  duplicateItemCancel() {
+    this.duplicateItem = undefined;
+  }
+
+  readonly numberConfig = new NumberConfig();
+  private duplicateItem: AddEstimateTakeOffItem;
 }

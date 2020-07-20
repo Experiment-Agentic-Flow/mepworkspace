@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { WbsDto } from '@hcworkspace/twine-persist';
+import { WbsDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsItemsFacade, WbsService, CostLibraryItemService } from '@hcworkspace/twine-persist';
@@ -7,7 +7,17 @@ import { Key } from '@grapecity/wijmo';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { TextInputComponent, BsConfirmModalComponent, DropdownItem, SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, MoreKeys, ConfirmModalData, BaseModalData } from '@hcworkspace/twine-libraries';
+import {
+  TextInputComponent,
+  BsConfirmModalComponent,
+  DropdownItem,
+  SnackbarService,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  MoreKeys,
+  ConfirmModalData,
+  BaseModalData
+} from '@hcworkspace/twine-libraries';
 import { BsSimpleModalComponent } from '@hcworkspace/twine-libraries';
 import { EditingWbsRow } from '../../models/wbs-model';
 
@@ -18,6 +28,7 @@ import { EditingWbsRow } from '../../models/wbs-model';
 })
 export class WbsItemRowComponent implements OnInit {
   @Input() wbsHierarchies: any;
+  @Input() wbsTypeClient: number;
   private unsubscribe = new Subject<void>();
 
   // wbs type
@@ -103,9 +114,12 @@ export class WbsItemRowComponent implements OnInit {
           }
         }, 0);
 
-        this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+        this.showSnackbar(
+          this.translation.translate('wbs.itemRowHeader.addSuccess'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Success
+        );
       }
-
 
       this.wbsItemsFacade.clearCreatedWbsItem();
     });
@@ -118,13 +132,12 @@ export class WbsItemRowComponent implements OnInit {
       }
     });
 
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.loadMoreMenu();
-      });
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.loadMoreMenu();
+    });
 
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMoreMenu();
@@ -151,7 +164,11 @@ export class WbsItemRowComponent implements OnInit {
       if (this.wbs.isNewParentWbs) {
         this.deleteWbs();
       } else {
-        this.checkWbsItemIsInUse();
+        if (this.wbsTypeClient === WbsTypeClients.estimate) {
+          this.wbsItemsDeleteConfirmOk();
+        } else {
+          this.checkWbsItemIsInUse();
+        }
       }
     }
   }
@@ -355,7 +372,9 @@ export class WbsItemRowComponent implements OnInit {
       this.checkCodeAndDescriptionEmpty();
 
       let isCurrentRowElement: boolean =
-        event.relatedTarget != null && this.wbsRowItem && this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
+        event.relatedTarget != null &&
+        this.wbsRowItem &&
+        this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
 
       if (!this.wbs.wbsHasError) {
         if (!this.wbs.isNewParentWbs) {
@@ -425,7 +444,9 @@ export class WbsItemRowComponent implements OnInit {
   //Deleting Wbs item
   deleteWbs() {
     this.deleteWbsFromCollection();
-    if (!this.wbs.isNewParentWbs) { this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteSuccess'), SnackbarEntryActionType.None); }
+    if (!this.wbs.isNewParentWbs) {
+      this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteSuccess'), SnackbarEntryActionType.None);
+    }
   }
 
   deleteWbsFromCollection() {
@@ -456,12 +477,7 @@ export class WbsItemRowComponent implements OnInit {
     actionType: SnackbarEntryActionType,
     messageType = SnackbarEntryMessageType.Success
   ) {
-    this._snackbarService.show(
-      WbsItemRowComponent.constRouter,
-      messageType,
-      messageId,
-      actionType
-    );
+    this._snackbarService.show(WbsItemRowComponent.constRouter, messageType, messageId, actionType);
   }
 
   getLevelsForDeletion(level: EditingWbsRow) {
@@ -494,7 +510,9 @@ export class WbsItemRowComponent implements OnInit {
       data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
 
       data.confirmText = this.translation.translate('delete');
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
+        value: data.confirmText.toLowerCase()
+      });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
@@ -537,7 +555,11 @@ export class WbsItemRowComponent implements OnInit {
         }
       },
       error => {
-        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(
+          this.translation.translate('somethingWentWrong'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error
+        );
       }
     );
   }
@@ -554,7 +576,11 @@ export class WbsItemRowComponent implements OnInit {
         this.deleteWbs();
       },
       error => {
-        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(
+          this.translation.translate('somethingWentWrong'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error
+        );
       }
     );
   }
@@ -605,16 +631,16 @@ export class WbsItemRowComponent implements OnInit {
       if (!this.wbs.isRowSelected) {
         this.wbs.isRowSelected = true;
 
-      setTimeout(() => {
-        if (this.wbs.codeInput && this.wbs.codeInput.input) {
-          let element = this.wbs.codeInput.input.nativeElement;
-          if (element) {
-            element.focus();
+        setTimeout(() => {
+          if (this.wbs.codeInput && this.wbs.codeInput.input) {
+            let element = this.wbs.codeInput.input.nativeElement;
+            if (element) {
+              element.focus();
+            }
           }
-        }
-      }, 0);
-    } else {
-      let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+        }, 0);
+      } else {
+        let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
 
         if (wbs) {
           wbs.setFocusOnErrorElement();

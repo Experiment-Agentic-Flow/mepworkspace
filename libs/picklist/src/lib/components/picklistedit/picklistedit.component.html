@@ -4,7 +4,7 @@
 
     <dx-select-box id="materialSelector" class="dropdown-list" [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
       placeholder="{{'estimates.select' | transloco}}"
-      displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" [deferRendering]="false"      
+      displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" [deferRendering]="false"
       (selectedItemChange)="onPicklistChanged($event)">
       <div *dxTemplate="let data of 'item'">
         <div id={{data.name}}>{{data.name}}</div>
@@ -15,7 +15,8 @@
         </dxi-validation-rule>
       </dx-validator>
     </dx-select-box>
-    
+
     <button *ngIf="!used" class="material-remove" (click)="removePicklist(selectedPicklistId)" [disabled]="used"><i class="ticons ticons-trash_outline"></i></button>
+
   </div>
 </div>

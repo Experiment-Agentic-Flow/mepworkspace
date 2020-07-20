@@ -6,10 +6,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
-import {
-  TeklamepSharedDevextremeTestDoublesModule,
-  DxTreeViewTestDoubleComponent
-} from '@hcworkspace/teklamep/shared/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxTreeViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { keyEvent, UtilsService, MeasureUnit, SelectableProperties } from '@hcworkspace/teklamep/elementselector/util';
@@ -132,7 +129,7 @@ describe('TreeViewComponent', () => {
       imports: [
         TeklamepSharedLoadingScreenModule,
         HttpClientTestingModule,
-        TeklamepSharedDevextremeTestDoublesModule,
+        DevextremeTestDoublesModule,
         TranslocoTestingModule
       ],
       providers: [

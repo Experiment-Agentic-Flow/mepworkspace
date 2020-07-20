@@ -8,7 +8,8 @@ import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/content-data';
-import { MeasurementSystem, PickListViewModel, ContextSetting, SystemViewModel, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { PickListViewModel, ContextSetting, SystemViewModel, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
@@ -52,7 +53,8 @@ describe('PicklistComponent', () => {
     };
 
     contentDataStateServiceStub = <any>{
-      isUkLicense$: of()
+      isUkLicense$: of(),
+      isCHLicense$: of()
     };
 
 
@@ -100,7 +102,11 @@ describe('PicklistComponent', () => {
   it('should emit on discard wip', () => {
     spyOn(component.discardDirtyPicklists, 'emit');
 
-    component.selectedDiscriminator = Discriminator.US;
+    component.selectedDiscriminator = {
+      name: "US: Mechanical",
+      region: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
+    };
     component.onDiscarWIP();
     fixture.detectChanges();
 
@@ -135,7 +141,8 @@ describe('PicklistComponent', () => {
       delete: boolean;
       jobItem: boolean;
       originalSeedSystemId: string;
-      discriminator: Discriminator
+      discriminator: Discriminator;
+      industry: DiscriminatorIndustry;
     }
 
     const fakeSystemModel = new FakeSystemDef();
@@ -194,11 +201,16 @@ describe('PicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: Discriminator.US
+      discriminator: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
     }
     component.allpicklists = new Array<PickListViewModel>();
     component.allpicklists.push(foo);
-    component.selectedDiscriminator = Discriminator.US;
+    component.selectedDiscriminator = {
+      name: "US: Mechanical",
+      region: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
+    };
 
     spyOn(component.publishPicklists, 'emit');
     component.onPublishNUD();
@@ -279,27 +291,41 @@ describe('PicklistComponent', () => {
     component.onSaveSystemWithPicklist( {});
     expect(spy).toHaveBeenCalled();
 
-  })
+  });
 
   it('should set the discriminator to US based on the feature flag for a new system created', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(false);
+    stateService.isCHLicense$ = of(false);
 
     component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit(null);
 
     expect(component.systems[0].discriminator).toBe(Discriminator.US);
-  })
+  });
 
   it('should set the discriminator to UK based on the feature flag for a new system created', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(true);
+    stateService.isCHLicense$ = of(false);
 
     component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
 
     component.onFormSubmit(null);
 
     expect(component.systems[0].discriminator).toBe(Discriminator.UK);
-  })
+  });
+
+  it('should set the discriminator to CH based on the feature flag for a new system created', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(false);
+    stateService.isCHLicense$ = of(true);
+
+    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+
+    component.onFormSubmit(null);
+
+    expect(component.systems[0].discriminator).toBe(Discriminator.CH);
+  });
 });

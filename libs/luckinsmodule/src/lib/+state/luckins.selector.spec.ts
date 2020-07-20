@@ -1,6 +1,6 @@
+import { luckinsQuery } from './luckins.selector';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { PriceUpdateStatus } from '../models/price-update-status';
-import { luckinsQuery } from './luckins.selector';
 
 describe('Luckins Selectors', () => {
 

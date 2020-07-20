@@ -9,7 +9,7 @@ import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { EstimatesModule } from '@hcworkspace/estimates';
+import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
@@ -39,7 +39,6 @@ import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
-import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { PersistStateService } from './module-services/persist-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
@@ -56,9 +55,10 @@ import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
 import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
-import { ipaddressConfig } from './module-configs/ipaddressConfig';
-import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
+import { ipAddressConfig } from './module-configs/ipaddressConfig';
+import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
@@ -74,10 +74,10 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
-import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
+import { StateService as TakeoffStateServiceInterface } from '@hcworkspace/takeoff';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
-import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/estimates';
+import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
@@ -86,6 +86,8 @@ import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-ac
 import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
 import { StateService as ContactsStateServiceInterface} from  '@hcworkspace/contacts/feature';
 import { ContactsStateService } from './module-services/contacts-state.service';
+import { estimatesConfig } from './module-configs/estimatesConfig';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -94,6 +96,10 @@ import * as wijmo from '@grapecity/wijmo';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import * as env from '../environments/environment';
+import { luckinsConfig } from './module-configs/luckins.config';
+import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -111,8 +117,9 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
-    { provide: MepFeatureApi, useExisting: MepFeatureApiService},
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
@@ -135,16 +142,18 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     DxPopoverModule,
     NxModule.forRoot(),
     HotkeyModule.forRoot(),
-    EstimatesModule,
+    HcuiEstimatesFeatureModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule.forRoot(itemManagerConfig),
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
+    SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
+    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     PicklistModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
@@ -152,10 +161,21 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     PersistModule.forRoot(persistConfig),
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
-    IpaddressModule.forRoot(ipaddressConfig),
-    StoreModule.forRoot(reducers, { metaReducers }),
+    IpaddressModule.forRoot(ipAddressConfig),
+    StoreModule.forRoot(
+      reducers,
+      {
+        metaReducers,
+        runtimeChecks: {
+          strictStateImmutability: false,
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false
+        }
+      }
+    ),
     EffectsModule.forRoot([OrchestrationEffects]),
-    StoreModule.forFeature('customer', customerReducer, {initialState: initialStateCust}),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),
@@ -165,9 +185,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
-    // !env.production ? StoreDevtoolsModule.instrument() : [],
-    StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
-    // we'll have to revisit prior to release
+    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),

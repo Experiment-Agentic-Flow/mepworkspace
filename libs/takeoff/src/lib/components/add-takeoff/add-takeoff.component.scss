@@ -142,6 +142,11 @@
   border: 2px solid #ffd200 !important;
 }
 
+:host ::ng-deep .show-tooltip.ng-select-focused > .ng-select-container, :host ::ng-deep .show-tooltip.ng-select > .ng-select-container {
+  border: 2px solid $col_red_light !important;
+  background-color: #fff !important;
+}
+
 .systemHeader {
   color: #363545;
   font-family: $primary-font;
@@ -154,7 +159,7 @@
 }
 
 .add-btn-container {
-  padding: 8px 8px 8px 8px;
+  padding: 8px;
 }
 
 .add-takeoff-header {
@@ -236,6 +241,11 @@
     height: 42px;
   }
 
+  & #addNewTakeoffCatalogueNrSelect .ng-select-container {
+    border-bottom-width: 0;
+    height: 42px;
+  }
+
   & .grid-takeoff-picklist {
     border-style: solid;
     border-top-width: 1px;
@@ -279,6 +289,19 @@
     }
   }
 
+  & .grid-takeoff-picklist-uk {
+    width: 90px;
+
+    & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+      height: 40px;
+      margin-top: 1px;
+    }
+    & .dx-template-wrapper {
+      padding-left: 16px !important;
+    }
+  }
+
+
   & .grid-takeoff-item {
     width: 150px;
 
@@ -287,8 +310,20 @@
     }
   }
 
+  & .grid-takeoff-long-description {
+    width: 110px;
+
+    & .ng-value-container {
+      padding-left: 8px !important;
+    }
+  }
+
   & .grid-takeoff-size {
     width: 90px;
+  }
+
+  & .grid-takeoff-catalogNr {
+    width: 85px;
   }
 
   & .grid-takeoff-quantity {
@@ -342,5 +377,47 @@
 
   & .ng-option:not(.ng-option-marked) span {
     font-weight: normal;
+  }
+}
+
+::ng-deep #gridTakeOffSizeContainer .dx-tooltip-wrapper .dx-overlay-content {
+  background-color: $col-trimble-gray;
+  color: $col-white;
+  padding: 0;
+  border: 0;
+  min-width: auto !important;
+  width: auto !important;
+
+  & .dx-popup-content {
+    padding: 0 8px 0 8px;
+    margin: 4px;
+    display: block;
+    font-family: $primary-font;
+    font-size: $font-size-small;
+    font-weight: $font-weight-regular;
+
+    & .dx-template-wrapper {
+      background-color: $col-trimble-gray;
+      color: $col-white;
+      line-height: $font-size-small;
+      & p {
+        margin: 0;
+      }
+    }
+  }
+}
+
+::ng-deep #gridTakeOffSizeContainer .dx-tooltip-wrapper.dx-popover-wrapper {
+  min-width: auto !important;
+  width: auto !important;
+
+  & .dx-popover-arrow, & .dx-popover-arrow:after {
+    height: 4px;
+    width: 8px;
+  }
+
+  & .dx-popover-arrow:after {
+    background-color: $col-trimble-gray;
+    border: 0;
   }
 }

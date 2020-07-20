@@ -28,6 +28,7 @@ export class PricedItem {
   originId: string;
   vendorQuotes: VendorQuoteView[];
   catalog: any; // import { Catalog } from "@hcworkspace/persist";
+  catalogueNumber: string;
 }
 
 export interface VendorQuoteView

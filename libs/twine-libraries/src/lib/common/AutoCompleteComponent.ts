@@ -48,6 +48,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     //hoverErrorIcon = false;
 
     dropdownFocused = false;
+    public isSelected = false;
 
     get inputDivHeight(): string {
         if (this._inputDivHeight !== undefined) {
@@ -110,6 +111,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         sel.suggestion = suggestion;
         sel.sender = this.id;
         this.suggestionSelected.emit(sel);
+        this.textInput.errorCode = "";
+        this.isSelected = true;
     }
 
     private visByRightIcon = false;
@@ -172,11 +175,17 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     onFocusDropdown() {
         this.dropdownFocused = true;
+        this.textInput.errorCode = "";
         //console.log("dropdown focus");
     }
 
     onBlurDropdown() {
         this.dropdownFocused = false;
+        this.textInput.errorCode = "noMatchesFound";
+        if(this.isSelected){
+            this.textInput.errorCode = "";
+            this.isSelected = false;
+         }
         this.checkForClosed();
         //console.log("dropdown focusout");
     }
