@@ -87,7 +87,8 @@ describe('Priced items component', () => {
       updatePricedItemVendor() { },
       updateSelectedPricedItems() { },
       saveSummary() { },
-      saveAndRefreshPage() { }
+      saveAndRefreshPage() { },
+      sendQuoteRequest() { }
     };
 
     const pricedItemsOrderServiceFacade = <any>{
@@ -137,6 +138,19 @@ describe('Priced items component', () => {
 
   it('should be created', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+    expect(subject).toBeTruthy();
+  });
+
+  it('should be created with vendor quotes', () => {
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.pricedItems$ = of([
+      { id: '1', vendorQuotes: [{}] }
+    ]);
+
+    summaryFacade.vendors$ = of([{}]);
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
     expect(subject).toBeTruthy();
   });
 
@@ -245,6 +259,7 @@ describe('Priced items component', () => {
     subject.dataSourceUpdating({ laborHours: 5.0 }, model);
     expect(summaryFacadeSpy).toHaveBeenCalledWith([1, 2], 5.0);
   });
+
   describe('dataSourceUpdated', () => {
     describe('missingInformationFilterApplied is set to true', () => {
       it('should call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 and the missingInformationFilterApplied is applied', () => {
@@ -320,7 +335,6 @@ describe('Priced items component', () => {
       expect(subject.clearFilter).not.toHaveBeenCalled();
     });
   });
-
 
   describe('export data', () => {
     it('should show the unit column when export is starting', () => {
@@ -797,20 +811,65 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('Row expand/collapse', () => {
+    it('should expand row when expanding', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupRowState = { 'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: false } };
+
+      subject.onRowExpanding({ key: 'grouped-row-1' });
+
+      expect(subject.groupRowState).toEqual({ 'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true } });
+    });
+
+    it('should expand row when collapsing', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupRowState = { 'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true } };
+
+      subject.onRowCollapsing({ key: 'grouped-row-1' });
+
+      expect(subject.groupRowState).toEqual({ 'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: false } });
+    });
+  });
+
+  describe('Grouped Columns', () => {
+    it('should return column indices if any grouped columns', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const gridComponent = {
+        columnCount: () => 1,
+        columnOption: () => 0
+      };
+
+      const colNames = subject.getGroupedColumns(gridComponent);
+
+      expect(colNames).toEqual([0]);
+    });
+
+    it('should return no column indices if no grouped columns', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const gridComponent = {
+        columnCount: () => 1,
+        columnOption: () => -1
+      };
+
+      const colNames = subject.getGroupedColumns(gridComponent);
+
+      expect(colNames).toEqual([]);
+    });
+  });
+
   describe('onCellPrepared', () => {
     it('should be called', async () => {
-
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const component = { onCellPrepared() { } };
       const onCellPreparedlSpy = spyOn(component, 'onCellPrepared');
+      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
 
       // Act
-      //let onCellPreparedArgs = { dataField: 'otherField', component: component, row: {}, editorOptions: {} };
-      let onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: { id: "123" } } } };
+      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: { id: "123" } } } };
       subject.onCellPrepared(onCellPreparedArgs);
 
-      //assert
+      // Assert
       expect(onCellPreparedlSpy).not.toHaveBeenCalled();
     });
   });
@@ -1351,6 +1410,46 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('showSendGroupPanel', () => {
+    it('should start editing quote subject when group panel is shown and not sending quote', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+      subject.showSendQuote = false;
+      fixture.detectChanges();
+      const startEditSubjectSpy = spyOn(subject.sendQuoteComponent, 'startEditSubject');
+
+      subject.showSendGroupPanel();
+
+      expect(startEditSubjectSpy).toHaveBeenCalled();
+    });
+
+    it('should not start editing quote subject when group panel is shown and sending quote', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+      subject.showSendQuote = true;
+      fixture.detectChanges();
+      const startEditSubjectSpy = spyOn(subject.sendQuoteComponent, 'startEditSubject');
+
+      subject.showSendGroupPanel();
+
+      expect(startEditSubjectSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onSendQuotePanel', () => {
+    it('should send the quote request', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+      const summaryFacade = TestBed.get(SummaryFacade);
+      const sendQuoteRequestSpy = spyOn(summaryFacade, 'sendQuoteRequest').and.callThrough();
+
+      subject.onSendQuotePanel(<any>{});
+
+      expect(sendQuoteRequestSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('applyMissingInformationFilter', () => {
     it('should set missingInformationFilterApplied to true', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1364,7 +1463,6 @@ describe('Priced items component', () => {
       expect(subject.missingInformationFilterApplied).toEqual(true);
     });
   });
-
 
   describe('apply Missing QuoteRequest Filter', () => {
     it('should filter the grid to show only rows that have a vendor quote', async () => {
@@ -1395,7 +1493,6 @@ describe('Priced items component', () => {
       priceUpdateBox.nativeElement.dispatchEvent(new Event('updatePricesClicked'));
 
       expect(summaryFacade.applyPricingUpdate).toHaveBeenCalled();
-
     });
   });
 
@@ -1598,7 +1695,7 @@ describe('Priced items component', () => {
     expect(helper.getCurrencySymbol).toHaveBeenCalled();
   });
 
-  it('should set the countryCode ', () => {
+  it('should set the countryCode for US', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUKLicense$ = of(false);
 
@@ -1607,6 +1704,17 @@ describe('Priced items component', () => {
     fixture.detectChanges();
 
     expect(component.countryCode).toEqual("en-US");
+  });
+
+  it('should set the countryCode for UK', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.countryCode).toEqual("en-GB");
   });
 
   describe('applyPricingUpdate', () => {
