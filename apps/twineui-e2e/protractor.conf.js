@@ -232,7 +232,7 @@ exports.config = {
         // './src/**/specs/insertColumn/spec3-verify-the-content-of-insert-column-pop-up-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec4-search-text-input-insert-column-modal-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec5-inserting-column-test.e2e-spec.ts',
-        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts'
+        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts',
 
         /***************************** Manage Group/sort *****************************/
 
@@ -241,18 +241,20 @@ exports.config = {
         // './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts',
         // './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts',
 
-        /***************************** Views *****************************/
-
+        /***************************** Manage Current View *****************************/
+        
         // './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec9-verfiy-duplicate-view-model-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec10-blank-duplicate-view-name-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec11-duplicate-view-name-min&max-length-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec12-duplicate-duplicate-view-name-validations-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec13-duplicate-view-name-duplicate-check.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec14-duplicated-view-changes-should-not-reflected-in-orginal-view.e2e-spec.ts'
+
+        /***************************** Views *****************************/
+
+        // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
+        // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
+        // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
+        // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
+        './src/**/specs/views/spec5-twine-view-default-sort-group-by-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
