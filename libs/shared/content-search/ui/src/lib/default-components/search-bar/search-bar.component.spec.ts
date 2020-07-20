@@ -4,6 +4,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('SearchBarComponent', () => {
   let component: SearchBarComponent;
@@ -15,7 +16,8 @@ describe('SearchBarComponent', () => {
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        FormsModule
+        FormsModule,
+        DevextremeTestDoublesModule
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -34,7 +36,7 @@ describe('SearchBarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('perform search', () => {
+  describe('search', () => {
     it('should emit the entered search term when the user clicks the search button', () => {
       const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
@@ -56,6 +58,63 @@ describe('SearchBarComponent', () => {
       debugElement.triggerEventHandler('keyup.enter', {});
       
       expect(searchTermChangeSpy).toHaveBeenCalledWith('sample search item');
+    });
+
+    it('should NOT emit an empty or whitespace only search term when the user clicks the search button', () => {
+      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = '   ';
+      searchInput.dispatchEvent(new Event('input'));
+  
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.detectChanges();
+      
+      expect(searchTermChangeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit an empty or whitespace only search term when the user presses the enter key from the search input', () => {
+      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = '   ';
+      searchInput.dispatchEvent(new Event('input'));
+  
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.detectChanges();
+      
+      expect(searchTermChangeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should show a validation message to the user when attempting to perform a search with an empty including whitespace search term', () => {
+      fixture.detectChanges();
+      
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = ' ';
+      searchInput.dispatchEvent(new Event('input'));
+
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.detectChanges();
+      const validationMessage = fixture.debugElement.query(By.css('#search-term-validation-message'));
+
+      expect(validationMessage).toBeTruthy();
+    });
+
+    it('should NOT show a message to the user when attempting to perform a search with a valid search term', () => {
+      fixture.detectChanges();
+      
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'search-term';
+      searchInput.dispatchEvent(new Event('input'));
+
+      fixture.debugElement.query(By.css('#btnSearch')).nativeElement.click()
+      fixture.detectChanges();
+      const validationMessage = fixture.debugElement.query(By.css('#search-term-validation-message'));
+
+      expect(validationMessage).toBeFalsy();
     });
   });
 

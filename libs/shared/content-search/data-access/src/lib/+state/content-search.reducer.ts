@@ -51,7 +51,8 @@ export function contentSearchReducer(
       state = {
         ...state,
         searchTerm: action.payload,
-        isSearching: true
+        isSearching: true,
+        selectedSearchResultsKeys: [],
       };
       break;
     }
@@ -75,6 +76,7 @@ export function contentSearchReducer(
         ...state,
         searchTerm: '',
         searchResults: [],
+        selectedSearchResultsKeys: [],
         isSearching: false,
         totalCount: 0
       };
