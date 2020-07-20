@@ -31,7 +31,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
-    './src/**/closeout/labor/**/calculated-crew-rate/specs/spec03-*.e2e-spec.ts'
+
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
