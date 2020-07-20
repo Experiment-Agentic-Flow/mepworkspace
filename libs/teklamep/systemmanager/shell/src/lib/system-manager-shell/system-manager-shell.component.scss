@@ -3,7 +3,10 @@
 .container {
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 256px;
+  box-sizing: border-box;
+  background: $col_gray_light;
+  padding: 17px 16px 8px 8px;
+  grid-template-columns: 168px 1fr 1.52fr 256px;
   grid-template-rows: 1fr 50px 50px;
   grid-template-areas:
     'list1 list2 list3 input'
@@ -14,13 +17,15 @@
   }
   .list2-area {
     grid-area: list2;
+    min-width: 216px;
   }
   .list3-area {
     grid-area: list3;
+    min-width: 320px;
   }
   .input-area {
     grid-area: input;
-    padding: 17px 16px 0 16px;
+    padding: 0px 16px 0px 16px;
     color: $col_trimble_gray;
     background-color: $col_gray_light;
   }
