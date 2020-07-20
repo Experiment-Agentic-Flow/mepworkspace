@@ -5,9 +5,11 @@
   display: grid;
   box-sizing: border-box;
   background: $col_gray_light;
-  padding: 17px 16px 8px 8px;
+  padding: 16px;
   grid-template-columns: 168px 1fr 1.52fr 256px;
   grid-template-rows: 1fr 50px 50px;
+  grid-column-gap: 16px;
+  grid-row-gap: 8px;
   grid-template-areas:
     'list1 list2 list3 input'
     '. . list3-action-buttons .'
@@ -25,7 +27,6 @@
   }
   .input-area {
     grid-area: input;
-    padding: 0px 16px 0px 16px;
     color: $col_trimble_gray;
     background-color: $col_gray_light;
   }
