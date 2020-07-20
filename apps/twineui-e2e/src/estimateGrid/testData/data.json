@@ -34,7 +34,8 @@
     "editedTag": "EDITED"
   },
   "snackbarText": {
-    "viewUpdate": "View successfully updated."
+    "viewUpdate": "View successfully updated.",
+    "delete": "Estimate successfully deleted"
   },
   "defaultColumns": {
     "takeoffView": [
@@ -305,6 +306,24 @@
   },
   "viewPopupTitle": {
     "duplicateView": "Duplicate Current View"
+  },
+  "errorString": {
+    "duplicate": "Duplicate View names not permitted"
+  },
+  "borderBottomRgb": {
+    "blueBorderBottom": "2px solid rgb(0, 154, 217)",
+    "redBorderBottom": "2px solid rgb(231, 43, 45)",
+    "whiteBorderBottom": "1px solid rgb(234, 234, 239)"
+  },
+  "borderBottomRgba": { 
+    "blueBorderBottom": "2px solid rgba(0, 154, 217, 1)",
+    "redBorderBottom": "2px solid rgba(231, 43, 45, 1)",
+    "whiteBorderBottom": "1px solid rgba(234, 234, 239)"
+  },
+  "changeViewPopup": {
+    "title": "Change Current View Name",
+    "viewNameInputLabel": "View Name",
+    "viewTypeInputLabel": "View Type"
   }
 
 }

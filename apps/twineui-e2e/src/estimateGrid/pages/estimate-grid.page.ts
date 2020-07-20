@@ -181,6 +181,16 @@ export class EstimateGridPage {
   viewPopupTextInputError = element(by.id("view-popup-inputError"));
   selectedSortGroupByFieldLabels = element.all(by.css("div[id='selectedFieldlabel'] div span"));
   doYouWantToReplacePrompt = element(by.className("centerVertical pl-2"));
+  duplicateViewOption = element(by.id('duplicate'));
+  deleteViewOption = element(by.id('delete'));
+  viewPopupInputBar = element(by.id('view-popup-inputBar'));
+  viewPopupCancelButton = element(by.id('view-popup-cancelButton'));
+  viewModalPopup = element(by.id('dialog-view-modal'));
+  viewModalPopupTitle = element(by.css("div[class='modal-title']"));
+  viewNameTextInputLabel = element(by.id('view-popup-inputLabel'));
+  viewTypeTextInputLabel = element(by.id('view-popup-combo-labelLabel'));
+  viewPopupInputError = element(by.id('view-popup-inputError'));
+  changeViewNameOption = element(by.id('rename'));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -2855,4 +2865,109 @@ export class EstimateGridPage {
       return true;
     }
   }
+
+  public async isSaveButtonEnabled(): Promise<boolean> {
+    return await this.viewPopupOkButton.isEnabled();
+  }
+
+  public async isCancelButtonEnabled(): Promise<boolean> {
+    return await this.viewPopupCancelButton.isEnabled();
+  }
+
+  public async clickDeleteViewOption() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.deleteViewOption.click();
+  }
+
+  public async getViewPopupInputErrorString(): Promise<string> {
+    return await this.viewPopupInputError.getText();
+  }
+
+  public async clickViewPopupCancelButton() {
+    await this.viewPopupCancelButton.click();
+ }
+
+ public async clickUserDefinedView(indexNumber: number) {
+
+  try {
+
+    let result = await this.userDefinedViewsOptions.get(indexNumber).isDisplayed();
+
+    if (result === true) {
+      await this.userDefinedViewsOptions.get(indexNumber).click();
+    }
+
+  } catch (error) {
+
+  }
+  await browser.sleep(3000);
+};
+
+public async isChangeViewPopupInputFieldBorderBottomWhite(): Promise<boolean> {
+  let result = await this.viewPopupInputBar.getCssValue('border-bottom');
+  if (result === jsonEstimateGridData.borderBottomRgb.whiteBorderBottom) {
+    return true;
+  } else if (result === jsonEstimateGridData.borderBottomRgba.whiteBorderBottom) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+public async isChangeViewPopupInputFieldBorderBottomBlue(): Promise<boolean> {
+  let result = await this.viewPopupInputBar.getCssValue('border-bottom');
+  if (result === jsonEstimateGridData.borderBottomRgb.blueBorderBottom) {
+    return true;
+  } else if (result === jsonEstimateGridData.borderBottomRgba.blueBorderBottom) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+public async isChangeViewPopupInputFieldBorderBottomRed(): Promise<boolean> {
+  let result = await this.viewPopupInputBar.getCssValue('border-bottom');
+  if (result === jsonEstimateGridData.borderBottomRgb.redBorderBottom) {
+    return true;
+  } else if (result === jsonEstimateGridData.borderBottomRgba.redBorderBottom) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+public async isViewModalPopupDisplayed(): Promise<boolean> {
+  return await this.viewModalPopup.isDisplayed().then(() => {
+    return true;
+  }, () => {
+    return false;
+  });
+};
+
+public async getViewModalPopupTitle(): Promise<string> {
+  return await this.viewModalPopupTitle.getText();
+};
+
+public async getViewNameTextInputLabel(): Promise<string> {
+  return await this.viewNameTextInputLabel.getText();
+};
+
+public async getViewTypeTextInputLabel(): Promise<string> {
+  return await this.viewTypeTextInputLabel.getText();
+};
+
+public async changeCurrentViewName(viewName: string = generateUniqueName(4)) {
+  await this.editViewName(viewName);
+  await this.clickViewPopupOkButton();
+  await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+  await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+}
+
+public async clickChangeViewName() {
+  await this.clickAvailableViewsCombobox();
+  await this.clickManageCurrentViewOption();
+  await this.changeViewNameOption.click();
+}
+
 }
