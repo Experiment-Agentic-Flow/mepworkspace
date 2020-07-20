@@ -119,6 +119,7 @@
 //   });
 // });
 
+//---------------Delete this after QC libs move---------------
 import { AppPage } from '../support/app.po';
 import { browser, logging } from 'protractor';
 
