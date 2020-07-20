@@ -16,40 +16,34 @@ const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 
 const jsonEstimateGridData = require('../../testData/data.json');
 
-const arr = jsonEstimateGridData.defaultColumns.laborView;
-describe('Duplicate view changes should not reflected in orginal view', () => {
+describe('Duplicate check - miscellaneous', () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
-    await estimateGridPage.createADuplicateView(jsonEstimateGridData.availableViews.twineViews[0]);
-    await estimateGridPage.createADuplicateView();
-    // await estimateGridPage.clickDuplicateViewOptionFromManageViews();
-    // await estimateGridPage.enterDuplicateViewName(jsonEstimateGridData.availableViews.twineViews[0]);
-    // await estimateGridPage.clickSaveButtonInModel();
-    // await estimateGridPage.clickDuplicateViewOptionFromManageViews();
-    // await estimateGridPage.enterDuplicateViewName();
-    // await estimateGridPage.clickSaveButtonInModel();
-  });
-
-  beforeEach(async () => {
-    await estimateGridPage.rightClickOnItemDescriptionColumnHeader();
-    await estimateGridPage.clickContextMenuOption(0);
-    await estimateGridPage.selectAFieldToBeInserted(jsonEstimateGridData.costTypesAndWBSFields.laborFields[1]);
-    await estimateGridPage.clickApplyButtonInsertColumnModal();
-    await arr.splice(6, 0, jsonEstimateGridData.costTypesAndWBSFields.laborFields[1].toString());
+    await estimateGridPage.clickManageGroupSort();
+    await estimateGridPage.turnOnOrOffGroupByToggle(0);
+    await estimateGridPage.saveAsOnlyIfCurrentViewIsAllDetailsView(
+      jsonEstimateGridData.availableViews.twineViews[0] + ' (Duplicate)'
+    );
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
   });
 
   afterAll(async () => {
+    await estimateGridPage.clickViewModalCancelButton();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it('Test01 - Make sure that the duplicate view should not get reflect in another view', async () => {
-    await estimateGridPage.selectAnUserDefinedView(jsonEstimateGridData.availableViews.twineViews[0]);
-    expect(await estimateGridPage.getGridColumnHeaders()).not.toEqual(arr);
+  it('Test01 - Default view name populated in the duplicate current view modal has to be checked for duplicate', async () => {
+    await estimateGridPage.clickDuplicateViewOptionFromManageViews();
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(protractor.Key.TAB);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomRed()).toBe(true);
   });
-
+  
 });
