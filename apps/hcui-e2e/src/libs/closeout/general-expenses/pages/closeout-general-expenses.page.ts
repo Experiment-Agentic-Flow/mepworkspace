@@ -1,0 +1,98 @@
+import { browser, by } from 'protractor/built';
+import { formatNumber } from '@angular/common';
+import { CommonGridsPage } from '../../../common/pages/common-grids.page';
+
+export class GridColumns {
+  static Description = "generalExpense";
+  static Quantity = "quantity";
+  static Cost = "cost";
+  static SubTotal = "initialTotal";
+  static Markup = "markup";
+  static Total = "adjustedTotal";
+}
+export enum UKGridColumns {
+  Description = "generalExpense",
+  Quantity = "quantity",
+  Cost = "cost",
+  SubTotal = "initialTotal",
+  Markup = "markup",
+  Total = "adjustedTotal",
+}
+export enum USGridColumns {
+  Description = "generalExpense",
+  Quantity = "quantity",
+  Cost = "cost",
+  SubTotal = "initialTotal",
+  Tax = "tax",
+  Overhead = "overhead",
+  Markup = "markup",
+  Total = "adjustedTotal",
+}
+export class GeneralExpensesGrid extends CommonGridsPage {
+  constructor(gridId: string, columns: {}, addButtonId: string, deleteButtonId: string) {
+    super(gridId, columns, addButtonId, deleteButtonId)
+  }
+
+  async addNewRow(...values): Promise<void> {
+    switch (browser.params.login.region) {
+      case 'UK':
+        return super.addNewRow(values, [UKGridColumns.Cost]);
+      case 'US':
+        return super.addNewRow(values, [USGridColumns.Cost, USGridColumns.Markup]);
+    }
+  }
+
+  async calculateTotalGeneralExpensesCost(totalColumn: string): Promise<string> {
+    let totalCost = 0;
+    const noOfRows = await this.getNumberOfAllDataRows();
+    for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+      const rowTotal = await this.getValueInGridCell(rowNumber, GridColumns.Total);
+      totalCost = parseFloat(rowTotal.replace(',', '')) + totalCost;
+    }
+    return formatNumber(totalCost, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+
+  async calculateGeneralExpensesInitialCost(subTotalColumn: string): Promise<string> {
+    let initialCost = 0;
+    const noOfRows = await this.getNumberOfAllDataRows();
+    for (let rowNumber = 0; rowNumber <= noOfRows - 1; rowNumber++) {
+      const rowSubTotal = await this.getValueInGridCell(rowNumber, GridColumns.SubTotal);
+      initialCost = parseFloat(rowSubTotal.replace(',', '')) + initialCost;
+    }
+    return formatNumber(initialCost, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+}
+export class CloseoutGeneralExpensesPage {
+  get grid(): GeneralExpensesGrid {
+    let generalExpensesGrid;
+    if (browser.params.login.region === "UK") {
+        generalExpensesGrid = new GeneralExpensesGrid('gridGeneralExpense', UKGridColumns, 'btnAddGeneralExpense', 'deleteGEImage');
+    }
+    else {
+        generalExpensesGrid = new GeneralExpensesGrid('gridGeneralExpense', USGridColumns, 'btnAddGeneralExpense', 'deleteGEImage');
+    }
+    return generalExpensesGrid;
+  }
+
+  generalExpensesInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
+  totalGeneralExpensesCost = browser.element.all(by.css('.closeout-footer-value')).last();
+  projectTotal = browser.element.all(by.css('.total-value')).last();
+ 
+
+  async getGeneralExpensesInitialCost(): Promise<string> {
+    return await this.generalExpensesInitialCost.getText();
+  }
+
+  async getTotalGeneralExpensesCost(): Promise<string> {
+    return await this.totalGeneralExpensesCost.getText();
+  }
+
+  async getProjectTotal(): Promise<string> {
+    return await this.projectTotal.getText();
+  }
+
+  async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {
+    const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
+    return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
+  }
+}; 
