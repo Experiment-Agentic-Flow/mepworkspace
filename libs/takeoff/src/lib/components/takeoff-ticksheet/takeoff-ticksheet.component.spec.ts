@@ -6,7 +6,7 @@ import { By, DomSanitizer } from '@angular/platform-browser';
 import { PersistConfigService, TicksheetService, PicklistsFacade, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
-import { of, EMPTY, Subject } from 'rxjs';
+import { of, EMPTY, Subject, ReplaySubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
@@ -330,8 +330,9 @@ describe('TakeoffTicksheetComponent', () => {
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
-      get events() { 
-        return { searchItemAdded$: EMPTY } 
+      events: {
+        get createNewItem$() { return EMPTY },
+        get searchItemAdded$() { return EMPTY },
       },
       addContentProvider() {},
       setContentSearchOptions() {}
@@ -2841,9 +2842,9 @@ describe('TakeoffTicksheetComponent', () => {
       contentDataService.setItemEntryId = jasmine.createSpy('setItemEntryId'); 
 
       const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      
       const addSubject = new Subject();
-      spyOnProperty(contentSearchService, 'events').and.returnValue( { searchItemAdded$: addSubject.asObservable() });
+
+      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addSubject.asObservable());
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
@@ -2855,27 +2856,27 @@ describe('TakeoffTicksheetComponent', () => {
       expect(contentDataService.setItemEntryId).toHaveBeenCalledWith('1');
     });
 
-    // fit('should display the create new item form if create new item is called from content search', () => {
-    //   const ticksheetStateService = TestBed.get(StateService) as StateService;
-    //   ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+    it('should display the create new item form if create new item is called from content search', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-    //   const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-    //   contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus'); 
+      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+      contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus'); 
 
-    //   const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
       
-    //   const addSubject = new Subject();
-    //   spyOnProperty(contentSearchService, 'events').and.returnValue( { createNewItem$: addSubject.asObservable() });
+      const addNewSubject = new Subject();
+      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(addNewSubject.asObservable()); 
 
-    //   const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    //   fixture.detectChanges();
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.detectChanges();
 
-    //   // Act
-    //   addSubject.next({ });
+      // Act
+      addNewSubject.next({ });
 
-    //   // Assert
-    //   expect(contentDataService.setJobItemStatus).toHaveBeenCalled();
-    // });
+      // Assert
+      expect(contentDataService.setJobItemStatus).toHaveBeenCalledWith(true);
+    });
   });
 
   it('should hide sizeId column when isCHLicense is true', () => {
