@@ -5,7 +5,6 @@ import { EstimateGridPage } from '../../pages/estimate-grid.page';
 import { DeleteAllEstimatesUtil } from '../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
 import { NavigateToAnEstimateUtil } from '../../../estimateLandingPage/utils/navigation-helper.util';
 import { EstimateGridGlobals } from '../../../globals/estimate-grid-globals';
-import { async } from 'q';
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
