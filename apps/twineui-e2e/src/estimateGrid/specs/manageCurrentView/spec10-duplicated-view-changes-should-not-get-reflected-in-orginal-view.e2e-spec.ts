@@ -23,7 +23,7 @@ describe('Duplicated view changes should not be reflected in the orginal view', 
     await createEstimateUtil.createNewEstimate();
     await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[4]);
     await estimateGridPage.createADuplicateView();
-    await this.selectContextMenuOption(
+    await estimateGridPage.selectContextMenuOption(
       jsonEstimateGridData.defaultColumns.subcontractorView[0],
       jsonEstimateGridData.contextMenu.whenMoreThan1Column[1]
     );

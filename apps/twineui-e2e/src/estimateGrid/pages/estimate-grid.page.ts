@@ -282,6 +282,7 @@ export class EstimateGridPage {
   }
 
   public async getManageViewModalTitle(): Promise<string> {
+    await browserWaitUntilVisibilityOf(this.manageViewModalTitle, EstimateGridPage.timeout);
     return await this.manageViewModalTitle.getText();
   }
 

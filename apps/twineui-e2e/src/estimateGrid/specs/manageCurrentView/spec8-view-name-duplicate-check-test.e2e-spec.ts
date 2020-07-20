@@ -29,7 +29,6 @@ describe('View name duplicate check', () => {
   });
 
   afterAll(async () => {
-    await estimateGridPage.clickViewModalCancelButton();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
