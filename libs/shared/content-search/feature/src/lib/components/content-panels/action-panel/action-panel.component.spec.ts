@@ -1,28 +1,24 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, TestBed, ComponentFixture } from '@angular/core/testing';
 import { ActionPanelComponent } from './action-panel.component';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TEMPORARY_NAME } from '@angular/compiler/src/render3/view/util';
 
 
 describe('ActionPanelComponent', () => {
-
   beforeEach(async(() => {
+    let fixture: ComponentFixture<ActionPanelComponent>;
+
     const contentSearchFacadeStub = {
       selectedSearchResults$: EMPTY
-    };
-    const actionPanelConfigStub = {
-      actionItems: {
-        addSelectedItem: { text: '' },
-        createNewItem: { isVisible: false }
-      }
     };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [ActionPanelComponent],
       providers: [
-        { provide: ContentSearchFacade, useValue: contentSearchFacadeStub },
+        { provide: ContentSearchFacade, useValue: contentSearchFacadeStub }
       ]
     })
       .compileComponents();
@@ -36,9 +32,9 @@ describe('ActionPanelComponent', () => {
 
   describe('Add Selected Item', () => {
     it('should display the action when a single search results item is selected', () => {
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;      
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
-      const fixture = TestBed.createComponent(ActionPanelComponent);
+      const fixture = TestBed.createComponent(ActionPanelComponent);          
       fixture.detectChanges();
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
@@ -73,7 +69,11 @@ describe('ActionPanelComponent', () => {
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.actionOptions.addSearchItem = { text: undefined };
+      fixture.componentInstance.actionOptions = {
+        addSearchItem: { text: undefined },
+        createNewItem: { isVisible: false }      
+      };
+
       fixture.detectChanges();
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
@@ -86,7 +86,11 @@ describe('ActionPanelComponent', () => {
       contentSearchFacade.selectedSearchResults$ = of(<any>[{}]);
       
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.componentInstance.actionOptions.addSearchItem = { text: 'custom-action-text' };
+      fixture.componentInstance.actionOptions = {
+        addSearchItem: { text: 'custom-action-text' },
+        createNewItem: { isVisible: false }      
+      };
+      //fixture.componentInstance.actionOptions.addSearchItem = { text:  };
       fixture.detectChanges();
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
@@ -118,9 +122,13 @@ describe('ActionPanelComponent', () => {
     it('should emit the action', () => {
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       const fixture = TestBed.createComponent(ActionPanelComponent);
+      const subject = fixture.componentInstance;
+      fixture.componentInstance.actionOptions = {
+        addSearchItem: { text: undefined },
+        createNewItem: { isVisible: true }      
+      };
 
       fixture.detectChanges();
-      const subject = fixture.componentInstance;
 
       const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item')).nativeElement;
       

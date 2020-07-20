@@ -384,6 +384,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   private configureContentSearch(provider: ContentProviderConfig) {
     const options = new ContentSearchOptions();
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
+    options.actions.createNewItem.isVisible = true;
     this.contentSearchService.setContentSearchOptions(options);
 
     this.contentSearchService.events.searchItemAdded$.pipe(

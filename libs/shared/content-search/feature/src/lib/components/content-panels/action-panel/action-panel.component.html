@@ -4,8 +4,8 @@
             *ngIf="showAddSearchItemButton$ | async">
             {{ actionOptions?.addSearchItem.text || t('addSearchItem') }}
         </button>
-        <button id="create-new-item" class="btn btn-special --small action-item" (click)="createNewItemClicked()"
-            *ngIf="showCreateNewItemButton$ | async">
+        <button id="create-new-item" class="t-button specialty-color --small action-item" (click)="createNewItemClicked()"
+            *ngIf="actionOptions?.createNewItem">
             {{ t('createNewItem') }}
         </button>
     </div>
