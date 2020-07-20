@@ -42,8 +42,7 @@ export const contactsFeatureRoutes: Route[] = [
     UiCommonModule,
     DxDataGridModule,
     FormsModule,
-    ReactiveFormsModule,
-    DxButtonModule
+    ReactiveFormsModule
   ],
   declarations: [
     ContactsComponent,
