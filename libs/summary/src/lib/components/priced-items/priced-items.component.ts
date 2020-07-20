@@ -1,5 +1,5 @@
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
-import { Component, ViewChild, OnDestroy } from "@angular/core";
+import { Component, ViewChild, OnDestroy, OnInit } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
@@ -20,7 +20,6 @@ import SelectBox from "devextreme/ui/select_box";
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxoExportComponent } from 'devextreme-angular/ui/nested';
 
 interface GroupRowInfo {
   key: string[],
@@ -64,10 +63,10 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   templateUrl: './priced-items.component.html',
   styleUrls: ['priced-items.component.scss']
 })
-export class PricedItemsComponent implements OnDestroy {
+export class PricedItemsComponent implements OnInit, OnDestroy {
   public showBusy$: Observable<boolean>;
 
-  public showSendQuote: boolean = false;
+  public showSendQuote = false;
   sendQuoteModel: MantaEmailRequestModel;
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = [
@@ -184,7 +183,7 @@ export class PricedItemsComponent implements OnDestroy {
           })
         }
       });
-      let vendorQuoteText = this.translocoService.translateObject('summary.sendQuote.vendorQuote');
+      const vendorQuoteText = this.translocoService.translateObject('summary.sendQuote.vendorQuote');
       emptySendQuoteModel.subject = vendorQuoteText + " " + (this.vendorQuoteList.size + 1);
     });
 
@@ -216,7 +215,29 @@ export class PricedItemsComponent implements OnDestroy {
         }
       });
 
-    this.spySelectedPricedItems();
+    this.summaryFacade.selectedPricedItems$.pipe(
+      watch('selectedPricedItems', 500),
+      takeWhile(() => this.alive)).subscribe(pi => {
+        if (pi) {
+          this.takeoffSummaryModel = pi;
+          this.selectedPricedItems = pi.pricedItems;
+        }
+        else {
+          this.takeoffSummaryModel = new TakeoffSummaryModel();
+          this.selectedPricedItems = new Array<PricedItem>();
+        }
+      });
+  }
+
+  lookupColumnOptions = {
+    placeholder: "Enter or Select",
+    acceptCustomValue: true,
+    onCustomItemCreating: function (args) {
+      const newItem: VendorView = { vendor: args.text };
+      this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+      //no wait time/latency to make instantly available
+      return newItem;
+    }.bind(this)
   }
 
   ngOnInit() {
@@ -239,7 +260,7 @@ export class PricedItemsComponent implements OnDestroy {
     this.stateService.isEUContent$.pipe(take(1)).subscribe(result => {
       this.isEUContent = result;
 
-      if(this.isEUContent) {
+      if (this.isEUContent) {
         //price update routine for EU content
         this.checkForLuckinsPriceUpdate();
         this.saveSummaryOnLuckinsPriceUpdateSuccess();
@@ -249,14 +270,14 @@ export class PricedItemsComponent implements OnDestroy {
     });
 
     this.stateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
-      if(isCHLicense) {
+      if (isCHLicense) {
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'itemType');
       }
     });
   }
 
-  dataSourceUpdated(items){
-    const hasItemsMissingInformation = items.filter(item => item.netPrice === 0  || item.laborHours === 0).length > 0;
+  dataSourceUpdated(items) {
+    const hasItemsMissingInformation = items.filter(item => item.netPrice === 0 || item.laborHours === 0).length > 0;
 
     if (!hasItemsMissingInformation && this.missingInformationFilterApplied) {
       this.clearFilter();
@@ -297,17 +318,6 @@ export class PricedItemsComponent implements OnDestroy {
     this.isUpdating$.next(false);
   }
 
-  lookupColumnOptions = {
-    placeholder: "Enter or Select",
-    acceptCustomValue: true,
-    onCustomItemCreating: function (args) {
-      const newItem: VendorView = { vendor: args.text };
-      this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
-      //no wait time/latency to make instantly available
-      return newItem;
-    }.bind(this)
-  }
-
   onExporting(e) {
     e.component.beginUpdate();
     e.component.columnOption('priceUnit', 'visible', true);
@@ -343,11 +353,11 @@ export class PricedItemsComponent implements OnDestroy {
 
   onCellPrepared(e) {
     if (e.rowType === "group") { // Set group vendor dropdown
-      if (e.column && !e.column.command && e.column.dataField == "vendor"
+      if (e.column && !e.column.command && e.column.dataField === "vendor"
         && this.pickedGroups$.value.length === 1 && this.pickedGroups$.value[0] === "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
 
-        let dropdownHolder = $("<div>", { "class": "raa" });
-        let rowKeysSetVendor = [];
+        const dropdownHolder = $("<div>", { "class": "raa" });
+        const rowKeysSetVendor = [];
 
         new SelectBox(dropdownHolder, {
           placeholder: "Enter or Select",
@@ -382,11 +392,12 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   getGroupedColumns(gridComponent) {
-    var colCount = 0, colNames = [];
+    let colCount = 0
+    const colNames = [];
     for (let i = 0; i < gridComponent.columnCount(); i++) {
-      if (gridComponent.columnOption(i, "groupIndex") > -1) {
+      if (gridComponent.columnOption(i, 'groupIndex') > -1) {
         colCount++;
-        colNames.push(gridComponent.columnOption(i, "dataField"));
+        colNames.push(gridComponent.columnOption(i, '"dataField'));
       }
     }
     return colNames;
@@ -638,29 +649,9 @@ export class PricedItemsComponent implements OnDestroy {
     try {
       return JSON.parse(localStorage.getItem(this.gridStateKey$.value));
     }
-    catch
-    {
+    catch {
       return undefined;
     }
-  }
-
-  debug() {
-    console.table(this.dataGrid.instance.getDataSource().items());
-  }
-
-  spySelectedPricedItems() {
-    this.summaryFacade.selectedPricedItems$.pipe(
-      watch('selectedPricedItems', 500),
-      takeWhile(() => this.alive)).subscribe(pi => {
-        if (pi) {
-          this.takeoffSummaryModel = pi;
-          this.selectedPricedItems = pi.pricedItems;
-        }
-        else {
-          this.takeoffSummaryModel = new TakeoffSummaryModel();
-          this.selectedPricedItems = new Array<PricedItem>();
-        }
-      });
   }
 
   checkForLuckinsPriceUpdate() {
