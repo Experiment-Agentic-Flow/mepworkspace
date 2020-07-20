@@ -2477,7 +2477,12 @@ export class EstimateGridPage {
       property = property.substr(1);
     }
     return (a, b) => {
-      const result = a[property] < b[property] ? -1 : a[property] > b[property] ? 1 : 0;
+      let result = 0;
+      if (typeof a[property] === 'string' && typeof b[property] === 'string') {
+        result = SortTableUtil.compareStrings(a[property], b[property]);
+      } else {
+        result = a[property] < b[property] ? -1 : a[property] > b[property] ? 1 : 0;
+      }
       return result * sortOrder;
     };
   }
