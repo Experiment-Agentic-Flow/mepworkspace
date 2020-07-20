@@ -5,10 +5,11 @@ import { UserDefinedSysPropsComponent } from './user-defined-sys-props/user-defi
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
+import { SysPropsActionsComponent } from './sys-props-actions/sys-props-actions.component';
 
 @NgModule({
   imports: [CommonModule, TeklamepSharedButtonModule, TeklamepSharedSingleOptionListModule, FormsModule],
-  declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
+  declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent, SysPropsActionsComponent],
   exports: [SystemManagerShellComponent]
 })
 export class TeklamepSystemmanagerShellModule {}
