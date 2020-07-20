@@ -161,6 +161,47 @@ describe('Priced items component', () => {
     expect(subject).toBeTruthy();
   });
 
+  it('should be created with no vendor quotes', () => {
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.pricedItems$ = of([
+      { id: '1', vendorQuotes: [{}] }
+    ]);
+
+    summaryFacade.vendors$ = of(undefined);
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+    expect(subject).toBeTruthy();
+  });
+
+  it('should be created with selected priced items', () => {
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.selectedPricedItems$ = of([<PricedItem>{ id: 'priced-item-1' }]);
+
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+    expect(subject).toBeTruthy();
+  });
+
+  it('should be created with no selected priced items', () => {
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.selectedPricedItems$ = of(undefined);
+
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+
+    expect(subject).toBeTruthy();
+  });
+
+  it('should configure column options', () => {
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.vendors$ = of([{}]);
+
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    subject.lookupColumnOptions.onCustomItemCreating({ vendor: { text: '' } });
+
+    // expect(result).toEqual('test-vendor-1');
+    expect(subject).toBeTruthy();
+  });
+
   it('should display the busy indicator while the update status is pending and summary has not been loaded', async () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     summaryFacade.saveSummary = () => { };
@@ -761,7 +802,6 @@ describe('Priced items component', () => {
       const compareSpy = spyOn(pricedItemsOrderServiceFacade, 'compareItemTypes').and.callThrough();
       const subject = TestBed.get(PricedItemsComponent);
 
-
       const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
       const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
 
@@ -1254,7 +1294,6 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
-
       const emits = [];
       subject.totalLaborHours$.subscribe(v => emits.push(v));
 
@@ -1268,7 +1307,6 @@ describe('Priced items component', () => {
       summaryFacade.totalMaterialCosts$ = of(1065);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
 
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
@@ -1285,7 +1323,6 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
-
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
 
@@ -1297,7 +1334,6 @@ describe('Priced items component', () => {
       summaryFacade.pricedItems$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1315,7 +1351,6 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
-
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
 
@@ -1329,7 +1364,6 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.currentFilter = ['a', '=', 'b'];
-
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1353,7 +1387,6 @@ describe('Priced items component', () => {
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
 
       expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(0);
-      //expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
     });
 
     it('should unsubscribe when the component is destroyed', async () => {
