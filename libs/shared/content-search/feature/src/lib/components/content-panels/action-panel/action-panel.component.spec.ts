@@ -116,4 +116,23 @@ describe('ActionPanelComponent', () => {
       expect(action).toEqual({ actionKey: 'addSearchItem', data: {} });
     });
   });
+
+  // describe('Create new item', () => {
+  //   it('should emit the action', () => {
+  //     const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+  //     const fixture = TestBed.createComponent(ActionPanelComponent);
+
+  //     fixture.detectChanges();
+  //     const subject = fixture.componentInstance;
+
+  //     const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item')).nativeElement;
+      
+  //     let action;
+  //     subject.actionClicked.subscribe(actionInfo => action = actionInfo);
+      
+  //     createNewItemButton.click();
+
+  //     expect(action).toEqual({ actionKey: 'createNewItem' });
+  //   });
+  // });
 });

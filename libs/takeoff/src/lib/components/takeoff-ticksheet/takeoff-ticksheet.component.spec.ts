@@ -2854,6 +2854,28 @@ describe('TakeoffTicksheetComponent', () => {
       // Assert
       expect(contentDataService.setItemEntryId).toHaveBeenCalledWith('1');
     });
+
+    // fit('should display the create new item form if create new item is called from content search', () => {
+    //   const ticksheetStateService = TestBed.get(StateService) as StateService;
+    //   ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+    //   const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+    //   contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus'); 
+
+    //   const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      
+    //   const addSubject = new Subject();
+    //   spyOnProperty(contentSearchService, 'events').and.returnValue( { createNewItem$: addSubject.asObservable() });
+
+    //   const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    //   fixture.detectChanges();
+
+    //   // Act
+    //   addSubject.next({ });
+
+    //   // Assert
+    //   expect(contentDataService.setJobItemStatus).toHaveBeenCalled();
+    // });
   });
 
   it('should hide sizeId column when isCHLicense is true', () => {
