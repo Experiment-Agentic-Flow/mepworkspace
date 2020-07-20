@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef, ElementRef } from "@angular/core"
+import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef } from "@angular/core"
 import { Key } from "@grapecity/wijmo"
 import { TextInputComponent } from "../common/textinput/TextInputComponent"
-import { ErrorMessagesComponent } from "../common/errormessages/ErrorMessagesComponent";
+import { TextInputValidator } from "../common/textinput/TextInputLogic"
 
 @Component({
     selector: "plusminus-text-input",
@@ -65,18 +65,20 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         if (this.textInput.validatorKey == undefined) {
             this.textInput.validatorKey = () => {
-                const res = this.textInput.value.isInt();
-                if (!res) {
-                    this.textInput.errorCode = "fieldMustBeNumeric";
+                if (this.textInput.value.trim().length > 0) {
+                  const res = TextInputValidator.isNumber(this.textInput.value);
+                  if (!res) {
+                    this.textInput.errorCode = 'fieldMustBeNumeric';
                     return false;
-                }
+                  }
 
-                this.textInput.errorCode = "";
-                return true;
+                  this.textInput.errorCode = '';
+                  return true;
+                }
             };
         }
 
-        if ((this.hasMaximum || this.hasMaximum) && this.textInput.validatorBlur == undefined) {
+        if ((this.hasMinimum || this.hasMaximum) && this.textInput.validatorBlur == undefined) {
             this.textInput.validatorBlur = () => {
                 this.textInput.errorCode = "";
                 if (this.hasMaximum && this.textInput.integerValue > this.maximumValue ||
@@ -107,8 +109,10 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         let newValue = numberValue + this.increment;
 
-        if (!this.hasMaximum || newValue <= this.maximumValue)
+        if (!this.hasMaximum || newValue <= this.maximumValue) {
             this.textInput.value = newValue.toString();
+            this.textInput.commitChanges();
+        }
 
         this.textInput.focused = true;
         this.onClickPlusEvent.emit();
@@ -123,6 +127,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         if (!this.hasMinimum || newValue >= this.minimumValue) {
             this.textInput.value = newValue.toString();
+            this.textInput.commitChanges();
         }
 
         this.textInput.focused = true;
@@ -133,6 +138,8 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         //if (event.keyCode <= Key.Delete)
         //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            if (this.textInput.validatorBlur && this.textInput.validatorBlur())
+                this.textInput.commitChanges();
             this.index.emit(this.textInput.value);
         }
     }

@@ -1,5 +1,6 @@
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
-import { MeasurementSystem, PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 

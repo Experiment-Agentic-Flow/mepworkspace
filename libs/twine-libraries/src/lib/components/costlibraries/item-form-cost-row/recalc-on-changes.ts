@@ -84,8 +84,8 @@ export class RecalcOnChanges {
     }
 
   
-  // NOTE: this does not actually change any fields - it returns a set of changes to apply
-  static recalcCostItem(costItem: CostItem, fieldName: string, newValue: number): Object /*SimpleChanges*/ {
+    // NOTE: this does not actually change any fields - it returns a set of changes to apply
+    static recalcCostItem(costItem: CostItem, fieldName: string, newValue: number): Object /*SimpleChanges*/ {
       let nameof = <T>(name: keyof T) => name;
       //let changes: SimpleChanges = {};
       let changes: any = {};
@@ -172,7 +172,7 @@ export class RecalcOnChanges {
           }
       }
 
-    return changes;
+        return changes;
     }
 
     // need a cleaner solution

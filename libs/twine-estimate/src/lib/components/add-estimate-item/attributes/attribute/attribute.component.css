@@ -1,15 +1,23 @@
 .attribute {
     cursor: pointer;
     padding: 0px;
+    padding-bottom: 4px;
     margin: 0px;
     margin-left: 0px;
-    margin-bottom: -8px;
+    margin-bottom: 0px;
     width: 100%;
     color: #403f4e;
     border-bottom: 1px solid silver;
-  }
+}
 
-.attribute-chevron {
+.attribute-title {
+    outline: none;
+}
+.attribute-title:focus {
+    outline: none;
+}
+
+.attribute-chevron-icon {
     margin: 0px;
     margin-bottom: -6px;
     padding-left: 6px;
@@ -19,9 +27,31 @@
     font-size: 26px;
 }
 
+.wbs-dropdown-icon {
+    height: 29px;
+    color: gray;
+    background-color: white;
+    margin: 0px;
+    margin-bottom: 0px;
+    margin-top: 1px;
+    padding-left: 6px;
+    padding-right: 0px;
+    padding-top: 3px;
+    padding-bottom: 0px;
+    font-size: 26px;
+}
+
+.attribute-delete-icon {
+    margin: 0px;
+    /*margin-bottom: -8px;*/
+    font-size: 18px;
+    display: inline-block;
+}
+
 .attribute-type {
     padding: 8px;
     padding-bottom: 0px;
+    display: inline-block;
     /*color: #ae9eae;*/
 }
 
@@ -33,28 +63,25 @@
 .attribute-breadcrumb {
     padding: 8px;
     padding-top: 0px;
-    color: #007bff;
+    /*color: #007bff;*/
+    font-size: 12px;
     font-weight: 600;
+    display: inline-block;
 }
 
 .text {
-    outline: none;
-    border: 1px solid #444444;
     margin: 0px;
     padding: 4px;
     font-size: 14px;
     width: 100%;
-}
-.text:focus {
-    outline: none;
-    border: 1px solid #444444;
 }
 
 .attribute-drill-wbs-items {
     padding: 0px;
     margin-top: 3px;
     background-color: #ffffff;
-    border: 1px solid #444444;
+    /*max-height: 200px; this is horrible ui - scroll container within a scroll container*/
+    /*overflow: auto;*/
 }
 
 .attribute-drill-wbs-item {

@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
 
 @Component({
-  selector: 'app-message-alert',
+  selector: 'hcworkspace-message-alert',
   templateUrl: './message-alert.component.html',
   styleUrls: ['./message-alert.component.scss']
 })

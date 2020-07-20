@@ -1,4 +1,4 @@
-
+import { Injectable } from "@angular/core";
 import { EstimateItem } from "../spreadsheet/data/EstimateItem";
 import { CostType } from "../spreadsheet/data/CostType";
 import { CostItem } from "../spreadsheet/data/CostItem";
@@ -44,7 +44,7 @@ import { MEPEstimateDto  } from "@hcworkspace/twine-persist";
 // 
 //  NOTE: ithis is a bit messy at the momeent.  This will be reorganized!
 //
-
+@Injectable({ providedIn: "root" })
 export class Transition {
     private _estimate: Estimate;
     private allFields: FieldInfo[] = [];
@@ -53,7 +53,6 @@ export class Transition {
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
     private wbsItemDtos: WbsItemDto[];
-    private unsubscribe = new Subject<void>();
 
     constructor(
         public viewStatePreMep: ViewState,
@@ -163,14 +162,16 @@ export class Transition {
         }
         
         this.viewStatePreMep.gridDataHasChanged();
+    }
 
-        // infoem the view state.  This will case the new view to be built using the records in the estimate and 
+    refreshGridAfterAddingItems(firstItemId: string) {
+        // inform the view state.  This will case the new view to be built using the records in the estimate and 
         //this.viewStatePreMep.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
-        this.viewStatePreMep.refreshGrid((rows: ViewRow[]) => {
+        this.viewStatePreMep.refreshGrid(() => {
 
             // try to set the focus on the takeoff column of the first row that was added
             // TODO: this needs work
-            let rowIndex = this.viewStatePreMep.viewTable.getRowIndexFromId(estimateItems[0].id);
+            let rowIndex = this.viewStatePreMep.viewTable.getRowIndexFromId(firstItemId);
 
             let colIndex = 0
             for (let ix = 0; ix < this.viewStatePreMep.columns.length; ++ix) {
@@ -185,7 +186,6 @@ export class Transition {
             }
         });
     }
-
 
     set estimate(value: Estimate) {
         this._estimate = value;
@@ -206,12 +206,19 @@ export class Transition {
         // someday we will have a patch on the estimateService, and we won't need the dto
         this._mepEstimateDto = dto;
 
-        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto);
+        this.estimateViewManager.estimateDataAccess = new EstimateDataAccess(this.estimateService, this.estimateItemsService, dto, this.estimate);
         this.loadEstimateFromMepEstimateDto();
     }
 
     get mepEstimate(): MEPEstimateDto {
         return this._mepEstimateDto;
+    }
+
+    updateMepEstimateName() {
+        this._mepEstimateDto.name = this._estimate.name;
+        if (this.estimateViewManager.estimateDataAccess) {
+            this.estimateViewManager.estimateDataAccess.updateEstimateModifiedDate();
+        }
     }
 
     updateMepEstimatePayload() {
@@ -368,15 +375,22 @@ export class Transition {
                         if (wbsType[key] == undefined && wbsTypeDto[key] != undefined)
                             wbsType[key] = wbsTypeDto[key];
                     });
-
+                    
                     if (wbsType.parentWbsTypeId) {
                         let wbsHierachy = this.wbsTypeDtos.firstOrDefault(wth => !wth.parentWorkBreakDownTypeId && wth.rootWorkBreakDownTypeId == wbsTypeDto.rootWorkBreakDownTypeId)
-                        if (wbsHierachy)
+                        if (wbsHierachy) {
                             wbsType.wbsHierarchyId = wbsHierachy.id;
-                    }
-                    
-                    wbsTypes.push(wbsType);
 
+                            if (wbsHierachy.isOnline) {
+                                wbsTypes.push(wbsType);
+                            }
+                        }
+                    }
+                    else {
+                        if (wbsTypeDto.isOnline) {
+                            wbsTypes.push(wbsType);
+                        }
+                    }                
                 });
 
             } catch (error) {

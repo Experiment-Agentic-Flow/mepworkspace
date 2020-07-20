@@ -219,7 +219,12 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     findItem(name: string): UnitSearchType {
-        return this.items.firstOrDefault(i => i.toString() === name);
+        return this.items.firstOrDefault(i => i.toString().includes(name));
+    }
+
+    matchItem(name: string): UnitSearchType {
+        // It returns the matched item
+        return this.items.firstOrDefault(i => i.toString()==name);
     }
 
     // Reload suggestions for showing them all
@@ -238,7 +243,8 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     getEnteredValue(entered: string): string {
-        const found = this.findItem(entered);
+        // const found = this.findItem(entered);
+        const found = this.matchItem(entered);
         return found? found.text : undefined;
     }
 

@@ -3,12 +3,12 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs/internal/observable/of';
 import { EMPTY } from 'rxjs';
-import { PriceUpdateStatus } from '../models/price-update-status';
 import { LuckinsState, LuckinsPartialState } from './luckins.reducer';
 import { LuckinsFacade } from './luckins.facade';
 import { luckinsQuery } from './luckins.selector';
-import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import * as LuckinsActions from './luckins.actions';
+import { PriceUpdateStatus } from '../models/price-update-status';
+import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 describe('LuckinsFacade', () => {
   const initialState: LuckinsState = {

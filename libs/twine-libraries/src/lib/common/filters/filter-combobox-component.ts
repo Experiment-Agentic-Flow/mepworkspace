@@ -123,6 +123,11 @@ export class FilterComboBoxComponent {
     filterData() {
         this.searchFilter.emit();
         this.closeDropdown();
+        // Commit checked items to backup
+        this.backupItems.clear();
+        this.filterSource.foundItems.forEach(fi => {
+            if (fi.checked) this.backupItems.push(fi.value);
+        });
     }
 
     private closeDropdown(){
@@ -177,6 +182,21 @@ export class FilterComboBoxComponent {
         // Reset these but not condition
         this.input = "";
 
+        if (this.backupItems) {
+            // Apply backed up items
+            let temp = this.filterSource.foundItems;
+            temp.forEach(fi => fi.checked = false);
+
+            this.backupItems.forEach(bi => {
+                let fi = temp.mustFind(ti => ti.value == bi);
+                fi.checked = true;
+            });
+        } else {
+            // Backup
+            this.backupItems = [];
+            this.filterSource.foundItems.forEach(fi => this.backupItems.push(fi.value));
+        }
+
         setTimeout(() => {
             const elem = document.getElementById(`${this.id}-value-input`) as HTMLInputElement;
             if (elem)
@@ -191,6 +211,8 @@ export class FilterComboBoxComponent {
     cancelFilter() {
         this.clearFilter.emit(this.filterSource.displayName);
         this.closeDropdown();
+        // Clear backup
+        this.backupItems = [];
     }
 
     setClearAndFocus() {
@@ -233,4 +255,7 @@ export class FilterComboBoxComponent {
     get okDisabled(){
         return this.filterSource.filterCount == 0 || this.filterSource.useCondition && !this.filterSource.condition.hasInputs;
     }
+
+    // Fix MEPTW-1392: Backup for checked items to be used in next dropdown
+    private backupItems: string[];
 }

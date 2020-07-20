@@ -1,4 +1,4 @@
-import { Estimate, EstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
 import { TestScheduler } from "rxjs/testing";

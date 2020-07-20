@@ -3,29 +3,42 @@ import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
-import { PersistConfigService, EstimatesFacade, TicksheetService, PicklistsFacade, LicenseFacade } from '@hcworkspace/persist';
+import { PersistConfigService, TicksheetService, PicklistsFacade, LicenseFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
-import { of } from 'rxjs';
+import { of, EMPTY, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Component, Input, Directive, getDebugNode } from '@angular/core';
+import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { Component, Input, Directive } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
 import { hot } from '@nrwl/nx/testing';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog, AuditTrailRecord, CreateJobItemModel, CustomSizeData, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import {
+  FeatureToggleData,
+  FlatSystemsView,
+  TakeoffPartView,
+  Catalog,
+  AuditTrailRecord,
+  CreateJobItemModel,
+  CustomSizeData,
+  Discriminator,
+  DiscriminatorIndustry
+} from '@hcworkspace/data-models/estimate-models';
+import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchService, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Directive({ selector: '[mepBusy]' })
 class MepBusyStubDirective {
@@ -53,11 +66,6 @@ class MepSearchItemTestDoubleComponent { }
 
 @Component({ selector: 'mep-content-search', template: '' })
 class MepContentSearchTestDoubleComponent { }
-
-@Component({ selector: 'mep-drawing-select', template: '' })
-class MepDrawingSelectTestDoubleComponent {
-  @Input() showUploadDrawing;
-}
 
 @Component({ selector: 'mep-takeoffinstruct', template: '' })
 class MepTakeoffInstructTestDoubleComponent { }
@@ -134,7 +142,6 @@ contentDataFacade = <any>{
 };
 
 describe('TakeoffTicksheetComponent', () => {
-
   const mockAuditTrail: AuditTrailRecord[] = [
     {
       id: 'mockId',
@@ -165,7 +172,8 @@ describe('TakeoffTicksheetComponent', () => {
       manufacturerName: 'manufacturer',
       isValid: true,
       sortOrder: new Date(),
-      version: 1
+      version: 1,
+      catalogueNumber: 'catalogNr'
     }
   ];
 
@@ -181,11 +189,11 @@ describe('TakeoffTicksheetComponent', () => {
     drawingName: '',
     itemType: '',
     manufacturerName: '',
-    catalog: null
+    catalog: null,
+    catalogueNumber: ''
   }
 
   beforeEach(async(() => {
-
     let estimatesStub: EstimatesFacade;
     let drawingsFacadeStub: DrawingsFacade;
     let logsFacadeStub: LogsFacade;
@@ -196,15 +204,9 @@ describe('TakeoffTicksheetComponent', () => {
       select: () => { }
     };
 
-
     estimatesStub = <any>{
       selectedEstimates$: of(['123']),
       selectedEstimateId$: of('1234'),
-      get uniqueLuckinsTakeoffItems$() {
-        return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
-      },
-      loadUniqueLuckinsTakeoffItems() { },
-      addUniqueLuckinsTakeoffItem() { },
       selectedEstimateLabor$: of('Trimble Labor')
     };
 
@@ -214,6 +216,10 @@ describe('TakeoffTicksheetComponent', () => {
       allDrawings$: of(),
       isDigitalDrawing$: of()
     };
+
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
+    }
 
     const takeoffFacadeStub: TakeoffFacade = <any>{
       get loaded$() {
@@ -230,12 +236,17 @@ describe('TakeoffTicksheetComponent', () => {
       takeoffDeleting$: of([]),
       collapseTicksheetPanel(x: boolean) { },
       isTicksheetCollapsed$: of(false),
-      startRun() { },
-      updateRun(options, metrics) { },
-      cancelNewRun() { },
-      runCancelled() { },
-      endNewRun() { },
-      deleteTakeoff() { }
+      startRun() {},
+      updateRun(options, metrics) {},
+      cancelNewRun() {},
+      runCancelled() {},
+      endNewRun() {},
+      deleteTakeoff() {},
+      get uniqueLuckinsTakeoffItems$() {
+        return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
+      },
+      loadUniqueLuckinsTakeoffItems() { },
+      addUniqueLuckinsTakeoffItem() { },
     };
 
     logsFacadeStub = <any>{
@@ -314,12 +325,17 @@ describe('TakeoffTicksheetComponent', () => {
     const ticksheetStateServiceStub: StateService = <any>{
       isUkLicense$: of(false),
       featureFlagData$: of(new FeatureToggleData()),
-      isEUContent$: of(false)
+      isEUContent$: of(false),
+      isCHLicense$: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
-      addContentProvider() { }
-    }
+      get events() { 
+        return { searchItemAdded$: EMPTY } 
+      },
+      addContentProvider() {},
+      setContentSearchOptions() {}
+    };
 
     const mockProviderConfigStub = {};
 
@@ -368,7 +384,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: LicenseFacade, useValue: <any>{} },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: MockContentProviderConfig, useFactory: () => mockProviderConfigStub },
-        { provide: LuckinsProviderConfig, useFactory: ()=> ({})}
+        { provide: LuckinsProviderConfig, useFactory: () => ({}) },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -376,6 +393,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should check for valid record onCellPrepared', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     const spy = spyOn(component, 'onCellPrepared').and.callFake(() => { });
     const spyisValidRecord = spyOn(component, 'isValidRecord').and.callFake(() => true);
@@ -392,6 +410,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.activeAuditTrail = <any>mockAuditTrail;
     fixture.detectChanges();
     expect(component).toBeTruthy();
@@ -401,6 +420,7 @@ describe('TakeoffTicksheetComponent', () => {
     const event = new Event('click', { bubbles: true });
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.activeAuditTrail = <any>mockAuditTrail;
     fixture.detectChanges();
     const inputEl = fixture.debugElement.query(By.css('.card-body')).nativeElement;
@@ -412,6 +432,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should set isGridClicked false on click event outside of grid', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.isGridClicked = true;
     document.dispatchEvent(new MouseEvent('click'));
     expect(component.isGridClicked).toBe(false);
@@ -420,6 +441,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should set cancel pending edits on click event outside of grid', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
     spyOn(component, 'cancelEdit');
     component.isGridClicked = false;
@@ -432,6 +454,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should handle Cancel Custom Size', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.currentSizeOnEdit = { name: 'testSize', tag: true };
     const spySaveData = spyOn(component, 'saveData').and.callThrough();
     const spya = spyOn(component.loadingEvent, 'emit');
@@ -444,6 +467,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.activeAuditTrail = <any>mockAuditTrail;
     fixture.detectChanges();
     component.items = [
@@ -463,6 +487,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should lookup the fitting item to include the item type as part of the emitted data', done => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.activeAuditTrail = <any>mockAuditTrail;
     fixture.detectChanges();
     component.items = [<any>{ fittingEntryId: 1, product: 'pipe' }, <any>{ fittingEntryId: 2, product: 'elbow' }];
@@ -479,6 +504,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should lookup the manufacturer name to include the manufacturer as part of the emitted data', done => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.activeAuditTrail = <any>mockAuditTrail;
     fixture.detectChanges();
     component.items = [
@@ -498,6 +524,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should emit a drawing selected event on drawing selected', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
     spyOn(component.drawingSelectedEvent, 'emit');
     component.onDrawingSelected(null);
@@ -507,6 +534,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('createCustomItem should make search visible', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const service: ContentDataService = TestBed.get(ContentDataService);
@@ -529,6 +557,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should select all input with focusInAction', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     // Building out mock elements since the DevExtreme stuff is populated async
     const mockParentEl = document.createElement('div');
     const mockEl = document.createElement('input');
@@ -548,6 +577,7 @@ describe('TakeoffTicksheetComponent', () => {
       itemName: 'This is actually an elbow'
     };
     const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+    subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     expect(subject.itemCustomSearch('pipe', itemMock)).toBeTruthy();
     expect(subject.itemCustomSearch('elbow', itemMock)).toBeTruthy();
@@ -565,6 +595,7 @@ describe('TakeoffTicksheetComponent', () => {
       drawingsFacade.isDigitalDrawing$ = of(true);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = false;
       subject.ngOnInit();
 
@@ -583,6 +614,7 @@ describe('TakeoffTicksheetComponent', () => {
       drawingsFacade.isDigitalDrawing$ = of(true);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.ngOnInit();
 
       const emissions = [];
@@ -600,6 +632,7 @@ describe('TakeoffTicksheetComponent', () => {
       drawingsFacade.isDigitalDrawing$ = of(true);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.ngOnInit();
 
@@ -610,9 +643,9 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('Takeoff instructions', () => {
-
     it('should display takeoff instructions once takeoff has been loaded and it has been determined there are no pre-existing takeoff items', async () => {
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
       let takeoffInstructionsStub = testFixture.debugElement
         .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
@@ -635,6 +668,7 @@ describe('TakeoffTicksheetComponent', () => {
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.detectChanges();
       await testFixture.whenStable();
 
@@ -652,6 +686,7 @@ describe('TakeoffTicksheetComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.activeDrawingScale$ = of(null);
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.detectChanges();
       await testFixture.whenStable();
 
@@ -674,6 +709,7 @@ describe('TakeoffTicksheetComponent', () => {
     const spy = spyOn(picklistFacade, 'selectTakeoffItem');
 
     const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     testFixture.detectChanges();
     await testFixture.whenStable();
 
@@ -683,6 +719,7 @@ describe('TakeoffTicksheetComponent', () => {
   describe('Scale instructions', () => {
     it('should display scale instructions for physical drawings that have no scale in graphical takeoff', async () => {
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.showScaleInstructions = true;
       testFixture.detectChanges();
 
@@ -696,13 +733,13 @@ describe('TakeoffTicksheetComponent', () => {
     it('should NOT display scale instructions for physical drawings that have no scale in fullscreen takeoff', async () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
-      // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = false;
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -717,13 +754,13 @@ describe('TakeoffTicksheetComponent', () => {
     it('should NOT display scale instructions for virtual drawings.', async () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
-      // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: false });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = true;
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -749,6 +786,7 @@ describe('TakeoffTicksheetComponent', () => {
       const spya = spyOn(pick, 'selectItemSize');
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
@@ -775,6 +813,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
@@ -801,9 +840,9 @@ describe('TakeoffTicksheetComponent', () => {
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
       const pick = TestBed.get(PicklistsFacade);
-      //const spy = spyOn(pick, 'selectItemSize');
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
@@ -812,7 +851,6 @@ describe('TakeoffTicksheetComponent', () => {
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(component.currentSizeOnEdit).toEqual('1/2');
       expect(component.currentRowIndexOnEdit).toEqual(3);
-      //  expect(spy).toHaveBeenCalled(); no longer fires loading spinner
     });
 
     it('should create new size', () => {
@@ -820,6 +858,7 @@ describe('TakeoffTicksheetComponent', () => {
       const spy = spyOn(pick, 'addCustomSize');
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       component.onCreateNewSize({}, true);
       expect(spy).toHaveBeenCalled();
@@ -828,6 +867,7 @@ describe('TakeoffTicksheetComponent', () => {
     it('should emit on scale change', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       const spy = spyOn(component.scaleChangedEvent, 'emit');
       component.onScaleChangedEvent({});
@@ -837,6 +877,7 @@ describe('TakeoffTicksheetComponent', () => {
     it('should emit on scale calibrate', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       const spy = spyOn(component.calibrateScaleEvent, 'emit');
       component.onCalibrateScaleEvent({});
@@ -846,6 +887,7 @@ describe('TakeoffTicksheetComponent', () => {
     it('should emit on cancel calibrate', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       const spy = spyOn(component.cancelCalibrateScaleEvent, 'emit');
       component.onCancelCalibrateScaleEvent();
@@ -855,15 +897,17 @@ describe('TakeoffTicksheetComponent', () => {
     it('should emit on calibrate', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       const spy = spyOn(component.calibrateKnownLengthChangedEvent, 'emit');
       component.onCalibrateKnownLengthChangedEvent({});
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should set editing to true', () => {
+    it('should set editing to true', async () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
       component.rowClicked({ component: { editRow() { } }, rowType: {} });
       expect(component.isGridClicked).toBe(true);
@@ -872,13 +916,13 @@ describe('TakeoffTicksheetComponent', () => {
     it('should NOT display scale instructions when in graphical takeoff and the ticksheet panel is collapsed', async () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
-      //takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = true;
       testFixture.detectChanges();
 
@@ -894,7 +938,6 @@ describe('TakeoffTicksheetComponent', () => {
     it('should enable the manage drawings option for the drawing selector when in fullscreen takeoff and no physical drawings exist', async () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
-      //takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
@@ -902,6 +945,7 @@ describe('TakeoffTicksheetComponent', () => {
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = false;
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -916,8 +960,6 @@ describe('TakeoffTicksheetComponent', () => {
     it('should disable the manage drawings options for the drawing selector when in fullscreen takeoff and physical drawings exist', async () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
-      // spyOnProperty(takeoffFacade, 'allTakeoff$').and.returnValue( of (<any>[]));
-      // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: true }]);
@@ -925,6 +967,7 @@ describe('TakeoffTicksheetComponent', () => {
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = false;
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -948,6 +991,7 @@ describe('TakeoffTicksheetComponent', () => {
     //   drawingsFacade.activeDrawingScale$ = of(undefined);
 
     //   const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    //   testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     //   testFixture.componentInstance.enableOST = true;
     //   testFixture.detectChanges();
     //   await testFixture.whenStable();
@@ -965,6 +1009,7 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = false; // full screen take off
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -981,6 +1026,7 @@ describe('TakeoffTicksheetComponent', () => {
       takeoffFacade.isTicksheetCollapsed$ = of(true);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = true;
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -1009,6 +1055,7 @@ describe('TakeoffTicksheetComponent', () => {
       // estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = false; // full screen take off
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -1040,6 +1087,7 @@ describe('TakeoffTicksheetComponent', () => {
       // estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       testFixture.componentInstance.enableOST = false; // full screen take off
       testFixture.detectChanges();
       await testFixture.whenStable();
@@ -1078,6 +1126,8 @@ describe('TakeoffTicksheetComponent', () => {
     const spySelectItem = spyOn(picklistFacade, 'selectedItemSizeLoaded');
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+
     fixture.detectChanges();
 
     expect(spySelectItem).toHaveBeenCalledTimes(1);
@@ -1093,6 +1143,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const event = { tag: false, value: 10 };
@@ -1115,6 +1166,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Custom };
@@ -1129,14 +1181,16 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '1235', catalog: Catalog.Luckins });
 
     const contentDataFacadeStub = TestBed.get(ContentDataFacade);
-    spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(of(<any>{
-      price: {
-        tsiItemCode: '1234',
-        price: '10.5',
-        labor: '1.2',
-        itemSize: '29mm'
-      }
-    }));
+    spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(
+      of(<any>{
+        price: {
+          tsiItemCode: '1234',
+          price: '10.5',
+          labor: '1.2',
+          itemSize: '29mm'
+        }
+      })
+    );
     const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
@@ -1144,6 +1198,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const event = { fittingEntryId: '1235', type: <any>{}, name: '', catalog: Catalog.Luckins };
@@ -1156,8 +1211,8 @@ describe('TakeoffTicksheetComponent', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123', catalog: Catalog.Luckins });
 
-    const estimatesFacade = TestBed.get(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of(<any>[{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }]));
+    const takeoffFacade = TestBed.get(TakeoffFacade);
+    spyOnProperty(takeoffFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of(<any>[{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }]));
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1167,6 +1222,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Luckins };
@@ -1187,10 +1243,11 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
-    const estimatesFacade = TestBed.get(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of([]));
+    const takeoffFacade = TestBed.get(TakeoffFacade);
+    spyOnProperty(takeoffFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of([]));
 
     const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Luckins };
     component.addNewTakeoffItemChanged(event);
@@ -1210,6 +1267,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Custom };
@@ -1222,15 +1280,14 @@ describe('TakeoffTicksheetComponent', () => {
     const sizeId = '1/2';
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
-    picklistsFacade.allPicklistParts$ = of([<any>{ fittingEntryId: '123', materialName: 'Copper', sizes:[sizeId] }]);
+    picklistsFacade.allPicklistParts$ = of([<any>{ fittingEntryId: '123', materialName: 'Copper', sizes: [sizeId] }]);
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(false);
 
-
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Custom };
@@ -1243,6 +1300,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should return formatted number when formatTotalValue is called', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
 
     const result = component.formatTotalValue(3, 3, 2);
@@ -1254,6 +1312,7 @@ describe('TakeoffTicksheetComponent', () => {
   it('should return empty string when formatTotalValue is called with an undefined parameter', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
 
     const result = component.formatTotalValue(undefined, 0, 2);
@@ -1265,6 +1324,7 @@ describe('TakeoffTicksheetComponent', () => {
   describe('add new takeoff event handlers', () => {
     it('startNewTakeoff should start a new run with no options and reset the picklist if there is no activeAuditTrail', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
 
@@ -1282,6 +1342,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     it('startNewTakeoff should start a new run with options and select the picklist if there is an activeAuditTrail', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
       subject.activeAuditTrail = mockAuditTrail;
@@ -1300,6 +1361,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     it('should update the newTakeoff object if the addNewTakeoffSystemChanged is changed to a valid value', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.activeAuditTrail = mockAuditTrail;
       subject.ngOnInit();
@@ -1320,6 +1382,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     it('should update the newTakeoff object and reset quantity if addNewTakeoffItemChanged is executed with a valid value', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const picklistsFacade = TestBed.get(PicklistsFacade);
       subject.enableOST = true;
       picklistsFacade.autoAssignedSize$ = of('29mm');
@@ -1340,6 +1403,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     it('should call createCustomItem and not update the newTakeoff object if addNewTakeoffItemChanged is executed with a create custom item request', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.selectedPicklistId = 'picklistId';
       subject.ngOnInit();
@@ -1354,6 +1418,7 @@ describe('TakeoffTicksheetComponent', () => {
       picklistsFacade.selectedTakeoffItem$ = of(<any>{});
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.ngOnInit();
       const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun').and.callFake(function () {
@@ -1366,6 +1431,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     it('should update the newTakeoff if addNewTakeoffQuantityChanged is executed', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.ngOnInit();
       const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun').and.callFake(function () {
@@ -1379,6 +1445,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     it('should cancel takeoff if cancelNewTakeoff is executed', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
       subject.ngOnInit();
       const spyCancelRun = spyOn(subject.takeoffFacade, 'runCancelled');
@@ -1393,8 +1460,9 @@ describe('TakeoffTicksheetComponent', () => {
       ticksheetStateService.isEUContent$ = of(false);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
-      subject.activeDrawing = { id: 'mockymockmock' }
+      subject.activeDrawing = { id: 'mockymockmock' };
       subject.ngOnInit();
 
       const spyEndRun = spyOn(subject.takeoffFacade, 'endNewRun');
@@ -1410,8 +1478,9 @@ describe('TakeoffTicksheetComponent', () => {
       ticksheetStateService.isEUContent$ = of(true);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       subject.enableOST = true;
-      subject.activeDrawing = { id: 'drawing_1' }
+      subject.activeDrawing = { id: 'drawing_1' };
       subject.ngOnInit();
 
       const spyEndRun = spyOn(subject.takeoffFacade, 'endNewRun');
@@ -1432,6 +1501,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     component.ngOnDestroy();
@@ -1440,9 +1510,11 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('deleteSelectedRow should call deleteRow with the current editIndex data', () => {
-    //expect(true).toBeFalsy();
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { }, getVisibleRows() { return [{}] }, rowIndex: 0 } };
+    fixture.detectChanges();
+
     const spy = spyOn(component, 'deleteRow');
     component.editIndex = 0;
 
@@ -1454,13 +1526,13 @@ describe('TakeoffTicksheetComponent', () => {
   it('mouseUp should fire if there is a mouseup event', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     const debugEl = fixture.nativeElement.querySelector('.grid-scroll-helper');
-    //var randomThingToClick = debugEl.query(By.css(".grid-scroll-helper"));
     const event = new Event('mouseup', { bubbles: true });
 
     component.isEditing = false;
-    const spy = spyOn(component, "mouseUp");
+    const spy = spyOn(component, 'mouseUp');
 
     debugEl.dispatchEvent(event);
 
@@ -1470,22 +1542,23 @@ describe('TakeoffTicksheetComponent', () => {
   it('mouseUp should call saveData if a row not currently being edited is clicked', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     component.isEditing = true;
     component.editIndex = 0;
-    const mockDiv = document.createElement("div");
-    mockDiv.setAttribute("aria-rowindex", "4");
+    const mockDiv = document.createElement('div');
+    mockDiv.setAttribute('aria-rowindex', '4');
     const mockEvent = {
       target: {
         closest: function (str) {
-          if (str === ".dx-data-row") {
+          if (str === '.dx-data-row') {
             return mockDiv;
           }
         }
       }
     };
 
-    const spy = spyOn(component, "saveData");
+    const spy = spyOn(component, 'saveData');
 
     component.mouseUp(mockEvent);
 
@@ -1495,11 +1568,12 @@ describe('TakeoffTicksheetComponent', () => {
   it('mouseUp should call saveData if clicked div is not a row or dropdown (or delete button)', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     component.isEditing = true;
     component.editIndex = 0;
-    const mockDiv = document.createElement("div");
-    mockDiv.setAttribute("aria-rowindex", "4");
+    const mockDiv = document.createElement('div');
+    mockDiv.setAttribute('aria-rowindex', '4');
     const mockEvent = {
       target: {
         closest: function (str) {
@@ -1508,7 +1582,7 @@ describe('TakeoffTicksheetComponent', () => {
       }
     };
 
-    const spy = spyOn(component, "saveData");
+    const spy = spyOn(component, 'saveData');
 
     component.mouseUp(mockEvent);
 
@@ -1518,21 +1592,22 @@ describe('TakeoffTicksheetComponent', () => {
   it('mouseUp should not call saveData if clicked div is the delete button', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     component.isEditing = true;
     component.editIndex = 0;
-    const mockDiv = document.createElement("div");
-    mockDiv.setAttribute("aria-rowindex", "4");
+    const mockDiv = document.createElement('div');
+    mockDiv.setAttribute('aria-rowindex', '4');
     const mockEvent = {
       target: {
         closest: function (str) {
           return null;
         },
-        id: "delete-selected-row"
+        id: 'delete-selected-row'
       }
     };
 
-    const spy = spyOn(component, "saveData");
+    const spy = spyOn(component, 'saveData');
 
     component.mouseUp(mockEvent);
 
@@ -1542,15 +1617,16 @@ describe('TakeoffTicksheetComponent', () => {
   it('mouseUp should not call saveData if clicked div is in the current row', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     component.isEditing = true;
     component.editIndex = 3;
-    const mockDiv = document.createElement("div");
-    mockDiv.setAttribute("aria-rowindex", "4");
+    const mockDiv = document.createElement('div');
+    mockDiv.setAttribute('aria-rowindex', '4');
     const mockEvent = {
       target: {
         closest: function (str) {
-          if (str === ".dx-data-row") {
+          if (str === '.dx-data-row') {
             return mockDiv;
           }
         }
@@ -1558,7 +1634,6 @@ describe('TakeoffTicksheetComponent', () => {
     };
 
     const spy = spyOn(component, "saveData");
-    //component.mouseUp(mockEvent);
 
     expect(component.saveData).not.toHaveBeenCalled();
   });
@@ -1569,6 +1644,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const service: ContentDataService = TestBed.get(ContentDataService);
@@ -1577,7 +1653,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     component.createCustomItem('', 'picklistId');
 
-    expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search the LUCKINSlive database");
+    expect(setNoDataTextSpy).toHaveBeenCalledWith('Use keywords to search the LUCKINSlive database');
   });
 
   it('createCustomItem should call setNoDataGridText with specific Truest text for US users', () => {
@@ -1586,6 +1662,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     fixture.detectChanges();
 
     const service: ContentDataService = TestBed.get(ContentDataService);
@@ -1599,6 +1676,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   it('should call takeoffFacade.updateRun on addNewTakeoffItemChanged with specified options', () => {
     const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+    subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
@@ -1622,7 +1700,9 @@ describe('TakeoffTicksheetComponent', () => {
       manufacturerName: null,
       sizeId: '29mm',
       itemId: '123',
-      laborUnits: LaborUnits.TrimbleLabor
+      priceUnit: null,
+      laborUnits: LaborUnits.TrimbleLabor,
+      catalogueNumber: null
     };
 
     subject.addNewTakeoffItemChanged(event);
@@ -1634,12 +1714,13 @@ describe('TakeoffTicksheetComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const fakeEvent = { value: null };
     component.tickSheetDataGrid = {
       instance: {
         searchByText({ }) { }
       }
-    }
+    };
     const searchSpy = spyOn(component.tickSheetDataGrid.instance, 'searchByText').and.callFake(() => { });
 
     // Act
@@ -1653,10 +1734,11 @@ describe('TakeoffTicksheetComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const customItemStub = {
       itemName: 'aaa',
-      picklistId: 'bbb',
-    }
+      picklistId: 'bbb'
+    };
     const createSpy = spyOn(component, 'createCustomItem');
     component.autoAssignedSize = '';
 
@@ -1669,12 +1751,19 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('canEdit()', () => {
-
     it('should return false with unique pendingRunId', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { key: 3, component: { getRowIndexByKey(val) { return val } } };
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+      const fakeEvent = {
+        key: 3,
+        component: {
+          getRowIndexByKey(val) {
+            return val;
+          }
+        }
+      };
       component.pendingRunId = 4;
 
       // Act
@@ -1689,7 +1778,15 @@ describe('TakeoffTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { key: 3, component: { getRowIndexByKey(val) { return val } } };
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+      const fakeEvent = {
+        key: 3,
+        component: {
+          getRowIndexByKey(val) {
+            return val;
+          }
+        }
+      };
       component.editIndex = 4;
 
       // Act
@@ -1704,7 +1801,15 @@ describe('TakeoffTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { key: 3, component: { getRowIndexByKey(val) { return val } } };
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+      const fakeEvent = {
+        key: 3,
+        component: {
+          getRowIndexByKey(val) {
+            return val;
+          }
+        }
+      };
       component.pendingRunId = 3;
       component.editIndex = 3;
 
@@ -1715,15 +1820,14 @@ describe('TakeoffTicksheetComponent', () => {
       // Assert
       expect(result).toBeTruthy();
     });
-
   });
 
   describe('onEditingStart()', () => {
-
     it('should emit false if canEdit() is false', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const fakeEvent = {
         cancel: false,
         isEditing: true
@@ -1748,6 +1852,7 @@ describe('TakeoffTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const fakeEvent = {
         data: { picklistId: 'aaa' }
       };
@@ -1766,30 +1871,15 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(true);
       expect(component.currentTarget).not.toBeNull();
     });
-
   });
-
-  it('onSysSelContentReady() should set disabled true', () => {
-    // Arrange
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    const fakeEvent = { component: { disabled: false } }
-    const sysStub = { data: { quantity: 1 } }
-
-    // Act
-    component.onSysSelContentReady(fakeEvent, sysStub);
-
-    // Assert
-    expect(fakeEvent.component.disabled).toBeTruthy();
-  })
 
   it('setDrawMode() should focus', fakeAsync(() => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    component.tickSheetDataGrid = { instance: { focus() { }, getCellElement() { } } }
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { }, focus() { }, getCellElement() { } } };
     const focusSpy1 = spyOn(component.tickSheetDataGrid.instance, 'focus');
-    component.tbQuantity = { instance: { focus() { } } }
+    component.tbQuantity = { instance: { focus() { } } };
     const focusSpy2 = spyOn(component.tbQuantity.instance, 'focus');
 
     // Act
@@ -1800,14 +1890,14 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(focusSpy1).toHaveBeenCalled();
     expect(focusSpy2).toHaveBeenCalled();
-  }))
+  }));
 
   it('addItem() should emit true and focus', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     component.activeAuditTrail = [{}, {}];
-    component.tickSheetDataGrid = { instance: { addRow() { }, focus() { }, getCellElement() { } } };
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { }, focus() { }, getCellElement() { }, addRow() { } } };
     component.editIndex = -1;
     const fakeEvent = { stopPropagation() { } };
     const addSpy = spyOn(component.tickSheetDataGrid.instance, 'addRow');
@@ -1830,16 +1920,20 @@ describe('TakeoffTicksheetComponent', () => {
   it('startRun() should set isAddition and saveData() and emit to canvas', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const component = fixture.componentInstance;
     component.tickSheetDataGrid = {
       instance: {
+        height: 0, scrolling: undefined, columnOption: () => { },
         getController(s: string) {
           return {
-            validate(b: boolean) { return true }
-          }
+            validate(b: boolean) {
+              return true;
+            }
+          };
         }
       }
-    }
+    };
     component.appendExistingTakeoff = true;
     const mockData = {
       data: {
@@ -1847,7 +1941,7 @@ describe('TakeoffTicksheetComponent', () => {
         isAddition: false,
         quantity: 1
       }
-    }
+    };
     const controllerSpy = spyOn(component.tickSheetDataGrid.instance, 'getController').and.callThrough();
     const saveSpy = spyOn(component, 'saveData').and.callFake(() => { });
     const emitSpy = spyOn(component.takeoffTicksheetCanvasEvent, 'emit');
@@ -1862,15 +1956,16 @@ describe('TakeoffTicksheetComponent', () => {
     expect(emitSpy).toHaveBeenCalled();
     expect(mockData.data.isValid).toBeTruthy();
     expect(mockData.data.isAddition).toBeTruthy();
-  })
+  });
 
   it('onCellPrepared() should set isValid', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const fakeEvent = {
       data: { isValid: false }
-    }
+    };
     const validSpy = spyOn(component, 'isValidRecord').and.returnValue(true);
 
     // Act
@@ -1880,15 +1975,16 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(validSpy).toHaveBeenCalled();
     expect(fakeEvent.data.isValid).toBeTruthy();
-  })
+  });
 
   it('onKeyDown() should call cancelEdit()', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const fakeEvent = {
       event: { key: 'Escape' }
-    }
+    };
     const cancelSpy = spyOn(component, 'cancelEdit').and.callFake(() => { });
 
     // Act
@@ -1897,23 +1993,27 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(cancelSpy).toHaveBeenCalled();
-  })
+  });
 
   it('endRun() should validate, save, and emit', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const component = fixture.componentInstance;
     component.isEditing = true;
     component.tickSheetDataGrid = {
       instance: {
+        height: 0, scrolling: undefined, columnOption: () => { },
         getController(s: string) {
           return {
-            validate(b: boolean) { return true }
-          }
+            validate(b: boolean) {
+              return true;
+            }
+          };
         },
         saveEditData() { }
       }
-    }
+    };
     component.activeRun = [];
     const controllerSpy = spyOn(component.tickSheetDataGrid.instance, 'getController').and.callThrough();
     const rowValidSpy = spyOn(component, 'checkRowIsValid').and.returnValue(true);
@@ -1932,21 +2032,25 @@ describe('TakeoffTicksheetComponent', () => {
     expect(canvasEmitSpy).toHaveBeenCalled();
     expect(editEmitSpy).toHaveBeenCalled();
     expect(component.isEditing).toBeFalsy();
-  })
+  });
 
   it('endRunSkipSave() should emit to canvas', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const component = fixture.componentInstance;
     component.tickSheetDataGrid = {
       instance: {
+        height: 0, scrolling: undefined, columnOption: () => { },
         getController(s: string) {
           return {
-            validate(b: boolean) { return true }
-          }
+            validate(b: boolean) {
+              return true;
+            }
+          };
         }
       }
-    }
+    };
     const controllerSpy = spyOn(component.tickSheetDataGrid.instance, 'getController').and.callThrough();
     const emitSpy = spyOn(component.takeoffTicksheetCanvasEvent, 'emit');
 
@@ -1957,12 +2061,13 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(controllerSpy).toHaveBeenCalled();
     expect(emitSpy).toHaveBeenCalled();
-  })
+  });
 
   it('cancelRun() should emit to canvas', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const emitSpy = spyOn(component.takeoffTicksheetCanvasEvent, 'emit');
 
     // Act
@@ -1971,16 +2076,15 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(emitSpy).toHaveBeenCalled();
-  })
+  });
 
   describe('checkRowIsValid()', () => {
-
     it('should return true if row is valid', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       const rows = [{ data: { quantity: undefined } }, { data: { quantity: 2 } }];
-      component.tickSheetDataGrid = { instance: { getVisibleRows() { return rows } } }
+      component.tickSheetDataGrid = { instance: { height: 0, scrolling: undefined, columnOption: () => { }, getVisibleRows() { return rows } } }
       const rowIndex = 1;
       const rowSpy = spyOn(component.tickSheetDataGrid.instance, 'getVisibleRows').and.callThrough();
 
@@ -1991,14 +2095,14 @@ describe('TakeoffTicksheetComponent', () => {
       // Assert
       expect(result).toBeTruthy();
       expect(rowSpy).toHaveBeenCalled();
-    })
+    });
 
     it('should return false if row has no quantity', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       const rows = [{ data: { quantity: undefined } }, { data: { quantity: undefined } }];
-      component.tickSheetDataGrid = { instance: { getVisibleRows: () => rows } }
+      component.tickSheetDataGrid = { height: 0, scrolling: undefined, columnOption: () => { }, instance: { getVisibleRows: () => rows } }
       const rowIndex = 1;
       const rowSpy = spyOn(component.tickSheetDataGrid.instance, 'getVisibleRows').and.callThrough();
 
@@ -2010,7 +2114,6 @@ describe('TakeoffTicksheetComponent', () => {
       expect(result).toBeFalsy();
       expect(rowSpy).toHaveBeenCalled();
     })
-
   })
 
   it('saveData() should emit and set values', () => {
@@ -2019,7 +2122,7 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
     component.isEditing = true;
     component.editIndex = 42;
-    component.tickSheetDataGrid = { instance: { saveEditData() { } } }
+    component.tickSheetDataGrid = { instance: { height: 0, scrolling: undefined, columnOption: () => { }, saveEditData() { } } }
     const saveEditSpy = spyOn(component.tickSheetDataGrid.instance, 'saveEditData').and.callFake(() => { });
     const emitSpy = spyOn(component.currentlyEditingTicksheet, 'emit');
 
@@ -2029,10 +2132,10 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(saveEditSpy).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith(false)
+    expect(emitSpy).toHaveBeenCalledWith(false);
     expect(component.isEditing).toBeFalsy();
     expect(component.editIndex).toEqual(-1);
-  })
+  });
 
   it('deleteRow() should call instance.deleteRow() and emit', () => {
     // Arrange
@@ -2049,7 +2152,7 @@ describe('TakeoffTicksheetComponent', () => {
       data: { id: 'abc123', takeoffId: 'xyz' },
       row: { rowIndex: 1 }
     }
-    component.tickSheetDataGrid = { instance: { deleteRow() { } } }
+    component.tickSheetDataGrid = { instance: { height: 0, scrolling: undefined, columnOption: () => { }, deleteRow() { } } }
     const deleteRowSpy = spyOn(component.tickSheetDataGrid.instance, 'deleteRow');
     const editEmitSpy = spyOn(component.currentlyEditingTicksheet, 'emit');
 
@@ -2063,14 +2166,14 @@ describe('TakeoffTicksheetComponent', () => {
     expect(facadeSpy).toHaveBeenCalled();
     expect(component.isEditing).toBeFalsy();
     expect(component.editIndex).toEqual(-1);
-  })
+  });
 
   it('deleteSelectedRow() should call deleteRow()', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     const rows = [{ row: { rowIndex: 0 }, rowIndex: 0 }, { row: { rowIndex: 1 }, rowIndex: 1 }];
-    component.tickSheetDataGrid = { instance: { getVisibleRows: () => rows } }
+    component.tickSheetDataGrid = { instance: { height: 0, scrolling: undefined, columnOption: () => { }, getVisibleRows: () => rows } }
     component.editIndex = 1;
     const rowSpy = spyOn(component.tickSheetDataGrid.instance, 'getVisibleRows').and.callThrough();
     const deleteSpy = spyOn(component, 'deleteRow').and.callFake(() => { });
@@ -2082,14 +2185,14 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(deleteSpy).toHaveBeenCalled();
     expect(rowSpy).toHaveBeenCalled();
-  })
+  });
 
   describe('cancelEdit()', () => {
-
     it('should call deleteInvalidRow()', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       component.addCustomSizeVisible = false;
       component.searchItemStatus = false;
       component.pendingRunTakeoffId = 42;
@@ -2110,12 +2213,13 @@ describe('TakeoffTicksheetComponent', () => {
       expect(editEmitSpy).toHaveBeenCalledWith(false);
       expect(component.isEditing).toBeFalsy();
       expect(component.editIndex).toEqual(-1);
-    })
+    });
 
     it('should call cancelEditData()', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       component.addCustomSizeVisible = false;
       component.searchItemStatus = false;
       component.pendingRunTakeoffId = null;
@@ -2136,13 +2240,13 @@ describe('TakeoffTicksheetComponent', () => {
       expect(component.isEditing).toBeFalsy();
       expect(component.editIndex).toEqual(-1);
     })
-
   })
 
   it('deleteInvalidRow() should call deleteRow()', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const rowIndex = 1;
     const id = 1;
     const takeOffId = 1;
@@ -2154,14 +2258,76 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(deleteSpy).toHaveBeenCalled();
-  })
+  });
+
+
+  describe('getPricePerValue()', () => {
+
+    it('should return a value if CH||UK and Mechanical||Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {priceUnit: "other"};
+
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("other");
+    });
+
+    it('should return a value if CA||US and Mechanical and type is count', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {type:"count"};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("E");
+    });
+
+    it('should return a value if CA||US and Mechanical and type is length', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {type:"length"};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("Ft");
+    });
+
+    // TODO: result values must be added once Topaz is in place
+    it('should return a value if CA||US and Electrical', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+      const mockRowData = {};
+      
+      fixture.detectChanges();
+      const result = component.getPricePerValue(mockRowData);
+  
+      expect(result).toEqual("");
+    });
+
+  });
 
   describe('onRowUpdating()', () => {
-
     it('should set newData values and call functions', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const fakeEvent = {
         oldData: { fittingEntryId: undefined, itemId: 'b', sizeId: 2, unitPrice: 3, unitLabor: 4 },
         newData: { fittingEntryId: 'c', itemId: 'd', sizeId: <any>{ previousValue: 5 }, unitPrice: 6, unitLabor: 7 }
@@ -2193,6 +2359,7 @@ describe('TakeoffTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const fakeEvent = {};
       const updateSpy = spyOn(component, 'updateRecord').and.callFake(() => { });
 
@@ -2203,13 +2370,13 @@ describe('TakeoffTicksheetComponent', () => {
       // Assert
       expect(updateSpy).toHaveBeenCalled();
     });
-
   });
 
   it('updateRecord() should call getItemById() and saveRecord()', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const mockRecord = { itemName: 'a', itemId: 'b' };
     takeOffPartStub.itemName = 'c';
     const getSpy = spyOn(component, 'getItemById').and.callFake(() => takeOffPartStub);
@@ -2223,12 +2390,13 @@ describe('TakeoffTicksheetComponent', () => {
     expect(getSpy).toHaveBeenCalled();
     expect(saveSpy).toHaveBeenCalled();
     expect(mockRecord.itemName).toEqual('c');
-  })
+  });
 
   it('consolidateChanges() combine data and return', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const oldData = { prop2: 'b', prop3: 'c' };
     const newData = { prop1: 'a' };
 
@@ -2240,14 +2408,14 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result.prop1).toEqual('a');
     expect(result.prop2).toEqual('b');
     expect(result.prop3).toEqual('c');
-  })
+  });
 
   describe('isValidRecord()', () => {
-
     it('should return true if record has all attributes', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const mockRecord = {
         picklistId: 'a',
         itemId: 'b',
@@ -2263,12 +2431,13 @@ describe('TakeoffTicksheetComponent', () => {
 
       // Assert
       expect(result).toBeTruthy();
-    })
+    });
 
     it('should return false if record is missing attributes', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const mockRecord = { sizeId: 'c' };
 
       // Act
@@ -2277,12 +2446,13 @@ describe('TakeoffTicksheetComponent', () => {
 
       // Assert
       expect(result).toBeFalsy();
-    })
+    });
 
     it('should return false if sizeId is not a string', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const mockRecord = {
         picklistId: 'a',
         itemId: 'b',
@@ -2298,12 +2468,13 @@ describe('TakeoffTicksheetComponent', () => {
 
       // Assert
       expect(result).toBeFalsy();
-    })
+    });
 
     it('should return false if record itself is falsy', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
+      component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       const mockRecord = undefined;
 
       // Act
@@ -2313,13 +2484,13 @@ describe('TakeoffTicksheetComponent', () => {
       // Assert
       expect(result).toBeFalsy();
     })
-
   })
 
   it('onQuantityChanged() should call setValue()', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const data = { setValue: () => { } };
     const data2 = { foo: 'bar' };
     const setSpy = spyOn(data, 'setValue');
@@ -2330,12 +2501,13 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(setSpy).toHaveBeenCalledWith(data2);
-  })
+  });
 
   it('showCreateNewSize() should set values', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.customSizeItem = undefined;
     component.addCustomSizeVisible = false;
 
@@ -2346,12 +2518,13 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(component.customSizeItem).toBeDefined();
     expect(component.addCustomSizeVisible).toBeTruthy();
-  })
+  });
 
   it('getItemById() should return the matching target', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const itemId = 'c';
     const mock1 = { ...takeOffPartStub, fittingEntryId: 'c', shortDescription: 'match' };
     const mock2 = { ...takeOffPartStub, fittingEntryId: 'd' };
@@ -2364,18 +2537,20 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(result.fittingEntryId).toEqual('c');
     expect(result.shortDescription).toEqual('match');
-  })
+  });
 
   it('onCreateJobItem() should create and set status', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const item: CreateJobItemModel = {
       estimateId: '',
       picklistId: '',
       itemName: '',
       size: '',
       shortDescription: '',
+      catalogueNumber: ''
     };
     const contentServiceStub = TestBed.get(ContentDataService);
     const pickListFacadeStub = TestBed.get(PicklistsFacade);
@@ -2389,12 +2564,13 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(setJobSpy).toHaveBeenCalled();
     expect(createSpy).toHaveBeenCalled();
-  })
+  });
 
   it('onCancelJobItem() should set job item status', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const contentServiceStub = TestBed.get(ContentDataService);
     const setJobSpy = spyOn(contentServiceStub, 'setJobItemStatus');
 
@@ -2404,12 +2580,13 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(setJobSpy).toHaveBeenCalled();
-  })
+  });
 
   it('addTag() should return an object with name and tag properties', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const name = 'aaa';
 
     // Act
@@ -2419,12 +2596,13 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(result.name).toEqual('aaa');
     expect(result.tag).toBeTruthy();
-  })
+  });
 
   it('addTagSize() should return an object with name and tag properties', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const name = 'aaa';
 
     // Act
@@ -2434,12 +2612,13 @@ describe('TakeoffTicksheetComponent', () => {
     // Assert
     expect(result.name).toEqual('aaa');
     expect(result.tag).toBeTruthy();
-  })
+  });
 
   it('itemSearchEnterClick() should call click() on the createNew div', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
     document.getElementsByClassName = jasmine.createSpy().and.returnValue(emptyNgOptionCollection);
     const createItemDiv = document.createElement('div');
@@ -2454,12 +2633,13 @@ describe('TakeoffTicksheetComponent', () => {
     expect(document.getElementsByClassName).toHaveBeenCalled();
     expect(document.getElementById).toHaveBeenCalled();
     expect(createItemDiv.click).toHaveBeenCalled();
-  })
+  });
 
   it('sizeSearchEnterClick() should call click() on the createNew div', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const emptyNgOptionCollection: HTMLCollectionOf<Element> = document.createDocumentFragment().children;
     document.getElementsByClassName = jasmine.createSpy().and.returnValue(emptyNgOptionCollection);
     const createItemDiv = document.createElement('div');
@@ -2474,12 +2654,13 @@ describe('TakeoffTicksheetComponent', () => {
     expect(document.getElementsByClassName).toHaveBeenCalled();
     expect(document.getElementById).toHaveBeenCalled();
     expect(createItemDiv.click).toHaveBeenCalled();
-  })
+  });
 
   it('onCreateCustomSize() should call addCustomSize() and emit', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     component.addCustomSizeVisible = true;
     const sizeData: CustomSizeData = { laborHours: 2, unitPrice: 3, itemId: 'a', size: 'b' };
     const pickListFacadeStub = TestBed.get(PicklistsFacade);
@@ -2487,23 +2668,24 @@ describe('TakeoffTicksheetComponent', () => {
     const emitSpy = spyOn(component.loadingEvent, 'emit');
 
     // Act
-    component.onCreateCustomSize(sizeData)
+    component.onCreateCustomSize(sizeData);
     fixture.detectChanges();
 
     // Assert
     expect(addSpy).toHaveBeenCalled();
     expect(emitSpy).toHaveBeenCalledWith(false);
     expect(component.addCustomSizeVisible).toBeFalsy();
-  })
+  });
 
   it('isManuallyChanged() should return the ManuallyChanged value', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
+    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
     const mockCell = {
       data: { '42ManuallyChanged': 'foobar' },
       column: { dataField: 42 }
-    }
+    };
 
     // Act
     const result = component.isManuallyChanged(mockCell);
@@ -2511,15 +2693,15 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(result).toEqual('foobar');
-  })
+  });
 
   describe('Content Search', () => {
-
     it('should display the new content search when the feature flag is enabled', () => {
       const ticksheetStateService = TestBed.get(StateService) as StateService;
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
 
       const newSearchPopup = fixture.debugElement.nativeElement.querySelector('#contentSearchNewModal');
@@ -2532,28 +2714,30 @@ describe('TakeoffTicksheetComponent', () => {
 
       // Act
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
 
       // Assert
       const existingSearchPopup = fixture.debugElement.nativeElement.querySelector('#contentSearchExistingModal');
       expect(existingSearchPopup).toBeTruthy();
     });
-    
+
     it('should NOT be configured to search any content when the feature flag is disabled', () => {
       const ticksheetStateService = TestBed.get(StateService) as StateService;
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
       const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
       contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
-      
+
       // Act
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
-      
+
       // Assert
       expect(contentSearchService.addContentProvider).not.toHaveBeenCalled();
     });
-  
+
     it('should be configured to search Mock content by default', () => {
       const ticksheetStateService = TestBed.get(StateService) as StateService;
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
@@ -2562,11 +2746,12 @@ describe('TakeoffTicksheetComponent', () => {
       contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
 
       const mockContentProviderConfig = TestBed.get(MockContentProviderConfig) as MockContentProviderConfig;
-  
+
       // Act
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
       fixture.detectChanges();
-      
+
       // Assert
       expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(mockContentProviderConfig);
     });
@@ -2580,11 +2765,133 @@ describe('TakeoffTicksheetComponent', () => {
       contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
 
       const luckinsProviderConfig = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
-  
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+      fixture.detectChanges();
+
+      expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(luckinsProviderConfig);
+    });
+
+    it('should set search item status false when click content search cancel button', () => {
+      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.isSearchVisible$ = of(true);
+      fixture.detectChanges();
+
+      const btnCancel = fixture.debugElement.query(By.css('#contentSearchNewModal')).query(By.css('#btnCancel'))
+        .nativeElement;
+      btnCancel.click();
+      fixture.detectChanges();
+
+      expect(contentDataService.setSearchItemStatus).toHaveBeenCalledWith(false);
+    });
+
+    it('should remove content search component when search visible is false', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      component.isSearchVisible$ = of(false);
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement
+        .query(By.css('#contentSearchNewModal'))
+        .injector.get(DxPopupTestDoubleComponent);
+      expect(popup.visible).toBeFalsy();
+
+      const contentSearch = fixture.debugElement
+        .query(By.css('#contentSearchNewModal'))
+        .query(By.directive(MepContentSearchTestDoubleComponent));
+      expect(contentSearch).toBeNull();
+    });
+
+    it('should customize the the content search add button text for takeoff', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
+
+      const translocoService = TestBed.get(TranslocoService) as TranslocoService;
+      translocoService.translateObject = () => <any>'customized-text';
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const expectedOptions  = new ContentSearchOptions();
+      expectedOptions.actions.addSearchItem.text = 'customized-text';
+      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
+    });
+
+    it('should add the item to the picklist when the user has added an item from content search', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+      contentDataService.setItemEntryId = jasmine.createSpy('setItemEntryId'); 
+
+      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+      
+      const addSubject = new Subject();
+      spyOnProperty(contentSearchService, 'events').and.returnValue( { searchItemAdded$: addSubject.asObservable() });
+
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
-  
-      expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(luckinsProviderConfig);
-    })
+
+      // Act
+      addSubject.next({ id: '1'});
+
+      // Assert
+      expect(contentDataService.setItemEntryId).toHaveBeenCalledWith('1');
+    });
+  });
+
+  it('should hide sizeId column when isCHLicense is true', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+  it('should not hide sizeId column when isCHLicense is false', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+  it('should display catalogueNumber column when isEUContent is true', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCHLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('catalogueNumber', 'visible', true);
   });
 });

@@ -12,6 +12,7 @@
     <div class="grid-container" *transloco="let t; read:'summary.grid'">
       <dx-data-grid id="priced-items-grid" #pricedItemsGrid [dataSource]="dataSource$ | async" showRowLines="true"
         [showBorders]="true" [allowColumnReordering]="true" [allowColumnResizing]="true"
+        noDataText="{{ t('noData') }}"
         (onExporting)="onExporting($event)" (onExported)="onExported($event)" (onRowExpanding)="onRowExpanding($event)"
         (onRowCollapsing)="onRowCollapsing($event)" (onContentReady)="onContentReady($event)"
         (onOptionChanged)="onOptionChanged($event)" (onRowPrepared)="onRowPrepared($event)"
@@ -60,7 +61,7 @@
 
         <!-- By default enabled is false. https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/Configuration/export/#enabled.-->
         <!-- If dont need default export icon. We may remove the property or otherwise set isExportButtonEnabled to false -->
-        <dxo-export id="priced-items-grid-export" #pricedItemsGridExport [enabled]="isExportButtonEnabled" [customizeExcelCell]="customizeExcelCell"></dxo-export>
+        <dxo-export id="priced-items-grid-export" [enabled]="isExportButtonEnabled" [customizeExcelCell]="customizeExcelCell"></dxo-export>
 
         <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false" [width]="40"></dxi-column>
 
@@ -79,7 +80,13 @@
         <dxi-column dataField="itemType" caption="{{ t('itemType') }}" headerCellTemplate="defaultHeaderCell"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto"
           [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue"
-          [sortIndex]="0" sortOrder="asc" [allowSorting]="true" [visible] = "!(isCHLicense$ | async)">
+          [sortIndex]="0" sortOrder="asc" [allowSorting]="true" class="item-type" [visible] = "!(isCHLicense$ | async)">
+        </dxi-column>
+
+        <dxi-column dataField="catalogueNumber" caption="{{ t('catalogueNumber') }}"
+          headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto" [allowEditing]="false" [allowGrouping]="false"
+          class="catalogueNumber" [visible] = "(isEUContent$ | async)">
         </dxi-column>
 
         <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"
@@ -91,7 +98,7 @@
         <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120"
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
-          calculateSortValue="sortableSize" [visible] = "!(isCHLicense$ | async)">
+          calculateSortValue="sortableSize" class="size" [visible] = "!(isCHLicense$ | async)">
         </dxi-column>
 
         <dxi-column dataField="manufacturer" caption="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell"
@@ -100,7 +107,7 @@
         </dxi-column>
 
         <dxi-column dataField="vendor" caption="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell"
-          groupCellTemplate="vendorQuoteGroupHeaderCell" [minWidth]="150" [width]="150"
+          groupCellTemplate="vendorQuoteGroupHeaderCell" [minWidth]="70" [width]="70"
           [allowEditing]="allowEditing$ | async" [cssClass]="'vendor-column'" [groupIndex]="undefined"
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions"
           cellTemplate="defaultCellNoBold">
@@ -144,6 +151,11 @@
           <dxi-validation-rule type="range" min="0.00" max="99999.00" message="{{ ts('netPrice') }}">
           </dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
+        </dxi-column>
+
+        <dxi-column name="pricePer" caption="{{ t('pricePer') }}"  [allowSorting]="true"
+          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="80" width="80"
+          [allowEditing]="false" [calculateCellValue]="getPricePerValue">
         </dxi-column>
 
         <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell"

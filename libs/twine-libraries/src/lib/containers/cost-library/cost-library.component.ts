@@ -12,7 +12,7 @@ import { CostCenter as CostCenterVM } from 'libs/twine-libraries/src/lib/models/
 import { CostType as CostTypeVM } from 'libs/twine-libraries/src/lib/models/viewmodel/costtype';
 import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
-import { WbsTypeDto } from "@hcworkspace/twine-persist"
+import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/twine-persist"
 import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsTypeService } from '@hcworkspace/twine-persist';
@@ -101,7 +101,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
         this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
         this.costTypeService.getAllCostTypes(),
-        this.unitService.get<UnitDto[]>()
+        this.unitService.getUnitsMetaData()
       ])
       .pipe(
         catchError(error => {
@@ -111,7 +111,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       )
       .subscribe(
         ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) => {
-          const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
+          const systemWbsTypes = systemWbsTypeDtos
+            .filter(wt => wt.wbsTypeClient == WbsTypeClients.system)
+            .map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
           WbsTypeVM.buildHierarchy(systemWbsTypes);
 
           const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
@@ -119,7 +121,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
           const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-          instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
+          instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units.uom);
           this.itemsContainerComponent.libraryLoaded(instance.library);
           this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
           instance.setBreadcrumbs(instance.library.name);
@@ -671,8 +673,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   private updateItemCostTypesForFilter(initSource: boolean = true) {
-    // Uncomment WHEN needed
-    //this.library.updateItemCostTypes();
+    this.library.updateItemCostTypes();
 
     // Use library's cost types that are used by its items (costs)
     this.costTypesWithNone = [];
@@ -766,6 +767,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
       if (filter) {
         filter.text = values[ItemFieldNames.code];
+      } else {
+        this.dataItemCode.source = this.existingItems;
       }
     } else if (fieldName == ItemFieldNames.costTypes) {
       this.updateItemCostTypesForFilter();
