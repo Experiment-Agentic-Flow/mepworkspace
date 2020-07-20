@@ -22,7 +22,7 @@
           [selectedValue]="costType.costTypeTemplate ? costType.costTypeTemplate.id : undefined"
           (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
           placeholder="{{tl('costTypePlaceHolder')}}" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
-          iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut()"
+          iconSize="24px" fontSize="14px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut()"
           isCssNoBorder="true" [isBubbleErrorToolTip]="true">
         </bs-combo-box>
       </div>

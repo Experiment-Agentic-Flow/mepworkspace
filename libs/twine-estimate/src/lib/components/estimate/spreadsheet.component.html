@@ -49,9 +49,9 @@
     </ng-template>
 
     <!-- Grid cells -->
-    <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
+    <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell"  [autoSizeRows]="false">
       <div class="row" [id]="'cell' + column.fieldName">
-        <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate', 'text-display']"
+        <div [ngClass]="['col', 'cellText', 'centerVertical']"
           [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}"
           (mousedown)="clickCell($event, cell)"
           (dblclick)="dblClickCell($event, cell)" [title]="getFormattedGridText(cell.row, column)">
