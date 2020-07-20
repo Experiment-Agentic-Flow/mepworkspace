@@ -90,7 +90,6 @@ describe('ActionPanelComponent', () => {
         addSearchItem: { text: 'custom-action-text' },
         createNewItem: { isVisible: false }      
       };
-      //fixture.componentInstance.actionOptions.addSearchItem = { text:  };
       fixture.detectChanges();
 
       const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
@@ -119,8 +118,36 @@ describe('ActionPanelComponent', () => {
   });
 
   describe('Create new item', () => {
-    it('should emit the action', () => {
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    it('should display the action when configured to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      const subject = fixture.componentInstance;
+      fixture.componentInstance.actionOptions = {
+        addSearchItem: { text: undefined },
+        createNewItem: { isVisible: true }      
+      };
+
+      fixture.detectChanges();
+
+      const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item'));
+      
+      expect(createNewItemButton).toBeTruthy();
+    });
+
+    it('should NOT display the action when configured not to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      fixture.componentInstance.actionOptions = {
+        addSearchItem: { text: undefined },
+        createNewItem: { isVisible: false }      
+      };
+
+      fixture.detectChanges();
+
+      const createNewItemButton = fixture.debugElement.query(By.css('#create-new-item'));
+      
+      expect(createNewItemButton).toBeFalsy();
+    });
+
+    it('should emit the action was clicked', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
       fixture.componentInstance.actionOptions = {
