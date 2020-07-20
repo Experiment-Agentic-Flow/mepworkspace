@@ -151,20 +151,17 @@ describe('MepcustomerGuard', () => {
     spyOn(testFacade, 'selectCurrentCustomer').withArgs(customer).and.callFake(() => { });
 
     const expected$ = hot('-d', { d: true });
-    expect(gguard.validateCustomer()).toBeObservable();
+    expect(gguard.validateCustomer()).toBeObservable(expected$);
   });
 
   it('should validate on one customer 3', async () => {
     const testFacade = TestBed.get(MepLicenseApi);
-    spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('e', { e: 1 }));
-    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('m', { m: null }));
-    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('p', { p: [customer] }));
-    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('b', { b: true }));
-    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('k', { k: null }));
-    spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('b', { b: false }));
-
-    spyOn(testFacade, 'selectCustomer').withArgs(customer).and.callFake(() => { });
-    spyOn(testFacade, 'selectCurrentCustomer').withArgs(customer).and.callFake(() => { });
+    spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('ee', { e: 1 }));
+    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', { m: null }));
+    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('pp', { p: [customer] }));
+    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', { b: true }));
+    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: null }));
+    spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('cc', { c: false }));
 
     const expected$ = hot('-d', { d: true });
 
@@ -180,11 +177,11 @@ describe('MepcustomerGuard', () => {
     spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', { k: null }));
     spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue(hot('bb', { b: false }));
 
-    spyOn(testFacade, 'selectCustomer').and.callFake(() => { });
+    const selectCustomerSpy = spyOn(testFacade, 'selectCustomer');
+    const expected$ = hot('-d', { d: true });
 
-
-    const res = await gguard.validateCustomer();
-    expect(res).toBeTruthy();
+    expect(gguard.validateCustomer()).toBeObservable(expected$);
+    expect(selectCustomerSpy).toHaveBeenCalledWith(customer);
   });
 
   it('canActivate should call wait for claim', async () => {
@@ -255,9 +252,9 @@ describe('MepcustomerGuard', () => {
     spyOn(gguard, 'validateCustomer').and.returnValue(hot('-x', { x: false }));
     spyOn(gguard, 'buildTree')
       .withArgs('customers')
-      .and.returnValue(hot('l', { l: true }));
+      .and.returnValue(hot('-d', { d: true }));
 
-    const expected$ = hot('-d)', { d: true });
+    const expected$ = hot('-d', { d: true });
     expect(gguard.isValid()).toBeObservable(expected$);
 
   });
