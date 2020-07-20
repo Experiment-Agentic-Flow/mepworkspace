@@ -36,7 +36,7 @@
       <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="estimatesLoaded">
           <div id="estimate-row" class="est-row centerVertical" *ngFor="let est of estimates | nonDeleted" tabindex="0">
             <!-- TODO: Use a unique estimate icon-->
-            <div style="width: 52px; text-align: center; font-size: 24px; height: 56px" class="centerVertical"
+            <div style="width: 52px; text-align: center; font-size: 24px; height: 100%" class="centerVertical"
               (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
               <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
             </div>
