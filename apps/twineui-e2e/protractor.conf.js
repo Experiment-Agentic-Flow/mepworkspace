@@ -247,6 +247,12 @@ exports.config = {
         // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec5-duplicate-current-view-modal-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec6-blank-view-name-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec7-view-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec8-view-name-duplicate-check-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec9-duplicate-view-name-check-miscellaneous.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec10-duplicated-view-changes-should-not-get-reflected-in-orginal-view.e2e-spec.ts',
 
         /***************************** Views *****************************/
 
@@ -254,7 +260,7 @@ exports.config = {
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
-        './src/**/specs/views/spec5-twine-view-default-sort-group-by-test.e2e-spec.ts'
+        // './src/**/specs/views/spec5-twine-view-default-sort-group-by-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
