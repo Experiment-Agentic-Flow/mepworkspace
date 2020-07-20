@@ -1,1 +1,15 @@
-<p>single-option-list works!</p>
+<div class="single-option-list">
+  <div class="property-label">{{ label }}</div>
+  <div class="property-container">
+    <div
+      class="list-item"
+      *ngFor="let object of systemObjects; let i = index"
+      (click)="onSelect(object, i)"
+      [ngClass]="{ selected: isSelected(i) }"
+    >
+      <div class="item-property" *ngFor="let property of systemProperties">
+        {{ object[property] }}
+      </div>
+    </div>
+  </div>
+</div>
