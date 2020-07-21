@@ -107,7 +107,7 @@ describe('GroupSortPanelComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('restrictSidePanelClosing',()=>{
+  it('on Focus Out of panel',()=>{
     let spy = spyOn(component.keepSidePanelOpen,'emit');
     component.onFocusOut({} as FocusEvent);
     expect(spy).toHaveBeenCalled();
