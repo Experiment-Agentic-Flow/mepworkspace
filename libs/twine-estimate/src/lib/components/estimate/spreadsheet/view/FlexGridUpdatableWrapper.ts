@@ -81,6 +81,16 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     }
                 });
 
+             _flexGrid.hostElement.addEventListener("keydown", (e) => {
+                let column = this._columns[_flexGrid.selection.col];
+                if (column != undefined && column.dataType == DataType.Number) {    
+                    let key = Number(e.key)
+                    if (e.key.length === 1 && e.key !== '.' && isNaN(key) && !e.ctrlKey ||  e.key === '.' ) {
+                        e.preventDefault();
+                        }
+                    }  
+                });
+                
             _flexGrid.beginningEdit.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     const column = this._columns[e.col];
