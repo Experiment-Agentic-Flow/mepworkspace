@@ -688,7 +688,7 @@
   "contentSearch": {
     "actionPanel": {
       "addSearchItem": "[Ajouter un point]",
-      "createNewItem": "Créer un nouvel élément",      
+      "createNewItem": "Créer un nouvel élément"
     },
     "cancelSearch": "Annuler",  
     "defaultComponents": {
