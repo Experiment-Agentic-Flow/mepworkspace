@@ -78,3 +78,4 @@ export * from './lib/components/estimate/spreadsheet/services/ViewInfoLoader';
 export * from './lib/components/estimate/spreadsheet-clipboard';
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/models/viewmodel/takeoffservice-estimateitem';
+export * from './lib/services/shared-estimate.service';
