@@ -10,7 +10,7 @@ import { Key } from '@grapecity/wijmo';
 
 import { ViewInfo, ViewInfoType, ViewInfoKeys , ViewOperationData} from "../estimate/spreadsheet/view/ViewInfo";
 import { ViewManagerComponent } from './view-manager.component';
-import { MoreKeys, TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { MoreKeys, TwineCommonModule, BsBaseItem } from '@hcworkspace/twine-libraries';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
@@ -77,8 +77,11 @@ describe(ViewManagerComponent.name, () => {
 
   it('Should shift focus on key up and down',() => {
     testNgOnChange();
+    component.onKeyUpItem({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
 
     component.onKeyUpItem({keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
+
+    document.activeElement.id = 'takeoff-list';
     component.onKeyUpItem({keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, component.visibleItems[0]);
 
     let element = getSectionTitle();
@@ -189,6 +192,81 @@ describe(ViewManagerComponent.name, () => {
     expect(component.visibleItems.length).toBe(3);
   });
 
+  it('onKeyDownSubMenu',()=>{
+    document.activeElement.id= "default";
+    component.onKeyDownSubMenu({ keyCode: Key.Down, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+    expect(document.activeElement.id != "").toBeTruthy();
+
+    document.activeElement.id= "duplicate";
+    component.onKeyDownSubMenu({ keyCode: Key.Up, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+    expect(document.activeElement.id != "").toBeTruthy();
+  })
+
+  it('onKeyDownManageView',()=>{
+    document.activeElement.id= "manage-view";
+    component.onKeyDownManageView({ keyCode: Key.Up, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+
+    document.activeElement.id= "default";
+    component.onKeyDownManageView({ keyCode: Key.Down, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+
+    document.activeElement.id= "manage-view";
+    component.onKeyDownManageView({ keyCode: Key.Down, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+    expect(document.activeElement.id).toBe('search-input');
+  })
+
+  it('onKeyDownSearch',()=>{
+    document.activeElement.id= "search-input";
+    component.isSearching=true;
+    component.onKeyDownSearch({ keyCode: Key.Down, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+    expect(document.activeElement.id != "").toBeTruthy();
+
+    component.onKeyDownSearch({ keyCode: Key.Up, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+    expect(document.activeElement.id).toBe('manage-view');
+
+    
+    // component.isSearching = false;
+    // component.onKeyDownSearch({ keyCode: Key.Down, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+    // expect(document.activeElement.id).toBe('takeoff-list');
+
+  })
+
+  it('toggleMenu',()=>{
+    testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
+
+    component.search.input = 'Hi';
+    component.toggleMenu();
+    expect(component.search.input).toBe('');
+  })
+
+  it('subMenuClicked',()=>{
+    let spy = spyOn(component.onSubItem,'emit');
+    component.subMenuClicked('');
+    expect(spy).toHaveBeenCalled();
+  })
+
+  it('itemClicked',()=>{
+    component.edited= true;
+    let spy= spyOn(component.promptSave, 'emit');
+    component.itemClicked({key:''} as BsBaseItem);
+    expect(spy).toHaveBeenCalled();
+
+    component.edited= false;
+    let spy1= spyOn(component.onItem, 'next');
+    component.itemClicked({key:''} as BsBaseItem);
+    expect(spy1).toHaveBeenCalled();
+  })
+
+  it('restrictDropDownClose',()=>{
+    let event= { stopPropagation:()=>{}} as MouseEvent;
+    let spy= spyOn(event,'stopPropagation');
+    component.restrictDropDownClose(event);
+    expect(spy).toHaveBeenCalled();
+
+  })
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
   /*it('onKeyUpSearch', () => {
     testNgOnChange();
     document.getElementById('search-input').focus();

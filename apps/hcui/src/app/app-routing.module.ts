@@ -2,14 +2,14 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
-import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
+import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { picklistRoutes } from '@hcworkspace/picklist';
-import { EstimatesGuard } from '@hcworkspace/estimates'
+import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';

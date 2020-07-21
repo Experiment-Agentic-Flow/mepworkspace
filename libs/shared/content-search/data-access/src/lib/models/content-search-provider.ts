@@ -1,6 +1,11 @@
-import { SearchParams } from './search-params';
+import { SearchParams, PagedSearchParams } from './search-params';
 import { Observable } from 'rxjs';
+import { PagedSearchResults } from './paged-search-results';
 
 export interface ContentSearchProvider {
-  runSearchQuery(searchParams: SearchParams): Observable<any[]>;
+  paginationMode: 'client' | 'server';
+  pageSize?: number;
+
+  runSearchQuery?: (searchParams: SearchParams) => Observable<any[]>;
+  runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;
 }

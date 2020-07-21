@@ -15,7 +15,7 @@ import { License } from '@hcworkspace/meplicense';
 import { LicenseLoaded, RequestInitialFeatureFlags } from './license.actions';
 import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
-import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
+import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';

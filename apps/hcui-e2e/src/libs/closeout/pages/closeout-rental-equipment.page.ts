@@ -1,9 +1,30 @@
-import { browser, by, element, protractor, ElementFinder } from 'protractor/built';
+import { browser, by, element, ElementFinder } from 'protractor/built';
+import { CommonGridsPage } from '../../common/pages/common-grids.page';
+import { formatNumber } from '@angular/common';
 
-export enum RentalEquipmentGridColumns {
+export class GridColumns {
+  static Description = "equipment";
+  static Quantity = "quantity";
+  static RateType = "rateType";
+  static RentalRate = "rentalRate";
+  static SubTotal = "initialTotal";
+  static Markup = "markup";
+  static Total = "adjustedTotal";
+}
+export enum UKGridColumns {
   Description = "equipment",
   Quantity = "quantity",
   RentalLength = "rentalLength",
+  RateType = "rateType",
+  RentalRate = "rentalRate",
+  SubTotal = "initialTotal",
+  Markup = "markup",
+  Total = "adjustedTotal",
+}
+export enum USGridColumns {
+  Description = "equipment",
+  Quantity = "quantity",
+  Duration = "rentalLength",
   RateType = "rateType",
   RentalRate = "rentalRate",
   SubTotal = "initialTotal",
@@ -12,6 +33,7 @@ export enum RentalEquipmentGridColumns {
   Markup = "markup",
   Total = "adjustedTotal",
 }
+
 export class CloseoutRentalEquipmentPage {
   addPrelimsButton = browser.element(by.id('btnAddEquipment'));
   newAddPrelimsDescription = browser.element(by.css('[aria-rowindex="1"]')).element(by.css('input[role="textbox"]'));
@@ -26,6 +48,9 @@ export class CloseoutRentalEquipmentPage {
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
   overheadsButton = element(by.id('btnNext'));
+
+  closeoutRentalEquipmentGrid = browser.element(by.id('gridRentalEquipment'));
+
   rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
   deleteEquipmentImage = browser.element(by.id('deleteEquipmentImage'));
@@ -33,75 +58,6 @@ export class CloseoutRentalEquipmentPage {
   overheadTitle = browser.element(by.css('[role="columnheader"][aria-label="Column Overhead"]'));
   taxTextBoxes = browser.element.all(by.css('[data-test-field="tax"]'));
   overheadTextBoxes = browser.element.all(by.css('[data-test-field="overhead"]'));
-
-  getDeleteEquipmentImage(rowNumber: number): ElementFinder {
-    return this.getRequiredRow(rowNumber).element(by.id('deleteEquipmentImage'));
-  }
-  getGridCell(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
-    return this.rentalEquipmentGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
-  }
-  getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRowsInGrid.get(rowNumber); }
-  getColumnIndex(column: RentalEquipmentGridColumns): number {
-    return Object.keys(RentalEquipmentGridColumns).map(key => RentalEquipmentGridColumns[key]).indexOf(column);
-  }
-  getGridInputBox(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
-    const columnNumber = this.getColumnIndex(column);
-    return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('input[class="dx-texteditor-input"]'));
-  }
-
-  async clickDeleteEquipmentImage(rowNumber: number): Promise<void> {
-    await this.getDeleteEquipmentImage(rowNumber).click();
-  }
-  async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
-    const allCellValues = [];
-    const keys = Object.keys(RentalEquipmentGridColumns);
-    for (let i = 0; i <= keys.length - 1; i++) {
-      const cellValue = await this.getGridCell(rowNumber, RentalEquipmentGridColumns[keys[i]]).getText();
-      allCellValues.push(cellValue);
-    }
-    return allCellValues;
-  }
-
-  async isGridInputBoxDisplayed(rowNumber: number, column: RentalEquipmentGridColumns): Promise<boolean> {
-    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
-  }
-
-  async getValueInGridCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<string> {
-    return await this.getGridCell(rowNumber, column).getText();
-  }
-
-  async enterNewValueInGridCell(rowNumber: number, column: RentalEquipmentGridColumns, value: string): Promise<void> {
-    const gridInputBoxDisplayed = await this.isGridInputBoxDisplayed(rowNumber, column);
-    if (gridInputBoxDisplayed === true) { } else {
-      await this.clickGridCell(rowNumber, column);
-    }
-    await this.getGridInputBox(rowNumber, column).sendKeys(value);
-  }
-
-  async tabToNextCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
-    await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.TAB);
-  }
-
-  async acceptNewGridValueUsingEnterKey(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
-    await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
-  }
-
-  async getNumberOfDataRows(): Promise<number> {
-    return await this.allDataRowsInGrid.count();
-  }
-
-  async clearGridCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
-    await this.clickGridCell(rowNumber, column);
-    await this.getGridInputBox(rowNumber, column).clear();
-  }
-
-  async clickGridCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
-    await this.getGridCell(rowNumber, column).click();
-  }
 
   async clickAddPrelimsButton(): Promise<void> {
     await this.addPrelimsButton.click();
@@ -161,29 +117,29 @@ export class CloseoutRentalEquipmentPage {
 
   async isTaxColumnTitleDisplayed(): Promise<boolean> {
     return this.taxTitle.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     })
   }
 
   async isOverheadColumnTitleDisplayed(): Promise<boolean> {
     return this.overheadTitle.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     })
   }
 
   async isTaxColumnTextboxesDisplayed(): Promise<number> {
     return this.taxTextBoxes.count().then((cnt) => {
-        return cnt;
+      return cnt;
     });
   }
 
   async isOverheadColumnTextboxesDisplayed(): Promise<number> {
     return this.overheadTextBoxes.count().then((cnt) => {
-        return cnt;
+      return cnt;
     });
   }
 

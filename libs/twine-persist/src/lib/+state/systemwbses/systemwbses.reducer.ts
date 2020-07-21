@@ -1,5 +1,5 @@
 import { SystemwbsesAction, SystemwbsesActionTypes } from './systemwbses.actions';
-import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
+import { WbsTypeDto, WbsTypeClients } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
@@ -21,13 +21,15 @@ export interface WbsTypeEntity {
   rootWorkBreakDownTypeId: string;
   wbsHierarchyId: string;
   isJobCostCategory: boolean;
-  wbses: WbsEntities;
-  lastModified: Date;
-  createdBy: string;
-  created: Date;
   isOnline: boolean;
-  lastModifiedBy: string;
   isDefault: boolean;
+  lastModified: Date;
+  lastModifiedBy: string;
+  created: Date;
+  createdBy: string;
+  wbses: WbsEntities;
+  wbsTypeClient: WbsTypeClients;
+  clientId: string;
 }
 
 export interface WbsEntity {
@@ -43,6 +45,8 @@ export interface WbsEntity {
   lastModifiedBy: string;
   createdBy: string;
   created: Date;
+  wbsTypeClient: WbsTypeClients;
+  clientId: string;
 }
 
 export interface WbsTypeEntities extends Array<WbsTypeEntity | WbsTypeDto> { }

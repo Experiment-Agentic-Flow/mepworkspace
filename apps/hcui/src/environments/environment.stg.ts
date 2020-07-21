@@ -1,8 +1,8 @@
-import { Product } from "@hcworkspace/data-models/estimate-models";
+import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
 
 export const environment = {
     isUnitTestEnvironment : false,
-    production : false,
+    production : true,
     showToasts: true,
     tpassUrl : "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl : "https://stg-hcui.trimbleplatform.ninja/login",
@@ -45,6 +45,7 @@ export const environment = {
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
       <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],
+    regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     luckinsURI : "https://stg-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",

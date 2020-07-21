@@ -7,7 +7,8 @@ import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, ContextSetting, SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { ContextSetting, SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
@@ -67,7 +68,8 @@ describe('SearchItemComponent', () => {
       delete: false,
       originalSeedSystemId: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {
@@ -90,7 +92,8 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }];
     subject.currentKey = 11;
     subject.manufacturers = [{
@@ -117,7 +120,8 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }
     subject.selectedPicklist = foo;
     const event = { 'rowType': 'data', 'key': 11,
@@ -146,7 +150,8 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }
     subject.selectedPicklist = foo;
     subject.allpicklists = [ foo ];

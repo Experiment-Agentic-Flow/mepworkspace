@@ -2,6 +2,18 @@ import { contentSearchQuery } from "./content-search.selectors";
 
 describe('content search selectors', () => {
 
+  describe('getIsSearching', () => {
+    it('should return the search in progress flag ', () => {
+      const storeState = {
+        contentSearch: {
+         isSearching: true
+        }
+      };
+      const result = contentSearchQuery.getIsSearching(storeState);
+      expect(result).toEqual(true)
+    })
+  });
+
   describe('getSearchTerm', () => {
     it('should return the current search term', () => {
       const storeState = {
@@ -18,11 +30,35 @@ describe('content search selectors', () => {
     it('should return a list of search results', () => {
       const storeState = {
         contentSearch: {
-         searchResults: ['search-result-1', 'search-result-2']
+         searchResults: [{ id: 'search-result-1'}, { id: 'search-result-2' }]
         }
       };
       const result = contentSearchQuery.getSearchResults(storeState);
-      expect(result).toEqual(['search-result-1', 'search-result-2']);
+      expect(result).toEqual([{ id: 'search-result-1'}, { id: 'search-result-2'}]);
+    })
+  });
+
+  describe('getSelectedSearchResults', () => {
+    it('should return a list of the selected search results', () => {
+      const storeState = {
+        contentSearch: {
+         searchResults: [{ id: 'search-result-1'}, { id: 'search-result-2' }, { id: 'search-result-3' }],
+         selectedSearchResultsKeys: ['search-result-2', 'search-result-3']
+        }
+      };
+      const result = contentSearchQuery.getSelectedSearchResults(storeState);
+      expect(result).toEqual([{ id: 'search-result-2'}, { id: 'search-result-3'}]);
+    })
+
+    it('should return an empty list of when there are no selected search results', () => {
+      const storeState = {
+        contentSearch: {
+         searchResults: [{ id: 'search-result-1'}, { id: 'search-result-2' }, { id: 'search-result-3' }],
+         selectedSearchResultsKeys: []
+        }
+      };
+      const result = contentSearchQuery.getSelectedSearchResults(storeState);
+      expect(result).toEqual([]);
     })
   });
 
@@ -49,4 +85,28 @@ describe('content search selectors', () => {
       expect(result).toEqual('providerid');
     })
   });
+
+  describe('getTotalCount', () => {
+    it('should return the total count of search results', () => {
+      const storeState = {
+        contentSearch: {
+          totalCount: 9
+        }
+      };
+      const result = contentSearchQuery.getTotalCount(storeState);
+      expect(result).toEqual(9);
+    })
+  })
+
+  describe('getPageNumber', () => {
+    it('should return the page number of search results paging', () => {
+      const storeState = {
+        contentSearch: {
+          pageNumber: 1
+        }
+      };
+      const result = contentSearchQuery.getPageNumber(storeState);
+      expect(result).toEqual(1);
+    })
+  })
 });

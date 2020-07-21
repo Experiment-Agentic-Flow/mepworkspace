@@ -5,17 +5,20 @@ import { AppComponent } from './app.component';
 import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { DataPersistence } from '@nrwl/nx';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
 import { ProductSetupService } from './services/product-setup.service';
 import * as specLocalization from 'devextreme/localization';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -42,6 +45,12 @@ describe('AppComponent', () => {
   let subject: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let routes: Routes;
+
+  const appSettingsConfig: ApplicationSettingsConfig = {
+    companySettingsURI: 'https://companyserviceTest',
+    applicationSettingsURI: 'https://applicationsettingsTest',
+    regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
+  };
 
   beforeEach(async(() => {
     routes = [
@@ -75,6 +84,14 @@ describe('AppComponent', () => {
         return of(null);
       }
     };
+    const appSettingsFacadeStub = {
+      region$: EMPTY,
+      get companySettings$() {
+        return of(<any>{ region: null });
+      },
+      saveCompanySettings(companySettings: any){}
+
+    };
     const productSetupStub: ProductSetupService = <any>{
       setFavicon() { },
       getHeaderIcon() { },
@@ -107,7 +124,9 @@ describe('AppComponent', () => {
         { provide: MepAuthConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: ProductSetupService, useFactory: () => productSetupStub }
+        { provide: ProductSetupService, useFactory: () => productSetupStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
       ]
     }).compileComponents();
   }));
@@ -126,6 +145,67 @@ describe('AppComponent', () => {
     subject = fixture.componentInstance;
     expect(subject).toBeTruthy();
   });
+
+  describe('Constructor', () => {
+
+    it('should call saveCompanySettings and set the industry to "Mechanical" if one is not set and the region is already set', () => {
+      // tslint:disable-next-line: no-shadowed-variable
+      const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK', industry: '' }));
+      const saveCompanySettingsSpy = spyOn(applicationSettingsFacade, 'saveCompanySettings');
+      
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+  
+
+      expect(saveCompanySettingsSpy).toHaveBeenCalledWith(<any>{ region: 'UK', industry: 'Mechanical' });
+          
+    });
+
+    it('should not call saveCompanySettings and not set the industry to "Mechanical" if the industry and region have already been set', () => {
+      // tslint:disable-next-line: no-shadowed-variable
+      const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK', industry: 'Electrical' }));
+      const saveCompanySettingsSpy = spyOn(applicationSettingsFacade, 'saveCompanySettings');
+      
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(saveCompanySettingsSpy).not.toHaveBeenCalled();
+          
+    });
+
+    it('should set locale according to the current region', () => {
+      const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.region$ = of('US');
+  
+      const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
+      const localeSpy = spyOn(translocoLocale, 'setLocale');
+  
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(localeSpy).toHaveBeenCalledWith('en-US');
+    });
+  
+    it('should set locale to en-US when region is undefined', () => {
+      const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: undefined, industry: '' }));
+     
+      const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
+      const localeSpy = spyOn(translocoLocale, 'setLocale');
+  
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(localeSpy).toHaveBeenCalledWith('en-US');
+    });
+});
+
 
   it('should set isMenuHidden false when route url is /takeoff', async done => {
     const router: Router = TestBed.get(Router);
@@ -259,4 +339,7 @@ describe('AppComponent', () => {
     subject.loadDxMessages();
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   })
+
+ 
+  
 });

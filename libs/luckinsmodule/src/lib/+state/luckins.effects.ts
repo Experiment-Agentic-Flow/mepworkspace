@@ -3,26 +3,28 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { switchMap, catchError, map, take, tap, withLatestFrom } from 'rxjs/operators';
 import { of, EMPTY } from 'rxjs';
-import { LuckinsSearchService } from '../search-service/luckins-search.service';
 import { StateService } from '../application-services/state.service';
 import { LuckinsFacade } from './luckins.facade';
+import { LuckinsPriceUpdateService } from '../services/luckins-price-update.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class LuckinsEffects {
   constructor(
     private actions$: Actions,
-    private luckinsService: LuckinsSearchService,
+    private luckinsPriceUpdateService: LuckinsPriceUpdateService,
     private stateService: StateService,
-    private luckinsFacade: LuckinsFacade
+    private luckinsFacade: LuckinsFacade,
+    private logsFacade: LogsFacade
   ) {}
 
   loadError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LuckinsActions.luckinsLoadError),
+        ofType(LuckinsActions.luckinsError),
         map(action => action.payload),
         tap(error => {
-          this.luckinsService.setError(error);
+          this.logsFacade.saveLog(error.message, error.error)
         })
       ),
     { dispatch: false }
@@ -36,12 +38,12 @@ export class LuckinsEffects {
         action.type === LuckinsActions.cancelCheckForPriceUpdates.type ||
         (summaryLuckinsPricedItems == null || summaryLuckinsPricedItems.length === 0)
           ? EMPTY
-          : this.luckinsService.checkForPriceUpdate(summaryLuckinsPricedItems).pipe(
+          : this.luckinsPriceUpdateService.checkForPriceUpdate(summaryLuckinsPricedItems).pipe(
               take(1),
               map(data => {
                 return LuckinsActions.priceUpdatesLoaded({ payload: data });
               }),
-              catchError(error => of(LuckinsActions.luckinsLoadError({ payload: error })))
+              catchError(error => of(LuckinsActions.luckinsError({ payload: { message: 'Unable to check for price updates', error } })))
             )
       )
     )
@@ -52,13 +54,13 @@ export class LuckinsEffects {
       ofType(LuckinsActions.applyPriceUpdate),
       withLatestFrom(this.luckinsFacade.priceUpdatesResults$, this.stateService.selectedEstimateId$),
       switchMap(([action, priceToUpdate, selectedEstimateId]) =>
-        this.luckinsService.applyPriceUpdate(selectedEstimateId, priceToUpdate).pipe(
+        this.luckinsPriceUpdateService.applyPriceUpdate(selectedEstimateId, priceToUpdate).pipe(
           take(1),
           map(() => {
             return LuckinsActions.applyPriceUpdateSuccess();
           }),
           catchError(error =>
-            of(LuckinsActions.applyPriceUpdateFailed(), LuckinsActions.luckinsLoadError({ payload: error }))
+            of(LuckinsActions.applyPriceUpdateFailed(), LuckinsActions.luckinsError({ payload:  { message: 'Failed to apply price updates', error } }))
           )
         )
       )

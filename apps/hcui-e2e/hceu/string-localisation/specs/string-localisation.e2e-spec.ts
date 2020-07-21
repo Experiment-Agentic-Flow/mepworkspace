@@ -18,8 +18,8 @@ import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/cl
 import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/closeout-general-expenses.page";
 import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
 import { generateUniqueName } from '../../../src/libs/common/utils/name-helper.util';
-let browserLocale = browser.params.login.browserLocale;
-let locale = stringLocalisationData[browserLocale];
+const browserLocale = browser.params.login.browserLocale;
+const locale = stringLocalisationData[browserLocale];
 
 describe('Verify string localisation across application for '+browserLocale+' browser language', () => {
   const estimateName = generateUniqueName('string localisation');

@@ -1,23 +1,17 @@
-import {
-  Component,
-  OnInit,
-  ViewChild,
-  ViewChildren,
-  QueryList,
-  ElementRef,
-  AfterViewInit,
-  AfterViewChecked
-} from '@angular/core';
+import { Component, OnInit, ViewChild, Input, AfterViewInit, AfterViewChecked, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { WbsCreationComponentConsts, WbsCreateHierarchyLevel } from '../../models/wbs-model';
-import { PlusMinusTextInputComponent, TextInputLogic, TextInputLogicMode } from '@hcworkspace/twine-libraries';
-import { FocusHelper } from '@hcworkspace/twine-libraries';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
+import {
+  FocusHelper,
+  PlusMinusTextInputComponent,
+  TextInputLogic,
+  TextInputLogicMode
+} from '@hcworkspace/twine-libraries';
+import { SystemwbsesFacade, WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 
 export const enum StepIndicators {
   none = 0,
@@ -39,7 +33,13 @@ export const enum StepIndicators {
 })
 export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
-
+  // To be set by estimate component; see if this component can be changed w/ minimum effort for embedding in the side panel
+  // TODO: Move it to WBS setting component if it's going to support creating estmate WBSes
+  @Input() clientInfo: { clientType: number; clientId: string; clientName: string };
+  @Input() notVisible: boolean = false;
+  @Input() isEstimateWbsType: boolean = false;
+  @Output() cancelClicked = new EventEmitter();
+  
   public numberOfLevelsLogic: TextInputLogic;
   public name: TextInputLogic;
   public level: TextInputLogic;
@@ -51,6 +51,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   private unsubscribe = new Subject<void>();
 
   allWbsHierarchyNames: string[];
+  allEstimateHierarchyNames: string[];
   consts = WbsCreationComponentConsts;
 
   enableOrDisableButtons: boolean = false;
@@ -217,9 +218,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = wbsTypeDto.name.toIdentifier();
-    // For estimate WBS, need to find a way to pass these, perhas as query param.
-    //wbsTypeDto.wbsTypeClient = WbsTypeClients.estimate;
-    //wbsTypeDto.clientId = "estimateId";
+    // For estimate WBS
+    if (this.clientInfo) {
+      wbsTypeDto.wbsTypeClient = this.clientInfo.clientType;
+      wbsTypeDto.clientId = this.clientInfo.clientId;
+    }
 
     let wbsCreateCollection = [];
     wbsCreateCollection.push(wbsTypeDto);
@@ -245,9 +248,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.allWbsHierarchyNames.length) {
       while (true) {
         let defaultName = this.translation.translate('wbsCL.defaultHierarchyName', { value: index });
-        let existData = this.allWbsHierarchyNames.find(
-          wbsHierarchyName => wbsHierarchyName === defaultName
-        );
+        let existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === defaultName);
         if (!existData) {
           this.name.value = defaultName;
           return;
@@ -346,8 +347,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     let levelNumberText = (levelIndex + 1).toString();
     hierarchyLevel.name = new TextInputLogic();
     hierarchyLevel.index = levelIndex;
-    hierarchyLevel.name.value = this.translation.translate('wbsCL.defaultWbsTypeName', { value: levelIndex + 1 })
-    hierarchyLevel.label = this.translation.translate('wbsCL.defaultWbsTypeLabel', { value: levelNumberText })
+    hierarchyLevel.name.value = this.translation.translate('wbsCL.defaultWbsTypeName', { value: levelIndex + 1 });
+    hierarchyLevel.label = this.translation.translate('wbsCL.defaultWbsTypeLabel', { value: levelNumberText });
     hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
     hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
 
@@ -381,13 +382,12 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   hierarchiesAdd(index: string) {
-
     //commented this to fix 1553, may be it will use in future
     // if (this.numberOfLevelsLogic.integerValue == 0) {
     //   this.hierarchyLevels = [];
     //   this.numberOfLevelsLogic.setInitialValue(1);
     // }
-    
+
     if (this.numberOfLevelsLogic.integerValue == 0 || this.numberOfLevelsLogic.value == '') {
       let previousValue = this.hierarchyLevels.length;
       this.numberOfLevelsLogic.setValueDirect(previousValue);
@@ -559,5 +559,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       );
       this.validateHierarchyLevel(hierarchyLevel.index, false);
     }
+  }
+
+  closePanelOnCancelClick() {
+    this.cancelClicked.emit();
   }
 }

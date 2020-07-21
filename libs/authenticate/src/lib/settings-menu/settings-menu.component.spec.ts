@@ -15,6 +15,7 @@ import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selecto
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AuthConfig } from '../config/auth.config';
 import { AuthState, SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -42,6 +43,17 @@ describe('SettingsMenuComponent', () => {
       { path: 'mcaaauthentication', component: FakeComponent },
       { path: 'itemmanager', component: FakeComponent }
     ];
+
+    const appSettingsFacadeStub = <any>{
+      companySettings$: of()
+    };
+
+    const licenseFacadeStub = <any>{
+      featureMCAALabor$: of(true),
+      featureFlagData$: of({
+        TruEst_MCAA_Labor: true
+      })
+    }
 
     const authFacadeStub = {
       mcaaAuthDetails$: of({}),
@@ -76,11 +88,8 @@ describe('SettingsMenuComponent', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: AuthConfig, useValue: {} },
-        {
-          provide: LicenseFacade, useValue: {
-            featureFlagData$: of({ TruEst_MCAA_Labor: true })
-          }
-        }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
       ]
     }).compileComponents();
   });
@@ -139,6 +148,17 @@ describe('SettingsMenuComponent', () => {
     expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
     expect(component.popupVisible).toBeFalsy();
   }));
+
+  it('should set industry', () => {
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical' });
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.industry).toEqual('Electrical');
+  });  
 
   describe('MCAA Settings', () => {
     it('should call router.navigate when  "addMcaaToken()" is called', () => {

@@ -1,14 +1,13 @@
-import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
 import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
-import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { of, throwError } from 'rxjs';
-import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { FittingDataFilter } from '../models/fitting-data-filter.model';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
@@ -39,7 +38,7 @@ describe('ContentDataService', () => {
     };
 
     luckinsSearchServiceStub = <any>{
-      getContentData() {
+      search() {
         return of();
       },
       getColumns() {
@@ -48,10 +47,10 @@ describe('ContentDataService', () => {
       getItemDetails() {
         return of();
       },
-      getMore() {
+      lookupItems() {
         return of();
       },
-      fetchDataPrice() {
+      getItemPrice() {
         return of();
       },
       checkForPriceUpdate() {
@@ -99,7 +98,7 @@ describe('ContentDataService', () => {
 
     const stateService: StateService = TestBed.get(StateService);
     stateService.isEUContent$ = of(true);
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'getContentData').and.returnValue(of(true));
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
     const emits = [];
 
     const service: ContentDataService = TestBed.get(ContentDataService);
@@ -246,7 +245,7 @@ describe('ContentDataService', () => {
     stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error message' };
-    const luckinsServiceSpy = spyOn(luckinsService, 'getContentData').and.returnValue(throwError(errorMessage));
+    const luckinsServiceSpy = spyOn(luckinsService, 'search').and.returnValue(throwError(errorMessage));
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
@@ -389,7 +388,7 @@ describe('ContentDataService', () => {
 
     stateService.isEUContent$ = of(true);
 
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'getMore').and.returnValue(of([<any>{ tsiItemCode: '1234' }]));
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'lookupItems').and.returnValue(of([<any>{ tsiItemCode: '1234' }]));
 
     const emits = [];
     service.getDataSourceItems([<any>{ tsiItemCode: '1234' }]).subscribe(value => {
@@ -406,7 +405,7 @@ describe('ContentDataService', () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.isEUContent$ = of(false);
-    const luckinsServiceSpy = spyOn(luckinsService, 'getMore');
+    const luckinsServiceSpy = spyOn(luckinsService, 'lookupItems');
 
     const emits = [];
     service.getDataSourceItems([<any>{ fittingEntryID: '1234' }]).subscribe(item => {
@@ -426,7 +425,7 @@ describe('ContentDataService', () => {
     stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error' };
-    const luckinsServiceSpy = spyOn(luckinsService, 'getMore').and.returnValue(throwError(errorMessage));
+    const luckinsServiceSpy = spyOn(luckinsService, 'lookupItems').and.returnValue(throwError(errorMessage));
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 
@@ -461,7 +460,7 @@ describe('ContentDataService', () => {
 
     stateService.isEUContent$ = of(true);
 
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'fetchDataPrice').and.returnValue(
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'getItemPrice').and.returnValue(
       of(<any>{
         tsiItemCode: '1234',
         price: '10.5',
@@ -490,7 +489,7 @@ describe('ContentDataService', () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.isEUContent$ = of(false);
-    const luckinsServiceSpy = spyOn(luckinsService, 'fetchDataPrice');
+    const luckinsServiceSpy = spyOn(luckinsService, 'getItemPrice');
 
     const emits = [];
     service.fetchDataPrice('1234').subscribe(item => {
@@ -510,7 +509,7 @@ describe('ContentDataService', () => {
     stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error' };
-    const luckinsServiceSpy = spyOn(luckinsService, 'fetchDataPrice').and.returnValue(throwError(errorMessage));
+    const luckinsServiceSpy = spyOn(luckinsService, 'getItemPrice').and.returnValue(throwError(errorMessage));
 
     const service: ContentDataService = TestBed.get(ContentDataService);
 

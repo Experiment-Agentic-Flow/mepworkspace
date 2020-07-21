@@ -1,14 +1,14 @@
 import { switchMap, delay } from 'rxjs/operators';
 import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
-import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
+import { Observable, of, Subject, BehaviorSubject, combineLatest } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
-import { catchError, take } from 'rxjs/operators';
+import { catchError, take, map } from 'rxjs/operators';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { SystemViewModel, PickListViewModel, FittingDetail, CatalogFolder, ScheduleFittings, SeedSystemPayload,
-  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
+  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig, Discriminator, Industry, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -197,56 +197,83 @@ export class ItemService {
       ));
   }
 
-  getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
-    return this.licenseFacade.isEUContent$.pipe(
+  getEstimateSystemSetup(industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
+    industry = industry || DiscriminatorIndustry.Mechanical;
+    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$, this.licenseFacade.featureIndustrySetting$]).pipe(
       take(1),
-      switchMap( isEUContent => {
-        //For now, there is no distinction between UK and CH systems
-        const discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/'+ discriminator).pipe(
-          catchError(this.handleError('get estimate system setup, context is tenant', null)
-        ));
+      map(([isUkLicense, isChLicense, industryFlag]) => {
+        return [isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US), industryFlag];
+      }),
+      switchMap( ([discriminator, industryFlag]) => {
+        // Behind industry setting flag for backwards compatibility for estimates and systems w/no industry
+        if(!industryFlag){
+          return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/'+ discriminator).pipe(
+            catchError(this.handleError('get estimate system setup, context is tenant', null)
+          ));
+        }
+        else {
+          return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetupindustry/'+ discriminator + "/" + industry).pipe(
+            catchError(this.handleError('get estimate system setup, context is tenant', null)
+          ));
+        }
       })
     );
   }
 
-  getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
-    return this.licenseFacade.isEUContent$.pipe(
+  getEstimateSystemSetupForEstimate(id: string, industry?: DiscriminatorIndustry): Observable<SystemSetupViewModel[]> {
+    industry = industry || DiscriminatorIndustry.Mechanical;
+    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$, this.licenseFacade.featureIndustrySetting$]).pipe(
       take(1),
-      switchMap(isEUContent => {
-         //For now, there is no distinction between UK and CH systems
-        const discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/' + id + '/' + discriminator).pipe(
-          catchError(this.handleError('get estimate system setup, context is estimate', null)
-        ));
+      map(([isUkLicense, isChLicense, industryFlag]) => {
+        return [isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US), industryFlag];
+      }),
+      switchMap( ([discriminator, industryFlag]) => {
+        // Behind industry setting flag for backwards compatibility for estimates and systems w/no industry
+        if(!industryFlag){
+          return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/' + id + '/' + discriminator).pipe(
+            catchError(this.handleError('get estimate system setup, context is estimate', null)
+          ));
+        }
+        else {
+          return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetupindustry/' + id + '/' + discriminator + "/" + industry).pipe(
+            catchError(this.handleError('get estimate system setup, context is estimate', null)
+          ));
+        }
       })
     );
   }
 
-  getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
-    return this.licenseFacade.isEUContent$.pipe(
+  getEstimateTenantSetup(id: string, industry?: DiscriminatorIndustry): Observable<PickListSetupViewModel[]> {
+    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
       take(1),
-      switchMap(isEUContent => {
-         //For now, there is no distinction between UK and CH systems
-        const discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator).pipe(
-          catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
-        ));
-      })
-    );
+      map(([isUkLicense, isChLicense]) => {
+        return isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US);
+      }),
+      switchMap( discriminator => {
+        if(industry) {
+          return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator + '/' + industry).pipe(
+            catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
+          ));
+        }
+        else {
+          return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator).pipe(
+            catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
+          ));
+        }
+    }));
   }
 
   saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
-    return this.licenseFacade.isEUContent$.pipe(
+    return combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
       take(1),
-      switchMap(isEUContent => {
-         //For now, there is no distinction between UK and CH systems
-        systems.discriminator = isEUContent ? Discriminator.UK : Discriminator.US;
+      map(([isUkLicense, isChLicense]) => {
+        systems.discriminator = isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US);
+      }),
+      switchMap( _ => {
         return this.httpClient.post<SystemSetupPayload>(this.config.systemURI + '/systemsetup', systems).pipe(
           catchError(this.handleError('save estimate systems setup', null))
         );
-      })
-    );
+    }));
   }
 
   getManufacturers(): Observable<ManufacturerViewModel[]> {

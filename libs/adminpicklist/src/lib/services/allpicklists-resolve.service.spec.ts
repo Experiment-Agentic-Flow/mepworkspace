@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 
 import { AllpicklistsResolveService  } from './allpicklists-resolve.service';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, ItemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -30,7 +30,8 @@ describe('AllpicklistsService', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: PersistConfigService, useValue: {}},
-        { provide: MepFeatureConfigService, useValue: {}}
+        { provide: MepFeatureConfigService, useValue: {} },
+        { provide: ItemService, useValue: {} }
       ]
     });
     allpicklistsResolveService = TestBed.get(AllpicklistsResolveService);

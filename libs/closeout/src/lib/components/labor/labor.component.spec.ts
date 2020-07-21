@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
@@ -7,11 +8,9 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
-import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ActivatedRoute } from '@angular/router';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -37,7 +36,7 @@ describe('LaborComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
-  }
+  };
 
   @Component({ template: '', selector: 'mep-directlabor' })
   class DirectLaborMockComponent {
@@ -53,33 +52,32 @@ describe('LaborComponent', () => {
 
   const dummyBoolean = true;
 
-  const activatedRouteMock = <any>{
-    queryParamMap: of()
-  }
-
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
     LaborLandingShow(x: boolean) {},
     onShowLaborLanding: of(dummyBoolean),
     onShowDirectLaborTotals: of(dummyBoolean),
     DirectLaborTotalsShow(x : boolean) {},
-    sectionStarted(x : any) {}
-  }
+    sectionStarted(x : any) {},
+  };
+
+  let licenceFacadeStub = <any> {
+    featureFlagData$: of({TruEst_UKLicense: true, TruEst_SwissLicense: false } )
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [ LaborComponent,
         DirectLaborMockComponent,
         IndirectLaborMockComponent,
         MockComponent(BlendedrateComponent),
-        //MockComponent(CrewrateComponent),
         MockComponent(BreakmasterComponent)
        ],
        providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: ActivatedRoute, useValue: activatedRouteMock }
+        { provide: LicenseFacade, useFactory : () => licenceFacadeStub }
       ],
     })
     .compileComponents();
@@ -115,16 +113,14 @@ describe('LaborComponent', () => {
     expect(component.crewRateVisible).toBeFalsy();
   });
 
-  describe('setVisibility() should be called correctly based on routeParams', ()=>{
-    it('laborSection is DirectLabor', ()=>{
+  describe('setVisibility() should be called correctly based on subSection', ()=>{
+    it('subSection is DirectLabor', ()=>{
       // Arrange
-      const routeStub = <any>TestBed.get(ActivatedRoute);
-      const paramsStub = { params: { laborSection: "DirectLabor"} }
+      component.subSection = 'DirectLabor';
       const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
       const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
 
       // Act
-      routeStub.queryParamMap = of(paramsStub);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -133,15 +129,13 @@ describe('LaborComponent', () => {
       expect(checkSpy).toHaveBeenCalled();
     });
 
-    it('laborSection is BreakdownFactoring', ()=>{
+    it('subSection is BreakdownFactoring', ()=>{
       // Arrange
-      const routeStub = <any>TestBed.get(ActivatedRoute);
-      const paramsStub = { params: { laborSection: "BreakdownFactoring"} }
+      component.subSection = 'BreakdownFactoring';
       const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
       const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
 
       // Act
-      routeStub.queryParamMap = of(paramsStub);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -150,15 +144,13 @@ describe('LaborComponent', () => {
       expect(checkSpy).toHaveBeenCalled();
     });
 
-    it('laborSection is IndirectLabor', ()=>{
+    it('subSection is IndirectLabor', ()=>{
       // Arrange
-      const routeStub = <any>TestBed.get(ActivatedRoute);
-      const paramsStub = { params: { laborSection: "IndirectLabor"} }
+      component.subSection = 'IndirectLabor';
       const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
       const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
 
       // Act
-      routeStub.queryParamMap = of(paramsStub);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -166,7 +158,7 @@ describe('LaborComponent', () => {
       expect(setSpy).toHaveBeenCalledWith('mep-indirectlabor');
       expect(checkSpy).toHaveBeenCalled();
     });
-  
+
   });
 
   it('onUpdateFooterNav() should emit', ()=>{
@@ -179,6 +171,48 @@ describe('LaborComponent', () => {
     const emitSpy = spyOn(component.saveLabor, 'emit');
     component.onSaveLabor(null);
     expect(emitSpy).toHaveBeenCalled();
+  });
+
+  describe('indirectLabourGridPaddingColumns_Css() getter should return', ()=>{
+    it('col value for UK', ()=>{
+      component.isUKLicense = true;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridPaddingColumns_Css;
+      expect(result).toEqual('col-2');
+    });
+    it('col value for CH', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = true;
+      const result = component.indirectLabourGridPaddingColumns_Css;
+      expect(result).toEqual('col-1');
+    });
+    it('default value', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridPaddingColumns_Css;
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('indirectLabourGridMainContent_Css() getter should return', ()=>{
+    it('col value for UK', ()=>{
+      component.isUKLicense = true;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridMainContent_Css;
+      expect(result).toEqual('col-8');
+    });
+    it('col value for CH', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = true;
+      const result = component.indirectLabourGridMainContent_Css;
+      expect(result).toEqual('col-10');
+    });
+    it('default value', ()=>{
+      component.isUKLicense = false;
+      component.isCHLicense = false;
+      const result = component.indirectLabourGridMainContent_Css;
+      expect(result).toEqual('col-12');
+    });
   });
 
 });

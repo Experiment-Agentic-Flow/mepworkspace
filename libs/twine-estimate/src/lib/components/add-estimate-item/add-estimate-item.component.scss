@@ -1,6 +1,6 @@
 .title {
   color: #403f4e;
-  font-family: "Open Sans";
+  font-family: 'Open Sans';
   font-weight: 600;
 }
 
@@ -47,10 +47,13 @@
   width: 100%;
   background-color: #ffffff;
 }
-
-  .attribute-row:hover {
-    background-color: #f3f3f7;
-  }
+.attribute-row:hover {
+  background-color: #f3f3f7;
+}
+.attribute-row:focus {
+  outline: none;
+  background-color: #f3f3f7;
+}
 
 .attribute-name {
   font-size: 14px;
@@ -103,3 +106,10 @@
   user-select: none; /* Likely future */
 }
 
+.dropdown-label {
+  font-size: 12px;
+  padding-top: 2px;
+  color: #8c8b96;
+  font-weight: 600;
+  line-height: 17px;
+}

@@ -1,17 +1,24 @@
 <div class="attribute col">
-    <div class="row" (click)="expanded = !expanded">
-        <div class="col-auto attribute-chevron"><i [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
-        <div class="attribute-type col-auto">{{attribute.wbsType.name}}</div>
-        <div class="attribute-value col-auto" *ngIf="attribute.drillWbs">{{attribute.drillWbs.code + " " + attribute.drillWbs.name}}</div>
+    <div class="row attribute-title" (click)="expanded = !expanded" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsType.name + 'Title'">
+        <div class="col-11">
+            <div class="attribute-type">{{title}}</div>
+            <div class="attribute-delete-icon" (click)="removeAttribute($event)" *ngIf="expanded"><i [ngClass]="'ticons ticons-delete attribute-delete-icon'"></i></div>
+        </div>
+        <div class="col-1 attribute-chevron-icon"><i [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
     </div>
     <ng-container *ngIf="expanded">
-        <div class="attribute-breadcrumb row">{{attribute.breadcrumb}}</div>
-        <input type="text" class="text row"/>
-        <ul class="attribute-drill-wbs-items col">
-            <li class="attribute-drill-wbs-item row" tabindex="0" (click)="onClickWbs(-1)">
+        <ng-container *ngFor="let breadcrumb of breadcrumbs; let i=index">
+            <a class="attribute-breadcrumb row" tabindex="0" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</a>
+        </ng-container>
+        <div class="row">
+            <input type="text" class="text col-11" placeholder="Select or search for a WBS" [(ngModel)]="filterText" (keyup)="onKeyUpTextEdit($event)" (focus)="dropdownVisible = true" (click)="dropdownVisible = true" [id]="attribute.wbsType.name + 'FilterText'"/>
+            <div class="col-1 wbs-dropdown-icon" (click)="dropdownVisible = !dropdownVisible"><i [ngClass]="dropdownVisible ? 'ticons ticons-arrow_drop_up' : 'ticons ticons-arrow_drop_down'"></i></div>
+        </div>
+        <ul *ngIf="dropdownVisible" class="attribute-drill-wbs-items col" [id]="attribute.wbsType.name + 'WbsList'">
+            <li class="attribute-drill-wbs-item row" tabindex="0" (click)="clickWbs(0)" (keydown)="keyDownWbsList($event, 0)">
                 (unassigned)
             </li>
-            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.drillWbsItems; let i = index" tabindex="0" (click)="onClickWbs(i)">
+            <li class="attribute-drill-wbs-item row" *ngFor="let wbs of attribute.wbsItemsList; let i = index" tabindex="0" (click)="clickWbs(i + 1)" (keydown)="keyDownWbsList($event, i + 1)">
                 {{wbs.code + " " + wbs.name}}
             </li>
         </ul>

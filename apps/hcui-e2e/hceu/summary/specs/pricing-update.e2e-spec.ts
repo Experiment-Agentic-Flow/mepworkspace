@@ -10,6 +10,7 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { SystemsPage } from "../../../src/libs/systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../src/libs/common/utils/browser-wait-helper.util";
 import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page";
+import { pricingUpdateData } from "../../../test-data/pricing-update/pricing-update-data";
 
 describe('Verify UK Price Update', () => {
     const pricingUpdatePage = new PricingUpdatePage();
@@ -71,13 +72,13 @@ describe('Verify UK Price Update', () => {
 
     beforeAll(async (done) => {
         await login();
-        await seeder.createEUEstimateWithNoDrawingUploadTakeoff(estimateName, dataArray,'luckins' );
+        await seeder.createEUEstimateWithNoDrawingUploadTakeoff(estimateName, dataArray, pricingUpdateData.UK.searchProvider);
         await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.navigateToSummaryPage();
-        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '122.00');
-        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.99');
-        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, pricingUpdateData.UK.randomNetPrice);
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, pricingUpdateData.UK.randomDiscountMultiplier);
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, pricingUpdateData.UK.randomLabour);
         done();
     })
 
@@ -94,24 +95,24 @@ describe('Verify UK Price Update', () => {
         await pricingUpdatePage.clickShowDetailsLink();
         await pricingUpdatePage.clickUpdatePricesButton();
         await browser.sleep(7000);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['70.74']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['14.10']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['3.70']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual([pricingUpdateData.UK.markerKitPrice]);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual([pricingUpdateData.UK.switchPrice]);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual([pricingUpdateData.UK.bendPrice]);
     })
 
     it('Test03 ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
         const newUnitPrice = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0);
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 0)).toEqual(newUnitPrice);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 0)).toEqual(['1.000']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 0)).toEqual([pricingUpdateData.UK.defaultDiscountMultiplier]);
     })
 
     it('Test04 ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['14.10']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual([pricingUpdateData.UK.defaultDiscountMultiplier]);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual([pricingUpdateData.UK.switchPrice]);
     })
 
     it('Test05 ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 2)).toEqual(['24.000']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 2)).toEqual([pricingUpdateData.UK.randomLabour]);    
     })
 
     it('Test06 ensure that manual updates that had bold text are returned to regular text', async () => {
