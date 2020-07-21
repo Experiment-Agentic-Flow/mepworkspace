@@ -132,7 +132,7 @@ describe('Auth Effects', () => {
             userFields.lastName ='name';
             userFields.subscriptionId = 'sku';
             userFields.RegionNameCustom ='UK';
-            userFields.IndustryNameCustom ='Mechanical';
+            userFields.IndustrySettingCustom ='Mechanical';
             userFields.BrowserLanguage = 'en-GB';
 
             const accountFields = new GainsightAccount();

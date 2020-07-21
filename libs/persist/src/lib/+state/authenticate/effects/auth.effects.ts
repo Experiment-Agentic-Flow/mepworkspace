@@ -60,7 +60,7 @@ export class AuthEffects {
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
       userFields.RegionNameCustom = applicationSettingsState.companySettings.region;
-      userFields.IndustryNameCustom = applicationSettingsState.companySettings.industry;
+      userFields.IndustrySettingCustom = applicationSettingsState.companySettings.industry;
       userFields.BrowserLanguage = this._getBrowserCultureLang();
 
       const accountFields = new GainsightAccount();
