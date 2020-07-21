@@ -284,7 +284,7 @@ describe('Orchestration effects', () => {
 
   });
 
-  it('should disptach an action to send gainsight info', () => {
+  it('should disptach an action to send gainsight info after the Company and Industry Settings are loaded', () => {
     actions$ = hot('a', { a: new ReadyForGainsightCall()  });
     const subject = TestBed.get(OrchestrationEffects);
     expect(subject.sendGainsightInfo$).toBeObservable(
