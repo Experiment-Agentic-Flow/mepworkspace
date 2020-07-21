@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'hcworkspace-button',
@@ -7,7 +7,14 @@ import { Component, OnInit, Input } from '@angular/core';
 })
 export class ButtonComponent implements OnInit {
   @Input() label: string;
+  @Input() isPrimary: boolean;
+  @Output() clicked = new EventEmitter<string>();
+
   constructor() {}
 
   ngOnInit() {}
+
+  onClick(): void {
+    this.clicked.emit(`${this.label} button was pressed`);
+  }
 }
