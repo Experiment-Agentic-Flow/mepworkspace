@@ -231,6 +231,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     // TODO: Delete
+    if (this.viewState && this.viewState.grid && this.viewState.grid.grid)
     console.log(`EC.gotEstimateData: ${this.numEis} eis, ${this.viewState.grid.grid.rows.length} grid rows`)
   }
 
