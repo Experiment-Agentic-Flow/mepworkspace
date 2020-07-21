@@ -34,7 +34,8 @@
     "editedTag": "EDITED"
   },
   "snackbarText": {
-    "viewUpdate": "View successfully updated."
+    "viewUpdate": "View successfully updated.",
+    "deletedSuccessfully": "View deleted successfully."
   },
   "defaultColumns": {
     "takeoffView": [
@@ -299,6 +300,18 @@
       "Set As Default View",
       "Delete View"
     ]
+  },
+  "errorString": {
+    "duplicateViewName" : "Duplicate View names not permitted"
+  },
+  "viewPopupTitle": {
+    "duplicateView": "Duplicate Current View",
+    "deleteView": "Confirm Delete Current View"
+  },
+  "confirmDeleteCurrentView": {
+    "description1": "Are you sure you want to delete the current view",
+    "description2": " ?",
+    "typeDeleteLabel": "Type \"delete\" and click OK to confirm."
   }
 
 }
