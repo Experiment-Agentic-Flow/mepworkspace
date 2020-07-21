@@ -159,7 +159,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       watch('vendors', 500),
       takeWhile(() => this.alive)).subscribe(v => {
         if (v) {
-          console.log("setting vendor");
           this.vendorList = v;
         }
         else {
