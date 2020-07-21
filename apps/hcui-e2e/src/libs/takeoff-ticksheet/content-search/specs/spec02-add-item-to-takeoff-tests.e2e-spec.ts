@@ -56,28 +56,7 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
                     countBasedItemData.countBasedSearch1.totalLabourHrs]);
             })
 
-            //US columns and UK columns are different. Ticksheet and takeoff needs refactoring
-            // it('Test02 ensure that added item is displayed in summary', async () => {
-            //     await ticksheetPage.clickNextSummaryButton();
-            //     expect(await pricedItemsPage.getAllCellValuesForRow(0)).toEqual([countBasedItemData.countBasedSearch1.itemType,
-            //         countBasedItemData.countBasedSearch1.catalogNumber,
-            //         countBasedItemData.countBasedSearch1.itemName,
-            //         countBasedItemData.countBasedSearch1.size,
-            //         countBasedItemData.countBasedSearch1.manufacturerName,
-            //         countBasedItemData.countBasedSearch1.vendor,
-            //         countBasedItemData.countBasedSearch1.quantity,
-            //         countBasedItemData.countBasedSearch1.priceValidate,
-            //         countBasedItemData.countBasedSearch1.discountMultiplier,
-            //         countBasedItemData.countBasedSearch1.netPrice,
-            //         countBasedItemData.countBasedSearch1.pricePer,
-            //         countBasedItemData.countBasedSearch1.labourHrs,
-            //         countBasedItemData.countBasedSearch1.totalPrice,
-            //         countBasedItemData.countBasedSearch1.totalLabourHrs
-            // ]);
-            //     await navigateToTicksheetPage();
-            // })
-
-            it('Test03 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
+            it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.selectTakeoffListItem(countBasedItemData.countBasedSearch1.picklistitem);
                 await searchAndAddTakeoffItem(countBasedItemData.countBasedSearch2.searchKey, 0);
