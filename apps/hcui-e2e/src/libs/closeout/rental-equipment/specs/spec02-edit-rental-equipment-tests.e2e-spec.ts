@@ -66,7 +66,18 @@ describe('Spec02 - edit rental equipment tests- region ' + browser.params.login.
     done();
   })
 
-  it('Test01 ensure that sub-total is correct when quantity, duration and rate are changed', async () => {
+  it('Test01 ensure that project total is correct before get into editting an equipment', async () => {
+    switch (browser.params.login.region) {
+      case 'UK':
+        expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + '10,142.58');
+        break;
+      case 'US':
+        expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + '11,996.59');
+        break;
+    }
+  })
+
+  it('Test02 ensure that sub-total is correct when quantity, duration and rate are changed', async () => {
     await closeoutRentalEquipmentPage.grid.enterNewVaueInMultipleGridCells(3,
       [GridColumns.Quantity, GridColumns.Duration, GridColumns.RentalRate],
       ['4', '4', '3000.00']);
@@ -74,7 +85,7 @@ describe('Spec02 - edit rental equipment tests- region ' + browser.params.login.
     expect(await closeoutRentalEquipmentPage.grid.getValueInGridCell(3, GridColumns.SubTotal)).toEqual('48,000.00');
   })
 
-  it('Test02 ensure that total is correct when quantity, duration and rate are changed', async () => {
+  it('Test03 ensure that total is correct when quantity, duration and rate are changed', async () => {
     switch (browser.params.login.region) {
       case 'UK':
         expect(await closeoutRentalEquipmentPage.grid.getValueInGridCell(3, GridColumns.Total)).toEqual('50,640.00');
@@ -85,24 +96,24 @@ describe('Spec02 - edit rental equipment tests- region ' + browser.params.login.
     }
   })
 
-  it('Test03 ensure that initial cost is correct when quantity, duration and rate are changed', async () => {
+  it('Test04 ensure that initial cost is correct when quantity, duration and rate are changed', async () => {
     expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateEquipmentInitialCost(GridColumns.SubTotal))
   })
 
-  it('Test04 ensure that total equipment cost is correct when quantity, duration and rate are changed', async () => {
+  it('Test05 ensure that total equipment cost is correct when quantity, duration and rate are changed', async () => {
     expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalEquipmentCost(GridColumns.Total));
   })
 
-  it('Test05 ensure that project total is correct when quantity, duration and rate are changed', async () => {
+  it('Test06 ensure that project total is correct when quantity, duration and rate are changed', async () => {
     const totalCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
     expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.calculateProjectTotal(totalCost, projectTotal));
   })
 
-  it('Test06 ensure that total is correct when tax, overhead and marrkup are changed', async () => {
+  it('Test07 ensure that total is correct when tax, overhead and marrkup are changed', async () => {
     switch (browser.params.login.region) {
       case 'UK':
-        await closeoutRentalEquipmentPage.grid.enterNewValueInGridCell(3, USGridColumns.Markup, '6.00');
-        await closeoutRentalEquipmentPage.grid.acceptNewGridValueUsingEnterKey(3, USGridColumns.Markup);
+        await closeoutRentalEquipmentPage.grid.enterNewValueInGridCell(3, UKGridColumns.Markup, '6.00');
+        await closeoutRentalEquipmentPage.grid.acceptNewGridValueUsingEnterKey(3, UKGridColumns.Markup);
         expect(await closeoutRentalEquipmentPage.grid.getValueInGridCell(3, GridColumns.Total)).toEqual('50,880.00');
         break;
       case 'US':
@@ -113,15 +124,15 @@ describe('Spec02 - edit rental equipment tests- region ' + browser.params.login.
     }
   })
   
-  it('Test07 ensure that initial cost is correct when tax, overhead and markup are changed', async () => {
+  it('Test08 ensure that initial cost is correct when tax, overhead and markup are changed', async () => {
     expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateEquipmentInitialCost(GridColumns.SubTotal))
   })
 
-  it('Test08 ensure that total equipment cost is correct when tax, overhead and markup are changed', async () => {
+  it('Test09 ensure that total equipment cost is correct when tax, overhead and markup are changed', async () => {
     expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalEquipmentCost(GridColumns.Total));
   })
 
-  it('Test09 ensure that project total is correct when tax, overhead and markup are changed', async () => {
+  it('Test10 ensure that project total is correct when tax, overhead and markup are changed', async () => {
     const totalCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
     expect(await closeoutRentalEquipmentPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.calculateProjectTotal(totalCost, projectTotal));
   })

@@ -238,6 +238,12 @@
     },
     "systemmanager-e2e": {
       "tags": []
+    },
+    "quickconnector": {
+      "tags": []
+    },
+    "quickconnector-e2e": {
+      "tags": []
     }
   }
 }

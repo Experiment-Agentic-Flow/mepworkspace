@@ -6,15 +6,16 @@ export class CostType {
     static iconNames = {
         Labor: "user",
         Equipment: "equipment_cost",
-		Material: "material_cost",
-		Subcontractor: "hard_hat",
-		Other: "other_cost"
+        Material: "material_cost",
+        Subcontractor: "hard_hat",
+        Other: "other_cost"
     };
 
     id: string;
     code: string;
     name: string;
     order: number;
+    costCategory: string;      
     iconName: string;
     lastModified: Date;
     quantityAdjustmentMethod: number;
@@ -48,6 +49,7 @@ export class CostType {
         this.name = dto.name;
         this.order = dto.order;
         this.iconName = dto.iconName;
+        this.costCategory = dto.costCategory;      
         this.lastModified = dto.lastModified;
         this.quantityAdjustmentMethod = dto.quantityAdjustmentMethod;
         this.costAdjustmentMethod = dto.costAdjustmentMethod;
@@ -69,6 +71,7 @@ export class CostType {
         dto.name = this.name;
         dto.order = this.order;
         dto.iconName = this.iconName;
+        dto.costCategory = this.costCategory;
         dto.lastModified = this.lastModified;
         dto.quantityAdjustmentMethod = this.quantityAdjustmentMethod;
         dto.costAdjustmentMethod = this.costAdjustmentMethod;

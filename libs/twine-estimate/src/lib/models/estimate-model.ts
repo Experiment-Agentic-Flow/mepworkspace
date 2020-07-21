@@ -17,7 +17,7 @@ export class EstimateWbsItem extends WbsDto {
       Object.assign(this, init);
     }
   }
-
+  /*
   get title(): string {
     let title: string;
 
@@ -38,6 +38,7 @@ export class EstimateWbsItem extends WbsDto {
 
     return title ? title.trim() : '';
   }
+  */
 }
 
 
