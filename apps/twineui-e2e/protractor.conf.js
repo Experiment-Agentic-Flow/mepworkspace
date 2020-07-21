@@ -247,6 +247,15 @@ exports.config = {
         // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec5-duplicate-current-view-modal-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec6-blank-view-name-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec7-view-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec8-view-name-duplicate-check-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec9-duplicate-view-name-check-miscellaneous.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/spec10-duplicated-view-changes-should-not-get-reflected-in-orginal-view.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec11-view-delete-cofirmation-modal-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec12-view-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec13-verify-delete-view-test.e2e-spec.ts'
 
         /***************************** Views *****************************/
 

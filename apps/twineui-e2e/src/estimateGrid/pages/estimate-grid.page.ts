@@ -174,6 +174,10 @@ export class EstimateGridPage {
   editedTag = element(by.id('edited'));
   managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
   selectedSortGroupByFieldLabels = element.all(by.css("div[id='selectedFieldlabel'] div span"));
+  doYouWantToReplacePrompt = element(by.className("centerVertical pl-2"));
+  deleteView = element(by.id('delete'));
+  confirmDeleteDescription = element.all(by.id("view-popup-paras"));
+  confirmDeleteViewTypeDeleteLabel = element(by.xpath("//span[contains(text(),'Type \"delete\" and click OK to confirm.')]"));
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -353,6 +357,73 @@ export class EstimateGridPage {
     await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
     await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
     await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+  }
+
+  public async clickDeleteViewOption(){
+    await this.deleteView.click();
+  }
+
+  public async clickDeleteViewOptionFromManageViews() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.clickDeleteViewOption();
+  }
+
+  public async getSnackBarText() {
+    return await this.snackbar.getText();
+  };
+
+  public async deleteViewByPressingEnterKeyAfterTypingInDeleteText() {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await browser.sleep(4000);
+  };
+
+  public async getConfirmDeleteCurrentViewModalTitle(): Promise<string> {
+    return await this.manageViewModalTitle.getText();
+  };
+
+  public async getConfirmDeleteCurrentViewDialogDescription(): Promise<string> {
+    return await this.confirmDeleteDescription.getText();
+  };
+
+  public async getTypeDeleteTextInputLabel(): Promise<string> {
+    return await this.confirmDeleteViewTypeDeleteLabel.getText();
+  };
+
+  public async isViewModelDisplayed(): Promise<boolean> {
+    return await this.manageViewModal.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+
+  public async isModelInputFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.manageViewModalInputBar.getCssValue('border-bottom-color');
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    } else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public async isModelInputFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.manageViewModalInputBar.getCssValue('border-bottom-color');
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    } else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   public async clickManageGroupSort() {
@@ -2758,6 +2829,7 @@ export class EstimateGridPage {
       const text = await option.getText();
       await EstimateGridGlobals.availableUserDefinedViews.push(text);
     });
+    await this.clickAvailableViewsCombobox();
     return EstimateGridGlobals.availableUserDefinedViews;
   }
 
