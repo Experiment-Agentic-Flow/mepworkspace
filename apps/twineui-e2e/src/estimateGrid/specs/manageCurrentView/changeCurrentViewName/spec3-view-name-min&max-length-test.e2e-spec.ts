@@ -13,8 +13,8 @@ const estimateGridPage = new EstimateGridPage();
 const deleteAllUserDefinedViewsUtil = new DeleteAllUserDefinedViewsUtil();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 
-const jsonEstimateGridData = require('../../testData/data.json');
-const jsonCommon = require('../../../common/testData/data.json');
+const jsonEstimateGridData = require('../../../testData/data.json');
+const jsonCommon = require('../../../../common/testData/data.json');
 
 describe('Min & Max length validations', () => {
   beforeAll(async () => {
