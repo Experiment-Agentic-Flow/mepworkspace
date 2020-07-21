@@ -275,13 +275,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
             
             this._flexGrid.rows.beginUpdate();
             this._flexGrid.rows.clear();
-            //rows.forEach((row) => { this._flexGrid.rows.push(row); });
-            for (let rowIndex = 0; rowIndex < rows.length; ++rowIndex) {
-                let row = rows[rowIndex];
-                // testing code to make small set of rows
-                //if (rowIndex < 10)
-                    this._flexGrid.rows.push(row);
-            }
+            rows.forEach((row) => { this._flexGrid.rows.push(row); });
 
             if (this.includeEmptyBottomRow) {
                 let row = ViewRow.createEmptyBottomRow();
