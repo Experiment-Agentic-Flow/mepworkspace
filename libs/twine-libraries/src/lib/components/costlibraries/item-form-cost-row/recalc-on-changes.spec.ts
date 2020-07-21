@@ -20,6 +20,7 @@ describe('RecalcOnChanges', () => {
         costType.name = "Labor";
         costType.order = 1;
         costType.iconName = "user";
+        costType.costCategory = "labor";
         costType.lastModified = undefined;
         costType.quantityAdjustmentMethod = 1;
         costType.costAdjustmentMethod = 1;
