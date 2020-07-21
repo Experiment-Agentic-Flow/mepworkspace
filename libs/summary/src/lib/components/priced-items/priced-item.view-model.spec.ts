@@ -180,7 +180,7 @@ describe('Priced Item View Model', () => {
       expect(subject.quantity).toEqual(10);
     });
 
-    it('should calculate the correct quanity when no vendor quotes exist', () => {
+    it('should calculate the correct quantity when no vendor quotes exist', () => {
       const vqViewModel = new Array<VendorQuoteViewModel>();
       vqViewModel.length = 0;
       const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10 };
