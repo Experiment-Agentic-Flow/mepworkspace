@@ -39,17 +39,6 @@ export class BreakdownFactoringValidation {
     );
   }
 
-  public async UpdatedDrawingBreakdownValues() {
-    await this.DrawingOrSystemBreakdownValidation(
-      ItemsResources.Drawing,
-      ItemsResources.DrawingInitialHours,
-      ItemsResources.UpdatedDrawingFactor,
-      ItemsResources.UpdatedDrawingAdjHours,
-      ItemsResources.DrawingGlobalAdjHours,
-      ItemsResources.UpdatedTotalDrawingHours
-    );
-  }
-
   public async UpdatedDrawingAndGlobalBreakdownValues() {
     await this.DrawingOrSystemBreakdownValidation(
       ItemsResources.Drawing,
@@ -61,23 +50,23 @@ export class BreakdownFactoringValidation {
     );
   }
 
+  public async UpdatedDrawingBreakdownValues() {
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.Drawing,
+      ItemsResources.DrawingInitialHours,
+      ItemsResources.UpdatedDrawingFactor,
+      ItemsResources.UpdatedDrawingAdjHours,
+      ItemsResources.DrawingGlobalAdjHours,
+      ItemsResources.UpdatedTotalDrawingHours
+    );
+  }
+
   public async UpdatedGlobalFactorValues() {
     await this.GlobalFactorValidation(
       ItemsResources.GlobalInitialHours,
       ItemsResources.UpdatedGlobalFactor,
       ItemsResources.UpdatedGlobalAdjHours,
       ItemsResources.UpdatedTotalGlobalHours
-    );
-  }
-
-  public async UpdatedSystemBreakdownValues() {
-    await this.DrawingOrSystemBreakdownValidation(
-      ItemsResources.System,
-      ItemsResources.SystemInitialHours,
-      ItemsResources.UpdatedSystemFactor,
-      ItemsResources.UpdatedSystemAdjHours,
-      ItemsResources.SystemGlobalAdjHours,
-      ItemsResources.UpdatedTotalSystemHours
     );
   }
 
@@ -92,10 +81,21 @@ export class BreakdownFactoringValidation {
     );
   }
 
+  public async UpdatedSystemBreakdownValues() {
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.System,
+      ItemsResources.SystemInitialHours,
+      ItemsResources.UpdatedSystemFactor,
+      ItemsResources.UpdatedSystemAdjHours,
+      ItemsResources.SystemGlobalAdjHours,
+      ItemsResources.UpdatedTotalSystemHours
+    );
+  }
+
   private async DrawingOrSystemBreakdownValidation(
     drawingOrSystem,
     drawingOrSystemInitialHours,
-    drawingOrSytemFactor,
+    drawingOrSystemFactor,
     drawingOrSystemAdjHours,
     drawingOrSystemGlobalAdjHours,
     totalDrawingOrSystemHours
@@ -104,7 +104,7 @@ export class BreakdownFactoringValidation {
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
       drawingOrSystemInitialHours
     );
-    expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(drawingOrSytemFactor);
+    expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(drawingOrSystemFactor);
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(drawingOrSystemAdjHours);
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
       drawingOrSystemGlobalAdjHours
