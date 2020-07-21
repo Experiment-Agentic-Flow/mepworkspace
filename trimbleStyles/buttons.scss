@@ -18,11 +18,10 @@
     }
 
     &:focus {
-      background-color: $col_gray_2;
+      outline: none;
+      background-color: $col_gray_5;
     }
-
   }
-
 
   &.specialty-color {
     background-color: $col_trimble_yellow;
@@ -33,6 +32,7 @@
     }
 
     &:focus {
+      outline: none;
       background-color: $col_yellow_dark;
     }
   }
@@ -46,7 +46,7 @@
       background-color: #CFE1EE;
     }
 
-    &:focus{
+    &:focus {
       background-color: #CFE1EE;
     }
   }
@@ -78,6 +78,7 @@
   }
 
   &:focus {
+    outline: none;
     background-color: $col_blue_dark;
   }
 }

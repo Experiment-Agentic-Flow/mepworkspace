@@ -1,19 +1,19 @@
 #action-panel-view {
   display: flex;
-  justify-content: center;
-  align-items: center;
   width: 100%;
   height: 100%;
+  // Purposely aligning top and then padding to center the content rather than using align-center. Panel should grow downwards as child element grows and not push element up.
+  align-items: flex-start;
+  padding-top: 10px; 
 }
 
 .action-items {
   display: flex;
-  justify-content: flex-end;
-  align-items: center;
   width: 100%;
   height: 100%;
+  justify-content: flex-end;
 }
 .action-item {
  min-width: 100px;
- margin-left: 5px;
+ margin-left: 6px;
 }

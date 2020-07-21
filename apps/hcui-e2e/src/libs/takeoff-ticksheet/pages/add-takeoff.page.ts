@@ -1,12 +1,13 @@
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
-import { browser, by, ElementFinder, protractor, ExpectedConditions } from "protractor";
-import { SearchAndCreateNewItemPopUpPage } from "./searchAndCreateNewItemPopUp.page";
+import { browser, by, ElementFinder, protractor, ExpectedConditions, ElementArrayFinder } from "protractor";
 import { SearchPage } from "../../search/pages/search.page";
+import { SearchAndCreateNewItemPopUpPage } from "../content-search/pages/searchAndCreateNewItemPopUp.page";
 
 export class AddTakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
     cancelEditTakeoffButton = browser.element(by.id('btnCancelNewTakeoff'));
     endTakeoffButton = browser.element(by.id('btnSaveData'));
+
     itemSelectCell = browser.element(by.id('addNewTakeoffItemSelect'));
     itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
     nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
@@ -95,7 +96,7 @@ export class AddTakeoffPage {
     }
 
     getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
-        return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
+        return browser.element.all(by.css('div[title="' + takeoffListItem + '"]')).first();
     }
 
     getRequiredTakeoffListItemInNextAddRow(takeoffListItem: string): ElementFinder {
@@ -192,4 +193,21 @@ export class AddTakeoffPage {
     async clickQuantityTab(): Promise<void> {
         return await this.quantityTab.click();
     }
+
+    async openSearchAndCreateItemPopUp(): Promise<void> {
+        await this.clickStartTakeoffButton();
+        await this.clickItemSelectCell();
+        await this.clickSearchAndCreateItemLink();
+    }
+
+    async isSearchAndCreateItemPopUpDisplayed(): Promise<boolean> {
+        const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
+        return searchAndCreateNewItemPopUpPage.searchAndCreateNewItemPopUp.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
+    
 }

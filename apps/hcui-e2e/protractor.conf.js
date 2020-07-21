@@ -3,7 +3,7 @@
 
 let HtmlReporter = require('protractor-beautiful-reporter');
 var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
-// const { SpecReporter } = require('jasmine-spec-reporter');
+const { SpecReporter } = require('jasmine-spec-reporter');
 
 var jasmineReporters = require('jasmine-reporters');
 var htmlReport = require('protractor-html-reporter-2');
@@ -113,7 +113,7 @@ exports.config = {
 
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
 
-    // jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
+    jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
 
     jasmine.getEnv().addReporter(new HtmlReporter({
       baseDirectory: './apps/hcui-e2e/reports',
