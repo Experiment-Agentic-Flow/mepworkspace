@@ -8,6 +8,7 @@ import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
 import { TwineException } from '../services/TwineException'
 import { TypeId } from './TypeId'
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsTypeLike } from './WbsLike';
 
 
 export class EstimateFieldsLoader {
@@ -81,7 +82,7 @@ export class EstimateFieldsLoader {
     // we will iterate through all the WbsTypes and all the CostTypes and expand out from the templates.  So there will be a 
     // template for the WsbItem "name" field.  We will generate fields called Minor Section Name, Major Section Name, Division Name, 
     // Location Name, etc. based on the fact that there is a Minor Section WBS and a Major Section WBS, etc. associated with this estimate.
-    static getEstimateItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: object[]): FieldInfo[] {
+    static getEstimateItemFieldInfos(translocoService: TranslocoService, templates: TemplateFieldInfo[], costTypes?: object[], wbsTypes?: WbsTypeLike[]): FieldInfo[] {
         let fieldInfos: FieldInfo[] = [];
         let ifields = templates;
 
@@ -105,7 +106,7 @@ export class EstimateFieldsLoader {
                     records = costTypes;
                     valueGetter = { getFieldValue: (rec: FieldValueRec, fieldName: string) => { return FieldPath.getValueFromPropertyPath(rec, fieldName); } };
                 } else if (ifield.templateTableTypeId == TypeId.WbsType) {
-                    records = wbsTypes;
+                    records = wbsTypes.filter(wt => wt.isOnline);
                     valueGetter = { getFieldValue: (rec: FieldValueRec, fieldName: string) => { return FieldPath.getValueFromPropertyPath(rec, fieldName); } };
                 }
 
