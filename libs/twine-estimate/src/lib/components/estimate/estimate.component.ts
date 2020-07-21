@@ -762,6 +762,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (prop == 'name') {
       this.transition.updateMepEstimateName();
     } else {
+      this.spreadsheet.viewState.viewTableRowsChanged();
       this.transition.updateMepEstimatePayload();
     }
   }
