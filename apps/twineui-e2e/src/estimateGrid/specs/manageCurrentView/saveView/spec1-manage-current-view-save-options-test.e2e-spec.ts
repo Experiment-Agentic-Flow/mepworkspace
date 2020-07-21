@@ -1,12 +1,10 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../common/utils/login-helper.util';
-import { LeftNavigationPage } from '../../../leftNavigationPanel/pages/left-navigation.page';
-import { CreateEstimateUtil } from '../../../estimateCreationWizard/utils/create-estimate-helper.util';
-import { EstimateGridPage } from '../../pages/estimate-grid.page';
-import { DeleteAllEstimatesUtil } from '../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
-import { EstimateGridGlobals } from '../../../globals/estimate-grid-globals';
-import { browser } from 'protractor';
-import { async } from 'q';
-import { NavigateToAnEstimateUtil } from '../../../estimateLandingPage/utils/navigation-helper.util';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../../../common/utils/login-helper.util';
+import { LeftNavigationPage } from '../../../../leftNavigationPanel/pages/left-navigation.page';
+import { CreateEstimateUtil } from '../../../../estimateCreationWizard/utils/create-estimate-helper.util';
+import { EstimateGridPage } from '../../../pages/estimate-grid.page';
+import { DeleteAllEstimatesUtil } from '../../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
+import { EstimateGridGlobals } from '../../../../globals/estimate-grid-globals';
+import { NavigateToAnEstimateUtil } from '../../../../estimateLandingPage/utils/navigation-helper.util';
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
@@ -16,7 +14,7 @@ const naviageToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
 const jsonEstimateGridData = require('../../testData/data.json');
 
-let arr = jsonEstimateGridData.defaultColumns.allDetailsView;
+const arr = jsonEstimateGridData.defaultColumns.allDetailsView;
 
 describe('Verify Manage Current View Save option', () => {
   beforeAll(async () => {

@@ -11,6 +11,8 @@ import { TemplateFieldInfo } from '../field/TemplateFieldInfo';
 import { TypeId } from './TypeId';
 import { Undefined } from '../util/undefined';
 
+// tslint:disable:member-ordering
+
 export enum AdjustmentMethod {
     None = 0,
     Multiply = 1,
@@ -29,13 +31,14 @@ export enum CostItemFlags {
 export class CostItemBase extends EstimatingEntity {
 
     constructor(estimateOrEstimateId: string | Estimate, id: string) {
-        super(estimateOrEstimateId, CostItem.typeId, id);
+        super(estimateOrEstimateId, TypeId.CostItem, id);
     }
 
     itemId: string;
     costTypeId: string;
     costCenterId: string;
     jobCostCategoryId: string;
+    costCategory: string;    
 
     code: string;
     conversion: number;
@@ -157,6 +160,7 @@ export class CostItem extends CostItemBase {
         defaultRec.costTypeId = "";
         defaultRec.jobCostCategoryId = "";
         defaultRec.code = "";
+        defaultRec.costCategory = "";
 
         defaultRec.conversion = 0;
         defaultRec.conversionFlags = 0;

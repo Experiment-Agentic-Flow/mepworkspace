@@ -27,6 +27,9 @@ export class ContentSearchService {
     return {
       get searchItemAdded$(): Observable<any> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.addSearchItem);
+      },
+      get createNewItem$(): Observable<any> {
+        return eventService.getEventObservable(ContentSearchEventKeys.actions.createNewItem);
       }
     }
   }

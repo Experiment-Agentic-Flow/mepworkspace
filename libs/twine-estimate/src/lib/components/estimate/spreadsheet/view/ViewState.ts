@@ -556,6 +556,9 @@ export class ViewState {
 
                 if (whenDone)
                     whenDone(rows);
+                // autoSizeRows is costly and may freeze flexGrid for quite a while
+                // Moreover, all row heights are 38px for now, and will be shorter in the future
+                // this.grid.grid.autoSizeRows(0, rows.length);
             });
         }
         catch (error) {
