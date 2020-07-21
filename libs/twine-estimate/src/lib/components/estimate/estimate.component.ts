@@ -231,7 +231,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
 
     // TODO: Delete
-    console.log("gotEstimateData", this.numEis, this.viewState.grid.grid.rows.length)
+    console.log(`EC.gotEstimateData: ${this.numEis} eis, ${this.viewState.grid.grid.rows.length} grid rows`)
   }
 
   private estimateItemsLoaded(result: any) {
@@ -254,7 +254,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
         }
 
         // TODO: Delete
-        console.log("estimateItemsLoaded", this.numEis, estimateItems.length)
+        console.log(`EC.estimateItemsLoaded: ${this.numEis} eis, ${estimateItems.length} items`)
         this.transition.setEstimateItems(estimateItems);
       }
     }
@@ -448,6 +448,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private viewToChange: string;
 
   changeView(viewId: string) {
+    console.log("EC.changeView ***", viewId)
     this.viewToChange = viewId;
     this.doChangeView();
     this.viewToChange = undefined;
