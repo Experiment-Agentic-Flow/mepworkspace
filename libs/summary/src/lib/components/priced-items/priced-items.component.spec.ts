@@ -198,7 +198,6 @@ describe('Priced items component', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     subject.lookupColumnOptions.onCustomItemCreating({ vendor: { text: '' } });
 
-    // expect(result).toEqual('test-vendor-1');
     expect(subject).toBeTruthy();
   });
 
@@ -905,7 +904,7 @@ describe('Priced items component', () => {
   });
 
   describe('onCellPrepared', () => {
-    it('should be called', async () => {
+    it('should be called', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const component = { onCellPrepared() { } };
@@ -921,7 +920,7 @@ describe('Priced items component', () => {
     });
 
     it('should configure the vendor dropdown for the vendor column only when grouped', () => {
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
       summaryFacade.vendors$ = of([]);
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -940,7 +939,7 @@ describe('Priced items component', () => {
 
     it('should add the new vendor to the list of vendors', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
       summaryFacade.vendors$ = of([]);
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -951,15 +950,15 @@ describe('Priced items component', () => {
       // Act
       const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [] } } };
       subject.onCellPrepared(onCellPreparedArgs);
-      (<any>subject.currentSelectBox)._options.onCustomItemCreating({ text: 'vendor-name'});
+      (<any>subject.currentSelectBox)._options.onCustomItemCreating({ text: 'vendor-name' });
 
       // Assert
-      expect(subject.vendorList).toEqual([{ vendor: 'vendor-name'}]);
+      expect(subject.vendorList).toEqual([{ vendor: 'vendor-name' }]);
     });
 
     it('should update the current vendor when the vendor is changed in expanded view', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
       summaryFacade.updatePricedItemVendor = jasmine.createSpy('updatePricedItemVendor');
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
 
@@ -969,7 +968,7 @@ describe('Priced items component', () => {
       // Act
       const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [{ id: '123' }] } } };
       subject.onCellPrepared(onCellPreparedArgs);
-      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor'});
+      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor' });
 
       // Assert
       expect(summaryFacade.updatePricedItemVendor).toHaveBeenCalledWith(['123'], 'updated-vendor');
@@ -978,7 +977,7 @@ describe('Priced items component', () => {
 
     it('should update the current vendor when the vendor is changed in collapsed view', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
       summaryFacade.updatePricedItemVendor = jasmine.createSpy('updatePricedItemVendor');
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
 
@@ -988,10 +987,10 @@ describe('Priced items component', () => {
       // Act
       const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { collapsedItems: [{ id: "123" }] } } };
       subject.onCellPrepared(onCellPreparedArgs);
-      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor'});
+      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor' });
 
       // Assert
-      expect(summaryFacade.updatePricedItemVendor).toHaveBeenCalledWith(["123"], 'updated-vendor' );
+      expect(summaryFacade.updatePricedItemVendor).toHaveBeenCalledWith(['123'], 'updated-vendor');
       expect(summaryFacade.saveSummary).toHaveBeenCalled();
     });
   });
@@ -1468,12 +1467,24 @@ describe('Priced items component', () => {
       // instantiate the component but don't render the component UI yet as we have a second subscription to summary$ which means that the subscription returned above gets replaced
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject = fixture.componentInstance;
-      subject.alive;
 
       fixture.detectChanges();
       subject.ngOnDestroy();
 
-      expect(subject.alive).toEqual(false)
+      expect(subject.alive).toEqual(false);
+    });
+
+    it('should not complete grid state when the component is destroyed and the grid state observable is not defined', async () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+
+      const gridStateKeySpy = spyOn(subject.gridStateKey$, 'complete');
+
+      fixture.detectChanges();
+      subject.gridStateKey$ = undefined;
+      subject.ngOnDestroy();
+
+      expect(gridStateKeySpy).not.toHaveBeenCalled();
     });
   });
 

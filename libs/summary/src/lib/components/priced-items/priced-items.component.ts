@@ -184,7 +184,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         }
       });
   }
-;
+  ;
   public showBusy$: Observable<boolean>;
 
   public showSendQuote = false;
@@ -382,7 +382,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
             this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
             //no wait time/latency to make instantly available
             return newItem;
-
           }.bind(this),
           onValueChanged: function (args) {
             if (e.row.data.items) { //means vendor change happened when grid rows were uncollapsed/expanded
