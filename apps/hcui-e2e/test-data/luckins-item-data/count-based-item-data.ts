@@ -14,6 +14,7 @@ export const countBasedItemData =
     "priceValidate": "211.63",
     "discountMultiplier":"1.000",
     "netPrice":"211.63",
+    "priceper":"EACH",
     "labourHrs":"0.150",
     "totalPrice":"211.63",       // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
@@ -37,6 +38,7 @@ export const countBasedItemData =
     "priceValidate": "79.77",
     "discountMultiplier":"1.000",
     "netPrice":"79.77",
+    "priceper":"EACH",
     "labourHrs":"0.000",
     "totalPrice":"239.31",       //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.000",    // (quantity * labourHrs) in take-off grid
@@ -60,6 +62,7 @@ export const countBasedItemData =
     "priceValidate": "211.63",
     "discountMultiplier":"1.000",
     "netPrice":"211.63",
+    "priceper":"EACH",
     "labourHrs":"0.150",
     "totalPrice":"423.26",       //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.300",    // (quantity * labourHrs) in take-off grid
@@ -80,6 +83,7 @@ export const countBasedItemData =
     "priceValidate": "11.65",
     "discountMultiplier":"1.000",
     "netPrice":"11.65",
+    "priceper":"EACH",
     "labourHrs":"0.300",
     "totalPrice":"23.30",         //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.600",    // (quantity * labourHrs) in take-off grid
@@ -103,6 +107,7 @@ export const countBasedItemData =
     "priceValidate": "211.63",
     "discountMultiplier":"1.000",
     "netPrice":"211.63",
+    "priceper":"EACH",
     "labourHrs":"0.150",
     "totalPrice":"211.63",        //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
