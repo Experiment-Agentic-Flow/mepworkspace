@@ -242,7 +242,11 @@ exports.config = {
         // './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts',
 
         /***************************** Change View Name *****************************/
-        './src/**/specs/manageCurrentView/changeCurrentViewName/spec1-change-view-name-modal-test.e2e-spec.ts'
+         './src/**/specs/manageCurrentView/changeCurrentViewName/spec1-change-view-name-modal-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec2-blank-view-name-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec3-view-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec4-duplicate check-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec5-allowed-characters-check-test.e2e-spec.ts'
 
         /***************************** Views *****************************/
 

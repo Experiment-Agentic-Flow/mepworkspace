@@ -13,7 +13,7 @@ const estimateGridPage = new EstimateGridPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const naviageToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
-const jsonEstimateGridData = require('../../testData/data.json');
+const jsonEstimateGridData = require('../../../testData/data.json');
 
 let existingViewName: string;
 
@@ -30,10 +30,6 @@ describe('Verify Manage Current View Options', () => {
     await estimateGridPage.clickViewPopupOkButton();
   });
 
-  afterEach(async () => {
-    await leftNavigationPage.selectEstimatesFromLeftNav();
-  });
-
   afterAll(async () => {
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
@@ -41,7 +37,7 @@ describe('Verify Manage Current View Options', () => {
 
   it('Test01 - Change current view name modal should be displayed upon selecting duplicate view option', async () => {
     await estimateGridPage.clickChangeViewNameOptionFromManageViews();
-    // expect(await estimateGridPage.getManageViewModalTitle()).toBe(jsonEstimateGridData.viewPopupTitle.changeViewName);
+   // expect(await estimateGridPage.getManageViewModalTitle()).toBe(jsonEstimateGridData.viewPopupTitle.changeViewName);
   });
 
   it('Test02 - The default tab focus should be in the view name text input', async () => {
@@ -61,7 +57,7 @@ describe('Verify Manage Current View Options', () => {
   });
 
   it('Test06 - By default, View type combobox should be in the disabled state', async () => {
-    expect(await estimateGridPage.isViewTypeComboboxViewPopupEnabled()).toBe(true);
+    expect(await estimateGridPage.isViewTypeComboboxViewPopupEnabled()).toBe(false);
   });
 
   it('Test07 - In the view type combobox, user defined views should be selected by default', async () => {
@@ -81,6 +77,7 @@ describe('Verify Manage Current View Options', () => {
   });
 
   it('Test10 - Make sure that there are no views listed under the user defined views with the old view name', async () => {
+    await estimateGridPage.clickAvailableViewsCombobox(); 
     expect(await estimateGridPage.getListOfViewsUnderUserDefinedViews()).not.toContain(existingViewName);
   });
 
