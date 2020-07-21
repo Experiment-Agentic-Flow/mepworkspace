@@ -241,24 +241,8 @@ exports.config = {
         // './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts',
         // './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts',
 
-        /***************************** Manage Current View *****************************/
-        
-        // './src/**/specs/manageCurrentView/spec1-verify-manage-current-view-options-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec2-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec3-manage-current-view-save-options-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec4-verify-set-as-default-view-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec5-duplicate-current-view-modal-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec6-blank-view-name-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec7-view-name-min&max-length-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec8-view-name-duplicate-check-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec9-duplicate-view-name-check-miscellaneous.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec10-duplicated-view-changes-should-not-get-reflected-in-orginal-view.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec11-verify-change-view-name-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec12-verify-duplicate-in-change-view-popup-inptu-field-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec13-allowed-characters-check-in-change-view-popup-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec14-blank-validation-in-change-view-name-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec15-max-length-check-in-change-view-name-popup-input-field-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/spec16-verify-the ux-of-change-view-name-test.e2e-spec.ts'
+        /***************************** Change View Name *****************************/
+        './src/**/specs/manageCurrentView/changeCurrentViewName/spec1-change-view-name-modal-test.e2e-spec.ts'
 
         /***************************** Views *****************************/
 
