@@ -54,7 +54,7 @@
         <div [ngClass]="['col', 'cellText', 'centerVertical']"
           [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}"
           (mousedown)="clickCell($event, cell)"
-          (dblclick)="dblClickCell($event, cell)" [title]="getFormattedGridText(cell.row, column)">
+          (dblclick)="dblClickCell($event, cell)">
           {{getFormattedGridText(cell.row, column)}}
         </div>
       </div>
