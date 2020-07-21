@@ -71,7 +71,6 @@ export class MepcustomerGuard implements CanActivate {
   }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-
     return this.appApi.validAuthentication$.pipe(
       watch('customer guard - authentication check', 60),
       switchMap((valid) => {
@@ -96,7 +95,5 @@ export class MepcustomerGuard implements CanActivate {
         }
       })
     )
-
-
   }
 }
