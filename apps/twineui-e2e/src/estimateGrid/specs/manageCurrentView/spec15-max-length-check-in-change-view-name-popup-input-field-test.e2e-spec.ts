@@ -30,7 +30,7 @@ describe("Max length check in change view name input field", () => {
     });
 
     afterAll(async () => {
-        await estimateGridPage.clickViewPopupCancelButton();
+        await estimateGridPage.clickViewModalCancelButton();
         await deleteAllUserDefinedViewsUtil.deleteAllUserDefinedViews();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
@@ -39,12 +39,12 @@ describe("Max length check in change view name input field", () => {
 
   it("Test01 - Change view name popup input field has to accept upto 100 characters", async () => {
     await estimateGridPage.editViewName(generateUniqueName(100)); 
-    expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test02 - Change view name popup input field must be no more than 100 characters log", async () => {
     await estimateGridPage.editViewName(generateUniqueName(101));
-    expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomRed()).toBe(true);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test03 - Verify the max length error string", async () => {
@@ -52,17 +52,17 @@ describe("Max length check in change view name input field", () => {
   });
 
   it("Test04 - Save button should be in the disabled state", async () => {
-    expect(await estimateGridPage.isSaveButtonEnabled()).toBe(false);
+    expect(await estimateGridPage.isSaveButtonViewModalEnabled()).toBe(false);
   });
 
   it("Test05 - On clearing the 101st character max length error message has to disappear", async () => {
     await estimateGridPage.clickViewPopupInputText();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test06 - Save button should be in the enable state", async () => {
-    expect(await estimateGridPage.isSaveButtonEnabled()).toBe(true);
+    expect(await estimateGridPage.isSaveButtonViewModalEnabled()).toBe(true);
   });
 
 });

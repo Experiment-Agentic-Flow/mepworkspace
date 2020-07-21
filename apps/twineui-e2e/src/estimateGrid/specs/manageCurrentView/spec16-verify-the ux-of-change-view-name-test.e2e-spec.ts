@@ -27,7 +27,7 @@ describe("Verify the ux of change view name popup", () => {
     });
 
     afterAll(async () => {
-        await estimateGridPage.clickViewPopupCancelButton();
+        await estimateGridPage.clickViewModalCancelButton();
         await deleteAllUserDefinedViewsUtil.deleteAllUserDefinedViews();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
@@ -49,7 +49,7 @@ describe("Verify the ux of change view name popup", () => {
       });
     
       it("Test04 - The default cursor focus should be in the view name input field", async () => {
-        expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomBlue()).toBe(true);
+        expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomBlue()).toBe(true);
       });
 
       it("Test05 - Verify the vien type text input label on the change view popup modal", async () => {
@@ -57,11 +57,11 @@ describe("Verify the ux of change view name popup", () => {
       });
     
       it("Test06 - Save button on the change view popup modal should be in the disabled state by default", async () => {
-        expect(await estimateGridPage.isSaveButtonEnabled()).toBe(false);
+        expect(await estimateGridPage.isSaveButtonViewModalEnabled()).toBe(false);
       });
 
       it("Test07 - Cancel button on the change view popup modal should be in the enabled state by default", async () => {
-        expect(await estimateGridPage.isCancelButtonEnabled()).toBe(true);
+        expect(await estimateGridPage.isCancelButtonViewModalEnabled()).toBe(true);
       });
 
 });
