@@ -717,6 +717,6 @@
     "lastName":"Nom de Famille",
     "create":"Créer",
     "cancel":"Annuler",
-    "discardChanges":"Êtes-vous sûr de vouloir rejeter les changements?"
+    "discardChanges":"[Êtes-vous sûr de vouloir rejeter les changements?]"
   }
 }
