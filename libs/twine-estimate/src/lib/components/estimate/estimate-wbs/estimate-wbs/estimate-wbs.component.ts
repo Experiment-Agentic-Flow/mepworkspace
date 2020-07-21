@@ -1,13 +1,21 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input, ViewChild } from '@angular/core';
 import {
   DropdownItem,
   MoreKeys,
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
-  SnackbarService
+  SnackbarService,
+  BsConfirmModalComponent,
+  ConfirmModalData
 } from '@hcworkspace/twine-libraries';
 import { TranslocoService } from '@ngneat/transloco';
-import { WbsTypeClients, SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twine-persist';
+import {
+  WbsTypeClients,
+  SystemwbsesFacade,
+  WbsTypeDto,
+  EstimateItemService,
+  JsonPatch
+} from '@hcworkspace/twine-persist';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Estimate } from '../../spreadsheet/data/Estimate';
@@ -21,15 +29,20 @@ import { Router } from '@angular/router';
 export class EstimateWbsComponent implements OnInit, OnDestroy {
   moreItems: DropdownItem[] = [];
   allEstimateWbsTypes: WbsTypeDto[];
-  
+  estimateWbsType: WbsTypeDto;
+  wbsInUseEstimateId: string;
+
   @Input() estimate: Estimate;
   @Output() createPanelView = new EventEmitter();
+  @ViewChild('wbsDeleteConfirmModal', { static: false }) wbsDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('confirmDeleteModal', { static: false }) confirmDeleteModal: BsConfirmModalComponent;
 
   private unsubscribe = new Subject<void>();
 
   constructor(
     private translation: TranslocoService,
     private systemWbsesFacade: SystemwbsesFacade,
+    // private estimateItemService: EstimateItemService,
     private readonly _snackbarService: SnackbarService,
     private router: Router
   ) {}
@@ -48,9 +61,9 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
       if (data) {
-        let estimateWbses = data.filter(wbs=> wbs.clientId == this.estimate.id)
+        let estimateWbses = data.filter(wbs => wbs.clientId == this.estimate.id);
         this.allEstimateWbsTypes = estimateWbses.filter(wt => wt.wbsTypeClient == WbsTypeClients.estimate);
-       }
+      }
     });
 
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
@@ -87,7 +100,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
   moreClicked(key: string, wbsType: WbsTypeDto) {
     if (key === MoreKeys.Delete) {
-      this.systemWbsesFacade.deleteWbsType(wbsType.id);
+      this.checkWbsTypeIsInUse(wbsType);
     }
   }
 
@@ -99,8 +112,102 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     this._snackbarService.show('WBS Type', messageType, messageId, actionType);
   }
 
-  navigateToWBSPage(id:string){
+  navigateToWBSPage(id: string) {
     this.systemWbsesFacade.clearSelectedWbsTypes();
-    this.router.navigate([`/wbs/${id}`])
+    this.router.navigate([`/wbs/${id}`]);
+  }
+
+  private checkWbsTypeIsInUse(wbsType: WbsTypeDto) {
+    this.estimateWbsType = wbsType;
+    const estimate = this.estimate;
+    const wbsHierarchies = estimate.wbsHierarchies.getAll();
+    const estimateItems = estimate.estimateItems.getAll();
+    const wbsTypes = wbsHierarchies.firstOrDefault(wh => wh.id === wbsType.id).wbsTypes;
+    let numberOfItems = 0;
+    wbsTypes.forEach(wt => {
+      wt.code = wt.code.split('#')[0];
+      estimateItems.filter(ei => {
+        const inUse = Object.keys(ei.workBreakDownIds).includes(wt.code);
+        if (inUse) {
+          this.wbsInUseEstimateId = ei.id;
+          numberOfItems++;
+        }
+      });
+    });
+
+    if (numberOfItems > 0) {
+      this.showWbsUpdateAndDeleteConfirmModal();
+    } else {
+      this.onPromptDelete();
+    }
+  }
+
+  showWbsUpdateAndDeleteConfirmModal() {
+    if (this.wbsDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = '500px';
+
+      data.title = this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationTitle');
+      data.paragraphs = [this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationDescription')];
+
+      data.confirmText = this.translation.translate('delete');
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
+        value: data.confirmText.toLowerCase()
+      });
+
+      data.cancelText = this.translation.translate('cancel');
+      data.okText = this.translation.translate('delete');
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      };
+
+      this.wbsDeleteConfirmModal.init(data);
+      this.wbsDeleteConfirmModal.show();
+    }
+  }
+
+  wbsUpdateAndDeleteConfirmOk() {
+    // let patch = new JsonPatch();
+    // patch.replace('/workBreakDownIds', null);
+    // if (patch.items.length > 0) {
+    //   this.estimateItemService.update(this.wbsInUseEstimateId, patch).subscribe(
+    //     data => {
+    //       console.log('Estimate item update' + data.secondaryPayload);
+    //     },
+    //     error => console.log('Error updating WorkBreakDownIds', error)
+    //   );
+    // }
+    alert('TODO: Update the takeoff item as unassigned');
+    this.systemWbsesFacade.deleteWbsType(this.estimateWbsType.id);
+  }
+
+  wbsUpdateAndDeleteConfirmCancel() {
+    // may be hide the modal?
+  }
+
+  onPromptDelete() {
+    const data = new ConfirmModalData();
+    data.width = '460px';
+
+    data.title = this.translation.translate('wbs.estimateWbs.deletePromptTitle');
+    data.paragraphs = [
+      this.translation.translate('wbs.estimateWbs.deletePromptDescription', { name: this.estimateWbsType.name })
+    ];
+    data.cancelText = this.translation.translate('cancel');
+    data.okText = this.translation.translate('ok');
+    data.confirmText = '';
+
+    this.confirmDeleteModal.init(data);
+    this.confirmDeleteModal.show();
+  }
+
+  confirmDeleteOk() {
+    this.systemWbsesFacade.deleteWbsType(this.estimateWbsType.id);
+  }
+
+  confirmDeleteCancel() {
+    // may be hide the modal?
   }
 }
