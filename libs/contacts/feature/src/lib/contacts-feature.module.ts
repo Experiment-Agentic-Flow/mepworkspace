@@ -5,8 +5,8 @@ import { ContactsComponent } from './contacts/contacts.component';
 import { ContactsFacade, ContactsResolverService, ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { DxDataGridModule } from 'devextreme-angular';
-
+import { DxDataGridModule, DxButtonModule } from 'devextreme-angular';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
 
@@ -15,7 +15,7 @@ export const contactsFeatureRoutes: Route[] = [
     path: '',
     component: ContactsComponent,
     resolve: [
-     ContactsResolverService
+      ContactsResolverService
     ],
     canActivate: [
       ContactsFeatureGuard
@@ -24,9 +24,10 @@ export const contactsFeatureRoutes: Route[] = [
   {
     path: 'details',
     component: ContactDetailsComponent,
+    pathMatch: 'full',
     canActivate: [
       ContactsFeatureGuard
-    ],    
+    ]
   }
 ]
 
@@ -39,7 +40,9 @@ export const contactsFeatureRoutes: Route[] = [
     ContactsDataAccessModule,
     TranslocoModule,
     UiCommonModule,
-    DxDataGridModule
+    DxDataGridModule,
+    FormsModule,
+    ReactiveFormsModule
   ],
   declarations: [
     ContactsComponent,
@@ -50,4 +53,4 @@ export const contactsFeatureRoutes: Route[] = [
     ContactsResolverService
   ]
 })
-export class ContactsFeatureModule {}
+export class ContactsFeatureModule { }

@@ -710,6 +710,12 @@
     "company":"Société",
     "name":"Nom",
     "email":"Courriel",
-    "category":"Catégorie"
+    "category":"Catégorie",
+    "details":"Détails",
+    "createNewContact":"Nouveau Contact",
+    "firstName":"Prénom",
+    "lastName":"Nom de Famille",
+    "create":"Créer",
+    "cancel":"Annuler"
   }
 }
