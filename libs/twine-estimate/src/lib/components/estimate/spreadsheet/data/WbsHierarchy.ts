@@ -10,7 +10,9 @@ import { ViewRecParent } from '../view/ViewRec'
 import { FieldPath } from '../field/FieldPath';
 import { TemplateFieldInfo } from '../field/TemplateFieldInfo'
 import { TypeId } from './TypeId'
+import { WbsTypeClients } from '@hcworkspace/twine-persist';
 
+// tslint:disable:member-ordering
 
 export class WbsHierarchyBase extends EstimatingEntity {
     // id is now is part of base class EstimatingEntity
@@ -18,6 +20,8 @@ export class WbsHierarchyBase extends EstimatingEntity {
 
     name: string;
     code: string;
+    wbsTypeClient: WbsTypeClients;
+    isOnline: boolean;    
 }
 
 
@@ -57,7 +61,9 @@ export class WbsHierarchy extends WbsHierarchyBase implements FieldValueRec, Vie
 
         defaultRec.name = "";
         defaultRec.code = "";
-
+        defaultRec.wbsTypeClient = 0;
+        defaultRec.isOnline = false;      
+    
         return defaultRec;
     }
 
