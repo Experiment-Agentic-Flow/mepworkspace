@@ -253,12 +253,12 @@ exports.config = {
         // './src/**/specs/manageCurrentView/spec8-view-name-duplicate-check-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec9-duplicate-view-name-check-miscellaneous.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/spec10-duplicated-view-changes-should-not-get-reflected-in-orginal-view.e2e-spec.ts',
-         './src/**/specs/manageCurrentView/spec11-verify-change-view-name-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec12-verify-duplicate-in-change-view-popup-inptu-field-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec13-allowed-characters-check-in-change-view-popup-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec14-blank-validation-in-change-view-name-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec15-max-length-check-in-change-view-name-popup-input-field-test.e2e-spec.ts',
-        // './src/**/specs/manageCurrentView/spec16-verify-the ux-of-change-view-name-test.e2e-spec.ts'
+        './src/**/specs/manageCurrentView/spec11-verify-change-view-name-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec12-verify-duplicate-in-change-view-popup-inptu-field-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec13-allowed-characters-check-in-change-view-popup-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec14-blank-validation-in-change-view-name-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec15-max-length-check-in-change-view-name-popup-input-field-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/spec16-verify-the ux-of-change-view-name-test.e2e-spec.ts'
 
         /***************************** Views *****************************/
 

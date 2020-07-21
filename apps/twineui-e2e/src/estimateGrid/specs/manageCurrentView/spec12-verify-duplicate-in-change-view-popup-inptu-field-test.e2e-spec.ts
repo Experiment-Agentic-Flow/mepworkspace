@@ -32,7 +32,7 @@ describe('Verify duplicate check in view popup input field', () => {
     });
 
     afterAll(async () => {
-        await estimateGridPage.clickViewPopupCancelButton();
+        await estimateGridPage.clickViewModalCancelButton();
         await deleteAllUserDefinedViewsUtil.deleteAllUserDefinedViews();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
@@ -46,7 +46,7 @@ describe('Verify duplicate check in view popup input field', () => {
     });
 
     it('Test02 - Verify the save button is disabled when there is an error', async () => {
-        expect(await estimateGridPage.isSaveButtonEnabled()).toBe(false);
+        expect(await estimateGridPage.isSaveButtonViewModalEnabled()).toBe(false);
     });
 
 });

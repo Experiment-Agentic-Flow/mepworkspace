@@ -30,7 +30,7 @@ describe('Verify allowed characters check in view popup input field', () => {
     });
 
     afterAll(async () => {
-        await estimateGridPage.clickViewPopupCancelButton();
+        await estimateGridPage.clickViewModalCancelButton();
         await deleteAllUserDefinedViewsUtil.deleteAllUserDefinedViews();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
@@ -47,13 +47,13 @@ describe('Verify allowed characters check in view popup input field', () => {
     it("Test02 - Change view popup input field should accept alphanumeric characters", async () => {
         await estimateGridPage.editViewName(generateUniqueName(20, "alphanumericCharacters"));
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-        expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomWhite()).toBe(true);
+        expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomWhite()).toBe(true);
     });
 
     it("Test03 - Change view popup input field should accept all the special characters", async () => {
         await estimateGridPage.editViewName(jsonCommon.textInput.specialCharacters);
         await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-        expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomWhite()).toBe(true);
+        expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomWhite()).toBe(true);
     });
 
 });

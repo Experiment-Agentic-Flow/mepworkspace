@@ -27,7 +27,7 @@ describe('Verify blank check in view popup input field', () => {
     });
 
     afterAll(async () => {
-        await estimateGridPage.clickViewPopupCancelButton();
+        await estimateGridPage.clickViewModalCancelButton();
         await deleteAllUserDefinedViewsUtil.deleteAllUserDefinedViews();
         await leftNavigationPage.selectEstimatesFromLeftNav();
         await deleteAllEstimatesUtil.deleteAllExistingEstimates();
@@ -36,17 +36,17 @@ describe('Verify blank check in view popup input field', () => {
 
   it("Test01 - Upon clearing the change view popup input field no error message should be displayed", async () => {
     await estimateGridPage.clearViewPopupInputText();
-    expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test02 - The user shouldn't be allowed to tab out from the change view popup input field by leaving it blank", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomRed()).toBe(true);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test03 - User should be allowed to edit the change view popup input field when it is blank", async () => {
     await estimateGridPage.editViewName();
-    expect(await estimateGridPage.isChangeViewPopupInputFieldBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomBlue()).toBe(true);
   });
   
 });
