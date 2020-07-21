@@ -4,6 +4,8 @@ import { ContactDetailsComponent } from './contact-details.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
 
 describe('ContactDetailsComponent', () => {
   let component: ContactDetailsComponent;
@@ -15,7 +17,8 @@ describe('ContactDetailsComponent', () => {
         TranslocoTestingModule,
         FormsModule,
         ReactiveFormsModule,
-        DxButtonModule
+        DxButtonModule,
+        RouterTestingModule
       ],
       declarations: [ ContactDetailsComponent ],
       providers: [
@@ -34,4 +37,40 @@ describe('ContactDetailsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should navigate back to contacts overview when nothing changed', () => {
+    const router = TestBed.get(Router);
+    spyOn(router, 'navigate');
+    component.onCancel();
+    expect(router.navigate).toHaveBeenCalled();
+  });
+
+  it('should navigate back to contacts overview when somthing changed and confirm discard the changes', () => {
+    component.contactForm.patchValue({
+      firstName:'__Test__'
+    })
+    fixture.detectChanges();
+    spyOn(window, 'confirm').and.returnValue(true);
+
+    const router = TestBed.get(Router);
+    spyOn(router, 'navigate');
+    component.onCancel();
+    expect(router.navigate).toHaveBeenCalled();
+
+  });
+
+  it('should not navigate back to contacts overview when somthing changed and cancel discard changes', () => {
+    component.contactForm.patchValue({
+      firstName:'__Test__'
+    })
+    fixture.detectChanges();
+    spyOn(window, 'confirm').and.returnValue(false);
+
+    const router = TestBed.get(Router);
+    spyOn(router, 'navigate');
+    component.onCancel();
+    expect(router.navigate).not.toHaveBeenCalled();;
+
+  });
+
 });
