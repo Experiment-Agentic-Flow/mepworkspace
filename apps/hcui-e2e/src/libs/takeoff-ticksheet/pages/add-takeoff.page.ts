@@ -1,7 +1,7 @@
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { browser, by, ElementFinder, protractor, ExpectedConditions, ElementArrayFinder } from "protractor";
 import { SearchPage } from "../../search/pages/search.page";
-import { SearchAndCreateNewItemPopUpPage } from "../content-search/pages/searchAndCreateNewItemPopUp.page";
+import { ContentSearchPage } from "../content-search/pages/content-search.page";
 
 export class AddTakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
@@ -39,7 +39,7 @@ export class AddTakeoffPage {
         return allItemDescriptions;
     }
 
-    private async isStartTakeoffButtonDisplayed(): Promise<boolean> {
+    async isStartTakeoffButtonDisplayed(): Promise<boolean> {
         return await this.startTakeoffButton.isDisplayed().then(() => {
             return true;
         }, () => {
@@ -70,12 +70,12 @@ export class AddTakeoffPage {
     }
 
     async clickSearchAndCreateItemLink(): Promise<void> {
-        const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
+        const contentSearchPage = new ContentSearchPage();
         const searchPage = new SearchPage();
 
         await this.itemDescriptionSearchAndCreateItem.click();
         await browser.wait(ExpectedConditions.or(
-            ExpectedConditions.elementToBeClickable(searchAndCreateNewItemPopUpPage.clearButton),
+            ExpectedConditions.elementToBeClickable(contentSearchPage.clearButton),
             ExpectedConditions.elementToBeClickable(searchPage.clearButton)), 120000);
     }
 
@@ -201,13 +201,11 @@ export class AddTakeoffPage {
     }
 
     async isSearchAndCreateItemPopUpDisplayed(): Promise<boolean> {
-        const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
-        return searchAndCreateNewItemPopUpPage.searchAndCreateNewItemPopUp.isDisplayed().then(()=>{
+        const contentSearchPage = new ContentSearchPage();
+        return contentSearchPage.searchAndCreateNewItemPopUp.isDisplayed().then(()=>{
             return true;
         },()=>{
             return false;
         })
     }
-
-    
 }

@@ -1,7 +1,6 @@
 import { browser, by } from "protractor";
 import { CommonGridsPage } from "../../../common/pages/common-grids.page";
-import { browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from "../../../common/utils/browser-wait-helper.util";
-import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
+import { browserWaitUntilInvisibilityOf } from "../../../common/utils/browser-wait-helper.util";
 
 export enum UKGridColumns {
   "Description" = "description",
@@ -21,7 +20,7 @@ export class ContentSearchResultsGrid extends CommonGridsPage {
   }
 }
 
-export class SearchAndCreateNewItemPopUpPage {
+export class ContentSearchPage {
   get grid(): ContentSearchResultsGrid {
     let contentSearchResultsGrid;
     if (browser.params.login.region === "UK") {
@@ -39,6 +38,7 @@ export class SearchAndCreateNewItemPopUpPage {
   clearButton = browser.element(by.id('btnClear'));
   searchButton = browser.element(by.id('btnSearch'));
   takeoffItemButton = browser.element(by.id('add-search-item'));
+  createNewItemButton = browser.element(by.id('create-new-item'));
 
   async enterSearchText(searchString: string): Promise<void> {
     await this.searchInputBox.click();
@@ -58,6 +58,9 @@ export class SearchAndCreateNewItemPopUpPage {
     await this.takeoffItemButton.click();
     await browserWaitUntilInvisibilityOf(this.searchAndCreateNewItemPopUp, 1500);
     await browserWaitUntilInvisibilityOf(this.busyindicator, 12000);
-    //await browserWaitUntilElementIsClickable(ticksheetPage.endTakeoffButton, 10000);
+  }
+
+  async clickCreateNewItemButton(): Promise<void> {
+    await this.createNewItemButton.click();
   }
 }
