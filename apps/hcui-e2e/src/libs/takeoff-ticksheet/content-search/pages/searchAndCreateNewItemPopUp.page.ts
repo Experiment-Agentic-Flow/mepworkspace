@@ -21,8 +21,6 @@ export class ContentSearchResultsGrid extends CommonGridsPage {
   }
 }
 
-const ticksheetPage = new TicksheetPage();
-
 export class SearchAndCreateNewItemPopUpPage {
   get grid(): ContentSearchResultsGrid {
     let contentSearchResultsGrid;
@@ -60,6 +58,6 @@ export class SearchAndCreateNewItemPopUpPage {
     await this.takeoffItemButton.click();
     await browserWaitUntilInvisibilityOf(this.searchAndCreateNewItemPopUp, 1500);
     await browserWaitUntilInvisibilityOf(this.busyindicator, 12000);
-    await browserWaitUntilElementIsClickable(ticksheetPage.endTakeoffButton, 10000);
+    //await browserWaitUntilElementIsClickable(ticksheetPage.endTakeoffButton, 10000);
   }
 }

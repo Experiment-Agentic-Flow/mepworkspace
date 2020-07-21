@@ -21,6 +21,8 @@ import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxoExportComponent } from 'devextreme-angular/ui/nested';
+import { CompanySettings, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 interface GroupRowInfo {
   key: string[],
@@ -111,6 +113,8 @@ export class PricedItemsComponent implements OnDestroy {
   selectedPricedItems = new Array<PricedItem>();
   isExportButtonEnabled = false;
 
+  companySettings: CompanySettings;
+
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
   isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
 
@@ -137,7 +141,8 @@ export class PricedItemsComponent implements OnDestroy {
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
-    private translocoService: TranslocoService) {
+    private translocoService: TranslocoService,
+    private appSettingsFacade: ApplicationSettingsFacade) {
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
@@ -214,6 +219,10 @@ export class PricedItemsComponent implements OnDestroy {
         else {
           this.vendorList = new Array<VendorModel>();
         }
+      });
+
+      this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+        this.companySettings = companySettings;       
       });
 
     this.spySelectedPricedItems();
@@ -377,6 +386,24 @@ export class PricedItemsComponent implements OnDestroy {
           }.bind(this)
         });
         $(e.cellElement).append(dropdownHolder);
+      }
+    }
+  }
+
+  // TODO: HON-4196 change logic and return values. FYI there are unit tests stubbed-out for this method.
+  getPricePerValue = (rowData) => {
+    if ( this.companySettings.region === Discriminator.UK || this.companySettings.region === Discriminator.CH ) {
+      if ( this.companySettings.industry === DiscriminatorIndustry.Mechanical || this.companySettings.industry === DiscriminatorIndustry.Electrical ) {
+        return "";
+      }
+    }
+    
+    if ( this.companySettings.region === Discriminator.US || this.companySettings.region === Discriminator.CA  ) {
+      if ( this.companySettings.industry === DiscriminatorIndustry.Mechanical ) {
+        return "";
+      }
+      else if ( this.companySettings.industry === DiscriminatorIndustry.Electrical ) {
+        return "";
       }
     }
   }
@@ -630,13 +657,28 @@ export class PricedItemsComponent implements OnDestroy {
 
   saveState = (state: { selectedRowKeys: string[], searchText: string }) => {
     delete state.selectedRowKeys;
-    delete state.searchText;
-    localStorage.setItem(this.gridStateKey$.value, JSON.stringify(state));
+    delete state.searchText;    
+    localStorage.setItem(this.gridStateKey$.value, JSON.stringify(state));  
   }
 
   loadState = () => {
     try {
-      return JSON.parse(localStorage.getItem(this.gridStateKey$.value));
+      const gridState = JSON.parse(localStorage.getItem(this.gridStateKey$.value));
+     
+      let pricePerAlreadyExists = false;
+      //Reset the grid to default layout if the first time opened since pricePer column was added.
+      //Otherwise, the column will appear at the end of the row.
+      gridState.columns.forEach(column => {
+        if(column.name === "pricePer"){
+          pricePerAlreadyExists = true;
+        }
+      });
+
+      if (!pricePerAlreadyExists){
+        return null;
+      }
+     
+      return gridState;
     }
     catch
     {

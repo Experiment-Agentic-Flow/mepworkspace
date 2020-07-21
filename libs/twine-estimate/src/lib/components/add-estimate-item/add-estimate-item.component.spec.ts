@@ -457,7 +457,8 @@ describe('AddEstimateItemComponent', () => {
     expect(wbses[2].id).toBe('3');
   });
 
-  it('should check ngOnInit - AddEstimateItem.wbsItem', () => {
+  // all the expectations have already been commented out
+  xit('should check ngOnInit - AddEstimateItem.wbsItem', () => {
     let wbsItem = new AddEstimateWbsItem();
     wbsItem.id = '1';
     wbsItem.parentWorkBreakDownId = '12';
