@@ -127,7 +127,7 @@ export class CommonGridsPage {
         return allCellValues;
     }
 
-    async getRequiredColumnValueForAllRows(column: string): Promise<string[]> {
+    async getColumnValueForAllRows(column: string): Promise<string[]> {
         const requiredColumnValueForAllRows: string[] = [];
         let noOfAllDataRows = 0;
 

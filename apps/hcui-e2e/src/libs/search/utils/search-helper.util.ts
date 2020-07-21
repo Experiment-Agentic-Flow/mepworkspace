@@ -6,14 +6,12 @@ import { addSystems } from "../../../../src/libs/systems/utils/add-system-helper
 import { SearchPage } from '../pages/search.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../takeoff-ticksheet/pages/createNewItemPopUp.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
 const systemsPage = new SystemsPage();
 const takeoffPage = new TakeoffPage();
 const ticksheetPage = new TicksheetPage();
 const searchPage = new SearchPage();
 const createNewItemPopUpPage = new CreateNewItemPopUpPage();
-const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
 
 // This method is to Open Search Window after selecting Picklist
 export async function openSearchWindow(): Promise<void> {

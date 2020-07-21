@@ -10,6 +10,7 @@ import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper
 import { searchAndAddTakeoffItem } from "../utils/content-search.util";
 import { countBasedItemData } from "../../../../../test-data/luckins-item-data/count-based-item-data";
 import { PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
+import { contentSearchTestData } from "../test-data/content-search-test-data";
 
 describe('Spec02 - Add searched items to takeoff tests - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('AddSearchedItemsToTakeoffTests');
@@ -23,7 +24,7 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await estimateSetupPage.clickSystemsLink();
-                await addSystems([countBasedItemData.countBasedSearch1.system]);
+                await addSystems([contentSearchTestData.ContentSearchData1.system]);
                 await navigateToTicksheetPage();
                 break;
         }
@@ -39,40 +40,39 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
         case 'UK':
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(countBasedItemData.countBasedSearch1.picklistitem);
-                await searchAndAddTakeoffItem(countBasedItemData.countBasedSearch1.searchKey, 0);
-                await ticksheetPage.enterQuantity(1);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  '+countBasedItemData.countBasedSearch1.picklist,
-                    countBasedItemData.countBasedSearch1.searchKey,
-                    countBasedItemData.countBasedSearch1.itemName,
-                    countBasedItemData.countBasedSearch1.size,
-                    countBasedItemData.countBasedSearch1.quanValidate,
-                    countBasedItemData.countBasedSearch1.priceValidate,
-                    countBasedItemData.countBasedSearch1.discountMultiplier,
-                    countBasedItemData.countBasedSearch1.netPrice,
-                    countBasedItemData.countBasedSearch1.pricePer,
-                    countBasedItemData.countBasedSearch1.labourHrs,
-                    countBasedItemData.countBasedSearch1.totalPrice,
-                    countBasedItemData.countBasedSearch1.totalLabourHrs]);
+                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
+                await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData1.searchKey, 0);
+                await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData1.quantity);
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  '+contentSearchTestData.ContentSearchData1.takeoffList,
+                    contentSearchTestData.ContentSearchData1.searchKey,
+                    contentSearchTestData.ContentSearchData1.itemName,
+                    contentSearchTestData.ContentSearchData1.size,
+                    contentSearchTestData.ContentSearchData1.validateQuantity,
+                    contentSearchTestData.ContentSearchData1.price,
+                    contentSearchTestData.ContentSearchData1.discountMultiplier,
+                    contentSearchTestData.ContentSearchData1.netPrice,
+                    contentSearchTestData.ContentSearchData1.pricePer,
+                    contentSearchTestData.ContentSearchData1.labourHrs,
+                    contentSearchTestData.ContentSearchData1.totalPrice,
+                    contentSearchTestData.ContentSearchData1.totalLabourHrs]);
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(countBasedItemData.countBasedSearch1.picklistitem);
-                await searchAndAddTakeoffItem(countBasedItemData.countBasedSearch2.searchKey, 0);
-                await searchAndAddTakeoffItem(countBasedItemData.countBasedSearch3.searchKey, 0);
+                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
+                await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData2.searchKey, 0);
+                await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData3.searchKey, 0);
                 await ticksheetPage.clickNextSummaryButton();
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(countBasedItemData.countBasedSearch1.picklistitem);
+                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
                 await ticksheetPage.clickItemSelectCell();
                 expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
-                    ['G/Brook 25GIT Inspection Tee 25mm Glv','Metsec CTSR50/0100/0075HDG Str Reducer']));
+                    [contentSearchTestData.ContentSearchData1.itemName,contentSearchTestData.ContentSearchData2.itemName]));
             })
             break;
     }
 })
-
 
 
 
