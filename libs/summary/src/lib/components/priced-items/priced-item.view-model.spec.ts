@@ -168,7 +168,7 @@ describe('Priced Item View Model', () => {
   });
 
   describe('quantity', () => {
-    it('should calculate the correct quanity when vendor quotes exist', () => {
+    it('should calculate the correct quantity when vendor quotes exist', () => {
       const vqViewModel = new Array<VendorQuoteViewModel>();
       vqViewModel.length = 1;
       const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel };
