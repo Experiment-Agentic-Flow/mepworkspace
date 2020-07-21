@@ -16,7 +16,9 @@ export enum AppSettingsActionTypes {
 
   SaveUserAppSettings = '[ApplicationSettings] Save User App Settings',
   UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
-  UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error'
+  UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error',
+
+  ReadyForGainsightCall = '[ApplicationSettings] Ready For Gainsight Call'
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -83,6 +85,10 @@ export class UserAppSettingsSaveError implements Action {
   constructor(public payload: any) {}
 }
 
+export class ReadyForGainsightCall implements Action {
+  readonly type = AppSettingsActionTypes.ReadyForGainsightCall;
+}
+
 export type ApplicationSettingsAction =
   | LoadCompanySettings
   | AddCompanySettings
@@ -96,4 +102,5 @@ export type ApplicationSettingsAction =
   | UserAppSettingsLoadError
   | SaveUserAppSettings
   | UserAppSettingsSaved
-  | UserAppSettingsSaveError;
+  | UserAppSettingsSaveError
+  | ReadyForGainsightCall;
