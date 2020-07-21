@@ -268,7 +268,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (rows && this._flexGrid)  {
             let watch = new StopWatch();
             watch.begin('FGUW.updateRows');
-            StopWatch.log(`Grid had ${this._flexGrid.rows.length} rows`);
+            StopWatch.log(`***Grid had ${this._flexGrid.rows.length} rows`);
             if (this._flexGrid.rows.length) {
                 StopWatch.log(`1st row: id=${this._flexGrid.rows[0].dataItem.id}`);
             }

@@ -187,12 +187,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([ct, wt, wi, es, ei]) => {
         // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-        StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+        StopWatch.log(`***Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+        if (ei && ei.auditList) {
+          this.numEis = ei.auditList.length;
+          console.log("#ei to check", this.numEis);
+        }
 
         this.gotEstimateData([ct, wt, wi, es, ei]);
         watch.end();
       });
   }
+
+  // TODO: Delete when done
+  private numEis = -1;
 
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
     this.takeoffLoading = false;
@@ -222,6 +229,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
       this.onPanelTooblarItem('estimateWbs');
     }
+
+    // TODO: Delete
+    console.log("gotEstimateData", this.numEis, this.viewState.grid.grid.rows.length)
   }
 
   private estimateItemsLoaded(result: any) {
@@ -237,11 +247,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
           else estimateItems.push(estimateItem);
         });
 
-        if (numInvalidItems)
+        if (numInvalidItems) {
           alert(
             'This estimate is invalid because it contains items from an earlier format.  The format has changed!  You should probably delete this estimate and create it again.  Sorry!'
           );
+        }
 
+        // TODO: Delete
+        console.log("estimateItemsLoaded", this.numEis, estimateItems.length)
         this.transition.setEstimateItems(estimateItems);
       }
     }
