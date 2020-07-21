@@ -84,13 +84,6 @@ const getCurrency = createSelector(
   }
 );
 
-const getLuckinsTakeoffItems = createSelector(
-  getEstimatesState,
-  getLoaded,
-  (state: EstimatesState, isLoaded) => {
-    return isLoaded ? state.uniqueLuckinsTakeoffItems : [];
-  }
-);
 
 const getSelectedPhysicalDrawingId = createSelector(
   getEstimatesState,
@@ -167,7 +160,6 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
   getEstimateSetupNavigationUrl,
-  getLuckinsTakeoffItems,
   getCurrentStatus,
   getCurrentLaborUnits,
   getIsFinalPricingLoaded
