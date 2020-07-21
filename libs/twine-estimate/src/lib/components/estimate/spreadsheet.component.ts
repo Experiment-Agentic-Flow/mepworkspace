@@ -127,7 +127,9 @@ export class SpreadsheetComponent {
     //fix for autoSizeRows event not working while refreshing the page.
     //if we get a better solution we can change this.
     setTimeout(() => {
-      this.flexGrid.autoSizeRows(0, this.flexGrid.rows.length, false);
+      // autoSizeRows is costly and may freeze flexGrid for quite a while
+      // Moreover, all row heights are 38px for now, and will be shorter in the future
+      // this.flexGrid.autoSizeRows(0, this.flexGrid.rows.length, false);
     }, 2000);
   }
 
