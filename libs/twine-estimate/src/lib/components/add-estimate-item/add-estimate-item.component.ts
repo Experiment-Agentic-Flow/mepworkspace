@@ -134,7 +134,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           wt =>
             wt.parentWorkBreakDownTypeId == null &&
             // Include all estimate WBSes for now; project-specific only in the future
-            wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate
+            (wt.wbsTypeClient == WbsTypeClients.system || (wt.wbsTypeClient == WbsTypeClients.estimate && wt.clientId == this.estimateId))
         );
         this.allWbsTypes = allWbsTypes;
 
@@ -525,6 +525,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   handleClickAttribute(index: number) {
     this.attributes[index].included = !this.attributes[index].included;
+
+    //newly added ones should be initially expanded
+    if (this.attributes[index].included) {
+      this.attributes[index].expanded = true;
+    }
+
     this.updateAttributeWbsTypeIds();
     this.updateSelectedAttributesCount();
     this.showAttributeChoices = false;
