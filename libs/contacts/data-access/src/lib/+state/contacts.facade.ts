@@ -3,15 +3,20 @@ import { ContactsPartialState } from "./contacts.reducer";
 import { Store } from "@ngrx/store";
 import { contactsQuery } from "./contacts.selectors";
 import * as ContactsActions from './contacts.actions';
+import { Contact } from "../models/contact";
 
 Injectable()
 export class ContactsFacade {
   contacts$ = this.store.select(contactsQuery.getContacts);
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
 
-  constructor(private store: Store<ContactsPartialState>) {}
+  constructor(private store: Store<ContactsPartialState>) { }
 
   loadContacts() {
     this.store.dispatch(ContactsActions.loadContacts());
+  }
+
+  createContact(contact: Contact) {
+    this.store.dispatch(ContactsActions.createContact({ payload: contact }));
   }
 }

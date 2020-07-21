@@ -34,12 +34,12 @@ describe("ContactsFacade", () => {
 
   it('contacts$ should return the contacts loaded', () => {
     const dummyContacts: Contact[] =
-    [
-      {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
-      {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
-    ];
+      [
+        { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
+        { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
+      ];
     spyOn(store, 'select').and.callFake(selector => {
-      if(selector === contactsQuery.getContacts) {
+      if (selector === contactsQuery.getContacts) {
         return of(dummyContacts)
       }
       return EMPTY;
@@ -52,8 +52,8 @@ describe("ContactsFacade", () => {
 
   it('loadedContacts$ should return true if contacts are loaded', () => {
     spyOn(store, 'select').and.callFake(selector => {
-      if(selector === contactsQuery.getLoadedContactsStatus) {
-        return(of(true));
+      if (selector === contactsQuery.getLoadedContactsStatus) {
+        return (of(true));
       }
       return EMPTY;
     });
@@ -72,5 +72,16 @@ describe("ContactsFacade", () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(ContactsActions.loadContacts());
+  });
+
+  it('createContact() should dispatch create contact action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContactsFacade(store);
+    const contact: Contact = { id: '1cd2d', firstName: 'Kon', lastName: 'Lay', email: 'kon.lay@dcu.com', company: 'Amazon' };
+
+    facade.createContact(contact);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContactsActions.createContact({ payload: contact }));
   });
 });
