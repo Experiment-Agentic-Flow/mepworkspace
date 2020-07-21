@@ -1,16 +1,14 @@
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
-import { VendorView } from '../models/vendor.model';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getPricedItemById = it => it['id'];
 
-  let storeState: { [SUMMARY_FEATURE_KEY]: SummaryState};
+  let storeState: { [SUMMARY_FEATURE_KEY]: SummaryState };
 
   beforeEach(() => {
- 
     const createPricedItem = (id: string, name = '') => ({
       id,
       name: name || `name-${id}`
@@ -47,20 +45,49 @@ describe('Summary Selectors', () => {
       expect(results).toEqual([]);
     });
 
+    it('getSelectedPricedItemIds() should return the ids of all selected priced items', () => {
+      const results = summaryQuery.getSelectedPricedItemIds(storeState);
+
+      expect(results).toEqual(storeState.summary.selectedPricedItemIds);
+    });
+
     it('getSelectedPricedItems() should return the ids of all selected priced items', () => {
+      const results = summaryQuery.getSelectedPricedItems(storeState);
 
-      const selectedItems = ['item-1', 'item-3'];
-      
-      const results = summaryQuery.getSelectedPricedItemIds(
-        <any>{
-          [SUMMARY_FEATURE_KEY]: {
-            summaryLoaded: true,
-            selectedPricedItemIds: selectedItems
-          }
-        });
-      
-      expect(results).toEqual(selectedItems);
+      expect(results).not.toEqual(null);
+    });
 
+    it('getVendors() should return the list of vendors when loaded', () => {
+      storeState.summary.summary.pricedItems[0].vendor = 'vendor-1';
+      storeState.summary.summary.pricedItems[1].vendor = 'vendor-2';
+      const results = summaryQuery.getVendors(storeState);
+
+      expect(results[0].vendor).toEqual('vendor-1');
+      expect(results[1].vendor).toEqual('vendor-2');
+      expect(results[2].vendor).toEqual(undefined);
+    });
+
+    it('getVendors() should return empty list when not loaded', () => {
+      storeState.summary.summary.pricedItems[0].vendor = 'vendor-1';
+      storeState.summary.summary.pricedItems[1].vendor = 'vendor-2';
+      storeState.summary.summaryLoaded = false;
+      const results = summaryQuery.getVendors(storeState);
+
+      expect(results).toEqual([]);
+    });
+
+    it('getVendors() should return empty list when there is no summary in state', () => {
+      delete(storeState.summary.summary);
+      const results = summaryQuery.getVendors(storeState);
+
+      expect(results).toEqual([]);
+    });
+
+    it('getVendors() should return empty list when there are no priced items', () => {
+      delete(storeState.summary.summary.pricedItems);
+      const results = summaryQuery.getVendors(storeState);
+
+      expect(results).toEqual([]);
     });
 
     it("getSummaryLoaded() should return the current 'loaded' status", () => {
@@ -78,8 +105,7 @@ describe('Summary Selectors', () => {
     it('getSummary should return the summary object', () => {
       const result = summaryQuery.getSummary(storeState);
 
-      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);    
+      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);
     });
-
   });
 });

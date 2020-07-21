@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, filter } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
@@ -14,7 +14,6 @@ import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 })
 export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
-
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
@@ -45,11 +44,21 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
-    component.searchTermChange
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(searchTerm => this.contentSearchFacade.updateSearchTerm(searchTerm));
+    component.searchTermChange.pipe(
+      takeWhile(() => this.isAlive),
+      map(searchTerm => searchTerm.trim()),
+      filter(searchTerm => !!searchTerm)
+    )
+      .subscribe(searchTerm => {
+        this.contentSearchFacade.updateSearchTerm(searchTerm)
+      });
 
-    component.clearSearch.pipe(takeWhile(() => this.isAlive)).subscribe(() => this.contentSearchFacade.cancelSearch());
+    component.clearSearch.pipe(
+      takeWhile(() => this.isAlive)
+    )
+      .subscribe(() => {
+        this.contentSearchFacade.cancelSearch()
+      });
   }
 
   ngOnDestroy() {

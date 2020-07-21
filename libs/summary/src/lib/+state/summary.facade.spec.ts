@@ -1,4 +1,4 @@
-import { Store, MemoizedSelector } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
@@ -12,9 +12,10 @@ import {
   SaveSummary,
   ApplyPricingUpdate,
   UpdatePricedItemVendor,
-  SaveAndRefreshPage } from './summary.actions';
+  SaveAndRefreshPage,
+  RequestVendorQuote
+} from './summary.actions';
 import { of, EMPTY } from 'rxjs';
-
 
 describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
@@ -27,7 +28,6 @@ describe('SummaryFacade', () => {
   });
 
   it('loadSummary should dispatch a LoadSummary action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch');
 
     const subject = new SummaryFacade(<any>storeStub);
@@ -39,7 +39,6 @@ describe('SummaryFacade', () => {
   });
 
   it('saveSummary should dispatch a SaveSummary action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch');
 
     const subject = new SummaryFacade(<any>storeStub);
@@ -50,7 +49,6 @@ describe('SummaryFacade', () => {
   });
 
   it('pricedItems$ should return the priced items from the store', done => {
-
     const pricedItems = ['priced item 1', 'priced item 2'];
 
     spyOn(storeStub, 'select').and.callFake((getPricedItems) => {
@@ -68,13 +66,13 @@ describe('SummaryFacade', () => {
   });
 
   it('selectedPricedItems$ should return the ids of priced items which are currently selected from the store', done => {
-
     const selectedItems = ['priced item 1', 'priced item 2'];
 
     spyOn(storeStub, 'select').and.callFake((selector) => {
-      if(selector === summaryQuery.getSelectedPricedItemIds) {
+      if (selector === summaryQuery.getSelectedPricedItemIds) {
         return of(selectedItems);
-    }});
+      }
+    });
 
     const subject = new SummaryFacade(<any>storeStub);
 
@@ -85,7 +83,6 @@ describe('SummaryFacade', () => {
   });
 
   it('summaryLoaded$ should return the value of summaryLoaded from the store', done => {
-
     const summarySpy = spyOn(summaryQuery, 'getSummaryLoaded').and.callThrough();
 
     spyOn(storeStub, 'select').and.callFake((selector) => {
@@ -110,7 +107,6 @@ describe('SummaryFacade', () => {
   });
 
   it('summary$ should return the value of summary from the store', done => {
-
     const summarySpy = spyOn(summaryQuery, 'getSummary').and.callThrough();
 
     spyOn(storeStub, 'select').and.callFake((selector) => {
@@ -132,11 +128,9 @@ describe('SummaryFacade', () => {
       expect(summarySpy).toHaveBeenCalled();
       done();
     });
-
   });
 
   it('updatePricedItemDiscountMultiplier should dispatch an UpdatePricedItemDiscountMultiplier action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new SummaryFacade(<any>storeStub);
@@ -147,7 +141,6 @@ describe('SummaryFacade', () => {
   });
 
   it('bulkUpdatePricedItemDiscountMultiplier should dispatch a BulkUpdatePricedItemDiscountMultiplier action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new SummaryFacade(<any>storeStub);
@@ -158,7 +151,6 @@ describe('SummaryFacade', () => {
   });
 
   it('updatePricedItemNetPrice should dispatch an UpdatePricedItemNetPrice action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new SummaryFacade(<any>storeStub);
@@ -169,7 +161,6 @@ describe('SummaryFacade', () => {
   });
 
   it('updatePricedItemLaborHours should dispatch an UpdatePricedItemLaborHours action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new SummaryFacade(<any>storeStub);
@@ -180,22 +171,17 @@ describe('SummaryFacade', () => {
   });
 
   it('updateSelectedPricedItems should dispatch an UpdateSelectedPricedItems action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.updateSelectedPricedItems(['id 1', 'id 2', 'id 3']);
 
-    expect (dispatchSpy).toHaveBeenCalledWith(new UpdateSelectedPricedItems({ids: ['id 1', 'id 2', 'id 3']}));
-
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdateSelectedPricedItems({ ids: ['id 1', 'id 2', 'id 3'] }));
   });
 
   it('applyPricingUpdate should dispatch an ApplyPricingUpdate action', () => {
-
-    const store = <any>{
-      select() { return EMPTY; },
-    }
+    const store = <any>{ select() { return EMPTY; } }
 
     store.dispatch = jasmine.createSpy('dispatch');
 
@@ -206,14 +192,13 @@ describe('SummaryFacade', () => {
   });
 
   it('updatePricedItemVendor should dispatch an UpdatePricedItemVendor action', () => {
-
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.updatePricedItemVendor(['id'], "Sears");
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears"}));
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears" }));
   });
 
   it('saveAndRefreshPage should dispatch a SaveAndRefreshPage action', () => {
@@ -225,5 +210,16 @@ describe('SummaryFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(new SaveAndRefreshPage());
+  });
+
+  it('sendQuoteRequest should dispatch an RequestVendorQuote action', () => {
+    const store = <any>{ select() { return EMPTY; } }
+
+    store.dispatch = jasmine.createSpy('dispatch');
+
+    const subject = new SummaryFacade(<any>store);
+    subject.sendQuoteRequest(<any>{});
+
+    expect(store.dispatch).toHaveBeenCalledWith(new RequestVendorQuote(<any>{}));
   });
 });

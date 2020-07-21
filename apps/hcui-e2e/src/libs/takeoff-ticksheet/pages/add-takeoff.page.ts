@@ -95,7 +95,7 @@ export class AddTakeoffPage {
     }
 
     getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
-        return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
+        return browser.element.all(by.css('div[title="' + takeoffListItem + '"]')).first();
     }
 
     getRequiredTakeoffListItemInNextAddRow(takeoffListItem: string): ElementFinder {

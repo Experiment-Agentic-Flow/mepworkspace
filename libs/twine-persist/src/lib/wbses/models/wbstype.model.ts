@@ -1,4 +1,5 @@
 // TODO: Delete
+/*
 export class WbsTypeDto {
     // Copy to DTO's
     static constraints = class {
@@ -22,3 +23,4 @@ export class WbsTypeDto {
     created: Date;
     createdBy: string;
 }
+*/

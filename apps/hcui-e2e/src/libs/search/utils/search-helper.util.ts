@@ -51,7 +51,7 @@ export async function addItemsToPicklist(pickListContent: string[],itemsContent:
 export async function createNewCustomItem(dataArray):Promise<void>{
   await searchPage.clickCreateNewItemButton();
   await createNewItemPopUpPage.enterItemName(dataArray.itemName);
-  if(dataArray.sizeOne != "")
+  if(dataArray.sizeOne !== "")
   {
     await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
     browser.sleep(2000);
@@ -68,7 +68,7 @@ export async function createNewCustomItem(dataArray):Promise<void>{
 
 export async function addCustomItemToTakeoff(dataArray):Promise<void>{
   browser.sleep(5000);
-  if(dataArray.size != "")
+  if(dataArray.size !== "")
   {
     await ticksheetPage.selectSize(dataArray.size);
   }

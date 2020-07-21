@@ -144,7 +144,7 @@ export class EstimateFieldInfoTemplates {
         let costTypeClone = new CostType(costType.estimate, costType.id, costType.name, costType.code);
         Object.assign(costTypeClone, costType);
         Object.keys(costTypeClone).forEach(key => {
-            let transLocoPrefix = costTypeClone.tag;
+            let transLocoPrefix = costTypeClone.costCategory;
             let fieldNamePrefix = "displayName";
             if (key.startsWith(fieldNamePrefix) && costTypeClone[key]) {
 
