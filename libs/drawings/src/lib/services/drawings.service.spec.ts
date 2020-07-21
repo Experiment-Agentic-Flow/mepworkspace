@@ -2,7 +2,7 @@ import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
 import { DrawingsService } from './drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { of, throwError } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';

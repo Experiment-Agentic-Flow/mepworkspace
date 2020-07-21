@@ -6,7 +6,7 @@
           placeholder="{{tl('placeholderToSelectWbs')}}" [icon]="'arrow_drop_down'" [id]="'fieldList'" height="40px"
           width="100%" menuWidth="100%" title="{{tl('placeholderToSelectWbs')}}" menuHeight="187px" fontIcon="true"
           [fontSize]="'12px'" [displayCategories]="displayCategory" [disabledMembers]="disabledMembers" iconColor="#363545"
-          [itemFontIcon]="true" iconSize="24px" (onItem)="onFieldSelection($event)" isCssNoBorder="true" (focusout)="restrictFocusOut($event)">
+          [itemFontIcon]="true" iconSize="24px" (onItem)="onFieldSelection($event)" isCssNoBorder="true">
         </field-list-dropdown>
       </div>
       <ng-template #nonSelectableRowLabel>
@@ -17,7 +17,7 @@
         </div>
       </ng-template>
       <div class="col-auto">
-        <i #expandCollapseIcon id="expandCollapseIcon" class="cursor-pointer" style="font-size: 24px;"
+        <i #expandCollapseIcon id="expandCollapseIcon-{{editingViewSortInfo.name}}" class="cursor-pointer" style="font-size: 24px;"
           [ngClass]="editingViewSortInfo?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
           click-on-enter-or-space (click)="expandOrCollapseRowInfo()" (keypress)="onExpandorCollapseRowInfoKeypress($event)"
           tabindex="0"></i>
@@ -29,13 +29,13 @@
         <div class="row  align-items-center justify-content-between" [ngClass]="{'disabled':isEditable}">
           <div class="col-5">
             <div class="row align-items-center">
-              <div #sortAscending class="col-auto mr-3 focus-icon cursor-pointer" title="{{tl('ascendingIcon')}}" id="sortAscending"
-                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortAscending)" (focusout)="restrictFocusOut($event)">
+              <div #sortAscending class="col-auto mr-3 focus-icon cursor-pointer" title="{{tl('ascendingIcon')}}" id="sortAscending-{{editingViewSortInfo.name}}"
+                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortAscending)">
                 <i class="ticons ticons-sort_ascending sort-icon"
                   [ngClass]="(editingViewSortInfo?.descending === false) ? 'sort-selected' :''"></i>
               </div>
-              <div #sortDescending class="col-auto mr-3 cursor-pointer focus-icon" title="{{tl('descendingIcon')}}" id="sortDescending"
-                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortDescending)" (focusout)="restrictFocusOut($event)">
+              <div #sortDescending class="col-auto mr-3 cursor-pointer focus-icon" title="{{tl('descendingIcon')}}" id="sortDescending-{{editingViewSortInfo.name}}"
+                tabindex="0" click-on-enter-or-space (click)="toggleSortDirection(sortDescending)">
                 <i class="ticons ticons-sort_decending sort-icon"
                   [ngClass]="(editingViewSortInfo?.descending === true) ? 'sort-selected' :''"></i>
               </div>
@@ -45,8 +45,8 @@
             <div class="col cursor-pointer">
               <div class="row align-items-center">
                 <span class="col-auto mr-2 group-by">{{ tl('groupBy') }}</span>
-                <div id="toggleGroupingSwitch-{{editingViewSortInfo.id}}" tabindex="0" (keyup)="onToggleGroupKeyup($event)"
-                  (click)="toggleGroupingInfo()" (focusout)="restrictFocusOut($event)">
+                <div id="toggleGroupingSwitch-{{editingViewSortInfo.name}}" tabindex="0" (keyup)="onToggleGroupKeyup($event)"
+                  (click)="toggleGroupingInfo()">
                   <i ngClass="ticons ticons-toggle_off" *ngIf="!editingViewSortInfo.grouping" class="col-auto toggle-icon"></i>
                   <i ngClass="ticons ticons-toggle_on" *ngIf="editingViewSortInfo.grouping" class="col-auto toggle-icon"
                     style="color: #005f9e;"></i>

@@ -4,7 +4,7 @@ import { Store } from "@ngrx/store";
 import { contactsQuery } from "./contacts.selectors";
 import * as ContactsActions from './contacts.actions';
 
-Injectable()
+@Injectable()
 export class ContactsFacade {
   contacts$ = this.store.select(contactsQuery.getContacts);
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);

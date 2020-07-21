@@ -77,14 +77,19 @@ export class AddEstimateTakeOffItem extends ItemDto {
   constructor(init?: Partial<AddEstimateTakeOffItem>) {
     super();
     if (init) {
-      Object.assign(this, init);
+      //Object.assign(this, init); //this does only a shallow copy - but we need a deep clone here instead,
+      // so we can do things like assign different WBS attributes to copies of the same cost library item.
+      // https://stackoverflow.com/questions/122102/what-is-the-most-efficient-way-to-deep-clone-an-object-in-javascript
+      // WARNING: this way of deep cloning does not work with Dates, functions, undefined, Infinity, RegExps, Maps, Sets, Blobs, FileLists, ImageDatas, sparse Arrays, Typed Arrays or other complex types.
+      Object.assign(this, JSON.parse(JSON.stringify(init)));
     }
+    this.descriptionLogic = new TextInputLogic();
   }
 
   costLibraryId: string = "";
 
   divElement: ElementRef;
-  descriptionLogic: TextInputLogic = new TextInputLogic();
+  descriptionLogic: TextInputLogic;
   isRowSelected: boolean = false;
   costCenterId: string = '';
 

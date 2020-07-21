@@ -1,5 +1,5 @@
-import { IpaddressConfig } from './config/models/ipaddress-config';
-import { IpaddressConfigService } from './config/services/ipaddress-config.service';
+import { IpAddressConfig } from './config/models/ipaddress-config';
+import { IpAddressConfigService } from './config/services/ipaddress-config.service';
 import { Injectable, Inject } from '@angular/core';
 import { WindowToken } from './window';
 
@@ -8,11 +8,11 @@ import { WindowToken } from './window';
 })
 export class ClientService {
   constructor(
-    @Inject(IpaddressConfigService) private env: IpaddressConfig,
+    @Inject(IpAddressConfigService) private env: IpAddressConfig,
     @Inject(WindowToken) private window: Window
   ) {}
 
-  public async getUserIp(): Promise<string> {
+  public async getUserIp(): Promise<{ ip: string }> {
     const defaultIp = Promise.resolve({ ip: '0.0.0.0' });
     let ipAddress: Promise<string> | Promise<any>;
 

@@ -10,6 +10,7 @@ import { FormatItemEventArgs, CellEditEndingEventArgs , CellRangeEventArgs, Cell
 import { TwineException } from "../services/TwineException";
 import { StopWatch } from './StopWatch';
 import "../common/wijmo/flexgrid/FlexGridExtensions";
+import  {AutoSizeMode}  from '@grapecity/wijmo.grid';
 
 export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
@@ -26,6 +27,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         // allowing a undefined _flexGrid so we can run certain tests that don't need the _flexGrid to exist
         if (_flexGrid) {
         
+            _flexGrid.autoSizeMode = AutoSizeMode.Cells;
+            
             _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
                 this.reloadColumnsFromGrid();
                 //this._viewState.getViewInfo().gridColumnsWereReordered(this.columns);
@@ -37,6 +40,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     this.reloadColumnsFromGrid();
                     //this._viewState.getViewInfo().gridColumnsWereResized([this._flexGrid.columns[e.col]]);
                     this._viewState.viewStateColumns.resizeColumns([this.columns[e.col]]);
+                    s.autoSizeRows(0, s.rows.length, false);
                   });
                   
             _flexGrid.selectionChanging.addHandler(
@@ -73,6 +77,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                         const viewRec = s.rows[e.row].dataItem as ViewRec;
 
                         this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                        s.autoSizeRow(e.row);
                     }
                 });
 
@@ -397,13 +402,13 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         this._flexGrid.selectedRanges.forEach(range => {
             if (range.leftCol == 0 && range.rightCol == this._flexGrid.columns.length - 1) {
                 rowIsSelected = true;
-                console.log("DeleteCells: " + this._flexGrid.columns.length, range, rowIsSelected)
+                console.log("getSelectedCells: " + this._flexGrid.columns.length, range, rowIsSelected)
             }
         });
             
-        if (rowIsSelected)
+        if (rowIsSelected) {
             return undefined;
-
+        }
 
         let cells: { rowIndex: number, colIndex: number }[] = [];
         this._flexGrid.selectedRanges.forEach(range => {

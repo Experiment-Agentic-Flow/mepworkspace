@@ -1,8 +1,6 @@
 import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
-import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
-import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsFittingViewModel, LuckinsItemPriceViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { LuckinsItemPriceUpdate } from '@hcworkspace/luckinsmodule';
 
 describe('ContentData Selectors', () => {

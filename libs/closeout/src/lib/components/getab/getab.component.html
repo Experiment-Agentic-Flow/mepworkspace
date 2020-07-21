@@ -9,17 +9,18 @@
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid id="gridGeneralExpense" #generalExpenseGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
+    <div *transloco="let t; read: 'closeout'">
+      <dx-data-grid id="gridGeneralExpense" #generalExpenseGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
-      <dxo-load-panel [enabled]="false"></dxo-load-panel>
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
-        <dxo-texts confirmDeleteMessage=""></dxo-texts>
-      </dxo-editing>
+        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+        <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
+        <dxo-scrolling mode="virtual"></dxo-scrolling>
+        <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+          <dxo-texts confirmDeleteMessage=""></dxo-texts>
+        </dxo-editing>
 
-      <div *transloco="let t; read: 'closeout'">
-        <!-- Column Definitions-->
+        <!--Column Definitions-->
+
         <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
           [allowEditing]="true" [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }" [cssClass]="'editable-cell'"
           [width]="currentColumnWidths.description">
@@ -33,6 +34,7 @@
           [allowEditing]="true" [cssClass]="'editable-cell'"
           [width]="currentColumnWidths.quantity"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+          <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
             message="{{ t('quantityMessage') }}"></dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-validation-rule>
@@ -89,7 +91,8 @@
           </div>
         </dxi-column>
 
-        <!-- Column Header Templates-->
+        <!--Column Header Templates-->
+
         <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('cost') }}
           ({{currencySymbol$ | async}})</div>
         <div *dxTemplate="let cell of 'initialTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('subTotal') }}
@@ -97,30 +100,30 @@
         <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco}}
           ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('description') }}
-        </div>
+        <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('description') }}</div>
         <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'quantity' | transloco }}</div>
         <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('tax') }} (%)</div>
         <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('overhead') }} (%)</div>
         <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('markup') }} (%)</div>
-      </div>
 
-      <!-- Cell Templates-->
-      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        {{cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-      </div>
+        <!--Cell Templates-->
 
-      <div *dxTemplate="let cell of 'descriptionCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        {{cell.text}}
-      </div>
+        <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          {{cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </div>
 
-      <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        <div style="font-weight: bold;">{{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
-      </div>
-    </dx-data-grid>
+        <div *dxTemplate="let cell of 'descriptionCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          {{cell.text}}
+        </div>
+
+        <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField">
+          <div style="font-weight: bold;">{{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
+        </div>
+      </dx-data-grid>
+    </div>
   </div>
 </div>
 

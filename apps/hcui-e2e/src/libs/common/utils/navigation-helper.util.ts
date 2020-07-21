@@ -36,7 +36,11 @@ export async function navigateToTakeoffPage(): Promise<void> {
   const takeoffPage = new TakeoffPage();
 
   await browser.get(browser.baseUrl + '/takeoff');
-  await browserWaitUntilElementIsClickable(takeoffPage.setScaleButton, 120000);
+  const until = browser.ExpectedConditions;
+  await browser.wait(until.or(
+    until.elementToBeClickable(takeoffPage.setScaleButton),
+    until.elementToBeClickable(takeoffPage.startTakeoffButton)
+), 120000)
 }
 
 export async function navigateToTicksheetPage(): Promise<void> {

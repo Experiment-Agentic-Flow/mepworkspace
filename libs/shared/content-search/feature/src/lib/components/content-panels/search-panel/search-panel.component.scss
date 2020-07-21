@@ -1,3 +1,12 @@
 #search-panel-view {
+  display: flex;
   width: 100%;
+  height: 100%;
+  align-items: flex-start;
+  // Purposely aligning top and then padding to center the content rather than using align-center. Panel should grow downwards as child element grows and not push element up.
+  align-items: flex-start;
+  padding-top: 10px;
+}
+.search-bar {
+  flex: 1;
 }

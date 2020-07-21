@@ -16,7 +16,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
 
       resultsComponent: {
         componentConfig: { 
-          columnDefinitions: this.getGridColumns() 
+          columnDefinitions: this.getGridColumns(),
         }
       }
     }
@@ -42,7 +42,8 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'price',
-        caption: 'Price (£)'
+        caption: 'Price (£)',
+        cellTextAlign: 'right'
       },
       {
         dataField: 'per',

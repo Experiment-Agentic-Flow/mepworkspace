@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePicklistComponent } from './manage-picklist.component';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, ItemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -9,8 +9,8 @@ import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, PickListViewModelClass, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
-
+import { PickListViewModelClass, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
   let fixture: ComponentFixture<ManagePicklistComponent>;
@@ -25,6 +25,12 @@ describe('ManagePicklistComponent', () => {
     }
 
     storeStub = <any>{ select() { return of(); }, dispatch() { }, pipe() { } };
+    const itemServiceStub = <any>{
+      onPicklistNameUnique: of(true),
+      onPicklistToUpdate: of({}),
+      onPicklistToDelete: of({})
+    }
+    
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
@@ -36,7 +42,9 @@ describe('ManagePicklistComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
-        { provide: MepFeatureConfigService, useValue: {}}
+        { provide: MepFeatureConfigService, useValue: {} },
+        { provide: ItemService, useFactory: ()=> itemServiceStub }
+        
       ]
     })
       .compileComponents();
@@ -57,7 +65,8 @@ describe('ManagePicklistComponent', () => {
       jobItem: false,
       originalSeedSystemId: null,
       measurementSystem: MeasurementSystem.UsScale,
-      discriminator: Discriminator.US
+      discriminator: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
     }
 
 
@@ -82,7 +91,8 @@ describe('ManagePicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }];
     subject.picklistsForSystem = [{
       id: '123',
@@ -97,7 +107,8 @@ describe('ManagePicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     }];
 
     fixture.detectChanges();

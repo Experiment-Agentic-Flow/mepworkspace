@@ -37,6 +37,7 @@ import { DefaultTwineViews } from "./DefaultTwineViews";
 import { ViewStateCellEdit } from './ViewStateCellEdit';
 import { ViewStateColumns } from './ViewStateColumns';
 import { ViewStateRows } from './ViewStateRows';
+import { EstimateViewManager } from "../data/EstimateViewManager";
 import { TestPlace } from "../data/testplace";
 import { InsertColumnManager } from "../../insert-column/insert-column.component";
 import { EstimateService, MEPEstimateDto } from '@hcworkspace/twine-persist';
@@ -253,14 +254,6 @@ export class ViewState {
         return true;
     }
 
-    private createTotalsFooterRow(viewRec: ViewRec): ViewRow {
-        let row = new ViewRow();
-
-        row.dataItem = viewRec;
-
-        return row;
-    }
-
     set viewRecManager(value: ViewRecManager) {
         this._viewRecManager = value;
         this._viewTable.totalingFieldNames = this._viewRecManager.totalingFieldNames;
@@ -322,8 +315,12 @@ export class ViewState {
         try {
             let previousViewInfo = this._viewInfo;
             
-            if (ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions))
+            // Fix MEPTW-1824: Force refresh during view switch
+            // Dan, please double check when you have time
+            // let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
+            /*if (match) {
                 refreshRows = false;
+            }*/
  
             this._viewInfo = viewInfo;
             // TODO if (ViewInfo.columnsMatch(previousViewInfo.columns, viewInfo.columns) && previousViewInfo.freezeColumnsFieldName == viewInfo.freezeColumnsFieldName)
@@ -559,6 +556,7 @@ export class ViewState {
 
                 if (whenDone)
                     whenDone(rows);
+                this.grid.grid.autoSizeRows(0, rows.length);
             });
         }
         catch (error) {
@@ -580,7 +578,7 @@ export class ViewState {
             return;
 
         try {
-            this._grid.updateFooterRow(this.createTotalsFooterRow(this._viewRecTotals));
+            this._grid.updateFooterRow(new ViewRow(this._viewRecTotals));
         }
         catch (error) {
             alert("oops  viewState refreshRows: " + JSON.stringify(error));
@@ -959,7 +957,7 @@ export class ViewState {
         return text;
     }
     
-    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo, additionalFieldNames?: (fieldName: string) => boolean) {
+    public getFormattedGridFooterText(row: { dataItem: object }, column: ColumnInfo, additionalFieldNames?: (fieldName: string) => boolean): string {
         let displayText = "";
         if (column && column.fieldName && row && row.dataItem) {
             const fieldName = column.fieldName;
@@ -971,28 +969,50 @@ export class ViewState {
                 showData = true;
             }
 
-            if (showData)
+            if (showData) {
                 displayText = this.getFormattedGridText(row, column);
+            }
         }
 
-    return displayText;
+        return displayText;
     }    
 
-  public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
-    let text = "";
-    if (row && !ViewRow.isDummyRow(row)) {
-      // TEMP code, waiting for full spec for row header
-      if (row instanceof ViewGroupRow || row instanceof WjGroupRow)
-        text += row.isCollapsed ? "  +    " : "  -    ";
-      else
-        text += "       ";
-
-      text += (row.index + 1).toString();
+    getFormattedGridFooterTextWithTrans(row: { dataItem: object }, column: ColumnInfo, translatedString: string): string {
+        let displayText = "";
+        if (column && column.fieldName === this.descriptionOrNameFieldName) {
+            if (translatedString)
+                displayText = translatedString;
+        } else {
+            displayText = this.getFormattedGridFooterText(row, column, (fieldName: string) => this.includeFieldOnTotalsBar(fieldName));
+        }
+  
+        return displayText;
     }
-    return text;
-  }
-    
 
+    private includeFieldOnTotalsBar(fieldName: string): boolean {
+        let include = false;
+        if (this.viewRecManager) {
+            const estimateViewManager = this.viewRecManager as EstimateViewManager;
+            include = estimateViewManager.totalsBarAdditionalFieldNames.indexOf(fieldName) >= 0;
+        }
+    
+        return include;
+    }
+
+    public getRowHeaderText(row: ViewRow | ViewGroupRow | WjGroupRow | WjRow): string {
+        let text = "";
+        if (row && !ViewRow.isDummyRow(row)) {
+        // TEMP code, waiting for full spec for row header
+        if (row instanceof ViewGroupRow || row instanceof WjGroupRow)
+            text += row.isCollapsed ? "  +    " : "  -    ";
+        else
+            text += "       ";
+
+        text += (row.index + 1).toString();
+        }
+        return text;
+    }
+    
     // this is used to help calculate how much we should indent a detail (non header) row
     public get detailItemLevel(): number {
 

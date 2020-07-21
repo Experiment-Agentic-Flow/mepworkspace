@@ -139,7 +139,7 @@ export class AppPage {
 
   // OK CANCEL BUTTONS
   getOkCancelButtons() {
-    return element(by.tagName('app-ok-cancel-buttons'));
+    return element(by.tagName('hcworkspace-ok-cancel-buttons'));
   }
   getOkButton() {
     return element(by.className('ok_button'));

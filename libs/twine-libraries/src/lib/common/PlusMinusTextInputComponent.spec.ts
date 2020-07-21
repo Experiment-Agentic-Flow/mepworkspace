@@ -120,7 +120,7 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.textInput.value = "test";
     fixture.detectChanges();
     component.ngAfterViewInit();
-     component.textInput.validateKey();
+    component.textInput.validateKey();
     expect(component.textInput.errorCode).toBe('fieldMustBeNumeric');
 
     component.textInput.value = "1";
@@ -131,20 +131,20 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.textInput.validateBlur();
     expect(component.textInput.errorCode).toBe('fieldMustBeNumericGreaterThan');
 
-     component.textInput.value = "1";
-     component.textInput.setValueDirect(1);
-     component.hasMinimum =true;
-     component.hasMaximum = true;
-     fixture.detectChanges();
-     component.textInput.validateBlur();
-     expect(component.textInput.errorCode).toBe('fieldMustBeNumericInRange');
-     
-     component.textInput.value = "1";
-     component.textInput.setValueDirect(1);
-     component.hasMinimum = false;
-     component.hasMaximum = true;
-     fixture.detectChanges();
-     component.textInput.validateBlur();
-     expect(component.textInput.hasError).toBeFalsy();
+    component.textInput.value = "1";
+    component.textInput.setValueDirect(1);
+    component.hasMinimum =true;
+    component.hasMaximum = true;
+    fixture.detectChanges();
+    component.textInput.validateBlur();
+    expect(component.textInput.errorCode).toBe('fieldMustBeNumericInRange');
+    
+    component.textInput.value = "1";
+    component.textInput.setValueDirect(1);
+    component.hasMinimum = false;
+    component.hasMaximum = true;
+    fixture.detectChanges();
+    component.textInput.validateBlur();
+    expect(component.textInput.hasError).toBeFalsy();
   })
 });

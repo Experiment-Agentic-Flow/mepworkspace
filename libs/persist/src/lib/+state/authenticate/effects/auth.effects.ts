@@ -5,7 +5,6 @@ import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
 import { DataPersistence } from '@nrwl/nx';
 import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
-import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
@@ -13,6 +12,8 @@ import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
 import { CUSTOMER_FEATURE_KEY, AUTH_FEATURE_KEY, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 
 @Injectable({
@@ -57,6 +58,8 @@ export class AuthEffects {
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
       userFields.RegionNameCustom = customerState.companySettings.region;
+      userFields.IndustryNameCustom = customerState.companySettings.industry;
+      userFields.BrowserLanguage = this._getBrowserCultureLang();
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
@@ -149,6 +152,8 @@ export class AuthEffects {
     );
   }
 
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+
   setMcaaAuthCookie(mcaaAuthDetailsToSave) {
     this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetailsToSave), 90);
   }
@@ -166,6 +171,5 @@ export class AuthEffects {
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
     private licenseFacade: LicenseFacade,
-    private aptrinsicService: AptrinsicService
-  ) { }
+    private aptrinsicService: AptrinsicService  ) { }
 }

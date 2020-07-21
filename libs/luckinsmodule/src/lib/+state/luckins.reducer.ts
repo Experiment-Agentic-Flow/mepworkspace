@@ -1,7 +1,7 @@
 import * as LuckinsActions from './luckins.actions';
 import { createReducer, on, Action } from '@ngrx/store';
-import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { PriceUpdateStatus } from '../models/price-update-status';
+import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 export const LUCKINS_FEATURE_KEY = 'luckins';
 

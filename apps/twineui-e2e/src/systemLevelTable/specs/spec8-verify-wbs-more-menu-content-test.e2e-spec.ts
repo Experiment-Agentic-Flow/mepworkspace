@@ -23,11 +23,10 @@ describe("WBS Table more menu fundamental validations", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBS(3);
     await navigateToSLTFromWBSUtil.clickBreadcrumb();
-    await browser.sleep(2000);
   });
 
   afterEach(async () => {
-    await systemLevelTablePage.clickSectionHeader();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
   });
 

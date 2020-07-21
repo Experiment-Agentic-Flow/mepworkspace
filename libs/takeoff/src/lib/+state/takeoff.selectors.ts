@@ -21,6 +21,14 @@ const getAllTakeoff = createSelector(
   }
 );
 
+const getLuckinsTakeoffItems = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.uniqueLuckinsTakeoffItems : [];
+  }
+);
+
 const getCanvasMetrics = createSelector(
   getTakeoffState,
   getLoaded,
@@ -85,7 +93,7 @@ const getFooterPriceTotal = createSelector(
   getTakeoffState,
   getLoaded,
   (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.footerPriceTotal ? state.footerPriceTotal: 0 : 0;
+    return isLoaded ? (state.footerPriceTotal ? state.footerPriceTotal : 0) : 0;
   }
 );
 
@@ -93,7 +101,7 @@ const getFooterLaborTotal = createSelector(
   getTakeoffState,
   getLoaded,
   (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.footerLaborTotal ? state.footerLaborTotal: 0 : 0;
+    return isLoaded ? (state.footerLaborTotal ? state.footerLaborTotal : 0) : 0;
   }
 );
 
@@ -121,6 +129,10 @@ const getNewRun = createSelector(
   }
 );
 
+const getIsTicksheetCollapsed = createSelector(
+  getTakeoffState,
+  (state: TakeoffState) => state.isTicksheetCollapsed
+);
 
 export const takeoffQuery = {
   getLoaded,
@@ -137,5 +149,7 @@ export const takeoffQuery = {
   getTakeoffDeleting,
   getRunActive,
   getRunValid,
-  getNewRun
+  getNewRun,
+  getIsTicksheetCollapsed,
+  getLuckinsTakeoffItems
 };

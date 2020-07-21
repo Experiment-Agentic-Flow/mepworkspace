@@ -3,29 +3,82 @@ import { BrowserWaitHelper } from '../helpers/common/browser-wait.helper';
 import * as CommonResources from '../resources/common.resources.json';
 
 export class EventHandler {
-  BrowserWaitHelper: BrowserWaitHelper;
-
   constructor() {
     this.BrowserWaitHelper = new BrowserWaitHelper();
   }
 
-  public async Click(element, index?, timeout?) {
+  BrowserWaitHelper: BrowserWaitHelper;
+
+  public async Click(element: any, index?: number, timeout?: number) {
     timeout == null
       ? await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element)
       : await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
     index == null ? await element.click() : await element.get(index).click();
   }
 
-  public async ClearAndClick(element, index?, timeout?) {
+  public async ClearAndClick(element: any, index?: number, timeout?: number) {
     await element.clear();
     await this.Click(element, index, timeout);
   }
 
-  public async IsElementEnabled(element) {
+  public async ClickAndGetElementText(element: any) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    await browser.sleep(100);
+    await this.Click(element);
+    return await element.getText();
+  }
+
+  public async CountOfElements(element: any) {
+    return await element.count();
+  }
+
+  public async GetElementAttribute(element: any, attribute: string, index?: number) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    return index == null ? await element.getAttribute(attribute) : await element.get(index).getAttribute(attribute);
+  }
+
+  public async GetElementMaxLength(element: any) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    return await element.getAttribute(CommonResources.MaxLength);
+  }
+
+  public async GetElementPlaceholder(element: any) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    return await element.getAttribute(CommonResources.Placeholder);
+  }
+
+  public async GetElementValue(element: any) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    return await element.getAttribute(CommonResources.Value);
+  }
+
+  public async GetElementText(element: any, index?) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    return index == null ? await element.getText() : await element.get(index).getText();
+  }
+
+  public async GetValueFromRadioButton(element: any) {
+    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
+    let value = null;
+    const count = await element.count();
+    for (let i = 0; i < count; i++) {
+      value = await element.get(i).getAttribute('aria-checked');
+      if (value === 'true') {
+        return await element.get(i).getText();
+      }
+    }
+    return null;
+  }
+
+  public async IsElementEnabled(element: any) {
     return await element.isEnabled();
   }
 
-  public async IsElementInvisible(element) {
+  public async IsElementPresent(element: any) {
+    return element.isPresent();
+  }
+
+  public async IsElementInvisible(element: any) {
     try {
       await this.BrowserWaitHelper.BrowserWaitUntilInvisibilityOf(element);
       return true;
@@ -34,69 +87,39 @@ export class EventHandler {
     }
   }
 
-  public async GetElementMaxLength(element) {
-    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    return await element.getAttribute(CommonResources.MaxLength);
-  }
-
-  public async GetElementPlaceholder(element) {
-    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    return await element.getAttribute(CommonResources.Placeholder);
-  }
-
-  public async GetElementText(element) {
-    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    await browser.sleep(100);
-    await this.Click(element);
-    return await element.getText();
-  }
-
-  public async GetValueFromRadioButton(element) {
-    await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element);
-    let value = null;
-    let count = await element.count();
-    for (let i = 0; i < count; i++) {
-      value = await element.get(i).getAttribute('aria-checked');
-      if (value == 'true') {
-        return await element.get(i).getText();
-      }
-    }
-    return null;
-  }
-
-  public async MouseDown(element) {
+  public async MouseDown(element: any) {
     await browser
       .actions()
       .mouseDown(element)
       .perform();
   }
 
-  public async MouseMove(element) {
+  public async MouseMove(element: any) {
     await browser
       .actions()
       .mouseMove(element)
       .perform();
   }
 
-  public async MouseUp(element) {
+  public async MouseUp(element: any) {
     await browser
       .actions()
       .mouseMove(element)
       .perform();
   }
 
-  public async SelectValueFromElement(element, value, timeout?) {
+  public async SelectValueFromElement(element: any, value: string, timeout?: number) {
     timeout == null
       ? await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element)
       : await this.BrowserWaitHelper.BrowserWaitUntilPresenceOf(element, timeout);
     let index = 0;
-    let count = await element.count();
+    const count = await element.count();
     for (let i = 0; i < count; i++) {
       index = await element
         .get(i)
         .getText()
-        .then(function(test) {
-          if (test == value) {
+        .then(function(test: string) {
+          if (test === value) {
             index = i;
           }
           return index;

@@ -1,8 +1,0 @@
-import { Observable } from "rxjs";
-
-export abstract class StateService {
-    abstract isUkLicense$: Observable<boolean>;
-    abstract isCHLicense$: Observable<boolean>;
-    abstract featureScheduleItems$: Observable<boolean>;
-    abstract featureMCAALabor$: Observable<boolean>;
-}
