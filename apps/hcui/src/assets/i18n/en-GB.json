@@ -18,8 +18,6 @@
     "duplicateEstimate": "Duplicate estimate",
     "delete": "Delete",
     "edit": "Edit",
-    "jobName": "Job Name",
-    "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
     "idNumberJob": "ID number for job",
@@ -689,7 +687,8 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "Add Item"
+      "addSearchItem": "Add Item",
+      "createNewItem": "Create new item"
     },
     "cancelSearch": "Cancel",
     "defaultComponents": {

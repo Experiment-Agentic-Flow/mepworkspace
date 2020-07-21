@@ -1,9 +1,8 @@
-import { Component, EventEmitter, Output, Input } from '@angular/core';
-import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { Component, EventEmitter, Output, Input, OnInit } from '@angular/core';
+import { ContentSearchFacade, ContentSearchProvider, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { map, take } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel-options';
 import { ContentSearchEventKeys } from '../../../models/content-search-event-keys';
-import { EMPTY } from 'rxjs';
 @Component({
   selector: 'mep-content-search-action-panel',
   templateUrl: './action-panel.component.html',
@@ -17,7 +16,7 @@ export class ActionPanelComponent {
   constructor(private contentSearchFacade: ContentSearchFacade) { 
     this.showAddSearchItemButton$ = contentSearchFacade.selectedSearchResults$.pipe(
       map(selected => selected.length === 1)
-    );
+    );  
   }
 
   addSearchItemClicked() {
@@ -28,5 +27,9 @@ export class ActionPanelComponent {
     .subscribe(selectedResult => {
       this.actionClicked.emit({ actionKey: ContentSearchEventKeys.actions.addSearchItem, data: selectedResult});
     });
+  }
+
+  createNewItemClicked() {
+    this.actionClicked.emit({ actionKey: ContentSearchEventKeys.actions.createNewItem});
   }
 }
