@@ -183,6 +183,8 @@ export class Transition {
         
             if (rowIndex >= 0 && colIndex >= 0) {
                 this.viewStatePreMep.setSelection(rowIndex, colIndex);
+                // Simulate focus to start editing
+                this.viewStatePreMep.grid.grid.startEditing();
             }
         });
     }
