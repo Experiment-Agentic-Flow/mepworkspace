@@ -89,11 +89,11 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }
     });
 
+    //To clear the delete estimate wbstype snackbar
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
       if (id) {
         console.log('Estimate wbs sucessfully deleted', id);
       }
-
       this.systemWbsesFacade.clearDeletedWbsType();
     });
 

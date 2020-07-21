@@ -106,7 +106,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   }
 
   onKeyUpNavigateToWBSPage(event: KeyboardEvent, id: string) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Enter) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.navigateToWBSPage(id);
     }
   }
