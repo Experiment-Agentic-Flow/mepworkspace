@@ -716,6 +716,7 @@
     "firstName":"First Name",
     "lastName":"Last Name",
     "create":"Create",
-    "cancel":"Cancel"
+    "cancel":"Cancel",
+    "discardChanges":"Are you sure you want to discard the changes?"
   }
 }
