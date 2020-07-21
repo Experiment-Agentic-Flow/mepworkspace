@@ -556,6 +556,7 @@ export class ViewState {
 
                 if (whenDone)
                     whenDone(rows);
+                this.grid.grid.autoSizeRows(0, rows.length);
             });
         }
         catch (error) {
