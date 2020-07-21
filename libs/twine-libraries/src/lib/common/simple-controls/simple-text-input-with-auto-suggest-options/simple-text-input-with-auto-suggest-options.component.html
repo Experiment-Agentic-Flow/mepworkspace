@@ -6,42 +6,57 @@
   component has focus.  The "leaving ? (!(leaving = false)) : false" allows the dropdown
   to close when leaving is true and then resets the leaving value to false.
 -->
-<div 
-  *ngIf="true; let leaving = false;"
-  class="dropdown" 
-  tabindex="0" 
+<div
+  *ngIf="true; let leaving = false"
+  class="dropdown"
+  tabindex="0"
   (focus)="input?.focus()"
-  (blurbranch)="dropdownSource.selectedItem || dropdownSource.onBlur() ; leaving = true"
+  (blurbranch)="dropdownSource.selectedItem || dropdownSource.onBlur(); leaving = true"
   jquery-event-to-dom-event="hide.bs.dropdown"
-  (hide.bs.dropdown)="leaving ? !(leaving = false) : false">
+  (hide.bs.dropdown)="leaving ? !(leaving = false) : false"
+>
   <!-- Data source used to get suggestions for wbs type adds. -->
   <get-suggestions-data-source #suggestionSource [getSuggestions]="getSuggestions"></get-suggestions-data-source>
   <!-- Data source that links the text input to the drop down menu. -->
-  <selected-item-data-source #dropdownSource 
+  <selected-item-data-source
+    #dropdownSource
     [items]="suggestionSource.suggestions"
-    (itemSelected)="optionSelected.emit(dropdownSource.selectedItem)">
+    (itemSelected)="optionSelected.emit(dropdownSource.selectedItem)"
+  >
   </selected-item-data-source>
-  <input #input id="{{id}}-input" type="text" 
+  <input
+    #input
+    id="{{ id }}-input"
+    type="text"
     class="form-control"
     [class.float]="isFloating"
     (input)="suggestionSource.updateSuggestionsFor($event.target.value)"
     (focus)="input.click()"
-    data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"    
-    (keysdown)="input?.blur()" />
-  <ul id="{{id}}-input-suggestions" 
-    class="dropdown-menu dropdown-menu-right float w-100" 
-    attr.aria-labelledby="{{id}}-input">
-    <li #option id="{{id}}-input-suggestions-option-{{i}}"
+    data-toggle="dropdown"
+    aria-haspopup="true"
+    aria-expanded="true"
+    [keysdown]="'Enter'"
+    (keysdown)="input?.blur()"
+  />
+  <ul
+    id="{{ id }}-input-suggestions"
+    class="dropdown-menu dropdown-menu-right float w-100"
+    attr.aria-labelledby="{{ id }}-input"
+  >
+    <li
+      #option
+      id="{{ id }}-input-suggestions-option-{{ i }}"
       class="dropdown-item useEllipses"
-      *ngFor="let item of dropdownSource.items; index as i;"
-      [tabindex]="item.id? 0 : -1"
+      *ngFor="let item of dropdownSource.items; index as i"
+      [tabindex]="item.id ? 0 : -1"
       click-on-enter-or-space
       (mousedown)="leaving = true"
-      (click)="dropdownSource.selectedItem = item;" 
+      (click)="dropdownSource.selectedItem = item"
       (focus)="input.value = formatter(item)"
       [class.active]="input.value.toLowerCase() === formatter(item).toLowerCase()"
-      [title]="formatter(item)">
-      {{formatter(item)}}     
+      [title]="formatter(item)"
+    >
+      {{ formatter(item) }}
     </li>
   </ul>
-</div> 
+</div>
