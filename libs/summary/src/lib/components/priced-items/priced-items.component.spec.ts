@@ -919,6 +919,81 @@ describe('Priced items component', () => {
       // Assert
       expect(onCellPreparedlSpy).not.toHaveBeenCalled();
     });
+
+    it('should configure the vendor dropdown for the vendor column only when grouped', () => {
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      summaryFacade.vendors$ = of([]);
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+
+      subject.onCellPrepared({ rowType: "row" });
+      expect(subject.currentSelectBox).toBeUndefined();
+
+      subject.onCellPrepared({ rowType: "group", cellElement: '', column: { dataField: "other-column" }, row: { data: { items: [] } } });
+      expect(subject.currentSelectBox).toBeUndefined();
+
+      subject.onCellPrepared({ rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [] } } });
+      expect(subject.currentSelectBox).toBeDefined();
+    });
+
+    it('should add the new vendor to the list of vendors', () => {
+      // Arrange
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      summaryFacade.vendors$ = of([]);
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+
+      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+
+      // Act
+      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [] } } };
+      subject.onCellPrepared(onCellPreparedArgs);
+      (<any>subject.currentSelectBox)._options.onCustomItemCreating({ text: 'vendor-name'});
+
+      // Assert
+      expect(subject.vendorList).toEqual([{ vendor: 'vendor-name'}]);
+    });
+
+    it('should update the current vendor when the vendor is changed in expanded view', () => {
+      // Arrange
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      summaryFacade.updatePricedItemVendor = jasmine.createSpy('updatePricedItemVendor');
+      summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+
+      // Act
+      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [{ id: '123' }] } } };
+      subject.onCellPrepared(onCellPreparedArgs);
+      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor'});
+
+      // Assert
+      expect(summaryFacade.updatePricedItemVendor).toHaveBeenCalledWith(['123'], 'updated-vendor');
+      expect(summaryFacade.saveSummary).toHaveBeenCalled();
+    });
+
+    it('should update the current vendor when the vendor is changed in collapsed view', () => {
+      // Arrange
+      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade; 
+      summaryFacade.updatePricedItemVendor = jasmine.createSpy('updatePricedItemVendor');
+      summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.pickedGroups$.next(["sendQuoteModelSubject"]);
+
+      // Act
+      const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { collapsedItems: [{ id: "123" }] } } };
+      subject.onCellPrepared(onCellPreparedArgs);
+      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor'});
+
+      // Assert
+      expect(summaryFacade.updatePricedItemVendor).toHaveBeenCalledWith(["123"], 'updated-vendor' );
+      expect(summaryFacade.saveSummary).toHaveBeenCalled();
+    });
   });
 
   describe('onOptionChanged', () => {

@@ -66,7 +66,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
-;
+
+  currentSelectBox: SelectBox;
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -158,6 +159,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       watch('vendors', 500),
       takeWhile(() => this.alive)).subscribe(v => {
         if (v) {
+          console.log("setting vendor");
           this.vendorList = v;
         }
         else {
@@ -362,13 +364,14 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   onCellPrepared(e) {
     if (e.rowType === "group") { // Set group vendor dropdown
-      if (e.column && !e.column.command && e.column.dataField == "vendor"
+      if (e.column && !e.column.command && e.column.dataField === "vendor"
         && this.pickedGroups$.value.length === 1 && this.pickedGroups$.value[0] === "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
 
         const dropdownHolder = $("<div>", { "class": "raa" });
         const rowKeysSetVendor = [];
 
-        new SelectBox(dropdownHolder, {
+        // tslint:disable-next-line: no-unused-expression
+        this.currentSelectBox = new SelectBox(dropdownHolder, {
           placeholder: "Enter or Select",
           acceptCustomValue: true,
           dataSource: this.vendorList,
@@ -379,6 +382,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
             this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
             //no wait time/latency to make instantly available
             return newItem;
+
           }.bind(this),
           onValueChanged: function (args) {
             if (e.row.data.items) { //means vendor change happened when grid rows were uncollapsed/expanded
