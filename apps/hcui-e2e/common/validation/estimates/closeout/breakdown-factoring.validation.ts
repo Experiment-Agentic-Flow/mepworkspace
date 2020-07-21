@@ -1,3 +1,4 @@
+import * as ItemsResources from '../../../../common/resources/estimates/estimate-setup/items/item-lists.resources.json';
 import { BreakdownFactoringPage } from '../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
 
 export class BreakdownFactoringValidation {
@@ -7,42 +8,116 @@ export class BreakdownFactoringValidation {
 
   BreakdownFactoringPage: BreakdownFactoringPage;
 
+  public async InitialDrawingBreakdownValues() {
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.Drawing,
+      ItemsResources.DrawingInitialHours,
+      ItemsResources.DrawingFactor,
+      ItemsResources.DrawingAdjHours,
+      ItemsResources.DrawingGlobalAdjHours,
+      ItemsResources.TotalDrawingHours
+    );
+  }
+
   public async InitialGlobalFactorValues() {
-    await this.GlobalFactorValidation('100.000', '1.000', '', '0.000');
+    await this.GlobalFactorValidation(
+      ItemsResources.GlobalInitialHours,
+      ItemsResources.GlobalFactor,
+      ItemsResources.GlobalAdjHours,
+      ItemsResources.TotalGlobalHours
+    );
   }
 
   public async InitialSystemBreakdownValues() {
-    await this.SystemBreakdownValidation('Sanitary Vent', '100.000', '1.000', '', '0.000', '100.000');
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.System,
+      ItemsResources.SystemInitialHours,
+      ItemsResources.SystemFactor,
+      ItemsResources.SystemAdjHours,
+      ItemsResources.SystemGlobalAdjHours,
+      ItemsResources.TotalSystemHours
+    );
+  }
+
+  public async UpdatedDrawingBreakdownValues() {
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.Drawing,
+      ItemsResources.DrawingInitialHours,
+      ItemsResources.UpdatedDrawingFactor,
+      ItemsResources.UpdatedDrawingAdjHours,
+      ItemsResources.DrawingGlobalAdjHours,
+      ItemsResources.UpdatedTotalDrawingHours
+    );
+  }
+
+  public async UpdatedDrawingAndGlobalBreakdownValues() {
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.Drawing,
+      ItemsResources.DrawingInitialHours,
+      ItemsResources.UpdatedDrawingFactor,
+      ItemsResources.UpdatedDrawingAdjHours,
+      ItemsResources.UpdatedDrawingGlobalAdjHours,
+      ItemsResources.UpdatedTotalDrawingHoursWithGlobal
+    );
   }
 
   public async UpdatedGlobalFactorValues() {
-    await this.GlobalFactorValidation('100.000', '10.000', '900.000', '1,000.000');
+    await this.GlobalFactorValidation(
+      ItemsResources.GlobalInitialHours,
+      ItemsResources.UpdatedGlobalFactor,
+      ItemsResources.UpdatedGlobalAdjHours,
+      ItemsResources.UpdatedTotalGlobalHours
+    );
   }
 
   public async UpdatedSystemBreakdownValues() {
-    await this.SystemBreakdownValidation('Sanitary Vent', '100.000', '10.000', '900.000', '0.000', '1,000.000');
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.System,
+      ItemsResources.SystemInitialHours,
+      ItemsResources.UpdatedSystemFactor,
+      ItemsResources.UpdatedSystemAdjHours,
+      ItemsResources.SystemGlobalAdjHours,
+      ItemsResources.UpdatedTotalSystemHours
+    );
+  }
+
+  public async UpdatedSystemAndGlobalBreakdownValues() {
+    await this.DrawingOrSystemBreakdownValidation(
+      ItemsResources.System,
+      ItemsResources.SystemInitialHours,
+      ItemsResources.UpdatedSystemFactor,
+      ItemsResources.UpdatedSystemAdjHours,
+      ItemsResources.UpdatedSystemGlobalAdjHours,
+      ItemsResources.UpdatedTotalSystemHoursWithGlobal
+    );
+  }
+
+  private async DrawingOrSystemBreakdownValidation(
+    drawingOrSystem,
+    drawingOrSystemInitialHours,
+    drawingOrSytemFactor,
+    drawingOrSystemAdjHours,
+    drawingOrSystemGlobalAdjHours,
+    totalDrawingOrSystemHours
+  ) {
+    expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(drawingOrSystem);
+    expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
+      drawingOrSystemInitialHours
+    );
+    expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(drawingOrSytemFactor);
+    expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(drawingOrSystemAdjHours);
+    expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(
+      drawingOrSystemGlobalAdjHours
+    );
+    expect(await this.BreakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
+      totalDrawingOrSystemHours
+    );
   }
 
   private async GlobalFactorValidation(initialHours, globalFactor, globalAdjHours, totalGlobalHours) {
-    expect(await this.BreakdownFactoringPage.ReturnInitialHoursTextboxValue()).toBe(initialHours);
+    expect(await this.BreakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(initialHours);
     expect(await this.BreakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(globalFactor);
     expect(await this.BreakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(globalAdjHours);
     expect(await this.BreakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(totalGlobalHours);
-  }
-
-  private async SystemBreakdownValidation(
-    system,
-    systemInitialHours,
-    sytemFactor,
-    systemAdjHours,
-    systemGlobalAdjHours,
-    totalSystemHours
-  ) {
-    expect(await this.BreakdownFactoringPage.ReturnSystemTextboxValue()).toBe(system);
-    expect(await this.BreakdownFactoringPage.ReturnSystemInitialHoursTextboxValue()).toBe(systemInitialHours);
-    expect(await this.BreakdownFactoringPage.ReturnSystemFactorTextboxValue()).toBe(sytemFactor);
-    expect(await this.BreakdownFactoringPage.ReturnSystemAdjHoursTextboxValue()).toBe(systemAdjHours);
-    expect(await this.BreakdownFactoringPage.ReturnSystemGlobalAdjHoursTextboxValue()).toBe(systemGlobalAdjHours);
-    expect(await this.BreakdownFactoringPage.ReturnTotalSystemHoursTextboxValue()).toBe(totalSystemHours);
   }
 } // end BreakdownFactoringValidation
