@@ -13,7 +13,7 @@ import { ViewState  } from "../spreadsheet/view/ViewState";
 //import { ViewState } from "./ViewState";
 import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
 import { WbsDto as WbsItemDto } from "@hcworkspace/twine-persist";
-import { WbsTypeDto } from "@hcworkspace/twine-persist";
+import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/twine-persist";
 import { CostTypeDto } from "@hcworkspace/twine-persist";
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
@@ -381,15 +381,11 @@ export class Transition {
                         if (wbsHierachy) {
                             wbsType.wbsHierarchyId = wbsHierachy.id;
 
-                            if (wbsHierachy.isOnline) {
-                                wbsTypes.push(wbsType);
-                            }
+                            wbsTypes.push(wbsType);
                         }
                     }
                     else {
-                        if (wbsTypeDto.isOnline) {
-                            wbsTypes.push(wbsType);
-                        }
+                        wbsTypes.push(wbsType);
                     }                
                 });
 

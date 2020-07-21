@@ -18,8 +18,6 @@
     "duplicateEstimate": "Dupliquer les estimations",
     "delete": "Supprimer",
     "edit": "Modifier",
-    "jobName": "Nom du job",
-    "jobNameIsRequired": "Le nom du job est requis",
     "nameUsed": "Celui-ci est utilisé. Entrer un nom d'estimation unique.",
     "estimateID": "ID de l'estimation",
     "idNumberJob": "Numéro d'identification du job (facultatif)",
@@ -689,9 +687,10 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "[Ajouter un point]"
+      "addSearchItem": "[Ajouter un point]",
+      "createNewItem": "Créer un nouvel élément",      
     },
-    "cancelSearch": "Annuler",
+    "cancelSearch": "Annuler",  
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
