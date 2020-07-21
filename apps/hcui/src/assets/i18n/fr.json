@@ -690,7 +690,7 @@
       "addSearchItem": "[Ajouter un point]",
       "createNewItem": "Créer un nouvel élément"
     },
-    "cancelSearch": "Annuler",  
+    "cancelSearch": "Annuler",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
