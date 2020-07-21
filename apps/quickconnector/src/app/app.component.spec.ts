@@ -54,7 +54,7 @@ describe('AppComponent', () => {
   it(`should have as title 'Quick connector'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.debugElement.componentInstance;
-    expect(app.title).toEqual('Quick connector');
+    expect(app.title).toEqual('quickconnector');
   });
 
   it('should render title in a h1 tag', () => {
