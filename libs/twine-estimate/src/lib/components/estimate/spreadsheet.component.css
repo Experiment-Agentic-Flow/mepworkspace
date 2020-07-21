@@ -222,6 +222,6 @@
 }
 
 .text-display {
-    display: block;
+    padding-top: 3px;
     white-space: nowrap !important;
 }
