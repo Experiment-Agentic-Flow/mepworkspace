@@ -1,12 +1,12 @@
 <div class="attribute col">
-    <div class="row attribute-title" (click)="expanded = !expanded" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsType.name + 'Title'">
+    <div class="row attribute-title" (click)="attribute.expanded = !attribute.expanded" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsType.name + 'Title'">
         <div class="col-11">
             <div class="attribute-type col-auto" [title]="title">{{title}}</div>
-            <div class="attribute-delete-icon" tabindex="0" (click)="removeAttribute($event)" (keyup)="keyUpTrashcan($event)" *ngIf="expanded"><i [ngClass]="'ticons ticons-delete attribute-delete-icon'"></i></div>
+            <div class="attribute-delete-icon" tabindex="0" (click)="removeAttribute($event)" (keyup)="keyUpTrashcan($event)" *ngIf="attribute.expanded"><i [ngClass]="'ticons ticons-delete attribute-delete-icon'"></i></div>
         </div>
-        <div class="col-1 attribute-chevron-icon"><i [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
+        <div class="col-1 attribute-chevron-icon"><i [ngClass]="attribute.expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i></div>
     </div>
-    <ng-container *ngIf="expanded">
+    <ng-container *ngIf="attribute.expanded">
         <ng-container *ngFor="let breadcrumb of breadcrumbs; let i=index">
             <a class="attribute-breadcrumb row" tabindex="0" (click)="clickBreadcrumb(i)" (keydown)="keyDownBreadCrumb($event, i)">{{breadcrumb.text}}</a>
         </ng-container>

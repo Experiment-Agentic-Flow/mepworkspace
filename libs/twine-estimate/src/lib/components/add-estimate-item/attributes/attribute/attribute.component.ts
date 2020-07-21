@@ -85,7 +85,6 @@ export class AttributeComponent implements OnInit {
 
     filterText: string = "";
     breadcrumbs: Breadcrumb[] = [];
-    expanded: boolean = false;
 
     dropdownVisible : boolean = true;
     // get dropdownVisible() : boolean {
@@ -100,7 +99,7 @@ export class AttributeComponent implements OnInit {
         let title = this.attribute.wbsType.name;
 
         //display the assigned wbs
-        if (!this.expanded && this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
+        if (!this.attribute.expanded && this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
             title += ": ";
             if (this.attribute.wbsTypeHierarchy.length > 1)
                 title += "> ";
@@ -126,8 +125,8 @@ export class AttributeComponent implements OnInit {
 
     keyUpAttribute(event: KeyboardEvent) {
         if (event.code == "Enter" || event.code == "Space") {
-            this.expanded = !this.expanded;
-            if (this.expanded) {
+            this.attribute.expanded = !this.attribute.expanded;
+            if (this.attribute.expanded) {
                 window.setTimeout(()=>{
                     let filterTextInput = document.getElementById(this.attribute.wbsType.name + "FilterText");
                     if (filterTextInput)
