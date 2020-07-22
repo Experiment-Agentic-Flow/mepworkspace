@@ -1,4 +1,13 @@
-import { Component, OnInit, ViewChild, Input, AfterViewInit, AfterViewChecked, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  Input,
+  AfterViewInit,
+  AfterViewChecked,
+  Output,
+  EventEmitter
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
@@ -39,7 +48,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Input() notVisible: boolean = false;
   @Input() isEstimateWbsType: boolean = false;
   @Output() cancelClicked = new EventEmitter();
-  
+
   public numberOfLevelsLogic: TextInputLogic;
   public name: TextInputLogic;
   public level: TextInputLogic;
@@ -233,7 +242,10 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       let dto = new WbsTypeDto();
       dto.name = hLevel.name.value;
       dto.code = dto.name.toIdentifier();
-      dto.wbsTypeClient = this.clientInfo.clientType;
+      // For estimate WBS
+      if (this.clientInfo) {
+        dto.wbsTypeClient = this.clientInfo.clientType;
+      }
       dtos.push(dto);
     });
 
