@@ -1,7 +1,12 @@
 <div class="row mt-4">
   <div class="col">
     <div style="border-bottom: 1px solid #e5f0f8;">
-      <div *ngFor="let wbsType of allEstimateWbsTypes" class="row align-items-center wbs-type-row" tabindex="0">
+      <div
+        *ngFor="let wbsType of allEstimateWbsTypes"
+        class="row align-items-center wbs-type-row"
+        tabindex="0"
+        (keyup)="onKeyUpNavigateToWBSPage($event, wbsType.rootWorkBreakDownTypeId)"
+      >
         <div
           class="col pl-3 wbs-type-name text-truncate"
           [title]="wbsType?.name"
