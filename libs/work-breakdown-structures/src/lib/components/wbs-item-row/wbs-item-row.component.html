@@ -170,7 +170,7 @@
 ></bs-simple-modal>
 <bs-confirm-modal
   #confirmModal
-  [id]="'bs-confirm'"
+  [id]="'bs-confirm' + wbs?.wbs?.id"
   [showInput]="false"
   (okClicked)="confirmDeleteOk()"
   (cancelClicked)="confirmDeleteCancel()"

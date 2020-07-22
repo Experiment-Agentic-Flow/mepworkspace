@@ -9,13 +9,7 @@ import {
   ConfirmModalData
 } from '@hcworkspace/twine-libraries';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  WbsTypeClients,
-  SystemwbsesFacade,
-  WbsTypeDto,
-  EstimateItemService,
-  JsonPatch
-} from '@hcworkspace/twine-persist';
+import { WbsTypeClients, SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twine-persist';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Estimate } from '../../spreadsheet/data/Estimate';
@@ -35,7 +29,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
   @Input() estimate: Estimate;
   @Output() createPanelView = new EventEmitter();
-  @ViewChild('wbsDeleteConfirmModal', { static: false }) wbsDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('confirmDeleteModal', { static: false }) confirmDeleteModal: BsConfirmModalComponent;
 
   private unsubscribe = new Subject<void>();
@@ -43,7 +36,6 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   constructor(
     private translation: TranslocoService,
     private systemWbsesFacade: SystemwbsesFacade,
-    // private estimateItemService: EstimateItemService,
     private readonly _snackbarService: SnackbarService,
     private router: Router
   ) {}
@@ -143,65 +135,25 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     });
 
     if (numberOfItems > 0) {
-      this.showWbsUpdateAndDeleteConfirmModal();
+      this.onPromptDelete(true);
     } else {
-      this.onPromptDelete();
+      this.onPromptDelete(false);
     }
   }
 
-  showWbsUpdateAndDeleteConfirmModal() {
-    if (this.wbsDeleteConfirmModal) {
-      const data = new ConfirmModalData();
-      data.width = '500px';
-
-      data.title = this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationTitle');
-      data.paragraphs = [this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationDescription')];
-
-      data.confirmText = this.translation.translate('delete');
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase()
-      });
-
-      data.cancelText = this.translation.translate('cancel');
-      data.okText = this.translation.translate('delete');
-
-      data.validatorBlur = (logic): boolean => {
-        logic.value = logic.value.trim();
-        return true;
-      };
-
-      this.wbsDeleteConfirmModal.init(data);
-      this.wbsDeleteConfirmModal.show();
-    }
-  }
-
-  wbsUpdateAndDeleteConfirmOk() {
-    // let patch = new JsonPatch();
-    // patch.replace('/workBreakDownIds', null);
-    // if (patch.items.length > 0) {
-    //   this.estimateItemService.update(this.wbsInUseEstimateId, patch).subscribe(
-    //     data => {
-    //       console.log('Estimate item update' + data.secondaryPayload);
-    //     },
-    //     error => console.log('Error updating WorkBreakDownIds', error)
-    //   );
-    // }
-    alert('TODO: Update the takeoff item as unassigned');
-    this.systemWbsesFacade.deleteWbsType(this.estimateWbsType.id);
-  }
-
-  wbsUpdateAndDeleteConfirmCancel() {
-    // may be hide the modal?
-  }
-
-  onPromptDelete() {
+  onPromptDelete(inUse: boolean) {
     const data = new ConfirmModalData();
     data.width = '460px';
-
     data.title = this.translation.translate('wbs.estimateWbs.deletePromptTitle');
-    data.paragraphs = [
-      this.translation.translate('wbs.estimateWbs.deletePromptDescription', { name: this.estimateWbsType.name })
-    ];
+
+    if (inUse) {
+      data.paragraphs = [this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationDescription')];
+    } else {
+      data.paragraphs = [
+        this.translation.translate('wbs.estimateWbs.deletePromptDescription', { name: this.estimateWbsType.name })
+      ];
+    }
+
     data.cancelText = this.translation.translate('cancel');
     data.okText = this.translation.translate('ok');
     data.confirmText = '';
@@ -211,6 +163,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   }
 
   confirmDeleteOk() {
+    // TODO: Update the takeoff item as unassigned
     this.systemWbsesFacade.deleteWbsType(this.estimateWbsType.id);
   }
 

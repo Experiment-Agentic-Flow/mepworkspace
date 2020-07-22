@@ -48,8 +48,7 @@
       "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline."
     },
     "estimateWbs": {
-      "deleteAndUpdateConfirmationTitle": "Selected Estimate WBS is attributed with takeoff items",
-      "deleteAndUpdateConfirmationDescription": "Deleting this item will update the takeoff items attribution as unassigned",
+      "deleteAndUpdateConfirmationDescription": "The current item is being used. Delete it anyway?",
       "deletePromptTitle": "Confirm Delete WBS",
       "deletePromptDescription": "You are about to delete \"{{name}}\". Do you want to continue ?"
     },

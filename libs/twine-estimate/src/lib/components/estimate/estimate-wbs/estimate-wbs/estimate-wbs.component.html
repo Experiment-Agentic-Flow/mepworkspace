@@ -36,14 +36,6 @@
   </div>
 </div>
 <bs-confirm-modal
-  #wbsDeleteConfirmModal
-  [id]="'wbsDeleteConfirmModal' + estimate?.id"
-  (okClicked)="wbsUpdateAndDeleteConfirmOk()"
-  (cancelClicked)="wbsUpdateAndDeleteConfirmCancel()"
-  [isBubbleErrorToolTip]="true"
->
-</bs-confirm-modal>
-<bs-confirm-modal
   #confirmDeleteModal
   [id]="'bs-confirm'"
   [showInput]="false"
