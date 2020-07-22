@@ -570,8 +570,8 @@ export class DefaultTwineViews {
       this.makeCostFieldName(laborCostTypeCode, FieldPath.nameof<CostItem>("total")),
 
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unitCost")),
-      this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantityAdjustment")), //  waste
+      this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("unit")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("conversion")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("quantity")),
       this.makeCostFieldName(materialCostTypeCode, FieldPath.nameof<CostItem>("rate")), // material price
