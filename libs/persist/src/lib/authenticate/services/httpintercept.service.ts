@@ -37,10 +37,18 @@ export class HttpinterceptService implements HttpInterceptor {
 
     const currentLang = this.translocoService.getActiveLang();
 
+    let authToken;
+    if (request && request.url && request.url.startsWith('https://topaz')){
+      authToken = `Bearer ${this.token}`;
+    }
+    else{
+      authToken = this.token;
+    }
+
     if (this.license && this.token && !skipLicense) {
       finalRequest = request.clone({
         setHeaders: {
-          'Authorization': this.token,
+          'Authorization': authToken,
           'x-licenseid': this.license.id,
           'Accept-Language': currentLang
         },
@@ -49,7 +57,7 @@ export class HttpinterceptService implements HttpInterceptor {
     else if (this.token) {
       finalRequest = request.clone({
         setHeaders: {
-          'Authorization': this.token,
+          'Authorization': authToken,
           'Accept-Language': currentLang
         },
       });

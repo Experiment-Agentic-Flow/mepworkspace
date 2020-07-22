@@ -8,6 +8,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { LogsFacade } from '@hcworkspace/logger';
 import { takeWhile } from 'rxjs/operators';
 import { ManufacturerViewModel, SystemViewModel, PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { TopazFiqlService,FiqlComparison } from 'libs/content-data/src/lib/services/topaz-fiql.service';
 
 @Component({
   selector: 'mep-search-item',
@@ -41,7 +42,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @ViewChild(DxFormComponent, { static: true }) searchBDForm: DxFormComponent;
 
   constructor(private contentDataService: ContentDataService, private picklistService: ItemService,
-    private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
+    private logsFacade: LogsFacade, public sanitizer: DomSanitizer, private topazDataService: TopazFiqlService) { }
 
   ngOnInit() {
     this.initSystemUpdate();
@@ -105,6 +106,8 @@ export class SearchItemComponent implements OnInit, OnDestroy {
       manufacturerID: this.searchItem.manufacturerID
     }
 
+    const searchString = this.topazDataService.getTopazSearchString("Common.Product.description",FiqlComparison.Contains, catalogBody.searchWords);
+    catalogBody.searchWords = searchString;
     this.contentDataService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
         this.searchResults = results as SearchResultsViewModel[];
     });

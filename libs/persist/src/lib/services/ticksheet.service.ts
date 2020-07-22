@@ -75,19 +75,30 @@ export class TicksheetService {
     ]);
   }
 
-  getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
+  getContentData(searchTerm: FittingDataFilter): Observable<any[]> {
     return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
       flatMap(uom => {
+        //Query not working
+        const url = `https://topaz-dev.mepdevops.com/v2.0/Entities?count=50&query=(${searchTerm.searchWords})&backend=pocbd&offset=0`;
         //searchTerm.measurementSystem = !searchTerm.measurementSystem ? uom : searchTerm.measurementSystem;
         return this.httpClient
-          .post<SearchResultsViewModel[]>(this.env.consumerURI, searchTerm)
+        //this is a working query but hard coded
+          //.get<any[]>('https://topaz-dev.mepdevops.com/v2.0/Entities?count=50&query=(type%3D%3DProductLine%2Ctype%3D%3DMEP.ProductLine%2Ctype%3D%3DCommon.ProductLine)%3B(item.data.manufacturer%3D%3Db98d59ad-48ea-4d7c-bde8-85bd61ed3541%2Citem.data.Manufacturer%3D%3Db98d59ad-48ea-4d7c-bde8-85bd61ed3541)&backend=pocbd&offset=0')
+          .get<any[]>(url)
           .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
       }),
-      map(data => {
-        data.forEach(x => {
-          x.base64Image = 'data:image/png;base64,' + x.base64Image;
+      map(results => {
+        let x = 0
+        const mappedDataList = [];
+        results.data.forEach(item => {
+           const mappedData = <SearchResultsViewModel>{
+            materialName:  item.attributeSets[0].data.name,
+            fittingEntryID: x                    
+          }
+          mappedDataList[x] = mappedData;
+          x++;
         });
-        return data;
+        return mappedDataList;
       })
     );
   }
