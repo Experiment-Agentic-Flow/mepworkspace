@@ -3,7 +3,7 @@ import { EstimateGridGlobals } from '../../globals/estimate-grid-globals';
 
 const estimateGridPage = new EstimateGridPage();
 
-const jsonEstimateGridData = require('../../testData/data.json');
+const jsonEstimateGridData = require('../testData/data.json');
 
 export class CreateNewUserDefinedViewUtil {
     public async createNewUserDefinedViewIfThereIsNotOne() {

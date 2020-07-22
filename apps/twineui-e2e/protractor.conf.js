@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: 'bharathkumar_subramani+auto@trimble.com',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
@@ -242,11 +242,18 @@ exports.config = {
         // './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts',
 
         /***************************** Change View Name *****************************/
-         './src/**/specs/manageCurrentView/changeCurrentViewName/spec1-change-view-name-modal-test.e2e-spec.ts',
+
+        //  './src/**/specs/manageCurrentView/changeCurrentViewName/spec1-change-view-name-modal-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/changeCurrentViewName/spec2-blank-view-name-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/changeCurrentViewName/spec3-view-name-min&max-length-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/changeCurrentViewName/spec4-duplicate check-test.e2e-spec.ts',
         // './src/**/specs/manageCurrentView/changeCurrentViewName/spec5-allowed-characters-check-test.e2e-spec.ts'
+
+        /***************************** Delete Current View *****************************/
+
+        './src/**/specs/manageCurrentView/deleteCurrentView/spec1-delete-current-view-cofirmation-modal-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/deleteCurrentView/spec2-delete-current-view-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/deleteCurrentView/spec3-verify-delete-view-test.e2e-spec.ts',
 
         /***************************** Views *****************************/
 
