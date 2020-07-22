@@ -32,9 +32,6 @@ const reducer = createReducer(
   on(ContactsActions.createContactSuccess, (state, action) => ({
     ...state,
     contacts: [...state.contacts, action.payload],
-  })),
-  on(ContactsActions.createContactFailure, (state, action) => ({
-    ...state
   }))
 );
 

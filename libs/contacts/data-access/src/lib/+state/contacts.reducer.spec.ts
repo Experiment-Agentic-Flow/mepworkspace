@@ -42,13 +42,4 @@ describe("Contacts Reducer", () => {
 
     expect(newState).toEqual({ ...initialState, contacts: updatedContactsList });
   });
-
-  it('CreateContactFailure - should fail creating new contact', () => {
-    const createContactFailureAction = createAction(ContactsActionTypes.CreateContactFailure);
-
-    const newState = contactsReducer(initialState, createContactFailureAction());
-
-    expect(newState).toEqual(initialState);
-  });
-
 });
