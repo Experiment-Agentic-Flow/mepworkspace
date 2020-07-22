@@ -7,14 +7,22 @@ export async function createNewCustomItem(dataArray): Promise<void> {
   const contentSearchPage = new ContentSearchPage();
 
   await contentSearchPage.clickCreateNewItemButton();
-  
+
   await createNewItemPopUpPage.enterItemName(dataArray.itemName);
 
-  await createNewItemPopUpPage.selectSizeOne(dataArray.sizeOne);
-  await browser.sleep(1000);
-  await createNewItemPopUpPage.selectSizeTwo(dataArray.sizeTwo);
-  await browser.sleep(1000);
-  await createNewItemPopUpPage.selectSizeThree(dataArray.sizeThree);
+  if (dataArray.sizeOne) {
+    await createNewItemPopUpPage.selectSizeOne(dataArray.sizeOne);
+    await browser.sleep(1000);
+  }
+  
+  if (dataArray.sizeTwo) {
+    await createNewItemPopUpPage.selectSizeTwo(dataArray.sizeTwo);
+    await browser.sleep(1000);
+  }
+
+  if (dataArray.sizeThree) {
+    await createNewItemPopUpPage.selectSizeThree(dataArray.sizeThree);
+  }
 
   await createNewItemPopUpPage.enterPrice(dataArray.price);
   await createNewItemPopUpPage.enterLabour(dataArray.labour);
