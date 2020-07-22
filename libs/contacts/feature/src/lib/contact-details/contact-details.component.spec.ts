@@ -42,7 +42,7 @@ describe('ContactDetailsComponent', () => {
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
     component.onCancel();
-    expect(router.navigate).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['contacts']);
   });
 
   it('should navigate back to contacts overview when somthing changed and confirm discard the changes', () => {
@@ -55,7 +55,7 @@ describe('ContactDetailsComponent', () => {
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
     component.onCancel();
-    expect(router.navigate).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['contacts']);
 
   });
 
