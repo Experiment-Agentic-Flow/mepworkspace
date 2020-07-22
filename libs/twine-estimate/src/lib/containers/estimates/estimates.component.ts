@@ -5,8 +5,25 @@ import { Key } from '@grapecity/wijmo';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { BsConfirmModalComponent, DropdownItem, nameof, SnackbarService, DateTimeFormats, SnackbarEntryActionType, MoreKeys, SnackbarEntryMessageType, ConfirmModalData } from '@hcworkspace/twine-libraries';
-import { MEPEstimateDto, EstimatesFacade } from '@hcworkspace/twine-persist';
+import {
+  BsConfirmModalComponent,
+  DropdownItem,
+  nameof,
+  SnackbarService,
+  DateTimeFormats,
+  SnackbarEntryActionType,
+  MoreKeys,
+  SnackbarEntryMessageType,
+  ConfirmModalData
+} from '@hcworkspace/twine-libraries';
+import {
+  MEPEstimateDto,
+  EstimatesFacade,
+  SystemwbsesFacade,
+  WbsTypeDto,
+  WbsTypeClients,
+  JsonPatch
+} from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'hcworkspace-estimates',
@@ -23,14 +40,16 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   arrowIcon: string;
   estimatesLoaded: boolean = false;
   private ngUnSubscribe = new Subject();
+  allEstimateWbsTypes: WbsTypeDto[];
 
-  constructor(private readonly router: Router,
+  constructor(
+    private readonly router: Router,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
     public readonly dateTimeFormats: DateTimeFormats,
-    private readonly estimatesFacade: EstimatesFacade) {
-  }
-
+    private readonly estimatesFacade: EstimatesFacade,
+    private systemWbsesFacade: SystemwbsesFacade
+  ) {}
   ngOnInit() {
     // TODO: Uncomment when ready
     //this.loadingEstimates.start();
@@ -47,25 +66,35 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(id => {
       if (id && id === this.idRemoving) {
         const estimate = this.estimates.mustFind(est => est.id === id);
-        this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+        this.showSnackbar(
+          this.translation.translate('estimates.deleteEstimate.success'),
+          SnackbarEntryActionType.Undo,
+          { action: MoreKeys.Delete, item: estimate }
+        );
         this.idRemoving = undefined;
       }
 
       this.estimatesFacade.clearDeletedEstimate();
-    })
+    });
 
     this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
       if (error) {
         if (error.type === 'load') {
-          console.log("Error getting estimates", error.message)
-        }
-        else if (error.type === 'delete') {
-          console.log("Error occured while deleting estimate", error.message)
-        }
-        else if (error.type === 'update') {
-          console.log("Error occured while restoring estimate", error.message)
+          console.log('Error getting estimates', error.message);
+        } else if (error.type === 'delete') {
+          console.log('Error occured while deleting estimate', error.message);
+        } else if (error.type === 'update') {
+          console.log('Error occured while restoring estimate', error.message);
         }
       }
+    });
+
+    //To clear the delete estimate wbstype snackbar
+    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id: string) => {
+      if (id) {
+        console.log('Estimate wbs sucessfully deleted', id);
+      }
+      this.systemWbsesFacade.clearDeletedWbsType();
     });
 
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
@@ -116,7 +145,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   sortByColumn() {
-    let estimates = []
+    let estimates = [];
     switch (this.sortColumn) {
       case nameof<MEPEstimateDto>('name'):
         if (this.sortAscending) {
@@ -131,7 +160,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
             if (a.name == null || b.name == null) {
               return -1;
             }
-            return b.name.localeCompare(a.name)
+            return b.name.localeCompare(a.name);
           });
         }
         break;
@@ -176,7 +205,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   navToCreate() {
-    this.router.navigate(["/estimates/create"]);
+    this.router.navigate(['/estimates/create']);
   }
 
   navigateToEstimate(id: string) {
@@ -192,6 +221,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   moreClicked(id: string) {
     // TODO: Rename op
     this.idRemoving = id;
+    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
+      if (data) {
+        let estimateWbses = data.filter(wbs => wbs.clientId == id);
+        this.allEstimateWbsTypes = estimateWbses.filter(wt => wt.wbsTypeClient == WbsTypeClients.estimate);
+      }
+    });
     this.showRemovePopup();
   }
 
@@ -210,18 +245,29 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   // Snackbar stuff
   showSnackbar(message: string, actionType: SnackbarEntryActionType, data: any) {
-    this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, message, actionType, data => this.onSnackbarUndo(data), data);
+    this.snackbarService.show(
+      'hcworkspace-estimates',
+      SnackbarEntryMessageType.Success,
+      message,
+      actionType,
+      data => this.onSnackbarUndo(data),
+      data
+    );
   }
 
   private showRemovePopup() {
     this.confirmWhat = ModalOps.removeEstimate;
 
     const data = new ConfirmModalData();
-    data.modalClass = "modal-lg";
-    data.width = "520px";
+    data.modalClass = 'modal-lg';
+    data.width = '520px';
 
     data.title = this.translation.translate('estimates.deleteEstimate.title');
-    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1', { 'estimateName': this.estimates.mustFind(es => es.id == this.idRemoving).name })];
+    data.paragraphs = [
+      this.translation.translate('estimates.deleteEstimate.para1', {
+        estimateName: this.estimates.mustFind(es => es.id == this.idRemoving).name
+      })
+    ];
 
     data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
     data.okText = this.translation.translate('delete');
@@ -232,7 +278,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     data.validatorBlur = (logic): boolean => {
       logic.value = logic.value.trim();
       return true;
-    }
+    };
 
     this.confirmModal.init(data);
     this.confirmModal.show();
@@ -241,12 +287,27 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
     this.estimatesFacade.deleteEstimate(estimate.id);
+    this.allEstimateWbsTypes.forEach(wbsType => {
+      if (wbsType) {
+        this.systemWbsesFacade.deleteWbsType(wbsType.id);
+      }
+    });
   }
 
   onSnackbarUndo(data: any) {
     const estimate = data.item;
     estimate.isDeleted = false;
     this.estimatesFacade.updateEstimate(estimate);
+    const patch = new JsonPatch();
+    patch.replace('isDeleted', false);
+
+    this.allEstimateWbsTypes.forEach(wbsType => {
+      if (wbsType) {
+        if (wbsType.clientId == data.id) {
+          this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+        }
+      }
+    });
   }
 
   private confirmWhat: ModalOps;
@@ -254,5 +315,5 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 }
 
 enum ModalOps {
-  removeEstimate = "removeEstimate"
+  removeEstimate = 'removeEstimate'
 }
