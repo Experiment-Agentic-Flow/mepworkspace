@@ -125,17 +125,17 @@ describe('TakeoffItemsComponent', () => {
     expect(component.item.description).toBe('test');
     expect(component.item.descriptionLogic.errorCode).toBeFalsy();
   });
+  // Not used. So commenting it out for now
+  // it('should retrun from focusing the takeoff item row', () => {
+  //   let item = new AddEstimateTakeOffItem();
+  //   item.descriptionLogic = new TextInputLogic();
+  //   item.descriptionLogic.errorCode= 'throw error';
+  //   component.items = [item];
+  //   component.itemHasError;
+  //   component.onItemFocus();
+  //   expect(component.itemHasError).toBe(true);
 
-  it('should retrun from focusing the takeoff item row', () => {
-    let item = new AddEstimateTakeOffItem();
-    item.descriptionLogic = new TextInputLogic();
-    item.descriptionLogic.errorCode= 'throw error';
-    component.items = [item];
-    component.itemHasError;
-    component.onItemFocus();
-    expect(component.itemHasError).toBe(true);
-
-    component.onItemRowFocus();
-    expect(component.itemHasError).toBe(true);
-  })
+  //   component.onItemRowFocus();
+  //   expect(component.itemHasError).toBe(true);
+  // })
 });
