@@ -47,6 +47,7 @@ import { EditingViewSortInfo } from './group-sort/group-sort-model';
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
 import { PanelToolbarItem } from './panel-toolbar.component';
+import { SharedEstimateService } from '../../services/shared-estimate.service';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -97,7 +98,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public readonly devConfig: DevConfig,
     private changeDetectionRef: ChangeDetectorRef,
     public readonly transition: Transition,
-    private featureFacade: FeatureFacade
+    private featureFacade: FeatureFacade,
+    private sharedEstimateService: SharedEstimateService
   ) {
     //this.viewState.initialize(this.flexGrid)
     //this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this);
@@ -210,6 +212,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
     const mepEst = data[3];
     this.estimate = new Estimate(data[3].id, mepEst.name);
+    this.sharedEstimateService.setEstimate(this.estimate);
     this.transition.estimate = this.estimate;
     this.transition.mepEstimate = mepEst;
 
@@ -506,7 +509,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
             viewSortInfoList = EditingViewSortInfo.fromViewSortInfo(x);
             this.displayViewSortInfoChip(viewSortInfoList);
           });
-          
+
 
           // For MEPTW-1824, uncomment to see the difference
           /*if (view.name != "empty") {
