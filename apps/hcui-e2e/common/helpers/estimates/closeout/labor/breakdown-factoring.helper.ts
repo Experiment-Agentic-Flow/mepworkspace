@@ -1,4 +1,5 @@
 import { browser } from 'protractor/built';
+import * as ItemsResources from '../../../../../common/resources/estimates/estimate-setup/items/item-lists.resources.json';
 import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
 import { BreakdownFactoringPage } from '../../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
 import { LaborPage } from '../../../../../page-models/estimates/closeout/labor/labor.page';
@@ -9,66 +10,112 @@ import { SystemsHelper } from '../../estimate-setup/systems/systems.helper';
 
 export class BreakdownFactoringHelper {
   constructor() {
-    this.TicksheetPage = new TicksheetPage();
-    this.NavigationHelper = new NavigationHelper();
     this.BreakdownFactoringPage = new BreakdownFactoringPage();
+    this.NavigationHelper = new NavigationHelper();
+    this.TicksheetPage = new TicksheetPage();
   }
 
-  TicksheetPage: TicksheetPage;
-  NavigationHelper: NavigationHelper;
   BreakdownFactoringPage: BreakdownFactoringPage;
+  NavigationHelper: NavigationHelper;
+  TicksheetPage: TicksheetPage;
+
+  public async InitialDrawingBreakdown(region, industry, estimate, system) {
+    await this.DefiningBreakdown(region, industry, estimate, system);
+    await this.BreakdownFactoringPage.SelectDrawingFromBreakdownDropdown();
+    await browser.sleep(1000);
+  }
 
   public async InitialGlobalFactor(region, industry, estimate, system) {
+    await browser.sleep(5000);
     await new SystemsHelper().AddSystemSanitaryVent(region, industry, estimate, system);
+    await browser.sleep(1000);
     await new SystemsPage().ClickAddThisSystemButton();
     await this.NavigationHelper.DirectlyTo(PagesResources.Takeoff);
     await browser.sleep(1000);
     await this.TicksheetPage.ClickStartTakeoffButton();
+    await browser.sleep(1000);
     await this.TicksheetPage.SelectCopperTakeoffList();
+    await browser.sleep(1000);
     await this.TicksheetPage.ClickSearchAndCreateItemLink();
     await browser.sleep(1000);
     await this.TicksheetPage.ClickCreateNewItemButton();
     await browser.sleep(1000);
-    await this.TicksheetPage.EnterValueInItemNameTextbox('test pipe');
+    await this.TicksheetPage.EnterValueInItemNameTextbox(ItemsResources.CustomItemName);
     await browser.sleep(1000);
     await this.TicksheetPage.SelectFirstSizeInSizeOneDropdown();
     await browser.sleep(1000);
-    await this.TicksheetPage.EnterValueInPriceTextbox('100');
+    await this.TicksheetPage.EnterValueInPriceTextbox(ItemsResources.CustomPrice);
     await browser.sleep(1000);
-    await this.TicksheetPage.EnterValueInLaborHoursTextbox('10');
+    await this.TicksheetPage.EnterValueInLaborHoursTextbox(ItemsResources.CustomLaborHours);
     await browser.sleep(1000);
     await this.TicksheetPage.ClickItemIsLengthBasedCheckbox();
     await browser.sleep(1000);
     await this.TicksheetPage.ClickCreateNewItemButtonOnPopup();
     await browser.sleep(3000);
-    await this.TicksheetPage.EnterValueInQuantity('10');
+    await this.TicksheetPage.EnterValueInQuantity(ItemsResources.TakeoffQuantity);
     await browser.sleep(1000);
     await this.TicksheetPage.ClickDoneButton();
     await browser.sleep(3000);
     await this.NavigationHelper.DirectlyTo(PagesResources.Closeout);
     await browser.sleep(1000);
     await new LaborPage().ClickBreakdownFactoringStartButton();
-    await browser.sleep(1000);
-  }
-
-  public async UpdateGlobalFactor(region, industry, estimate, system) {
-    await this.InitialGlobalFactor(region, industry, estimate, system);
-    await this.BreakdownFactoringPage.UpdateValueInGlobalFactorTextbox('10');
     await browser.sleep(5000);
   }
 
   public async InitialSystemBreakdown(region, industry, estimate, system) {
-    await this.InitialGlobalFactor(region, industry, estimate, system);
-    await browser.sleep(1000);
-    await this.BreakdownFactoringPage.ClickAddABreakdownButton();
+    await this.DefiningBreakdown(region, industry, estimate, system);
     await browser.sleep(1000);
     await this.BreakdownFactoringPage.SelectSystemFromBreakdownDropdown();
     await browser.sleep(1000);
   }
 
+  public async UpdateDrawingBreakdown(region, industry, estimate, system) {
+    await this.InitialDrawingBreakdown(region, industry, estimate, system);
+    await browser.sleep(1000);
+    await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(ItemsResources.UpdatedDrawingFactor);
+    await browser.sleep(5000);
+  }
+
+  public async UpdateDrawingAndGlobalBreakdown(region, industry, estimate, system) {
+    await this.UpdateGlobalFactor(region, industry, estimate, system);
+    await browser.sleep(1000);
+    await this.BreakdownFactoringPage.ClickAddABreakdownButton();
+    await browser.sleep(5000);
+    await this.BreakdownFactoringPage.SelectDrawingFromBreakdownDropdown();
+    await browser.sleep(5000);
+    await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(ItemsResources.UpdatedDrawingFactor);
+    await browser.sleep(5000);
+  }
+
+  public async UpdateGlobalFactor(region, industry, estimate, system) {
+    await this.InitialGlobalFactor(region, industry, estimate, system);
+    await browser.sleep(1000);
+    await this.BreakdownFactoringPage.UpdateValueInGlobalFactorTextbox(ItemsResources.UpdatedGlobalFactor);
+    await browser.sleep(5000);
+  }
+
   public async UpdateSystemBreakdown(region, industry, estimate, system) {
     await this.InitialSystemBreakdown(region, industry, estimate, system);
-    await this.BreakdownFactoringPage.UpdateValueInSystemFactorTextbox('10');
+    await browser.sleep(1000);
+    await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(ItemsResources.UpdatedSystemFactor);
     await browser.sleep(5000);
+  }
+
+  public async UpdateSystemAndGlobalBreakdown(region, industry, estimate, system) {
+    await this.UpdateGlobalFactor(region, industry, estimate, system);
+    await browser.sleep(1000);
+    await this.BreakdownFactoringPage.ClickAddABreakdownButton();
+    await browser.sleep(5000);
+    await this.BreakdownFactoringPage.SelectSystemFromBreakdownDropdown();
+    await browser.sleep(5000);
+    await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(ItemsResources.UpdatedSystemFactor);
+    await browser.sleep(5000);
+  }
+
+  private async DefiningBreakdown(region, industry, estimate, system) {
+    await this.InitialGlobalFactor(region, industry, estimate, system);
+    await browser.sleep(1000);
+    await this.BreakdownFactoringPage.ClickAddABreakdownButton();
+    await browser.sleep(1000);
   }
 } // end BreakdownFactoringHelper
