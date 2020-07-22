@@ -20,6 +20,7 @@ import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Estimate } from '../../spreadsheet/data/Estimate';
 import { Router } from '@angular/router';
+import { Key } from '@grapecity/wijmo';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs',
@@ -59,7 +60,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
         this.loadMoreMenu();
       });
 
-    this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
+    this.systemWbsesFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
       if (data) {
         let estimateWbses = data.filter(wbs => wbs.clientId == this.estimate.id);
         this.allEstimateWbsTypes = estimateWbses.filter(wt => wt.wbsTypeClient == WbsTypeClients.estimate);
@@ -115,6 +116,12 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   navigateToWBSPage(id: string) {
     this.systemWbsesFacade.clearSelectedWbsTypes();
     this.router.navigate([`/wbs/${id}`]);
+  }
+
+  onKeyUpNavigateToWBSPage(event: KeyboardEvent, id: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateToWBSPage(id);
+    }
   }
 
   private checkWbsTypeIsInUse(wbsType: WbsTypeDto) {

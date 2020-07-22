@@ -168,6 +168,7 @@ export class Transition {
         // inform the view state.  This will case the new view to be built using the records in the estimate and 
         //this.viewStatePreMep.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
         this.viewStatePreMep.refreshGrid(() => {
+            console.log("TR.refreshGridAfterAddingItems callback")
 
             // try to set the focus on the takeoff column of the first row that was added
             // TODO: this needs work
@@ -183,6 +184,8 @@ export class Transition {
         
             if (rowIndex >= 0 && colIndex >= 0) {
                 this.viewStatePreMep.setSelection(rowIndex, colIndex);
+                // Simulate focus to start editing
+                this.viewStatePreMep.grid.grid.startEditing();
             }
         });
     }
