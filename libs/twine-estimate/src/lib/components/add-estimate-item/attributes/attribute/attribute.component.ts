@@ -109,6 +109,13 @@ export class AttributeComponent implements OnInit {
         return title;
     }
 
+    clickTitle() {
+        this.attribute.expanded = !this.attribute.expanded;
+        if (this.attribute.expanded) {
+            //TODO: scroll it to the top
+        }
+    }
+
     removeAttribute(event: MouseEvent) {
         this.removeAttributeEvent.emit(this.attribute.wbsType.id);
         if (event) {

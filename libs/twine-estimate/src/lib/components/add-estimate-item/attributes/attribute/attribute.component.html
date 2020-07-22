@@ -1,5 +1,5 @@
 <div class="attribute col">
-    <div class="row attribute-title" (click)="attribute.expanded = !attribute.expanded" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsType.name + 'Title'">
+    <div class="row attribute-title" (click)="clickTitle()" tabindex="0" (keyup)="keyUpAttribute($event)" [id]="attribute.wbsType.name + 'Title'">
         <div class="col-11">
             <div class="attribute-type col-auto" [title]="title">{{title}}</div>
             <div class="attribute-delete-icon" tabindex="0" (click)="removeAttribute($event)" (keyup)="keyUpTrashcan($event)" *ngIf="attribute.expanded"><i [ngClass]="'ticons ticons-delete attribute-delete-icon'"></i></div>
