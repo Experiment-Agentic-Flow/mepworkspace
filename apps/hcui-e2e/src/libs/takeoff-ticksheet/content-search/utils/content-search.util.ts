@@ -14,7 +14,7 @@ export async function searchText(text: string, usingEnterKey: boolean = true): P
     }
 }
 
-export async function openSearchAndCreateItemPopUp(): Promise<void> {
+export async function openContentSearchPopUp(): Promise<void> {
     const addTakeoffPage = new AddTakeoffPage();
 
     const startTakeoffButtonDisplayed = await addTakeoffPage.isStartTakeoffButtonDisplayed();

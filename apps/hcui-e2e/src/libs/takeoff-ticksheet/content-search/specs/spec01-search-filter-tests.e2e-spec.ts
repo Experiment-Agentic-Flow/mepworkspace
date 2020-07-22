@@ -37,7 +37,7 @@ describe('Spec01 - Search results tests - region ' + browser.params.login.region
     switch (browser.params.login.region) {
         case 'UK':
             it('Test01 ensure that correct search data is displayed - Catalogue Number', async () => {
-                await ticksheetPage.openSearchAndCreateItemPopUp();
+                await ticksheetPage.openContentSearchPopUp();
                 await searchText('B6264/10', true);
                 expect((await contentSearchPage.grid.getColumnValueForAllRows(UKGridColumns.CatalogueNumber)).every(columnValue => columnValue.includes('B6264/10'))).toBeTruthy();
                 await contentSearchPage.clearSearch();
