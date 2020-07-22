@@ -108,12 +108,12 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   onItemFocus() {
-    if (this.itemHasError) return;
+   // if (!this.itemHasError) return;
     this.selectSingleItem(this.item);
   }
 
   onItemRowFocus() {
-    if (this.itemHasError) return;
+    //if (!this.itemHasError) return;
     //this.item.isRowSelected = true;
     this.selectSingleItem(this.item);
 
