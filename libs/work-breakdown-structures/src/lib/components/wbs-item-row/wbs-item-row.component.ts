@@ -511,15 +511,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
       const data = new ConfirmModalData();
       data.width = '500px';
 
-      if (this.wbsTypeClient === WbsTypeClients.system) {
-        data.title = this.translation.translate('wbs.modalPopup.deleteConfirmationTitle');
-        data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
-      }
+      data.title = this.translation.translate('wbs.modalPopup.deleteConfirmationTitle');
+      data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
 
-      if (this.wbsTypeClient === WbsTypeClients.estimate) {
-        data.title = this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationTitle');
-        data.paragraphs = [this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationDescription')];
-      }
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
         value: data.confirmText.toLowerCase()
@@ -590,20 +584,26 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
         });
         // In use
         if (numberOfItems > 0) {
-          this.showWbsItemsDeleteConfirmModal();
+          this.onPromptDelete(true);
         } else {
-          this.onPromptDelete();
+          this.onPromptDelete(false);
         }
       }
     }
   }
 
-  onPromptDelete() {
+  onPromptDelete(inUse: boolean) {
     const data = new ConfirmModalData();
     data.width = '460px';
-
     data.title = this.translation.translate('wbs.estimateWbs.deletePromptTitle');
-    data.paragraphs = [this.translation.translate('wbs.estimateWbs.deletePromptDescription', { name: this.wbs.name })];
+
+    if (inUse) {
+      data.paragraphs = [this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationDescription')];
+    } else {
+      data.paragraphs = [
+        this.translation.translate('wbs.estimateWbs.deletePromptDescription', { name: this.wbs.wbs.name })
+      ];
+    }
     data.cancelText = this.translation.translate('cancel');
     data.okText = this.translation.translate('ok');
     data.confirmText = '';
@@ -628,7 +628,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
 
   wbsItemsDeleteConfirmOk() {
     if (this.wbsTypeClient === WbsTypeClients.estimate) {
-      alert('TODO: Update the takeoff item as unassigned');
+      //TODO: Update the takeoff item as unassigned
     }
     this.wbsServiceDelete();
   }

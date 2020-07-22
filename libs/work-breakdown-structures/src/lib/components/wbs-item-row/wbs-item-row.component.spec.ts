@@ -26,7 +26,8 @@ import { EditingWbsRow } from '../../models/wbs-model';
 import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { WbsTypeDto } from '@hcworkspace/twine-persist';
 import { ElementRef } from '@angular/core';
-import { SharedEstimateService } from '@hcworkspace/twine-estimate';
+import { SharedEstimateService, Estimate } from '@hcworkspace/twine-estimate';
+import { WbsType } from '../../models/viewmodel/wbstype';
 
 describe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
@@ -305,7 +306,7 @@ describe('WbsItemsRowComponent', () => {
     expect(component.wbs.codeLogic.validateBlur()).toBeTruthy();
   });
 
-  it('should show delete confirmation model', () => {
+  it('should show delete confirmation model for system level wbs', () => {
     component.moreClicked(MoreKeys.Duplicate);
     component.wbs.wbs = new WbsVM();
     component.wbs.wbs.id = '1';
@@ -339,6 +340,22 @@ describe('WbsItemsRowComponent', () => {
     component.allWbses = component.parentWbses;
 
     let spy = spyOn(component, 'deleteWbs');
+    component.moreClicked(MoreKeys.Delete);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should show delete confirmation model for estimate level wbs', () => {
+    component.wbs = new EditingWbsRow();
+    component.wbs.nameLogic.setInitialValue('wbs1');
+    component.wbs.estimate = new Estimate('1', 'test estimate');
+
+    component.wbs.wbs = new WbsVM();
+    component.wbs.wbs.id = '1';
+    component.wbs.wbs.wbsType = new WbsType();
+
+    component.wbsTypeClient = WbsTypeClients.estimate;
+
+    let spy = spyOn(component, 'onPromptDelete');
     component.moreClicked(MoreKeys.Delete);
     expect(spy).toHaveBeenCalled();
   });

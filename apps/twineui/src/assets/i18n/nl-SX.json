@@ -48,8 +48,7 @@
       "cantTakeOfflineDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden gewijzigd in offline."
     },
     "estimateWbs": {
-      "deleteAndUpdateConfirmationTitle": "nl - Selected Estimate WBS is attributed with takeoff items",
-      "deleteAndUpdateConfirmationDescription": "nl - Deleting this item will update the takeoff items attribution as unassigned",
+      "deleteAndUpdateConfirmationDescription": "nl - The current item is being used. Delete it anyway?",
       "deletePromptTitle": "nl - Confirm Delete WBS",
       "deletePromptDescription": "nl - You are about to delete \"{{name}}\". Do you want to continue ?"
     },
