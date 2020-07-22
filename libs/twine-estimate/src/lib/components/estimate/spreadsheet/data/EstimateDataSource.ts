@@ -15,6 +15,7 @@ import { EstimateFieldsLoader } from './EstimateFieldsLoader';
 //import { TemplateFieldInfo, FieldsLoader } from '../field/FieldInfo'
 import { MockEstimate } from './mockestimate'
 import { TwineException } from '../services/TwineException'
+import { WbsTypeClients } from '@hcworkspace/twine-persist'
 //import { HttpClient } from '@angular/common/http'
 
 export class EstimateDataSourceParts {
@@ -350,6 +351,12 @@ export class EstimateDataSource {
         allWbsTypes.forEach(wt => {
             if (!wt.parentWbsTypeId) {
                 let wbsHierarchy = new WbsHierarchy(estimate.id, wt.id, wt.name, wt.code);
+                wbsHierarchy.wbsTypeClient = wt.wbsTypeClient;
+              
+                // fix buggy records
+                if (wbsHierarchy.wbsTypeClient == WbsTypeClients.estimate && ! wbsHierarchy.isOnline)
+                    wbsHierarchy.isOnline = true;
+
                 estimate.wbsHierarchies.add(wbsHierarchy);
             }
         });
@@ -365,11 +372,19 @@ export class EstimateDataSource {
             }
         });
 
-        // fix all the wbsTypes to point at the appropriat hierarchy, if it that wbsType is part of a hierarchy
+        // fix all the wbsTypes to point at the appropriate hierarchy, if it that wbsType is part of a hierarchy
         allWbsTypes.forEach(wt => {
             if (wt.wbsHierarchyId) {
                 wt.wbsHierarchy = estimate.wbsHierarchies.getById(wt.wbsHierarchyId);
                 wt.wbsHierarchy.wbsTypes.push(wt);
+
+                // fix buggy records
+                if (wt.wbsTypeClient != wt.wbsHierarchy.wbsTypeClient)
+                    wt.wbsTypeClient = wt.wbsHierarchy.wbsTypeClient;
+              
+                // fix buggy records
+                if (wt.wbsTypeClient == WbsTypeClients.estimate && ! wt.isOnline)
+                    wt.isOnline = true;              
             }
         });
 
@@ -380,7 +395,7 @@ export class EstimateDataSource {
             }
         });
 
-        // now for the unpleasant step - because my request that wbs type names have to be unique, we cannot use them as keys,
+        // now for the unpleasant step - because my request that wbs type names have to be unique was refused, we cannot use them as keys,
         // we have to change the wbstype code name here to be a comnbination of the hierarchy and wbs
         allWbsTypes.forEach(wt => {
             if (wt.wbsHierarchy) {
