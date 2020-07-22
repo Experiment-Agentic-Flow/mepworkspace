@@ -15,6 +15,16 @@ describe('GlobalObjectService', () => {
     expect(service).toBeTruthy();
   });
 
+  it('should call window track', () => {
+    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    window['aptrinsic'] = () => {};
+    const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+
+    aptrinsicService.aptrinsicTrack(<any> {}, <any> {});
+
+    expect(aptrinsicSpy).toHaveBeenCalledWith('track', <any> {}, <any> {});
+  });
+
   it('should call window identify', () => {
     const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
     window['aptrinsic'] = () => {};
