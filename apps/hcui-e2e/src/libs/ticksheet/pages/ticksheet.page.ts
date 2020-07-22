@@ -6,7 +6,7 @@ import { ManageDrawingListPage } from './manageDrawingList.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
 import { NavigationMenuPage } from '../../takeoff-ticksheet/pages/navigation-menu.page';
-import { openSearchAndCreateItemPopUp } from '../../takeoff-ticksheet/content-search/utils/content-search.util';
+import { openContentSearchPopUp } from '../../takeoff-ticksheet/content-search/utils/content-search.util';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -355,8 +355,8 @@ export class TicksheetPage {
     })
   }
 
-  async openSearchAndCreateItemPopUp(): Promise<void> {
-    await openSearchAndCreateItemPopUp();
+  async openContentSearchPopUp(): Promise<void> {
+    await openContentSearchPopUp();
   }
 
   async clickQuantityTab(): Promise<void> { 

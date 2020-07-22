@@ -25,7 +25,7 @@ export class CreateNewItemPopUpPage {
   sizeTwoCombo = browser.element(by.css("input[id$='_sizeTwo']"));
   sizeThreeCombo = browser.element(by.css("input[id$='_sizeThree']"));
 
-  itemIsLengthBasedCheckBox = browser.element(by.css('.dx-checkbox-icon'));
+  itemIsLengthBasedCheckbox = browser.element(by.css('.dx-checkbox-icon'));
   cancelCreateNewItem = browser.element(by.id('buttonCancelJobItemSave'));
 
   private async getField(requiredField: CreateNewItemFormFields): Promise<ElementFinder> {
@@ -86,37 +86,35 @@ export class CreateNewItemPopUpPage {
     await browserWaitUntilInvisibilityOf(this.createNewItemPopUp, 120000);
   }
 
-  async tickItemIslEngthBasedCheckBox(tickItemIslEngthBasedCheckBox: boolean): Promise<void> {
-    if (tickItemIslEngthBasedCheckBox) {
-      await this.itemIsLengthBasedCheckBox.click();
-    }
+  async tickItemIsLengthBasedCheckbox(): Promise<void> {
+    await this.itemIsLengthBasedCheckbox.click();
   }
 
-async clickCancelCreateNewItemButton(): Promise<void> {
+  async clickCancelCreateNewItemButton(): Promise<void> {
     await this.cancelCreateNewItem.click();
   }
 
   async isSizeOneComboDisplayed(): Promise<boolean> {
     return this.sizeOneCombo.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     });
   }
 
   async isSizeTwoComboDisplayed(): Promise<boolean> {
     return this.sizeTwoCombo.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     });
   }
 
   async isSizeThreeComboDisplayed(): Promise<boolean> {
     return this.sizeThreeCombo.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     });
   }
 }
