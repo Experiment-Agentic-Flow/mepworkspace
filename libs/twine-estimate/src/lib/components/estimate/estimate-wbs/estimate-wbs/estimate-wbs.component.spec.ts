@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsComponent } from './estimate-wbs.component';
-import { MoreMenuComponent, PrimaryButtonComponent, SnackbarEntryActionType, SnackbarEntryMessageType } from '@hcworkspace/twine-libraries';
+import { MoreMenuComponent, PrimaryButtonComponent, SnackbarEntryActionType, SnackbarEntryMessageType, TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
@@ -37,11 +37,12 @@ describe('EstimateWbsComponent', () => {
         MatIconModule,
         FormsModule,
         HttpClientModule,
+        TwineCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
         TranslocoLocaleModule.init()
       ],
-      declarations: [EstimateWbsComponent, MoreMenuComponent, PrimaryButtonComponent],
+      declarations: [EstimateWbsComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
@@ -94,7 +95,7 @@ describe('EstimateWbsComponent', () => {
     component.createPanelView = undefined;
     component.onOpenSidePanel();
     expect(component.createPanelView).toBeUndefined();
-    
+
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const spy1 = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
     component.createPanelView = new EventEmitter();
@@ -155,5 +156,5 @@ describe('EstimateWbsComponent', () => {
     const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes')
     component.navigateToWBSPage('123');
     expect(spy).toHaveBeenCalled();
-  })  
+  })
 });

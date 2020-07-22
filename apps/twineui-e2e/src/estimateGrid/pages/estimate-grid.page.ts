@@ -53,6 +53,7 @@ export class EstimateGridPage {
   manageCurrentView = element(by.id('manage-view'));
   saveAsOption = element(by.id('saveAs'));
   saveOption = element(by.id('save'));
+  changeViewNameOption = element(by.id('rename'));
   setAsDefaultOption = element(by.id('default'));
   duplicateView = element(by.id('duplicate'));
   viewPopupInput = element(by.id('view-popup-input'));
@@ -174,13 +175,22 @@ export class EstimateGridPage {
   expandCollapseIconSortGroupByRow = element.all(by.id('expandCollapseIcon'));
   editedTag = element(by.id('edited'));
   managecurrentViewOptionsList = element.all(by.css("ul[id='subMenu'] li a span"));
-  manageViewModal = element(by.id("dialog-view-modal"));
-  manageViewModalTitle = element(by.className("modal-title"));
-  manageViewModalInputBar = element(by.id("view-popup-inputBar"));
-  modalCancelButton = element(by.id("view-popup-cancelButton"));
-  viewPopupTextInputError = element(by.id("view-popup-inputError"));
+  manageViewModal = element(by.id('dialog-view-modal'));
+  manageViewModalTitle = element(by.css('view-popup div div div[class="modal-title"]'));
+  manageViewModalInputBar = element(by.id('view-popup-inputBar'));
+  modalCancelButton = element(by.id('view-popup-cancelButton'));
+  viewPopupTextInputError = element(by.id('view-popup-inputError'));
   selectedSortGroupByFieldLabels = element.all(by.css("div[id='selectedFieldlabel'] div span"));
-  doYouWantToReplacePrompt = element(by.className("centerVertical pl-2"));
+  confirmDeleteDescription = element.all(by.css('div[id="view-popup-paras"] span')).first();
+  doYouWantToReplacePrompt = element(by.className('centerVertical pl-2'));
+  deleteViewOption = element(by.id('delete'));
+  viewNameTextInputLabel = element(by.id('view-popup-inputLabel'));
+  viewTypeTextInputLabel = element(by.id('view-popup-combo-labelLabel'));
+  viewTypeComboboxViewPopup = element(by.id('view-popup-comboButton'));
+  viewTypeSelectedValueViewPopup = element(by.id('view-popup-comboSel'));
+  confirmDeleteViewTypeDeleteLabel = element(
+    by.xpath('//span[contains(text(),\'Type "delete" and click OK to confirm.\')]')
+  );
 
   public async getEstimateName(): Promise<string> {
     return await this.estimateName.getText();
@@ -206,6 +216,10 @@ export class EstimateGridPage {
 
   public async getAvailableViewsComboboxSelectedValue(): Promise<string> {
     return await this.availableViewsComboboxSel.getText();
+  }
+
+  public async getViewTypeComboboxSelectedValue(): Promise<string> {
+    return await this.viewTypeSelectedValueViewPopup.getText();
   }
 
   public async getAvailableViewsComboBoxButtonText(): Promise<string> {
@@ -318,19 +332,23 @@ export class EstimateGridPage {
     return await this.modalCancelButton.isEnabled();
   }
 
+  public async isViewTypeComboboxViewPopupEnabled(): Promise<boolean> {
+    return await this.viewTypeComboboxViewPopup.isEnabled();
+  }
+
   public async clickViewModalCancelButton() {
     await this.modalCancelButton.click();
   }
 
   public async getViewModalErrorString(): Promise<string> {
     return await this.viewPopupTextInputError.getText();
-  };
+  }
 
   public async createADuplicateView(name: string = generateUniqueName(4)) {
     await this.clickDuplicateViewOptionFromManageViews();
     await this.editViewName(name);
     await this.clickViewPopupOkButton();
-  };
+  }
 
   public async setAViewAsDefaultView(viewToBeSelected: string) {
     await this.clickAvailableViewsCombobox();
@@ -398,8 +416,13 @@ export class EstimateGridPage {
   }
 
   public async clickViewPopupOkButton() {
+    const result = await this.getManageViewModalTitle();
     await this.viewPopupOkButton.click();
-    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    if (result === jsonEstimateGridData.viewPopupTitle.deleteView) {
+      await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.delete);
+    } else {
+      await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    }
     await browserWaitUntilInvisibilityOf(this.snackbar, EstimateGridPage.timeout);
   }
 
@@ -427,6 +450,52 @@ export class EstimateGridPage {
     await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
     await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
     await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+  }
+
+  public async clickDeleteViewOption() {
+    await this.deleteViewOption.click();
+  }
+
+  public async clickDeleteViewOptionFromManageViews() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.clickDeleteViewOption();
+  }
+
+  public async getSnackBarText(): Promise<string> {
+    return await this.snackbar.getText();
+  }
+
+  public async deleteViewByPressingEnterKeyAfterTypingInDeleteText() {
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(jsonCommon.textInput.delete);
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(protractor.Key.ENTER);
+    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.delete);
+    await browser.sleep(4000);
+  }
+
+  public async getConfirmDeleteCurrentViewDialogDescription(): Promise<string> {
+    return await this.confirmDeleteDescription.getText();
+  }
+
+  public async getTypeDeleteTextInputLabel(): Promise<string> {
+    return await this.confirmDeleteViewTypeDeleteLabel.getText();
+  }
+
+  public async isManageViewModalDisplayed(): Promise<boolean> {
+    return await this.manageViewModal.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
   }
 
   public async clickManageGroupSort() {
@@ -2762,10 +2831,20 @@ export class EstimateGridPage {
 
   public async clickCancelButtonConfirmSaveModal() {
     try {
-      const result = await this.confirmSaveCancelButton.isPresent();
+      const result = await this.confirmSaveCancelButton.isDisplayed();
 
       if (result === true) {
         await this.confirmSaveCancelButton.click();
+      }
+    } catch (error) {}
+  }
+
+  public async clickDeleteCurrentViewModalCancelButton() {
+    try {
+      const result = await this.modalCancelButton.isDisplayed();
+
+      if (result === true) {
+        await this.modalCancelButton.click();
       }
     } catch (error) {}
   }
@@ -2823,22 +2902,47 @@ export class EstimateGridPage {
   }
 
   public async expandUserDefinedViews() {
-    const result = await this.expandCollapseIconUserDefinedViews.getAttribute('class');
+    try {
+      const result = await this.expandCollapseIconUserDefinedViews.getAttribute('class');
 
-    if (result === 'vm-icon ticons ticons-chevron_right') {
-      await this.expandCollapseIconUserDefinedViews.click();
+      if (result === 'vm-icon ticons ticons-chevron_right') {
+        await this.expandCollapseIconUserDefinedViews.click();
+      } 
+    } catch (error) {
+      
     }
   }
 
+  public async isExpandCollapseIconOfUserDefinedViewsDisplayed() {
+    try {
+      return await this.expandCollapseIconUserDefinedViews.isDisplayed().then(
+        () => {
+          return true;
+        },
+        () => {
+          return false;
+        }
+      );
+    } catch (error) {}
+  }
+
   public async getListOfViewsUnderUserDefinedViews(): Promise<string[]> {
-    EstimateGridGlobals.availableUserDefinedViews = [];
+    EstimateGridGlobals.availableUserDefinedViews = await [];
     await this.clickAvailableViewsCombobox();
-    await this.expandUserDefinedViews();
-    await this.userDefinedViewsOptions.each(async option => {
-      const text = await option.getText();
-      await EstimateGridGlobals.availableUserDefinedViews.push(text);
-    });
-    return EstimateGridGlobals.availableUserDefinedViews;
+    try {
+      const result = await this.isExpandCollapseIconOfUserDefinedViewsDisplayed();
+      if (result === true) {
+        await this.expandUserDefinedViews();
+        await this.userDefinedViewsOptions.each(async option => {
+          const text = await option.getText();
+          await EstimateGridGlobals.availableUserDefinedViews.push(text);
+        });
+      } else {
+        EstimateGridGlobals.availableUserDefinedViews = await [];
+      }
+    } catch (error) {}
+    await this.clickAvailableViewsCombobox();
+    return await EstimateGridGlobals.availableUserDefinedViews;
   }
 
   public async selectAnUserDefinedView(viewToBeSelected: string) {
@@ -2861,5 +2965,36 @@ export class EstimateGridPage {
     } else {
       return true;
     }
+  }
+
+  public async clickUserDefinedView(indexNumber: number) {
+    try {
+      let result = await this.userDefinedViewsOptions.get(indexNumber).isDisplayed();
+
+      if (result === true) {
+        await this.userDefinedViewsOptions.get(indexNumber).click();
+      }
+    } catch (error) {}
+  }
+
+  public async getViewNameTextInputLabel(): Promise<string> {
+    return await this.viewNameTextInputLabel.getText();
+  }
+
+  public async getViewTypeTextInputLabel(): Promise<string> {
+    return await this.viewTypeTextInputLabel.getText();
+  }
+
+  public async changeCurrentViewName(viewName: string = generateUniqueName(4)) {
+    await this.editViewName(viewName);
+    await this.clickViewPopupOkButton();
+    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
+    await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
+  }
+
+  public async clickChangeViewNameOptionFromManageViews() {
+    await this.clickAvailableViewsCombobox();
+    await this.clickManageCurrentViewOption();
+    await this.changeViewNameOption.click();
   }
 }

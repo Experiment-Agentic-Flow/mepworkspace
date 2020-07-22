@@ -7,7 +7,7 @@ export interface IGainsightUser{
     plan: string;
     subscriptionId: string;
     RegionNameCustom: string;
-    IndustryNameCustom: string;
+    IndustrySettingCustom: string;
     BrowserLanguage: string;
 }
 
@@ -20,7 +20,7 @@ export class GainsightUser implements IGainsightUser {
     plan: string;
     subscriptionId: string;
     RegionNameCustom: string;
-    IndustryNameCustom: string;
+    IndustrySettingCustom: string;
     BrowserLanguage: string;  
 }
 

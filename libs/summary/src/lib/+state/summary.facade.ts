@@ -2,12 +2,14 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote, SaveAndRefreshPage } from './summary.actions';
+import {
+  LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems,
+  BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote, SaveAndRefreshPage
+} from './summary.actions';
 import { MantaEmailRequestModel } from '@hcworkspace/share';
+
 @Injectable()
 export class SummaryFacade {
-
-
   summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
@@ -18,7 +20,7 @@ export class SummaryFacade {
   totalMaterialCosts$ = this.store.select(summaryQuery.getTotalMaterialCost);
   totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
 
-  constructor(private store: Store<SummaryPartialState>) {}
+  constructor(private store: Store<SummaryPartialState>) { }
 
   loadSummary() {
     this.store.dispatch(new LoadSummary());
@@ -63,5 +65,4 @@ export class SummaryFacade {
   saveAndRefreshPage() {
     this.store.dispatch(new SaveAndRefreshPage());
   }
-
 }
