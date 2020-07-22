@@ -3,7 +3,7 @@
 
 let HtmlReporter = require('protractor-beautiful-reporter');
 var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
-// const { SpecReporter } = require('jasmine-spec-reporter');
+const { SpecReporter } = require('jasmine-spec-reporter');
 
 var jasmineReporters = require('jasmine-reporters');
 var htmlReport = require('protractor-html-reporter-2');
@@ -31,26 +31,22 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
-    //'./src/**/drawings/specs/spec13*.e2e-spec.ts',
-    // './src/**/physical-drawings-tests/spec01*.e2e-spec.ts',
-    // './src/**/physical-drawings-tests/spec03*.e2e-spec.ts',
-    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec26*.e2e-spec.ts',
-    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec27*.e2e-spec.ts',
-    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec28*.e2e-spec.ts',
-    // './src/**/pricedItems/specs/ungrouped-priced-items-tests/spec31*.e2e-spec.ts',
-    // './src/**/estimate-setup/schedule-items/specs/spec03*.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
-    Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
+    CloseoutGeneralExpenses: './src/**/closeout/general-expenses/specs/*.e2e-spec.ts',
+    CloseoutLaborDirectLaborCalculatedCrewRate: './src/**/closeout/**/calculated-crew-rate/specs/*.e2e-spec.ts',
+    CloseoutLaborIndirectLabor: './src/**/closeout/labor/indirect-labor/specs/*.e2e-spec.ts',
+    CloseoutRentalEquipment: './src/**/closeout/rental-equipment/specs/*.e2e-spec.ts',
+    CloseoutSubContractors: './src/**/closeout/sub-contractors/specs/*.e2e-spec.ts',
     Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
     EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    //ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
+    ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
     ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
@@ -120,7 +116,7 @@ exports.config = {
 
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
 
-    // jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
+    jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
 
     jasmine.getEnv().addReporter(new HtmlReporter({
       baseDirectory: './apps/hcui-e2e/reports',

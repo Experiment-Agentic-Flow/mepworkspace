@@ -4,9 +4,11 @@ import { CreateEstimateUtil } from '../../../estimateCreationWizard/utils/create
 import { EstimateGridPage } from '../../pages/estimate-grid.page';
 import { DeleteAllEstimatesUtil } from '../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
 import { EstimateGridGlobals } from '../../../globals/estimate-grid-globals';
-import { browser } from 'protractor';
 import { async } from 'q';
+import { browser, protractor } from 'protractor';
+import { generateUniqueName } from '../../../common/utils/name-helper.util';
 
+const jsonCommon = require('../../../common/testData/data.json');
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
@@ -14,45 +16,34 @@ const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 
 const jsonEstimateGridData = require('../../testData/data.json');
 
-describe('Verify Manage Current View options displayed for a view which has Edited Tag appended to it', () => {
+describe('Duplicate check - miscellaneous', () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
-  });
-
-  beforeEach(async () => {
     await estimateGridPage.clickManageGroupSort();
     await estimateGridPage.turnOnOrOffGroupByToggle(0);
-  });
-
-  afterEach(async () => {
-    await estimateGridPage.clickManageGroupSort();
-    await estimateGridPage.saveAsOnlyIfCurrentViewIsAllDetailsView();
+    await estimateGridPage.saveAsOnlyIfCurrentViewIsAllDetailsView(
+      jsonEstimateGridData.availableViews.twineViews[0] + ' (Duplicate)'
+    );
+    await estimateGridPage.selectATwineView(jsonEstimateGridData.availableViews.twineViews[0]);
   });
 
   afterAll(async () => {
-    await estimateGridPage.clickSaveOptionFromManageViews();
+    await estimateGridPage.clickViewModalCancelButton();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it('Test01 - Verify manage current view options displayed for a twine view which has edited tag appended to it', async () => {
-    await estimateGridPage.clickAvailableViewsCombobox();
-    await estimateGridPage.clickManageCurrentViewOption();
-    expect(await estimateGridPage.getListOfManageCurrentViewOptions()).toEqual(
-      jsonEstimateGridData.manageCurrentViewOptions.twineViewsWhenEdited
-    );
+  it('Test01 - Default view name populated in the duplicate current view modal has to be checked for duplicate', async () => {
+    await estimateGridPage.clickDuplicateViewOptionFromManageViews();
+    await browser.driver
+      .switchTo()
+      .activeElement()
+      .sendKeys(protractor.Key.TAB);
+    expect(await estimateGridPage.isViewModalTextInputFieldBorderBottomRed()).toBe(true);
   });
-
-  it('Test02 - Verify manage current view options displayed for an user defined views which has edited tag appended to it', async () => {
-    await estimateGridPage.clickAvailableViewsCombobox();
-    await estimateGridPage.clickManageCurrentViewOption();
-    expect(await estimateGridPage.getListOfManageCurrentViewOptions()).toEqual(
-      jsonEstimateGridData.manageCurrentViewOptions.userDefinedViewsWhenEdited
-    );
-  });
-
+  
 });

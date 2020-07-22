@@ -193,7 +193,7 @@ export class ScheduleItemsPage {
   }
 
   async deleteScheduleItem(itemName: string): Promise<void> {
-    let rowNumber: number = 0;
+    let rowNumber = 0;
 
     const noOfRows = await this.allDataRows.count();
     for(let i=0; i<=noOfRows-1; i++){

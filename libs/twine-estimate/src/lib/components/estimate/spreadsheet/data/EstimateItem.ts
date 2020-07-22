@@ -30,7 +30,7 @@ import { JsonPatch } from "@hcworkspace/twine-persist";
 
 export class EstimateItemBase extends EstimatingEntity {
      constructor(estimateOrEstimateId: string | Estimate, id: string) {
-        super(estimateOrEstimateId, EstimateItem.typeId, id);
+        super(estimateOrEstimateId, TypeId.EstimateItem, id);
     }
  
     // where this estimate item came from
