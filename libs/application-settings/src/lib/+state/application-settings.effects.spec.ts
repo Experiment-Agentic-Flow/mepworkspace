@@ -15,7 +15,8 @@ import {
   UserAppSettingsLoadError,
   SaveUserAppSettings,
   UserAppSettingsSaved,
-  UserAppSettingsSaveError
+  UserAppSettingsSaveError,
+  ReadyForGainsightCall
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { CompanySettings, UKSettings, UserData } from '@hcworkspace/data-models/estimate-models';
@@ -79,18 +80,20 @@ describe('ApplicationSettings Effects', () => {
   });
 
   describe('loadCompanySettings$', () => {
-    it('should return a CompanySettingsLoaded action with the payload result from the service', () => {
-      const accountId: string = 'testAccountId';
+    it('should return CompanySettingsLoaded and ReadyForGainsightCall actions with the payload result from the service when region is not null', () => {
+      const accountId = 'testAccountId';
       actions$ = of(new LoadCompanySettings(accountId));
 
       const companySettingsService = TestBed.get(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'UK' };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
-      let resultData: any = null;
-      subject.loadCompanySettings$.subscribe(d => (resultData = d));
+      const resultData: any = [];
+      subject.loadCompanySettings$.subscribe(d => resultData.push(d));
 
-      expect(resultData).toEqual(new CompanySettingsLoaded(toReturnData));
+      expect(resultData.length).toEqual(2);
+      expect(resultData[0]).toEqual(new CompanySettingsLoaded(toReturnData));
+      expect(resultData[1]).toEqual(new ReadyForGainsightCall());
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -120,7 +123,7 @@ describe('ApplicationSettings Effects', () => {
   });
 
   describe('saveCompanySettings$', () => {
-    it('should return CompanySettingsLoaded and CompanySettingsLoadedSuccess actions', () => {
+    it('should return CompanySettingsLoaded, CompanySettingsLoadedSuccess and ReadyForGainsightCall actions', () => {
       const ukSettings: UKSettings = {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
@@ -137,12 +140,13 @@ describe('ApplicationSettings Effects', () => {
       const companySettingsService = TestBed.get(CompanySettingsService);
       const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
 
-      let resultActions = [];
+      const resultActions = [];
       subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
 
-      expect(resultActions.length).toEqual(2);
+      expect(resultActions.length).toEqual(3);
       expect(resultActions[0]).toEqual(new CompanySettingsLoaded(settings));
       expect(resultActions[1]).toEqual(new CompanySettingsLoadedSuccess(settings));
+      expect(resultActions[2]).toEqual(new ReadyForGainsightCall());
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

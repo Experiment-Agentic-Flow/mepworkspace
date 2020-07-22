@@ -6,7 +6,7 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
 import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError,
-  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade } from "@hcworkspace/persist";
+  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo } from "@hcworkspace/persist";
 import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
@@ -14,6 +14,7 @@ import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { Customer } from "@hcworkspace/data-models/estimate-models";
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff } from "@hcworkspace/takeoff";
+import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
 
 
 describe('Orchestration effects', () => {
@@ -281,6 +282,14 @@ describe('Orchestration effects', () => {
       );
     });
 
+  });
+
+  it('should disptach an action to send gainsight info after the Company and Industry Settings are loaded', () => {
+    actions$ = hot('a', { a: new ReadyForGainsightCall()  });
+    const subject = TestBed.get(OrchestrationEffects);
+    expect(subject.sendGainsightInfo$).toBeObservable(
+      hot('a', { a: new SendGainsightInfo() })
+    );
   });
 
   describe('api errors', () => {
