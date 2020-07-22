@@ -1,12 +1,12 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../common/utils/login-helper.util';
-import { LeftNavigationPage } from '../../../leftNavigationPanel/pages/left-navigation.page';
-import { CreateEstimateUtil } from '../../../estimateCreationWizard/utils/create-estimate-helper.util';
-import { EstimateGridPage } from '../../pages/estimate-grid.page';
-import { DeleteAllEstimatesUtil } from '../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
-import { EstimateGridGlobals } from '../../../globals/estimate-grid-globals';
+import { loginIfUserIsNotAlreadyLoggedIn } from '../../../../common/utils/login-helper.util';
+import { LeftNavigationPage } from '../../../../leftNavigationPanel/pages/left-navigation.page';
+import { CreateEstimateUtil } from '../../../../estimateCreationWizard/utils/create-estimate-helper.util';
+import { EstimateGridPage } from '../../../pages/estimate-grid.page';
+import { DeleteAllEstimatesUtil } from '../../../../estimateLandingPage/utils/delete-all-estimate-helper.util';
+import { EstimateGridGlobals } from '../../../../globals/estimate-grid-globals';
 import { async } from 'q';
 import { browser, protractor } from 'protractor';
-import { generateUniqueName } from '../../../common/utils/name-helper.util';
+import { generateUniqueName } from '../../../../common/utils/name-helper.util';
 
 const jsonCommon = require('../../../common/testData/data.json');
 const leftNavigationPage = new LeftNavigationPage();
@@ -79,14 +79,5 @@ describe('View name duplicate check', () => {
 
   it('Test08 - Ensure that the Save button is enabled once the user rectifies the duplicate error', async () => {
     expect(await estimateGridPage.isSaveButtonViewModalEnabled()).toBe(true);
-  });
-
-  it('Test09 - Duplicated view should be the selected view', async () => {
-    await estimateGridPage.clickViewPopupOkButton();
-    expect(await estimateGridPage.getAvailableViewsComboboxSelectedValue()).toBe(EstimateGridGlobals.viewName);
-  });
-
-  it('Test10 - Duplicated view should be available under user defined views', async () => {
-    expect(await estimateGridPage.getListOfViewsUnderUserDefinedViews()).toContain(EstimateGridGlobals.viewName);
   });
 });
