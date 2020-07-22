@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MepCustomerComponent } from './mep-customer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
-import { of, BehaviorSubject } from 'rxjs';
+import { of, BehaviorSubject, EMPTY } from 'rxjs';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
@@ -20,10 +20,10 @@ describe('MepCustomerComponent', () => {
   } as Customer);
 
   beforeEach(async(() => {
-    const mepLicenseApi: MepLicenseApi = <any>{
+    const mepLicenseApiStub: MepLicenseApi = <any>{
       allCustomer$: of([customer]),
       selectCustomer(id: string) {},
-      customerCount$: of(0),
+      customerCount$: EMPTY,
       requestTrial() {}
     };
 
@@ -31,7 +31,7 @@ describe('MepCustomerComponent', () => {
       declarations: [MepCustomerComponent],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       providers: [
-        { provide: MepLicenseApi, useFactory: () => mepLicenseApi },
+        { provide: MepLicenseApi, useFactory: () => mepLicenseApiStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
@@ -47,7 +47,7 @@ describe('MepCustomerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit on save', () => {
+  it('should report that a customer was selected', () => {
     const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
     spyOn(mepLicenseApiMock, 'selectCustomer');
     component.onValueChanged({ value: 'abc' });
@@ -60,6 +60,7 @@ describe('MepCustomerComponent', () => {
       component = fixture.componentInstance;
       const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
       spyOn(mepLicenseApiMock, 'requestTrial');
+      mepLicenseApiMock.customerCount$ = of(0);
 
       fixture.detectChanges();
 
