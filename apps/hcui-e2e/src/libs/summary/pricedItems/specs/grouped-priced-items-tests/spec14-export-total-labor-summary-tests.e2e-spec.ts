@@ -41,7 +41,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
             unitLabor: 1.027,
             drawingName: 'E1.1 - Trimble WCO',
             netPrice: 2999.99,
-            pricePer: '',
+            pricePer: null,
         },
         {
             id: '1',
@@ -58,7 +58,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
             unitLabor: 1.027,
             drawingName: 'E1.1 - Trimble WCO',
             netPrice: 2999.99,
-            pricePer: '',
+            pricePer: null,
         },
         {
             id: '2',
@@ -75,7 +75,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
             discountMultiplier: 1,
             drawingName: 'E1.1 - Trimble WCO',
             netPrice: 2999.99,
-            pricePer: '',
+            pricePer: null,
         },
         {
             id: '3',
@@ -91,7 +91,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
             unitLabor: 0.052,
             discountMultiplier: 1.000,
             netPrice: 8.6,
-            pricePer: '',
+            pricePer: null,
         },
         {
             id: '4',
@@ -107,7 +107,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
             unitLabor: 1.027,
             discountMultiplier: 1,
             drawingName: 'E1.1 - Trimble WCO',
-            pricePer: '',
+            pricePer: null,
         },
     ]
 
@@ -146,7 +146,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         expect(worksheet.getRow(3).getCell(8).value).toEqual(null);
         expect(worksheet.getRow(3).getCell(9).value).toEqual(dataArray[3].discountMultiplier);
         expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[3].netPrice);
-        expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[3].pricePer);
+        expect(worksheet.getRow(3).getCell(11).value).toEqual(dataArray[3].pricePer);
         expect(worksheet.getRow(3).getCell(12).value).toEqual(dataArray[3].unitLabor);
     })
 
