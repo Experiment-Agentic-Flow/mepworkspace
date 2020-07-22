@@ -187,12 +187,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([ct, wt, wi, es, ei]) => {
         // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-        StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+        StopWatch.log(`***Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+        if (ei && ei.auditList) {
+          this.numEis = ei.auditList.length;
+          console.log("#ei to check", this.numEis);
+        }
 
         this.gotEstimateData([ct, wt, wi, es, ei]);
         watch.end();
       });
   }
+
+  // TODO: Delete when done
+  private numEis = -1;
 
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
     this.takeoffLoading = false;
@@ -222,6 +229,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
       this.onPanelTooblarItem('estimateWbs');
     }
+
+    // TODO: Delete
+    if (this.viewState && this.viewState.grid && this.viewState.grid.grid)
+    console.log(`EC.gotEstimateData: ${this.numEis} eis, ${this.viewState.grid.grid.rows.length} grid rows`)
   }
 
   private estimateItemsLoaded(result: any) {
@@ -237,11 +248,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
           else estimateItems.push(estimateItem);
         });
 
-        if (numInvalidItems)
+        if (numInvalidItems) {
           alert(
             'This estimate is invalid because it contains items from an earlier format.  The format has changed!  You should probably delete this estimate and create it again.  Sorry!'
           );
+        }
 
+        // TODO: Delete
+        console.log(`EC.estimateItemsLoaded: ${this.numEis} eis, ${estimateItems.length} items`)
         this.transition.setEstimateItems(estimateItems);
       }
     }
@@ -435,6 +449,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private viewToChange: string;
 
   changeView(viewId: string) {
+    console.log("EC.changeView ***", viewId)
     this.viewToChange = viewId;
     this.doChangeView();
     this.viewToChange = undefined;
