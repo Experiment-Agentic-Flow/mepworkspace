@@ -6,6 +6,7 @@ export class Attribute {
   wbsTypeHierarchy: WbsTypeDto[] = [];
   drilledWbsItems: WbsDto[] = [];
   wbsItemsList: WbsDto[] = [];
+  expanded: boolean = false;
 
   constructor (topWbsType: WbsTypeDto = undefined, allWbsTypes: WbsTypeDto[] = undefined, allWbsDtos: WbsDto[] = undefined) {
     if (topWbsType && allWbsTypes) {
