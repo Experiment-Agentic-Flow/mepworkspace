@@ -35,3 +35,10 @@
     </div>
   </div>
 </div>
+<bs-confirm-modal
+  #confirmDeleteModal
+  [id]="'bs-confirm'"
+  [showInput]="false"
+  (okClicked)="confirmDeleteOk()"
+  (cancelClicked)="confirmDeleteCancel()"
+></bs-confirm-modal>
