@@ -646,11 +646,8 @@ export class ViewState {
 
     viewTableRowsChanged(): Promise<Array<ViewRow>> {
         return new Promise((resolve, reject) => {
-            //ViewUtils.setProgress("Building Rows...");
             console.log("viewTableRowsChanged 1");
 
-            //setTimeout(() => {
-            console.log("viewTableRowsChanged 2");
             try {
                 const rows =
                     this._viewTable.createSortedAndGroupedRows(this.sorts,
@@ -664,15 +661,13 @@ export class ViewState {
             } catch (ex) {
                 reject(Error(ex));
             }
-            console.log("viewTableRowsChanged 3");
+            console.log("viewTableRowsChanged 2");
             //ViewUtils.clearProgress();
 
             // in the event the ItemFormatter is doing anything with cell colors or
             // such, we need to invalidate the grid to besure those cells are refreshed
             // using current data
             this.invalidateGrid();
-            //},
-            //50);
         });
     }
 
