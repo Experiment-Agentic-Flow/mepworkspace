@@ -77,7 +77,6 @@ describe('Verify Manage Current View Options', () => {
   });
 
   it('Test10 - Make sure that there are no views listed under the user defined views with the old view name', async () => {
-    await estimateGridPage.clickAvailableViewsCombobox(); 
     expect(await estimateGridPage.getListOfViewsUnderUserDefinedViews()).not.toContain(existingViewName);
   });
 
