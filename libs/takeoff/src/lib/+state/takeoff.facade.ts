@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeoffQuery } from './takeoff.selectors';
 import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff,
-   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel } from './takeoff.actions';
+   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem } from './takeoff.actions';
 import { DateutilsService } from '@hcworkspace/utils-common';
-import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -29,6 +29,7 @@ export class TakeoffFacade {
   runActive$ = this.store.select(takeoffQuery.getRunActive);
   newRun$ = this.store.select(takeoffQuery.getNewRun);
   runValid$ = this.store.select(takeoffQuery.getRunValid);
+  uniqueLuckinsTakeoffItems$ = this.store.select(takeoffQuery.getLuckinsTakeoffItems);
 
 
   constructor(private store: Store<{ takeoff: TakeoffState }>, private dateUtilsService: DateutilsService) { }
@@ -132,6 +133,14 @@ export class TakeoffFacade {
 
   runCancelled(){
     this.store.dispatch(new NewRunCancelled());
+  }
+
+  loadUniqueLuckinsTakeoffItems(estimateId: string) {
+    this.store.dispatch(new LoadUniqueLuckinsTakeoffItems(estimateId));
+  }
+
+  addUniqueLuckinsTakeoffItem(newTakeoff: UniqueTakeoffs) {
+    this.store.dispatch(new AddNewLuckinsTakeoffItem(newTakeoff));
   }
 
   deleteTakeoff(drawingId: string, deleteId: any) {

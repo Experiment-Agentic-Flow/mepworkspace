@@ -100,4 +100,16 @@ describe('GroupSortPanelComponent', () => {
     expect(component.allEditingViewSortInfo.length).toBe(1);
     expect(component.allEditingViewSortInfo[0].viewSortInfo.fieldDisplayName).not.toEqual(sortData.viewSortInfo.fieldDisplayName);
   });
+
+  it('restrictSidePanelClosing',()=>{
+    let spy = spyOn(component.keepSidePanelOpen,'emit');
+    component.restrictSidePanelClosing(true);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('on Focus Out of panel',()=>{
+    let spy = spyOn(component.keepSidePanelOpen,'emit');
+    component.onFocusOut({} as FocusEvent);
+    expect(spy).toHaveBeenCalled();
+  });
 });

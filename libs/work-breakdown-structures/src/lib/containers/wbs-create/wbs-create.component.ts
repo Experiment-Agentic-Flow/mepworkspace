@@ -233,7 +233,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       let dto = new WbsTypeDto();
       dto.name = hLevel.name.value;
       dto.code = dto.name.toIdentifier();
-
+      dto.wbsTypeClient = this.clientInfo.clientType;
       dtos.push(dto);
     });
 

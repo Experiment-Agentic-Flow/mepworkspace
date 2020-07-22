@@ -18,8 +18,6 @@
     "duplicateEstimate": "Duplicate estimate",
     "delete": "Delete",
     "edit": "Edit",
-    "jobName": "Job Name",
-    "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
     "idNumberJob": "ID number for job",
@@ -145,7 +143,8 @@
       "total": "Total",
       "loading": "Loading...",
       "noData":"No data",
-      "catalogueNumber": "Catalogue Number"
+      "catalogueNumber": "Catalogue Number",
+      "pricePer": "Price per"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -464,7 +463,7 @@
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
-      "pricePer": "Price Per"
+      "pricePer": "Price per"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
@@ -688,7 +687,8 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "Add Item"
+      "addSearchItem": "Add Item",
+      "createNewItem": "Create new item"
     },
     "cancelSearch": "Cancel",
     "defaultComponents": {

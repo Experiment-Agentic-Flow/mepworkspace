@@ -232,7 +232,7 @@ exports.config = {
         // './src/**/specs/insertColumn/spec3-verify-the-content-of-insert-column-pop-up-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec4-search-text-input-insert-column-modal-test.e2e-spec.ts',
         // './src/**/specs/insertColumn/spec5-inserting-column-test.e2e-spec.ts',
-        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts'
+        // './src/**/specs/insertColumn/spec6-miscellaneous-insert-column-modal-test.e2e-spec.ts',
 
         /***************************** Manage Group/sort *****************************/
 
@@ -241,16 +241,27 @@ exports.config = {
         // './src/**/specs/manageGroupSort/spec3-verify-the-content-of-sort-group-by-field-dropdownlist-test.e2e-spec.ts',
         // './src/**/specs/manageGroupSort/spec4-search-text-input-sort-group-dropdown-test.e2e-spec.ts',
 
+        /***************************** Change View Name *****************************/
+
+        //  './src/**/specs/manageCurrentView/changeCurrentViewName/spec1-change-view-name-modal-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec2-blank-view-name-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec3-view-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec4-duplicate check-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/changeCurrentViewName/spec5-allowed-characters-check-test.e2e-spec.ts'
+
+        /***************************** Delete Current View *****************************/
+
+        './src/**/specs/manageCurrentView/deleteCurrentView/spec1-delete-current-view-cofirmation-modal-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/deleteCurrentView/spec2-delete-current-view-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/deleteCurrentView/spec3-verify-delete-view-test.e2e-spec.ts',
+
         /***************************** Views *****************************/
 
         // './src/**/specs/views/spec1-views-dropdown-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec2-verify-default-columns-loaded-for-a-twine-view-test.e2e-spec.ts',
         // './src/**/specs/views/spec3-verify-estimate-items-listed-in-twine-views-test.e2e-spec.ts',
         // './src/**/specs/views/spec4-validate-edited-tag-test.e2e-spec.ts',
-        // './src/**/specs/views/spec5-verify-manage-current-view-options-test.e2e-spec.ts',
-        // './src/**/specs/views/spec6-verify-manage-current-view-options-when-view-is-edited-test.e2e-spec.ts',
-        // './src/**/specs/views/spec7-manage-current-view-save-options-test.e2e-spec.ts'
-        './src/**/specs/views/spec8-verify-set-as-default-view-test.e2e-spec.ts'
+        // './src/**/specs/views/spec5-twine-view-default-sort-group-by-test.e2e-spec.ts'
 
         /***************************** Estimate Creation Wizard *****************************/
 
