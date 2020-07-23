@@ -521,7 +521,7 @@
     (onInitialized)="onInitialized($event)"
   >
     <div *dxTemplate="let data of 'searchTitle'">
-      <div class="popup-center-title">Let's see if this item already exists</div>
+      <div class="popup-center-title">{{ 'contentSearch.title' | transloco }}</div>
     </div>
     <div *dxTemplate="let data of 'content'">
       <div class="content-search-dialog-container">
