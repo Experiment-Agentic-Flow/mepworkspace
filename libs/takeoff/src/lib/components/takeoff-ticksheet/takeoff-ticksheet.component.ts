@@ -463,7 +463,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.contentDataService.setSearchItemStatus(true);
     }
     else {
-      console.log("not enabled");
       this.createJobItem = new NewJobItemViewModel();
       this.createJobItem.itemName = itemName;
       this.createJobItem.picklistId = picklistId;
