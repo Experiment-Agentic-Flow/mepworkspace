@@ -237,7 +237,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.contentDataService.fittingId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
       if (id !== null && id !== undefined) {
         this.picklistFacade.createNewBDItem(id);
-        console.log("fittingId");
         this.contentDataService.setSearchItemStatus(false);
       }
     });
@@ -266,7 +265,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
           };
           this.picklistFacade.createNewJobItem(customItem);
         }
-        console.log("tsiItemCode");
         this.contentDataService.setSearchItemStatus(false);
       });
 
@@ -459,13 +457,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   createCustomItem(itemName: string, picklistId: string) {
-    console.log("calling");
     if (this.isContentSearchFeatureEnabled) {
       this.configureContentSearch(itemName);
       this.contentDataService.setSearchItemStatus(true);
     }
     else {
-      console.log("not enabled");
       this.createJobItem = new NewJobItemViewModel();
       this.createJobItem.itemName = itemName;
       this.createJobItem.picklistId = picklistId;
@@ -1387,7 +1383,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   onCancelContentSearch() {
-    console.log("cancel");
     this.contentDataService.setSearchItemStatus(false);
   }
 
