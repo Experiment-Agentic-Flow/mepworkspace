@@ -46,6 +46,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
           [UKGridColumns.Quantity, UKGridColumns.Cost],
           [calculatedCrewRateData.UKData3.Quantity, calculatedCrewRateData.UKData3.Cost]);
+        await browser.sleep(1000);
         break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
@@ -66,6 +67,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
           [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
           [calculatedCrewRateData.USData3.Quantity, calculatedCrewRateData.USData3.Cost, calculatedCrewRateData.USData3.Burden, calculatedCrewRateData.USData3.Fringe]);
+        await browser.sleep(1000);
         break;
     }
     done();
@@ -81,6 +83,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
       it('Test01 ensure that total labor cost and project total are correct when a new takeoff item is added', async () => {
         await navigateToTicksheetPage();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '2', 55);
+        await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
@@ -93,7 +96,6 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
           [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
           ['2', '301.99', '1.555', '11.00']);
-
         await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '2,148.96');
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '4,375.51');
@@ -104,6 +106,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
       it('Test01 ensure that total labor cost and project total are correct when a new takeoff item is added', async () => {
         await navigateToTicksheetPage();
         await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
+        await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();

@@ -188,13 +188,13 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
     })
 
-    xit('Test07 ensure that no data is displayed when searched on "Size" column', async () => {
+    it('Test07 ensure that no data is displayed when searched on "Size" column', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('4')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })
 
-    xit('Test08 correct number of rows are displayed when searching on "Manufacturer" column', async () => {
+    it('Test08 correct number of rows are displayed when searching on "Manufacturer" column', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('Weld')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
@@ -231,21 +231,22 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('0.333')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        await pricedItemsPage.clearTextInSearchBox();
     })
 
-    xit('Test14 ensure that no data is displayed when searched on "Total Price" column', async () => {
+    it('Test14 ensure that no data is displayed when searched on "Total Price" column', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('99.98')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })
 
-    xit('Test15 ensure that no data is displayed when searched on "Total Labor" column', async () => {
+    it('Test15 ensure that no data is displayed when searched on "Total Labor" column', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('33.633')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })
 
-    xit('Test16 ensure that no data is displayed when searching for item that does not exist', async () => {
+    it('Test16 ensure that no data is displayed when searching for item that does not exist', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('test')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
