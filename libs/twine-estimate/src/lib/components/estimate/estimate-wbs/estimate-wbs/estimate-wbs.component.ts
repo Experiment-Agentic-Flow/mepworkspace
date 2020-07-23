@@ -39,7 +39,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   deleteLowestWbsTypeId: string;
 
   @Input() estimate: Estimate;
-  @Input() mepEstimate: MEPEstimateDto
+  @Input() mepEstimate: MEPEstimateDto;
   @Output() createPanelView = new EventEmitter();
   @ViewChild('confirmDeleteModal', { static: false }) confirmDeleteModal: BsConfirmModalComponent;
 
@@ -139,11 +139,9 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     this.deleteLowestWbsTypeId = wbsTypes.last().id;
     let numberOfItems = 0;
     wbsTypes.forEach(wt => {
-      wt.code = wt.code.split('#')[0];
       estimateItems.filter(ei => {
-        const inUse = Object.keys(ei.workBreakDownIds).includes(wt.code);
-        if (inUse) {
-          this.wbsInUseEstimateId = ei.id;
+        if (ei.wbsItemsByCode[wt.code] !== wt.unassignedWbsItem) {
+          // In use
           numberOfItems++;
         }
       });
