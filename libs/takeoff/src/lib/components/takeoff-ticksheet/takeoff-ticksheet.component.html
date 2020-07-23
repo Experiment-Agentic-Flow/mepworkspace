@@ -523,21 +523,20 @@
     (onInitialized)="onInitialized($event)"
   >
     <div *dxTemplate="let data of 'searchTitle'">
-      <div class="popup-center-title">{{ 'contentSearch.title' | transloco }}</div>
+      <div class="popup-center-title">{{ 'ticksheet.contentSearch.title' | transloco }}</div>
     </div>
     <div *dxTemplate="let data of 'content'">
       <div class="content-search-dialog-container">
         <div class="content-main">
           <mep-content-search 
             data-test="new-content-search" 
-            *ngIf="isSearchVisible$ | async"
-            (searchReady)="contentSearchReady($event)">
+            *ngIf="isSearchVisible$ | async">
 
           </mep-content-search>
         </div>
         <div class="content-footer">
           <button class="t-button secondary-color --small cancel-button" id="btnCancel" (click)="onCancelContentSearch()">
-            {{ 'contentSearch.cancelSearch' | transloco }}
+            {{ 'ticksheet.contentSearch.cancelSearch' | transloco }}
           </button>
         </div>
       </div>
