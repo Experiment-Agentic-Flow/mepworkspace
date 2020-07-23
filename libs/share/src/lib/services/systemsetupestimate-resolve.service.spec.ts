@@ -1,22 +1,35 @@
 import { TestBed } from '@angular/core/testing';
 
 import { SystemsetupestimateResolveService } from './systemsetupestimate-resolve.service';
-import { PicklistsFacade } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { PicklistsFacade, PicklistsLoaded, PicklistsLoadError } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { of, BehaviorSubject, Subject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Actions } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 
+let storeStub: Store<any>;
 describe('SystemsetupestimateResolveService', () => {
+  let actions$: Subject<any>;
   beforeEach(() => {
-    let picklistFacadeStub = <PicklistsFacade>{
-      loadAll: function() {}
+    actions$ = new Subject();
+
+    let picklistFacadeStub: PicklistsFacade = <any>{
+      loadAll() {},
+      loaded$: new BehaviorSubject(false)
     };
 
-    let actionsStub = of();
+    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
 
     TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule,
+      ],
       providers: [
+        SystemsetupestimateResolveService,
+        { provide: Store, useFactory: () => storeStub },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
-        { provide: Actions, useFactory: () => actionsStub }
+        provideMockActions(() => actions$)
       ]
     });
 
@@ -26,6 +39,39 @@ describe('SystemsetupestimateResolveService', () => {
   it('should be created', () => {
     const service: SystemsetupestimateResolveService = TestBed.get(SystemsetupestimateResolveService);
     expect(service).toBeTruthy();
+  });
+
+  it('should provide true on action PicklistsLoaded', () => {
+    // Arrange
+    const service = TestBed.get(SystemsetupestimateResolveService);
+    const picklistFacadeStub = TestBed.get(PicklistsFacade);
+    let hasLoaded = false;
+    service.resolve().subscribe(
+      () => { hasLoaded = true; },
+    );
+
+    // Act
+    actions$.next(new PicklistsLoaded(<any>{}));
+    picklistFacadeStub.loaded$.next(true);
+
+    // Assert
+    expect(hasLoaded).toEqual(true);
+  });
+
+  it('should provide error on action PicklistsLoadError', () => {
+    // Arrange
+    const service = TestBed.get(SystemsetupestimateResolveService);
+    let hasError = false;
+    service.resolve().subscribe(
+      () => { },
+      () => { hasError = true; }
+    );
+
+    // Act
+    actions$.next(new PicklistsLoadError(<any>{}));
+
+    // Assert
+    expect(hasError).toEqual(true);
   });
 
 });

@@ -4,6 +4,7 @@ import { PricedItem } from './../../../../../summary/src/lib/models/priced-item.
 import { of, BehaviorSubject } from 'rxjs';
 import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
 import { TakeoffSummaryModel } from '../../models/takeoff-summary.model';
+import { TestBed } from '@angular/core/testing';
 
 describe('UniqueQuoteNameValidatorDirective', () => {
   it('should create an instance', () => {
@@ -108,5 +109,15 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
     });
+  });
+
+  it('should set alive to false on ngOnDestroy', () => {
+    const mockStateService = <any>{ };
+    const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+
+    subject.alive = true;
+    subject.ngOnDestroy();
+
+    expect(subject.alive).toEqual(false);
   });
 });
