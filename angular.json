@@ -3768,6 +3768,68 @@
           }
         }
       }
+    },
+    "hcui-estimate-takeoff-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/estimate-takeoff/data-access",
+      "sourceRoot": "libs/hcui/estimate-takeoff/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/estimate-takeoff/data-access/tsconfig.lib.json",
+              "libs/hcui/estimate-takeoff/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/estimate-takeoff/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/estimate-takeoff/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/estimate-takeoff/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "hcui-estimate-takeoff-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/estimate-takeoff/feature",
+      "sourceRoot": "libs/hcui/estimate-takeoff/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/estimate-takeoff/feature/tsconfig.lib.json",
+              "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/estimate-takeoff/feature/src/test.ts",
+            "tsConfig": "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
