@@ -489,6 +489,10 @@
       "createNewSize": "Neue Größe erstellen",
       "createSize": "Größe erstellen",
       "sizeRequired": "Größe ist erforderlich"
+    },
+    "contentSearch": {
+      "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
+      "cancelSearch": "Abbrechen"
     }
   },
   "takeoff": {
@@ -689,9 +693,7 @@
     "actionPanel": {
       "addSearchItem": "[Artikel hinzufügen]",
       "createNewItem": "Neuen Artikel anlegen"      
-    },
-    "cancelSearch": "Abbrechen",
-    "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",    
+    },    
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Suchbegriff hier eingeben",

@@ -10,18 +10,27 @@ import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 
 /**
- * API service to provide interaction with Content Search
+ * Service that provide all interactions with Content Search
  * */
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
   private defaultSelected = false;
-  private contentSearchOptions;
+  private contentSearchOptions = new ContentSearchOptions();
   
+  /**
+   * Options to customize the look and functionality of content search.
+   * 
+   * All options will be defaulted when the component is destroyed.
+   **/
   get options() {
-    if (!this.contentSearchOptions) { throw new Error('Content Search Options are missing. Provide via setContentSearchOptions.'); }
     return this.contentSearchOptions;
   }
 
+  /**
+   * Events that are published by content search. 
+   * 
+   * All streams will be completed when the component is destroyed resulting in any subscribers being automatically unsubscribed.
+   **/
   get events() {
     const eventService = this.eventPublisherService;
     return {
@@ -41,7 +50,7 @@ export class ContentSearchService {
   }
 
   /**
-   * Add search providers that are available within content search to perform searches.
+   * Register search providers that should be available to content search to perform searches against.
    **/
   addContentProvider(providerConfig: ContentProviderConfig): void {
     if (!providerConfig) { throw new Error('Invalid provider configuration'); }
@@ -77,9 +86,11 @@ export class ContentSearchService {
   }
 
   /**
-   * Provide options to customize the look and feel of Content Search.
-   */
-  setContentSearchOptions(options: ContentSearchOptions) {
-    this.contentSearchOptions = options;
+   * Resets content search options to their defaults. 
+   * 
+   * This will happen automatically when the component is detsroyed.
+  */
+  resetContentSearchOptions() {
+    this.contentSearchOptions = new ContentSearchOptions();
   }
 }
