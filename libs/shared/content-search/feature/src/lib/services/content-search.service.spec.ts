@@ -344,20 +344,21 @@ describe('ContentSearchService', () => {
   });
 
   describe('Content Search Options', () => {
-    it('should set the configured content search options', () => {
+    it('should provide a default set of content search options', () => {
       const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-      const options = new ContentSearchOptions();
-      subject.setContentSearchOptions(new ContentSearchOptions())
 
-      expect(subject.options).toEqual(options);
+      expect(subject.options).toEqual(new ContentSearchOptions());
     });
 
-    it('should throw an error if content search options have not been provided', () => {
+    it('should provide mechanism to reset the content search options to default', () => {
       const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+      subject.options.searchTerm = 'updated'
       
-      expect(() => subject.options).toThrowError(
-        'Content Search Options are missing. Provide via setContentSearchOptions.'
-      );
+      //Act
+      subject.resetContentSearchOptions();
+      
+      // Assert
+      expect(subject.options).toEqual(new ContentSearchOptions());
     });
   });
 
