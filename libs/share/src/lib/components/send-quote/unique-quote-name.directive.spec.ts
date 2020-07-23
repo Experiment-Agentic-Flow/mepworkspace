@@ -1,5 +1,5 @@
  
-import { VendorQuoteViewModel } from './../../models/priced-item.model';
+import { VendorQuoteViewModel, VendorQuoteView } from './../../models/priced-item.model';
 import { PricedItem } from './../../../../../summary/src/lib/models/priced-item.model';
 import { of, BehaviorSubject } from 'rxjs';
 import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
@@ -68,8 +68,8 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       
       const emits = [];
       subject.validate(<any>{subject: 'test'}).subscribe(x => emits.push(x));
-      subject.alreadyExists = null;
-      expect(emits[0]).toEqual(null);
+
+      expect(emits[0]).toEqual({ uniqueName: true });
     });
 
     it('should complete the stream', () => {
@@ -105,6 +105,25 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       const source = new BehaviorSubject(takeoffSummaryView);
       const mockStateService = <any>{ };
       mockStateService.summary$ = source.asObservable(); 
+
+      const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+      expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
+    });
+
+    it('should pass through success if there is an empty vendorQuotes array', () => {
+
+      const takeoffSummaryView = new TakeoffSummaryModel();
+      takeoffSummaryView.id = '123';
+      const piArray = new Array<PricedItem>();
+      const piSingle = new PricedItem();
+      piSingle.vendorQuotes = new Array<VendorQuoteViewModel>();
+
+      piSingle.vendorQuotes.push(undefined);
+      piArray.push(piSingle);
+      takeoffSummaryView.pricedItems = piArray;
+      const source = new BehaviorSubject(takeoffSummaryView);
+      const mockStateService = <any>{ };
+      mockStateService.summary$ = source.asObservable();
 
       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
