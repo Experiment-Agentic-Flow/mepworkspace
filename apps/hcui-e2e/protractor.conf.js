@@ -31,6 +31,18 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
+    './hceu/login/specs/*.e2e-spec.ts',
+    // './hceu/swiss/specs/.e2e-spec.ts',
+    // './hceu/estimate-status/specs/.e2e-spec.ts',
+    // './hceu/estimate-id/specs/.e2e-spec.ts',
+    // './hceu/search/specs/.e2e-spec.ts',
+    // './hceu/ticksheet/specs/spec01.e2e-spec.ts',
+    // './hceu/ticksheet/specs/spec02*.e2e-spec.ts',
+    // './hceu/ticksheet/specs/spec05*.e2e-spec.ts',
+    // './hceu/ticksheet/specs/spec06*.e2e-spec.ts',
+    // './hceu/ticksheet/specs/spec07*.e2e-spec.ts',
+    // './hceu/ticksheet/specs/spec08*.e2e-spec.ts',
+    // './hceu/summary/specs/*.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -152,7 +164,7 @@ exports.config = {
       customerId: process.env.E2E_USER_CUSTOMER_ID,
       customerName: process.env.E2E_USER_CUSTOMER_NAME,
       customerName1: process.env.E2E_USER_CUSTOMER_NAME1,
-      browserLocale:process.env.E2E_BROWSER_LOCALE,
+      browserLocale: process.env.E2E_BROWSER_LOCALE,
       currencyLocale: process.env.E2E_CURRENCY_LOCALE,
       region: process.env.E2E_COMPANY_REGION,
       currency: process.env.E2E_CURRENCY,
