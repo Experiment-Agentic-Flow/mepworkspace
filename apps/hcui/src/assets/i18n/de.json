@@ -239,7 +239,8 @@
     "signOutCancel": "Abbrechen",
     "amp": "Kontoverwaltung",
     "contractManagement": "Vertragsmanagement",
-    "itemManager": "Elementemanager"
+    "itemManager": "Elementemanager",
+    "companySettings": "[Company Settings]"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -688,10 +689,10 @@
   "contentSearch": {
     "actionPanel": {
       "addSearchItem": "[Artikel hinzufügen]",
-      "createNewItem": "Neuen Artikel anlegen"      
+      "createNewItem": "Neuen Artikel anlegen"
     },
     "cancelSearch": "Abbrechen",
-    "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",    
+    "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Suchbegriff hier eingeben",

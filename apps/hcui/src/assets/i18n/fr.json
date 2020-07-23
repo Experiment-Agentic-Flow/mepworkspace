@@ -239,7 +239,8 @@
     "signOutCancel": "Annuler",
     "amp": "Gestion des comptes",
     "contractManagement": "Gestion du contrat",
-    "itemManager": "Gestionnaire d'éléments"
+    "itemManager": "Gestionnaire d'éléments",
+    "companySettings": "[Company Settings]"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -691,7 +692,7 @@
       "createNewItem": "Créer un nouvel élément"
     },
     "cancelSearch": "Annuler",
-    "title": "Voyons si cet élément existe déjà",    
+    "title": "Voyons si cet élément existe déjà",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Taper ici pour chercher",

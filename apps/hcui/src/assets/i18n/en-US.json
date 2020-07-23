@@ -239,7 +239,8 @@
     "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
-    "itemManager": "Item Manager"
+    "itemManager": "Item Manager",
+    "companySettings": "Company Settings"
   },
   "systems": {
     "title": "Define your systems",
@@ -688,7 +689,7 @@
   "contentSearch": {
     "actionPanel": {
       "addSearchItem": "Add Item",
-      "createNewItem": "Create new item"      
+      "createNewItem": "Create new item"
     },
     "cancelSearch": "Cancel",
     "title": "Let's see if this item already exists",
