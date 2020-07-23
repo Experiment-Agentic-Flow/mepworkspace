@@ -209,7 +209,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                         logic.textInputRestoreFocusOnError = false;
                     } else if (entry.fieldName === nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
-                    } else if (entry.fieldName === nameof<Item>("takeOffUnit")) {
+                    } else if (entry.fieldName.toLowerCase() === nameof<Item>("takeOffUnit").toLowerCase()) {
                         logic.setUpUnits(this.itemRow.collections.units);
                     } /*else if (entry.fieldName === nameof<Item>("description")) {
                         // Uncomment to compact spaces in description
