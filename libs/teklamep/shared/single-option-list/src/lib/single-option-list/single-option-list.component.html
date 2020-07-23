@@ -3,11 +3,11 @@
   <div class="selectable-list">
     <div
       class="list-item"
-      *ngFor="let object of systemObjects; let i = index"
+      *ngFor="let object of objects; let i = index"
       (click)="onSelect(object, i)"
       [ngClass]="{ selected: isSelected(i) }"
     >
-      <div class="item-property" *ngFor="let property of systemProperties">
+      <div class="item-property" *ngFor="let property of properties">
         {{ object[property] }}
       </div>
     </div>
