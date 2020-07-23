@@ -10,15 +10,7 @@ describe('LuckinsProviderConfig', () => {
     const mockLuckinsSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      translateObject() { return {}; },
-      translate(item) { return item; },
-      getActiveLang() { return ''; },
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false
-      },
-      langChanges$: of()
+      translate(item) { return item; }
     };
 
     TestBed.configureTestingModule({
