@@ -10,7 +10,7 @@ import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 
 /**
- * Service that provide all interactions with Content Search
+ * Service that provides all interactions with Content Search
  * */
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
