@@ -38,6 +38,7 @@ exports.config = {
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
     CloseoutGeneralExpenses: './src/**/closeout/general-expenses/specs/*.e2e-spec.ts',
+    CloseoutLaborDirectLaborAverageCrewRate: './src/**/closeout/**/average-crew-rate/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborCalculatedCrewRate: './src/**/closeout/**/calculated-crew-rate/specs/*.e2e-spec.ts',
     CloseoutLaborIndirectLabor: './src/**/closeout/labor/indirect-labor/specs/*.e2e-spec.ts',
     CloseoutRentalEquipment: './src/**/closeout/rental-equipment/specs/*.e2e-spec.ts',
@@ -156,7 +157,7 @@ exports.config = {
       customerId: process.env.E2E_USER_CUSTOMER_ID,
       customerName: process.env.E2E_USER_CUSTOMER_NAME,
       customerName1: process.env.E2E_USER_CUSTOMER_NAME1,
-      browserLocale:process.env.E2E_BROWSER_LOCALE,
+      browserLocale: process.env.E2E_BROWSER_LOCALE,
       currencyLocale: process.env.E2E_CURRENCY_LOCALE,
       region: process.env.E2E_COMPANY_REGION,
       currency: process.env.E2E_CURRENCY,
