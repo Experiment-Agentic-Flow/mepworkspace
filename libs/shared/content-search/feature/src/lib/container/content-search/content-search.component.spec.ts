@@ -9,6 +9,7 @@ import { ResultsPanelComponent } from '../../components/content-panels/results-p
 import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
+import { ContentSearchOptions } from '../../models/content-search-options';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -20,7 +21,8 @@ describe('ContentSearchComponent', () => {
     };
   
     const contentSearchServiceStub = {
-      get options() { return ({ }) }
+      get options() { return new ContentSearchOptions(); },
+      resetContentSearchOptions() {}
     }
 
     const eventPublisherServiceStub = {
@@ -72,14 +74,20 @@ describe('ContentSearchComponent', () => {
     expect(actionPanelComponent).not.toBe(null);
   });
 
-  it('should provide the actions panel with the action items options', () => {
+  it('should provide the actions panel with action items options', () => {
     const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-    spyOnProperty(contentSearchService, 'options', 'get').and.returnValue(<any>{ actions: { option: 'option-1'} });
+    spyOnProperty(contentSearchService, 'options', 'get').and.returnValue(<any>{ 
+      searchTerm: '',
+      actions: { option: 'option-1'} 
+    });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
+    
+    // Act
     testFixture.detectChanges();
 
+    // Assert
     const actionPanelComponent = testFixture.debugElement.query(By.directive(ActionPanelComponent)).injector.get(ActionPanelComponent);
     expect(actionPanelComponent.actionOptions).toEqual(<any>{option: 'option-1'});
   });
@@ -90,16 +98,54 @@ describe('ContentSearchComponent', () => {
     const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.cancelSearch = jasmine.createSpy('cancelSearch');
     fixture.detectChanges();
+    
+    // Act
     fixture.destroy();
 
+    // Assert
     expect(contentSearchFacade.cancelSearch).toHaveBeenCalled();
   });
 
+  it('should automatically start a search for the specified search term', () => {
+    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    spyOnProperty(contentSearchService, 'options', 'get').and.returnValue(<any>{
+      searchTerm: 'search-term',
+    });
+
+    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+    
+    // Act
+    testFixture.detectChanges();
+
+    // Assert
+    expect(contentSearchFacade.updateSearchTerm).toHaveBeenCalledWith('search-term');
+  });
+
+  it('should NOT automatically start a search when a search term was not specified', () => {
+    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    spyOnProperty(contentSearchService, 'options', 'get').and.returnValue(<any>{ 
+      searchTerm: ''
+    });
+
+    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+    
+    // Act
+    testFixture.detectChanges();
+
+    // Assert
+    expect(contentSearchFacade.updateSearchTerm).not.toHaveBeenCalled();
+  });
+
   describe('Event Publishing', () => {
-    it('should publish an event to report the selected search result item to be added', () => {
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      spyOnProperty(contentSearchService, 'options', 'get').and.returnValue(<any>{ option: 'option-1'});
-  
+    it('should publish an event reporting the search result item that was selected to be added', () => {
       const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
       eventService.publishEvent = jasmine.createSpy('publishEvent');
       const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -114,5 +160,17 @@ describe('ContentSearchComponent', () => {
       // Assert
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', { id: '1' });
     });
+
+    it('should ensure all events are completed when the component is destroyed', () => {
+      const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
+      eventService.completeEventStreams = jasmine.createSpy('completeEventStreams');
+      fixture = TestBed.createComponent(ContentSearchComponent);
+      
+      // Act
+      fixture.destroy();
+      
+      // Assert
+      expect(eventService.completeEventStreams).toHaveBeenCalled();
+    })
   });
 });
