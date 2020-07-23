@@ -457,7 +457,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   createCustomItem(itemName: string, picklistId: string) {
-    console.log("calling");
     if (this.isContentSearchFeatureEnabled) {
       this.configureContentSearch(itemName);
       this.contentDataService.setSearchItemStatus(true);
