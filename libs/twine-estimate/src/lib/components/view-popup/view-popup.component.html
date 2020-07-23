@@ -1,6 +1,6 @@
 <div class="w-100 h-100" style="padding: 40px" *transloco="let t; read: 'estimates.viewPopup'" tabindex="0" (keydown)="onKeyDown($event)">
   <div class="row">
-    <div class="modal-title">{{title}}</div>
+    <div id="{{id}}-id" class="modal-title">{{title}}</div>
   </div>
 
   <div *ngIf="operation === 'delete'" id="{{id}}-paras" class="row d-flex align-items-center"

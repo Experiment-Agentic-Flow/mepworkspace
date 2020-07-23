@@ -142,7 +142,7 @@
       "labor": "Labour",
       "total": "Total",
       "loading": "Loading...",
-      "noData":"No data",
+      "noData": "No data",
       "catalogueNumber": "Catalogue Number",
       "pricePer": "Price per"
     },
@@ -430,8 +430,8 @@
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     },
-    "grid":{
-      "noData":"No data"
+    "grid": {
+      "noData": "No data"
     }
   },
   "ticksheet": {
@@ -489,10 +489,14 @@
       "createNewSize": "Create New Size",
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
+    },
+    "contentSearch": {
+      "title": "Let's see if this item already exists",
+      "cancelSearch": "Cancel"
     }
   },
   "takeoff": {
-    "takeoffItem":"Takeoff Item",
+    "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -654,8 +658,8 @@
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
-  	"createFolder": "Create Folder",
-  	"createItemList": "Create Item List"
+    "createFolder": "Create Folder",
+    "createItemList": "Create Item List"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -690,8 +694,6 @@
       "addSearchItem": "Add Item",
       "createNewItem": "Create new item"
     },
-    "cancelSearch": "Cancel",
-    "title": "Let's see if this item already exists",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
@@ -703,5 +705,13 @@
         "noResultsText": "No results found"
       }
     }
+  },
+  "luckinsProvider": {
+    "catalogueNumber": "Catalogue Number",
+    "description": "Description",
+    "size": "Size",
+    "finish": "Finish",
+    "price": "Price",
+    "pricePer": "Price per"
   }
 }
