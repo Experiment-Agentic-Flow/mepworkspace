@@ -690,12 +690,14 @@
       "addSearchItem": "Add Item",
       "createNewItem": "Create new item"      
     },
-    "cancelSearch": "Cancel",    
+    "cancelSearch": "Cancel",
+    "title": "Let's see if this item already exists",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
         "search": "Search",
-        "clear": "Clear"
+        "clear": "Clear",
+        "searchTermRequired": "Search term is required"
       },
       "searchResults": {
         "noResultsText": "No results found"
