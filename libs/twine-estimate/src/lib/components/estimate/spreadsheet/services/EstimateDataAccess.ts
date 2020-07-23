@@ -230,6 +230,11 @@ export class EstimateDataAccess {
                     this.estimateItemService.add(dto).subscribe(result => {
                         if (result) {
                         //    console.log("UpdateItem Result: " + JSON.stringify(result));
+                        //added spinner on copy- pasting records, So removing them once it is done
+                        let spinner= document.getElementsByClassName('spinner-container')[0];
+                        if(spinner) spinner.classList.remove('spinner-container');
+                        spinner = document.getElementsByClassName('spinner')[0];
+                        if(spinner) spinner.classList.remove('spinner');
                         }
                     },
                         error => {
@@ -300,7 +305,11 @@ export class EstimateDataAccess {
                 const request = { estimateId: estimateItem.estimate.id, itemId: estimateItem.id };
                 this.estimateItemService.delete(request).subscribe(result => {
                     if (result) {
-                        //console.log("DeleteItem Result: " + JSON.stringify(result));
+                        //added spinner on deleting records, So removing them once it is done
+                        let spinner= document.getElementsByClassName('spinner-container')[0];
+                        if(spinner) spinner.classList.remove('spinner-container');
+                        spinner = document.getElementsByClassName('spinner')[0];
+                        if(spinner) spinner.classList.remove('spinner');
                      }
                 },
                     error => {
