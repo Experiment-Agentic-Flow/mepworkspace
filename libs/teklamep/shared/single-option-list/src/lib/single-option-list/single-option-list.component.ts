@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
   selector: 'hcworkspace-single-option-list',
@@ -6,14 +6,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./single-option-list.component.scss']
 })
 export class SingleOptionListComponent implements OnInit {
-  label = 'Label';
-  systemObjects: object[] = [
-    { a: 'Condensation pressure 1', b: 'Condensation pressure 2' },
-    { a: 'Condensation pressure 2', b: 'First' },
-    { a: 'Awesome system', b: 'Second' },
-    { a: 'First', b: 'Second' }
-  ];
-  systemProperties: string[] = ['a', 'b'];
+  @Input() label: string;
+  @Input() objects: [];
+  @Input() properties: string[];
   selectedProperty: string[];
   selectedIndex: undefined;
 
@@ -28,6 +23,5 @@ export class SingleOptionListComponent implements OnInit {
   onSelect(property, i): void {
     this.selectedIndex = this.selectedIndex === i ? undefined : i;
     this.selectedProperty = property;
-    console.log(this.systemObjects.length);
   }
 }
