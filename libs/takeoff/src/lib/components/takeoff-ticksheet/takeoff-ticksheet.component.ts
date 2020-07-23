@@ -237,7 +237,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.contentDataService.fittingId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
       if (id !== null && id !== undefined) {
         this.picklistFacade.createNewBDItem(id);
-        console.log("fittingId");
         this.contentDataService.setSearchItemStatus(false);
       }
     });
