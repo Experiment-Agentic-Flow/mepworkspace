@@ -244,6 +244,12 @@
     },
     "quickconnector-e2e": {
       "tags": []
+    },
+    "hcui-estimate-takeoff-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-estimate-takeoff-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
