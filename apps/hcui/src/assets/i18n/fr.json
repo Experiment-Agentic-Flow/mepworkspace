@@ -691,14 +691,16 @@
       "createNewItem": "Créer un nouvel élément"
     },
     "cancelSearch": "Annuler",
+    "title": "Voyons si cet élément existe déjà",    
     "defaultComponents": {
       "searchBar": {
-        "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
+        "searchTextPlaceHolder": "Taper ici pour chercher",
         "search": "Chercher",
-        "clear": "Effacer"
+        "clear": "Effacer",
+        "searchTermRequired": "[Le terme de recherche est obligatoire]"
       },
       "searchResults": {
-        "noResultsText": "[Aucun résultat trouvé]"
+        "noResultsText": "Aucun résultat trouvé"
       }
     }
   }
