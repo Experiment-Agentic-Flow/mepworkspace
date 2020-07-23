@@ -959,7 +959,7 @@ export class ViewTable {
         console.log("ViewTable.createSortedAndGroupedRows completed in " + ((timeEnd - timeStart) / 1000) + " seconds");
         //DW: Remove when done
         for (let i = 0; i < Math.min(5, newRows.length); i++) {
-            console.log(`ViewTable.createSortedAndGroupedRows: row ${i}, height ${newRows[i].height}`);
+            console.log(`ViewTable.createSortedAndGroupedRows: r ${i}, h ${newRows[i].height}`);
         }
 
         //newRows = this.insertChildItems(newRows, sorts);

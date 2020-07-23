@@ -17,7 +17,8 @@ export class EstimateWbsItem extends WbsDto {
       Object.assign(this, init);
     }
   }
-
+  // Required by EstimateWbsItemRowComponent
+  // Dan, did you comment it out by mistake?
   get title(): string {
     let title: string;
 

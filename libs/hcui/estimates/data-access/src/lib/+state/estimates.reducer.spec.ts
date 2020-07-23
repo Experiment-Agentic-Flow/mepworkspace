@@ -1,6 +1,5 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
-import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem, Estimate, draft } from '../models';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -200,43 +199,6 @@ describe('Estimates Reducer', () => {
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
       ]));
     });
-  });
-
-  it('should set the uniqueLuckinsTakeoffItems on UniqueLuckinsTakeoffItemsLoaded', () => {
-    const state = {
-      uniqueLuckinsTakeoffItems: []
-    };
-
-    const result = estimatesReducer(<any>state, new UniqueLuckinsTakeoffItemsLoaded(<UniqueTakeoffs[]>[{
-         fittingEntryId: '123', unitPrice: 2, unitLabor: 1
-    }]));
-
-    expect(result.uniqueLuckinsTakeoffItems).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
-      {
-        fittingEntryId: '123', unitPrice: 2, unitLabor: 1
-      }
-    ]));
-  });
-
-  it('should add new item in uniqueLuckinsTakeoffItems on NewLuckinsTakeoffItemAdded', () => {
-    const state = {
-      uniqueLuckinsTakeoffItems: [
-        { fittingEntryId: '123', unitPrice: 2, unitLabor: 1 }
-      ]
-    };
-
-    const result = estimatesReducer(<any>state, new NewLuckinsTakeoffItemAdded(<UniqueTakeoffs>{
-         fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
-    }));
-
-    expect(result.uniqueLuckinsTakeoffItems).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
-      {
-        fittingEntryId: '123', unitPrice: 2, unitLabor: 1
-      },
-      {
-        fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
-      }
-    ]));
   });
 
   it('should reload estimateList on ReloadEstimate', () => {
