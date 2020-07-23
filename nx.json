@@ -250,6 +250,9 @@
     },
     "hcui-estimate-takeoff-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-estimate-takeoff-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }
