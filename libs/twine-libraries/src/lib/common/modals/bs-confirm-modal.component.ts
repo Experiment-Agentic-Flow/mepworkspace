@@ -35,6 +35,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   @Input() inputType = "text";
   @Input() numberConfig: NumberConfig;  // For number input only
 
+  // May factor out these into text config
   private _value: string = "";
   get value() { return this._value; }
   set value(value: string) {
@@ -66,9 +67,14 @@ export class BsConfirmModalComponent extends BsBaseModal {
   }
 
   get okDisabled() {
-    return this.validatorKey?
-      (this.hasError || !this.hasValue)
-      :(this.value.trim().toLocaleLowerCase() !== this.confirmText.toLocaleLowerCase());
+    if (this.inputType == "text") {
+      return this.validatorKey?
+        (this.hasError || !this.hasValue)
+        :(this.value.trim().toLocaleLowerCase() !== this.confirmText.toLocaleLowerCase());
+    }
+    else {
+      return this.numberConfig? this.numberConfig.okDisabled : true;
+    }
   }
 
   get borderBottom() {
@@ -110,7 +116,12 @@ export class BsConfirmModalComponent extends BsBaseModal {
     this.cancelClicked.emit();
     this.hide();
   }
-
+  get trimmedValue(): string {
+    if (this.hasValue) {
+      return this.value.trim().replace(/ +/g, " ");
+    }
+    return '';
+  }
   onKeyDown(event: KeyboardEvent) {
     if (this.validatorBlur) {
       if (event.keyCode == Key.Enter) {
@@ -131,13 +142,13 @@ export class BsConfirmModalComponent extends BsBaseModal {
   onFocusOut() {
     this.focused = false;
     if (this.validatorBlur) {
+      this.value = this.trimmedValue;
       this.validatorBlur(this);
     }
   }
 }
 
 export class NumberConfig {
-  maxLength: number;
   minimumValue: number;
   maximumValue: number;
   logic: TextInputLogic;
@@ -146,5 +157,9 @@ export class NumberConfig {
     if (this.logic.value == '') {
       this.logic.revertToOriginal();
     }
+  }
+
+  get okDisabled(): boolean {
+    return this.logic? (!this.logic.hasValue || this.logic.hasError) : true;
   }
 }

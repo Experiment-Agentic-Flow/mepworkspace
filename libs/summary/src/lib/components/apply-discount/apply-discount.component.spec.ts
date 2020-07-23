@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { ApplyDiscountComponent } from './apply-discount.component';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -8,16 +8,15 @@ import { Directive, Input, HostListener, Component } from '@angular/core';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { PricedItem } from '../../models/priced-item.model';
-
+import { DxNumberBoxComponent } from 'devextreme-angular';
+import { Key } from 'ts-key-enum';
 
 @Directive({
-
-// tslint:disable-next-line: directive-selector
+  // tslint:disable-next-line: directive-selector
   selector: '[routerLink]'
 })
 class RouterLinkTestDoubleDirective {
-
-// tslint:disable-next-line: no-input-rename
+  // tslint:disable-next-line: no-input-rename
   @Input('routerLink') linkParams: any;
   navigatedTo: any = null;
 
@@ -28,10 +27,8 @@ class RouterLinkTestDoubleDirective {
 }
 
 describe('ApplyDiscountComponent', () => {
-
   @Component({ template: '', selector: 'mep-apply-discount' })
   class FinallaborcalculatorMockComponent {
-   
     @Input() selectedPricedItemsList: PricedItem[];
   }
 
@@ -48,7 +45,7 @@ describe('ApplyDiscountComponent', () => {
       declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective, FinallaborcalculatorMockComponent],
       imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         ApplyDiscountComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         RouterLinkTestDoubleDirective
@@ -102,7 +99,7 @@ describe('ApplyDiscountComponent', () => {
 
   describe('parseValue', () => {
 
-    it('should return undefined if the incoming value is NaN', ()=>{
+    it('should return undefined if the incoming value is NaN', () => {
 
       const subject = TestBed.get(ApplyDiscountComponent);
       expect(subject.parseValue(NaN)).toBeUndefined();
@@ -222,5 +219,45 @@ describe('ApplyDiscountComponent', () => {
     subject.deselectAllSelectedItems();
     expect(summaryFacadeSpy).toHaveBeenCalledWith([]);
 
+  });
+
+  it('should focus the discount control when the change discount multiplier popup is shown', () => {
+    const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
+    const htmlElement = {};
+    subject.discountControl = <any>{
+      instance: { focus: () => { } },
+      element: { nativeElement: { querySelector: () => htmlElement } }
+    };
+    const focusSpy = spyOn(subject.discountControl.instance, 'focus');
+    subject.onPopupShown();
+
+    expect(focusSpy).toHaveBeenCalled();
+  });
+
+  it('should do nothing when keyboard is clicked and popup is not open', () => {
+    const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
+    subject.showDialog = false;
+    const cancelSpy = spyOn(subject, 'cancelDialog');
+    subject.onKeyup({ key: Key.Escape } as KeyboardEvent);
+    const enterSpy = spyOn(subject, 'applyDiscount');
+    subject.onKeyup({ key: Key.Enter } as KeyboardEvent);
+    expect(cancelSpy).not.toHaveBeenCalled();
+    expect(enterSpy).not.toHaveBeenCalled();
+  });
+
+  it('should cancel when escape key is pressed', () => {
+    const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
+    subject.showDialog = true;
+    const spy = spyOn(subject, 'cancelDialog');
+    subject.onKeyup({ key: Key.Escape } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should apply the discount when enter key is pressed', () => {
+    const subject: ApplyDiscountComponent = TestBed.get(ApplyDiscountComponent);
+    subject.showDialog = true;
+    const spy = spyOn(subject, 'applyDiscount');
+    subject.onKeyup({ key: Key.Enter } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
   });
 });

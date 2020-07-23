@@ -14,7 +14,9 @@ import { FieldPath } from '../field/FieldPath';
 import { TypeId } from './TypeId'
 //import { FieldChangeSet, FieldChange } from './estimateitem-recalc'
 import { Undefined } from '../util/undefined'
-    
+
+// tslint:disable:member-ordering 
+
 export class WbsItemBase extends EstimatingEntity {
     workBreakDownTypeId: string;
 
@@ -27,10 +29,6 @@ export class WbsItemBase extends EstimatingEntity {
     unit: string;
     unitCost: number;
     total: number;
-
-    get title(): string {
-        return `${this.code || ''} ${this.name || ''}`.trim();
-    }
 }
 
 

@@ -10,6 +10,7 @@ import { FormatItemEventArgs, CellEditEndingEventArgs , CellRangeEventArgs, Cell
 import { TwineException } from "../services/TwineException";
 import { StopWatch } from './StopWatch';
 import "../common/wijmo/flexgrid/FlexGridExtensions";
+import  {AutoSizeMode}  from '@grapecity/wijmo.grid';
 
 export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
 
@@ -26,6 +27,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         // allowing a undefined _flexGrid so we can run certain tests that don't need the _flexGrid to exist
         if (_flexGrid) {
         
+            _flexGrid.autoSizeMode = AutoSizeMode.Cells;
+            
             _flexGrid.draggedColumn.addHandler((s: FlexGrid, e: CellRangeEventArgs) => {
                 this.reloadColumnsFromGrid();
                 //this._viewState.getViewInfo().gridColumnsWereReordered(this.columns);
@@ -37,6 +40,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                     this.reloadColumnsFromGrid();
                     //this._viewState.getViewInfo().gridColumnsWereResized([this._flexGrid.columns[e.col]]);
                     this._viewState.viewStateColumns.resizeColumns([this.columns[e.col]]);
+                    s.autoSizeRows(0, s.rows.length, false);
                   });
                   
             _flexGrid.selectionChanging.addHandler(
@@ -73,9 +77,20 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                         const viewRec = s.rows[e.row].dataItem as ViewRec;
 
                         this._viewState.viewStateCellEdit.cellEditEnded(this.lastActiveEditorValue, viewRec, column);
+                        s.autoSizeRow(e.row);
                     }
                 });
 
+             _flexGrid.hostElement.addEventListener("keydown", (e) => {
+                let column = this._columns[_flexGrid.selection.col];
+                if (column != undefined && column.dataType == DataType.Number) {    
+                    let key = Number(e.key)
+                    if (e.key.length === 1 && e.key !== '.' && isNaN(key) && !e.ctrlKey) {
+                        e.preventDefault();
+                        }
+                    }  
+                });
+                
             _flexGrid.beginningEdit.addHandler(
                 (s: FlexGrid, e: CellRangeEventArgs) => {
                     const column = this._columns[e.col];
@@ -253,20 +268,14 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         if (rows && this._flexGrid)  {
             let watch = new StopWatch();
             watch.begin('FGUW.updateRows');
-            StopWatch.log(`Grid had ${this._flexGrid.rows.length} rows`);
+            StopWatch.log(`***Grid had ${this._flexGrid.rows.length} rows`);
             if (this._flexGrid.rows.length) {
                 StopWatch.log(`1st row: id=${this._flexGrid.rows[0].dataItem.id}`);
             }
             
             this._flexGrid.rows.beginUpdate();
             this._flexGrid.rows.clear();
-            //rows.forEach((row) => { this._flexGrid.rows.push(row); });
-            for (let rowIndex = 0; rowIndex < rows.length; ++rowIndex) {
-                let row = rows[rowIndex];
-                // testing code to make small set of rows
-                //if (rowIndex < 10)
-                    this._flexGrid.rows.push(row);
-            }
+            rows.forEach((row) => { this._flexGrid.rows.push(row); });
 
             if (this.includeEmptyBottomRow) {
                 let row = ViewRow.createEmptyBottomRow();

@@ -11,10 +11,6 @@
 }
 
 .attribute-title {
-    outline: none;
-}
-.attribute-title:focus {
-    outline: none;
 }
 
 .attribute-chevron-icon {
@@ -25,6 +21,7 @@
     padding-top: 6px;
     padding-bottom: 0px;
     font-size: 26px;
+    display: inline-block;
 }
 
 .wbs-dropdown-icon {
@@ -52,6 +49,9 @@
     padding: 8px;
     padding-bottom: 0px;
     display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     /*color: #ae9eae;*/
 }
 

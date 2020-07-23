@@ -47,6 +47,11 @@
       "cantTakeOfflineTitle": "Cannot take WBS System-Level Table offline",
       "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline."
     },
+    "estimateWbs": {
+      "deleteAndUpdateConfirmationDescription": "The current item is being used. Delete it anyway?",
+      "deletePromptTitle": "Confirm Delete WBS",
+      "deletePromptDescription": "You are about to delete \"{{name}}\". Do you want to continue ?"
+    },
     "itemsContainer": {
       "deleteSuccess": "WBS Items successfully deleted."
     },

@@ -104,7 +104,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     private featureFacade: FeatureFacade,
     private translation: TranslocoService
   ) {
-    this.numberConfig.maxLength = 2;
     this.numberConfig.minimumValue = 1;
     this.numberConfig.maximumValue = 10;
     this.numberConfig.logic = new TextInputLogic(TextInputLogicMode.Integer);
@@ -135,7 +134,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           wt =>
             wt.parentWorkBreakDownTypeId == null &&
             // Include all estimate WBSes for now; project-specific only in the future
-            wt.wbsTypeClient == WbsTypeClients.system || wt.wbsTypeClient == WbsTypeClients.estimate
+            (wt.wbsTypeClient == WbsTypeClients.system || (wt.wbsTypeClient == WbsTypeClients.estimate && wt.clientId == this.estimateId))
         );
         this.allWbsTypes = allWbsTypes;
 
@@ -526,6 +525,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   handleClickAttribute(index: number) {
     this.attributes[index].included = !this.attributes[index].included;
+
+    //newly added ones should be initially expanded
+    if (this.attributes[index].included) {
+      this.attributes[index].expanded = true;
+    }
+
     this.updateAttributeWbsTypeIds();
     this.updateSelectedAttributesCount();
     this.showAttributeChoices = false;
@@ -864,6 +869,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   getDuplicatedTakeOffItem(item: AddEstimateTakeOffItem) {
     this.duplicateItem = item;
     // Reset
+    this.numberConfig.logic.clearError();
     this.numberConfig.logic.setInitialValue(this.numberConfig.minimumValue);
 
     const data = new ConfirmModalData();
@@ -876,6 +882,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     data.cancelText = this.translation.translate('cancel');
     data.okText = this.translation.translate('duplicate');
     data.confirmText = '';
+    data.inputLength = 2;
 
     this.duplicateItemModal.init(data);
     this.duplicateItemModal.show();

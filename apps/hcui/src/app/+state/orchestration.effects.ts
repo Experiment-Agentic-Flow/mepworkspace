@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, combineLatest, switchMap } from 'rxjs/operators';
-import { AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LicenseFacade } from '@hcworkspace/persist';
+import { AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LicenseFacade, SendGainsightInfo } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
@@ -10,6 +10,7 @@ import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { TakeoffActionTypes, CollapseTicksheetPanel } from '@hcworkspace/takeoff';
 import { of } from 'rxjs';
+import { AppSettingsActionTypes } from '@hcworkspace/application-settings';
 
 
 @Injectable()
@@ -113,7 +114,10 @@ export class OrchestrationEffects {
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
     map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload)))
 
-
+  @Effect()
+  sendGainsightInfo$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.ReadyForGainsightCall),
+    map(() => new SendGainsightInfo()))
 
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);

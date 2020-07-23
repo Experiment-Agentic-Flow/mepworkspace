@@ -97,5 +97,6 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.closeoutFacade.BreakdownDefineDDLShow(false);
   }
 }

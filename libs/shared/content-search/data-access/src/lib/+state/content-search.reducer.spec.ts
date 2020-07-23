@@ -76,10 +76,18 @@ describe('Content Search Reducer', () => {
 
     it('should flag the search as being in progress', () => {
       const initialState: ContentSearchState = <any>{ isSearching: false };
-      const action = ContentSearchActions.updateSearchTerm('search-term-2');
+      const action = ContentSearchActions.updateSearchTerm('search-term');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
+    });
+
+    it('should clear any selected search results', () => {
+      const initialState: ContentSearchState = <any>{ selectedSearchResultsKeys: ['1'] };
+      const action = ContentSearchActions.updateSearchTerm('search-term');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedSearchResultsKeys).toEqual([]);
     });
   });
 
@@ -171,6 +179,15 @@ describe('Content Search Reducer', () => {
       expect(newState.searchResults).not.toBe(initialState.searchResults);
       expect(newState.searchResults).toEqual([]);
     })
+
+    it('should clear any selected search results', () => {
+      const initialState: ContentSearchState = <any>{ selectedSearchResultsKeys: ['1'] };
+      const action = ContentSearchActions.cancelSearch();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedSearchResultsKeys).toEqual([]);
+    });
+    
   })
 
   describe('searchItemsSelected', () => {

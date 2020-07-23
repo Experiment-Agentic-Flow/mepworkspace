@@ -6,7 +6,7 @@ import { ManageDrawingListPage } from './manageDrawingList.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
 import { NavigationMenuPage } from '../../takeoff-ticksheet/pages/navigation-menu.page';
-import { openSearchAndCreateItemPopUp } from '../../takeoff-ticksheet/utils/content-search.util';
+import { openContentSearchPopUp } from '../../takeoff-ticksheet/content-search/utils/content-search.util';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -98,9 +98,11 @@ export class TicksheetPage {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(2);
     } else if (gridCell === TicksheetGridColumns.Quantity) {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(3);
-    } else if (gridCell === TicksheetGridColumns.DeleteRow) {
-      return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(10);
-    }
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="UK") {
+      return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(12);
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="US") {
+      return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(11);
+    } 
   }
 
   getAllColumnsInADataRow(rowNumber: number): ElementArrayFinder {
@@ -331,9 +333,10 @@ export class TicksheetPage {
     await expect(itemContent.get(5).getText()).toContain(dataArray.priceValidate);
     await expect(itemContent.get(6).getText()).toContain(dataArray.discountMultiplier);
     await expect(itemContent.get(7).getText()).toContain(dataArray.netPrice);
-    await expect(itemContent.get(8).getText()).toContain(dataArray.labourHrs);
-    await expect(itemContent.get(9).getText()).toContain(dataArray.totalPrice);
-    await expect(itemContent.get(10).getText()).toContain(dataArray.totalLabourHrs);
+    await expect(itemContent.get(8).getText()).toContain(dataArray.priceper);
+    await expect(itemContent.get(9).getText()).toContain(dataArray.labourHrs);
+    await expect(itemContent.get(10).getText()).toContain(dataArray.totalPrice);
+    await expect(itemContent.get(11).getText()).toContain(dataArray.totalLabourHrs);
   }
 
   async isSizeColumnDisplayedWhileTakeoff(): Promise<boolean> {
@@ -352,8 +355,8 @@ export class TicksheetPage {
     })
   }
 
-  async openSearchAndCreateItemPopUp(): Promise<void> {
-    await openSearchAndCreateItemPopUp();
+  async openContentSearchPopUp(): Promise<void> {
+    await openContentSearchPopUp();
   }
 
   async clickQuantityTab(): Promise<void> { 
