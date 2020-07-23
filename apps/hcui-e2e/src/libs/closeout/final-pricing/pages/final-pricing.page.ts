@@ -68,7 +68,7 @@ export class CloseoutFinalPricingPage {
         await this.enterValue(Sections.Material, Fields.Tax, tax);
     }
 
-    async enterMaterialOvrehead(overhead: number): Promise<void> {
+    async enterMaterialOverhead(overhead: number): Promise<void> {
         await this.enterValue(Sections.Material, Fields.Overhead, overhead);
     }
 
@@ -97,7 +97,7 @@ export class CloseoutFinalPricingPage {
         await this.enterValue(Sections.Labor, Fields.Tax, tax);
     }
 
-    async enterLaborOvrehead(overhead: number): Promise<void> {
+    async enterLaborOverhead(overhead: number): Promise<void> {
         await this.enterValue(Sections.Labor, Fields.Overhead, overhead);
     }
 
@@ -197,7 +197,7 @@ export class CloseoutFinalPricingPage {
         await this.enterValue(Sections.FooterMarkups, Fields.footerMarkup, markup);
     }
 
-    async enterFooterOvrehead(overhead: number): Promise<void> {
+    async enterFooterOverhead(overhead: number): Promise<void> {
         await this.enterValue(Sections.FooterMarkups, Fields.footerOverhead, overhead);
     }
 
