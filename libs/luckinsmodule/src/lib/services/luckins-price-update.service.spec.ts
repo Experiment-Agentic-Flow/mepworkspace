@@ -6,6 +6,12 @@ import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/
 import { of } from "rxjs";
 import { LogsFacade } from "@hcworkspace/logger";
 
+const logsFacade: LogsFacade = <any>{
+  saveLog() {}
+};
+
+const luckinsHttpClientService: LuckinsHttpClientService = <any>{};
+
 describe('LuckinsPriceUpdateService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -13,8 +19,8 @@ describe('LuckinsPriceUpdateService', () => {
       providers: [
         LuckinsPriceUpdateService,
         { provide: LuckinsConfig, useValue: {} },
-        { provide: LuckinsHttpClientService, useValue: {} },
-        { provide: LogsFacade, useValue: {} }
+        { provide: LuckinsHttpClientService, useFactory: () => luckinsHttpClientService },
+        { provide: LogsFacade, useFactory: () => logsFacade },
       ]
     })
   );
@@ -70,6 +76,41 @@ describe('LuckinsPriceUpdateService', () => {
 
       expect(priceUpdateRequestMock.request.method).toEqual('POST');
       expect(priceUpdateRequestMock.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId);
+    });
+
+    it('should catchError when the httpClient POST throws an error', () => {
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
+      config.pricingUpdateURI = 'http://priceupdate.service';      
+      const subject: LuckinsPriceUpdateService = TestBed.get(LuckinsPriceUpdateService);
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const estimateId = <any> String;
+      const priceItemsToUpdate = <any>{};
+      const pricingUpdateURI = config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId;
+
+      const errors = [];
+      subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const priceUpdateRequestMock = httpTestingController.expectOne(
+        pricingUpdateURI, 
+        priceItemsToUpdate
+      );
+      const message = 'Server Error';
+      const code = 500;
+      priceUpdateRequestMock.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors.length).toEqual(1);
+      expect(priceUpdateRequestMock.request.method).toEqual('POST');
+      expect(priceUpdateRequestMock.request.url).toEqual(pricingUpdateURI);
+
+      const expectedError = `Http failure response for ${pricingUpdateURI}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`apply price updates for Luckins items failed: ${expectedError}`, 'error');
     });
   });
 });
