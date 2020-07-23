@@ -266,7 +266,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
           };
           this.picklistFacade.createNewJobItem(customItem);
         }
-        console.log("tsiItemCode");
         this.contentDataService.setSearchItemStatus(false);
       });
 
