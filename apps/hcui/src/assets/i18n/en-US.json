@@ -489,6 +489,10 @@
       "createNewSize": "Create New Size",
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
+    },
+    "contentSearch": {
+      "title": "Let's see if this item already exists",
+      "cancelSearch": "Cancel"
     }
   },
   "takeoff": {
@@ -690,8 +694,6 @@
       "addSearchItem": "Add Item",
       "createNewItem": "Create new item"
     },
-    "cancelSearch": "Cancel",
-    "title": "Let's see if this item already exists",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
