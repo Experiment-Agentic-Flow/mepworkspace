@@ -1387,7 +1387,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   onCancelContentSearch() {
-    console.log("cancel");
     this.contentDataService.setSearchItemStatus(false);
   }
 
