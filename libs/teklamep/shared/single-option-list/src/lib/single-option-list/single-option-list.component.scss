@@ -23,9 +23,18 @@
     grid-area: selectable-list;
     border: 1px solid $col_gray_1;
     background: $col_white;
-
+    &:focus {
+      outline: 0;
+      border: 1px solid $col_trimble_blue_mid;
+    }
     .selected {
-      background: $col_trimble_blue_mid;
+      background: $col_trimble_blue_mid !important;
+      color: $col_white;
+      font-weight: 580;
+    }
+    .preselected {
+      background: $col_trimble_blue_light;
+      border: none;
       color: $col_white;
     }
     .list-item {
