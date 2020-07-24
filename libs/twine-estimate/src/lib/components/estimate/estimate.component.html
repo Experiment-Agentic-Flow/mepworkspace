@@ -154,6 +154,7 @@
               <hcworkspace-estimate-wbs
                 *ngIf="!isCreatePanelViewMode"
                 [estimate]="estimate"
+                [mepEstimate]="mepEst"
                 (createPanelView)="displayCreatePanelView()"
               ></hcworkspace-estimate-wbs>
               <hcworkspace-wbs-create
