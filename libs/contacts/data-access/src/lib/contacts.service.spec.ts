@@ -7,13 +7,14 @@ import { Contact } from './models/contact';
 describe('ContactsService', () => {
   let injector: TestBed;
 
-  beforeEach(() => { TestBed.configureTestingModule({
-    imports: [
-      HttpClientTestingModule
-    ],
-    providers: [
-      ContactsService
-    ]
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        HttpClientTestingModule
+      ],
+      providers: [
+        ContactsService
+      ]
     });
     injector = getTestBed();
   });
@@ -26,10 +27,10 @@ describe('ContactsService', () => {
   describe('get contacts', () => {
     it('should return an Observable<Contact>', () => {
       const dummyContacts: Contact[] =
-      [
-        {"id": "2000", "firstName": "Errata", "lastName": "Impex", "email":"errataImpex@ei.ro", "company": null},
-        {"id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email":"dummy.dummy@dummy.dummy", "company": "CovrigiSRL"}
-      ];
+        [
+          { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
+          { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
+        ];
 
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
@@ -82,6 +83,56 @@ describe('ContactsService', () => {
     });
   });
 
+  describe('createContact()', () => {
+    it('should return an Observable<Contact>', () => {
+      const contact: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
+      let receivedContact;
+      contactsService.createContact(contact).subscribe(data => receivedContact = data);
 
+      const request = httpTestingController.expectOne('http://localhost:49791/contacts/create');
+      request.flush(contact);
+      expect(receivedContact).toEqual(contact);
+      httpTestingController.verify();
+    });
+
+    it('should be a POST call to contacts create uri', () => {
+      const contact: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      contactsService.createContact(contact).subscribe();
+
+      const createContactRequest = httpTestingController.expectOne('http://localhost:49791/contacts/create');
+      expect(createContactRequest.request.method).toEqual('POST');
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on creating contact', () => {
+      const contact: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactCreateUrl = 'http://localhost:49791/contacts/create';
+
+      const errors = [];
+      contactsService.createContact(contact).subscribe({
+        error: result => {
+          errors.push(result)
+        }
+      });
+
+      const contactCreateRequest = httpTestingController.expectOne(contactCreateUrl);
+      const message = 'Server Error';
+      const code = 401;
+      contactCreateRequest.flush(null, { status: code, statusText: message });
+
+      expect(contactCreateRequest.request.method).toEqual('POST');
+      expect(contactCreateRequest.request.url).toEqual(contactCreateUrl);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+    });
+  });
 });

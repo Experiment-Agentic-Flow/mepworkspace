@@ -16,4 +16,8 @@ export class ContactsService {
     //TODO: Make the uri configurable
     //TODO: Error handling (check how it is done on other services)
   }
+
+  createContact(contact: Contact): Observable<Contact> {
+    return this.httpClient.post<Contact>('http://localhost:49791/contacts/create', contact);
+  }
 }
