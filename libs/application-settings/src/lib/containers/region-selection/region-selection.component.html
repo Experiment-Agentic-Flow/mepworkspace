@@ -1,17 +1,13 @@
 <div id="region" class="container" [mepBusy]="showBusy" mepBusySize="large">
   <div class="row py-2">
-
       <div class="card text-center">
-
         <div class="card-body region-form" *transloco="let t; read: 'region'">
-
           <h1 id="region-title">{{ t('title') }}</h1>
-
           <form id="region-form" (submit)="onRegionSelectionFormSubmit($event)">
             <label id="region-select-label" class="selectLabel regionLabel" for="region-select-input">
               {{ t('regionSelectBoxTitle') }}
             </label>
-            
+
             <ng-select
               (change)="onRegionChanged($event)"
               (click)="onSelectClicked($event)"
@@ -51,12 +47,12 @@
               </ng-option>
             </ng-select>
             </div>
-            
+
             <button id="region-submit" type="submit" class="btn btn-primary submitButton" [disabled]="!isSubmitEnabled">
               {{ t('continue') }}
             </button>
           </form>
-          
+        </div>
       </div>
   </div>
 </div>

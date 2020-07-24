@@ -15,6 +15,7 @@ import { DxFormModule, DxValidationSummaryModule, DxButtonModule } from 'devextr
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { CompanySettingsComponent } from './containers/company-settings/company-settings.component';
 
 @NgModule({
   imports: [
@@ -38,7 +39,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     EffectsModule.forFeature([ApplicationSettingsEffects]),
     EffectsModule.forRoot([DataPersistence])
   ],
-  declarations: [RegionSelectionComponent],
+  declarations: [RegionSelectionComponent, CompanySettingsComponent],
   providers: [ApplicationSettingsFacade]
 })
 export class ApplicationSettingsModule {
