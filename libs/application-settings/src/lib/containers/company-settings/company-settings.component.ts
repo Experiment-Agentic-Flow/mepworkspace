@@ -13,19 +13,10 @@ import { ApplicationSettingsFacade } from '../../+state/application-settings.fac
 export class CompanySettingsComponent implements OnInit {
 
   constructor(
-      private appSettingsStateService: AppSettingsStateService,
       private appSettingsFacade: ApplicationSettingsFacade,
       private router: Router,
       private translocoService: TranslocoService
-  ) {
-
-    appSettingsFacade.companySettings$.pipe(take(1)).subscribe(
-        settings => {
-          this.companySettingsModel.industry = settings.industry;
-          this.companySettingsModel.region = settings.region;
-        }
-    )
-  }
+  ) {}
 
   companySettingsModel: CompanySettings = {
     region: null,
@@ -61,6 +52,12 @@ export class CompanySettingsComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe(
+        settings => {
+          this.companySettingsModel.industry = settings.industry;
+          this.companySettingsModel.region = settings.region;
+        }
+    )
   }
 
   onCancel() {
