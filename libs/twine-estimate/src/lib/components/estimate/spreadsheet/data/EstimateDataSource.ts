@@ -351,9 +351,13 @@ export class EstimateDataSource {
         // extract and add all the hierarchies
         allWbsTypes.forEach(wt => {
             if (!wt.parentWbsTypeId) {
+                if (wt.isOnline == undefined)
+                    wt.isOnline = false;
+
                 let wbsHierarchy = new WbsHierarchy(estimate.id, wt.id, wt.name, wt.code);
                 wbsHierarchy.wbsTypeClient = wt.wbsTypeClient;
-              
+                wbsHierarchy.isOnline = wt.isOnline;
+
                 // fix buggy records
                 if (wbsHierarchy.wbsTypeClient == WbsTypeClients.estimate && ! wbsHierarchy.isOnline)
                     wbsHierarchy.isOnline = true;
@@ -379,6 +383,9 @@ export class EstimateDataSource {
                 wt.wbsHierarchy = estimate.wbsHierarchies.getById(wt.wbsHierarchyId);
                 wt.wbsHierarchy.wbsTypes.push(wt);
 
+                if (wt.isOnline == undefined)
+                    wt.isOnline = false;
+
                 // fix buggy records
                 if (wt.wbsTypeClient != wt.wbsHierarchy.wbsTypeClient)
                     wt.wbsTypeClient = wt.wbsHierarchy.wbsTypeClient;
@@ -386,6 +393,8 @@ export class EstimateDataSource {
                 // fix buggy records
                 if (wt.wbsTypeClient == WbsTypeClients.estimate && ! wt.isOnline)
                     wt.isOnline = true;              
+                else if (wt.isOnline != wt.wbsHierarchy.isOnline)
+                    wt.isOnline = wt.wbsHierarchy.isOnline;
             }
         });
 

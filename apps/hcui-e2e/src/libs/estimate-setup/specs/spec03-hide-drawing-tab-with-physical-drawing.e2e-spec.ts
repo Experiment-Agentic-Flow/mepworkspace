@@ -1,6 +1,6 @@
 import { browser } from "protractor";
 import { login } from "../../authenticate/utils/login-helper.util";
-import { createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
@@ -27,6 +27,11 @@ describe('Spec03 - Hide Drawing Tab from Estimate Setup when physical drawing pr
     await addPhysicalDrawings('TestDrawing');
     done();
   })
+
+  afterAll(async (done) => {
+    await deleteEstimate(estimateName);
+    done();
+  });
 
   it('Test01 ensure that drawings link is not under Estimate Setup when physical drawing is present', async () => {
     await ticksheetPage.clickMenuButton();

@@ -85,7 +85,7 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
                 let column = this._columns[_flexGrid.selection.col];
                 if (column != undefined && column.dataType == DataType.Number) {    
                     let key = Number(e.key)
-                    if (e.key.length === 1 && e.key !== '.' && isNaN(key) && !e.ctrlKey ||  e.key === '.' ) {
+                    if (e.key.length === 1 && e.key !== '.' && isNaN(key) && !e.ctrlKey) {
                         e.preventDefault();
                         }
                     }  

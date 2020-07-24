@@ -34,13 +34,15 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
+        await browser.sleep(1000);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
         await CloseoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [ UKGridColumns.Cost],
+          [UKGridColumns.Cost],
           [averageCrewRateData.UKData1.Cost]);
-                break;
+        await browser.sleep(500);
+        break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await navigateToSystemsPage();
@@ -48,12 +50,14 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
+        await browser.sleep(1000);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
         await CloseoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
           [USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
           [averageCrewRateData.USData1.Cost, averageCrewRateData.USData1.Burden, averageCrewRateData.USData1.Fringe]);
+        await browser.sleep(500);
         break;
     }
     done();
