@@ -1,5 +1,5 @@
 <feature-toggle-provider [features]="featureToggleData$ | async" *transloco="let t; read:'settingsMenu'">
-  <div *ngIf="isAuthenticated$ | async" class="nav-settings mihir-changed">
+  <div *ngIf="isAuthenticated$ | async" class="nav-settings">
     <ng-container *ngIf="(featureToggleData$ | async).TruEst_CompanySetting; else oldMenu">
       <div id="settings-cog" class="settings-icon-holder" [ngClass]="{'menu-active' : settingsPopupVisible}"
            (click)="openSettingsPopover()">
@@ -8,7 +8,7 @@
 
       <div id='settings-cog-popover' class="settings-popover" [hidden]="!settingsPopupVisible">
         <div class="settings-menu">
-          <a id="companySettingsMenuLink"  disabled>{{ t('companySettings') }}</a>
+          <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" routerLinkActive="active">{{ t('companySettings') }}</a>
           <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
           </ng-container>

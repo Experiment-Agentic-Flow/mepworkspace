@@ -617,7 +617,9 @@
     "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
     "title": "Unternehmenseinstellungen",
     "continue": "Fortsetzen",
-    "validationMessage": "Sie müssen vor dem Start eine Region auswählen!"
+    "validationMessage": "Sie müssen vor dem Start eine Region auswählen!",
+    "cancel": "[Cancel]",
+    "save": "[Save]"
   },
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Abnahmeliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
