@@ -239,7 +239,8 @@
     "signOutCancel": "Annuler",
     "amp": "Gestion des comptes",
     "contractManagement": "Gestion du contrat",
-    "itemManager": "Gestionnaire d'éléments"
+    "itemManager": "Gestionnaire d'éléments",
+    "companySettings": "[Company Settings]"
   },
   "systems": {
     "title": "Définir vos systèmes",
