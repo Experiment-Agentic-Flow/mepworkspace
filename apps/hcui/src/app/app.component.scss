@@ -133,16 +133,6 @@
   & i {
     font-size: 24px;
   }
-
-  & .return-text {
-    height: 14px;
-    width: 89px;
-    color: $col_white;
-    font-family: $primary-font;
-    font-size: 10px;
-    line-height: 14px;
-    text-align: center;
-  }
 }
 
 .return-button:hover {
@@ -162,7 +152,7 @@
 
 .item-manager-title {
   height: 100%;
-  width: 250px;
+  width: 350px;
   color: $col_white;
   font-family: $primary-font;
   font-size: 20px;
