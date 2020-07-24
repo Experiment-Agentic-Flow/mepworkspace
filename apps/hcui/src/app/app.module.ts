@@ -85,6 +85,8 @@ import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateTakeoffDataAccessModule } from "@hcworkspace/hcui/estimate-takeoff/data-access";
+import { HcuiEstimateTakeoffFeatureModule } from "@hcworkspace/hcui/estimate-takeoff/feature";
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -187,6 +189,8 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     TranslocoLocaleModule.init(),
     DragDropModule,
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
+    HcuiEstimateTakeoffDataAccessModule,
+    HcuiEstimateTakeoffFeatureModule
   ],
   bootstrap: [AppComponent]
 })
