@@ -43,7 +43,13 @@ export enum FiqlComparison {
 
 
     // Combines two comparisons by logical OR. May be used only internally.
-    Or
+    Or,
+
+    //Will return items that meet all of the text words 
+    textSearchAnd,
+
+    //Will return items that meet one or more of the text words 
+    textSearchOr
 }
 
 export class Fiql {
@@ -51,6 +57,8 @@ export class Fiql {
     private _selector: string;
     private _comparison: FiqlComparison;
     private _searchValue: any;
+    private _count = 50;
+    private _offset = 0;
 
     get selector(): string {
         return this._selector;
@@ -75,7 +83,7 @@ export class Fiql {
     set searchValue(value: any) {
         this._searchValue = value;
     }
-
+    
 
     constructor() {
     }
@@ -263,9 +271,40 @@ export class Fiql {
                             : (this.comparison === FiqlComparison.LessEqual) ? "=le="
                                 : (this.comparison === FiqlComparison.Exists) ? "=exists="
                                     : (this.comparison === FiqlComparison.Contains) ? "=contains="
-                                        : null;
+                                        : null
 
-        if (operation != null) {
+    
+        let searchString = "";
+                                       
+        if (this.comparison === FiqlComparison.textSearchOr){
+            const searchValueList = this._searchValue.toString().split(" ");           
+           
+            for (let i = 0; i < searchValueList.length; i++) {
+                if (i > 0){
+                    searchString = searchString + ' OR ';
+                }
+                searchString = searchString + searchValueList[i];
+            }
+
+            searchString = searchString;
+            return searchString;
+        }
+
+        if (this.comparison === FiqlComparison.textSearchAnd){
+            const searchValueList = this._searchValue.toString().split(" ");           
+
+            for (let i = 0; i < searchValueList.length; i++) {
+                if (i > 0){
+                    searchString = searchString + ' AND ';
+                }
+                searchString = searchString + searchValueList[i];
+            }
+
+            searchString = searchString;
+            return searchString;
+        }
+
+        if (operation !== null) {
             return `"${this._selector}${operation}${this.Stringify(this._searchValue)}"`;
         }
 
@@ -317,7 +356,7 @@ export class Fiql {
 export class FiqlFactory {
 
     static GetFiql(selector: string, operationType: FiqlComparison, value: any) {
-        if (!selector) {
+        if (!selector && operationType !== FiqlComparison.textSearchAnd && operationType !== FiqlComparison.textSearchOr) {
             throw new Error(selector);
         }
 
@@ -338,6 +377,8 @@ export class FiqlFactory {
         if ((operationType === FiqlComparison.And) || (operationType === FiqlComparison.Or)) {
             throw new Error("Invalid operation type for FIQL constructor." + operationType);
         }
+
+        
 
         //// Careful when casting to IEnumerable: string is an IEnumerable as well!
 
@@ -379,7 +420,7 @@ export class FiqlFactory {
         const newFiql = new Fiql();
         newFiql.selector = selector;
         newFiql.comparison = operationType;
-        newFiql.searchValue = value;
+        newFiql.searchValue = value;        
 
         return newFiql;
     }
