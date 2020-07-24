@@ -1,12 +1,20 @@
 <div class="container">
   <div class="list1-area">
-    <hcworkspace-single-option-list></hcworkspace-single-option-list>
+    <hcworkspace-single-option-list [objects]="firstlist" [properties]="['name']"></hcworkspace-single-option-list>
   </div>
   <div class="list2-area">
-    <hcworkspace-single-option-list></hcworkspace-single-option-list>
+    <hcworkspace-single-option-list
+      [label]="'System type'"
+      [objects]="secondlist"
+      [properties]="['name']"
+    ></hcworkspace-single-option-list>
   </div>
   <div class="list3-area">
-    <hcworkspace-single-option-list></hcworkspace-single-option-list>
+    <hcworkspace-single-option-list
+      [label]="'System name & code'"
+      [objects]="thirdlist"
+      [properties]="['name', 'code']"
+    ></hcworkspace-single-option-list>
   </div>
   <div class="input-area">
     <hcworkspace-user-defined-sys-props></hcworkspace-user-defined-sys-props>
