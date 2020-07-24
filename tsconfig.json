@@ -60,6 +60,7 @@
       "@hcworkspace/teklamep/shared/utils/user-config": ["libs/teklamep/shared/utils/user-config/src/index.ts"],
       "@hcworkspace/teklamep/shared/data-access-msds": ["libs/teklamep/shared/data-access-msds/src/index.ts"],
       "@hcworkspace/teklamep/elementselector/util": ["libs/teklamep/elementselector/util/src/index.ts"],
+      "@hcworkspace/teklamep/shared/web-browser-bridge": ["libs/teklamep/shared/web-browser-bridge/src/index.ts"],
       "@hcworkspace/teklamep/shared/buttons": ["libs/teklamep/shared/buttons/src/index.ts"],
       "@hcworkspace/teklamep/shared/utils/error-config": ["libs/teklamep/shared/utils/error-config/src/index.ts"],
       "@hcworkspace/teklamep/shared/error": ["libs/teklamep/shared/error/src/index.ts"],

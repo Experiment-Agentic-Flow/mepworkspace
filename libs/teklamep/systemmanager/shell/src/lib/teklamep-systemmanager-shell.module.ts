@@ -6,9 +6,16 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { SysPropsActionsComponent } from './sys-props-actions/sys-props-actions.component';
+import { WebBrowserBridgeModule } from './../../../../shared/web-browser-bridge/src';
 
 @NgModule({
-  imports: [CommonModule, TeklamepSharedButtonModule, TeklamepSharedSingleOptionListModule, FormsModule],
+  imports: [
+    CommonModule,
+    TeklamepSharedButtonModule,
+    TeklamepSharedSingleOptionListModule,
+    FormsModule,
+    WebBrowserBridgeModule
+  ],
   declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent, SysPropsActionsComponent],
   exports: [SystemManagerShellComponent]
 })
