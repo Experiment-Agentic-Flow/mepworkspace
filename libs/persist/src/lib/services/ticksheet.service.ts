@@ -8,6 +8,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
 import { LicenseFacade } from '../+state/license/license.facade';
 import { FlatSystemsView, TakeoffPartView, CreateJobItemModel, CreateCustomBDItemModel, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Region, Industry, PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +22,7 @@ export class TicksheetService {
     private httpClient: HttpClient,
     private estimatesFacade: EstimatesFacade,
     private logsFacade: LogsFacade,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade    
   ) { }
 
   getColumns(): Observable<GridColumn[]> {
@@ -75,15 +77,29 @@ export class TicksheetService {
     ]);
   }
 
-  getContentData(searchTerm: FittingDataFilter): Observable<any[]> {
+  getContentDataMechanical(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
     return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
       flatMap(uom => {
-        //Query not working
-        const url = `https://topaz-dev.mepdevops.com/v2.0/Entities?count=50&query=(${searchTerm.searchWords})&backend=pocbd&offset=0`;
         //searchTerm.measurementSystem = !searchTerm.measurementSystem ? uom : searchTerm.measurementSystem;
         return this.httpClient
-        //this is a working query but hard coded
-          //.get<any[]>('https://topaz-dev.mepdevops.com/v2.0/Entities?count=50&query=(type%3D%3DProductLine%2Ctype%3D%3DMEP.ProductLine%2Ctype%3D%3DCommon.ProductLine)%3B(item.data.manufacturer%3D%3Db98d59ad-48ea-4d7c-bde8-85bd61ed3541%2Citem.data.Manufacturer%3D%3Db98d59ad-48ea-4d7c-bde8-85bd61ed3541)&backend=pocbd&offset=0')
+          .post<SearchResultsViewModel[]>(this.env.consumerURI, searchTerm)
+          .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
+      }),
+      map(data => {
+        data.forEach(x => {
+          x.base64Image = 'data:image/png;base64,' + x.base64Image;
+        });
+        return data;
+      })
+    );
+  }
+
+  getContentDataElectrical(searchTerm: FittingDataFilter): Observable<any[]> {
+    return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
+      flatMap(uom => {
+        const url = `https://topaz-dev.mepdevops.com/v2.0/Entities?count=${searchTerm.recordCount}&offset=${searchTerm.startRecordIndex}&searchterms=${searchTerm.searchWords}&backend=pocbd`;
+        
+        return this.httpClient
           .get<any[]>(url)
           .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
       }),

@@ -8,7 +8,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { LogsFacade } from '@hcworkspace/logger';
 import { takeWhile } from 'rxjs/operators';
 import { ManufacturerViewModel, SystemViewModel, PickListViewModel } from '@hcworkspace/data-models/estimate-models';
-import { TopazFiqlService,FiqlComparison } from 'libs/content-data/src/lib/services/topaz-fiql.service';
+import { TopazFiqlService,FiqlComparison, Fiql } from 'libs/content-data/src/lib/services/topaz-fiql.service';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-search-item',
@@ -42,7 +43,8 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @ViewChild(DxFormComponent, { static: true }) searchBDForm: DxFormComponent;
 
   constructor(private contentDataService: ContentDataService, private picklistService: ItemService,
-    private logsFacade: LogsFacade, public sanitizer: DomSanitizer, private topazDataService: TopazFiqlService) { }
+    private logsFacade: LogsFacade, public sanitizer: DomSanitizer, private topazDataService: TopazFiqlService,
+    private estimatesFacade: EstimatesFacade) { }
 
   ngOnInit() {
     this.initSystemUpdate();
@@ -106,12 +108,21 @@ export class SearchItemComponent implements OnInit, OnDestroy {
       manufacturerID: this.searchItem.manufacturerID
     }
 
-    const searchString = this.topazDataService.getTopazSearchString("Common.Product.description",FiqlComparison.Contains, catalogBody.searchWords);
-    catalogBody.searchWords = searchString;
-    this.contentDataService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
-        this.searchResults = results as SearchResultsViewModel[];
-    });
-    this.showSearchResults = true;
+    this.estimatesFacade.selectedEstimates$.subscribe((estimate) => {
+      catalogBody.industry = estimate.industry;
+      
+      if (estimate.industry === 'Electrical'){
+        const searchString = this.topazDataService.getTopazSearchString("",FiqlComparison.textSearchOr,catalogBody.searchWords);
+        catalogBody.searchWords = searchString;
+      }
+
+      this.contentDataService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
+          this.searchResults = results as SearchResultsViewModel[];
+      });
+
+      this.showSearchResults = true;
+   });
+   
   }
 
   resetForm(){

@@ -147,7 +147,13 @@ export class ContentDataService {
             manufacturerID: searchTerm.manufacturerID,
             productDisciplineID: 2
           };
-          return this.ticksheetService.getContentData(fittingDataFilter);
+
+          if (searchTerm.industry === "Electrical"){
+            const returnedData =  this.ticksheetService.getContentDataElectrical(fittingDataFilter);
+          }
+          else{
+            return  this.ticksheetService.getContentDataMechanical(fittingDataFilter);
+          }
         }
       }),
       catchError(error => this.handleError('get ContentData', error))
