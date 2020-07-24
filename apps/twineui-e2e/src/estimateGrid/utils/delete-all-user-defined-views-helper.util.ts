@@ -20,6 +20,7 @@ export class DeleteAllUserDefinedViewsUtil {
             await estimateGridPage.clickAvailableViewsCombobox();
             await estimateGridPage.expandUserDefinedViews();
             await estimateGridPage.clickUserDefinedView(0);
+            await estimateGridPage.clickCancelButtonConfirmSaveModal();
             await estimateGridPage.clickDeleteViewOptionFromManageViews();
             await browser.driver
               .switchTo()
@@ -31,6 +32,9 @@ export class DeleteAllUserDefinedViewsUtil {
           }
         }
       });
+    }
+    else {
+      await estimateGridPage.clickAvailableViewsCombobox();
     }
   }
 }
