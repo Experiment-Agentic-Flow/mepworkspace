@@ -239,7 +239,8 @@
     "signOutCancel": "Abbrechen",
     "amp": "Kontoverwaltung",
     "contractManagement": "Vertragsmanagement",
-    "itemManager": "Elementemanager"
+    "itemManager": "Elementemanager",
+    "companySettings": "[Company Settings]"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
