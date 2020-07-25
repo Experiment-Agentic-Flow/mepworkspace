@@ -15,7 +15,7 @@ exports.config = {
         password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        //  baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
+        // baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -251,9 +251,15 @@ exports.config = {
 
         /***************************** Delete Current View *****************************/
 
-        './src/**/specs/manageCurrentView/deleteCurrentView/spec1-delete-current-view-cofirmation-modal-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/deleteCurrentView/spec2-delete-current-view-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
-        './src/**/specs/manageCurrentView/deleteCurrentView/spec3-verify-delete-view-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/deleteCurrentView/spec1-delete-current-view-cofirmation-modal-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/deleteCurrentView/spec2-delete-current-view-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/specs/manageCurrentView/deleteCurrentView/spec3-verify-delete-view-test.e2e-spec.ts',
+
+        /***************************** Save Current View As *****************************/
+        './src/**/specs/manageCurrentView/saveCurrentViewAs/spec1-save-current-view-as-modal-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/saveCurrentViewAs/spec2-view-name-duplicate-check-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/saveCurrentViewAs/spec3-replace-existing-view-test.e2e-spec.ts',
+        './src/**/specs/manageCurrentView/saveCurrentViewAs/spec4-duplicate-view-name-check-miscellaneous.e2e-spec.ts'
 
         /***************************** Views *****************************/
 
