@@ -56,8 +56,9 @@ import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
-import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
@@ -73,10 +74,10 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
-import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
+import { StateService as TakeoffStateServiceInterface } from '@hcworkspace/takeoff';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
-import { StateService as EstimatesStateServiceInterface} from '@hcworkspace/hcui/estimates/feature';
+import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
@@ -112,8 +113,9 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
-    { provide: MepFeatureApi, useExisting: MepFeatureApiService},
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
@@ -156,9 +158,20 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
     IpaddressModule.forRoot(ipAddressConfig),
-    StoreModule.forRoot(reducers, { metaReducers }),
+    StoreModule.forRoot(
+      reducers,
+      {
+        metaReducers,
+        runtimeChecks: {
+          strictStateImmutability: false,
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false
+        }
+      }
+    ),
     EffectsModule.forRoot([OrchestrationEffects]),
-    StoreModule.forFeature('customer', customerReducer, {initialState: initialStateCust}),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),

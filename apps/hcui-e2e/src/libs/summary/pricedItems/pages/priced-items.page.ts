@@ -1,6 +1,5 @@
 import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable } from '../../../common/utils/browser-wait-helper.util';
-import { TicksheetPage } from '../../../ticksheet/pages/ticksheet.page';
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
 export enum PricedItemsGridColumns {
     System = "system",
@@ -14,6 +13,7 @@ export enum PricedItemsGridColumns {
     Price = "price",
     DiscountMultiplier = "discountMultiplier",
     NetPrice = "netPrice",
+    PricePer = "pricePer",
     Labor = "laborHours",
     TotalPrice = "totalPrice",
     TotalLabor = "totalLabor",

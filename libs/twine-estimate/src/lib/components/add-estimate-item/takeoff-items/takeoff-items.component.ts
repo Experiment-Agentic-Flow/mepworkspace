@@ -5,7 +5,7 @@ import { TextInputComponent } from '@hcworkspace/twine-libraries';
 
 export const TakeOffItemsComponentConsts = {
   maxLengths: {
-    description: 300,
+    description: 300
   }
 };
 
@@ -15,7 +15,6 @@ export const TakeOffItemsComponentConsts = {
   styleUrls: ['./takeoff-items.component.scss']
 })
 export class TakeoffItemsComponent implements OnInit {
-
   @ViewChild('descriptionInput', { static: false }) descriptionInput: TextInputComponent;
 
   @ViewChild('estimateTakeOffItem', { static: false })
@@ -33,14 +32,14 @@ export class TakeoffItemsComponent implements OnInit {
   focused = false;
   consts = TakeOffItemsComponentConsts;
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit() {
     this.item.descriptionLogic.validateKey = () => this.validateItemKey();
   }
 
   get backgroundColor(): string {
-    return this.item.isRowSelected ? "#cfe1ee" : "";
+    return this.item.isRowSelected ? '#cfe1ee' : '';
   }
 
   removeTakeOffItem(item: AddEstimateTakeOffItem) {
@@ -73,22 +72,24 @@ export class TakeoffItemsComponent implements OnInit {
 
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
-        this.descriptionInput.input.nativeElement.style.backgroundColor = "transparent";
+        this.descriptionInput.input.nativeElement.style.backgroundColor = 'transparent';
       }
     }, 0);
-
   }
 
   onFocusDescription() {
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
-        this.descriptionInput.input.nativeElement.style.backgroundColor = "white";
+        this.descriptionInput.input.nativeElement.style.backgroundColor = 'white';
       }
     }, 0);
   }
 
   validateItemKey(): boolean {
-    if (this.item.descriptionLogic.value && this.item.descriptionLogic.value.length > this.consts.maxLengths.description) {
+    if (
+      this.item.descriptionLogic.value &&
+      this.item.descriptionLogic.value.length > this.consts.maxLengths.description
+    ) {
       this.item.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
       this.item.descriptionLogic.errorArgs = { maxLength: this.consts.maxLengths.description };
       return false;
@@ -99,7 +100,9 @@ export class TakeoffItemsComponent implements OnInit {
 
   selectSingleItem(item: AddEstimateTakeOffItem) {
     if (this.items)
-      this.items.forEach(i => {if (i.isRowSelected) i.isRowSelected = false;});
+      this.items.forEach(i => {
+        if (i.isRowSelected) i.isRowSelected = false;
+      });
     item.isRowSelected = true;
     this.takeOffItemSelectedEvent.emit(item);
   }
@@ -119,6 +122,17 @@ export class TakeoffItemsComponent implements OnInit {
     //   }
     // }, 0);
   }
+
+
+  //May use in future
+  // get itemHasError(): boolean {
+  //   let item = this.items.find(i => i.descriptionLogic.hasError);
+  //   if (item) {
+  //     return true;
+  //   } else {
+  //     return false;
+  //   }
+  // }
 
   // Duplicate
   duplicateTakeOffItem(item: AddEstimateTakeOffItem) {
