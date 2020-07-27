@@ -31,18 +31,6 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
-    './hceu/login/specs/*.e2e-spec.ts',
-    // './hceu/swiss/specs/.e2e-spec.ts',
-    // './hceu/estimate-status/specs/.e2e-spec.ts',
-    // './hceu/estimate-id/specs/.e2e-spec.ts',
-    // './hceu/search/specs/.e2e-spec.ts',
-    // './hceu/ticksheet/specs/spec01.e2e-spec.ts',
-    // './hceu/ticksheet/specs/spec02*.e2e-spec.ts',
-    // './hceu/ticksheet/specs/spec05*.e2e-spec.ts',
-    // './hceu/ticksheet/specs/spec06*.e2e-spec.ts',
-    // './hceu/ticksheet/specs/spec07*.e2e-spec.ts',
-    // './hceu/ticksheet/specs/spec08*.e2e-spec.ts',
-    // './hceu/summary/specs/*.e2e-spec.ts',
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
