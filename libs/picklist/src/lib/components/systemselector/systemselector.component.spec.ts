@@ -1,4 +1,4 @@
-import { PersistConfigService, ItemService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -12,52 +12,60 @@ import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '@hcworkspace/content-data';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
   let fixture: ComponentFixture<SystemselectorComponent>;
   let contentDataStateServiceStub: StateService;
-  let itemServiceStub: ItemService;
+  let picklistServiceStub: PicklistService;
 
   beforeEach(async(() => {
-
     const logsFacade: LogsFacade = <any>{
-      get allLogs$() { return; },
-      loadUserLogs() { },
-      saveLog(op, msg) { }
-    }
+      get allLogs$() {
+        return;
+      },
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    };
 
     contentDataStateServiceStub = <any>{
       isUkLicense$: of(),
       isCHLicense$: of()
     };
 
-    itemServiceStub = <any>{
+    picklistServiceStub = <any>{
       getEstimateSystemSetup() {
-        return <any>of([{ measurementSystem: "mes1" }, { measurementSystem: "mes2" }]);
+        return <any>of([{ measurementSystem: 'mes1' }, { measurementSystem: 'mes2' }]);
       }
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translateObject() { return <any>{ saveSystem: "Save system" } }
-    }
+      translateObject() {
+        return <any>{ saveSystem: 'Save system' };
+      }
+    };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule, TranslocoTestingModule],
-      declarations: [
-        SystemselectorComponent,
-        MockComponent(NgSelectComponent)
+      imports: [
+        HttpClientTestingModule,
+        FormsModule,
+        ReactiveFormsModule,
+        RouterTestingModule,
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule
       ],
+      declarations: [SystemselectorComponent, MockComponent(NgSelectComponent)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: StateService, useValue: contentDataStateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ItemService, useValue: itemServiceStub },
+        { provide: PicklistService, useValue: picklistServiceStub },
         { provide: MepFeatureConfigService, useValue: {} }
       ]
     }).compileComponents();
@@ -66,22 +74,24 @@ describe('SystemselectorComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemselectorComponent);
     component = fixture.componentInstance;
-    component.systems = [{
-      id: '123',
-      context: ContextSetting.Estimate,
-      estimateId: null,
-      name: null,
-      color: null,
-      measurementSystem: null,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: null,
-      update: false, // used in app to indicate if this object is in update mode
-      jobItem: false,
-      originalSeedSystemId: null,
-      discriminator: null
-    }]
+    component.systems = [
+      {
+        id: '123',
+        context: ContextSetting.Estimate,
+        estimateId: null,
+        name: null,
+        color: null,
+        measurementSystem: null,
+        createdDate: null,
+        modifiedDate: null,
+        delete: false,
+        pickLists: null,
+        update: false, // used in app to indicate if this object is in update mode
+        jobItem: false,
+        originalSeedSystemId: null,
+        discriminator: null
+      }
+    ];
     fixture.detectChanges();
   });
 
@@ -102,48 +112,44 @@ describe('SystemselectorComponent', () => {
   describe('ngOnInit', () => {
     it('should set the defaultMeasurementSystem to the first measurment system on the getEstimateSetup List', () => {
       component.ngOnInit();
-      expect(component.defaultMeasurementSystem).toEqual("mes1");
+      expect(component.defaultMeasurementSystem).toEqual('mes1');
     });
 
     it('should set systems to the result of getEstimateSystemSetup', () => {
-
       const emissions = [];
       component.systems$.subscribe(v => emissions.push(v));
       fixture.detectChanges();
 
-      expect(emissions).toEqual([[{ measurementSystem: "mes1" }, { measurementSystem: "mes2" }]]);
+      expect(emissions).toEqual([[{ measurementSystem: 'mes1' }, { measurementSystem: 'mes2' }]]);
     });
 
     it('should set systems to the result of getEstimateSystemSetup', () => {
-
       const emissions = [];
       component.systems$.subscribe(v => emissions.push(v));
       fixture.detectChanges();
 
-      expect(emissions).toEqual([[{ measurementSystem: "mes1" }, { measurementSystem: "mes2" }]]);
+      expect(emissions).toEqual([[{ measurementSystem: 'mes1' }, { measurementSystem: 'mes2' }]]);
     });
   });
 
   it('should set system name on search', () => {
-    const changeArgs = { "term": "cookies", "items": {} }
+    const changeArgs = { term: 'cookies', items: {} };
     component.onSearch(changeArgs);
     fixture.detectChanges();
     expect(component.newSystemName).toEqual('cookies');
   });
 
   describe('onAddNewItem', () => {
-
     it('emit systemSelected', () => {
       let called = false;
       component.newSystem = { name: 'cookies' };
-      component.form = <any>{ instance: { resetValues() { } } };
+      component.form = <any>{ instance: { resetValues() {} } };
 
       component.systemSelected.subscribe(x => {
         called = true;
         expect(called).toBe(true);
       });
-      component.onAddNewItem("System Name");
-
+      component.onAddNewItem('System Name');
     });
 
     it('should set the discriminator to US based on the feature flag for a new system created', () => {
@@ -152,11 +158,11 @@ describe('SystemselectorComponent', () => {
       stateService.isCHLicense$ = of(false);
       component.newSystem = { name: 'system discriminator' };
 
-      component.form = <any>{ instance: { resetValues() { } } };
+      component.form = <any>{ instance: { resetValues() {} } };
 
-      const spyEmit = spyOn(component.systemSelected, 'emit')
+      const spyEmit = spyOn(component.systemSelected, 'emit');
 
-      component.onAddNewItem("System Name");
+      component.onAddNewItem('System Name');
 
       expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
     });
@@ -167,11 +173,11 @@ describe('SystemselectorComponent', () => {
       stateService.isCHLicense$ = of(false);
       component.newSystem = { name: 'system discriminator' };
 
-      component.form = <any>{ instance: { resetValues() { } } };
+      component.form = <any>{ instance: { resetValues() {} } };
 
-      const spyEmit = spyOn(component.systemSelected, 'emit')
+      const spyEmit = spyOn(component.systemSelected, 'emit');
 
-      component.onAddNewItem("System Name");
+      component.onAddNewItem('System Name');
 
       expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
     });
@@ -182,16 +188,13 @@ describe('SystemselectorComponent', () => {
       stateService.isCHLicense$ = of(true);
       component.newSystem = { name: 'system discriminator' };
 
-      component.form = <any>{ instance: { resetValues() { } } };
+      component.form = <any>{ instance: { resetValues() {} } };
 
-      const spyEmit = spyOn(component.systemSelected, 'emit')
+      const spyEmit = spyOn(component.systemSelected, 'emit');
 
-      component.onAddNewItem("System Name");
+      component.onAddNewItem('System Name');
 
       expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.CH }));
     });
   });
-
-
-
 });

@@ -1,10 +1,10 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-systemhost',
@@ -28,7 +28,7 @@ export class SystemhostComponent implements OnInit {
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
 
-  constructor(private route: ActivatedRoute, public sanitizer: DomSanitizer, private translocoService: TranslocoService) {
+  constructor(public sanitizer: DomSanitizer, private translocoService: TranslocoService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
 

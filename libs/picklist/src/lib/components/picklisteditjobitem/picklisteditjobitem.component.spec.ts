@@ -2,8 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PicklisteditjobitemComponent } from './picklisteditjobitem.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { PickListSetupViewModel } from '@hcworkspace/persist';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('PicklisteditjobitemComponent', () => {
   let component: PicklisteditjobitemComponent;

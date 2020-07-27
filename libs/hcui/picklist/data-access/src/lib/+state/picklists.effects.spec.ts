@@ -16,13 +16,12 @@ import {
   LoadPicklistsForTenant,
   PicklistsLoadedForTenant
 } from './picklists.actions';
-import { ItemService } from '../../item/services/item.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CreateJobItemModel, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { TicksheetService } from '../../services/ticksheet.service';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { PicklistsFacade } from './picklists.facade';
+import { PicklistService } from '../services/picklist.service';
 
 describe('PicklistsEffects', () => {
   let actions$: Observable<any>;
@@ -30,11 +29,9 @@ describe('PicklistsEffects', () => {
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any {}
   };
-  const itemServiceStub: ItemService = <any>{
+  const picklistServiceStub: PicklistService = <any>{
     getEstimateSystemSetupForEstimate(id: string) {},
-    getEstimateTenantSetup(id: string, industry?: DiscriminatorIndustry) {}
-  };
-  const ticksheetServiceStub: TicksheetService = <any>{
+    getEstimateTenantSetup(id: string, industry?: DiscriminatorIndustry) {},
     addCustomItem(item: CreateJobItemModel) {}
   };
   const initialState = {
@@ -54,9 +51,8 @@ describe('PicklistsEffects', () => {
       providers: [
         PicklistsEffects,
         DataPersistence,
-        { provide: ItemService, useFactory: () => itemServiceStub },
+        { provide: PicklistService, useFactory: () => picklistServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: TicksheetService, useFactory: () => ticksheetServiceStub },
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
         { provide: PicklistsFacade, useFactory: () => pickListsFacade },
         provideMockStore({ initialState }),
@@ -72,8 +68,8 @@ describe('PicklistsEffects', () => {
       const pickListData = [<any>{ id: 'pick1111' }];
       const loadResponse = cold('a', { a: pickListData });
 
-      const itemService = TestBed.get(ItemService);
-      spyOn(itemService, 'getEstimateSystemSetupForEstimate').and.returnValue(loadResponse);
+      const picklistService = TestBed.get(PicklistService);
+      spyOn(picklistService, 'getEstimateSystemSetupForEstimate').and.returnValue(loadResponse);
 
       actions$ = hot('-a', { a: new LoadPicklists() });
       expect(subject.loadPicklists$).toBeObservable(hot('-a', { a: new PicklistsLoaded(pickListData) }));
@@ -85,8 +81,8 @@ describe('PicklistsEffects', () => {
       const pickListData = [<any>{ id: 'pick1111' }];
       const loadResponse = cold('a', { a: pickListData });
 
-      const itemService = TestBed.get(ItemService);
-      spyOn(itemService, 'getEstimateTenantSetup').and.returnValue(loadResponse);
+      const picklistService = TestBed.get(PicklistService);
+      spyOn(picklistService, 'getEstimateTenantSetup').and.returnValue(loadResponse);
 
       actions$ = hot('-a', { a: new LoadPicklistsForTenant() });
       expect(subject.loadPicklistsForTenant$).toBeObservable(hot('-a', { a: new PicklistsLoadedForTenant(pickListData) }));
@@ -101,8 +97,8 @@ describe('PicklistsEffects', () => {
       };
       actions$ = of(new CreateNewJobItem(payload));
 
-      const tickSheetService = TestBed.get(TicksheetService);
-      const serviceSpy = spyOn(tickSheetService, 'addCustomItem').and.returnValue(of(payload.fittingEntryId));
+      const picklistService = TestBed.get(PicklistService);
+      const serviceSpy = spyOn(picklistService, 'addCustomItem').and.returnValue(of(payload.fittingEntryId));
 
       let resultData: any = null;
       subject.createNewJobItem$.subscribe(d => (resultData = d));
@@ -114,9 +110,9 @@ describe('PicklistsEffects', () => {
     it('should emit a CreateNewItemError when an error happened', () => {
       actions$ = hot('a', { a: new CreateNewJobItem(<any>{}) });
 
-      const tickSheetService = TestBed.get(TicksheetService);
+      const picklistService = TestBed.get(PicklistService);
       const error = 'There was a server error!';
-      spyOn(tickSheetService, 'addCustomItem').and.returnValue(cold('#', {}, error));
+      spyOn(picklistService, 'addCustomItem').and.returnValue(cold('#', {}, error));
       expect(subject.createNewJobItem$).toBeObservable(hot('a', { a: new CreateNewItemError(error) }));
     });
   });

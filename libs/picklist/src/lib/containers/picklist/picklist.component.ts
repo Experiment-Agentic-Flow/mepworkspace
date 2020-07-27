@@ -1,17 +1,15 @@
-import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { Router } from '@angular/router';
-import { Region } from '@hcworkspace/data-models/estimate-models';
-import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { ColorSelectorService } from '@hcworkspace/share';
 
 @Component({
   selector: 'mep-picklist',
@@ -22,7 +20,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
-  creating$ =  this.picklistFacade.creating$;
+  creating$ = this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
   nextLocation$: Observable<string[]>;
@@ -33,9 +31,15 @@ export class PicklistComponent implements OnInit, OnDestroy {
   selectedScheduleItems: PickListSetupViewModel[];
   selectedEstimate: EstimateViewModel;
 
-  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
-    private scheduleItemsFacade: ScheduleItemsFacade, private estimateFacade: EstimatesFacade, private appSettingsFacade: ApplicationSettingsFacade) {
-
+  constructor(
+    private picklistFacade: PicklistsFacade,
+    navService: PicklistNavigationService,
+    public router: Router,
+    private colorSelectorService: ColorSelectorService,
+    private scheduleItemsFacade: ScheduleItemsFacade,
+    private estimateFacade: EstimatesFacade,
+    private appSettingsFacade: ApplicationSettingsFacade
+  ) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
     );
@@ -43,22 +47,20 @@ export class PicklistComponent implements OnInit, OnDestroy {
     const hasFinishedDeleting$ = this.picklistFacade.allPicklists$.pipe(
       distinctUntilChanged((previous, latest) => latest.length === previous.length),
       mapTo(true)
-    )
+    );
 
     const hasFinishedCreating$ = this.creating$.pipe(
       distinctUntilChanged(),
-      map(creating => !creating),
+      map(creating => !creating)
     );
-    const hasUserCancelled$ = this.picklistFacade.isModifyingSystem$.pipe(
-      map(modifying => !modifying)
-    );
+    const hasUserCancelled$ = this.picklistFacade.isModifyingSystem$.pipe(map(modifying => !modifying));
 
-    scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => this.selectedScheduleItems = x);
+    scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => (this.selectedScheduleItems = x));
 
     this.canAddNewSystem$ = merge(hasFinishedDeleting$, hasFinishedCreating$, hasUserCancelled$);
 
-    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
-      this.isRegionUSCA = companySettings.region == 'US' || companySettings.region == 'CA';
+    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe(companySettings => {
+      this.isRegionUSCA = companySettings.region === 'US' || companySettings.region === 'CA';
     });
   }
 
@@ -76,13 +78,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
       this.tenantPicklistsForEstimateCopy = [...y];
     });
 
-    this.scheduleItemsFacade.unassignedScheduleItems$.pipe(takeWhile( () => this.alive)).subscribe(list => {
+    this.scheduleItemsFacade.unassignedScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe(list => {
       this.hasUnassignedScheduleItems = list.length > 0 ? true : false;
     });
 
-    this.estimateFacade.selectedEstimates$.pipe(takeWhile( () => this.alive)).subscribe(estimate => {
+    this.estimateFacade.selectedEstimates$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
       this.selectedEstimate = estimate;
-    })
+    });
   }
 
   addSystem() {
@@ -100,7 +102,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.setIsModifyingSystem(true);
     this.onSaveSystem(system);
   }
-
 
   onSaveNewSystem(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
@@ -123,13 +124,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   isValid = (systemName: string, id: string) => {
     return this.isSystemNameValid(systemName, id);
-  }
+  };
 
   nextAvailableColor = () => {
     return this.getNextAvailableColor();
-  }
+  };
 
-  getUsedColors(){
+  getUsedColors() {
     const usedColors = new Array<string>();
 
     this.systemSetupViewModelsForEstimateCopy.forEach(system => {
@@ -138,12 +139,14 @@ export class PicklistComponent implements OnInit, OnDestroy {
     return usedColors;
   }
 
-  getNextAvailableColor(){
+  getNextAvailableColor() {
     return this.colorSelectorService.getNextAvailableColor(this.getUsedColors());
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
-    const selectedSystem = this.systemSetupViewModelsForEstimateCopy.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
+    const selectedSystem = this.systemSetupViewModelsForEstimateCopy.find(
+      p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id
+    );
     if (selectedSystem !== undefined) {
       return false;
     }
@@ -157,9 +160,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimateCopy);
   }
 
-  onUpdating(isUpdate: boolean) { // onUpdate is getting called with false when cancelled..
+  onUpdating(isUpdate: boolean) {
+    // onUpdate is getting called with false when cancelled..
     if (this.newSystemAddVisible) {
-      this.systemSetupViewModelsForEstimateCopy.forEach(x => x.update = false);
+      this.systemSetupViewModelsForEstimateCopy.forEach(x => (x.update = false));
     }
     this.picklistFacade.setIsModifyingSystem(isUpdate);
   }
@@ -170,10 +174,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimateCopy);
   }
 
-  removeDroppedScheduleItems() {
-
-
-  }
+  removeDroppedScheduleItems() {}
 
   ngOnDestroy() {
     this.picklistFacade.setIsModifyingSystem(false);

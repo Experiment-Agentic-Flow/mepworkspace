@@ -1,5 +1,5 @@
-import { PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-picklistedit',

@@ -16,12 +16,6 @@ import { PicklisteditjobitemComponent } from './components/picklisteditjobitem/p
 import { ShareModule } from '@hcworkspace/share';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import {
-  PICKLISTS_FEATURE_KEY,
-  initialPicklistState,
-  picklistsReducer
-} from '@hcworkspace/persist';
-import { PicklistsEffects, PicklistsFacade } from '@hcworkspace/persist';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -40,13 +34,10 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     NgSelectModule,
     FormsModule,
     ShareModule,
-    StoreModule.forFeature(PICKLISTS_FEATURE_KEY, picklistsReducer, { initialState: initialPicklistState }),
-    EffectsModule.forFeature([PicklistsEffects]),
     TranslocoModule,
     DragDropModule
   ],
   declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent, AssignScheduleComponent],
-  providers: [PicklistsFacade]  ,
   exports: [AssignScheduleComponent]
 })
 export class PicklistModule {}

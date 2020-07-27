@@ -1,64 +1,16 @@
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
-import { PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView, Discriminator } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView } from '@hcworkspace/data-models/estimate-models';
+import { SystemSetupViewModel, PickListSetupViewModel } from '../models/picklist.model';
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 
-/**
- * Interface for the 'Picklists' data used in
- *  - PicklistsState, and
- *  - picklistsReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-
-export interface SystemSetupPayload {
-  estimateId: string;
-  context: ContextSetting;
-  systems: SystemSetupViewModel[];
-  discriminator?: Discriminator;
-}
-
-export interface SystemSetupViewModel {
-  id: string;
-  context: ContextSetting;
-  estimateId: string;
-  name: string;
-  color: string;
-  createdDate: Date | string | null;
-  modifiedDate: Date | string | null;
-  delete: boolean;
-  pickLists: PickListSetupViewModel[];
-  update: boolean; // used in app to indicate if this object is in update mode
-  jobItem: boolean;
-  measurementSystem: MeasurementSystem;
-  originalSeedSystemId: string;
-  discriminator: Discriminator;
-}
-
-export interface PickListSetupViewModel {
-  id: string;
-  context: ContextSetting;
-  name: string;
-  used: boolean;
-  imageBase64: string;
-  estimateId: string;
-  tid: string;
-  createdDate: Date | string | null;
-  modifiedDate: Date | string | null;
-  jobItem: boolean;
-  discriminator: Discriminator;
-}
-
 export interface PicklistsState {
-  list: SystemSetupViewModel[]; // list of Picklists; analogous to a sql normalized table
-  selectedId?: string | number; // which Picklists record has been selected
-  loaded: boolean; // has the Picklists list been loaded
+  list: SystemSetupViewModel[];
+  selectedId?: string | number;
+  loaded: boolean; 
   listPicklistForTenant: PickListSetupViewModel[];
-  loadedPicklistForTenant: boolean; //has the Picklists for tenant been loaded
-  error?: any; // last none error (if any)
+  loadedPicklistForTenant: boolean;
+  error?: any; 
   listFlatSystems: FlatSystemsView[];
   loadedFlatSystems: boolean;
   takeoffPicklistId: string;
@@ -70,8 +22,8 @@ export interface PicklistsState {
   takeoffItemPricing: PricingViewModel;
   creating: boolean;
   customItemId: string;
-  isCreatingJobItem: boolean; //for spinner
-  isGettingPricing: boolean; //for spinner
+  isCreatingJobItem: boolean;
+  isGettingPricing: boolean;
 
 }
 
@@ -186,7 +138,6 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
         selectedTakeoffItemId: action.payload,
         selectedItemSizes: target.sizes,
         isCreatingJobItem: false
-        // customItemId: null
       };
       break;
     }

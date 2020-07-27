@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { ItemService } from '@hcworkspace/persist';
 import { SearchResultsViewModel, ContentDataService, DataFilter } from '@hcworkspace/content-data';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
@@ -8,6 +7,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { LogsFacade } from '@hcworkspace/logger';
 import { takeWhile } from 'rxjs/operators';
 import { ManufacturerViewModel, SystemViewModel, PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-search-item',
@@ -40,7 +40,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent, { static: true }) searchBDForm: DxFormComponent;
 
-  constructor(private contentDataService: ContentDataService, private picklistService: ItemService,
+  constructor(private contentDataService: ContentDataService, private picklistService: PicklistService,
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
@@ -49,7 +49,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
 
   //need to know the selectedpicklistid even when it's new and we don't have the id yet back from mongo
   initSystemUpdate() {
-    this.picklistService.onPicklistToUpdate.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.picklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
       }
@@ -84,7 +84,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     this.partUniqueModel = { fittingEntryIdVal: this.fittingEntryId, selectedPicklistId: this.selectedPicklist.id };
     this.BDPartUniqueEmit.emit(this.partUniqueModel);
 
-    this.picklistService.onPartUnique.pipe(takeWhile(() => this.alive)).subscribe(part => {
+    this.picklistService.partUnique$.pipe(takeWhile(() => this.alive)).subscribe(part => {
       this.resultPartUnique = part;
     });
     if (!this.resultPartUnique) {

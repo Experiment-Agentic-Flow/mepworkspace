@@ -1,5 +1,4 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
-import { ItemService } from '@hcworkspace/persist';
 import { PickListViewModel, ManufacturerViewModel, SystemViewModel, Hardware} from '@hcworkspace/data-models/estimate-models';
 import { AddPartModel } from '../../model/addPart.model';
 import { DxFormComponent } from 'devextreme-angular';
@@ -7,6 +6,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-manage-parts',
@@ -47,7 +47,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
   partsDataSource: DataSource;
   allowReorder: true;
    
-  constructor(private picklistService: ItemService, public sanitizer: DomSanitizer) {
+  constructor(private picklistService: PicklistService, public sanitizer: DomSanitizer) {
     this.initSystemUpdate = this.initSystemUpdate.bind(this);
     this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);
   }
@@ -75,7 +75,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
 
   initSystemUpdate() {
     //beh subject that wakes up when picklist is updated
-    this.picklistService.onPicklistToUpdate.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.picklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
         this.setDataSource();
@@ -104,7 +104,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
 
   //beh subject that wakes up when picklist is deleted
   initPicklistDeleted() {
-    this.picklistService.onPicklistToDelete.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.picklistService.picklistToDelete$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = null;
         this.setDataSource();
@@ -126,7 +126,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.selectedPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
-    this.picklistService.onPicklistNameUnique.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.picklistService.picklistNameUnique$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       result = picklist;
       e.isValid = result;
     });

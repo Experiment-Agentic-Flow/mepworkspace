@@ -7,10 +7,11 @@ import { MockComponent } from 'ng-mocks';
 import { ManagePicklistComponent } from '../manage-picklist/manage-picklist.component';
 import { ManagePartsComponent } from '../manage-parts/manage-parts.component';
 import { Directive, Input } from '@angular/core';
-import { ItemService, PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { PickListViewModel, ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('PicklistPartsComponent', () => {
 
@@ -22,24 +23,24 @@ describe('PicklistPartsComponent', () => {
   let component: PicklistPartComponent;
   let fixture: ComponentFixture<PicklistPartComponent>;
   let storeStub: Store<any>;
-  let itemStub: ItemService;
+  let picklistServiceStub: PicklistService;
   beforeEach(async(() => {
 
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-    itemStub = <any> {
+    picklistServiceStub = <any> {
       saveSeedSystems(e) {},
       publishPicklists(e) {},
       saveSeedPicklists(e) {},
       discardDirtyPicklists(e) {},
       getFittingDetail(e) {},
-      partCheckUnique(e) {},
-      picklistNameCheckUnique(e) {},
-      picklistSentToUpdate(e) {},
-      allPicklistsSentToUpdate(e) {},
-      picklistSentToDelete(e) {},
-      systemsSentToUpdate(e) {},
-      partsCheckReordered(e) {},
-      picklistsCheckReordered(e) {},
+      setPartIsUnique(e) {},
+      setPicklistNameIsUnique(e) {},
+      updatePicklist(e) {},
+      updateAllPicklists(e) {},
+      deletePicklist(e) {},
+      updateSystems(e) {},
+      setPartsIsReordered(e) {},
+      setPicklistsIsReordered(e) {},
     };
     TestBed.configureTestingModule({
       imports: [
@@ -51,7 +52,7 @@ describe('PicklistPartsComponent', () => {
         providers: [
           { provide: Store, useFactory: () => storeStub },
           { provide: PersistConfigService, useValue: {}},
-          { provide: ItemService, useFactory: () => itemStub}
+          { provide: PicklistService, useFactory: () => picklistServiceStub}
         ]
     })
     .compileComponents();

@@ -13,7 +13,16 @@ import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature'
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { PersistModule, customerReducer, licenseReducer, initialStateLicense, initialStateCust, LicenseEffects, CustomerEffects, StateService as PersistStateServiceInterface } from '@hcworkspace/persist';
+import {
+  PersistModule,
+  customerReducer,
+  licenseReducer,
+  initialStateLicense,
+  initialStateCust,
+  LicenseEffects,
+  CustomerEffects,
+  StateService as PersistStateServiceInterface
+} from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -58,7 +67,7 @@ import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
+import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
@@ -97,6 +106,8 @@ import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
+import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
+import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -111,9 +122,9 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService},
-    { provide: MepLicenseApi, useExisting: MepLicenseApiService},
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+    { provide: MepAuthApi, useExisting: MepAuthApiService },
+    { provide: MepLicenseApi, useExisting: MepLicenseApiService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
@@ -158,18 +169,16 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
     IpaddressModule.forRoot(ipAddressConfig),
-    StoreModule.forRoot(
-      reducers,
-      {
-        metaReducers,
-        runtimeChecks: {
-          strictStateImmutability: false,
-          strictActionImmutability: false,
-          strictStateSerializability: false,
-          strictActionSerializability: false
-        }
+    HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
+    StoreModule.forRoot(reducers, {
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false
       }
-    ),
+    }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
     EffectsModule.forFeature([CustomerEffects]),
@@ -186,12 +195,14 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DragDropModule,
-    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig)
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
   constructor() {
-    wijmo.setLicenseKey("Trimble,localhost|dev-hcui.trimbleplatform.ninja|stg-hcui.trimbleplatform.ninja|truest.trimble.com,315594328195337#B0xd6Mh56MTBjekdkc9YVR8I7YndlR55kNrcDOt3ydBNjeHhDVjJmZNdFbLV6SxRlRVRXRvwEcQVWQEZFNPNjeNNENnBzTsZnMTN6b9k7KJh5U7F6MFJnRvZFaptSVBRUVPl6SsJTcNZzUvUVQx5UVvYVSzdWQ6dUZ7oUbIp6UTNWR4VVVwZ6LrYnVKJjW7B5TaZVY7d7awAlbat4RZJVSPVjUKRlbnN5c9UTY9EzUYZFSzlVTrNkQOhXUU5kWrN7UBBVW82mYzEHSHJURwQHcnhFMYJ4YttUO8k7UW5kTodkYlJUSS34Krt4aygETEF6ZCdlM4M6QUZVZuVndwVTOwc4aYF5LklFdNlTawx6NyIkSUhmI0IyUiwiI5IkQFVTNzMjI0ICSiwSO7YTOzgzNyAjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICMxATN4ADIzIDNwAjMwIjI0ICdyNkIsISbvNmLlxmYtlmc49CdzVWdyRHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjhWLnR7csEmaulmbu4mcvZGdhxGclxmYtlmc49Sa5NGatYXZkxCdz3GasF6YvxmI0IyctRkIsISZsJWbpJHViojIh94QiwiI7MzM5kTM8IzM4kTN5EzMiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zZFlmWzMXcHFEbzYjYt3kZYJna7YXQXlXO4kkZmJURtRHa4h5Vkh5d7o7ZslkcwgWQ9ITVpZlTHpGdut6bJVEc3dAQ");
+    wijmo.setLicenseKey(
+      'Trimble,localhost|dev-hcui.trimbleplatform.ninja|stg-hcui.trimbleplatform.ninja|truest.trimble.com,315594328195337#B0xd6Mh56MTBjekdkc9YVR8I7YndlR55kNrcDOt3ydBNjeHhDVjJmZNdFbLV6SxRlRVRXRvwEcQVWQEZFNPNjeNNENnBzTsZnMTN6b9k7KJh5U7F6MFJnRvZFaptSVBRUVPl6SsJTcNZzUvUVQx5UVvYVSzdWQ6dUZ7oUbIp6UTNWR4VVVwZ6LrYnVKJjW7B5TaZVY7d7awAlbat4RZJVSPVjUKRlbnN5c9UTY9EzUYZFSzlVTrNkQOhXUU5kWrN7UBBVW82mYzEHSHJURwQHcnhFMYJ4YttUO8k7UW5kTodkYlJUSS34Krt4aygETEF6ZCdlM4M6QUZVZuVndwVTOwc4aYF5LklFdNlTawx6NyIkSUhmI0IyUiwiI5IkQFVTNzMjI0ICSiwSO7YTOzgzNyAjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICMxATN4ADIzIDNwAjMwIjI0ICdyNkIsISbvNmLlxmYtlmc49CdzVWdyRHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjhWLnR7csEmaulmbu4mcvZGdhxGclxmYtlmc49Sa5NGatYXZkxCdz3GasF6YvxmI0IyctRkIsISZsJWbpJHViojIh94QiwiI7MzM5kTM8IzM4kTN5EzMiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zZFlmWzMXcHFEbzYjYt3kZYJna7YXQXlXO4kkZmJURtRHa4h5Vkh5d7o7ZslkcwgWQ9ITVpZlTHpGdut6bJVEc3dAQ'
+    );
   }
 }

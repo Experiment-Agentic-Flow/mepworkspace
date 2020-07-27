@@ -3,7 +3,6 @@ import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { PicklistsFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade, SearchItemComponent } from '@hcworkspace/content-data';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
@@ -39,6 +38,7 @@ import { NewSizeComponent } from '../new-size/new-size.component';
 import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { BusyDirective } from '@hcworkspace/utils-common';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [

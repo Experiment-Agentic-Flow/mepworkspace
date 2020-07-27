@@ -1,18 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
-import { Observable } from 'rxjs';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { PickListViewModel } from 'libs/schedule-items/src/lib/models/picklist.model';
-import { DxCheckBoxComponent } from 'devextreme-angular';
-import { async } from '@angular/core/testing';
 import { takeWhile } from 'rxjs/operators';
-import { PicklistsFacade } from '@hcworkspace/persist';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-assign-schedule',
   templateUrl: './assign-schedule.component.html',
   styleUrls: ['./assign-schedule.component.scss']
 })
-export class AssignScheduleComponent implements OnInit {
+export class AssignScheduleComponent implements OnInit, OnDestroy {
 
   unassignedScheduleItems: PickListViewModel[];
   selectedScheduleItems: PickListViewModel[];
@@ -45,11 +42,11 @@ export class AssignScheduleComponent implements OnInit {
   selectScheduleItemClick(event, item: PickListViewModel) {
     if(!event.event) return; // Break if this was not triggered by click
 
-    var indexOfItem = -1;// = this.selectedScheduleItems.indexOf(item);
+    let indexOfItem = -1;// = this.selectedScheduleItems.indexOf(item);
     
     // Loop and find index of this item
-    for(var i = 0; i < this.selectedScheduleItems.length; i++) {
-      if(this.selectedScheduleItems[i].id == item.id) {
+    for(let i = 0; i < this.selectedScheduleItems.length; i++) {
+      if(this.selectedScheduleItems[i].id === item.id) {
         indexOfItem = i;
         i = this.selectedScheduleItems.length;
       }

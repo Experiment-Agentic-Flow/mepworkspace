@@ -1,10 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { PicklistsFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { NewJobItemViewModel, NewJobItemViewModelCopy } from '@hcworkspace/data-models/estimate-models';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-job-item',

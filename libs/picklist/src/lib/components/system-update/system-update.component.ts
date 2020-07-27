@@ -1,9 +1,9 @@
-import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-system-update',
@@ -28,7 +28,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
   initialModel: SystemSetupViewModel;
-  numAdded: number = 0;
+  numAdded = 0;
   invalidValidationGroup = null;
   isCancelInProgress = false; // ensure save button not available until cancel operation completes
 
