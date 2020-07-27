@@ -183,6 +183,7 @@ export class EstimateGridPage {
   selectedSortGroupByFieldLabels = element.all(by.css("div[id='selectedFieldlabel'] div span"));
   confirmDeleteDescription = element.all(by.css('div[id="view-popup-paras"] span')).first();
   doYouWantToReplacePrompt = element(by.className('centerVertical pl-2'));
+  yesCheckbox = element(by.id('yes'));
   deleteViewOption = element(by.id('delete'));
   viewNameTextInputLabel = element(by.id('view-popup-inputLabel'));
   viewTypeTextInputLabel = element(by.id('view-popup-combo-labelLabel'));
@@ -336,10 +337,6 @@ export class EstimateGridPage {
     return await this.viewTypeComboboxViewPopup.isEnabled();
   }
 
-  public async clickViewModalCancelButton() {
-    await this.modalCancelButton.click();
-  }
-
   public async getViewModalErrorString(): Promise<string> {
     return await this.viewPopupTextInputError.getText();
   }
@@ -363,6 +360,21 @@ export class EstimateGridPage {
     } catch (error) {}
   }
 
+  public async isYesCheckboxSelected(): Promise<boolean> {
+    const result = await this.yesCheckbox.getAttribute('class');
+
+    if (result === 'mx-2 ng-valid ng-dirty ng-touched') {
+      return true;
+    }
+    else {
+      return false;
+    }
+  }
+
+  public async clickYesCheckbox() {
+    await this.yesCheckbox.click();
+  }
+
   public async clickSaveOptionFromManageViews() {
     try {
       const result = await this.saveOption.isPresent();
@@ -377,8 +389,6 @@ export class EstimateGridPage {
       }
     } catch (error) {}
   }
-
-  public async;
 
   public async clickViewPopupInputText() {
     await this.viewPopupInput.click();
@@ -437,8 +447,6 @@ export class EstimateGridPage {
         await this.editViewName(viewName);
         await this.clickViewPopupOkButton();
         await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
-        await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
-        await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
       }
     } catch (error) {}
   }
@@ -448,8 +456,6 @@ export class EstimateGridPage {
     await this.editViewName(viewName);
     await this.clickViewPopupOkButton();
     await browserWaitUntilStalenessOf(this.editedTag, EstimateGridPage.timeout);
-    await waitForTextToBePresentInElement(this.snackbar, jsonEstimateGridData.snackbarText.viewUpdate);
-    await browserWaitUntilStalenessOf(this.snackbar, EstimateGridPage.timeout);
   }
 
   public async clickDeleteViewOption() {
@@ -2839,7 +2845,7 @@ export class EstimateGridPage {
     } catch (error) {}
   }
 
-  public async clickDeleteCurrentViewModalCancelButton() {
+  public async clickViewModalCancelButton() {
     try {
       const result = await this.modalCancelButton.isDisplayed();
 
