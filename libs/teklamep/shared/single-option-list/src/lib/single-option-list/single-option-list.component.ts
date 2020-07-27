@@ -10,7 +10,10 @@ export class SingleOptionListComponent implements OnInit {
   @Input() objects: [];
   @Input() properties: string[];
   selectedProperty: string[];
-  selectedIndex: undefined;
+
+  selectedIndex: number;
+  preselectedIndex = -1;
+  preselectedBool = false;
 
   constructor() {}
 
@@ -20,8 +23,52 @@ export class SingleOptionListComponent implements OnInit {
     return i === this.selectedIndex ? true : false;
   }
 
-  onSelect(property, i): void {
-    this.selectedIndex = this.selectedIndex === i ? undefined : i;
-    this.selectedProperty = property;
+  isPreselected(i): boolean {
+    return this.preselectedBool && this.preselectedIndex === i ? true : false;
+  }
+
+  onSelect(i): void {
+    if (this.selectedIndex === i) {
+      this.selectedIndex = undefined;
+    } else {
+      this.selectedIndex = i;
+      this.preselectedIndex = i;
+    }
+  }
+
+  onKeyDown(event: any) {
+    switch (event.key) {
+      case 'ArrowDown':
+        if (this.preselectedIndex < this.objects.length - 1) {
+          this.preselectedIndex++;
+          this.preselectedBool = true;
+        }
+        break;
+      case 'ArrowUp':
+        if (this.preselectedIndex > -1) {
+          this.preselectedIndex--;
+          this.preselectedBool = true;
+        }
+        break;
+      case 'Enter':
+        this.selectedIndex = this.preselectedIndex;
+        break;
+      case 'Tab':
+        {
+          this.preselectedBool = false;
+          this.preselectedIndex = -1;
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  onFocusLost(event: any) {
+    this.preselectedBool = false;
+    this.preselectedIndex = -1;
+    if (this.selectedIndex !== undefined) {
+      this.preselectedIndex = this.selectedIndex;
+    }
   }
 }

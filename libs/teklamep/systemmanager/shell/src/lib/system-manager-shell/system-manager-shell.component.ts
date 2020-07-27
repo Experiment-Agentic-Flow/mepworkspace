@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SystemManagerRecieveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
+import * as Lists from './lists.json';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -9,6 +10,9 @@ import { SystemManagerRequestController } from './system-manager-request.control
   styleUrls: ['./system-manager-shell.component.scss']
 })
 export class SystemManagerShellComponent implements OnInit {
+  public firstlist = Lists.firstlist;
+  public secondlist = Lists.secondlist;
+  public thirdlist = Lists.thirdlist;
   constructor(private controller: SystemManagerRequestController, receiveMessageService: ReceiveMessageHandler) {
     const recieveController = new SystemManagerRecieveController();
     receiveMessageService.registerController(recieveController);
