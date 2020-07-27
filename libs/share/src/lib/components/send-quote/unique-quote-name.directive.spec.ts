@@ -1,9 +1,10 @@
  
-import { VendorQuoteViewModel } from './../../models/priced-item.model';
+import { VendorQuoteViewModel, VendorQuoteView } from './../../models/priced-item.model';
 import { PricedItem } from './../../../../../summary/src/lib/models/priced-item.model';
 import { of, BehaviorSubject } from 'rxjs';
 import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
 import { TakeoffSummaryModel } from '../../models/takeoff-summary.model';
+import { TestBed } from '@angular/core/testing';
 
 describe('UniqueQuoteNameValidatorDirective', () => {
   it('should create an instance', () => {
@@ -67,8 +68,8 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       
       const emits = [];
       subject.validate(<any>{subject: 'test'}).subscribe(x => emits.push(x));
-      subject.alreadyExists = null;
-      expect(emits[0]).toEqual(null);
+
+      expect(emits[0]).toEqual({ uniqueName: true });
     });
 
     it('should complete the stream', () => {
@@ -108,5 +109,34 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
     });
+
+    it('should pass through success if there is an empty vendorQuotes array', () => {
+
+      const takeoffSummaryView = new TakeoffSummaryModel();
+      takeoffSummaryView.id = '123';
+      const piArray = new Array<PricedItem>();
+      const piSingle = new PricedItem();
+      piSingle.vendorQuotes = new Array<VendorQuoteViewModel>();
+
+      piSingle.vendorQuotes.push(undefined);
+      piArray.push(piSingle);
+      takeoffSummaryView.pricedItems = piArray;
+      const source = new BehaviorSubject(takeoffSummaryView);
+      const mockStateService = <any>{ };
+      mockStateService.summary$ = source.asObservable();
+
+      const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+      expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
+    });
+  });
+
+  it('should set alive to false on ngOnDestroy', () => {
+    const mockStateService = <any>{ };
+    const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+
+    subject.alive = true;
+    subject.ngOnDestroy();
+
+    expect(subject.alive).toEqual(false);
   });
 });
