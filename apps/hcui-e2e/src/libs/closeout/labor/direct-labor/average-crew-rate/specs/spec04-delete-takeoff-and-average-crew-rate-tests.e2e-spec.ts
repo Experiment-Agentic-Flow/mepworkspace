@@ -81,13 +81,13 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '1,399.98');
         break;
       case 'UK':
-        expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '4.50');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '227.78');
+        expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '3.00');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '14.65');
         break;
     }
   })
 
-  it('Test02 ensure that total labor cost and project total are correct when foreman is edited', async () => {
+  it('Test02 ensure that total labor cost and project total are correct when cost is edited', async () => {
     switch (browser.params.login.region) {
       case 'US':
         await CloseoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
@@ -102,8 +102,8 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
           [UKGridColumns.Cost],
           ['301.99']);
         await browser.sleep(1000);
-        expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '135.90');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '359.18');
+        expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '90.60');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '102.25');
         break;
     }
   })
