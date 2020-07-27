@@ -26,6 +26,7 @@ export class SystemsPage {
   
 
   public async ClickAddNewSystemButton() {
+    await browser.sleep(5000);
     await this.EventHandler.Click(this.AddNewSystemButton);
   }
 
@@ -34,6 +35,7 @@ export class SystemsPage {
   }
 
   public async ClickAddThisSystemButton() {
+    await browser.sleep(5000);
     await this.EventHandler.Click(this.AddThisSystemButton);
   }
 
