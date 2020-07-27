@@ -220,3 +220,8 @@
     font-weight: 600;
     color: #5E5E5E;
 }
+
+.text-display {
+    padding-top: 3px;
+    white-space: nowrap !important;
+}

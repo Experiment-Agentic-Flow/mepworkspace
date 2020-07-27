@@ -1,8 +1,8 @@
 <div class="center-grid">
+  <div *transloco="let t; read:'closeout'">
     <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled">
-
 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
       </dxo-filter-row>
@@ -10,62 +10,59 @@
       <dxo-scrolling mode="virtual" useNative='false' showScrollbar="false"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
-      <div *transloco="let t; read:'closeout'">
-        <!-- Column Definitions-->
-        <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'">
-          <dxi-validation-rule type="required" message="{{t('laborTab.descriptionRequired')}}"></dxi-validation-rule>
-        </dxi-column>
+      <!--Column Definitions-->
+      <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'">
+        <dxi-validation-rule type="required" message="{{t('laborTab.descriptionRequired')}}"></dxi-validation-rule>
+      </dxi-column>
 
-        <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="numericCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, format: '###0'}">
-          <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-            message="{{t('quantityMessage')}}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{t('quantityRequired')}}"></dxi-validation-rule>
-        </dxi-column>
+      <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="numericCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, format: '###0'}">
+        <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+          message="{{t('quantityMessage')}}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{t('quantityRequired')}}"></dxi-validation-rule>
+      </dxi-column>
 
-        <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="precisionTwoCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'"
-          [setCellValue]="ensureValidCost">
-          <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-          message="{{t('laborTab.costMessage')}}"></dxi-validation-rule>
-        </dxi-column>
+      <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="precisionTwoCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'"
+        [setCellValue]="ensureValidCost">
+        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+        message="{{t('laborTab.costMessage')}}"></dxi-validation-rule>
+      </dxi-column>
 
-        <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'"
-          [setCellValue]="ensureValidBurden">
-          <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-            message="{{t('laborTab.burdenMessage')}}"></dxi-validation-rule>
-        </dxi-column>
+      <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'"
+        [setCellValue]="ensureValidBurden" [visible]="!isUkLicense">
+        <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
+          message="{{t('laborTab.burdenMessage')}}"></dxi-validation-rule>
+      </dxi-column>
 
-        <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'"
-          [setCellValue]="ensureValidFringe">
-          <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-          message="{{t('laborTab.fringeMessage')}}"></dxi-validation-rule>
-        </dxi-column>
+      <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'"
+        [setCellValue]="ensureValidFringe"  [visible]="!isUkLicense && !isChLicense">
+        <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+        message="{{t('laborTab.fringeMessage')}}"></dxi-validation-rule>
+      </dxi-column>
 
-        <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
-          [allowEditing]="false" alignment="right">
-        </dxi-column>
+      <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
+        [allowEditing]="false" alignment="right" [visible]="!isUkLicense">
+      </dxi-column>
 
-
-        <!-- Column Header Templates-->
-        <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
-          {{t('description')}}
-        </div>
-        <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{t('cost')}}
-          ({{currencySymbol$ | async}})</div>
-        <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.fringe')}}
-          ({{currencySymbol$ | async}})</div>
-        <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{'total' | transloco}}
-          ({{currencySymbol$ | async}})</div>
-
-        <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">{{'quantity' | transloco}}</div>
-        <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.burden')}} (%)</div>
+      <!--Column Header Templates-->
+      <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+        {{t('description')}}
       </div>
+      <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{t('cost')}}
+        ({{currencySymbol$ | async}})</div>
+      <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.fringe')}}
+        ({{currencySymbol$ | async}})</div>
+      <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{'total' | transloco}}
+        ({{currencySymbol$ | async}})</div>
 
-      <!-- Cell Templates-->
+      <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">{{'quantity' | transloco}}</div>
+      <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.burden')}} (%)</div>
+ 
+      <!--Cell Templates-->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
@@ -81,7 +78,7 @@
         <div>
           <h6>{{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</h6>
         </div>
-        <!-- doesn't work <div style="font-weight: 900">{{cell.text}}</div>   -->
+        <!-- doesn't work <div style="font-weight: 900">{{cell.text}}</div> -->
       </div>
 
       <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
@@ -95,9 +92,4 @@
       </div>
     </dx-data-grid>
   </div>
-  <!-- <div class="direct-labor-footer">
-    <div class="crew-cost">
-      <div class="crew-cost-title"> Average Cost per Hour</div>
-      <div class="crew-cost-value"> {{(laborAsync | async)?.crewCostPerHour | currency}}</div>
-    </div>
-  </div> -->
+</div>

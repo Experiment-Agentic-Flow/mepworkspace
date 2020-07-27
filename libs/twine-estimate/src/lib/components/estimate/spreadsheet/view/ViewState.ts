@@ -315,10 +315,9 @@ export class ViewState {
         try {
             let previousViewInfo = this._viewInfo;
             
-            let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
-            console.log(`VS.setViewInfo: Sorts/conds match? ${match}`)
             // Fix MEPTW-1824: Force refresh during view switch
             // Dan, please double check when you have time
+            // let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
             /*if (match) {
                 refreshRows = false;
             }*/
@@ -557,6 +556,9 @@ export class ViewState {
 
                 if (whenDone)
                     whenDone(rows);
+                // autoSizeRows is costly and may freeze flexGrid for quite a while
+                // Moreover, all row heights are 38px for now, and will be shorter in the future
+                // this.grid.grid.autoSizeRows(0, rows.length);
             });
         }
         catch (error) {
@@ -644,11 +646,8 @@ export class ViewState {
 
     viewTableRowsChanged(): Promise<Array<ViewRow>> {
         return new Promise((resolve, reject) => {
-            //ViewUtils.setProgress("Building Rows...");
             console.log("viewTableRowsChanged 1");
 
-            //setTimeout(() => {
-            console.log("viewTableRowsChanged 2");
             try {
                 const rows =
                     this._viewTable.createSortedAndGroupedRows(this.sorts,
@@ -662,15 +661,13 @@ export class ViewState {
             } catch (ex) {
                 reject(Error(ex));
             }
-            console.log("viewTableRowsChanged 3");
+            console.log("viewTableRowsChanged 2");
             //ViewUtils.clearProgress();
 
             // in the event the ItemFormatter is doing anything with cell colors or
             // such, we need to invalidate the grid to besure those cells are refreshed
             // using current data
             this.invalidateGrid();
-            //},
-            //50);
         });
     }
 

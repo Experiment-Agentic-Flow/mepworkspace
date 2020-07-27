@@ -18,8 +18,6 @@
     "duplicateEstimate": "Dupliquer les estimations",
     "delete": "Supprimer",
     "edit": "Modifier",
-    "jobName": "Nom du job",
-    "jobNameIsRequired": "Le nom du job est requis",
     "nameUsed": "Celui-ci est utilisé. Entrer un nom d'estimation unique.",
     "estimateID": "ID de l'estimation",
     "idNumberJob": "Numéro d'identification du job (facultatif)",
@@ -144,8 +142,9 @@
       "labor": "Main d'œuvre",
       "total": "Total",
       "loading": "Chargement en cours...",
-      "noData":"Pas de données",
-      "catalogueNumber": "Numéro d'article"
+      "noData": "Pas de données",
+      "catalogueNumber": "Numéro d'article",
+      "pricePer": "Prix par"
     },
     "footer": {
       "summaryLabor": "Résumé Main d'œuvre",
@@ -279,8 +278,6 @@
     "addScheduleItem": "Ajouter un élément de schéma",
     "noItems": "Aucun élément",
     "title": "Ajouter des éléments depuis les schémas",
-    "subtitle1": "Ajoutez à la liste ci-dessous tous les éléments de votre installation, équipement et autres schémas pour les rendre disponibles pendant le lancement.",
-    "subtitle2": "Pour spécifier le type d'élément pour le lancement, entrez un type d'élément descriptif, tel que \"Équipement\" ou \"Appareils de plomberie\". Vous pourrez attribuer ces types d'éléments à des systèmes pour le lancement plus tard.",
     "symbol": "Symbole",
     "description": "Description",
     "itemType": "Type d'élément",
@@ -433,8 +430,8 @@
       "expenses": "Frais",
       "finalTotalMarkup": "Majorations et taxes définitives totales"
     },
-    "grid":{
-      "noData":"Pas de données"
+    "grid": {
+      "noData": "Pas de données"
     }
   },
   "ticksheet": {
@@ -465,7 +462,8 @@
       "totalLabor": "Travail total",
       "discountMultiplier": "Multiplicateur de réduction",
       "netPrice": "Prix net",
-      "sizeRequired": "Veuillez entrer une taille"
+      "sizeRequired": "Veuillez entrer une taille",
+      "pricePer": "Prix par"
     },
     "footer": {
       "takeoffLabor": "Lancement des heures de travail",
@@ -491,9 +489,14 @@
       "createNewSize": "Créer une nouvelle taille",
       "createSize": "Créer une taille",
       "sizeRequired": "La taille est requise"
+    },
+    "contentSearch": {
+    "title": "Voyons si cet élément existe déjà",   
+    "cancelSearch": "Annuler"
     }
   },
   "takeoff": {
+    "takeoffItem": "Éléments de lancement",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer une liste de dessins",
     "addTakeoffText": "Cliquez sur la toile pour ajouter la quantité ou le type d'élément à droite.",
@@ -604,7 +607,7 @@
     "UK": "Royaume-Uni",
     "US": "Etats-Unis",
     "CA": "Canada",
-	"CH": "Suisse",
+    "CH": "Suisse",
     "mechanical": "Mécanique",
     "electrical": "Électrique",
     "regionSelectBoxTitle": "Sélectionner la région",
@@ -644,7 +647,7 @@
     "lists": "Listes",
     "backToEstimates": "Retour aux estimations",
     "itemManager": "Gestionnaire d'éléments",
-	"description": "Description",
+    "description": "Description",
     "material": "Matériel",
     "installType": "Type d'installation",
     "itemType": "Type d'élément",
@@ -668,7 +671,7 @@
     "accept": "Accepter",
     "tosTitle": "Conditions d'utilisation",
     "tosSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
-	  "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
+    "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir l'onglet Demander une nouvelle licence."
   },
   "customer": {
@@ -687,15 +690,28 @@
     "stickyNoteText": "Entrer votre note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "[Ajouter un point]",
+      "createNewItem": "Créer un nouvel élément"
+    }, 
     "defaultComponents": {
       "searchBar": {
-        "searchTextPlaceHolder": "[Tapez ici pour rechercher]",
+        "searchTextPlaceHolder": "Taper ici pour chercher",
         "search": "Chercher",
-        "clear": "Effacer"
+        "clear": "Effacer",
+        "searchTermRequired": "[Le terme de recherche est obligatoire]"
       },
       "searchResults": {
-        "noResultsText": "[Aucun résultat trouvé]"
+        "noResultsText": "Aucun résultat trouvé"
       }
     }
+  },
+  "luckinsProvider": {
+    "catalogueNumber": "Référence catalogue",
+    "description": "Description",
+    "size": "Taille",
+    "finish": "Finition",
+    "price": "Prix",
+    "pricePer": "Prix Par"
   }
 }

@@ -13,7 +13,7 @@ import { ViewState  } from "../spreadsheet/view/ViewState";
 //import { ViewState } from "./ViewState";
 import { EstimateDataSource, EstimateDataSourceParts } from "../spreadsheet/data/EstimateDataSource";
 import { WbsDto as WbsItemDto } from "@hcworkspace/twine-persist";
-import { WbsTypeDto } from "@hcworkspace/twine-persist";
+import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/twine-persist";
 import { CostTypeDto } from "@hcworkspace/twine-persist";
 import { EstimateItemGroupRow } from "../spreadsheet/data/EstimateItem";
 
@@ -149,8 +149,9 @@ export class Transition {
     }
 
     public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
-        if (estimateItems.length == 0)
-            return;    
+        if (estimateItems.length == 0) {
+            return;
+        }
         
         estimate.repairEstimateItemsOrder(estimateItems);
       
@@ -162,14 +163,18 @@ export class Transition {
         }
         
         this.viewStatePreMep.gridDataHasChanged();
+    }
 
-        // infoem the view state.  This will case the new view to be built using the records in the estimate and 
+    refreshGridAfterAddingItems(firstItemId: string) {
+        // inform the view state.  This will case the new view to be built using the records in the estimate and 
         //this.viewStatePreMep.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
-        this.viewStatePreMep.refreshGrid((rows: ViewRow[]) => {
+        this.viewStatePreMep.refreshGrid(() => {
+            // TODO: Delete when done
+            console.log("TR.refreshGridAfterAddingItems callback")
 
             // try to set the focus on the takeoff column of the first row that was added
             // TODO: this needs work
-            let rowIndex = this.viewStatePreMep.viewTable.getRowIndexFromId(estimateItems[0].id);
+            let rowIndex = this.viewStatePreMep.viewTable.getRowIndexFromId(firstItemId);
 
             let colIndex = 0
             for (let ix = 0; ix < this.viewStatePreMep.columns.length; ++ix) {
@@ -181,10 +186,11 @@ export class Transition {
         
             if (rowIndex >= 0 && colIndex >= 0) {
                 this.viewStatePreMep.setSelection(rowIndex, colIndex);
+                // Simulate focus to start editing
+                this.viewStatePreMep.grid.grid.startEditing();
             }
         });
     }
-
 
     set estimate(value: Estimate) {
         this._estimate = value;
@@ -380,15 +386,11 @@ export class Transition {
                         if (wbsHierachy) {
                             wbsType.wbsHierarchyId = wbsHierachy.id;
 
-                            if (wbsHierachy.isOnline) {
-                                wbsTypes.push(wbsType);
-                            }
+                            wbsTypes.push(wbsType);
                         }
                     }
                     else {
-                        if (wbsTypeDto.isOnline) {
-                            wbsTypes.push(wbsType);
-                        }
+                        wbsTypes.push(wbsType);
                     }                
                 });
 

@@ -4,7 +4,7 @@ import { MeplicenseModule } from './meplicense.module';
 describe('MeplicenseModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [MeplicenseModule]
+      imports: [MeplicenseModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
