@@ -73,6 +73,16 @@ describe('Breakdown Factoring', () => {
       );
       await _breakdownFactoringValidation.UpdatedDrawingAndGlobalBreakdownValues();
     });
+
+    it('Switch Drawing to System', async () => {
+      await _breakdownFactoringHelper.SwitchDrawingToSystem(
+        CompanySettingsResources.UnitedStates,
+        CompanySettingsResources.Mechanical,
+        _estimate,
+        SystemsResources.SanitaryVent
+      );
+      await _breakdownFactoringValidation.InitialSystemBreakdownValues();
+    });
   });
 
   describe('Global Factor', () => {
