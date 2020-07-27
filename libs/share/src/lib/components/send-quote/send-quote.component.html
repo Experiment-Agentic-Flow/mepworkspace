@@ -21,17 +21,6 @@ subject, enforcing unuiqueness w/directive-->
         </div>
       </div>
     </div>
-    <!-- <div class="subject-info">
-    <div class="field-label">Quote Subject</div>
-      <input id="subject" type="text" class="t-input" [(ngModel)]="sendQuoteModel.subject" 
-        required maxlength="255" name="subject" #subject="ngModel" [uniqueQuoteName]="this.subject"
-          placeholder="subject for vendor quote request email"/>
-        <div class="t-input-error-message" *ngIf="subject.errors?.uniqueName">There is already a
-          quote with that name.</div>
-        <div class="t-input-error-message" *ngIf="subject.invalid && submitQuoteForm.submitted">
-         Vendor Quote name is required
-      </div>
-  </div> -->
 </div>
   <div class="send-quote-scrollable" *transloco="let t; read:'summary.sendQuote'">
     <div class="estimator-info">

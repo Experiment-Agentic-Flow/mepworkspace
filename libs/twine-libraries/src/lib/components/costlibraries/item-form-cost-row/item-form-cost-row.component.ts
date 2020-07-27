@@ -175,7 +175,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
      // the callback function for handling changes
      private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-        let nameof = <T>(name: keyof T) => name;
+        //let nameof = <T>(name: keyof T) => name;
 
         // is unit is a produnit, then newValue is id of combobox entries
          // TODO: DVR finish this
@@ -224,8 +224,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     let newValueRecalc = recalcChanges[key];
                     FieldUtils.setFieldValue(this.costItem, key, newValueRecalc);
                     values[key] = newValueRecalc;
+                    // Clear fieldMustBeMoreChars error
+                    let logic = this.dataEntryLogics.mustFind(del => del.dataEntryInfo.fieldName === key);
+                    if (logic.textInputLogic.errorCode == 'fieldMustBeNumeric') {
+                        logic.textInputLogic.clearError();
+                    }
                  });
-  
 
                  this.fieldChanged.emit(values);
             },

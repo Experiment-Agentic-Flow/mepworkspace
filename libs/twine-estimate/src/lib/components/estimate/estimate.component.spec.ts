@@ -60,6 +60,7 @@ import { PanelToolbarComponent } from './panel-toolbar.component';
 import { EstimateInfoComponent } from './estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/work-breakdown-structures';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
+import { SharedEstimateService } from '../../services/shared-estimate.service';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -189,6 +190,11 @@ describe('EstimateComponent', () => {
       }
     };
 
+    const sharedEstimateServiceStub = <any>{
+      setEstimate(estimate) {},
+      setMepEstimate(mepEstimate) {}
+    }
+
     const costLibrariesFacadeStub = <any>{
       get allCostlibraries$() {
         return of([]);
@@ -278,7 +284,8 @@ describe('EstimateComponent', () => {
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+        { provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub}
       ]
     }).compileComponents();
   }));
@@ -627,6 +634,7 @@ describe('EstimateComponent', () => {
 
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
+      component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
       expect(component.viewState.viewStateRows.rowCount).toBe(3);
       expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
       expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
@@ -663,6 +671,7 @@ describe('EstimateComponent', () => {
       ei.code = '10';
       ei.description = 'U210';
       component.transition.addEstimateItems(component.estimate, [ei]);
+      component.transition.refreshGridAfterAddingItems(ei.id);
 
       component.spreadsheet.flexGrid.select(new CellRange(0, 1, 0, 1));
       expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('U210');

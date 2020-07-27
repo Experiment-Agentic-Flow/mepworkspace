@@ -45,8 +45,9 @@ import { AuthConfig } from 'libs/authenticate/src/lib/config/auth.config';
 import { MepauthenticateModule, MepAuthApi, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
-import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
 import { featureReducer, featureInitialState } from '@hcworkspace/twine-persist';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
@@ -89,6 +90,7 @@ const env = browserWindow['__environment'] || {};
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: MepAuthApi, useExisting: MepAuthApiService },
     { provide: TeklaLicenseApi, useExisting: TeklaLicenseApiService },
     // For now, Twine doesn't need AppSettingsStateService calls.
@@ -122,7 +124,18 @@ const env = browserWindow['__environment'] || {};
     TeklalicenseModule.forRoot(teklaLicenseConfig),
     UnitsModule,
     TwinePersistModule.forRoot(persistConfig),
-    StoreModule.forRoot(reducers, { metaReducers }),
+    StoreModule.forRoot(
+      reducers,
+      {
+        metaReducers,
+        runtimeChecks: {
+          strictStateImmutability: false,
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false
+        }
+      }
+    ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),

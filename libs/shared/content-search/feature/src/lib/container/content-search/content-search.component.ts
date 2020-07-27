@@ -1,17 +1,34 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ContentSearchService } from '../../services/content-search.service';
+import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { EventPublisherService } from '../../services/event-publisher.service';
 
 @Component({
   selector: 'mep-content-search',
   templateUrl: './content-search.component.html',
-  styleUrls: ['./content-search.component.scss']
+  styleUrls: ['./content-search.component.scss'],
 })
 export class ContentSearchComponent implements OnInit, OnDestroy {
-  constructor(private contentSearchFacade: ContentSearchFacade) {}
+  contentSearchOptions: ContentSearchOptions;
+  
+  constructor(private contentSearchService: ContentSearchService, private contentSearchFacade: ContentSearchFacade, private eventPublisherService: EventPublisherService) { 
+    this.contentSearchOptions = this.contentSearchService.options;
+  }
 
-  ngOnInit() {}
+  ngOnInit() {
+    if(this.contentSearchOptions.searchTerm) {
+      this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
+    }
+  }
 
   ngOnDestroy() {
+    this.contentSearchService.resetContentSearchOptions();
+    this.eventPublisherService.completeEventStreams();
     this.contentSearchFacade.cancelSearch();
+  }
+
+  onActionClicked = (e: { actionKey: string, data: any; }) => {
+    this.eventPublisherService.publishEvent(e.actionKey, e.data);
   }
 }
