@@ -71,7 +71,6 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   it('Test 06 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
     await secondaryNavigationPage.clickEstimateLink(estimateName);
     await openDuplicateEstimate(estimateName);
-    expect(await duplicateEstimatePopUpPage.isScheduleItemsBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isCloseoutBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isLaborUnitsBoxDisplayed()).toBe(false);
