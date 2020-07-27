@@ -1,8 +1,8 @@
-import { SystemSetupViewModel, ItemService, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 import { ContextSetting, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeWhile } from 'rxjs/operators';
+import { SystemSetupViewModel, PickListSetupViewModel, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -26,7 +26,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   alive = true;
   @Input() inAddMode = false;
 
-  constructor(private itemService: ItemService) {
+  constructor(private picklistService: PicklistService) {
   }
 
   ngOnInit() {
@@ -68,7 +68,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   onCancelChanged(synchronizeTrackPicklists: (boolean) => void, i: number) {
-    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId, this.estimateIndustry)
+    this.picklistService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId, this.estimateIndustry)
     .pipe(takeWhile(() => this.alive))
     .subscribe(data => {
       const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);

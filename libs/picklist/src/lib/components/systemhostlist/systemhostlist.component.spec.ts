@@ -1,4 +1,4 @@
-import { PersistConfigService, SystemSetupViewModel, PickListSetupViewModel, ItemService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostlistComponent } from './systemhostlist.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -9,87 +9,79 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { PicklistService, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('SystemhostlistComponent', () => {
   let component: SystemhostlistComponent;
   let fixture: ComponentFixture<SystemhostlistComponent>;
 
-  const itemServiceStub = <any>{
-    getEstimateSystemSetupForEstimate:()=> of([])
-  }
+  const piclistServiceStub = <any>{
+    getEstimateSystemSetupForEstimate: () => of([])
+  };
 
   beforeEach(async(() => {
-
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() {
+        return;
+      },
       loadUserLogs() {},
       saveLog() {}
-    }
+    };
 
     TestBed.configureTestingModule({
-      imports: [
-        DevextremeTestDoublesModule,
-        RouterTestingModule,
-        HttpClientTestingModule
-      ],
-      declarations: [
-        SystemhostlistComponent,
-        MockComponent(SystemUpdateComponent)
-      ],
+      imports: [DevextremeTestDoublesModule, RouterTestingModule, HttpClientTestingModule],
+      declarations: [SystemhostlistComponent, MockComponent(SystemUpdateComponent)],
       providers: [
-        {provide: PersistConfigService, useValue: {}},
-        { provide: MepFeatureConfigService, useValue: {}},
-        { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
-        { provide: ItemService, useFactory: () => itemServiceStub }
+        { provide: PersistConfigService, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {} },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: PicklistService, useFactory: () => piclistServiceStub }
       ]
-
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
-
-     // systemViewModel to revert back to when cancelling
-     const cancelSystemViewModel = {
+    // systemViewModel to revert back to when cancelling
+    const cancelSystemViewModel = {
       id: '123',
       context: ContextSetting.Estimate,
       name: 'test',
       color: null,
       pickLists: null,
-      update: false,
-
+      update: false
     };
 
-    spyOn(itemServiceStub, 'getEstimateSystemSetupForEstimate').and.returnValue(of([cancelSystemViewModel]));
+    spyOn(piclistServiceStub, 'getEstimateSystemSetupForEstimate').and.returnValue(of([cancelSystemViewModel]));
 
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
-
 
     const systemSetupViewModelVar = new Array<SystemSetupViewModel>();
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>();
     component.systemsForEstimate = systemSetupViewModelVar;
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
 
-    component.systemsForEstimate = [{
-      id: '123',
-      context: ContextSetting.Estimate,
-      estimateId: null,
-      name: 'test',
-      color: null,
-      measurementSystem: null,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: null,
-      update: false, // used in app to indicate if this object is in update mode
-      jobItem: false,
-      originalSeedSystemId: null,
-      discriminator: null
-    }];
+    component.systemsForEstimate = [
+      {
+        id: '123',
+        context: ContextSetting.Estimate,
+        estimateId: null,
+        name: 'test',
+        color: null,
+        measurementSystem: null,
+        createdDate: null,
+        modifiedDate: null,
+        delete: false,
+        pickLists: null,
+        update: false, // used in app to indicate if this object is in update mode
+        jobItem: false,
+        originalSeedSystemId: null,
+        discriminator: null
+      }
+    ];
 
     component.selected = component.systemsForEstimate[0];
 
@@ -104,20 +96,17 @@ describe('SystemhostlistComponent', () => {
     it('should emit when cancel changed', () => {
       const indexVal = 0;
       let called = false;
-      
-      const synchronizeTrackPicklists = (sync: boolean) => {  };
+
+      const synchronizeTrackPicklists = (sync: boolean) => {};
 
       component.isUpdating.subscribe(() => {
         called = true;
-
       });
       component.systemsForEstimate[indexVal].update = false;
       component.onCancelChanged(synchronizeTrackPicklists, indexVal);
       expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
-
     });
-
 
     it('should emit when save changed', () => {
       const indexVal = 0;
@@ -136,12 +125,11 @@ describe('SystemhostlistComponent', () => {
         jobItem: false,
         originalSeedSystemId: null,
         discriminator: null
-      }
+      };
       let called = false;
 
       component.saveSystem.subscribe((systemVar: SystemSetupViewModel) => {
         called = true;
-
       });
       component.systemsForEstimate[indexVal].update = false;
       component.onSaveChanges(system, indexVal);
@@ -150,32 +138,35 @@ describe('SystemhostlistComponent', () => {
     });
 
     it('should emit when item selected', () => {
-
-     let called = false;
+      let called = false;
 
       component.isUpdating.subscribe(() => {
         called = true;
       });
 
-      component.onItemSelected({itemData: {   id: '123',
-      context: ContextSetting.Estimate,
-      estimateId: null,
-      name: 'test',
-      color: null,
-      uom: null,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: null,
-      update: true, // used in app to indicate if this object is in update mode
-      jobItem: false}});
+      component.onItemSelected({
+        itemData: {
+          id: '123',
+          context: ContextSetting.Estimate,
+          estimateId: null,
+          name: 'test',
+          color: null,
+          uom: null,
+          createdDate: null,
+          modifiedDate: null,
+          delete: false,
+          pickLists: null,
+          update: true, // used in app to indicate if this object is in update mode
+          jobItem: false
+        }
+      });
 
       fixture.detectChanges();
 
-      component.systemsForEstimate.forEach(x => x.update = false)
+      component.systemsForEstimate.forEach(x => (x.update = false));
       expect(component.systemsForEstimate[0].update).toEqual(false);
 
-      expect(component.selected.name).toEqual("test");
+      expect(component.selected.name).toEqual('test');
       expect(component.selected.update).toEqual(true);
 
       expect(called).toBe(true);
@@ -183,7 +174,7 @@ describe('SystemhostlistComponent', () => {
 
     it('should delete a system', () => {
       const indexVal = 1;
-      const idVal = "1"
+      const idVal = '1';
       let called = false;
       component.deleteSystemForEstimate.subscribe(() => {
         called = true;
@@ -195,15 +186,15 @@ describe('SystemhostlistComponent', () => {
     });
 
     it('should return data on render', () => {
-      const obj = {'itemData': 'abc',
-                    'itemElement': {
-                      'style': {
-                      },
-                      'parentElement': {
-                        'style': {}
-                      }
-                    }
-                    };
+      const obj = {
+        itemData: 'abc',
+        itemElement: {
+          style: {},
+          parentElement: {
+            style: {}
+          }
+        }
+      };
       const res = component.onItemRendered(obj);
       expect(res).toBe('abc');
     });
@@ -214,12 +205,10 @@ describe('SystemhostlistComponent', () => {
     });
 
     it('should emit model when onMoveScheduleItems called', () => {
-
       spyOn(component.moveScheduleItems, 'emit');
       component.onMoveScheduleItems(0);
 
       expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(0);
     });
-
   });
 });

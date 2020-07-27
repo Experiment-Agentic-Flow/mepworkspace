@@ -1,6 +1,5 @@
 import { take, tap } from 'rxjs/operators';
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
-import { SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
 import { System, ContextSetting, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -8,6 +7,7 @@ import { DxFormComponent } from 'devextreme-angular';
 import { StateService } from '@hcworkspace/content-data';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
+import { SystemSetupViewModel, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-systemselector',
@@ -38,7 +38,7 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private itemsService: ItemService,
+  constructor(private picklistService: PicklistService,
     private contentDataStateService: StateService,
     translocoService: TranslocoService) {
     this.translationSystems = translocoService.translateObject('systems');
@@ -48,7 +48,7 @@ export class SystemselectorComponent implements OnInit {
   ngOnInit() {
     this.initUomOptions();
     
-    this.systems$ = this.itemsService.getEstimateSystemSetup(this.estimateIndustry).pipe(tap(x => {
+    this.systems$ = this.picklistService.getEstimateSystemSetup(this.estimateIndustry).pipe(tap(x => {
       this.defaultMeasurementSystem = x[0].measurementSystem;
          this.selectBox.open();
     }));

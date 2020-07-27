@@ -1,28 +1,18 @@
-import { ItemService } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { SystemViewModel, Hardware, PickListViewModel, PickListViewModelClass , SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import {
+  SystemViewModel,
+  PickListViewModel,
+  PickListViewModelClass,
+  SystemOrder
+} from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
-// class PicklistData implements PickListViewModel {
-//   id: string;
-//   context: ContextSetting;
-//   name: string;
-//   used: boolean;
-//   imageBase64: string;
-//   estimateId: string;
-//   tid: string;
-//   parts: Hardware[];
-//   systemOrder: SystemOrder[];
-//   createdDate: Date | string | null;
-//   modifiedDate: Date | string | null;
-//   jobItem: boolean;
-
-// }
 @Component({
   selector: 'mep-manage-picklist',
   templateUrl: './manage-picklist.component.html',
@@ -32,7 +22,11 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
-  @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
+  @Output() picklistNameUniqueEmit: EventEmitter<{
+    picklistName: string;
+    id: string;
+    systemId: string;
+  }> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
@@ -58,7 +52,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     text: 'Save',
     type: 'default',
     useSubmitBehavior: true,
-    elementAttr: { id: "btnSaveNewPicklist" },
+    elementAttr: { id: 'btnSaveNewPicklist' },
     width: '100px'
   };
 
@@ -66,7 +60,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     text: 'Save',
     type: 'default',
     useSubmitBehavior: true,
-    elementAttr: { id: "btnImportNewPicklist" },
+    elementAttr: { id: 'btnImportNewPicklist' },
     width: '100px'
   };
 
@@ -74,11 +68,11 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     text: 'Save',
     type: 'default',
     useSubmitBehavior: true,
-    elementAttr: { id: "btnEditNewSystem" },
+    elementAttr: { id: 'btnEditNewSystem' },
     width: '100px'
   };
 
-  constructor(public sanitizer: DomSanitizer, private picklistService: ItemService) {
+  constructor(public sanitizer: DomSanitizer, private picklistService: PicklistService) {
     this.initSystemUpdate = this.initSystemUpdate.bind(this);
     this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -98,11 +92,12 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
       //we sort our picklists by the models systemOrder.sort
       this.picklistsForSystem.sort((a, b) => this.compare(a, b));
       //devnote js every is opposite of some
-      this.picklistsForImport = this.allpicklists.filter(x => x.systemOrder.every(z => z.systemId !== this.system.id && x.jobItem === this.system.jobItem));
+      this.picklistsForImport = this.allpicklists.filter(x =>
+        x.systemOrder.every(z => z.systemId !== this.system.id && x.jobItem === this.system.jobItem)
+      );
     }
     this.initSystemUpdate();
     this.setDataSource();
-
   }
 
   compare(a: PickListViewModel, b: PickListViewModel) {
@@ -121,30 +116,26 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
       store: new ArrayStore({
         data: this.picklistsForSystem
       }),
-      sort: [
-        { getter: "systemOrder.order", desc: false }
-      ]
+      sort: [{ getter: 'systemOrder.order', desc: false }]
     });
   }
 
   //make sure we get the parts as they are added to picklists
   initSystemUpdate() {
-    this.picklistService.onPicklistToUpdate.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.picklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
-          this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.some(y => y.systemId === this.system.id));
-          this.picklistsForSystem.sort((a, b) => this.compare(a, b));
-          this.setDataSource();
-
+        this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.some(y => y.systemId === this.system.id));
+        this.picklistsForSystem.sort((a, b) => this.compare(a, b));
+        this.setDataSource();
       }
     });
   }
 
   //beh subject that wakes up when picklist is deleted
   initPicklistDeleted() {
-    this.picklistService.onPicklistToDelete.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.picklistService.picklistToDelete$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
-
         const index = this.picklistsForSystem.findIndex(x => x.id === picklist.id);
         if (index !== -1) {
           //remove picklist  that was deleted
@@ -168,7 +159,6 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     });
 
     this.selectedPicklistEmit.emit(picklist);
-
   }
 
   navigateManageParts(e) {
@@ -203,7 +193,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.newPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
-    this.picklistService.onPicklistNameUnique.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.picklistService.picklistNameUnique$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       result = picklist;
       e.isValid = result;
     });
@@ -213,7 +203,6 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   onCancel(e) {
     this.newPicklistForm.instance.resetValues(); //clear form for next time around
     this.addPicklistPopupVisible = false;
-
   }
 
   onCancelImport(e) {
@@ -223,7 +212,6 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
 
   //for importing a picklist
   onExistingPicklistFormSubmit(e) {
-
     //best way to handle is opposite of what we do for delete..add the
     //selected system.id to the picklist's (which was  selected from the import picklist dropdown)
     //system string array
@@ -232,7 +220,6 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     picklistToImport.systemOrder.push({ systemId: this.system.id });
     this.saveSystemWithPicklist.emit(picklistToImport);
     this.importPicklistPopupVisible = false;
-
   }
 
   validateCallBackSystemNotTaken(e) {
@@ -240,7 +227,6 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     e.isValid = result;
     return e.isValid;
   }
-
 
   onColorChange(e) {
     this.systemCopy.color = e;
@@ -257,12 +243,10 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     this.colorCopy = this.systemCopy.color;
     this.system.name = this.systemCopy.name;
     this.editSingleSystem.emit(this.systemCopy);
-
   }
 
-  itemReordered(e: { fromIndex: number, toIndex: number }) {
-
-    this.picklistsForSystem = this.reorderPartsArray(e, this.picklistsForSystem);//these are the picklists from our dxlist as ordered..truth of ordering we want
+  itemReordered(e: { fromIndex: number; toIndex: number }) {
+    this.picklistsForSystem = this.reorderPartsArray(e, this.picklistsForSystem); //these are the picklists from our dxlist as ordered..truth of ordering we want
     this.picklistsForSystem.forEach(y => {
       const systemOrderTarget = y.systemOrder.find(z => z.systemId === this.system.id);
       const indexOfDxListSystem = this.picklistsForSystem.findIndex(g => g.id === y.id);
@@ -278,11 +262,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     const movedItem = originalArray.find((item, index) => index === e.fromIndex);
     const remainingItems = originalArray.filter((item, index) => index !== e.fromIndex);
 
-    const reorderedItems = [
-      ...remainingItems.slice(0, e.toIndex),
-      movedItem,
-      ...remainingItems.slice(e.toIndex)
-    ];
+    const reorderedItems = [...remainingItems.slice(0, e.toIndex), movedItem, ...remainingItems.slice(e.toIndex)];
     return reorderedItems;
   }
 

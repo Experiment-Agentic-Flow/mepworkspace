@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
-import { SystemSetupViewModel, PickListSetupViewModel } from './picklists.reducer';
 import { PricingViewModel, CustomSizeData, TakeoffPartView, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
+import { SystemSetupViewModel, PickListSetupViewModel } from '../models/picklist.model';
 
 export enum PicklistsActionTypes {
   LoadPicklists = '[Picklists] Load Picklists',
@@ -12,7 +12,6 @@ export enum PicklistsActionTypes {
   CreateSystem = '[Picklistsl] Create  System',
   CreateSystemCreateError = '[Picklists] System Create Error',
   CreateSystemCreated = '[Picklists] System Created',
-  //CreateSystemCreatedError = '[Picklists] System Created Error',
   DeleteSystem = '[Picklists] Delete System',
   DeleteSystemDeleted = '[Picklists] System Deleted',
   DeleteSystemDeleteError = '[Picklists] System Delete Error',
@@ -262,41 +261,3 @@ export type PicklistsAction =
   | CustomSizeError
   | StartGettingPricing
   | SetItemSizeList;
-
-export const fromPicklistsActionsTypes = {
-  LoadPicklists,
-  PicklistsLoaded,
-  PicklistsLoadError,
-  LoadPicklistsForTenant,
-  PicklistsLoadedForTenant,
-  PicklistsLoadErrorForTenant,
-  CreateSystem,
-  CreateSystemCreateError,
-  CreateSystemCreated,
-  DeleteSystem,
-  DeleteSystemDeleted,
-  DeleteSystemDeleteError,
-  LoadFlatSystems,
-  FlatSystemsLoaded,
-  TakeoffPicklistSelected,
-  PartsLoaded,
-  PartsLoadedError,
-  TakeoffItemSelected,
-  CreateNewItem,
-  CustomItemAdded,
-  CreateNewItemError,
-  CreateNewBDItem,
-  ItemSizeSelected,
-  ResetSelectedSize: ResetSelectedSize,
-  SelectedItemPriceLoaded,
-  SelectedItemPriceLoadedError,
-  UnloadPricing,
-  ResetSelectedPicklist,
-  ItemCustomSize,
-  CustomSizeAdded,
-  CreateNewJobItem,
-  CustomSizeError,
-  StartGettingPricing: StartGettingPricing,
-  SetItemSizeList
-
-}

@@ -1,7 +1,6 @@
 import * as dialog from 'devextreme/ui/dialog';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
-import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -11,6 +10,7 @@ import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -32,13 +32,11 @@ class MeppicklisteditDoubleComponent {
   @Input() beforeSavingPicklist;
 }
 
-
 @Component({ selector: 'mep-picklisteditjobitem', template: '' })
 class MeppicklisteditJobItemDoubleComponent {
   @Input() picklistsForEstimate;
   @Input() selectedSystem;
 }
-
 
 // class MockRestServiceStub {
 //   public Materials: Material[];
@@ -67,14 +65,11 @@ class MeppicklisteditJobItemDoubleComponent {
 //     return result.asObservable();
 //   }
 
-
 //}
-
-
 
 const scheduleItemsFacade: ScheduleItemsFacade = <any>{
   SelectedScheduleItems$: of([])
-}
+};
 
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
@@ -82,16 +77,12 @@ describe('SystemUpdateComponent', () => {
   let mockAptrinsic: AptrinsicService;
 
   mockAptrinsic = <any>{
-    aptrinsicTrack(event, params) { }
+    aptrinsicTrack(event, params) {}
   };
 
   beforeEach(async(() => {
-
-
     TestBed.configureTestingModule({
-      imports: [
-        DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()
-      ],
+      imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [
         SystemUpdateComponent,
         MepMaterialInstallTestDoubleComponent,
@@ -104,14 +95,14 @@ describe('SystemUpdateComponent', () => {
         { provide: ScheduleItemsFacade, useValue: scheduleItemsFacade },
         { provide: AptrinsicService, useFactory: () => mockAptrinsic },
         {
-          provide: DomSanitizer, useValue: {
+          provide: DomSanitizer,
+          useValue: {
             sanitize: () => 'safeString',
             bypassSecurityTrustUrl: () => 'safeString'
           }
         }
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -129,24 +120,26 @@ describe('SystemUpdateComponent', () => {
       createdDate: null,
       modifiedDate: null,
       delete: false,
-      pickLists: [{
-        id: '123',
-        context: ContextSetting.Estimate,
-        name: 'copper',
-        used: false,
-        imageBase64: null,
-        estimateId: null,
-        tid: null,
-        createdDate: null,
-        modifiedDate: null,
-        jobItem: false,
-        discriminator: Discriminator.US
-      }],
+      pickLists: [
+        {
+          id: '123',
+          context: ContextSetting.Estimate,
+          name: 'copper',
+          used: false,
+          imageBase64: null,
+          estimateId: null,
+          tid: null,
+          createdDate: null,
+          modifiedDate: null,
+          jobItem: false,
+          discriminator: Discriminator.US
+        }
+      ],
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
       originalSeedSystemId: null,
       discriminator: Discriminator.US
-    }
+    };
 
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>();
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
@@ -167,7 +160,6 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should emit on cancel', () => {
-
     let cancelled = false;
     component.cancelUpdate.subscribe(() => {
       cancelled = true;
@@ -178,7 +170,6 @@ describe('SystemUpdateComponent', () => {
     expect(component.isHovering === false);
     expect(cancelled).toBe(true);
   });
-
 
   it('should select picklist', () => {
     const newPicklist: PickListSetupViewModel = {
@@ -193,14 +184,12 @@ describe('SystemUpdateComponent', () => {
       modifiedDate: null,
       jobItem: false,
       discriminator: null
-    }
+    };
     component.systemForEstimate.pickLists.push(newPicklist);
     component.onPicklistSelectedChanged(newPicklist, newPicklist, 0);
     fixture.detectChanges();
     expect(component.systemForEstimate.pickLists[1].name).toEqual('iron');
   });
-
-
 
   it('should change color', () => {
     component.onColorChange('yellow');
@@ -221,19 +210,18 @@ describe('SystemUpdateComponent', () => {
     component.systemForEstimate.pickLists.push(newPicklist);
     component.synchronizeTrackPicklists(false);
     fixture.detectChanges();
-    expect(component.systemForEstimate.pickLists.length).toEqual(expected)
-  })
+    expect(component.systemForEstimate.pickLists.length).toEqual(expected);
+  });
 
   it('synchronizeTrackPicklists should set isCancelInProgress to false if called with false', () => {
     const expected = false;
     component.isCancelInProgress = true;
     component.synchronizeTrackPicklists(false);
     fixture.detectChanges();
-    expect(component.isCancelInProgress).toEqual(expected)
-  })
+    expect(component.isCancelInProgress).toEqual(expected);
+  });
 
   describe('onSaveSystem ', () => {
-
     it('should emit if validation passes', () => {
       const spy = spyOn(component.saveChanges, 'emit');
       component.onSaveSystem({
@@ -241,7 +229,7 @@ describe('SystemUpdateComponent', () => {
           validate() {
             return {
               isValid: true
-            }
+            };
           }
         }
       });
@@ -257,7 +245,7 @@ describe('SystemUpdateComponent', () => {
           validate() {
             return {
               isValid: false
-            }
+            };
           }
         }
       });
@@ -266,10 +254,7 @@ describe('SystemUpdateComponent', () => {
     });
 
     it('should set the estimate picklist  to the trackPickListSelects if estimate doesnt have a jobitem and validation passed', () => {
-      component.trackPicklistSelects = <any>[
-        { id: "TPL1" },
-        { id: "TPL2" }
-      ]
+      component.trackPicklistSelects = <any>[{ id: 'TPL1' }, { id: 'TPL2' }];
       component.systemForEstimate.jobItem = false;
       component.systemForEstimate.pickLists = undefined;
 
@@ -278,21 +263,15 @@ describe('SystemUpdateComponent', () => {
           validate() {
             return {
               isValid: true
-            }
+            };
           }
         }
       });
-      expect(component.systemForEstimate.pickLists).toEqual(<any>[
-        { id: "TPL1" },
-        { id: "TPL2" }
-      ]);
+      expect(component.systemForEstimate.pickLists).toEqual(<any>[{ id: 'TPL1' }, { id: 'TPL2' }]);
     });
 
     it('should NOT set the trackPickListSelects array to empty if validation passed (we need that data)', () => {
-      component.trackPicklistSelects = <any>[
-        { id: "TPL1" },
-        { id: "TPL2" }
-      ]
+      component.trackPicklistSelects = <any>[{ id: 'TPL1' }, { id: 'TPL2' }];
       component.systemForEstimate.jobItem = false;
 
       component.onSaveSystem({
@@ -300,21 +279,15 @@ describe('SystemUpdateComponent', () => {
           validate() {
             return {
               isValid: true
-            }
+            };
           }
         }
       });
-      expect(component.trackPicklistSelects).toEqual(<any>[
-        { id: "TPL1" },
-        { id: "TPL2" }
-      ]);
+      expect(component.trackPicklistSelects).toEqual(<any>[{ id: 'TPL1' }, { id: 'TPL2' }]);
     });
 
     it('should not set the trackPickListSelects array to empty if validation failed', () => {
-      component.trackPicklistSelects = <any>[
-        { id: "TPL1" },
-        { id: "TPL2" }
-      ]
+      component.trackPicklistSelects = <any>[{ id: 'TPL1' }, { id: 'TPL2' }];
       component.systemForEstimate.jobItem = false;
 
       component.onSaveSystem({
@@ -322,14 +295,11 @@ describe('SystemUpdateComponent', () => {
           validate() {
             return {
               isValid: false
-            }
+            };
           }
         }
       });
-      expect(component.trackPicklistSelects).toEqual(<any>[
-        { id: "TPL1" },
-        { id: "TPL2" }
-      ]);
+      expect(component.trackPicklistSelects).toEqual(<any>[{ id: 'TPL1' }, { id: 'TPL2' }]);
     });
   });
 
@@ -341,13 +311,13 @@ describe('SystemUpdateComponent', () => {
 
     component.systemForEstimate.id = '1';
     const deleteSystemSpy = spyOn(component.deleteSystem, 'emit');
-    let showFunc = {
+    const showFunc = {
       show: (): Promise<boolean> => {
         return Promise.resolve(true);
       }
     };
     confirmSpy.and.returnValue(showFunc);
-    let showSpyOn = spyOn(showFunc, 'show').and.callThrough();
+    const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
     component.removeSystemForEstimate();
     fixture.detectChanges();
     expect(showSpyOn).toHaveBeenCalled();
@@ -361,7 +331,7 @@ describe('SystemUpdateComponent', () => {
   it('should validate not taken', () => {
     const func = (name: string, picklistId: string): boolean => true;
     component.beforeSavingSystem = func;
-    const res = component.validateCallBackSystemNotTaken({ 'value': 'a' });
+    const res = component.validateCallBackSystemNotTaken({ value: 'a' });
     fixture.detectChanges();
     expect(res).toBe(true);
   });
@@ -370,7 +340,6 @@ describe('SystemUpdateComponent', () => {
     const res = component.isPicklistNameValid('booya');
     fixture.detectChanges();
     expect(res).toBe(true);
-
   });
 
   it('should set the discriminator for picklist based on parent system', () => {
@@ -380,12 +349,12 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('moveSelectedScheduleItems should emit', () => {
-    var testModel: SystemSetupViewModel = {
-      id: "id",
+    const testModel: SystemSetupViewModel = {
+      id: 'id',
       context: ContextSetting.Estimate,
-      estimateId: "est id",
-      name: "string",
-      color: "string",
+      estimateId: 'est id',
+      name: 'string',
+      color: 'string',
       createdDate: null,
       modifiedDate: null,
       delete: false,
@@ -393,8 +362,8 @@ describe('SystemUpdateComponent', () => {
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
       measurementSystem: null,
-      originalSeedSystemId: "string",
-      discriminator: Discriminator.US,
+      originalSeedSystemId: 'string',
+      discriminator: Discriminator.US
     };
     component.systemForEstimate = testModel;
 
@@ -405,9 +374,9 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('moveSelectedScheduleItems should stop event propogation on mouse event', () => {
-    var event: MouseEvent = new MouseEvent('mouseup', { bubbles: true });
-    var event2: any = {
-      stopPropagation() { }
+    const event: MouseEvent = new MouseEvent('mouseup', { bubbles: true });
+    const event2: any = {
+      stopPropagation() {}
     };
     spyOn(event, 'stopPropagation');
     component.moveSelectedScheduleItems(event);
@@ -417,5 +386,4 @@ describe('SystemUpdateComponent', () => {
     component.moveSelectedScheduleItems(event2);
     expect(event2.stopPropagation).not.toHaveBeenCalled();
   });
-
 });

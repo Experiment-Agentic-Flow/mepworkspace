@@ -1,19 +1,19 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 import { AssignScheduleComponent } from './assign-schedule.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { PicklistsFacade } from '@hcworkspace/persist';
 import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
   let fixture: ComponentFixture<AssignScheduleComponent>;
 
-  let mockSelectedScheduleItems: PickListViewModel[]=[
+  const mockSelectedScheduleItems: PickListViewModel[] = [
     {
       id: 'mockid1',
       context: null,
@@ -29,10 +29,10 @@ describe('AssignScheduleComponent', () => {
       jobItem: false,
       discriminator: null,
       industry: null
-  }
-  ]
+    }
+  ];
 
-  let newMockItem: PickListViewModel={
+  const newMockItem: PickListViewModel = {
     id: 'mockid2',
     context: null,
     name: 'mock item 2',
@@ -47,9 +47,9 @@ describe('AssignScheduleComponent', () => {
     jobItem: false,
     discriminator: null,
     industry: null
-  }
+  };
 
-  let previouslySelectedMockItem: PickListViewModel={
+  const previouslySelectedMockItem: PickListViewModel = {
     id: 'mockid1',
     context: null,
     name: 'mock item',
@@ -64,13 +64,13 @@ describe('AssignScheduleComponent', () => {
     jobItem: false,
     discriminator: null,
     industry: null
-}
+  };
 
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
       unassignedScheduleItems$: of([]),
-      loadUnassignedScheduleItems() { },
-      setSelectedScheduleItems() { },
+      loadUnassignedScheduleItems() {},
+      setSelectedScheduleItems() {},
       SelectedScheduleItems$: of([]),
       resetUnassignedScheduleItems: () => {}
     };
@@ -82,11 +82,11 @@ describe('AssignScheduleComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
-        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub } ],
-      declarations: [ AssignScheduleComponent ],
-      imports: [ DxDataGridModule, DevextremeTestDoublesModule, DragDropModule, TranslocoTestingModule]
-    })
-    .compileComponents();
+        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub }
+      ],
+      declarations: [AssignScheduleComponent],
+      imports: [DxDataGridModule, DevextremeTestDoublesModule, DragDropModule, TranslocoTestingModule]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -99,16 +99,16 @@ describe('AssignScheduleComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set a selected schedule item', ()=>{
+  it('should set a selected schedule item', () => {
     component.selectedScheduleItems = [];
     expect(component.selectedScheduleItems.length).toBe(0);
-    component.selectScheduleItemClick({event:'mockevent'},newMockItem);
+    component.selectScheduleItemClick({ event: 'mockevent' }, newMockItem);
     expect(component.selectedScheduleItems.length).toBe(1);
-  })
+  });
 
-  it('should remove a previously selected schedule item', ()=>{
+  it('should remove a previously selected schedule item', () => {
     component.selectedScheduleItems = mockSelectedScheduleItems;
-    component.selectScheduleItemClick({event:'mockevent'},previouslySelectedMockItem);
+    component.selectScheduleItemClick({ event: 'mockevent' }, previouslySelectedMockItem);
     expect(component.selectedScheduleItems.length).toBe(0);
-  })
+  });
 });

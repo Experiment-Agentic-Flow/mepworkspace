@@ -1,5 +1,4 @@
 import { async, TestBed } from '@angular/core/testing';
-import { PicklistsFacade, SystemSetupViewModel }  from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
@@ -8,14 +7,18 @@ import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcwor
 import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
-import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
+import {
+  ApplicationSettingsFacade,
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService
+} from '@hcworkspace/application-settings';
+import { ColorSelectorService } from '@hcworkspace/share';
+import { PicklistsFacade, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -35,15 +38,13 @@ class MepSystemHostListDoubleComponent {
 }
 
 @Component({ selector: 'mep-assign-schedule', template: '' })
-class AssignScheduleDoubleComponent {
-
-}
+class AssignScheduleDoubleComponent {}
 
 @Directive({
   selector: '[routerLink]'
 })
 export class RouterLinkDirectiveStub {
-// tslint:disable-next-line: no-input-rename
+  // tslint:disable-next-line: no-input-rename
   @Input('routerLink') linkParams: any;
   navigatedTo: any = null;
 
@@ -60,24 +61,23 @@ class BusyStubDirective {
 }
 
 @Component({ template: '' })
-class FakeComponent { }
+class FakeComponent {}
 
 const scheduleItemsFacadeStub = <any>{
   SelectedScheduleItems$: of([]),
   unassignedScheduleItems$: of([]),
   resetUnassignedScheduleItems: () => {}
-}
+};
 
 const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
   companySettings$: of(<any>{ region: 'US' })
-}
+};
 
-const appSettingsConfig: ApplicationSettingsConfig = <any> {
-  regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
+const appSettingsConfig: ApplicationSettingsConfig = <any>{
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
 };
 
 describe('PicklistComponent', () => {
-
   let router: Router;
 
   const routes: Routes = [
@@ -89,15 +89,11 @@ describe('PicklistComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [
-        DevextremeTestDoublesModule,
-        TranslocoTestingModule,
-        RouterTestingModule.withRoutes(routes)
-      ],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
-        { provide: ColorSelectorService, useValue: { } },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ColorSelectorService, useValue: {} },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         {
           provide: PicklistsFacade,
@@ -106,7 +102,7 @@ describe('PicklistComponent', () => {
             allPicklists$: of([]),
             allPicklistsForTenant$: of([]),
             isModifyingSystem$: new BehaviorSubject(false),
-            setIsModifyingSystem( arg: boolean ) {
+            setIsModifyingSystem(arg: boolean) {
               this.isModifyingSystem$.next(arg);
             },
             createSystem() {}
@@ -118,7 +114,7 @@ describe('PicklistComponent', () => {
             menuItems$: of([])
           }
         },
-        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         {
           provide: EstimatesFacade,
           useValue: {
@@ -128,12 +124,19 @@ describe('PicklistComponent', () => {
           }
         }
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
+      declarations: [
+        PicklistComponent,
+        MeppicklistDoubleComponent,
+        MepSystemHostListDoubleComponent,
+        BusyStubDirective,
+        RouterLinkDirectiveStub,
+        FakeComponent,
+        AssignScheduleDoubleComponent
+      ]
     }).compileComponents();
 
     router = TestBed.get(Router);
     router.initialNavigation();
-
   }));
 
   it('should set buttons on add system', () => {
@@ -149,7 +152,7 @@ describe('PicklistComponent', () => {
     expect(component.newSystemAddVisible).toBe(false);
   });
 
-  it('should save system on delete' , () => {
+  it('should save system on delete', () => {
     const fixture = TestBed.createComponent(PicklistComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
@@ -162,7 +165,7 @@ describe('PicklistComponent', () => {
   it('should call save system on save new system', () => {
     const component = TestBed.createComponent(PicklistComponent).componentInstance;
 
-    const spy = spyOn(component, 'onSaveSystem').and.callFake( () => {});
+    const spy = spyOn(component, 'onSaveSystem').and.callFake(() => {});
     component.onSaveNewSystem(<SystemSetupViewModel>{});
     expect(spy).toHaveBeenCalled();
   });
@@ -186,12 +189,11 @@ describe('PicklistComponent', () => {
 
     const component = TestBed.createComponent(PicklistComponent).componentInstance;
 
-    component.systemSetupViewModelsForEstimateCopy =[<SystemSetupViewModel>{ id: 'pkp' }];
+    component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: 'pkp' }];
 
     component.onDeleteSystemForEstimate('pkp');
     expect(pickListFacade.deleteSystem).toHaveBeenCalled();
-
-  })
+  });
 
   describe('Begin Takeoff Button', () => {
     it('should be enabled if the estimate has systems, is not saving/deleting, and has no unassigned schedule items', () => {
@@ -204,7 +206,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      const nextButton = fixture.debugElement
+        .query(By.css('#btnBeginTakeoff'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(nextButton.disabled).toBeFalsy();
     });
 
@@ -218,7 +222,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      const nextButton = fixture.debugElement
+        .query(By.css('#btnBeginTakeoff'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(nextButton.disabled).toBeTruthy();
     });
 
@@ -232,7 +238,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      const nextButton = fixture.debugElement
+        .query(By.css('#btnBeginTakeoff'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(nextButton.disabled).toBeTruthy();
     });
 
@@ -246,16 +254,17 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      const nextButton = fixture.debugElement
+        .query(By.css('#btnBeginTakeoff'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(nextButton.disabled).toBeTruthy();
     });
+  });
 
-  })
-
-  describe('Card Body Text Visibility', ()=> {
+  describe('Card Body Text Visibility', () => {
     it('should set isRegionUSCA to true if the region is in North America', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' })
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
@@ -266,7 +275,7 @@ describe('PicklistComponent', () => {
 
     it('should set isRegionUSCA to false if the region is NOT in North America', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' })
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
@@ -277,34 +286,34 @@ describe('PicklistComponent', () => {
 
     it('should not show Card Body Text if isRegionUSCA is true', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' })
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
 
-      const cardBodyText = fixture.debugElement.query(By.css("#txtSystemPicklists"));
-      
+      const cardBodyText = fixture.debugElement.query(By.css('#txtSystemPicklists'));
+
       expect(subject.isRegionUSCA).toBeTruthy();
       expect(cardBodyText).toBeFalsy();
     });
 
     it('should show Card Body Text if isRegionUSCA is false', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' })
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
 
-      const cardBodyText = fixture.debugElement.query(By.css("#txtSystemPicklists"));
+      const cardBodyText = fixture.debugElement.query(By.css('#txtSystemPicklists'));
 
       expect(subject.isRegionUSCA).toBeFalsy();
       expect(cardBodyText).toBeTruthy();
     });
   });
 
-  describe('Add New System Button', ()=> {
+  describe('Add New System Button', () => {
     it('should be enabled when the component loads', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
 
@@ -312,7 +321,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      const addSystemButton = fixture.debugElement
+        .query(By.css('#btnAddSystem'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeFalsy();
     });
 
@@ -326,7 +337,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      const addSystemButton = fixture.debugElement
+        .query(By.css('#btnAddSystem'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeTruthy();
     });
 
@@ -343,7 +356,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      const addSystemButton = fixture.debugElement
+        .query(By.css('#btnAddSystem'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeFalsy();
     });
 
@@ -357,7 +372,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      const addSystemButton = fixture.debugElement
+        .query(By.css('#btnAddSystem'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeTruthy();
     });
 
@@ -374,7 +391,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      const addSystemButton = fixture.debugElement
+        .query(By.css('#btnAddSystem'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeFalsy();
     });
 
@@ -395,7 +414,9 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      let addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      const addSystemButton = fixture.debugElement
+        .query(By.css('#btnAddSystem'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeFalsy();
     });
 
@@ -413,10 +434,11 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      let addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      const addSystemButton = fixture.debugElement
+        .query(By.css('#btnAddSystem'))
+        .injector.get(DxButtonTestDoubleComponent);
       expect(addSystemButton.disabled).toBeFalsy();
     });
-
   });
 
   describe('Next Button', () => {
@@ -452,42 +474,36 @@ describe('PicklistComponent', () => {
   });
 
   describe('getUsedColors', () => {
-
     it('should return a list of system colors already used ', () => {
       const component = TestBed.createComponent(PicklistComponent).componentInstance;
 
       component.systemSetupViewModelsForEstimateCopy = <any>[
-        {color: "red"},
-        {color: "blue"},
-        {color: "green"},
-        {color: "black"},
-        {color: "orange"},
+        { color: 'red' },
+        { color: 'blue' },
+        { color: 'green' },
+        { color: 'black' },
+        { color: 'orange' }
       ];
 
-      expect(component.getUsedColors()).toEqual(<any>["red","blue","green","black","orange"]);
+      expect(component.getUsedColors()).toEqual(<any>['red', 'blue', 'green', 'black', 'orange']);
     });
-
   });
 
   describe('getNextAvailableColor', () => {
-
     it('should call colorSelectorService.getNextAvailableColor and return the next available color ', () => {
-      let colorSelectorService = TestBed.get(ColorSelectorService);
+      const colorSelectorService = TestBed.get(ColorSelectorService);
       colorSelectorService.getNextAvailableColor = () => {
-          return 'indigo';
-      }
+        return 'indigo';
+      };
 
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
       const component = TestBed.createComponent(PicklistComponent).componentInstance;
 
-      component.systemSetupViewModelsForEstimateCopy = <any>[
-        {color: "red"},
-      ];
+      component.systemSetupViewModelsForEstimateCopy = <any>[{ color: 'red' }];
 
       expect(component.getNextAvailableColor()).toEqual('indigo');
     });
-
   });
 
   it('ngOnDestroy() should set alive to false and call setIsModifyingSystem()', () => {
@@ -506,5 +522,5 @@ describe('PicklistComponent', () => {
     // Assert
     expect(setSpy).toHaveBeenCalledWith(false);
     expect(component.alive).toEqual(false);
-  })
+  });
 });

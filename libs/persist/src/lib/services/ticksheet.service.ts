@@ -1,17 +1,18 @@
-import { catchError, flatMap, map, take } from 'rxjs/operators';
-import { Observable, of, combineLatest } from 'rxjs';
+import { catchError, flatMap, map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../config/services/persist-config.service';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
-import { LicenseFacade } from '../+state/license/license.facade';
-import { FlatSystemsView, TakeoffPartView, CreateJobItemModel, CreateCustomBDItemModel, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
 })
+
+//This should retire when we implement new content search for building data
 export class TicksheetService {
   discriminator: Discriminator;
 
@@ -19,8 +20,7 @@ export class TicksheetService {
     @Inject(PersistConfigService) private env: PersistConfig,
     private httpClient: HttpClient,
     private estimatesFacade: EstimatesFacade,
-    private logsFacade: LogsFacade,
-    private licenseFacade: LicenseFacade
+    private logsFacade: LogsFacade
   ) { }
 
   getColumns(): Observable<GridColumn[]> {
@@ -90,39 +90,6 @@ export class TicksheetService {
         return data;
       })
     );
-  }
-
-  getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
-    combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
-      take(1),
-      map(([isUkLicense, isChLicense]) => {
-        this.discriminator = isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US);
-      })).subscribe();
-    return this.httpClient.get<FlatSystemsView[]>(
-      this.env.systemURI + '/listflattenedsystems/' + selectedId + '/' + this.discriminator);
-  }
-
-  getPicklistParts(takeoffPicklistId: string): Observable<TakeoffPartView[]> {
-    return this.httpClient.get<TakeoffPartView[]>(
-      this.env.picklistURI + '/listpicklistparts/' + takeoffPicklistId
-    );
-  }
-
-  addCustomItem(customItem: CreateJobItemModel): Observable<string> {
-    return this.httpClient.post<string>(this.env.picklistURI + '/addjobitem/', customItem, {
-      responseType: 'text' as 'json'
-    });
-  }
-
-  addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {
-    const payload: CreateCustomBDItemModel = {
-      fittingEntryID: fittingId,
-      estimateId: estimateId,
-      picklistId: picklistId
-    };
-    return this.httpClient.post<string>(this.env.picklistURI + '/addcustombditem/', payload, {
-      responseType: 'text' as 'json'
-    });
   }
 
   /**
