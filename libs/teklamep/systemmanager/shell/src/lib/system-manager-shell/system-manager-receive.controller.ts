@@ -5,7 +5,7 @@
 export class SystemManagerRecieveController {
   constructor() {}
 
-  public MyMethod(message: string) {
+  public requestSystemProperties(message: string) {
     console.log(message);
     return message;
   }
