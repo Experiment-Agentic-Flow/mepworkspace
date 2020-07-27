@@ -17,7 +17,6 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { searchData } from "../../../test-data/search-data/search-data";
@@ -40,7 +39,6 @@ describe('Verify Swiss Currency Format Separator', () => {
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
   const groupingDropDownList = new GroupingDropDownList();
-  const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
   

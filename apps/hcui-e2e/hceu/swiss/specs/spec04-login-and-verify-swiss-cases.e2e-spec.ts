@@ -22,7 +22,6 @@ import { openSwissSearchWindow, addSystemAndNavigateToTakeOff } from "../../../s
 import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');

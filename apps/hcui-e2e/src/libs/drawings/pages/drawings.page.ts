@@ -1,4 +1,4 @@
-import { browser, by, protractor, ElementFinder } from 'protractor';
+import { browser, by, protractor, ElementFinder, ExpectedConditions } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilExpression, browserWaitUntilUrlIs, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
@@ -49,7 +49,9 @@ export class DrawingsPage {
 
     async clickContinueWithoutDrawingLink(): Promise<void> {
         await this.continueWithoutDrawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 120000);
+        await browser.wait(ExpectedConditions.or(
+            ExpectedConditions.urlIs(browser.baseUrl + '/estimate-setup/scheduleitems'),
+            ExpectedConditions.urlIs(browser.baseUrl + '/systems')), 120000);
     }
 
     async hasPageLoaded() {
@@ -108,11 +110,6 @@ export class DrawingsPage {
         },()=>{
             return false;
         })
-    }
-
-    async clickContinueWithoutDrawingsLink(): Promise<void> {
-        await this.continueWithoutDrawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl +'/estimate-setup/scheduleitems', 120000);
     }
 
     async getContinueWithoutDrawingsLinkText(): Promise<string> {
