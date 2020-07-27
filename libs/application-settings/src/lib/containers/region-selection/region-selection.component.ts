@@ -44,17 +44,21 @@ export class RegionSelectionComponent implements OnInit {
   industries = Object.entries(this.industriesRecord).map(([industryKey, industryValue]) => {
     return { industry: industryKey, localisedIndustry: industryValue };
   });
+
   isRegionSaved: boolean = false;
   isIndustryRequired: boolean = false;
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
   showBusy: boolean = false;
+
   constructor(
     private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService
   ) {}
+
+  isEditOrReset = () => this.router.url === '/companysettings';
 
   ngOnInit() {
     this.appSettingsStateService.isIndustryRequired$.pipe(take(1)).subscribe((isIndustryRequired: boolean) => {
@@ -68,6 +72,11 @@ export class RegionSelectionComponent implements OnInit {
     });
 
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
+      if(this.isEditOrReset) {
+        this.companySettingsModel.industry = companySettings.industry;
+        this.companySettingsModel.region = companySettings.region;
+        return;
+      }
       if (companySettings.region && companySettings.region.length > 0) {
         this.isRegionSaved = true;
       }
@@ -106,11 +115,7 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onIndustryChanged(e) {
-    this.isSubmitEnabled = false;
-
-    if(this.companySettingsModel.industry) {
-      this.isSubmitEnabled = true;
-    }
+    this.isSubmitEnabled = !!this.companySettingsModel.industry;
   }
 
   onRegionSelectionFormSubmit(e) {

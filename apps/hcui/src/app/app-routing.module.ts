@@ -24,7 +24,7 @@ import { DrawingsResolverService } from './services/resolvers/drawings-resolver.
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/item-manager';
-import { CompanySettingsComponent, RegionSelectionComponent } from '@hcworkspace/application-settings';
+import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -67,7 +67,7 @@ const appRoutes: Routes = [
     { path: 'login', component: LoginComponent },
     { path: 'eula', component: EulaComponent },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
-    { path: 'companysettings', component: CompanySettingsComponent, canActivate:[MepAuthGuard]},
+    { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'apiError', component: ApierrorComponent },
