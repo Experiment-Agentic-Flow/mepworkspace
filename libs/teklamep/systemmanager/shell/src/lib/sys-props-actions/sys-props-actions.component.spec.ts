@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SysPropsActionsComponent } from './sys-props-actions.component';
+import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 
 describe('SysPropsActionsComponent', () => {
   let component: SysPropsActionsComponent;
@@ -8,9 +9,9 @@ describe('SysPropsActionsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SysPropsActionsComponent ]
-    })
-    .compileComponents();
+      imports: [TeklamepSharedButtonModule],
+      declarations: [SysPropsActionsComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

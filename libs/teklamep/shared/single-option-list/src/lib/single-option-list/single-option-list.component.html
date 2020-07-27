@@ -1,11 +1,11 @@
 <div class="single-option-list">
   <div class="property-label">{{ label }}</div>
-  <div class="selectable-list">
+  <div class="selectable-list" tabindex="0" (keydown)="onKeyDown($event)" (focusout)="onFocusLost($event)">
     <div
       class="list-item"
       *ngFor="let object of objects; let i = index"
-      (click)="onSelect(object, i)"
-      [ngClass]="{ selected: isSelected(i) }"
+      (click)="onSelect(i)"
+      [ngClass]="{ selected: isSelected(i), preselected: isPreselected(i) }"
     >
       <div class="item-property" *ngFor="let property of properties">
         {{ object[property] }}
