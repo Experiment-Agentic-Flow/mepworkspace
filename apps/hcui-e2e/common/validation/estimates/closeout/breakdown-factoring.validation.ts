@@ -132,9 +132,9 @@ export class BreakdownFactoringValidation {
   }
 
   private async GlobalFactorValidation(initialHours, globalFactor, globalAdjHours, totalGlobalHours) {
-    const foo = Guid.create().toString();
+    const imageName = Guid.create().toString();
     await browser.takeScreenshot().then(png => {
-      this.writeScreenShot(png, './apps/hcui-e2e/reports/' + foo + '.png');
+      this.writeScreenShot(png, './apps/hcui-e2e/reports/' + imageName + '.png');
     });
     expect(await this.BreakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(initialHours);
     expect(await this.BreakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(globalFactor);
