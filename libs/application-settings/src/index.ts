@@ -8,4 +8,3 @@ export * from './lib/services/regionguard.service';
 export * from './lib/application-services/state.service';
 export * from './lib/config/application-settings.config';
 export * from './lib/containers/region-selection/region-selection.component';
-export * from './lib/containers/company-settings/company-settings.component';
