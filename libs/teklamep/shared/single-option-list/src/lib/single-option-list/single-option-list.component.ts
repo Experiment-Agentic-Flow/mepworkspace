@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
@@ -13,7 +17,6 @@ export class SingleOptionListComponent implements OnInit {
 
   selectedIndex: number;
   preselectedIndex = -1;
-  preselectedBool = false;
 
   constructor() {}
 
@@ -24,7 +27,7 @@ export class SingleOptionListComponent implements OnInit {
   }
 
   isPreselected(i): boolean {
-    return this.preselectedBool && this.preselectedIndex === i ? true : false;
+    return this.preselectedIndex !== -1 && this.preselectedIndex === i ? true : false;
   }
 
   onSelect(i): void {
@@ -41,13 +44,11 @@ export class SingleOptionListComponent implements OnInit {
       case 'ArrowDown':
         if (this.preselectedIndex < this.objects.length - 1) {
           this.preselectedIndex++;
-          this.preselectedBool = true;
         }
         break;
       case 'ArrowUp':
         if (this.preselectedIndex > -1) {
           this.preselectedIndex--;
-          this.preselectedBool = true;
         }
         break;
       case 'Enter':
@@ -55,7 +56,6 @@ export class SingleOptionListComponent implements OnInit {
         break;
       case 'Tab':
         {
-          this.preselectedBool = false;
           this.preselectedIndex = -1;
         }
         break;
@@ -65,7 +65,6 @@ export class SingleOptionListComponent implements OnInit {
   }
 
   onFocusLost(event: any) {
-    this.preselectedBool = false;
     this.preselectedIndex = -1;
     if (this.selectedIndex !== undefined) {
       this.preselectedIndex = this.selectedIndex;
