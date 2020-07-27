@@ -27,14 +27,14 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator {
 
 
   validate(control: AbstractControl) {
-    const spySubject = this.subjectParam;
+    const spySubject = control['subject'];
     this.alreadyExists = null;
     this.stateService.summary$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       x.pricedItems.forEach(y => {
         if(y.vendorQuotes){ // Can be null, added this check to avoid breaking with null error
           y.vendorQuotes.forEach(z => {
             if (z) {
-              if (spySubject && z.subject === spySubject.value) {
+              if (spySubject === z.subject) {
                 this.alreadyExists = 'yes';
                 //console.log('this.alreadyExists: ' + this.alreadyExists);
               }
