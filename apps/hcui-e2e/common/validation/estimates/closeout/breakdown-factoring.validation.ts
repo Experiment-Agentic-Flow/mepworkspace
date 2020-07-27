@@ -110,9 +110,9 @@ export class BreakdownFactoringValidation {
     totalDrawingOrSystemHours,
     drawingOrSystemBreakdownText
   ) {
-    const foo = Guid.create().toString();
+    const imageName = Guid.create().toString();
     await browser.takeScreenshot().then(png => {
-      this.writeScreenShot(png, './apps/hcui-e2e/reports/' + foo + '.png');
+      this.writeScreenShot(png, './apps/hcui-e2e/reports/' + imageName + '.png');
     });
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(drawingOrSystem);
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
