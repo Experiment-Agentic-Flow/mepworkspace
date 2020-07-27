@@ -151,8 +151,10 @@ export class TextInputLogic extends BaseInputLogic {
     parseNumberValues(value: string) {
         if (this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint) {
             let result = 0;
+            let validNumber = true; // Valid for empty string
             value = value.trim();
             if (value) {
+                validNumber = TextInputValidator.isNumber(value);
                 if (this.logicMode === TextInputLogicMode.Integer) {
                     result = parseInt(value, 10);
                 } else if (this.logicMode === TextInputLogicMode.FloatingPoint) {
@@ -160,7 +162,7 @@ export class TextInputLogic extends BaseInputLogic {
                 }
             }
 
-            if (Number.isNaN(result) && this.isFloatingPointThrowError) {
+            if ((!validNumber || Number.isNaN(result)) && this.isFloatingPointThrowError) {
                 this.errorCode = "fieldMustBeNumeric";
             } else {
                 this.errorCode = "";
@@ -212,4 +214,11 @@ export class TextInputValidator {
         return true;
     }
     // Don't validate special chars here since they're different for callers
+
+    // StringExtensions doesn't like it for now
+    static isNumber(value: string): boolean {
+        // Allow digits, commas, periods only
+        // TODO: Support parsing , and . for EU
+        return value.match(/^[,0-9]*\.?[0-9]*$/) != null
+    }
 }

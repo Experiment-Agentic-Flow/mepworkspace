@@ -47,6 +47,11 @@
       "cantTakeOfflineTitle": "Kan WBS-tabel op systeemniveau niet offline maken",
       "cantTakeOfflineDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden gewijzigd in offline."
     },
+    "estimateWbs": {
+      "deleteAndUpdateConfirmationDescription": "nl - The current item is being used. Delete it anyway?",
+      "deletePromptTitle": "nl - Confirm Delete WBS",
+      "deletePromptDescription": "nl - You are about to delete \"{{name}}\". Do you want to continue ?"
+    },
     "itemsContainer": {
       "deleteSuccess": "WBS-items zijn verwijderd."
     },
@@ -404,7 +409,8 @@
         "addAttribute": "nl - Add Attribute",
         "noItemsSelected": "nl - No items selected yet!",
         "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "nl - No items available!"
+        "noItemsAvailable": "nl - No items available!",
+        "duplicateItemLabel": "nl - How many times would you like to duplicate this item?"
       },
       "addItems": "nl - Add Items",
       "insertColumns": {
@@ -458,7 +464,9 @@
       "untitled": "nl - Estimate"
     },
     "takeOffItem":{
-      "placeHolder": "nl - Provide a brief description..."
+      "placeHolder": "nl - Provide a brief description...",
+      "duplicateItemTooltip": "nl - Duplicate Item",
+      "deleteItemTooltip": "nl - Delete Item"
     },
     "views": {
       "twineViews":{

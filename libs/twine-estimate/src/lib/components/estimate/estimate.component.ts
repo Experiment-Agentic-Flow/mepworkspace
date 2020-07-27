@@ -47,6 +47,7 @@ import { EditingViewSortInfo } from './group-sort/group-sort-model';
 
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
 import { PanelToolbarItem } from './panel-toolbar.component';
+import { SharedEstimateService } from '../../services/shared-estimate.service';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -62,6 +63,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   takeoffLoading = false;
   showAddItemScreen: boolean;
   chipItems: EditingViewSortInfo[] = [];
+  mepEst: MEPEstimateDto;
 
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
@@ -71,7 +73,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   createPanelTitle: string;
   isCreatePanelViewMode: boolean = false;
   clientInfo: { clientType: number; clientId: string; clientName: string };
-
+  keepSidePanelOpen : boolean = false;
   @ViewChild('spreadsheet', { static: false }) spreadsheet: SpreadsheetComponent;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
@@ -97,7 +99,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     public readonly devConfig: DevConfig,
     private changeDetectionRef: ChangeDetectorRef,
     public readonly transition: Transition,
-    private featureFacade: FeatureFacade
+    private featureFacade: FeatureFacade,
+    private sharedEstimateService: SharedEstimateService
   ) {
     //this.viewState.initialize(this.flexGrid)
     //this.viewStatePreMep.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this);
@@ -187,12 +190,19 @@ export class EstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([ct, wt, wi, es, ei]) => {
         // W/o valid check on ei, UT will give length of undefined in afterAll, which is very hard to track down!
-        StopWatch.log(`Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+        StopWatch.log(`***Recv: est.name=${es.name}, ${ei && ei.auditList ? ei.auditList.length : 0} ei, ${ct.length} ct`);
+        if (ei && ei.auditList) {
+          this.numEis = ei.auditList.length;
+          console.log("#ei to check", this.numEis);
+        }
 
         this.gotEstimateData([ct, wt, wi, es, ei]);
         watch.end();
       });
   }
+
+  // TODO: Delete when done
+  private numEis = -1;
 
   gotEstimateData(data: [CostTypeDto[], WbsTypeDto[], WbsDto[], MEPEstimateDto, any]) {
     this.takeoffLoading = false;
@@ -201,13 +211,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.setWbsTypes(data[1]);
     this.transition.setWbsItems(data[2]);
 
-    const mepEst = data[3];
-    this.estimate = new Estimate(data[3].id, mepEst.name);
+    this.mepEst = data[3];
+    this.estimate = new Estimate(data[3].id, this.mepEst.name);
+    this.sharedEstimateService.setEstimate(this.estimate);
     this.transition.estimate = this.estimate;
-    this.transition.mepEstimate = mepEst;
+    this.transition.mepEstimate = this.mepEst;
+    this.sharedEstimateService.setMepEstimate(this.mepEst);
 
     // Copy some props for others like est info
-    this.estimate.copyModified(mepEst);
+    this.estimate.copyModified(this.mepEst);
 
     this.estimateItemsLoaded(data[4]);
 
@@ -222,6 +234,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this.panelToolbarItems.find(x => x.name == 'estimateWbs').selected = true;
       this.onPanelTooblarItem('estimateWbs');
     }
+
+    // TODO: Delete
+    if (this.viewState && this.viewState.grid && this.viewState.grid.grid)
+    console.log(`EC.gotEstimateData: ${this.numEis} eis, ${this.viewState.grid.grid.rows.length} grid rows`)
   }
 
   private estimateItemsLoaded(result: any) {
@@ -237,11 +253,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
           else estimateItems.push(estimateItem);
         });
 
-        if (numInvalidItems)
+        if (numInvalidItems) {
           alert(
             'This estimate is invalid because it contains items from an earlier format.  The format has changed!  You should probably delete this estimate and create it again.  Sorry!'
           );
+        }
 
+        // TODO: Delete
+        console.log(`EC.estimateItemsLoaded: ${this.numEis} eis, ${estimateItems.length} items`)
         this.transition.setEstimateItems(estimateItems);
       }
     }
@@ -323,6 +342,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     // }, 1);
   }
 
+  // Just use this.flexGrid
+  initializeGrid() {
+    //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
+    //DW: Let SP do it
+    /*this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
+    this.viewStatePreMep.initialize(this._gridWrapper);
+    this.menu.setupGrid(this._gridWrapper);*/
+  }
+
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
       //Dont remove commented below. Need for future use.
@@ -342,21 +370,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   attributeWbsTypeIds: string[] = [];
 
-  // Just use this.flexGrid
-  initializeGrid() {
-    //this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
-    //DW: Let SP do it
-    /*this._gridWrapper = new FlexGridUpdatableWrapper(this.flexGrid, this.viewStatePreMep);
-    this.viewStatePreMep.initialize(this._gridWrapper);
-    this.menu.setupGrid(this._gridWrapper);*/
-  }
-
   hideEstimateAddItemPopup(event: [AddEstimateTakeOffItem[], string[]], type: string) {
+    if (this.estimateAddItemPopup) {
+      // Hide it first or it'll cover busy spinner
+      this.estimateAddItemPopup.hide();
+      //Dont remove commented below. Need for future use.
+      //this.estimateAddItem.clear();
+    }
+
     if (type === 'ok') {
+      this.takeoffLoading = true;
       let addEstimateTakeOffItems = event[0] as AddEstimateTakeOffItem[];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
       addEstimateTakeOffItems.map(item => {
-        item.code = item.code.split(':')[1].trim();
+        let tokens = item.code.split(':');
+        if (tokens.length > 1) {
+          item.code = tokens[1].trim();
+        }
       });
       this.processAddedEstimateItems(addEstimateTakeOffItems);
     }
@@ -364,18 +394,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
     //save selected wbs attributes even if cancel the dialog
     this.estimate.info.attributeWbsTypeIds = event[1];
     this.transition.updateMepEstimatePayload();
-
-    if (this.estimateAddItemPopup) {
-      this.estimateAddItemPopup.hide();
-      //Dont remove commented below. Need for future use.
-      //this.estimateAddItem.clear();
-    }
   }
 
   processAddedEstimateItems(addEstimateTakeOffItems: AddEstimateTakeOffItem[]) {
     if (addEstimateTakeOffItems.length) {
       // convert the items to real estimateitems and process that
       this.doProcessAddedEstimateItems(addEstimateTakeOffItems.map(i => i.toEstimateItem(this.estimate.id)));
+    } else {
+      this.takeoffLoading = false;
     }
   }
 
@@ -405,6 +431,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
         estimateDataAccess.batchAddEnd();
       }
     }
+
+    if (estimateItems.length) {
+      // Give it time to add (to server AND grid)
+      setTimeout(() => {
+        this.transition.refreshGridAfterAddingItems(estimateItems[0].id);
+        this.takeoffLoading = false;
+      }, 1000);
+    }
   }
 
   public get viewHasBeenEdited(): boolean {
@@ -420,6 +454,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private viewToChange: string;
 
   changeView(viewId: string) {
+    console.log("EC.changeView ***", viewId)
     this.viewToChange = viewId;
     this.doChangeView();
     this.viewToChange = undefined;
@@ -470,6 +505,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
           this.allViewSortInfo = this.viewState.sorts;
 
           this.panelToolbarItems[2].disabled = view.name == ViewInfoKeys.Takeoff;
+          //Added below changes to load Chips for default sort/group
+          let viewSortInfoList= new EditingViewSortInfo();
+          this.allViewSortInfo.map(x=>{
+            viewSortInfoList = EditingViewSortInfo.fromViewSortInfo(x);
+            this.displayViewSortInfoChip(viewSortInfoList);
+          });
+
 
           // For MEPTW-1824, uncomment to see the difference
           /*if (view.name != "empty") {
@@ -740,8 +782,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (prop == 'name') {
       this.transition.updateMepEstimateName();
     } else {
+      this.spreadsheet.viewState.viewTableRowsChanged();
       this.transition.updateMepEstimatePayload();
     }
+  }
+
+  restrictSidePanelClosing(event){
+    this.keepSidePanelOpen = event;
   }
 }
 

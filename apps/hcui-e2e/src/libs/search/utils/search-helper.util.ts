@@ -6,14 +6,12 @@ import { addSystems } from "../../../../src/libs/systems/utils/add-system-helper
 import { SearchPage } from '../pages/search.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../takeoff-ticksheet/pages/createNewItemPopUp.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
 const systemsPage = new SystemsPage();
 const takeoffPage = new TakeoffPage();
 const ticksheetPage = new TicksheetPage();
 const searchPage = new SearchPage();
 const createNewItemPopUpPage = new CreateNewItemPopUpPage();
-const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
 
 // This method is to Open Search Window after selecting Picklist
 export async function openSearchWindow(): Promise<void> {
@@ -51,7 +49,7 @@ export async function addItemsToPicklist(pickListContent: string[],itemsContent:
 export async function createNewCustomItem(dataArray):Promise<void>{
   await searchPage.clickCreateNewItemButton();
   await createNewItemPopUpPage.enterItemName(dataArray.itemName);
-  if(dataArray.sizeOne != "")
+  if(dataArray.sizeOne !== "")
   {
     await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
     browser.sleep(2000);
@@ -68,7 +66,7 @@ export async function createNewCustomItem(dataArray):Promise<void>{
 
 export async function addCustomItemToTakeoff(dataArray):Promise<void>{
   browser.sleep(5000);
-  if(dataArray.size != "")
+  if(dataArray.size !== "")
   {
     await ticksheetPage.selectSize(dataArray.size);
   }

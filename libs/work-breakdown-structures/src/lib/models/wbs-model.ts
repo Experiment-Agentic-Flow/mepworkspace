@@ -3,9 +3,11 @@ import { TextInputLogic, TextInputComponent } from "@hcworkspace/twine-libraries
 import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
 import { WbsHierarchyDto } from "@hcworkspace/twine-persist";
 import { WbsTypeDto } from "@hcworkspace/twine-persist";
+import { Estimate } from "@hcworkspace/twine-estimate";
 
 export class EditingWbsRow {
   wbs: WbsVM;
+  estimate: Estimate;
   editingWbsRowParent: EditingWbsRow;
   codeLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
