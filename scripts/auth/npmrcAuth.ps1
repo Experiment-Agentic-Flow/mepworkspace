@@ -7,7 +7,7 @@ if(![System.IO.File]::Exists('.npmrc')){
     $Bytes = [System.Text.Encoding]::Unicode.GetBytes($ApiKey)
     $ApiKeyBase64 =[Convert]::ToBase64String($Bytes)
 
-    Copy-Item template_npmrc.txt .npmrc
+    Copy-Item ".\\scripts\auth\template_npmrc.txt" .npmrc
 
     (Get-Content .npmrc).replace('<BASE64_PASSWORD>', $ApiKeyBase64)| Set-Content .npmrc
     (Get-Content .npmrc).replace('<USERNAME>', $Email) | Set-Content .npmrc
