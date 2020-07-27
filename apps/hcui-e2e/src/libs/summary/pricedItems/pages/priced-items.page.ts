@@ -13,6 +13,7 @@ export enum PricedItemsGridColumns {
     Price = "price",
     DiscountMultiplier = "discountMultiplier",
     NetPrice = "netPrice",
+    PricePer = "pricePer",
     Labor = "laborHours",
     TotalPrice = "totalPrice",
     TotalLabor = "totalLabor",
