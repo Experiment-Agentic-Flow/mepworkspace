@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { SystemPropertiesRecieveController } from './SystemPropertiesReceiveController';
+import { SystemManagerRecieveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { SystemManagerRequestController } from './system-manager-request.controller';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -8,10 +9,13 @@ import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-
   styleUrls: ['./system-manager-shell.component.scss']
 })
 export class SystemManagerShellComponent implements OnInit {
-  constructor(receiveMessageService: ReceiveMessageHandler) {
-    const recieveController = new SystemPropertiesRecieveController();
+  constructor(private controller: SystemManagerRequestController, receiveMessageService: ReceiveMessageHandler) {
+    const recieveController = new SystemManagerRecieveController();
     receiveMessageService.registerController(recieveController);
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    const properties = this.controller.getSystemProperties();
+    console.log(properties);
+  }
 }
