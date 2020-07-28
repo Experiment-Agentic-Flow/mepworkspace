@@ -3,6 +3,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { NavigationSidebarComponent } from './navigation-sidebar.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { AreaType } from 'libs/item-manager/src/lib/models/area-type';
 
 describe('NavigationSidebarComponent', () => {
   let component: NavigationSidebarComponent;
@@ -27,5 +28,14 @@ describe('NavigationSidebarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit selectedArea on selectActiveArea', () => {
+    let emitSpy = spyOn(component.itemSelected, 'emit');
+    let selectedArea = AreaType.ItemLibrary;
+
+    component.selectActiveArea(selectedArea);
+
+    expect(emitSpy).toHaveBeenCalledWith(selectedArea);
   });
 });
