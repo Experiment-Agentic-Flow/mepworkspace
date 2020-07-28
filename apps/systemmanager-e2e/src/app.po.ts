@@ -10,19 +10,15 @@ export class AppPage {
   }
 
   getDisciplineList() {
-    return element(by.className('list1-area'));
+    return element(by.className('discipline-list-area'));
   }
 
   getSystemTypeList() {
-    return element(by.className('list2-area'));
+    return element(by.className('system-type-list-area'));
   }
 
   getSystemNameCodeList() {
-    return element(by.className('list3-area'));
-  }
-
-  getUserDefineSystemPropertiesComponent() {
-    return element(by.tagName('hcworkspace-user-defined-sys-props'));
+    return element(by.className('system-name-code-list-area'));
   }
 
   getInputButtons() {
@@ -30,11 +26,15 @@ export class AppPage {
   }
 
   getActionButtons() {
-    return element.all(by.className('list3-action-buttons-area')).all(by.className('btn'));
+    return element.all(by.className('action-buttons-area')).all(by.className('btn'));
   }
 
   getCancelButton() {
     return element(by.className('app-buttons-area'));
+  }
+
+  getUserDefineSystemPropertiesComponent() {
+    return element(by.tagName('hcworkspace-user-defined-sys-props'));
   }
 
   getSingleOptionListComponent() {
