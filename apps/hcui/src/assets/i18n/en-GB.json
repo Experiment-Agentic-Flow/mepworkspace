@@ -618,7 +618,9 @@
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Company Settings",
     "continue": "Continue",
-    "validationMessage": "You need to select a region before starting!"
+    "validationMessage": "You need to select a region before starting!",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
