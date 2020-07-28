@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { WbsDto, WbsTypeClients } from '@hcworkspace/twine-persist';
+import { WbsDto, WbsTypeClients, EstimateService, EstimateItemService, MEPEstimateDto } from '@hcworkspace/twine-persist';
 import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsItemsFacade, WbsService, CostLibraryItemService } from '@hcworkspace/twine-persist';
@@ -21,6 +21,10 @@ import {
 import { BsSimpleModalComponent } from '@hcworkspace/twine-libraries';
 import { EditingWbsRow } from '../../models/wbs-model';
 import { SharedEstimateService } from 'libs/twine-estimate/src/lib/services/shared-estimate.service';
+import { EstimateItem } from 'libs/twine-estimate/src/lib/components/estimate/spreadsheet/data/EstimateItem';
+import { FieldPath } from 'libs/twine-estimate/src/lib/components/estimate/spreadsheet/field/FieldPath';
+import { EstimateDataAccess } from 'libs/twine-estimate/src/lib/components/estimate/spreadsheet/services/EstimateDataAccess';
+import { Estimate } from 'libs/twine-estimate/src/lib/components/estimate/spreadsheet/data/Estimate';
 
 @Component({
   selector: 'wbs-item-row',
@@ -31,6 +35,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
   @Input() wbsHierarchies: any;
   @Input() wbsTypeClient: number;
   private unsubscribe = new Subject<void>();
+  deleteWbsId: string;
+  mepEstimate: MEPEstimateDto;
 
   // wbs type
   wbs: EditingWbsRow;
@@ -84,7 +90,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
     private readonly _snackbarService: SnackbarService,
     private costLibraryItemService: CostLibraryItemService,
     private translation: TranslocoService,
-    private sharedEstimateService: SharedEstimateService
+    private sharedEstimateService: SharedEstimateService,
+    private estimateService: EstimateService,
+    private estimateItemsService: EstimateItemService
   ) {
     // Mock units data
     let sampleUnits = new MockUnits();
@@ -149,6 +157,12 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
     this.sharedEstimateService.sharedEstimate$.subscribe(estimate => {
       if (estimate) {
         this.wbs.estimate = estimate;
+      }
+    });
+
+    this.sharedEstimateService.mepEstimate$.subscribe(mepEstimate => {
+      if (mepEstimate) {
+        this.mepEstimate = mepEstimate;
       }
     });
   }
@@ -573,8 +587,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
     if (this.wbsTypeClient === WbsTypeClients.estimate) {
       const wbsItem = this.wbs.wbs;
       const wbsType = wbsItem.wbsType;
+
       if (this.wbs.estimate && wbsType) {
         const wbsCode = wbsType.code;
+        this.deleteWbsId = wbsItem.id;
         let numberOfItems = 0;
         this.wbs.estimate.estimateItems.forEach(ei => {
           const inUse = Object.keys(ei.workBreakDownIds).includes(wbsCode);
@@ -613,6 +629,15 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
   }
 
   confirmDeleteOk() {
+    if (this.wbsTypeClient === WbsTypeClients.estimate) {
+      const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(
+        this.estimateService,
+        this.estimateItemsService,
+        this.mepEstimate,
+        this.wbs.estimate
+      );
+      this.wbsItemWasDeleted(this.wbs.estimate, this.deleteWbsId, estimateDataAccess);
+    }
     this.wbsServiceDelete();
   }
 
@@ -627,9 +652,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
   }
 
   wbsItemsDeleteConfirmOk() {
-    if (this.wbsTypeClient === WbsTypeClients.estimate) {
-      //TODO: Update the takeoff item as unassigned
-    }
     this.wbsServiceDelete();
   }
 
@@ -736,6 +758,19 @@ export class WbsItemRowComponent implements OnInit, OnDestroy {
   wbsCantDeleteConfirmOk() {
     if (this.wbs.wbsHasError) {
       this.wbs.setFocusOnErrorElement();
+    }
+  }
+
+  wbsItemWasDeleted(estimate: Estimate, wbsItemId: string, estimateDataAccess: EstimateDataAccess) {
+    const wbsItem = estimate.wbsItems.getById(wbsItemId);
+    if (wbsItem) {
+      estimate.estimateItems.forEach(ei => {
+        if (ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem) {
+          ei.removeWbsItemByCode(wbsItem);
+          const fieldName = FieldPath.makeObjectPath(EstimateItem.nameof('wbsItemsByCode'), wbsItem.wbsType.code);
+          estimateDataAccess.updateItem(ei.typeId, ei, fieldName, {}, 'delete');
+        }
+      });
     }
   }
 }

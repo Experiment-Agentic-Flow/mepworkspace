@@ -1,5 +1,6 @@
-import { by, element, protractor } from 'protractor/built';
+import { browser, by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../../common/handlers/event-handler';
+import * as ItemsResources from '../../../../common/resources/estimates/estimate-setup/items/item-lists.resources.json';
 
 export class BreakdownFactoringPage {
   constructor() {
@@ -15,6 +16,7 @@ export class BreakdownFactoringPage {
   );
 
   // Drawing or System Breakdown section
+  DrawingBreakdownText = element(by.css('[class="drawing-breakdown"]')).element(by.tagName('h4'));
   DrawingOrSystemAdjHoursTextbox = element
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
@@ -35,6 +37,7 @@ export class BreakdownFactoringPage {
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
     .element(by.css('[aria-colindex="1"]'));
+  SystemBreakdownText = element(by.css('[class="system-breakdown"]')).element(by.tagName('h4'));
   TotalDrawingOrSystemHoursTextbox = element
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
@@ -82,6 +85,14 @@ export class BreakdownFactoringPage {
     return await this.EventHandler.GetElementText(this.GlobalInitialHoursTextbox);
   }
 
+  public async ReturnDrawingOrSystemBreakdownTextValue(drawingOrSystemBreakdownText) {
+    if (drawingOrSystemBreakdownText === ItemsResources.DrawingBreakdownText) {
+      return await this.EventHandler.GetElementText(this.DrawingBreakdownText);
+    } else if (drawingOrSystemBreakdownText === ItemsResources.SystemBreakdownText) {
+      return await this.EventHandler.GetElementText(this.SystemBreakdownText);
+    }
+  }
+
   public async ReturnTotalDrawingOrSystemHoursTextboxValue() {
     return await this.EventHandler.GetElementText(this.TotalDrawingOrSystemHoursTextbox);
   }
@@ -92,6 +103,7 @@ export class BreakdownFactoringPage {
 
   public async SelectDrawingFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
+    await browser.sleep(1000);
     await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
     await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
@@ -99,6 +111,7 @@ export class BreakdownFactoringPage {
 
   public async SelectSystemFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
+    await browser.sleep(1000);
     await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
   }

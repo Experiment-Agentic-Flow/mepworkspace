@@ -4,6 +4,7 @@ interface Items {
   CustomPrice: string;
   Drawing: string;
   DrawingAdjHours: string;
+  DrawingBreakdownText: string;
   DrawingFactor: string;
   DrawingGlobalAdjHours: string;
   DrawingInitialHours: string;
@@ -12,6 +13,7 @@ interface Items {
   GlobalInitialHours: string;
   System: string;
   SystemAdjHours: string;
+  SystemBreakdownText: string;
   SystemFactor: string;
   SystemGlobalAdjHours: string;
   SystemInitialHours: string;
