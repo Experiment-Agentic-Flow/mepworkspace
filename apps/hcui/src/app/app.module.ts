@@ -24,7 +24,6 @@ import {
   StateService as PersistStateServiceInterface
 } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
-import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
@@ -44,7 +43,6 @@ import { utilsConfig } from './module-configs/utilsConfig';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
 import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
 import { DrawingsStateService } from './module-services/drawings-state.service';
-import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -108,6 +106,7 @@ import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shar
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
+import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -161,7 +160,7 @@ import { picklistDataAccessConfig } from './module-configs/picklist-data-access.
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
-    PicklistModule,
+    HcuiPicklistFeatureModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),

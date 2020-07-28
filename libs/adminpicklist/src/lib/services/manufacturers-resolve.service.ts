@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { ManufacturerViewModel } from '@hcworkspace/data-models/estimate-models';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistService, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Injectable({
   providedIn: 'root'

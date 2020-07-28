@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["jasmine"]
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../../../data-models/estimate-models/src/lib/models/picklist/fitting-model.ts", "../../../data-models/estimate-models/src/lib/models/picklist/system-order.model.ts", "../../../data-models/estimate-models/src/lib/models/picklist/hardware.model.ts", "../../../data-models/estimate-models/src/lib/models/picklist/context-setting.model.ts", "../../../data-models/estimate-models/src/lib/models/picklist/picklist-view.model.ts"]
 }

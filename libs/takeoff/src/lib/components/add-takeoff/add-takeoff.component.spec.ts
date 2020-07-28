@@ -5,15 +5,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import {
-  FlatSystemsView,
-  TakeoffViewModel,
-  AuditTrailRecord,
-  TakeoffPartView
-} from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',

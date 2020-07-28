@@ -5,13 +5,13 @@ import { Store } from '@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
-import { of, EMPTY } from 'rxjs';
+import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
-import { PickListViewModel, SystemOrder, Hardware } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { PickListViewModel, SystemOrder, Hardware } from '@hcworkspace/data-models/estimate-models';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;

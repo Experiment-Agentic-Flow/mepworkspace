@@ -6,8 +6,8 @@ import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LogsFacade } from '@hcworkspace/logger';
 import { takeWhile } from 'rxjs/operators';
-import { ManufacturerViewModel, SystemViewModel, PickListViewModel } from '@hcworkspace/data-models/estimate-models';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-search-item',

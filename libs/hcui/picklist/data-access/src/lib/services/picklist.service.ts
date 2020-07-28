@@ -1,30 +1,30 @@
 import { Injectable, Inject } from '@angular/core';
 import { BehaviorSubject, Observable, of, combineLatest } from 'rxjs';
 import {
-  SystemViewModel,
-  PickListViewModel,
-  FittingDetail,
-  CatalogFolder,
-  ScheduleFittings,
   Discriminator,
-  SeedSystemPayload,
-  ContextSetting,
-  PricingViewModel,
-  FittingDetailCustomer,
   DiscriminatorIndustry,
-  ManufacturerViewModel,
-  CustomSizeData,
-  FlatSystemsView,
-  TakeoffPartView,
-  CreateJobItemModel,
-  CreateCustomBDItemModel
+  PickListViewModel,
+  ContextSetting,
+  FittingDetail
 } from '@hcworkspace/data-models/estimate-models';
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { catchError, delay, take, map, switchMap } from 'rxjs/operators';
-import { SystemSetupViewModel, PickListSetupViewModel, SystemSetupPayload } from '../models/picklist.model';
+import { SystemSetupViewModel } from '../models/system-setup-view.model';
+import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
+import { SystemSetupPayload } from '../models/system-setup-payload.model';
+import { SystemViewModel } from '../models/system-view.model';
+import { SeedSystemPayload } from '../models/seed-system-payload.model';
+import { PricingViewModel } from '../models/pricing-view.model';
+import { FittingDetailCustomer } from '../models/fitting-detail-customer';
+import { ManufacturerViewModel } from '../models/manufacturer-view.model';
+import { FlatSystemsView } from '../models/flat-systems-view.model';
+import { TakeoffPartView } from '../models/takeoff-part-view.model';
+import { CustomSizeData } from '../models/custom-size-data.model';
+import { CreateJobItemModel } from '../models/job-item.model';
+import { CreateCustomBDItemModel } from '../models/customer-building-data-item.model';
 
 @Injectable({
   providedIn: 'root'
@@ -128,18 +128,6 @@ export class PicklistService {
 
   setPartIsUnique(isUnique: boolean) {
     this._partUnique.next(isUnique);
-  }
-
-  getNextGenCatalog(): Observable<CatalogFolder[]> {
-    return this.httpClient
-      .get<CatalogFolder[]>(this.config.consumerURI)
-      .pipe(catchError(this.handleError('consumer', null)));
-  }
-
-  getSchedule(id: string): Observable<ScheduleFittings> {
-    return this.httpClient
-      .get<ScheduleFittings>(this.config.consumerURI + '/getschedule/' + id)
-      .pipe(catchError(this.handleError('get schedule', null)));
   }
 
   publishPicklists(discriminator: Discriminator): Observable<SeedSystemPayload> {

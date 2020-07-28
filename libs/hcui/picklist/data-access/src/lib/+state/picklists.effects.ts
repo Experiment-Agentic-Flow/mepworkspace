@@ -1,4 +1,4 @@
-import { ContextSetting, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -9,7 +9,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { PicklistsFacade } from './picklists.facade';
 import { ScheduleItemsFacade, loadUnassignedScheduleItems } from '@hcworkspace/schedule-items';
 import { PicklistService } from '../services/picklist.service';
-import { SystemSetupPayload } from '../models/picklist.model';
+import { SystemSetupPayload } from '../models/system-setup-payload.model';
+import { CreateJobItemModel } from '../models/job-item.model';
 
 @Injectable()
 export class PicklistsEffects {

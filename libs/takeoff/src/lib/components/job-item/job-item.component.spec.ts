@@ -6,9 +6,8 @@ import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NewJobItemViewModel } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, NewJobItemViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 
 describe('JobItemComponent', () => {

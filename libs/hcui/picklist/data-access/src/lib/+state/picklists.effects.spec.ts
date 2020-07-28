@@ -17,11 +17,12 @@ import {
   PicklistsLoadedForTenant
 } from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CreateJobItemModel, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { PicklistsFacade } from './picklists.facade';
 import { PicklistService } from '../services/picklist.service';
+import { CreateJobItemModel } from '../models/job-item.model';
 
 describe('PicklistsEffects', () => {
   let actions$: Observable<any>;

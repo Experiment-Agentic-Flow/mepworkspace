@@ -12,17 +12,15 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Input, Directive } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
-  SystemViewModel,
-  ContextSetting,
-  PickListViewModel,
-  SeedSystemPayload,
-  FittingDetail,
-  SystemOrder,
   Discriminator,
-  DiscriminatorIndustry
+  DiscriminatorIndustry,
+  PickListViewModel,
+  ContextSetting,
+  SystemOrder,
+  FittingDetail
 } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistService, SystemViewModel, SeedSystemPayload } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('AdminpicklistComponent', () => {
   @Directive({ selector: '[mepBusy]' })

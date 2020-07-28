@@ -1,6 +1,9 @@
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
-import { PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView } from '@hcworkspace/data-models/estimate-models';
-import { SystemSetupViewModel, PickListSetupViewModel } from '../models/picklist.model';
+import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
+import { SystemSetupViewModel } from '../models/system-setup-view.model';
+import { FlatSystemsView } from '../models/flat-systems-view.model';
+import { TakeoffPartView } from '../models/takeoff-part-view.model';
+import { PricingViewModel } from '../models/pricing-view.model';
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 

@@ -10,8 +10,8 @@ import { Directive, Input } from '@angular/core';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { PickListViewModel, ContextSetting } from '@hcworkspace/data-models/estimate-models';
 import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListViewModel, ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 describe('PicklistPartsComponent', () => {
 

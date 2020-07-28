@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { TicksheetService } from './ticksheet.service';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GridColumn } from '@hcworkspace/content-data';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { take } from 'rxjs/operators';
-import { PersistConfig, Discriminator, FlatSystemsView } from '@hcworkspace/data-models/estimate-models';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '../+state/license/license.facade';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../config/services/persist-config.service';

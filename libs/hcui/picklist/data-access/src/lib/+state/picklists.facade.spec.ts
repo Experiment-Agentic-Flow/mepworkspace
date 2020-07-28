@@ -5,7 +5,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { picklistsQuery } from './picklists.selectors';
 import { EMPTY, of } from 'rxjs';
-import { CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('PicklistsFacade', () => {
   const createObject = (id: string) => ({
