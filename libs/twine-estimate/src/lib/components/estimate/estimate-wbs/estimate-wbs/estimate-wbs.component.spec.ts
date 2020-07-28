@@ -1,11 +1,24 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsComponent } from './estimate-wbs.component';
-import { MoreMenuComponent, PrimaryButtonComponent, SnackbarEntryActionType, SnackbarEntryMessageType, TwineCommonModule } from '@hcworkspace/twine-libraries';
+import {
+  MoreMenuComponent,
+  PrimaryButtonComponent,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  TwineCommonModule
+} from '@hcworkspace/twine-libraries';
 import { of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { SystemwbsesFacade, TwinePersistConfigService, WbsTypeDto, WbsTypeClients } from '@hcworkspace/twine-persist';
+import {
+  SystemwbsesFacade,
+  TwinePersistConfigService,
+  WbsTypeDto,
+  WbsTypeClients,
+  EstimateService,
+  EstimateItemService
+} from '@hcworkspace/twine-persist';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
@@ -47,7 +60,9 @@ describe('EstimateWbsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: TwinePersistConfigService, useValue: {} }
+        { provide: TwinePersistConfigService, useValue: {} },
+        { provide: EstimateService },
+        { provide: EstimateItemService }
       ]
     }).compileComponents();
   }));
@@ -63,7 +78,7 @@ describe('EstimateWbsComponent', () => {
   });
 
   it('should check ngOnInit - AllSystemWbses, delete wbstype', () => {
-    component.estimate = new Estimate('3', 'test')
+    component.estimate = new Estimate('3', 'test');
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     let wbses = [];
     let wbs = new WbsTypeDto();
@@ -76,7 +91,7 @@ describe('EstimateWbsComponent', () => {
     wbs.id = '2';
     wbs.isOnline = true;
     wbs.wbsTypeClient = WbsTypeClients.estimate;
-    wbs.clientId = '3'
+    wbs.clientId = '3';
     wbses.push(wbs);
 
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
@@ -128,11 +143,11 @@ describe('EstimateWbsComponent', () => {
     spyOn(component, 'showSnackbar');
     component.ngOnInit();
     expect(component.showSnackbar).toHaveBeenCalled();
-  })
+  });
 
   it('else part of more clicked', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
+    const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
     component.moreClicked('undefined', undefined);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -145,16 +160,16 @@ describe('EstimateWbsComponent', () => {
     let wbs = new WbsTypeDto();
     wbs.id = '1';
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'deleteWbsType')
+    const spy = spyOn(systemWbsesFacade, 'deleteWbsType');
     component.moreClicked('delete', wbs);
     expect(spy).toHaveBeenCalled();
   });
 
   // Ditto
-  xit('should navigate to wbs page',() => {
+  xit('should navigate to wbs page', () => {
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes')
+    const spy = spyOn(systemWbsesFacade, 'clearSelectedWbsTypes');
     component.navigateToWBSPage('123');
     expect(spy).toHaveBeenCalled();
-  })
+  });
 });

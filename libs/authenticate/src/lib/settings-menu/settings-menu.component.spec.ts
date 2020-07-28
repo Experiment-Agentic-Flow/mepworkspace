@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { SettingsMenuComponent } from './settings-menu.component';
-import { of, BehaviorSubject } from 'rxjs';
+import { of, BehaviorSubject, Observable } from 'rxjs';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -14,7 +15,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AuthConfig } from '../config/auth.config';
-import { AuthState, SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { AuthState, FeatureToggleData, SessionToken } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({ template: '' })
@@ -53,7 +54,7 @@ describe('SettingsMenuComponent', () => {
       featureFlagData$: of({
         TruEst_MCAA_Labor: true
       })
-    }
+    };
 
     const authFacadeStub = {
       mcaaAuthDetails$: of({}),
@@ -122,13 +123,13 @@ describe('SettingsMenuComponent', () => {
     component.closePopover();
 
     fixture.detectChanges();
-    expect(component.popupVisible).toBeFalsy();
+    expect(component.userSettingsPopupVisible).toBeFalsy();
 
     component.openPopover();
     fixture.detectChanges();
 
     fixture.detectChanges();
-    expect(component.popupVisible).toBeTruthy();
+    expect(component.userSettingsPopupVisible).toBeTruthy();
   });
 
   it('clickItemManagerLink() should trigger a router navigation to /itemmanager ', fakeAsync(async () => {
@@ -146,7 +147,7 @@ describe('SettingsMenuComponent', () => {
 
     // Assert
     expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
-    expect(component.popupVisible).toBeFalsy();
+    expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
   it('should set industry', () => {
@@ -158,7 +159,51 @@ describe('SettingsMenuComponent', () => {
     fixture.detectChanges();
 
     expect(component.industry).toEqual('Electrical');
-  });  
+  });
+
+  it('should render settings cog and the user settings menu when company setting feature flag is switched on', () => {
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+      TruEst_MCAA_Labor: true,
+      TruEst_CompanySetting: true,
+      TRUEST_ITEMMANAGER: true
+    });
+
+    fixture.detectChanges();
+
+    const settingsCog: HTMLElement = fixture.debugElement.query(By.css('#settings-cog')).nativeElement;
+    const userSettings: HTMLElement = fixture.debugElement.query(By.css('#userSettings')).nativeElement;
+
+    const menuItemsUnderSettingsCog = fixture.debugElement.queryAll(By.css('#settings-cog-popover > div > a'));
+
+    expect(settingsCog).toBeTruthy();
+    expect(userSettings).toBeTruthy();
+    expect(menuItemsUnderSettingsCog.length).toBe(3);
+    expect(menuItemsUnderSettingsCog[0].nativeElement.id).toBe('companySettingsMenuLink');
+    expect(menuItemsUnderSettingsCog[1].nativeElement.id).toBe('itemManagerMenuLink');
+    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('ampMenuLink');
+  });
+
+  it('should render old settings menu when company settings feature flag is switched off', () => {
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+      TruEst_MCAA_Labor: true,
+    });
+
+    fixture.detectChanges();
+
+    const settingsCog = fixture.debugElement.query(By.css('#settings-cog'));
+    const userSettings: HTMLElement = fixture.debugElement.query(By.css('#userSettings')).nativeElement;
+
+    expect(settingsCog).toBeFalsy();
+    expect(userSettings).toBeTruthy();
+  });
 
   describe('MCAA Settings', () => {
     it('should call router.navigate when  "addMcaaToken()" is called', () => {
@@ -179,12 +224,12 @@ describe('SettingsMenuComponent', () => {
       spyOn(routerStub, 'navigate');
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
-      component.popupVisible = true;
+      component.userSettingsPopupVisible = true;
 
       fixture.detectChanges();
       component.addMcaaToken();
 
-      expect(component.popupVisible).toEqual(false);
+      expect(component.userSettingsPopupVisible).toEqual(false);
     });
 
     it('should display "Add MCAA Token" when no MCAA token is set', () => {
@@ -272,7 +317,7 @@ describe('SettingsMenuComponent', () => {
       component.clickout({event: "e"});
 
       expect(component.clickedInside).toBeFalsy();
-      expect(component.popupVisible).toBeFalsy();
+      expect(component.userSettingsPopupVisible).toBeFalsy();
     });
   });
 });
