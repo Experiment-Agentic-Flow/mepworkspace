@@ -13,6 +13,8 @@ export class SystemManagerShellComponent implements OnInit {
   public firstlist = Lists.firstlist;
   public secondlist = Lists.secondlist;
   public thirdlist = Lists.thirdlist;
+  readonly boundMethodNameSecondaryButton = 'closeWindow';
+
   constructor(private controller: SystemManagerRequestController, receiveMessageService: ReceiveMessageHandler) {
     const recieveController = new SystemManagerRecieveController();
     receiveMessageService.registerController(recieveController);
@@ -22,4 +24,6 @@ export class SystemManagerShellComponent implements OnInit {
     const properties = this.controller.getSystemProperties();
     console.log(properties);
   }
+
+  closeUI() {}
 }
