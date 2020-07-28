@@ -1,4 +1,3 @@
-import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild, OnDestroy } from '@angular/core';
 import { DxFormComponent, DxButtonComponent } from 'devextreme-angular';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -7,17 +6,16 @@ import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/content-data';
 import {
-  SystemViewModel,
-  PickListViewModel,
-  ManufacturerViewModel,
-  ContextSetting,
   Discriminator,
   RegionIndustryOption,
-  DiscriminatorIndustry
+  DiscriminatorIndustry,
+  ContextSetting,
+  PickListViewModel
 } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { AddPartModel } from '../../model/addPart.model';
 
 class SystemData implements SystemViewModel {
   id: string;
@@ -220,7 +218,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
   onPublishNUD() {
     const filteredPicklist = this.allpicklists.filter(
       item =>
-        item.discriminator === this.selectedDiscriminator.region && item.industry == this.selectedDiscriminator.industry
+        item.discriminator === this.selectedDiscriminator.region &&
+        item.industry === this.selectedDiscriminator.industry
     );
 
     if (filteredPicklist.length === 0) {

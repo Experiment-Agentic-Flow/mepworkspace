@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PICKLISTS_FEATURE_KEY, PicklistsState } from './picklists.reducer';
-import { FlatSystemsView } from '@hcworkspace/data-models/estimate-models';
+import { FlatSystemsView } from '../models/flat-systems-view.model';
 
 // Lookup the 'Picklists' feature state managed by NgRx
 const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATURE_KEY);

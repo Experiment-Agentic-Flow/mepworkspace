@@ -1,13 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import {
-  Fitting,
-  PickListViewModel,
-  SystemViewModel,
-  ManufacturerViewModel
-} from '@hcworkspace/data-models/estimate-models';
 import { AddPartModel } from '../../model/addPart.model';
 import { ActivatedRoute } from '@angular/router';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListViewModel, Fitting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-picklist-part',

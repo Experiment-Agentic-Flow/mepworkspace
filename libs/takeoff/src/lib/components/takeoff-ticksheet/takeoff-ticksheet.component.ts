@@ -24,13 +24,6 @@ import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 import {
-  PricingViewModel,
-  CustomSizeData,
-  TakeoffPartView,
-  FlatSystemsView,
-  NewJobItemViewModel,
-  CustomSizeViewModel,
-  CreateJobItemModel,
   Catalog,
   AuditTrailRecord,
   CanvasCommand,
@@ -49,7 +42,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CreateCustomItemService } from '../../services/create-custom-item.service';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, TakeoffPartView, FlatSystemsView, NewJobItemViewModel, CustomSizeViewModel, CustomSizeData, CreateJobItemModel, PricingViewModel } from '@hcworkspace/hcui/picklist/data-access';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',

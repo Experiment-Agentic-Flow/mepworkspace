@@ -6,15 +6,16 @@ import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import {
   Discriminator,
-  SeedSystemPayload,
   ContextSetting,
-  DiscriminatorIndustry,
-  FlatSystemsView
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { PicklistService } from './picklist.service';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { SystemSetupViewModel, PickListSetupViewModel } from '../models/picklist.model';
+import { SystemSetupViewModel } from '../models/system-setup-view.model';
+import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
+import { SeedSystemPayload } from '../models/seed-system-payload.model';
+import { FlatSystemsView } from '../models/flat-systems-view.model';
 
 const config: PicklistDataAccessConfig = <any>{};
 

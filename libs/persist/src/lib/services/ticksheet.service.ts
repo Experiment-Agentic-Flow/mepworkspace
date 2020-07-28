@@ -6,7 +6,7 @@ import { PersistConfigService } from '../config/services/persist-config.service'
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
-import { PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -14,14 +14,12 @@ import { PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-
 
 //This should retire when we implement new content search for building data
 export class TicksheetService {
-  discriminator: Discriminator;
-
   constructor(
     @Inject(PersistConfigService) private env: PersistConfig,
     private httpClient: HttpClient,
     private estimatesFacade: EstimatesFacade,
     private logsFacade: LogsFacade
-  ) { }
+  ) {}
 
   getColumns(): Observable<GridColumn[]> {
     return of([

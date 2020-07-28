@@ -9,10 +9,10 @@ import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
-  PickListViewModelClass,
-  SystemOrder,
   Discriminator,
-  DiscriminatorIndustry
+  DiscriminatorIndustry,
+  SystemOrder,
+  PickListViewModelClass
 } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';

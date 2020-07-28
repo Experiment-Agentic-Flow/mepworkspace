@@ -27,10 +27,7 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": [
-        "scope:shared",
-        "type:util"
-      ]
+      "tags": ["scope:shared", "type:util"]
     },
     "closeout": {
       "tags": []
@@ -42,9 +39,6 @@
       "tags": []
     },
     "adminpicklist": {
-      "tags": []
-    },
-    "picklist": {
       "tags": []
     },
     "share": {
@@ -69,9 +63,7 @@
       "tags": []
     },
     "logger": {
-      "tags": [
-        "scope:shared"
-      ]
+      "tags": ["scope:shared"]
     },
     "luckinsmodule": {
       "tags": []
@@ -92,10 +84,7 @@
       "tags": []
     },
     "ipaddress": {
-      "tags": [
-        "scope:shared",
-        "type:util"
-      ]
+      "tags": ["scope:shared", "type:util"]
     },
     "gainsight": {
       "tags": []
@@ -116,10 +105,7 @@
       "tags": []
     },
     "estimate-models": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
+      "tags": ["scope:shared", "type:data-access"]
     },
     "item-manager": {
       "tags": []
@@ -128,9 +114,7 @@
       "tags": []
     },
     "livecountcustomelements": {
-      "tags": [
-        "custom-elements"
-      ]
+      "tags": ["custom-elements"]
     },
     "work-breakdown-structures": {
       "tags": []
@@ -193,22 +177,13 @@
       "tags": []
     },
     "shared-content-search-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
+      "tags": ["scope:shared", "type:data-access"]
     },
     "shared-content-search-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
+      "tags": ["scope:shared", "type:feature"]
     },
     "shared-content-search-ui": {
-      "tags": [
-        "scope:shared",
-        "type:ui"
-      ]
+      "tags": ["scope:shared", "type:ui"]
     },
     "productselector": {
       "tags": []
@@ -229,54 +204,31 @@
       "tags": []
     },
     "application-settings": {
-      "tags": [
-        "scope:shared"
-      ]
+      "tags": ["scope:shared"]
     },
     "teklamep-shared-devextreme-imports": {
       "tags": []
     },
     "hcui-closeout-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "shared-content-providers-luckins-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
+      "tags": ["scope:shared", "type:data-access"]
     },
     "shared-content-providers-luckins-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
+      "tags": ["scope:shared", "type:feature"]
     },
     "shared-content-providers-mock-content-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
+      "tags": ["scope:shared", "type:data-access"]
     },
     "shared-content-providers-mock-content-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
+      "tags": ["scope:shared", "type:feature"]
     },
     "hcui-estimates-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-estimates-feature": {
-      "tags": [
-        "scope:hcui",
-        "type:feature"
-      ]
+      "tags": ["scope:hcui", "type:feature"]
     },
     "systemmanager": {
       "tags": []
@@ -300,28 +252,19 @@
       "tags": []
     },
     "hcui-estimate-takeoff-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-estimate-takeoff-feature": {
-      "tags": [
-        "scope:hcui",
-        "type:feature"
-      ]
+      "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-estimate-takeoff-ui": {
-      "tags": [
-        "scope:hcui",
-        "type:ui"
-      ]
+      "tags": ["scope:hcui", "type:ui"]
     },
     "hcui-picklist-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-picklist-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

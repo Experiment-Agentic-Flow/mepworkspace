@@ -1,12 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
-import { PickListViewModel, ManufacturerViewModel, SystemViewModel, Hardware} from '@hcworkspace/data-models/estimate-models';
 import { AddPartModel } from '../../model/addPart.model';
 import { DxFormComponent } from 'devextreme-angular';
 import { DomSanitizer } from '@angular/platform-browser';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListViewModel, Hardware } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-manage-parts',

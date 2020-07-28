@@ -18,12 +18,8 @@ import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import {
   FeatureToggleData,
-  FlatSystemsView,
-  TakeoffPartView,
   Catalog,
   AuditTrailRecord,
-  CreateJobItemModel,
-  CustomSizeData,
   Discriminator,
   DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
@@ -38,7 +34,7 @@ import { NewSizeComponent } from '../new-size/new-size.component';
 import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { BusyDirective } from '@hcworkspace/utils-common';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, FlatSystemsView, TakeoffPartView, CreateJobItemModel, CustomSizeData } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [

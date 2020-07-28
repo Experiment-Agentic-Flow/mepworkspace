@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NewSizeComponent } from './new-size.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CustomSizeViewModel } from '@hcworkspace/data-models/estimate-models';
+import { CustomSizeViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('NewSizeComponent', () => {
   let component: NewSizeComponent;

@@ -1,6 +1,10 @@
 import { Action } from '@ngrx/store';
-import { PricingViewModel, CustomSizeData, TakeoffPartView, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
-import { SystemSetupViewModel, PickListSetupViewModel } from '../models/picklist.model';
+import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
+import { SystemSetupViewModel } from '../models/system-setup-view.model';
+import { TakeoffPartView } from '../models/takeoff-part-view.model';
+import { CreateJobItemModel } from '../models/job-item.model';
+import { PricingViewModel } from '../models/pricing-view.model';
+import { CustomSizeData } from '../models/custom-size-data.model';
 
 export enum PicklistsActionTypes {
   LoadPicklists = '[Picklists] Load Picklists',

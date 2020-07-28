@@ -4,14 +4,9 @@ import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import {
-  SystemViewModel,
-  PickListViewModel,
-  PickListViewModelClass,
-  SystemOrder
-} from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistService, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListViewModel, SystemOrder, PickListViewModelClass } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-manage-picklist',

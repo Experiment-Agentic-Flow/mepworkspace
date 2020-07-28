@@ -22,9 +22,11 @@ import {
   SetItemSizeList
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
-import { CustomSizeData, PricingViewModel, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject } from 'rxjs';
-import { SystemSetupViewModel } from '../models/picklist.model';
+import { SystemSetupViewModel } from '../models/system-setup-view.model';
+import { CreateJobItemModel } from '../models/job-item.model';
+import { CustomSizeData } from '../models/custom-size-data.model';
+import { PricingViewModel } from '../models/pricing-view.model';
 
 @Injectable()
 export class PicklistsFacade {

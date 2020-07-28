@@ -7,12 +7,12 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
+  Discriminator,
+  DiscriminatorIndustry,
   SystemOrder,
   PickListViewModel,
   ContextSetting,
-  Hardware,
-  Discriminator,
-  DiscriminatorIndustry
+  Hardware
 } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';

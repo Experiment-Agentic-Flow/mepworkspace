@@ -5,10 +5,11 @@ import { ScheduleItemsPartialState, OptimisticUpdateStatus } from './schedule-it
 import { scheduleItemsQuery } from './schedule-items.selectors';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
-import { map, withLatestFrom, delay, tap } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { PickListViewModel } from '../../models/picklist.model';
+import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+
 
 @Injectable()
 export class ScheduleItemsFacade {
@@ -34,6 +35,10 @@ export class ScheduleItemsFacade {
     select(scheduleItemsQuery.getScheduleItemTypes),
   );
 
+  unassignedScheduleItemsLoaded$ = this.store.pipe(
+    select(scheduleItemsQuery.getUnassignedScheduleItemsLoaded),
+  );
+
   unassignedScheduleItems$ = this.store.pipe(
     select(scheduleItemsQuery.getUnassignedScheduleItems),
   );
@@ -41,10 +46,6 @@ export class ScheduleItemsFacade {
   setSelectedScheduleItems(items: PickListViewModel[]) {
     this.SelectedScheduleItems.next(items);
   }
-
-  unassignedScheduleItemsLoaded$ = this.store.pipe(
-    select(scheduleItemsQuery.getUnassignedScheduleItemsLoaded),
-  );
 
   constructor(private store: Store<ScheduleItemsPartialState>) { }
 

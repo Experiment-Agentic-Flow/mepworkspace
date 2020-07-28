@@ -4,8 +4,7 @@ import { HttpClient } from "@angular/common/http";
 import { ScheduleItem } from "../models/schedule-item.model";
 import { ScheduleItemsConfig } from "../config/schedule-items.config";
 import { ScheduleItemType } from "../models/schedule-item-type.model";
-import { PickListViewModel } from "../models/picklist.model";
-import { tap, mapTo } from "rxjs/operators";
+import { PickListViewModel } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable()
 export class ScheduleItemsService {
