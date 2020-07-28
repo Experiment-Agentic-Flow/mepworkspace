@@ -29,20 +29,20 @@ export class SingleOptionListComponent implements OnInit {
 
   ngOnInit() {}
 
-  isSelected(i): boolean {
-    return i === this.selectedIndex ? true : false;
+  isSelected(index): boolean {
+    return index === this.selectedIndex ? true : false;
   }
 
-  isPreselected(i): boolean {
-    return this.preselectedIndex !== -1 && this.preselectedIndex === i ? true : false;
+  isPreselected(index): boolean {
+    return this.preselectedIndex !== -1 && this.preselectedIndex === index ? true : false;
   }
 
-  onSelect(i): void {
-    if (this.selectedIndex === i) {
+  onSelect(index): void {
+    if (this.selectedIndex === index) {
       this.selectedIndex = -1;
     } else {
-      this.selectedIndex = i;
-      this.preselectedIndex = i;
+      this.selectedIndex = index;
+      this.preselectedIndex = index;
     }
   }
 
