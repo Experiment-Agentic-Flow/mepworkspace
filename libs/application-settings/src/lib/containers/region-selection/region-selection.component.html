@@ -12,6 +12,7 @@
             (change)="onRegionChanged($event)"
             (click)="onSelectClicked($event)"
             [clearable]="false"
+            [disabled]="isEditOrReset"
             bindLabel="localisedRegion"
             bindValue="region"
             placeholder="{{ t('regionSelectBoxText') }}"
@@ -34,6 +35,7 @@
             (change)="onIndustryChanged($event)"
             (click)="onSelectClicked($event)"
             [clearable]="false"
+            [disabled]="isEditOrReset"
             bindLabel="localisedIndustry"
             bindValue="industry"
             placeholder="{{ t('industrySelectBoxText') }}"
@@ -56,7 +58,7 @@
             <button id="company-settings-cancel" type="button" class="btn btn-secondary" (click) ="goToEstimates()">
               {{ t('cancel') }}
             </button>
-            <button id="company-settings-save" type="submit" class="btn btn-primary submitButton" [disabled]="!isSubmitEnabled">
+            <button id="company-settings-save" type="submit" class="btn btn-primary submitButton" disabled>
               {{ t('save') }}
             </button>
           </div>
