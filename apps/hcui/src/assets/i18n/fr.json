@@ -618,7 +618,9 @@
     "selectBoxTextReadOnly": "Zone déjà sélectionnée comme ",
     "title": "Paramètres de la société",
     "continue": "Continuer",
-    "validationMessage": "Vous devez sélectionner une zone avant de commencer !"
+    "validationMessage": "Vous devez sélectionner une zone avant de commencer !",
+    "cancel": "[Cancel]",
+    "save": "[Save]"
   },
   "itemManager": {
     "addTakeofflistError": "Un erreur est survenue lors de l'enregistrement de la liste de lancement. Veuillez réessayer.",
