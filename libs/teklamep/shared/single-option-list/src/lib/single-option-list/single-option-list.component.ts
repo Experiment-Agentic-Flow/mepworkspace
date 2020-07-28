@@ -4,6 +4,13 @@
 
 import { Component, OnInit, Input } from '@angular/core';
 
+export enum KEY {
+  DOWN_ARROW = 'ArrowDown',
+  UP_ARROW = 'ArrowUp',
+  ENTER = 'Enter',
+  TAB = 'Tab'
+}
+
 @Component({
   selector: 'hcworkspace-single-option-list',
   templateUrl: './single-option-list.component.html',
@@ -39,22 +46,22 @@ export class SingleOptionListComponent implements OnInit {
     }
   }
 
-  onKeyDown(event: any) {
+  onKeyDown(event: KeyboardEvent) {
     switch (event.key) {
-      case 'ArrowDown':
+      case KEY.DOWN_ARROW:
         if (this.preselectedIndex < this.objects.length - 1) {
           this.preselectedIndex++;
         }
         break;
-      case 'ArrowUp':
+      case KEY.UP_ARROW:
         if (this.preselectedIndex > -1) {
           this.preselectedIndex--;
         }
         break;
-      case 'Enter':
+      case KEY.ENTER:
         this.selectedIndex = this.preselectedIndex;
         break;
-      case 'Tab':
+      case KEY.TAB:
         {
           this.preselectedIndex = -1;
         }
