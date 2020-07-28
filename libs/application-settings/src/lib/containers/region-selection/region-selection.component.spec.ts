@@ -232,7 +232,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should return true when isEditOrReset is called', () => {
-      expect(component.isEditOrReset()).toBe(true);
+      expect(component.isEditOrReset).toBe(true);
     });
 
     it('should set companySettingsModel default values on init when in edit mode', () => {

@@ -8,7 +8,7 @@
 
       <div id='settings-cog-popover' class="settings-popover" [hidden]="!settingsPopupVisible">
         <div class="settings-menu">
-          <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" routerLinkActive="active">{{ t('companySettings') }}</a>
+          <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()" >{{ t('companySettings') }}</a>
           <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
           </ng-container>
