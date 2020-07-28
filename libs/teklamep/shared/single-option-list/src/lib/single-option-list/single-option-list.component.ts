@@ -66,7 +66,7 @@ export class SingleOptionListComponent implements OnInit {
 
   onFocusLost(event: any) {
     this.preselectedIndex = -1;
-    if (this.selectedIndex !== undefined) {
+    if (this.selectedIndex !== -1) {
       this.preselectedIndex = this.selectedIndex;
     }
   }
