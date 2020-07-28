@@ -50,15 +50,16 @@ export class RegionSelectionComponent implements OnInit {
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
   showBusy: boolean = false;
+  isEditOrReset = false;
 
   constructor(
     private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService
-  ) {}
-
-  isEditOrReset = () => this.router.url === '/companysettings';
+  ) {
+    this.isEditOrReset = this.router.url === '/companysettings';
+  }
 
   ngOnInit() {
     this.appSettingsStateService.isIndustryRequired$.pipe(take(1)).subscribe((isIndustryRequired: boolean) => {

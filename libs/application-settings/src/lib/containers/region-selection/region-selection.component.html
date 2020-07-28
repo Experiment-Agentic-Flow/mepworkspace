@@ -48,11 +48,11 @@
           </ng-select>
           </div>
 
-          <button *ngIf="!isEditOrReset()" id="region-submit" type="submit" class="btn btn-primary submitButton" [disabled]="!isSubmitEnabled">
+          <button *ngIf="!isEditOrReset" id="region-submit" type="submit" class="btn btn-primary submitButton" [disabled]="!isSubmitEnabled">
             {{ t('continue') }}
           </button>
 
-          <div *ngIf="isEditOrReset()" class="button-container">
+          <div *ngIf="isEditOrReset" class="button-container">
             <button id="company-settings-cancel" type="button" class="btn btn-secondary" (click) ="goToEstimates()">
               {{ t('cancel') }}
             </button>
