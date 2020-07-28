@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { AuthConfig } from '../config/auth.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { Industry } from '@hcworkspace/data-models/estimate-models';
-import { take } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
@@ -15,8 +14,9 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
   styleUrls: ['./settings-menu.component.scss']
 })
 export class SettingsMenuComponent {
-  popupVisible = false;
-  selectedCustomer$ = this.customerService.selectedCustomer$
+  settingsPopupVisible = false;
+  userSettingsPopupVisible = false;
+  selectedCustomer$ = this.customerService.selectedCustomer$;
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
   clickedInside = false;
@@ -68,7 +68,7 @@ export class SettingsMenuComponent {
     else {
       this.router.navigate(['/' + relativePath]);
     }
-    this.popupVisible = false;
+    this.userSettingsPopupVisible = false;
   }
 
   logout() {
@@ -99,7 +99,7 @@ export class SettingsMenuComponent {
   }
 
   clickItemManagerLink(e: Event) {
-    this.closePopover();
+    this.closeSettingsPopover();
 
     // Avoid the clickInside/clickOut HostListeners
     e.stopImmediatePropagation();
@@ -117,11 +117,21 @@ export class SettingsMenuComponent {
   }
 
   openPopover() {
-    this.popupVisible = true;
+    this.userSettingsPopupVisible = true;
+    this.settingsPopupVisible = false;
   }
 
   closePopover() {
-    this.popupVisible = false;
+    this.userSettingsPopupVisible = false;
+  }
+
+  openSettingsPopover() {
+    this.settingsPopupVisible = true;
+    this.userSettingsPopupVisible = false;
+  }
+
+  closeSettingsPopover() {
+    this.settingsPopupVisible = false;
   }
 
   @HostListener("click")
@@ -133,6 +143,7 @@ export class SettingsMenuComponent {
   clickout(event) {
     if (!this.clickedInside) {
       this.closePopover();
+      this.closeSettingsPopover();
     }
     this.clickedInside = false;
   }
