@@ -1,0 +1,40 @@
+@import '../../../../../shared/styles/colors.scss';
+
+.container {
+  height: 100%;
+  display: grid;
+  box-sizing: border-box;
+  background: $col_gray_light;
+  padding: 16px;
+  grid-template-columns: 168px 1fr 1.52fr 256px;
+  grid-template-rows: 1fr 24px 32px;
+  grid-column-gap: 16px;
+  grid-row-gap: 8px;
+  grid-template-areas:
+    'discipline-list system-type-list system-name-code-list input'
+    '. . action-buttons .'
+    'app-buttons . . .';
+  .discipline-list-area {
+    grid-area: discipline-list;
+  }
+  .system-type-list-area {
+    grid-area: system-type-list;
+    min-width: 168px;
+  }
+  .system-name-code-list-area {
+    grid-area: system-name-code-list;
+    min-width: 168px;
+  }
+  .input-area {
+    grid-area: input;
+    color: $col_trimble_gray;
+    background-color: $col_gray_light;
+  }
+  .action-buttons-area {
+    grid-area: action-buttons;
+  }
+  .app-buttons-area {
+    padding-top: 8px;
+    grid-area: app-buttons;
+  }
+}
