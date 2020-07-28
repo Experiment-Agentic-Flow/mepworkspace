@@ -61,7 +61,10 @@ describe('WbsItemsRowComponent', () => {
     };
 
     const sharedEstimateServiceStub = <any>{
-     get sharedEstimate$() {
+      get sharedEstimate$() {
+        return of(undefined);
+      },
+      get mepEstimate$() {
         return of(undefined);
       }
     };
@@ -683,12 +686,26 @@ describe('WbsItemsRowComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('Shouid validate Name blur', () => {
+  it('Should validate Name blur', () => {
     component.wbs.nameLogic.value = 'new';
     component.wbs.wbs = new WbsVM();
     component.wbs.wbs.id = '1';
     component.parentWbses = new Array();
     component.parentWbses.push(component.wbs);
     expect(component.validateNameBlur()).toBeTruthy();
+  });
+
+  it('Should show confirmModal when onPromptDelete is called with true ', () => {
+    const spy = spyOn(component.confirmModal, 'show');
+    component.onPromptDelete(true);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Should show confirmModal when onPromptDelete is called with false ', () => {
+    component.wbs.wbs = new WbsVM();
+    component.wbs.wbs.name = 'test';
+    const spy = spyOn(component.confirmModal, 'show');
+    component.onPromptDelete(false);
+    expect(spy).toHaveBeenCalled();
   });
 });

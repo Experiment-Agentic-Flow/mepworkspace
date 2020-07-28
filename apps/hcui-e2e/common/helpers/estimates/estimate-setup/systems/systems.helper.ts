@@ -23,8 +23,11 @@ export class SystemsHelper {
   }
 
   public async AddSystemSanitaryVent(region: string, industry: string, estimate: Estimate, system: any) {
+    await browser.sleep(2000);
     await this.EstimateSetupForNewSystem(region, industry, estimate);
+    await browser.sleep(2000);
     const countOfAllSystemsFound = await new SystemsPage().ReturnCountOfAllSystems();
+    await browser.sleep(2000);
     for (let i = 0; i < countOfAllSystemsFound; i++) {
       const systemNameFound = await new SystemsPage().ReturnSpecificSystemName(i);
       if (systemNameFound === system) {
@@ -32,6 +35,7 @@ export class SystemsHelper {
         break;
       }
     }
+    await browser.sleep(2000);
     await this.SystemsPage.ClickCreateNewSystemButton();
     await browser.sleep(2000);
   }

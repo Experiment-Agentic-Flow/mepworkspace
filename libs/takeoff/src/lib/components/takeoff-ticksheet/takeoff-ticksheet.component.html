@@ -207,7 +207,7 @@
                   editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''"
                   [width]="enableOST ? '90' : null">
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-                  <div *dxTemplate="let pkp of 'barTemplate'">
+                  <div *dxTemplate="let pkp of 'barTemplate'" style="margin-right: 8px; overflow: hidden;">
                     <label>{{ pkp.data.sizeId }}</label>
                   </div>
 

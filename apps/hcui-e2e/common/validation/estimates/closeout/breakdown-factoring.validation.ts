@@ -1,5 +1,8 @@
 import * as ItemsResources from '../../../../common/resources/estimates/estimate-setup/items/item-lists.resources.json';
 import { BreakdownFactoringPage } from '../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
+import * as fs from 'fs';
+import { Guid } from 'guid-typescript';
+import { browser } from 'protractor/built';
 
 export class BreakdownFactoringValidation {
   constructor() {
@@ -15,7 +18,8 @@ export class BreakdownFactoringValidation {
       ItemsResources.DrawingFactor,
       ItemsResources.DrawingAdjHours,
       ItemsResources.DrawingGlobalAdjHours,
-      ItemsResources.TotalDrawingHours
+      ItemsResources.TotalDrawingHours,
+      ItemsResources.DrawingBreakdownText
     );
   }
 
@@ -35,7 +39,8 @@ export class BreakdownFactoringValidation {
       ItemsResources.SystemFactor,
       ItemsResources.SystemAdjHours,
       ItemsResources.SystemGlobalAdjHours,
-      ItemsResources.TotalSystemHours
+      ItemsResources.TotalSystemHours,
+      ItemsResources.SystemBreakdownText
     );
   }
 
@@ -46,7 +51,8 @@ export class BreakdownFactoringValidation {
       ItemsResources.UpdatedDrawingFactor,
       ItemsResources.UpdatedDrawingAdjHours,
       ItemsResources.UpdatedDrawingGlobalAdjHours,
-      ItemsResources.UpdatedTotalDrawingHoursWithGlobal
+      ItemsResources.UpdatedTotalDrawingHoursWithGlobal,
+      ItemsResources.DrawingBreakdownText
     );
   }
 
@@ -57,7 +63,8 @@ export class BreakdownFactoringValidation {
       ItemsResources.UpdatedDrawingFactor,
       ItemsResources.UpdatedDrawingAdjHours,
       ItemsResources.DrawingGlobalAdjHours,
-      ItemsResources.UpdatedTotalDrawingHours
+      ItemsResources.UpdatedTotalDrawingHours,
+      ItemsResources.DrawingBreakdownText
     );
   }
 
@@ -77,7 +84,8 @@ export class BreakdownFactoringValidation {
       ItemsResources.UpdatedSystemFactor,
       ItemsResources.UpdatedSystemAdjHours,
       ItemsResources.UpdatedSystemGlobalAdjHours,
-      ItemsResources.UpdatedTotalSystemHoursWithGlobal
+      ItemsResources.UpdatedTotalSystemHoursWithGlobal,
+      ItemsResources.SystemBreakdownText
     );
   }
 
@@ -88,7 +96,8 @@ export class BreakdownFactoringValidation {
       ItemsResources.UpdatedSystemFactor,
       ItemsResources.UpdatedSystemAdjHours,
       ItemsResources.SystemGlobalAdjHours,
-      ItemsResources.UpdatedTotalSystemHours
+      ItemsResources.UpdatedTotalSystemHours,
+      ItemsResources.SystemBreakdownText
     );
   }
 
@@ -98,8 +107,13 @@ export class BreakdownFactoringValidation {
     drawingOrSystemFactor,
     drawingOrSystemAdjHours,
     drawingOrSystemGlobalAdjHours,
-    totalDrawingOrSystemHours
+    totalDrawingOrSystemHours,
+    drawingOrSystemBreakdownText
   ) {
+    const imageName = Guid.create().toString();
+    await browser.takeScreenshot().then(png => {
+      this.writeScreenShot(png, './apps/hcui-e2e/reports/' + imageName + '.png');
+    });
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(drawingOrSystem);
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
       drawingOrSystemInitialHours
@@ -112,12 +126,25 @@ export class BreakdownFactoringValidation {
     expect(await this.BreakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(
       totalDrawingOrSystemHours
     );
+    expect(
+      await this.BreakdownFactoringPage.ReturnDrawingOrSystemBreakdownTextValue(drawingOrSystemBreakdownText)
+    ).toBe(drawingOrSystemBreakdownText);
   }
 
   private async GlobalFactorValidation(initialHours, globalFactor, globalAdjHours, totalGlobalHours) {
+    const imageName = Guid.create().toString();
+    await browser.takeScreenshot().then(png => {
+      this.writeScreenShot(png, './apps/hcui-e2e/reports/' + imageName + '.png');
+    });
     expect(await this.BreakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(initialHours);
     expect(await this.BreakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(globalFactor);
     expect(await this.BreakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(globalAdjHours);
     expect(await this.BreakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(totalGlobalHours);
   }
+
+  private async writeScreenShot(data, filename) {
+    const stream = fs.createWriteStream(filename);
+    stream.write(new Buffer(data, 'base64'));
+    stream.end();
+  }  
 } // end BreakdownFactoringValidation
