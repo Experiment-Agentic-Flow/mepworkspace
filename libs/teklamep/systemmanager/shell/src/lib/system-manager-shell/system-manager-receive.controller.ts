@@ -7,6 +7,6 @@ export class SystemManagerRecieveController {
 
   public requestSystemProperties(message: string) {
     console.log(message);
-    return message;
+    return +' a fost trimis inapoi';
   }
 }
