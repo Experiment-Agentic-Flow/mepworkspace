@@ -81,7 +81,7 @@ describe('SingleOptionListComponent', () => {
       expect(component.selectedIndex).toEqual(selectedIndex);
     });
 
-  using.cases([undefined, -1], [0, 0]).it('test focus', (selectedIndex, preselectedIndex) => {
+  using.cases([-1, -1], [1, 1]).it('test focus', (selectedIndex, preselectedIndex) => {
     component.selectedIndex = selectedIndex;
 
     component.onFocusLost(SingleOptionListComponentMocks.defaultEvent);
