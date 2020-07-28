@@ -239,7 +239,8 @@
     "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
-    "itemManager": "Item Manager"
+    "itemManager": "Item Manager",
+    "companySettings": "Company Settings"
   },
   "systems": {
     "title": "Define your systems",

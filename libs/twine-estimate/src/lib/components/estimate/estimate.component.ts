@@ -63,6 +63,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   takeoffLoading = false;
   showAddItemScreen: boolean;
   chipItems: EditingViewSortInfo[] = [];
+  mepEst: MEPEstimateDto;
 
   isChipRow: boolean = false;
   readonly sortChipConfig = new FilterChipConfig();
@@ -210,14 +211,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.transition.setWbsTypes(data[1]);
     this.transition.setWbsItems(data[2]);
 
-    const mepEst = data[3];
-    this.estimate = new Estimate(data[3].id, mepEst.name);
+    this.mepEst = data[3];
+    this.estimate = new Estimate(data[3].id, this.mepEst.name);
     this.sharedEstimateService.setEstimate(this.estimate);
     this.transition.estimate = this.estimate;
-    this.transition.mepEstimate = mepEst;
+    this.transition.mepEstimate = this.mepEst;
+    this.sharedEstimateService.setMepEstimate(this.mepEst);
 
     // Copy some props for others like est info
-    this.estimate.copyModified(mepEst);
+    this.estimate.copyModified(this.mepEst);
 
     this.estimateItemsLoaded(data[4]);
 

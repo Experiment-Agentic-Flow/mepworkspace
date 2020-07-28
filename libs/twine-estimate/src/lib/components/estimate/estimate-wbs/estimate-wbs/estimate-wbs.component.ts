@@ -9,12 +9,22 @@ import {
   ConfirmModalData
 } from '@hcworkspace/twine-libraries';
 import { TranslocoService } from '@ngneat/transloco';
-import { WbsTypeClients, SystemwbsesFacade, WbsTypeDto } from '@hcworkspace/twine-persist';
+import {
+  WbsTypeClients,
+  SystemwbsesFacade,
+  WbsTypeDto,
+  EstimateService,
+  EstimateItemService,
+  MEPEstimateDto
+} from '@hcworkspace/twine-persist';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { Estimate } from '../../spreadsheet/data/Estimate';
 import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
+import { EstimateDataAccess } from '../../spreadsheet/services/EstimateDataAccess';
+import { FieldPath } from '../../spreadsheet/field/FieldPath';
+import { EstimateItem } from '../../spreadsheet/data/EstimateItem';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs',
@@ -26,8 +36,10 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   allEstimateWbsTypes: WbsTypeDto[];
   estimateWbsType: WbsTypeDto;
   wbsInUseEstimateId: string;
+  deleteLowestWbsTypeId: string;
 
   @Input() estimate: Estimate;
+  @Input() mepEstimate: MEPEstimateDto;
   @Output() createPanelView = new EventEmitter();
   @ViewChild('confirmDeleteModal', { static: false }) confirmDeleteModal: BsConfirmModalComponent;
 
@@ -37,7 +49,9 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     private systemWbsesFacade: SystemwbsesFacade,
     private readonly _snackbarService: SnackbarService,
-    private router: Router
+    private router: Router,
+    private estimateService: EstimateService,
+    private estimateItemsService: EstimateItemService
   ) {}
 
   ngOnInit() {
@@ -122,13 +136,12 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     const wbsHierarchies = estimate.wbsHierarchies.getAll();
     const estimateItems = estimate.estimateItems.getAll();
     const wbsTypes = wbsHierarchies.firstOrDefault(wh => wh.id === wbsType.id).wbsTypes;
+    this.deleteLowestWbsTypeId = wbsTypes.last().id;
     let numberOfItems = 0;
     wbsTypes.forEach(wt => {
-      wt.code = wt.code.split('#')[0];
       estimateItems.filter(ei => {
-        const inUse = Object.keys(ei.workBreakDownIds).includes(wt.code);
-        if (inUse) {
-          this.wbsInUseEstimateId = ei.id;
+        if (ei.wbsItemsByCode[wt.code] !== wt.unassignedWbsItem) {
+          // In use
           numberOfItems++;
         }
       });
@@ -163,11 +176,37 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
   }
 
   confirmDeleteOk() {
-    // TODO: Update the takeoff item as unassigned
+    const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(
+      this.estimateService,
+      this.estimateItemsService,
+      this.mepEstimate,
+      this.estimate
+    );
+    this.wbsTypeWasDeleted(this.estimate, this.deleteLowestWbsTypeId, estimateDataAccess);
     this.systemWbsesFacade.deleteWbsType(this.estimateWbsType.id);
   }
 
   confirmDeleteCancel() {
     // may be hide the modal?
+  }
+
+  wbsTypeWasDeleted(estimate: Estimate, wbsTypeId: string, estimateDataAccess: EstimateDataAccess) {
+    const wbsType = estimate.wbsTypes.getById(wbsTypeId);
+
+    if (wbsType) {
+      let key = wbsType.code;
+      if (wbsType.wbsHierarchy) key += '#' + wbsType.wbsHierarchy.code;
+
+      estimate.estimateItems.forEach(ei => {
+        if (ei.wbsItemsByCode[key] !== wbsType.unassignedWbsItem) {
+          const wbsItem = ei.wbsItemsByCode[key];
+          if (wbsItem) {
+            ei.removeWbsItemByCode(wbsItem);
+            const fieldName = FieldPath.makeObjectPath(EstimateItem.nameof('wbsItemsByCode'), key);
+            estimateDataAccess.updateItem(ei.typeId, ei, fieldName, {}, 'delete');
+          }
+        }
+      });
+    }
   }
 }
