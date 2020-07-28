@@ -15,7 +15,7 @@ export class SingleOptionListComponent implements OnInit {
   @Input() properties: string[];
   selectedProperty: string[];
 
-  selectedIndex: number;
+  selectedIndex = -1;
   preselectedIndex = -1;
 
   constructor() {}
@@ -32,7 +32,7 @@ export class SingleOptionListComponent implements OnInit {
 
   onSelect(i): void {
     if (this.selectedIndex === i) {
-      this.selectedIndex = undefined;
+      this.selectedIndex = -1;
     } else {
       this.selectedIndex = i;
       this.preselectedIndex = i;
