@@ -51,7 +51,7 @@ describe('SingleOptionListComponent', () => {
     });
 
   using
-    .cases([0, 1, 0, 0], [1, 1, undefined, -1])
+    .cases([0, 1, 0, 0], [1, 1, -1, -1])
     .it('test selection indexes', (index, selectedIndex, resultedSelectedIndex, resultedPreselectedIndex) => {
       component.selectedIndex = selectedIndex;
 
@@ -63,13 +63,13 @@ describe('SingleOptionListComponent', () => {
 
   using
     .cases(
-      [SingleOptionListComponentMocks.keyDownEventArrowDown, 1, 2, undefined],
-      [SingleOptionListComponentMocks.keyDownEventArrowDown, 2, 2, undefined],
-      [SingleOptionListComponentMocks.keyDownEventArrowUp, 0, -1, undefined],
-      [SingleOptionListComponentMocks.keyDownEventArrowUp, -1, -1, undefined],
+      [SingleOptionListComponentMocks.keyDownEventArrowDown, 1, 2, -1],
+      [SingleOptionListComponentMocks.keyDownEventArrowDown, 2, 2, -1],
+      [SingleOptionListComponentMocks.keyDownEventArrowUp, 0, -1, -1],
+      [SingleOptionListComponentMocks.keyDownEventArrowUp, -1, -1, -1],
       [SingleOptionListComponentMocks.keyDownEventEnter, 1, 1, 1],
-      [SingleOptionListComponentMocks.keyDownEventTab, 2, -1, undefined],
-      [SingleOptionListComponentMocks.defaultEvent, -1, -1, undefined]
+      [SingleOptionListComponentMocks.keyDownEventTab, 2, -1, -1],
+      [SingleOptionListComponentMocks.defaultEvent, -1, -1, -1]
     )
     .it('test onKeyDown events', (onKeyDownEvent, preselectedIndex, resultedPreselectedIndex, selectedIndex) => {
       component.preselectedIndex = preselectedIndex;

@@ -25,4 +25,16 @@ describe('ButtonComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('test onClick', () => {
+    component.label = 'testLabel';
+    const testMessage = 'testLabel button was pressed';
+
+    spyOn((component as any).clicked, 'emit');
+
+    component.onClick();
+
+    expect((component as any).clicked.emit).toHaveBeenCalledWith(testMessage);
+    expect((component as any).clicked.emit).toHaveBeenCalledTimes(1);
+  });
 });
