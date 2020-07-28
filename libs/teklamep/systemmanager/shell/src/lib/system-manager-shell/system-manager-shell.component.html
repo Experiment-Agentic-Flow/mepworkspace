@@ -1,19 +1,19 @@
 <div class="container">
-  <div class="list1-area">
+  <div class="discipline-list-area">
     <hcworkspace-single-option-list
       [label]="'Discipline'"
       [objects]="firstlist"
       [properties]="['name']"
     ></hcworkspace-single-option-list>
   </div>
-  <div class="list2-area">
+  <div class="system-type-list-area">
     <hcworkspace-single-option-list
       [label]="'System type'"
       [objects]="secondlist"
       [properties]="['name']"
     ></hcworkspace-single-option-list>
   </div>
-  <div class="list3-area">
+  <div class="system-name-code-list-area">
     <hcworkspace-single-option-list
       [label]="'System name & code'"
       [objects]="thirdlist"
@@ -23,7 +23,7 @@
   <div class="input-area">
     <hcworkspace-user-defined-sys-props></hcworkspace-user-defined-sys-props>
   </div>
-  <div class="list3-action-buttons-area">
+  <div class="action-buttons-area">
     <hcworkspace-button label="New" [isPrimary]="false"></hcworkspace-button>
     <hcworkspace-button label="Delete" [isPrimary]="false"></hcworkspace-button>
   </div>

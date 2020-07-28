@@ -11,18 +11,18 @@
   grid-column-gap: 16px;
   grid-row-gap: 8px;
   grid-template-areas:
-    'list1 list2 list3 input'
-    '. . list3-action-buttons .'
+    'discipline-list system-type-list system-name-code-list input'
+    '. . action-buttons .'
     'app-buttons . . .';
-  .list1-area {
-    grid-area: list1;
+  .discipline-list-area {
+    grid-area: discipline-list;
   }
-  .list2-area {
-    grid-area: list2;
+  .system-type-list-area {
+    grid-area: system-type-list;
     min-width: 168px;
   }
-  .list3-area {
-    grid-area: list3;
+  .system-name-code-list-area {
+    grid-area: system-name-code-list;
     min-width: 168px;
   }
   .input-area {
@@ -30,8 +30,8 @@
     color: $col_trimble_gray;
     background-color: $col_gray_light;
   }
-  .list3-action-buttons-area {
-    grid-area: list3-action-buttons;
+  .action-buttons-area {
+    grid-area: action-buttons;
   }
   .app-buttons-area {
     padding-top: 8px;
