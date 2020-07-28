@@ -149,8 +149,9 @@ export class Transition {
     }
 
     public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[], alreadyWiredUp = false) {
-        if (estimateItems.length == 0)
-            return;    
+        if (estimateItems.length == 0) {
+            return;
+        }
         
         estimate.repairEstimateItemsOrder(estimateItems);
       
@@ -168,6 +169,7 @@ export class Transition {
         // inform the view state.  This will case the new view to be built using the records in the estimate and 
         //this.viewStatePreMep.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
         this.viewStatePreMep.refreshGrid(() => {
+            // TODO: Delete when done
             console.log("TR.refreshGridAfterAddingItems callback")
 
             // try to set the focus on the takeoff column of the first row that was added
