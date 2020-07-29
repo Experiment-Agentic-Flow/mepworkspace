@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { take } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search-buttons',
@@ -15,21 +15,23 @@ export class SearchButtonsComponent implements OnInit {
   isJobItemVisible: boolean;
   isItemDetailsVisible: boolean;
   selectedId: string;
+  alive = true;
 
   constructor(private facade: ContentDataFacade, private contentDataService: ContentDataService) {}
 
   ngOnInit() {
-    this.facade.selectedContentId$.subscribe(selectedId => {
-      if (!(selectedId == null)) {
-        this.btnSelectItem.disabled = false;
-        this.selectedId = selectedId.toString();
-      } else {
-        this.btnSelectItem.disabled = true;
-      }
-    });
+    this.facade.selectedContentId$.pipe(takeWhile(() => this.alive))
+      .subscribe(selectedId => {
+        if (!(selectedId == null)) {
+          this.btnSelectItem.disabled = false;
+          this.selectedId = selectedId.toString();
+        } else {
+          this.btnSelectItem.disabled = true;
+        }
+      });
 
-    this.contentDataService.searchItemStatus$.subscribe(data => (this.isSearchItemVisible = data));
-    this.contentDataService.jobItemStatus$.subscribe(data => (this.isJobItemVisible = data));
+    this.contentDataService.searchItemStatus$.pipe(takeWhile(() => this.alive)).subscribe(data => (this.isSearchItemVisible = data));
+    this.contentDataService.jobItemStatus$.pipe(takeWhile(() => this.alive)).subscribe(data => (this.isJobItemVisible = data));
   }
 
   onCancel() {
@@ -63,5 +65,9 @@ export class SearchButtonsComponent implements OnInit {
     this.contentDataService.resetPageOnSearch(true);
 
     this.btnSelectItem.disabled = true;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
