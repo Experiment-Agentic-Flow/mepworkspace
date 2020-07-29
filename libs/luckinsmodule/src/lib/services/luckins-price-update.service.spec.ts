@@ -3,14 +3,12 @@ import { HttpClientTestingModule, HttpTestingController } from "@angular/common/
 import { LuckinsPriceUpdateService } from "./luckins-price-update.service";
 import { LuckinsConfig } from "../config/luckins.config";
 import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/luckins/data-access";
-import { of } from "rxjs";
+import { of, throwError } from "rxjs";
 import { LogsFacade } from "@hcworkspace/logger";
 
 const logsFacade: LogsFacade = <any>{
   saveLog() {}
 };
-
-const luckinsHttpClientService: LuckinsHttpClientService = <any>{};
 
 describe('LuckinsPriceUpdateService', () => {
   beforeEach(() =>
@@ -19,7 +17,7 @@ describe('LuckinsPriceUpdateService', () => {
       providers: [
         LuckinsPriceUpdateService,
         { provide: LuckinsConfig, useValue: {} },
-        { provide: LuckinsHttpClientService, useFactory: () => luckinsHttpClientService },
+        { provide: LuckinsHttpClientService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade },
       ]
     })
@@ -52,6 +50,31 @@ describe('LuckinsPriceUpdateService', () => {
           price: 10.5
         }
       ]);
+    });
+
+    it('should catchError when the httpClient POST throws an error', () => {
+      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const subject: LuckinsPriceUpdateService = TestBed.get(LuckinsPriceUpdateService);
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const pricedItems = <any>[{ }];
+      const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
+
+      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
+      const errorMessage = { message: 'Server error' };
+      luckinsHttpMock.post = jasmine.createSpy('post').withArgs(checkForPriceUpdateUri, pricedItems).and.returnValue(throwError(errorMessage));
+
+      const errors = [];
+      subject.checkForPriceUpdate(pricedItems).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      expect(errors.length).toEqual(1);
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins checkForPriceUpdate failed: ${errorMessage.message}`, 'error');
     });
   });
 
