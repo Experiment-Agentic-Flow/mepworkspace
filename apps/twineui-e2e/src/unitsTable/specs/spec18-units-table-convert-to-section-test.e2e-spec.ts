@@ -6,17 +6,18 @@ import { browser, protractor } from "protractor";
 import { generateUniqueName, generateRandomDecimalValue } from "../../common/utils/name-helper.util";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { async } from "q";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
 const leftNavigationPage = new LeftNavigationPage();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 
 describe("convert to section", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandUnits();
-    await systemLevelTablePage.clickUnitsTable();
+    await navigateToAnyOfTheSLTUtil.navigateToUnitsTable();
     await unitsTablePage.addNewUnit();
     await unitsTablePage.getUnitRowsCount();
     await unitsTablePage.getUnitText(UnitsTableGlobals.unitRowsCount - 1);

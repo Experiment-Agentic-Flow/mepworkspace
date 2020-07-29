@@ -57,13 +57,15 @@ export class AttributeComponent implements OnInit {
                         --level;
                         this.attribute.drilledWbsItems[level] = wbs;
 
-                        let breadcrumb = new Breadcrumb();
-                        breadcrumb.wbsItem = wbs;
-                        breadcrumb.text = "";
-                        if (level)
-                            breadcrumb.text += " > ";
-                        breadcrumb.text += wbs.code + " " + wbs.name;
-                        this.breadcrumbs[level] = breadcrumb;
+                        if (level < this.attribute.wbsTypeHierarchy.length - 1) {
+                            let breadcrumb = new Breadcrumb();
+                            breadcrumb.wbsItem = wbs;
+                            breadcrumb.text = "";
+                            if (level)
+                                breadcrumb.text += " > ";
+                            breadcrumb.text += wbs.code + " " + wbs.name;
+                            this.breadcrumbs[level] = breadcrumb;
+                        }
 
                         let parentId = wbs.parentWorkBreakDownId;
                         if (parentId) {
@@ -71,6 +73,9 @@ export class AttributeComponent implements OnInit {
                         }
                     }
                 }
+            }
+            else {
+                this.dropdownVisible = true;
             }
         }
 
@@ -95,15 +100,17 @@ export class AttributeComponent implements OnInit {
 
     constructor() { }
   
-    ngOnInit() {
-    }
+    ngOnInit() { }
   
     get title(): string {
         let title = this.attribute.wbsType.name;
 
         //display the assigned wbs
-        if (this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
-            title += ": > " + this.attribute.drilledWbsItems.last().code + " " + this.attribute.drilledWbsItems.last().name;
+        if (!this.expanded && this.attribute.drilledWbsItems.length == this.attribute.wbsTypeHierarchy.length) {
+            title += ": ";
+            if (this.attribute.wbsTypeHierarchy.length > 1)
+                title += "> ";
+            title += this.attribute.drilledWbsItems.last().code + " " + this.attribute.drilledWbsItems.last().name;
         }
 
         return title;
@@ -131,11 +138,13 @@ export class AttributeComponent implements OnInit {
     onKeyUpTextEdit(event: KeyboardEvent) {
         if (event && event.code == "ArrowDown") {
             this.keyDownWbsList(event, -1);
+            this.dropdownVisible = true;
         }
         else if (event && (event.code == "ArrowUp" || event.code == "Tab" || event.key == "Shift")) {
             //trap these and don't do anything
         }
         else {
+            this.dropdownVisible = true;
             this.doFilterList(this.filterText);
         }
     }
@@ -308,18 +317,22 @@ export class AttributeComponent implements OnInit {
 
             this.filterText = wbs.code + " " + wbs.name;
 
-            let breadcrumb = this.breadcrumbs.last();
-            breadcrumb.wbsItem = wbs;
-            breadcrumb.text = "";
-            if (this.breadcrumbs.length)
-                breadcrumb.text += " > ";
-            breadcrumb.text += wbs.code + " " + wbs.name;
+            // stopped displaying the bottom level breadcrumb
+            // let breadcrumb = this.breadcrumbs.last();
+            // breadcrumb.wbsItem = wbs;
+            // breadcrumb.text = "";
+            // if (this.breadcrumbs.length)
+            //     breadcrumb.text += " > ";
+            // breadcrumb.text += wbs.code + " " + wbs.name;
 
             //assign this different wbs to the selected takeoff item
             if (this._selectedTakeOffItem) {
                 this._selectedTakeOffItem.workBreakDownIds[this.attribute.wbsTypeHierarchy.last().code] = wbs.id;
                 //console.log("reassign wbs", this.attribute.wbsTypeHierarchy.last().code, wbs.code + " " + wbs.name);
             }
+
+            //collapse again
+            this.dropdownVisible = false;
 
             return;
         }
@@ -333,13 +346,14 @@ export class AttributeComponent implements OnInit {
                 this.dropdownVisible = false;
                 this.filterText = wbs.code + " " + wbs.name;
 
-                let breadcrumb = new Breadcrumb();
-                breadcrumb.wbsItem = wbs;
-                breadcrumb.text = "";
-                if (this.breadcrumbs.length)
-                    breadcrumb.text += " > ";
-                breadcrumb.text += wbs.code + " " + wbs.name;
-                this.breadcrumbs.push(breadcrumb);
+                // don't display the bottom level breadcrumb
+                // let breadcrumb = new Breadcrumb();
+                // breadcrumb.wbsItem = wbs;
+                // breadcrumb.text = "";
+                // if (this.breadcrumbs.length)
+                //     breadcrumb.text += " > ";
+                // breadcrumb.text += wbs.code + " " + wbs.name;
+                // this.breadcrumbs.push(breadcrumb);
 
                 //assign this wbs to the takeoff item
                 if (this._selectedTakeOffItem) {

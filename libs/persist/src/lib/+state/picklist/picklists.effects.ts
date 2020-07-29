@@ -24,7 +24,8 @@ export class PicklistsEffects {
   loadPicklists$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklists, {
     run: (action: LoadPicklists, state: any) => {
     // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId).pipe(map (data =>  {
+      let curEstimate = state.estimates.estimateList.find(x => x.id == state.estimates.selectedId);
+      return this.itemService.getEstimateSystemSetupForEstimate(state.estimates.selectedId, curEstimate ? curEstimate.industry : null).pipe(map (data =>  {
         return new PicklistsLoaded(data);
       }));
     },
@@ -37,8 +38,8 @@ export class PicklistsEffects {
   @Effect()
   loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklistsForTenant, {
     run: (action: LoadPicklistsForTenant, state: any) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(
+      let curEstimate = state.estimates.estimateList.find(x => x.id == state.estimates.selectedId);
+      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId, curEstimate ? curEstimate.industry : null).pipe(
         map(data =>  {
           return new PicklistsLoadedForTenant(data);
         })
@@ -139,7 +140,8 @@ export class PicklistsEffects {
           size: action.payload.size,
           shortDescription: action.payload.shortDescription,
           fittingEntryId: action.payload.fittingEntryId,
-          luckinsManufacturerName: action.payload.luckinsManufacturerName
+          luckinsManufacturerName: action.payload.luckinsManufacturerName,
+          catalogueNumber: action.payload.catalogueNumber
         };
         return this.tickSheetService.addCustomItem(payload).pipe(
           map( customId => {

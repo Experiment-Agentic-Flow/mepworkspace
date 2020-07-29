@@ -27,6 +27,20 @@
     font-size: 26px;
 }
 
+.wbs-dropdown-icon {
+    height: 29px;
+    color: gray;
+    background-color: white;
+    margin: 0px;
+    margin-bottom: 0px;
+    margin-top: 1px;
+    padding-left: 6px;
+    padding-right: 0px;
+    padding-top: 3px;
+    padding-bottom: 0px;
+    font-size: 26px;
+}
+
 .attribute-delete-icon {
     margin: 0px;
     /*margin-bottom: -8px;*/

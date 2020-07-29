@@ -15,6 +15,7 @@
   "retry": "OPNIEUW",
   "settings": "Instellingen",
   "filterIcon": "Filter",
+  "moreButtonTooltip": "nl - More Options",
   "somethingWentWrong": "nl - Something Went Wrong",
   "add": "NL - ADD",
   "app": {
@@ -320,7 +321,7 @@
     "removeWbs_para1": "Als u de geselecteerde werkverdelingsstructuur verwijdert, worden alle gekoppelde items uit WBS-hiërarchieën in deze kostenbibliotheek verwijderd. Deze bewerking kan niet ongedaan worden gemaakt."
    },
   "sidePanel": {
-    "close": "Sluiten"
+    "close": "Sluit de lade"
   },
   "itemsContainer": {
     "code": "Item code",
@@ -403,7 +404,8 @@
         "addAttribute": "nl - Add Attribute",
         "noItemsSelected": "nl - No items selected yet!",
         "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "nl - No items available!"
+        "noItemsAvailable": "nl - No items available!",
+        "duplicateItemLabel": "nl - How many times would you like to duplicate this item?"
       },
       "addItems": "nl - Add Items",
       "insertColumns": {
@@ -426,8 +428,8 @@
       "saveViewTitle": "nl - Confirm Save View",
       "saveViewPara": "nl - Do you want to save the changes you made to \"{{name}}\"?",
         "panelToolbar": {
-          "exapnd": "nl - Expand",
-          "collapse": "nl - Collapse",
+          "exapnd": "nl - Expand Toolbar",
+          "collapse": "nl - Collapse Toolbar",
           "estimateInfo": {
             "itemCaption": "nl - Estimate Info",
             "panelTitle": "nl - Estimate Info"
@@ -457,7 +459,9 @@
       "untitled": "nl - Estimate"
     },
     "takeOffItem":{
-      "placeHolder": "nl - Provide a brief description..."
+      "placeHolder": "nl - Provide a brief description...",
+      "duplicateItemTooltip": "nl - Duplicate Item",
+      "deleteItemTooltip": "nl - Delete Item"
     },
     "views": {
       "twineViews":{

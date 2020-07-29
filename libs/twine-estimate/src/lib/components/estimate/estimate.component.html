@@ -145,12 +145,14 @@
             <estimate-info
               *ngSwitchCase="'estimateInfo'"
               [estimate]="estimate"
+              [sidePanelVisible]="sidePanel.isVisible"
               (updated)="updateEstimate($event)"
             ></estimate-info>
 
             <div *ngSwitchCase="'estimateWbs'">
               <hcworkspace-estimate-wbs
                 *ngIf="!isCreatePanelViewMode"
+                [estimate]="estimate"
                 (createPanelView)="displayCreatePanelView()"
               ></hcworkspace-estimate-wbs>
               <hcworkspace-wbs-create
