@@ -8,15 +8,13 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
-import {
-  Discriminator,
-  DiscriminatorIndustry,
-  SystemOrder,
-  PickListViewModelClass
-} from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { SystemOrder } from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
+import { PickListViewModel } from '../../model/picklist-view.model';
+
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
   let fixture: ComponentFixture<ManagePicklistComponent>;
@@ -38,7 +36,7 @@ describe('ManagePicklistComponent', () => {
       dispatch() {},
       pipe() {}
     };
-    const picklistServiceStub = <PicklistService>{
+    const adminPicklistServiceStub = <AdminPicklistService>{
       picklistNameUnique$: of(true),
       picklistToUpdate$: of({}),
       picklistToDelete$: of({})
@@ -52,7 +50,7 @@ describe('ManagePicklistComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
-        { provide: PicklistService, useFactory: () => picklistServiceStub }
+        { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]
     }).compileComponents();
   }));
@@ -150,7 +148,7 @@ describe('ManagePicklistComponent', () => {
   });
 
   it('should emit on validate', () => {
-    subject.newPicklist = new PickListViewModelClass();
+    subject.newPicklist = new PickListViewModel();
     subject.newPicklist.id = 'id';
     spyOn(subject.picklistNameUniqueEmit, 'emit');
     subject.validateCallBackPicklistNotTaken({ value: 'foo' });

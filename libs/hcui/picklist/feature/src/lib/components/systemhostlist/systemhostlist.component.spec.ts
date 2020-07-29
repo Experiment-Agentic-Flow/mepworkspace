@@ -9,9 +9,13 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import { PicklistService, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import {
+  ContextSetting,
+  PicklistService,
+  SystemSetupViewModel,
+  PickListSetupViewModel
+} from '@hcworkspace/hcui/picklist/data-access';
 
 describe('SystemhostlistComponent', () => {
   let component: SystemhostlistComponent;

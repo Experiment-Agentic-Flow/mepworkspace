@@ -1,4 +1,4 @@
-import { FittingSizeViewModel } from "@hcworkspace/data-models/estimate-models";
+import { FittingSizeViewModel } from "./fitting-size-view.model";
 
 export interface FittingDetailCustomer
 {

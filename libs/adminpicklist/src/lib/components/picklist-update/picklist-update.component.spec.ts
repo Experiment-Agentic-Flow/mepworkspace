@@ -6,17 +6,16 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import {
-  Discriminator,
-  DiscriminatorIndustry,
-  SystemOrder,
-  PickListViewModel,
-  ContextSetting,
-  Hardware
-} from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import {
+  SystemOrder,
+  PickList,
+  ContextSetting,
+  Hardware
+} from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
@@ -39,7 +38,7 @@ describe('PicklistUpdateComponent', () => {
       dispatch() {},
       pipe() {}
     };
-    const piclistServiceStub = <PicklistService>{
+    const adminPiclistServiceStub = <AdminPicklistService>{
       allPicklistsToUpdate$: of(undefined)
     };
 
@@ -51,7 +50,7 @@ describe('PicklistUpdateComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
-        { provide: PicklistService, useFactory: () => piclistServiceStub }
+        { provide: AdminPicklistService, useFactory: () => adminPiclistServiceStub }
       ]
     }).compileComponents();
   }));
@@ -130,7 +129,7 @@ describe('PicklistUpdateComponent', () => {
   });
 
   it('it should compare', () => {
-    class PIckListStub implements PickListViewModel {
+    class PIckListStub implements PickList {
       id: string;
       context: ContextSetting;
       name: string;

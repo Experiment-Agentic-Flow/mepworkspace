@@ -9,9 +9,10 @@ import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { PickList, SystemOrder, Hardware } from '@hcworkspace/hcui/picklist/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import { PickListViewModel, SystemOrder, Hardware } from '@hcworkspace/data-models/estimate-models';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
+
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -31,7 +32,7 @@ describe('ManagePartsComponent', () => {
       saveLog(op, msg) {}
     };
 
-    const pickListItemServiceStub = <PicklistService>{
+    const adminPickListItemServiceStub = <AdminPicklistService>{
       picklistNameUnique$: of(true),
       picklistToUpdate$: of({ id: '1' }),
       picklistToDelete$: of({})
@@ -45,7 +46,7 @@ describe('ManagePartsComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
-        { provide: PicklistService, useFactory: () => pickListItemServiceStub }
+        { provide: AdminPicklistService, useFactory: () => adminPickListItemServiceStub }
       ]
     }).compileComponents();
   }));
@@ -53,7 +54,7 @@ describe('ManagePartsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ManagePartsComponent);
     subject = fixture.componentInstance;
-    subject.allpicklists = new Array<PickListViewModel>();
+    subject.allpicklists = new Array<PickList>();
 
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {
@@ -80,7 +81,7 @@ describe('ManagePartsComponent', () => {
       industry: null
     };
 
-    subject.systempicklists = new Array<PickListViewModel>();
+    subject.systempicklists = new Array<PickList>();
     subject.system = {
       id: '123',
       context: null,
@@ -97,7 +98,7 @@ describe('ManagePartsComponent', () => {
       industry: null
     };
 
-    let allpicklistsSingle: PickListViewModel;
+    let allpicklistsSingle: PickList;
     allpicklistsSingle = {
       id: '123',
       tid: '111',

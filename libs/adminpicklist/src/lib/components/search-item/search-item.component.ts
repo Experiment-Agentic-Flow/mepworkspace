@@ -6,8 +6,12 @@ import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LogsFacade } from '@hcworkspace/logger';
 import { takeWhile } from 'rxjs/operators';
-import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import {
+  SystemViewModel,
+  ManufacturerViewModel,
+  PickList
+} from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({
   selector: 'mep-search-item',
@@ -15,21 +19,22 @@ import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./search-item.component.scss']
 })
 export class SearchItemComponent implements OnInit, OnDestroy {
-
   @Input() system: SystemViewModel;
-  @Input() allpicklists: PickListViewModel[];
-  @Input() selectedPicklist: PickListViewModel;
+  @Input() allpicklists: PickList[];
+  @Input() selectedPicklist: PickList;
   @Input() manufacturers: ManufacturerViewModel[];
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
-  @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
-  @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
+  @Output() BDPartUniqueEmit: EventEmitter<{
+    fittingEntryIdVal: string;
+    selectedPicklistId: string;
+  }> = new EventEmitter();
+  @ViewChild('btnSelectItem', { static: true }) btnSelectItem: DxButtonComponent;
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
-  
 
-  searchResults: SearchResultsViewModel[];//todo make this observable and add busy indicator when loading, the grid portion of the html may have to be it's own component to leverage busy indicator
+  searchResults: SearchResultsViewModel[]; //todo make this observable and add busy indicator when loading, the grid portion of the html may have to be it's own component to leverage busy indicator
   currentKey = -1;
   fittingEntryId: string;
   base64Image: string;
@@ -40,8 +45,12 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent, { static: true }) searchBDForm: DxFormComponent;
 
-  constructor(private contentDataService: ContentDataService, private picklistService: PicklistService,
-    private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
+  constructor(
+    private contentDataService: ContentDataService,
+    private adminPicklistService: AdminPicklistService,
+    private logsFacade: LogsFacade,
+    public sanitizer: DomSanitizer
+  ) {}
 
   ngOnInit() {
     this.initSystemUpdate();
@@ -49,7 +58,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
 
   //need to know the selectedpicklistid even when it's new and we don't have the id yet back from mongo
   initSystemUpdate() {
-    this.picklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.adminPicklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
       }
@@ -64,17 +73,19 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   onSelectItem() {
     //ensure that the item hasn't already been added to disallow duplicate items in a picklist
 
-    const picklistSelected = this.allpicklists.find(x => x.name === this.selectedPicklist.name);//by name because when adding a new picklist, the id isn't here yet
+    const picklistSelected = this.allpicklists.find(x => x.name === this.selectedPicklist.name); //by name because when adding a new picklist, the id isn't here yet
     const addPartModel: AddPartModel = {
-      systemid: this.system.id, picklistid: picklistSelected.id, fittingentryid: this.fittingEntryId,
-      base64Image: this.base64Image, textMatchScore: this.textMatchScore
-    }
+      systemid: this.system.id,
+      picklistid: picklistSelected.id,
+      fittingentryid: this.fittingEntryId,
+      base64Image: this.base64Image,
+      textMatchScore: this.textMatchScore
+    };
 
     this.addNewBDItem.emit(addPartModel);
   }
 
   rowClicked(event) {
-
     this.fittingEntryId = event.data.fittingEntryID;
     this.base64Image = event.data.base64Image;
     this.textMatchScore = event.data.textMatchScore;
@@ -84,34 +95,36 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     this.partUniqueModel = { fittingEntryIdVal: this.fittingEntryId, selectedPicklistId: this.selectedPicklist.id };
     this.BDPartUniqueEmit.emit(this.partUniqueModel);
 
-    this.picklistService.partUnique$.pipe(takeWhile(() => this.alive)).subscribe(part => {
+    this.adminPicklistService.partUnique$.pipe(takeWhile(() => this.alive)).subscribe(part => {
       this.resultPartUnique = part;
     });
     if (!this.resultPartUnique) {
-        //have to set to true when complete in case next one is false, we need it to emit as such
-        //this.resultPartUnique = true;
-        //this.picklistService.partCheckUnique(this.resultPartUnique);
-        this.logsFacade.saveLog('Item already exists in catalog.', 'warning');
-        return;
+      //have to set to true when complete in case next one is false, we need it to emit as such
+      //this.resultPartUnique = true;
+      //this.picklistService.partCheckUnique(this.resultPartUnique);
+      this.logsFacade.saveLog('Item already exists in catalog.', 'warning');
+      return;
     }
-
   }
 
   onSearch() {
     //devnote: unitsOriginId 1 --Imperial / 2 --Metric
     const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
-      unitsOriginID:  this.searchItem.unitsOriginID ? 1: null,
+      unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
       manufacturerID: this.searchItem.manufacturerID
-    }
+    };
 
-    this.contentDataService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
+    this.contentDataService
+      .getContentData(catalogBody)
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(results => {
         this.searchResults = results as SearchResultsViewModel[];
-    });
+      });
     this.showSearchResults = true;
   }
 
-  resetForm(){
+  resetForm() {
     this.searchBDForm.instance.resetValues();
     //todo: figure out how to set the checkbox back to checked = true
   }

@@ -1,6 +1,6 @@
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { PicklistPartComponent as PicklistPartComponent } from './picklist-part.component';
+import { PicklistPartComponent } from './picklist-part.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
@@ -10,11 +10,10 @@ import { Directive, Input } from '@angular/core';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
-import { PickListViewModel, ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { PickList, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 describe('PicklistPartsComponent', () => {
-
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
@@ -23,39 +22,36 @@ describe('PicklistPartsComponent', () => {
   let component: PicklistPartComponent;
   let fixture: ComponentFixture<PicklistPartComponent>;
   let storeStub: Store<any>;
-  let picklistServiceStub: PicklistService;
+  let adminPicklistServiceStub: AdminPicklistService;
   beforeEach(async(() => {
-
-    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-    picklistServiceStub = <any> {
-      saveSeedSystems(e) {},
-      publishPicklists(e) {},
-      saveSeedPicklists(e) {},
-      discardDirtyPicklists(e) {},
-      getFittingDetail(e) {},
-      setPartIsUnique(e) {},
-      setPicklistNameIsUnique(e) {},
-      updatePicklist(e) {},
-      updateAllPicklists(e) {},
-      deletePicklist(e) {},
-      updateSystems(e) {},
-      setPartsIsReordered(e) {},
-      setPicklistsIsReordered(e) {},
+    storeStub = <any>{
+      select() {
+        return of();
+      },
+      dispatch() {},
+      pipe() {}
+    };
+    adminPicklistServiceStub = <AdminPicklistService>{
+      partsReordered$: of(false),
+      partCurdInProgress$: of(false),
+      picklistsReordered$: of(false),
+      picklistDeleted$: of(false)
     };
     TestBed.configureTestingModule({
-      imports: [
-        DevextremeTestDoublesModule,
-        RouterTestingModule
+      imports: [DevextremeTestDoublesModule, RouterTestingModule],
+      declarations: [
+        PicklistPartComponent,
+        MockComponent(ManagePicklistComponent),
+        MockComponent(ManagePartsComponent),
+        MockComponent(ColorselectorComponent),
+        BusyStubDirective
       ],
-      declarations: [ PicklistPartComponent, MockComponent(ManagePicklistComponent), MockComponent(ManagePartsComponent),
-        MockComponent(ColorselectorComponent), BusyStubDirective ],
-        providers: [
-          { provide: Store, useFactory: () => storeStub },
-          { provide: PersistConfigService, useValue: {}},
-          { provide: PicklistService, useFactory: () => picklistServiceStub}
-        ]
-    })
-    .compileComponents();
+      providers: [
+        { provide: Store, useFactory: () => storeStub },
+        { provide: PersistConfigService, useValue: {} },
+        { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -69,14 +65,14 @@ describe('PicklistPartsComponent', () => {
   });
 
   it('should show managed parts on picklist emit', () => {
-    spyOn( component.selectedPicklistEmit, 'emit');
+    spyOn(component.selectedPicklistEmit, 'emit');
     component.onSelectedPicklistEmit(null);
     fixture.detectChanges();
     expect(component.selectedPicklistEmit.emit).toHaveBeenCalled();
   });
 
   it('should emit on back button clicked', () => {
-    spyOn( component.backButtonClicked, 'emit');
+    spyOn(component.backButtonClicked, 'emit');
     component.onBackButtonClicked(null);
     fixture.detectChanges();
     expect(component.backButtonClicked.emit).toHaveBeenCalled();
@@ -89,7 +85,7 @@ describe('PicklistPartsComponent', () => {
 
   it('should emit on save system with list', () => {
     const spy = spyOn(component.saveSystemWithPicklist, 'emit');
-    component.onSaveSystemWithPicklist({})
+    component.onSaveSystemWithPicklist({});
 
     expect(spy).toHaveBeenCalled();
   });
@@ -101,7 +97,7 @@ describe('PicklistPartsComponent', () => {
   });
 
   it('it should emit on edit list', () => {
-    const b: PickListViewModel = {
+    const b: PickList = {
       id: 'abc',
       context: ContextSetting.Seed,
       estimateId: '123',
@@ -110,7 +106,7 @@ describe('PicklistPartsComponent', () => {
       imageBase64: '',
       tid: null,
       parts: [],
-      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      systemOrder: [{ systemId: 'abc', order: 1 }],
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -118,15 +114,13 @@ describe('PicklistPartsComponent', () => {
       industry: null
     };
 
-
     const spy = spyOn(component.editSelectedPicklist, 'emit');
     component.onEditSelectedPicklist(b);
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('it should emit on delete list', () => {
-    const b: PickListViewModel = {
+    const b: PickList = {
       id: 'abc',
       context: ContextSetting.Seed,
       estimateId: '123',
@@ -135,7 +129,7 @@ describe('PicklistPartsComponent', () => {
       imageBase64: '',
       tid: null,
       parts: [],
-      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      systemOrder: [{ systemId: 'abc', order: 1 }],
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -146,12 +140,10 @@ describe('PicklistPartsComponent', () => {
     const spy = spyOn(component.deleteSelectedPicklist, 'emit');
     component.onDeleteSelectedPicklist(b);
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('should emit on list name unique', () => {
-
-    const b: PickListViewModel = {
+    const b: PickList = {
       id: 'abc',
       context: ContextSetting.Seed,
       estimateId: '123',
@@ -160,7 +152,7 @@ describe('PicklistPartsComponent', () => {
       imageBase64: '',
       tid: null,
       parts: [],
-      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      systemOrder: [{ systemId: 'abc', order: 1 }],
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -171,18 +163,16 @@ describe('PicklistPartsComponent', () => {
     const spy = spyOn(component.picklistNameUniqueEmit, 'emit');
     component.onPicklistNameUniqueEmit(b);
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('should emit on part unique', () => {
     const spy = spyOn(component.BDPartUniqueEmit, 'emit');
-    component.onBDPartUniqueEmit( {});
+    component.onBDPartUniqueEmit({});
     expect(spy).toHaveBeenCalled();
   });
 
   it('should emit on reorder part', () => {
-
-    const b: PickListViewModel = {
+    const b: PickList = {
       id: 'abc',
       context: ContextSetting.Seed,
       estimateId: '123',
@@ -191,7 +181,7 @@ describe('PicklistPartsComponent', () => {
       imageBase64: '',
       tid: null,
       parts: [],
-      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      systemOrder: [{ systemId: 'abc', order: 1 }],
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -202,8 +192,5 @@ describe('PicklistPartsComponent', () => {
     const spy = spyOn(component.reorderParts, 'emit');
     component.onReorderParts(b);
     expect(spy).toHaveBeenCalled();
-
-  })
-
+  });
 });
-

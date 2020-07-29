@@ -8,13 +8,13 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
-import { SystemOrder, ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { SystemOrder, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
   let fixture: ComponentFixture<SearchItemComponent>;
-  let piclistServiceStub: PicklistService;
+  let adminPicklistServiceStub: AdminPicklistService;
 
   beforeEach(async(() => {
     const logsFacade: LogsFacade = <any>{
@@ -31,15 +31,9 @@ describe('SearchItemComponent', () => {
       }
     };
 
-    piclistServiceStub = <PicklistService>{
-      updatePicklist(e) {},
-      setPartIsUnique(e) {},
-      get picklistToUpdate$() {
-        return of();
-      },
-      get partUnique$() {
-        return of();
-      }
+    adminPicklistServiceStub = <AdminPicklistService>{
+      picklistToUpdate$: of({}),
+      partUnique$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -51,7 +45,7 @@ describe('SearchItemComponent', () => {
         { provide: ContentDataService, useFactory: () => ticksheetStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: TicksheetService, useFactory: () => ticksheetStub },
-        { provide: PicklistService, useFactory: () => piclistServiceStub }
+        { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]
     }).compileComponents();
   }));

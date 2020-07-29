@@ -1,13 +1,13 @@
 import { take, tap } from 'rxjs/operators';
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input } from '@angular/core';
-import { ContextSetting, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
 import { StateService } from '@hcworkspace/content-data';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { SystemSetupViewModel, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { ContextSetting, SystemSetupViewModel, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 import { System } from '../../models/system.model';
 
 @Component({

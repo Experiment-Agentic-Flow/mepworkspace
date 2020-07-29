@@ -7,7 +7,7 @@ import {
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
-import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
@@ -27,7 +27,7 @@ export interface ScheduleItemsState extends OptimisticUpdates {
 
   scheduleItems: ScheduleItem[];
   scheduleItemTypes: ScheduleItemType[];
-  unassignedScheduleItems: PickListViewModel[];
+  unassignedScheduleItems: PickList[];
   unassignedScheduleItemsLoaded: boolean;
 }
 export interface ScheduleItemsPartialState {

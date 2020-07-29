@@ -1,9 +1,8 @@
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-system-update',
@@ -35,11 +34,11 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   // Reused filtered lists (by schedule/job item)
   get itemLists(): PickListSetupViewModel[] {
     return this.systemForEstimate.pickLists.filter(x => !x.jobItem);
-  };
+  }
 
   get scheduleItemLists(): PickListSetupViewModel[] {
     return this.systemForEstimate.pickLists.filter(x => x.jobItem);
-  };
+  }
 
   constructor(private aptrinsicService: AptrinsicService, private translation: TranslocoService) {
     //devnote: neeeded so devextreme callback method can see the component properties
@@ -59,7 +58,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
       const removeButton = document.getElementById('btnRemoveSystemTop');
       if (removeButton) {
         this.scrolledRemoveBtn = true;
-        removeButton.scrollIntoView({ behavior: "smooth", block: 'center' });
+        removeButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
   }
@@ -76,12 +75,11 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     const picklistRec = this.trackPicklistSelects[index];
     if (picklistRec) {
       this.trackPicklistSelects[index] = newPicklist;
-    }
-    else {
+    } else {
       this.trackPicklistSelects.push(newPicklist);
     }
 
-    if(this.invalidValidationGroup != null) {
+    if (this.invalidValidationGroup != null) {
       this.invalidValidationGroup.validate();
     }
   }
@@ -105,8 +103,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
       this.saveChanges.emit(this.systemForEstimate);
       this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
-    }
-    else {
+    } else {
       this.invalidValidationGroup = e.validationGroup;
     }
   }
@@ -150,18 +147,21 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     const result = custom({
       title: this.translation.translate('systems.removeSystemTitle'),
       message: this.translation.translate('systems.removeSystemQuestion'),
-      buttons: [{
-        text: this.translation.translate('cancel'),
-        onClick: (e) => {
-          return false;
+      buttons: [
+        {
+          text: this.translation.translate('cancel'),
+          onClick: e => {
+            return false;
+          }
+        },
+        {
+          text: this.translation.translate('remove'),
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => {
+            return true;
+          }
         }
-      }, {
-        text: this.translation.translate('remove'),
-        elementAttr: { class: 'modal-delete-button' },
-        onClick: (e) => {
-          return true;
-        }
-      }],
+      ],
       showTitle: true
     }).show();
 
@@ -180,7 +180,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
   isValidPicklist = (picklistId: string) => {
     return this.isPicklistNameValid(picklistId);
-  }
+  };
 
   isPicklistNameValid(picklistId: string): boolean {
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
@@ -192,27 +192,26 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
     if (picklistRecsCollection.length > 1) {
       return false;
-    }
-    else {
+    } else {
       return true;
     }
   }
 
   moveSelectedScheduleItems(event) {
     let aptrinsicAction: string = null;
-    if(event instanceof MouseEvent) { // comes from click
-      aptrinsicAction = "Click";
+    if (event instanceof MouseEvent) {
+      // comes from click
+      aptrinsicAction = 'Click';
       event.stopPropagation();
-    }
-    else { // Comes from drag drop
-      aptrinsicAction = "Drag";
+    } else {
+      // Comes from drag drop
+      aptrinsicAction = 'Drag';
     }
 
-    if(this.selectedScheduleItems) {
-      this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems,
-      {
-        [this.aptrinsicService.ListNum] : this.selectedScheduleItems.length,
-        [this.aptrinsicService.Action] : aptrinsicAction
+    if (this.selectedScheduleItems) {
+      this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems, {
+        [this.aptrinsicService.ListNum]: this.selectedScheduleItems.length,
+        [this.aptrinsicService.Action]: aptrinsicAction
       });
     }
 
@@ -220,8 +219,10 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   // Callback to use after things like onCancel retreives system/picklist values
-  synchronizeTrackPicklists = (isCancelInProgress) => {
+  synchronizeTrackPicklists = isCancelInProgress => {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>(...this.systemForEstimate.pickLists);
-    if (isCancelInProgress === false) { this.isCancelInProgress = isCancelInProgress; }
-  }
+    if (isCancelInProgress === false) {
+      this.isCancelInProgress = isCancelInProgress;
+    }
+  };
 }

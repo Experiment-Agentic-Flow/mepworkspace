@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { PicklistsPartialState } from './picklists.reducer';
 import {
   LoadPicklists,
@@ -24,7 +24,7 @@ import {
 import { picklistsQuery } from './picklists.selectors';
 import { BehaviorSubject } from 'rxjs';
 import { SystemSetupViewModel } from '../models/system-setup-view.model';
-import { CreateJobItemModel } from '../models/job-item.model';
+import { CreateJobItemModel } from '../models/create-job-item.model';
 import { CustomSizeData } from '../models/custom-size-data.model';
 import { PricingViewModel } from '../models/pricing-view.model';
 

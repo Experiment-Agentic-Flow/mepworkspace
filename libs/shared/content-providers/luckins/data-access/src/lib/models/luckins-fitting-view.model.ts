@@ -1,7 +1,7 @@
-import { FittingSizeViewModel } from '@hcworkspace/data-models/estimate-models';
 import { BasicDetailsViewModel } from './basic-details.model';
 import { SupplierDetailsViewModel } from './supplier-details.model';
 import { LuckinsAttributeViewModel } from './luckins-attribute-view-model';
+import { FittingSizeViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 export interface LuckinsFittingViewModel {
   basicDetails: BasicDetailsViewModel;

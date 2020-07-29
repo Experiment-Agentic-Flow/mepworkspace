@@ -7,9 +7,14 @@ import { custom } from 'devextreme/ui/dialog';
 import {
   PicklistService,
   SystemViewModel,
-  ManufacturerViewModel
+  ManufacturerViewModel,
+  PickList,
+  FittingDetail,
+  Fitting,
+  ContextSetting,
+  Hardware
 } from '@hcworkspace/hcui/picklist/data-access';
-import { PickListViewModel, FittingDetail, Fitting, ContextSetting, Hardware } from '@hcworkspace/data-models/estimate-models';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({
   selector: 'mep-adminpicklist',
@@ -20,7 +25,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   createNewSystemPopupVisible: boolean;
   systems: SystemViewModel[];
   manufacturers: ManufacturerViewModel[];
-  allpicklists: PickListViewModel[];
+  allpicklists: PickList[];
   picklistPartVisible: boolean;
   fittingDetail$: Observable<FittingDetail>;
   selectedFitting: Fitting;
@@ -34,13 +39,14 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   selectedtextMatchScore: number;
   picklistNameUnique: boolean;
   partUnique = true;
-  onSystemsReorderd$ = this.picklistService.systemsReordered$;
-  onPicklistsPublished$ = this.picklistService.picklistsPublished$;
-  onPicklistsRevertChanges$ = this.picklistService.picklistsRevertChanges$;
-  picklistsForSystem: PickListViewModel[];
+  onSystemsReorderd$ = this.adminPicklistService.systemsReordered$;
+  onPicklistsPublished$ = this.adminPicklistService.picklistsPublished$;
+  onPicklistsRevertChanges$ = this.adminPicklistService.picklistsRevertChanges$;
+  picklistsForSystem: PickList[];
   constructor(
     private route: ActivatedRoute,
     private picklistService: PicklistService,
+    private adminPicklistService: AdminPicklistService,
     private logsFacade: LogsFacade
   ) {}
 
@@ -54,7 +60,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     //this.picklistsForSystem = this.allpicklists.sort((a, b) => this.compare(a, b));
   }
 
-  compare(a: PickListViewModel, b: PickListViewModel) {
+  compare(a: PickList, b: PickList) {
     this.systems.forEach(x => {
       const targetA = a.systemOrder.find(y => y.systemId === x.id);
       const targetB = b.systemOrder.find(y => y.systemId === x.id);
@@ -77,7 +83,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onSaveSystems(e: SystemViewModel[]) {
-    this.picklistService.setSystemsIsReordered(true);
+    this.adminPicklistService.setSystemsIsReordered(true);
     this.picklistService
       .saveSeedSystems(e)
       .pipe(takeWhile(() => this.alive))
@@ -85,8 +91,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
         succ => {
           if (succ !== null) {
             this.systems = succ;
-            this.picklistService.setSystemsIsReordered(false);
-            this.picklistService.updateSystems(this.systems);
+            this.adminPicklistService.setSystemsIsReordered(false);
+            this.adminPicklistService.updateSystems(this.systems);
           }
         },
         err => {
@@ -95,8 +101,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       );
   }
 
-  onReorderParts(e: PickListViewModel) {
-    this.picklistService.setPartsIsReordered(true);
+  onReorderParts(e: PickList) {
+    this.adminPicklistService.setPartsIsReordered(true);
     const allPicklistIndex = this.allpicklists.findIndex(x => x.id === e.id);
     this.allpicklists[allPicklistIndex].parts = e.parts;
     this.picklistService
@@ -105,7 +111,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       .subscribe(
         succ => {
           this.allpicklists = succ;
-          this.picklistService.setPartsIsReordered(false);
+          this.adminPicklistService.setPartsIsReordered(false);
           this.logsFacade.saveLog('Picklist saved with Parts reordering.', 'success');
         },
         err => {
@@ -115,14 +121,14 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onReorderPicklists(e) {
-    this.picklistService.setPicklistsIsReordered(true);
+    this.adminPicklistService.setPicklistsIsReordered(true);
     this.picklistService
       .saveSeedPicklists(this.allpicklists)
       .pipe(takeWhile(() => this.alive))
       .subscribe(
         succ => {
           this.allpicklists = succ;
-          this.picklistService.setPicklistsIsReordered(false);
+          this.adminPicklistService.setPicklistsIsReordered(false);
           this.logsFacade.saveLog('Picklist saved with reordering.', 'success');
         },
         err => {
@@ -136,7 +142,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onPublishPicklists(e) {
-    this.picklistService.setPicklistsIsPublished(true);
+    this.adminPicklistService.setPicklistsIsPublished(true);
     this.picklistService
       .publishPicklists(e.discriminator.region)
       .pipe(takeWhile(() => this.alive))
@@ -144,7 +150,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
         data => {
           this.systems = data.systems;
           this.allpicklists = data.picklists;
-          this.picklistService.setPicklistsIsPublished(false);
+          this.adminPicklistService.setPicklistsIsPublished(false);
           this.logsFacade.saveLog('Picklists published.', 'success');
         },
         err => {
@@ -154,7 +160,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDiscardDirtyPicklists(e) {
-    this.picklistService.setPicklistsIsRevertChanges(true);
+    this.adminPicklistService.setPicklistsIsRevertChanges(true);
     this.picklistService
       .discardDirtyPicklists(ContextSetting.Seed, e.discriminator.region)
       .pipe(takeWhile(() => this.alive))
@@ -162,9 +168,9 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
         data => {
           this.systems = data.systems;
           this.allpicklists = data.picklists;
-          this.picklistService.setPicklistsIsRevertChanges(false);
-          this.picklistService.updateSystems(this.systems);
-          this.picklistService.updateAllPicklists(this.allpicklists);
+          this.adminPicklistService.setPicklistsIsRevertChanges(false);
+          this.adminPicklistService.updateSystems(this.systems);
+          this.adminPicklistService.updateAllPicklists(this.allpicklists);
           this.logsFacade.saveLog('Dirty picklists discarded.', 'success');
         },
         err => {
@@ -221,11 +227,11 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   //devnote: turns out we can likely get rid of this all the way
   //from it's origin, keeping for now in case we want a toast message
   //like: Picklist [picklist name] selected
-  onSelectedPicklistEmit(e: PickListViewModel) {
+  onSelectedPicklistEmit(e: PickList) {
     //devnote: have to tell manange parts what picklist was selected so
     //parts are added to the correct picklist
     //so update the behavior subject to the selected picklist
-    this.picklistService.updatePicklist(e);
+    this.adminPicklistService.updatePicklist(e);
   }
 
   onDeleteSystemSelected(e: SystemViewModel) {
@@ -265,7 +271,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.onSaveSystems(this.systems);
   }
 
-  onEditSelectedPicklist(e: PickListViewModel) {
+  onEditSelectedPicklist(e: PickList) {
     this.onSaveSystemWithPicklist(e);
   }
 
@@ -284,7 +290,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       this.allpicklists.push(e);
     }
 
-    this.picklistService.setPartCurdProgress(true);
+    this.adminPicklistService.setPartCurdProgress(true);
     this.picklistService
       .saveSeedPicklists(this.allpicklists)
       .pipe(takeWhile(() => this.alive))
@@ -292,8 +298,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
         succ => {
           this.allpicklists = succ;
           const updatedPicklist = this.allpicklists.find(x => x.name === e.name);
-          this.picklistService.updatePicklist(updatedPicklist);
-          this.picklistService.setPartCurdProgress(false);
+          this.adminPicklistService.updatePicklist(updatedPicklist);
+          this.adminPicklistService.setPartCurdProgress(false);
           this.logsFacade.saveLog('Picklist saved.', 'success');
         },
         err => {
@@ -310,7 +316,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   //and set the allpicklists[targetindex] = our input picklist
   //that has the system removed from it's picklist>system string array
   //then save the picklists to back end
-  onDeleteSelectedPicklist(e: PickListViewModel) {
+  onDeleteSelectedPicklist(e: PickList) {
     const result = custom({
       title: 'Delete Picklist',
       message: 'Are you sure you want to Delete the Picklist: ' + e.name + '?',
@@ -334,7 +340,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
     result.then(response => {
       if (response) {
-        this.picklistService.setPicklistsIsDeleted(true);
+        this.adminPicklistService.setPicklistIsDeleted(true);
         const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
         this.allpicklists[picklistDeleteIndex] = e;
         this.picklistService
@@ -344,8 +350,8 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
             succ => {
               this.allpicklists = succ;
               //need to wake up the picklist deleted behavior subject
-              this.picklistService.deletePicklist(e);
-              this.picklistService.setPicklistsIsDeleted(false);
+              this.adminPicklistService.deletePicklist(e);
+              this.adminPicklistService.setPicklistIsDeleted(false);
               this.logsFacade.saveLog('Picklist removed.', 'success');
             },
             err => {
@@ -395,7 +401,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     } else {
       this.picklistNameUnique = true;
     }
-    this.picklistService.setPicklistNameIsUnique(this.picklistNameUnique);
+    this.adminPicklistService.setPicklistNameIsUnique(this.picklistNameUnique);
   }
 
   onBeforeSavingPart(e) {
@@ -412,11 +418,11 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       if (dupIndex !== -1) {
         //means dup found
         this.partUnique = false;
-        this.picklistService.setPartIsUnique(this.partUnique);
       } else {
         this.partUnique = true;
-        this.picklistService.setPartIsUnique(this.partUnique);
       }
+
+      this.adminPicklistService.setPartIsUnique(this.partUnique);
     }
   }
 

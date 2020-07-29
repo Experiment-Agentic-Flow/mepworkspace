@@ -5,8 +5,13 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { PickListViewModel, Hardware } from '@hcworkspace/data-models/estimate-models';
+import {
+  SystemViewModel,
+  ManufacturerViewModel,
+  PickList,
+  Hardware
+} from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({
   selector: 'mep-manage-parts',
@@ -14,25 +19,29 @@ import { PickListViewModel, Hardware } from '@hcworkspace/data-models/estimate-m
   styleUrls: ['./manage-parts.component.scss']
 })
 export class ManagePartsComponent implements OnInit, OnDestroy {
-  @Input() selectedPicklist: PickListViewModel;
-  @Input() selectedPicklistCopy: PickListViewModel;
+  @Input() selectedPicklist: PickList;
+  @Input() selectedPicklistCopy: PickList;
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
-  @Input() allpicklists: PickListViewModel[];
+  @Input() allpicklists: PickList[];
   @Output() deleteSelectedFitting: EventEmitter<Hardware> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
-  @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() reorderParts: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() editSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
+  @Output() reorderParts: EventEmitter<PickList> = new EventEmitter();
+  @Output() deleteSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string }> = new EventEmitter();
-  @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
+  @Output() picklistNameUniqueEmit: EventEmitter<{
+    picklistName: string;
+    id: string;
+    systemId: string;
+  }> = new EventEmitter();
   @ViewChild(DxFormComponent, { static: false }) editPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   alive = true;
   showButtonsId = null;
   searchVisible: boolean;
   searchFilterVisible: boolean;
-  systempicklists: PickListViewModel[];
+  systempicklists: PickList[];
   editPicklistPopupVisible: boolean;
   editPicklist = { name: null };
   newPart: Hardware;
@@ -40,18 +49,20 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     text: 'Save',
     type: 'default',
     useSubmitBehavior: true,
-    elementAttr: { id: "btnEditNewPicklist" },
+    elementAttr: { id: 'btnEditNewPicklist' },
     width: '100px'
   };
   itemService: any;
   partsDataSource: DataSource;
   allowReorder: true;
-   
-  constructor(private picklistService: PicklistService, public sanitizer: DomSanitizer) {
+
+  constructor(
+    private adminPicklistService: AdminPicklistService,
+    public sanitizer: DomSanitizer
+  ) {
     this.initSystemUpdate = this.initSystemUpdate.bind(this);
     this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this);
   }
-
 
   ngOnInit() {
     this.setDataSource();
@@ -62,20 +73,20 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     this.initPicklistDeleted();
   }
 
-  setDataSource(){
-    const partsForPicklist = this.selectedPicklist ?  this.selectedPicklist.parts : null;
-    if(partsForPicklist){ 
-    this.partsDataSource = new DataSource({
-      store: new ArrayStore({
-        data: this.selectedPicklist.parts,
-      })
-    });
-  }
+  setDataSource() {
+    const partsForPicklist = this.selectedPicklist ? this.selectedPicklist.parts : null;
+    if (partsForPicklist) {
+      this.partsDataSource = new DataSource({
+        store: new ArrayStore({
+          data: this.selectedPicklist.parts
+        })
+      });
+    }
   }
 
   initSystemUpdate() {
     //beh subject that wakes up when picklist is updated
-    this.picklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.adminPicklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
         this.setDataSource();
@@ -84,27 +95,24 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
   }
 
   deletePicklist() {
-
     //devnote: take the system id out of the Picklist's collection of systems and save it.
 
-    const systemDelete = this.selectedPicklist.systemOrder.filter( x => x.systemId !== this.system.id );
+    const systemDelete = this.selectedPicklist.systemOrder.filter(x => x.systemId !== this.system.id);
     this.selectedPicklist.systemOrder = systemDelete;
 
-    //emit the udpated selectedPicklist that now has the deleted 
+    //emit the udpated selectedPicklist that now has the deleted
     //system filered out of the picklist's systems string array
     this.deleteSelectedPicklist.emit(this.selectedPicklist);
-
   }
 
-  editPicklistSelect(){
-    this.selectedPicklistCopy = {...this.selectedPicklist};
-    this.editPicklistPopupVisible=true; 
+  editPicklistSelect() {
+    this.selectedPicklistCopy = { ...this.selectedPicklist };
+    this.editPicklistPopupVisible = true;
   }
-
 
   //beh subject that wakes up when picklist is deleted
   initPicklistDeleted() {
-    this.picklistService.picklistToDelete$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.adminPicklistService.picklistToDelete$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = null;
         this.setDataSource();
@@ -118,7 +126,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
   }
 
   cancelEditPicklistName(e) {
-    this.selectedPicklistCopy = {...this.selectedPicklist}; 
+    this.selectedPicklistCopy = { ...this.selectedPicklist };
     this.editPicklistPopupVisible = false;
   }
 
@@ -126,7 +134,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.selectedPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
-    this.picklistService.picklistNameUnique$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.adminPicklistService.picklistNameUnique$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       result = picklist;
       e.isValid = result;
     });
@@ -141,7 +149,6 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     this.showButtonsId = null;
   }
 
-
   deleteItem(data: Hardware) {
     //we have the hardware
     //find it in the selected picklikst, splice it out
@@ -155,13 +162,13 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     this.searchVisible = true;
   }
 
-
   onAddNewBDItem(e) {
     this.addNewBDItem.emit(e);
   }
 
-  onBDPartUniqueEmit(e)//partUniqueModel
-  {
+  onBDPartUniqueEmit(
+    e //partUniqueModel
+  ) {
     this.BDPartUniqueEmit.emit(e);
   }
 
@@ -169,23 +176,19 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     this.searchVisible = false;
   }
 
-  itemReordered(e: { fromIndex: number, toIndex: number }) {
+  itemReordered(e: { fromIndex: number; toIndex: number }) {
     const originalParts = this.selectedPicklist.parts;
-    this.selectedPicklist.parts =  this.reorderPartsArray(e, originalParts);
+    this.selectedPicklist.parts = this.reorderPartsArray(e, originalParts);
     this.reorderParts.emit(this.selectedPicklist);
     this.setDataSource();
   }
 
   //devnote: https://medium.com/kevin-salters-blog/reordering-a-javascript-array-based-on-a-drag-and-drop-interface-e3ca39ca25c
-  reorderPartsArray(e, originalArray: Hardware[] ){
+  reorderPartsArray(e, originalArray: Hardware[]) {
     const movedItem = originalArray.find((item, index) => index === e.fromIndex);
     const remainingItems = originalArray.filter((item, index) => index !== e.fromIndex);
-  
-    const reorderedItems = [
-        ...remainingItems.slice(0, e.toIndex),
-        movedItem,
-        ...remainingItems.slice(e.toIndex)
-    ];
+
+    const reorderedItems = [...remainingItems.slice(0, e.toIndex), movedItem, ...remainingItems.slice(e.toIndex)];
     return reorderedItems;
   }
 

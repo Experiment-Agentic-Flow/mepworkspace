@@ -1,14 +1,14 @@
-import { Injectable, Inject } from "@angular/core";
-import { Observable } from "rxjs";
-import { HttpClient } from "@angular/common/http";
-import { ScheduleItem } from "../models/schedule-item.model";
-import { ScheduleItemsConfig } from "../config/schedule-items.config";
-import { ScheduleItemType } from "../models/schedule-item-type.model";
-import { PickListViewModel } from "@hcworkspace/data-models/estimate-models";
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { ScheduleItem } from '../models/schedule-item.model';
+import { ScheduleItemsConfig } from '../config/schedule-items.config';
+import { ScheduleItemType } from '../models/schedule-item-type.model';
+import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 
 @Injectable()
 export class ScheduleItemsService {
-  constructor(@Inject(ScheduleItemsConfig) private config: ScheduleItemsConfig, private httpClient: HttpClient) { }
+  constructor(@Inject(ScheduleItemsConfig) private config: ScheduleItemsConfig, private httpClient: HttpClient) {}
 
   loadScheduleItems(estimateId: string): Observable<ScheduleItem[]> {
     const url = `${this.config.scheduleItemsURI}/listscheduleitems/${estimateId}`;
@@ -20,9 +20,9 @@ export class ScheduleItemsService {
     return this.httpClient.get<ScheduleItemType[]>(url);
   }
 
-  loadUnassignedScheduleItems(estimateId: string): Observable<PickListViewModel[]> {
+  loadUnassignedScheduleItems(estimateId: string): Observable<PickList[]> {
     const url = `${this.config.scheduleItemsURI}/listscheduletakeofflists/${estimateId}`;
-    return this.httpClient.get<PickListViewModel[]>(url);
+    return this.httpClient.get<PickList[]>(url);
   }
 
   addScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
@@ -34,7 +34,10 @@ export class ScheduleItemsService {
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {
-    return this.httpClient.post<ScheduleItemType>(this.config.scheduleItemsURI + '/addscheduleitemtype', scheduleItemType);
+    return this.httpClient.post<ScheduleItemType>(
+      this.config.scheduleItemsURI + '/addscheduleitemtype',
+      scheduleItemType
+    );
   }
 
   deleteScheduleItem(scheduleItemId: string): Observable<boolean> {

@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NewSizeComponent } from './new-size.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CustomSizeViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
 
 describe('NewSizeComponent', () => {
   let component: NewSizeComponent;
@@ -30,7 +30,7 @@ describe('NewSizeComponent', () => {
   it('should emit, it shouid emit on submit', () => {
     component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
     const spy = spyOn(component.createCustomSize, 'emit');
-    component.sizeData = new CustomSizeViewModel();
+    component.sizeData = new CustomMultiSizeDataViewModel();
 
     component.onFormSubmit();
     expect(spy).toHaveBeenCalled();

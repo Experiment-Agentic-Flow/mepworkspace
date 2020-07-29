@@ -5,17 +5,17 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/content-data';
-import {
-  Discriminator,
-  RegionIndustryOption,
-  DiscriminatorIndustry,
-  ContextSetting,
-  PickListViewModel
-} from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, RegionIndustryOption, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
-import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import {
+  SystemViewModel,
+  ManufacturerViewModel,
+  ContextSetting,
+  PickList
+} from '@hcworkspace/hcui/picklist/data-access';
 import { AddPartModel } from '../../model/addPart.model';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 class SystemData implements SystemViewModel {
   id: string;
@@ -41,7 +41,7 @@ class SystemData implements SystemViewModel {
 export class PicklistComponent implements OnInit, OnDestroy {
   @Input() systems: SystemViewModel[];
   @Input() manufacturers: ManufacturerViewModel[];
-  @Input() allpicklists: PickListViewModel[];
+  @Input() allpicklists: PickList[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Output() beforeSavingPicklist: EventEmitter<{ picklistName: string; id: string }> = new EventEmitter();
   @Output() beforeSavingPart: EventEmitter<{
@@ -50,16 +50,16 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
-  @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<PickList[]> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() deleteSystemSelected: EventEmitter<SystemViewModel> = new EventEmitter();
-  @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() reorderParts: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() reorderPicklists: EventEmitter<PickListViewModel[]> = new EventEmitter();
-  @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() editSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
+  @Output() reorderParts: EventEmitter<PickList> = new EventEmitter();
+  @Output() reorderPicklists: EventEmitter<PickList[]> = new EventEmitter();
+  @Output() deleteSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
   @Output() publishPicklists: EventEmitter<any> = new EventEmitter();
   @Output() discardDirtyPicklists: EventEmitter<any> = new EventEmitter();
-  @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() selectedPicklistEmit: EventEmitter<PickList> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent, { static: false }) newSystemForm: DxFormComponent;
   @ViewChild('publishNUD', { static: false }) publishNUD: DxButtonComponent;
@@ -69,7 +69,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   currentColor = '#ffc0cb';
   uoms: string[] = [...Object.values(MeasurementSystem)];
-  onSystemsReorderd$ = this.picklistService.systemsReordered$;
+  onSystemsReorderd$ = this.adminPicklistService.systemsReordered$;
   newSystem: SystemViewModel = {
     id: '',
     estimateId: '',
@@ -99,7 +99,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
   selectedSystem: SystemViewModel;
-  selected: PickListViewModel;
+  selected: PickList;
   picklistNameUniqueVal: boolean;
   alive = true;
 
@@ -136,8 +136,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   constructor(
     private toastService: ToastService,
-    private picklistService: PicklistService,
-    private contentDataStateService: StateService
+    private contentDataStateService: StateService,
+    private adminPicklistService: AdminPicklistService
   ) {
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
   }
@@ -165,7 +165,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   monitorNewSystems() {
-    this.picklistService.systemsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
+    this.adminPicklistService.systemsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
       if (systemRecs) {
         this.systems = systemRecs;
         this.setDataSource();
@@ -317,12 +317,12 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.setDataSource();
   }
 
-  onEditSelectedPicklist(e: PickListViewModel) {
+  onEditSelectedPicklist(e: PickList) {
     this.editSelectedPicklist.emit(e);
     this.setDataSource();
   }
 
-  onDeleteSelectedPicklist(e: PickListViewModel) {
+  onDeleteSelectedPicklist(e: PickList) {
     this.deleteSelectedPicklist.emit(e);
   }
 
@@ -331,7 +331,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.setDataSource();
   }
 
-  onReorderParts(e: PickListViewModel) {
+  onReorderParts(e: PickList) {
     this.reorderParts.emit(e);
   }
 
