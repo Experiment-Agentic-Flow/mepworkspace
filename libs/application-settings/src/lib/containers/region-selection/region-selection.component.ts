@@ -45,13 +45,13 @@ export class RegionSelectionComponent implements OnInit {
     return { industry: industryKey, localisedIndustry: industryValue };
   });
 
-  isRegionSaved = false;
-  isIndustrySaved = false;
+  isRegionSaved: boolean = false;
+  isIndustrySaved: boolean = false;
   isIndustryRequired: boolean = false;
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
+  isEditOrReset: boolean = false;
   showBusy: boolean = false;
-  isEditOrReset = false;
 
   constructor(
     private appSettingsStateService: AppSettingsStateService,
