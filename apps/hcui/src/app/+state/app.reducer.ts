@@ -37,7 +37,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
-      const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, true);
+      const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, false);
       return { ...state, ...rehydratedState };
     }
 
