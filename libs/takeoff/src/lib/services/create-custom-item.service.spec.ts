@@ -1,9 +1,9 @@
 import { TestBed } from "@angular/core/testing";
 import { CreateCustomItemService } from "./create-custom-item.service";
-import { PicklistsFacade } from "@hcworkspace/persist";
 import { StateService } from "../application-services/state.service";
 import { LuckinsSearchService } from "@hcworkspace/shared/content-providers/luckins/data-access";
 import { of, EMPTY } from "rxjs";
+import { PicklistsFacade } from "@hcworkspace/hcui/picklist/data-access";
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
