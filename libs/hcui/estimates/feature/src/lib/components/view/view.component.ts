@@ -9,7 +9,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -98,7 +98,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
     const updatedEstimateList = [...this.allEstimatesCopy];
     updatedEstimateList.sort((a, b) => {
-      return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
+      return this.sortDates(a.createdDate, b.createdDate);
     });
 
     //this goes first because we want to remove any deleted estimates so the copy array for displaying card estimates is updated in the same session
@@ -273,6 +273,31 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   openStatusDropDown(estimate: EstimateCard) {
     estimate.isCardClicked = true;
+  }
+
+  private sortDates(createdDateA, createdDateB) {
+    let dateA: Date;
+    let dateB: Date;
+
+    if (createdDateA == null) {
+      createdDateA = '';
+    }
+    if (createdDateB == null) {
+      createdDateB = '';
+    }
+
+    typeof createdDateA === 'string' ? (dateA = new Date(createdDateA)) : (dateA = createdDateA);
+    typeof createdDateB === 'string' ? (dateB = new Date(createdDateB)) : (dateB = createdDateB);
+
+    const dateATime = dateA.getTime();
+    const dateBTime = dateB.getTime();
+
+    if (isNaN(dateATime)) {
+      return 1;
+    } else if (isNaN(dateBTime)) {
+      return -1;
+    }
+    return dateBTime - dateATime;
   }
 
   ngOnDestroy() {
