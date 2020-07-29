@@ -6,11 +6,11 @@ import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { of } from 'rxjs';
-import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {

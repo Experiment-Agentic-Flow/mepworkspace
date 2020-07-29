@@ -12,8 +12,8 @@ import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '@hcworkspace/content-data';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
-import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { ContextSetting, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 
 describe('SystemselectorComponent', () => {

@@ -1,4 +1,5 @@
-import { Discriminator, ContextSetting } from "@hcworkspace/data-models/estimate-models";
+import { Discriminator } from "@hcworkspace/data-models/estimate-models";
+import { ContextSetting } from "./context-setting.model";
 
 export interface PickListSetupViewModel {
   id: string;

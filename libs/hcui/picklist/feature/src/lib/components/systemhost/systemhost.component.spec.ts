@@ -10,8 +10,8 @@ import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
-import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 class MockRestServiceStub {
   constructor() {}

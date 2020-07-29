@@ -1,7 +1,7 @@
 import { SystemViewModel } from "./system-view.model";
-import { PickListViewModel } from "@hcworkspace/data-models/estimate-models";
+import { PickList } from "./picklist.model";
 
 export interface SeedSystemPayload {
   systems: SystemViewModel[];
-  picklists: PickListViewModel[];
+  picklists: PickList[];
 }

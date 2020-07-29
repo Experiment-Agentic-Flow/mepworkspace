@@ -8,9 +8,15 @@ import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/content-data';
-import { Discriminator, DiscriminatorIndustry, ContextSetting, SystemOrder, PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { PicklistService, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import {
+  SystemViewModel,
+  ContextSetting,
+  SystemOrder,
+  PickList
+} from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
@@ -33,7 +39,7 @@ describe('PicklistComponent', () => {
   let component: PicklistComponent;
   let fixture: ComponentFixture<PicklistComponent>;
   let storeStub: Store<any>;
-  let picklistServiceStub: PicklistService;
+  let adminPicklistServiceStub: AdminPicklistService;
   let contentDataStateServiceStub: StateService;
 
   beforeEach(async(() => {
@@ -44,17 +50,9 @@ describe('PicklistComponent', () => {
       dispatch() {},
       pipe() {}
     };
-    picklistServiceStub = <any>{
-      saveSeedSystems() {},
-      publishPicklists() {},
-      saveSeedPicklists() {},
-      discardDirtyPicklists() {},
-      getFittingDetail() {},
-      setPartIsUnique() {},
-      setPicklistNameIsUnique() {},
-      updatePicklist() {},
-      updateSystems() {},
-      systemsToUpdate$: of([])
+    adminPicklistServiceStub = <AdminPicklistService>{
+      systemsToUpdate$: of([]),
+      systemsReordered$: of(false)
     };
 
     contentDataStateServiceStub = <any>{
@@ -73,7 +71,7 @@ describe('PicklistComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: PicklistService, useFactory: () => picklistServiceStub },
+        { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub },
         { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();
@@ -207,7 +205,7 @@ describe('PicklistComponent', () => {
       discriminator: Discriminator.US,
       industry: DiscriminatorIndustry.Mechanical
     };
-    component.allpicklists = new Array<PickListViewModel>();
+    component.allpicklists = new Array<PickList>();
     component.allpicklists.push(foo);
     component.selectedDiscriminator = {
       name: 'US: Mechanical',

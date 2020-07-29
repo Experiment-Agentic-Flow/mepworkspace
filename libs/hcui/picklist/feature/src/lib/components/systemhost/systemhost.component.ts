@@ -2,8 +2,7 @@ import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
-import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-systemhost',
@@ -21,7 +20,7 @@ export class SystemhostComponent implements OnInit {
   @Output() removePicklistSelected: EventEmitter<any> = new EventEmitter();
   @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
-  translationSystems: { removeSystemTitle: any; removeSystemQuestion: any; };
+  translationSystems: { removeSystemTitle: any; removeSystemQuestion: any };
   systemNameTextBox;
   saved = false;
   systemSelected = false;
@@ -46,7 +45,7 @@ export class SystemhostComponent implements OnInit {
       measurementSystem: null,
       originalSeedSystemId: null,
       discriminator: null
-    }
+    };
     this.translationSystems = translocoService.translateObject('systems');
   }
 
@@ -60,7 +59,7 @@ export class SystemhostComponent implements OnInit {
 
   onSystemSelected(system: SystemSetupViewModel) {
     if (!system.color) {
-      system.color =  this.systemSetupViewModel.color || this.nextAvailableColor();
+      system.color = this.systemSetupViewModel.color || this.nextAvailableColor();
     }
     //assigning to systemSetupViewModel to use in the onFormSubmit method,
     //note: with custom/user entered systems, system will come from systemselector component onFormSubmit
@@ -83,8 +82,8 @@ export class SystemhostComponent implements OnInit {
       context: ContextSetting.Estimate,
       name: null,
       used: false,
-      imageBase64: null,//doesn't apply to the dummy row we're adding
-      estimateId: this.systemSetupViewModel.estimateId,//will be null per new system
+      imageBase64: null, //doesn't apply to the dummy row we're adding
+      estimateId: this.systemSetupViewModel.estimateId, //will be null per new system
       tid: null,
       createdDate: null,
       modifiedDate: null,
@@ -109,18 +108,21 @@ export class SystemhostComponent implements OnInit {
     const result = custom({
       title: this.translationSystems.removeSystemTitle,
       message: this.translationSystems.removeSystemQuestion,
-      buttons: [{
-        text: this.translocoService.translate("cancel"),
-        onClick: (e) => {
-          return false;
+      buttons: [
+        {
+          text: this.translocoService.translate('cancel'),
+          onClick: e => {
+            return false;
+          }
+        },
+        {
+          text: this.translocoService.translate('remove'),
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => {
+            return true;
+          }
         }
-      }, {
-        text: this.translocoService.translate("remove"),
-        elementAttr: { class: 'modal-delete-button' },
-        onClick: (e) => {
-          return true;
-        }
-      }],
+      ],
       showTitle: true
     }).show();
 
@@ -135,8 +137,7 @@ export class SystemhostComponent implements OnInit {
     const picklistRec = this.trackPicklistSelects[index];
     if (picklistRec) {
       this.trackPicklistSelects[index] = e;
-    }
-    else {
+    } else {
       this.trackPicklistSelects.push(e);
     }
   }
@@ -149,9 +150,7 @@ export class SystemhostComponent implements OnInit {
 
   onCreateNewSystem(e) {
     if (this.systemSetupViewModel.jobItem) {
-      this.systemSetupViewModel.pickLists.forEach(x =>
-        x.jobItem = true
-      );
+      this.systemSetupViewModel.pickLists.forEach(x => (x.jobItem = true));
     }
 
     this.saved = true;
@@ -162,9 +161,7 @@ export class SystemhostComponent implements OnInit {
 
     if (systemNameValidator.isValid) {
       if (this.systemSetupViewModel.jobItem) {
-        this.systemSetupViewModel.pickLists.forEach(x =>
-          x.jobItem = true
-        );
+        this.systemSetupViewModel.pickLists.forEach(x => (x.jobItem = true));
       }
 
       if (!this.systemSetupViewModel.jobItem) {
@@ -178,7 +175,7 @@ export class SystemhostComponent implements OnInit {
 
   isValidPicklist = (picklistId: string) => {
     return this.isPicklistNameValid(picklistId);
-  }
+  };
 
   isPicklistNameValid(picklistId: string): boolean {
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
@@ -186,12 +183,11 @@ export class SystemhostComponent implements OnInit {
       if (x.id === picklistId) {
         picklistRecsCollection.push(x);
       }
-    })
+    });
 
     if (picklistRecsCollection.length > 1) {
       return false;
-    }
-    else {
+    } else {
       return true;
     }
   }

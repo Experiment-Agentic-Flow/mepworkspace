@@ -1,8 +1,13 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { AddPartModel } from '../../model/addPart.model';
 import { ActivatedRoute } from '@angular/router';
-import { PicklistService, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { PickListViewModel, Fitting } from '@hcworkspace/data-models/estimate-models';
+import {
+  SystemViewModel,
+  ManufacturerViewModel,
+  PickList,
+  Fitting
+} from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({
   selector: 'mep-picklist-part',
@@ -12,30 +17,33 @@ import { PickListViewModel, Fitting } from '@hcworkspace/data-models/estimate-mo
 export class PicklistPartComponent implements OnInit, OnDestroy {
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
-  @Input() allpicklists: PickListViewModel[];
+  @Input() allpicklists: PickList[];
   @Output() backButtonClicked: EventEmitter<boolean> = new EventEmitter();
-  @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<PickList[]> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
-  @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() selectedPicklistEmit: EventEmitter<PickList> = new EventEmitter();
+  @Output() editSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
+  @Output() deleteSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
   @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string; id: string }> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string }> = new EventEmitter();
-  @Output() reorderParts: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() reorderParts: EventEmitter<PickList> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
-  @Output() reorderPicklists: EventEmitter<PickListViewModel[]> = new EventEmitter();
+  @Output() reorderPicklists: EventEmitter<PickList[]> = new EventEmitter();
   systems: SystemViewModel[];
-  selectedPicklist: PickListViewModel;
+  selectedPicklist: PickList;
   showManagedParts: boolean;
   fittings: Fitting[];
   udpatedSystem: SystemViewModel;
   sorting: boolean;
   alive = true;
-  onPartsReorderd$ = this.picklistService.partsReordered$;
-  onPartCrudRequest$ = this.picklistService.partCurdInProgress$;
-  onPicklistsReorderd$ = this.picklistService.picklistsReordered$;
-  onPicklistDeleted$ = this.picklistService.picklistDeleted$;
-  constructor(private route: ActivatedRoute, private picklistService: PicklistService) {}
+  onPartsReorderd$ = this.adminPicklistService.partsReordered$;
+  onPartCrudRequest$ = this.adminPicklistService.partCurdInProgress$;
+  onPicklistsReorderd$ = this.adminPicklistService.picklistsReordered$;
+  onPicklistDeleted$ = this.adminPicklistService.picklistDeleted$;
+  constructor(
+    private route: ActivatedRoute,
+    private adminPicklistService: AdminPicklistService
+  ) {}
 
   ngOnInit() {
     this.systems = this.route.snapshot.data['systems'];
@@ -63,11 +71,11 @@ export class PicklistPartComponent implements OnInit, OnDestroy {
     this.addNewBDItem.emit(e);
   }
 
-  onEditSelectedPicklist(e: PickListViewModel) {
+  onEditSelectedPicklist(e: PickList) {
     this.editSelectedPicklist.emit(e);
   }
 
-  onDeleteSelectedPicklist(e: PickListViewModel) {
+  onDeleteSelectedPicklist(e: PickList) {
     this.deleteSelectedPicklist.emit(e);
   }
 
@@ -83,7 +91,7 @@ export class PicklistPartComponent implements OnInit, OnDestroy {
     this.BDPartUniqueEmit.emit(e);
   }
 
-  onReorderParts(e: PickListViewModel) {
+  onReorderParts(e: PickList) {
     this.reorderParts.emit(e);
   }
 

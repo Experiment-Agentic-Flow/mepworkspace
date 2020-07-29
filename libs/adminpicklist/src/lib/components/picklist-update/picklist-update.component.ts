@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { takeWhile } from 'rxjs/operators';
-import { PicklistService, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { SystemViewModel, PickList } from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({
   selector: 'mep-picklist-update',
@@ -10,10 +10,10 @@ import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
 })
 export class PicklistUpdateComponent implements OnInit, OnDestroy {
   @Input() system: SystemViewModel;
-  @Input() allpicklists: PickListViewModel[];
-  systempicklists: PickListViewModel[];
+  @Input() allpicklists: PickList[];
+  systempicklists: PickList[];
   alive = true;
-  constructor(private picklistService: PicklistService) {}
+  constructor(private adminPicklistService: AdminPicklistService) {}
 
   ngOnInit() {
     this.monitorAllPicklistsSentToUpdate();
@@ -23,7 +23,7 @@ export class PicklistUpdateComponent implements OnInit, OnDestroy {
     }
   }
 
-  compare(a: PickListViewModel, b: PickListViewModel) {
+  compare(a: PickList, b: PickList) {
     const targetA = a.systemOrder.find(x => x.systemId === this.system.id);
     const targetB = b.systemOrder.find(x => x.systemId === this.system.id);
     if (targetA.order < targetB.order) {
@@ -36,7 +36,7 @@ export class PicklistUpdateComponent implements OnInit, OnDestroy {
   }
 
   monitorAllPicklistsSentToUpdate() {
-    this.picklistService.allPicklistsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklistsReverted => {
+    this.adminPicklistService.allPicklistsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklistsReverted => {
       if (picklistsReverted) {
         this.allpicklists = picklistsReverted;
       }

@@ -8,12 +8,12 @@ import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import { map, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 
 
 @Injectable()
 export class ScheduleItemsFacade {
-  private SelectedScheduleItems: BehaviorSubject<PickListViewModel[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
+  private SelectedScheduleItems: BehaviorSubject<PickList[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
 
   optimisticUpdates$ = this.store.select(scheduleItemsQuery.getOptimisticUpdates);
@@ -43,7 +43,7 @@ export class ScheduleItemsFacade {
     select(scheduleItemsQuery.getUnassignedScheduleItems),
   );
 
-  setSelectedScheduleItems(items: PickListViewModel[]) {
+  setSelectedScheduleItems(items: PickList[]) {
     this.SelectedScheduleItems.next(items);
   }
 

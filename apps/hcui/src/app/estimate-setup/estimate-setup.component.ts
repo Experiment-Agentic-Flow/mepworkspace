@@ -4,7 +4,7 @@ import { NavigationService } from '../services/navigation.service';
 import { Router } from '@angular/router';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-estimate-setup',
@@ -13,7 +13,7 @@ import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
 })
 export class EstimateSetupComponent implements OnInit {
   menuEstimateSetupDataItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
-  unassignedScheduleItems$: Observable<PickListViewModel[]>;
+  unassignedScheduleItems$: Observable<PickList[]>;
 
   constructor(
     public navigationService: NavigationService,

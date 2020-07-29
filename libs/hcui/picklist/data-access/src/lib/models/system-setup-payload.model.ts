@@ -1,5 +1,6 @@
-import { ContextSetting, Discriminator } from "@hcworkspace/data-models/estimate-models";
+import { Discriminator } from "@hcworkspace/data-models/estimate-models";
 import { SystemSetupViewModel } from "./system-setup-view.model";
+import { ContextSetting } from "./context-setting.model";
 
 export interface SystemSetupPayload {
   estimateId: string;

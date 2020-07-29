@@ -4,16 +4,15 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, PickList } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
   let fixture: ComponentFixture<AssignScheduleComponent>;
 
-  const mockSelectedScheduleItems: PickListViewModel[] = [
+  const mockSelectedScheduleItems: PickList[] = [
     {
       id: 'mockid1',
       context: null,
@@ -32,7 +31,7 @@ describe('AssignScheduleComponent', () => {
     }
   ];
 
-  const newMockItem: PickListViewModel = {
+  const newMockItem: PickList = {
     id: 'mockid2',
     context: null,
     name: 'mock item 2',
@@ -49,7 +48,7 @@ describe('AssignScheduleComponent', () => {
     industry: null
   };
 
-  const previouslySelectedMockItem: PickListViewModel = {
+  const previouslySelectedMockItem: PickList = {
     id: 'mockid1',
     context: null,
     name: 'mock item',

@@ -1,7 +1,7 @@
 import { createAction, union } from '@ngrx/store';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
-import { PickListViewModel } from '@hcworkspace/data-models/estimate-models';
+import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 
 export const unloadScheduleItems = createAction('[ScheduleItems] UnLoad ScheduleItems');
 
@@ -22,7 +22,7 @@ export const loadUnassignedScheduleItems = createAction('[ScheduleItems] Load Un
 
 export const unassignedScheduleItemsLoadSuccess = createAction(
   '[ScheduleItems] UnassignedScheduleItems Load Success',
-  (payload: PickListViewModel[]) => ({ payload })
+  (payload: PickList[]) => ({ payload })
 );
 
 export const unassignedScheduleItemsLoadError = createAction(

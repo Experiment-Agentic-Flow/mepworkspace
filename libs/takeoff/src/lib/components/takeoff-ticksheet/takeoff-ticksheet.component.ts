@@ -42,7 +42,16 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CreateCustomItemService } from '../../services/create-custom-item.service';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { PicklistsFacade, TakeoffPartView, FlatSystemsView, NewJobItemViewModel, CustomSizeViewModel, CustomSizeData, CreateJobItemModel, PricingViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import {
+  PicklistsFacade,
+  TakeoffPartView,
+  FlatSystemsView,
+  CustomSizeData,
+  CreateJobItemModel,
+  PricingViewModel
+} from '@hcworkspace/hcui/picklist/data-access';
+import { CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
+import { CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -88,9 +97,9 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   addCustomSizeVisible = false;
   isSearchVisible$: Observable<boolean>;
   createJobItemVisible$: Observable<boolean>;
-  createJobItem: NewJobItemViewModel;
-  customSizeItem: CustomSizeViewModel;
-  newCustomSizeItem: CustomSizeViewModel;
+  createJobItem: CreateJobItemMultiSizeViewModel;
+  customSizeItem: CustomMultiSizeDataViewModel;
+  newCustomSizeItem: CustomMultiSizeDataViewModel;
 
   selectedPicklist$ = this.picklistFacade.takeoffPicklist$;
   selectedPicklistId = null;
@@ -422,7 +431,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   searchItem(itemName: string, picklistId: string) {
     // Providing the create new item dialog with the item name and current takeoff list id.
     // Better to do this when the create new dialog is actually being opened. Here we are only dealing with the search dialog.
-    this.createJobItem = new NewJobItemViewModel();
+    this.createJobItem = new CreateJobItemMultiSizeViewModel();
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
 
@@ -909,7 +918,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.currentSizeOnEdit = event.value == null ? event : event.value;
       this.currentRowIndexOnEdit = ekp.row.rowIndex;
       if (event.tag) {
-        this.customSizeItem = new CustomSizeViewModel();
+        this.customSizeItem = new CustomMultiSizeDataViewModel();
         this.addCustomSizeVisible = true;
       } else {
         let value;
@@ -931,12 +940,12 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   showCreateNewSize() {
-    this.customSizeItem = new CustomSizeViewModel();
+    this.customSizeItem = new CustomMultiSizeDataViewModel();
     this.addCustomSizeVisible = true;
   }
 
   onCreateCustomSize(customSize: CustomSizeData) {
-    this.newCustomSizeItem = new CustomSizeViewModel();
+    this.newCustomSizeItem = new CustomMultiSizeDataViewModel();
     (this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0 : customSize.laborHours),
       (this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0 : customSize.unitPrice);
     (this.newCustomSizeItem.size = customSize.size), (this.newCustomSizeItem.itemId = null);
@@ -1288,7 +1297,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       sizeId: null
     };
     if (event && event.tag) {
-      this.customSizeItem = new CustomSizeViewModel();
+      this.customSizeItem = new CustomMultiSizeDataViewModel();
       this.customSizeItem.size = event.name;
       this.addCustomSizeVisible = true;
     } else {

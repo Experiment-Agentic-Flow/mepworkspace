@@ -22,7 +22,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { PicklistsFacade } from './picklists.facade';
 import { PicklistService } from '../services/picklist.service';
-import { CreateJobItemModel } from '../models/job-item.model';
+import { CreateJobItemModel } from '../models/create-job-item.model';
 
 describe('PicklistsEffects', () => {
   let actions$: Observable<any>;
