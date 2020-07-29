@@ -16,9 +16,9 @@ export class FullscreenTakeoffGuard implements CanActivate {
       map(isFullscreenTakeoff => {
         if (isFullscreenTakeoff) {
           this.router.navigate(['estimate-takeoff']);
-          return false;
-        } else {
           return true;
+        } else {
+          return false;
         }
       })
     );
