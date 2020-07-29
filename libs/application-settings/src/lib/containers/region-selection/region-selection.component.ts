@@ -45,7 +45,8 @@ export class RegionSelectionComponent implements OnInit {
     return { industry: industryKey, localisedIndustry: industryValue };
   });
 
-  isRegionSaved: boolean = false;
+  isRegionSaved = false;
+  isIndustrySaved = false;
   isIndustryRequired: boolean = false;
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
@@ -73,14 +74,10 @@ export class RegionSelectionComponent implements OnInit {
     });
 
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
-      if(this.isEditOrReset) {
-        this.companySettingsModel.industry = companySettings.industry;
-        this.companySettingsModel.region = companySettings.region;
-        return;
-      }
-      if (companySettings.region && companySettings.region.length > 0) {
-        this.isRegionSaved = true;
-      }
+      this.companySettingsModel.industry = companySettings.industry;
+      this.companySettingsModel.region = companySettings.region;
+      this.isRegionSaved = companySettings.region && companySettings.region.length > 0;
+      this.isIndustrySaved = companySettings.industry && companySettings.industry.length > 0;
     });
 
     this.appSettingsStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
