@@ -69,6 +69,7 @@ const appRoutes: Routes = [
     { path: 'login', component: LoginComponent },
     { path: 'eula', component: EulaComponent },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
+    { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'apiError', component: ApierrorComponent },
