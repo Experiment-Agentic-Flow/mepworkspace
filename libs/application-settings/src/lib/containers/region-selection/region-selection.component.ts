@@ -76,8 +76,8 @@ export class RegionSelectionComponent implements OnInit {
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
-      this.isRegionSaved = companySettings.region && companySettings.region.length > 0;
-      this.isIndustrySaved = companySettings.industry && companySettings.industry.length > 0;
+      this.isRegionSaved = !!companySettings.region;
+      this.isIndustrySaved = !!companySettings.industry;
     });
 
     this.appSettingsStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
