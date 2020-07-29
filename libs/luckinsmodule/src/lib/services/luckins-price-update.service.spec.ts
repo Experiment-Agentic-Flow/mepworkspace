@@ -16,7 +16,7 @@ describe('LuckinsPriceUpdateService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         LuckinsPriceUpdateService,
-        { provide: LuckinsConfig, useValue: {} },
+        { provide: LuckinsConfig, useValue: {} }, 
         { provide: LuckinsHttpClientService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade },
       ]
