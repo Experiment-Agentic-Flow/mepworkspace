@@ -187,7 +187,7 @@
                   editCellTemplate="systemsEditTemplate"
                   [cssClass]="'editable-cell'"
                   [minWidth]="!enableOST ? '235' : ''"
-                  [width]="enableOST ? '140' : null"
+                  [width]="enableOST ? (isUKLicense ? '90' : '140') : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div
@@ -248,13 +248,47 @@
                 </dxi-column>
 
                 <dxi-column
+                  dataField="catalogueNumber"
+                  [visible] = "false"
+                  [caption]="t('catalogueNumber')"
+                  cellTemplate="catalogueNrTemplate"
+                  editCellTemplate="catalogueNrEditTemplate"
+                  [cssClass]="'editable-cell'"
+                  [allowEditing]="false" [cssClass]="'editable-cell'"
+                  [width]="enableOST ? '90' : null"
+                >
+                  <dxi-validation-rule type="required" message=""></dxi-validation-rule>
+                  <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'catalogueNrTemplate'">
+                    <!-- READ ONLY -->
+                    <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
+                  </div>
+                  <div *dxTemplate="let ekp of 'catalogueNrEditTemplate'">
+                    <ng-select
+                      class="ticksheetItemSelect"
+                      [disabled]="ekp.data.quantity > 0"
+                      #groupedCatalogueNrSelectBox
+                      [items]="configureMaterialParts$ | async"
+                      bindLabel="catalogueNumber"
+                      bindValue="fittingEntryId"
+                      [(ngModel)]="ekp.data.fittingEntryId"
+                      appendTo="dx-data-grid"
+                      (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
+                    >
+                      <ng-template ng-option-tmp let-item="item">
+                        {{ item.catalogueNumber }}
+                      </ng-template>
+                    </ng-select>
+                  </div>
+                </dxi-column>
+
+                <dxi-column
                   dataField="itemId"
                   [caption]="t('grid.itemDescription')"
                   [setCellValue]="setItemValue"
                   cellTemplate="fooTemplate"
                   editCellTemplate="fooEditTemplate"
                   [cssClass]="'editable-cell'"
-                  [width]="enableOST ? (isCHLicense ? '240' : '150') : null"
+                  [width]="enableOST ? (isUKLicense ? '110' : '150') : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
@@ -363,7 +397,7 @@
                   </div>
 
                   <!-- edit mode button and quantity input -->
-                  <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
+                  <div *dxTemplate="let data of 'quantityEditTemplate'" class="save-cell">
                     <dx-number-box
                       #tbQuantity
                       id="tbQuantity"
@@ -684,10 +718,10 @@
   <div *dxTemplate="let data of 'content'">
     <div class="content-search-dialog-container">
       <div class="content-main">
-        <mep-content-search data-test="new-content-search"></mep-content-search>
+        <mep-content-search data-test="new-content-search" *ngIf="isSearchVisible$ | async"></mep-content-search>
       </div>
       <div class="content-footer">
-        <dx-button class="content-footer-button" text="Cancel" id="btnCancel" (onClick)="onCancelContentSearch()"></dx-button>
+        <dx-button class="content-footer-button" text="{{ 'contentSearch.cancelSearch' | transloco }}" id="btnCancel" (onClick)="onCancelContentSearch()"></dx-button>
       </div>
     </div>
   </div>

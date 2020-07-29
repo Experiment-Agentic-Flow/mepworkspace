@@ -29,6 +29,7 @@
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
+    "contentLanguage": "Content language",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
@@ -72,7 +73,9 @@
     "transferWonEstimate": "The estimate has been successfully transferred",
     "estimateTransferError": "The estimate has not been transferred",
     "estimateUpdated": "Estimate updated",
-    "estimateCreated": "Estimate created"
+    "estimateCreated": "Estimate created",
+    "languageGermanSwitzerland": "German (Switzerland)",
+    "languageFrenchSwitzerland": "French (Switzerland)"
   },
   "menu": {
     "drawings": "Drawings",
@@ -141,7 +144,8 @@
       "labor": "Labor",
       "total": "Total",
       "loading": "Loading...",
-      "noData":"No data"
+      "noData":"No data",
+      "catalogueNumber": "Catalog Number"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -275,8 +279,6 @@
     "addScheduleItem": "Add a Schedule Item",
     "noItems": "No Items",
     "title": "Add items from schedules",
-    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
-    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
     "symbol": "Symbol",
     "description": "Description",
     "itemType": "Item Type",
@@ -434,6 +436,7 @@
     }
   },
   "ticksheet": {
+    "catalogueNumber": "Catalog Number",
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
     "startTakeoff": "Start Takeoff",
@@ -682,6 +685,7 @@
     "stickyNoteText": "Enter your note"
   },
   "contentSearch": {
+    "cancelSearch": "Cancel",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",

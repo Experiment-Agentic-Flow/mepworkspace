@@ -4,9 +4,9 @@ import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
-import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
+import { NavigateToAnyOfTheSLTUtil } from "../../systemLevelTable/utils/navigation-helper.util";
 
-const navigateToCTT = new NavigateToCTT();
+const navigateToAnyOfTheSLTUtil = new NavigateToAnyOfTheSLTUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 
@@ -16,7 +16,7 @@ describe("Duplicate cost category name validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await navigateToCTT.navigateToCTT();
+    await navigateToAnyOfTheSLTUtil.navigateToCTT();
     await costTypeTablePage.getExistingCostCategoryName(0);
     await costTypeTablePage.clickAddButton();
     await costTypeTablePage.clickNewlyAddedRowCostTypeDropDown();

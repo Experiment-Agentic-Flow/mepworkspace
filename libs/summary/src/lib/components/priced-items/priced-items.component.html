@@ -61,7 +61,7 @@
 
         <!-- By default enabled is false. https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/Configuration/export/#enabled.-->
         <!-- If dont need default export icon. We may remove the property or otherwise set isExportButtonEnabled to false -->
-        <dxo-export id="priced-items-grid-export" #pricedItemsGridExport [enabled]="isExportButtonEnabled" [customizeExcelCell]="customizeExcelCell"></dxo-export>
+        <dxo-export id="priced-items-grid-export" [enabled]="isExportButtonEnabled" [customizeExcelCell]="customizeExcelCell"></dxo-export>
 
         <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false" [width]="40"></dxi-column>
 
@@ -81,6 +81,12 @@
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto"
           [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue"
           [sortIndex]="0" sortOrder="asc" [allowSorting]="true" class="item-type" [visible] = "!(isCHLicense$ | async)">
+        </dxi-column>
+
+        <dxi-column dataField="catalogueNumber" caption="{{ t('catalogueNumber') }}"
+          headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto" [allowEditing]="false" [allowGrouping]="false"
+          class="catalogueNumber" [visible] = "(isEUContent$ | async)">
         </dxi-column>
 
         <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"

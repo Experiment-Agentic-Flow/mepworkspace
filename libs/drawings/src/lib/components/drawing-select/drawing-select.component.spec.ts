@@ -94,6 +94,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([
         { id: 'pd1', name: 'selected-drawing', code: '123456' },
         { id: 'pd2', name: 'physical drawing-2', code: '7891234' },
@@ -123,6 +124,7 @@ describe('DrawingSelectComponent', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
       stateService.physicalDrawings$ = <any>of([]);
+      stateService.selectedEstimate$ = <any>of();
 
       stateService.selectedPhysicalDrawingId$ = <any>of(undefined);
       stateService.selectPhysicalDrawing = (id) => { id: id };
@@ -147,6 +149,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([
         { id: 'pd1', name: 'physical drawing-1', code: '123456' },
         { id: 'pd2', name: 'physical drawing-2', code: '7891234' },
@@ -175,6 +178,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([
       ]);
 
@@ -206,6 +210,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
 
       stateService.selectedPhysicalDrawingId$ = <any>of("hhhhh");
@@ -267,6 +272,7 @@ describe('DrawingSelectComponent', () => {
 
       stateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.clearSession = <any>of();
 
@@ -315,6 +321,7 @@ describe('DrawingSelectComponent', () => {
 
       stateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.accessToken$ = <any>of();
 
@@ -357,6 +364,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.selectPhysicalDrawing = (id) => { id: id };
 
@@ -373,6 +381,7 @@ describe('DrawingSelectComponent', () => {
     it('physicalDrawings$ add a "No drawing" as the last drawing and then should emit a list of physical drawings, if there are physical drawings associated with the estimate', async () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawingId$ = <any>of(undefined);
       stateService.selectPhysicalDrawing = (id) => undefined;
 
@@ -405,6 +414,7 @@ describe('DrawingSelectComponent', () => {
     it('physicalDrawings$ use an existing "No Drawing" drawing at the end if available', async () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawingId$ = <any>of(undefined);
       stateService.selectPhysicalDrawing = (id) => undefined;
 
@@ -442,6 +452,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawingId$ = <any>of(undefined);
       stateService.selectPhysicalDrawing = jasmine.createSpy('selectPhysicalDrawing');
 
@@ -463,6 +474,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawingId$ = <any>of('selected-drawing');
       stateService.selectPhysicalDrawing = jasmine.createSpy('selectPhysicalDrawing');
 
@@ -484,6 +496,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawing$ = <any>of({});
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
       stateService.physicalDrawings$ = <any>of([
@@ -516,6 +529,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawing$ = <any>of({});
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
       stateService.physicalDrawings$ = <any>of([]);
@@ -539,6 +553,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawing$ = <any>of({});
 
       stateService.physicalDrawings$ = <any>of([
@@ -566,6 +581,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawing$ = <any>of({});
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
       stateService.physicalDrawings$ = <any>of([]);
@@ -589,6 +605,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
       const fixture = TestBed.createComponent(DrawingSelectComponent)
@@ -609,6 +626,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -627,6 +645,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -649,6 +668,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -673,6 +693,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = <any>of([]);
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -694,6 +715,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawing$ = <any>of({});
       stateService.physicalDrawings$ = <any>of([]);
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
@@ -713,6 +735,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawingId$ = <any>of(null);
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -736,6 +759,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawingId$ = <any>of();
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -756,6 +780,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectedPhysicalDrawingId$ = <any>of();
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -775,6 +800,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
       stateService.physicalDrawings$ = <any>of([
         { id: 'pd1', name: 'physical drawing-1', code: '123456' },
@@ -800,6 +826,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = of();
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
 
@@ -827,6 +854,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = of();
       stateService.selectPhysicalDrawing = (id) => { id: 'id' };
       const fixture = TestBed.createComponent(DrawingSelectComponent);
@@ -851,6 +879,7 @@ describe('DrawingSelectComponent', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.physicalDrawings$ = of();
+      stateService.selectedEstimate$ = <any>of();
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false }]);
@@ -878,8 +907,8 @@ describe('DrawingSelectComponent', () => {
       stateService.saveEstimate = jasmine.createSpy('saveEstimate');
       stateService.selectedEstimate$ = <any>of({ id: 'estimate-id' });
       const fixture = TestBed.createComponent(DrawingSelectComponent);
+      fixture.detectChanges();
       const subject = fixture.componentInstance;
-
       // Act
       subject.savePhysicalDrawings([{ id: 'drawing-id' }]);
 
@@ -891,6 +920,7 @@ describe('DrawingSelectComponent', () => {
       // Arrange
       const stateService: StateService = TestBed.get(StateService);
       stateService.physicalDrawings$ = of();
+      stateService.selectedEstimate$ = <any>of();
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false }]);
@@ -919,6 +949,7 @@ describe('DrawingSelectComponent', () => {
 
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.selectedEstimate$ = <any>of();
       stateService.physicalDrawings$ = of();
 
       const fixture = TestBed.createComponent(DrawingSelectComponent);

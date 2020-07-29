@@ -74,7 +74,7 @@
               <div *ngIf="itemFontIcon" class="iconPadding">
                 <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
               </div>
-              <span style="padding-left: 28px">{{item.text}}</span>
+              <span style="padding-left: 28px" class="text-truncate">{{item.text}}</span>
               <div class="item-icon ml-1" style="width: 22px;">
                 <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
               </div>
@@ -122,7 +122,7 @@
                     <div *ngIf="itemFontIcon" class="iconPadding">
                       <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
                     </div>
-                    <span style="padding-left: 28px">{{item.text}}</span>
+                    <span style="padding-left: 28px" class="text-truncate">{{item.text}}</span>
                     <div class="item-icon ml-1" style="width: 22px;">
                       <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
                     </div>
