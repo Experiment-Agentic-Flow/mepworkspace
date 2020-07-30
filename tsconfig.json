@@ -99,7 +99,8 @@
       "@hcworkspace/teklamep/shared/single-option-list": ["libs/teklamep/shared/single-option-list/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/data-access": ["libs/hcui/estimate-takeoff/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/feature": ["libs/hcui/estimate-takeoff/feature/src/index.ts"],
-      "@hcworkspace/hcui/estimate-takeoff/ui": ["libs/hcui/estimate-takeoff/ui/src/index.ts"]
+      "@hcworkspace/hcui/estimate-takeoff/ui": ["libs/hcui/estimate-takeoff/ui/src/index.ts"],
+      "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

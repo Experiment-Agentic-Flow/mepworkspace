@@ -3,7 +3,8 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import * as Lists from './lists.json';
+import * as util from '@hcworkspace/teklamep/systemmanager/util';
+import * as List from './list.json';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -13,9 +14,25 @@ import * as Lists from './lists.json';
 export class SystemManagerShellComponent implements OnInit {
   constructor() {}
 
-  public firstlist = Lists.firstlist;
-  public secondlist = Lists.secondlist;
-  public thirdlist = Lists.thirdlist;
+  disciplineList: Array<util.Property>;
+  systemTypeList: Array<util.Property>;
+  systemNameCodeList: Array<util.Property>;
+  private objectList: Array<util.SystemProperties>;
+  private stringList = JSON.stringify(List);
 
-  ngOnInit() {}
+  private populateLists() {
+    this.disciplineList = new Array<util.Property>();
+    this.systemTypeList = new Array<util.Property>();
+    this.systemNameCodeList = new Array<util.Property>();
+    this.objectList.forEach((element: util.SystemProperties) => {
+      this.disciplineList.push({ name: element.discipline });
+      this.systemTypeList.push({ name: element.systemType });
+      this.systemNameCodeList.push({ name: element.systemName, code: element.systemCode });
+    });
+  }
+
+  ngOnInit() {
+    this.objectList = JSON.parse(this.stringList);
+    this.populateLists();
+  }
 }

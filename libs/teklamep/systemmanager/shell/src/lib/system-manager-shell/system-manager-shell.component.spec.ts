@@ -19,9 +19,7 @@ describe('SystemManagerShellComponent', () => {
       imports: [TeklamepSharedButtonModule, TeklamepSharedSingleOptionListModule, FormsModule],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SystemManagerShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -33,5 +31,52 @@ describe('SystemManagerShellComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('ngOnInit method', () => {
+    spyOn(JSON, 'parse');
+    spyOn(component as any, 'populateLists');
+
+    component.ngOnInit();
+
+    expect(JSON.parse).toHaveBeenCalledTimes(1);
+    expect((component as any).populateLists).toHaveBeenCalledTimes(1);
+  });
+
+  it('test populate lists', () => {
+    const testObject = [
+      {
+        localization: 'testLocalization1',
+        discipline: 'testDiscipline1',
+        disciplineKey: 'testDisciplineKey1',
+        systemKey: 'testSystemKey1',
+        systemType: 'testSystemType1',
+        systemName: 'testSystemName1',
+        systemCode: 'testSystemCode1'
+      },
+      {
+        localization: 'testLocalization2',
+        discipline: 'testDiscipline2',
+        disciplineKey: 'testDisciplineKey2',
+        systemKey: 'testSystemKey2',
+        systemType: 'testSystemType2',
+        systemName: 'testSystemName2',
+        systemCode: 'testSystemCode2'
+      }
+    ];
+
+    const disciplineListResult = [{ name: 'testDiscipline1' }, { name: 'testDiscipline2' }];
+    const systemTypeListResult = [{ name: 'testSystemType1' }, { name: 'testSystemType2' }];
+    const systemNameCodeListResult = [
+      { name: 'testSystemName1', code: 'testSystemCode1' },
+      { name: 'testSystemName2', code: 'testSystemCode2' }
+    ];
+
+    (component as any).objectList = testObject;
+    (component as any).populateLists();
+
+    expect(component.disciplineList).toEqual(disciplineListResult);
+    expect(component.systemTypeList).toEqual(systemTypeListResult);
+    expect(component.systemNameCodeList).toEqual(systemNameCodeListResult);
   });
 });
