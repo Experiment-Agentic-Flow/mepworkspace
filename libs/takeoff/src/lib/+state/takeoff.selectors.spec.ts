@@ -22,6 +22,7 @@ describe('Takeoff Selectors', () => {
           {id: 'PRODUCT-BBB', name: '' },
           {id: 'PRODUCT-CCC', name: '' }
         ],
+
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         runActive: true,
@@ -35,7 +36,11 @@ describe('Takeoff Selectors', () => {
         uniqueLuckinsTakeoffItems: [
           createTakeoff('123', 1, 2),
           createTakeoff('456', 5, 0)
-        ]
+        ],
+        auditTrail:[],
+        takeoffDeleting:true,
+        takeoffSaving:true,
+        customSize:{isCustomSizeCreated:true, customSize:'1'}
       }
     };
   });
@@ -104,5 +109,28 @@ describe('Takeoff Selectors', () => {
       const result = takeoffQuery.getLuckinsTakeoffItems(updatedState);
       expect(result).toEqual([]);
     });
+  });
+
+  it('getCustomSizeCreated() should return the customSize', () => {
+    const results = takeoffQuery.getCustomSizeCreated(storeState);
+    expect(results.isCustomSizeCreated).toBe(true);
+
+  });
+
+  it('getTakeoffDeleting() should return the takeoffDeleting', () => {
+    const result = takeoffQuery.getTakeoffDeleting (storeState);
+    expect(result).toBe(true);
+
+  });
+
+  it('getTakeoffSaving () should return the takeoffSaving', () => {
+    const result = takeoffQuery.getTakeoffSaving (storeState);
+    expect(result).toBe(true);
+
+  });
+
+  it('getAuditTrail () should return the auditTrail  list', () => {
+    const results = takeoffQuery.getAuditTrail (storeState);
+    expect(results).toEqual([]);
   });
 });

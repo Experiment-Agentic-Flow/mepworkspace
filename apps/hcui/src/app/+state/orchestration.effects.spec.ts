@@ -6,14 +6,14 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
 import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError,
-  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo } from "@hcworkspace/persist";
+  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo, CustomSizeAdded } from "@hcworkspace/persist";
 import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { Customer } from "@hcworkspace/data-models/estimate-models";
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff } from "@hcworkspace/takeoff";
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/takeoff";
 import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
 
 
@@ -289,6 +289,15 @@ describe('Orchestration effects', () => {
     const subject = TestBed.get(OrchestrationEffects);
     expect(subject.sendGainsightInfo$).toBeObservable(
       hot('a', { a: new SendGainsightInfo() })
+    );
+  });
+
+  it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
+    const  sizes = ["1", "2", "3"];
+    actions$ = hot('a', { a: new CustomSizeAdded(sizes, "1","2")  });
+    const subject = TestBed.get(OrchestrationEffects);
+    expect(subject.customSizeAdded$).toBeObservable(
+      hot('a', { a: new TakeoffSetCustomSize("2") })
     );
   });
 

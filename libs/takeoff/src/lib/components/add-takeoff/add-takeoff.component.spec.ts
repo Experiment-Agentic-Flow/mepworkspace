@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { Input } from '@angular/core';
 import { equal } from 'assert';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -80,6 +81,37 @@ const stateServiceStub = <any> {
   isCHLicense$: of(false)
 }
 
+const takeoffFacadeStub: TakeoffFacade = <any>{
+  get loaded$() {
+    return of(false);
+  },
+  get allTakeoff$() {
+    return of(<any>[]);
+  },
+  get auditTrail$() {
+    return of(<any>[]);
+  },
+  loadTickSheetBusy$: of([]),
+  takeoffSaving$: of([]),
+  takeoffDeleting$: of([]),
+  collapseTicksheetPanel(x: boolean) { },
+  isTicksheetCollapsed$: of(false),
+  startRun() {},
+  updateRun(options, metrics) {},
+  cancelNewRun() {},
+  runCancelled() {},
+  endNewRun() {},
+  deleteTakeoff() {},
+  get uniqueLuckinsTakeoffItems$() {
+    return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
+  },
+  get  customSizeCreated$() {
+    return of(<any>{ isCustomSizeCreated: false, customSize:'1'});
+  },
+  loadUniqueLuckinsTakeoffItems() { },
+  addUniqueLuckinsTakeoffItem() { },
+};
+
 describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
   let fixture: ComponentFixture<AddTakeoffComponent>;
@@ -97,6 +129,7 @@ describe('AddTakeoffComponent', () => {
       declarations: [ AddTakeoffComponent ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })

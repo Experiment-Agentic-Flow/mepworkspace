@@ -14,9 +14,10 @@ import DataSource from 'devextreme/data/data_source';
 import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -109,7 +110,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
 
-  constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService) {
+  constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
@@ -117,7 +118,18 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+
+    this.takeoffFacade.customSizeCreated$.subscribe(x => {
+      if ( x != null && x.isCustomSizeCreated) {
+          if(this.newRun!=null){
+            this.newTakeoff.sizeId = x.customSize;
+            this.takeoffFacade.updateNewRunSize(x.customSize);
+          }
+          this.takeoffFacade.resetCustomSize();
+      }
+    });
+  }
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
     for (const propName in changes) {
