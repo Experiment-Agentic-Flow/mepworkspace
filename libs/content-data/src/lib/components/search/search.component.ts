@@ -3,8 +3,9 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TopazFiqlService, FiqlComparison } from '../../services/topaz-fiql.service';
 
 @Component({
   selector: 'mep-search',
@@ -23,7 +24,8 @@ export class SearchComponent implements OnInit {
   constructor(
     private contentDataService: ContentDataService,
     private facade: ContentDataFacade,
-    private contentDataStateService: StateService
+    private contentDataStateService: StateService,
+    private topazDataService: TopazFiqlService
   ) {}
 
   ngOnInit() {
@@ -65,7 +67,19 @@ export class SearchComponent implements OnInit {
       unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
       manufacturerID: this.searchItem.manufacturerID
     };
-    this.facade.loadAll(catalogBody);
+
+    this.contentDataStateService.selectedEstimates$.pipe(
+      take(1)).subscribe((estimate) => {
+      catalogBody.industry = estimate.industry;
+      
+      if (estimate.industry === 'Electrical'){
+        const searchString = this.topazDataService.getTopazSearchString("",FiqlComparison.textSearchAnd, catalogBody.searchWords);
+        catalogBody.searchWords = searchString;
+      }
+      this.facade.loadAll(catalogBody);
+    });
+
+   
   }
 
   triggerClickOnSearchBtn() {

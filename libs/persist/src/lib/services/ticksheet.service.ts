@@ -1,4 +1,4 @@
-import { catchError, flatMap, map, take } from 'rxjs/operators';
+import { catchError, flatMap, map, take, concatMap, switchMap } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -10,6 +10,7 @@ import { LicenseFacade } from '../+state/license/license.facade';
 import { FlatSystemsView, TakeoffPartView, CreateJobItemModel, CreateCustomBDItemModel, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Region, Industry, PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { manufacturer } from '@hcworkspace/teklamep/shared/data-access-msds';
 
 @Injectable({
   providedIn: 'root'
@@ -94,23 +95,46 @@ export class TicksheetService {
     );
   }
 
-  getContentDataElectrical(searchTerm: FittingDataFilter): Observable<any[]> {
-    return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
-      flatMap(uom => {
-        const url = `https://topaz-dev.mepdevops.com/v2.0/Entities?count=${searchTerm.recordCount}&offset=${searchTerm.startRecordIndex}&searchterms=${searchTerm.searchWords}&backend=pocbd`;
+  getContentDataElectricalHttp(searchTerm: FittingDataFilter): Observable<any> {
+    const url = `${this.env.topazURI}/Entities?count=${searchTerm.recordCount}&offset=${searchTerm.startRecordIndex}&searchterms=${searchTerm.searchWords}&backend=${this.env.topazDB}`;
         
-        return this.httpClient
-          .get<any[]>(url)
-          .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
-      }),
-      map(results => {
+    return this.httpClient
+      .get<any[]>(url)
+      .pipe(catchError(this.handleError('getContentDataElectrical', null)));
+  }
+  
+
+
+  getAllManufacturersForElectricalContent(): Observable<any> {
+    const url = `${this.env.topazURI}/Entities?&query=item.metadata.typeName==Common.Manufacturer&backend=${this.env.topazDB}`;
+        
+    return this.httpClient
+      .get<any[]>(url)
+      .pipe(catchError(this.handleError('getAllManufacturersForElectricalContent', null)));
+  }
+
+  getContentDataElectrical(searchTerm: FittingDataFilter): Observable<any> {
+    return combineLatest([this.getAllManufacturersForElectricalContent(),this.getContentDataElectricalHttp(searchTerm)])
+    .pipe(
+      take(1),
+      map(([manufacturersResults,searchResults]) => {
         let x = 0
         const mappedDataList = [];
-        results.data.forEach(item => {
-           const mappedData = <SearchResultsViewModel>{
-            materialName:  item.attributeSets[0].data.name,
-            fittingEntryID: x                    
-          }
+        const manufacturerList = (<any>manufacturersResults).data;
+
+        searchResults.data.forEach(item => {
+           const mappedData = <SearchResultsViewModel>{}
+           mappedData.fittingEntryID = item.id;
+
+           item.attributeSets.forEach(attributeSet => {
+             if (attributeSet.data.typeName === "Common.Product"){
+              mappedData.longDescription = attributeSet.data.description;   
+              mappedData.manufacturerName = manufacturerList.find(element => element.id === attributeSet.data.manufacturer).attributeSets[0].data.name; 
+           
+             }
+             
+           });
+
           mappedDataList[x] = mappedData;
           x++;
         });
