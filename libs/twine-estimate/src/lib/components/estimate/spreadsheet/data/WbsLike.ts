@@ -52,9 +52,11 @@ export interface WbsTypeLike extends HasCodeAndName, HasTitle {
     wbsHierarchy: WbsHierarchyLike;
     wbsHierarchyId: string;
     estimateId: string;
+    wbsTypeClient: number,
     wbsItemsHaveCodes: boolean;
     codeIsKey: boolean;
     nameIsKey: boolean;
+    isOnline: boolean;
     isKeyType: boolean;
     isJobCostCategoryType: boolean;
     unassignedWbsItem: WbsItemLike;
@@ -71,6 +73,8 @@ export interface WbsHierarchyLike extends HasCodeAndName {
     wbsTypes: WbsTypeLike[];
     estimateId: string;
 
+    wbsTypeClient: number,
+    isOnline: boolean;
     typeDisplayName: string;
     getAllChildren: (typeId: string) => WbsTypeLike[];
     toDto: (sparse?: boolean) => object;

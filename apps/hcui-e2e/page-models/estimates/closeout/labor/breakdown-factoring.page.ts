@@ -1,111 +1,149 @@
-import { by, element } from 'protractor/built';
-import { BrowserWaitHelper } from '../../../../common/helpers/common/browser-wait.helper';
-
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export var _timeout = 60000;
+import { by, element, protractor } from 'protractor/built';
+import { EventHandler } from '../../../../common/handlers/event-handler';
+import * as DrawingBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
+import * as SystemBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/system-breakdown/system-breakdown.resources';
 
 export class BreakdownFactoringPage {
-  // text
-  DefiningBreakdownsText = element(by.css('[class="breakdown-header"]'));
-  SystemBreakdownText = element(by.css('[class="system-breakdown"]')).element(by.tagName('h4'));
-  DrawingBreakdownText = element(by.css('[class="drawing-breakdown"]')).element(by.tagName('h4'));
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
 
-  // Buttons
+  EventHandler: EventHandler;
+
+  // Closeout footer
+  TotalLaborFactorInCloseoutFooter = element.all(by.css('[class="closeout-footer-value"]')).get(1);
+  TotalLaborHoursInCloseoutFooter = element.all(by.css('[class="closeout-footer-value"]')).get(2);
+  UnfactoredLaborHoursInCloseoutFooter = element.all(by.css('[class="closeout-footer-value"]')).get(0);
+
+  // Defining Breakdowns section
   AddABreakdownButton = element(by.id('btnAddBreakdown'));
-  DeleteBreakdownTrashCanButton = element(by.id('deleteBreakdownImage'));
-  RemoveBreakdownConfirmationButton = element(by.id('btnRemoveBreakdown'));
-  SwitchBreakdownButton = element(by.id('btnSwitchBreakdown'));
-
-  // Dropdowns
-  BreakdownDropdown = element(by.css('[aria-label="Select"]'));
-
-  // Breakdown list
-  SystemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+  BreakdownDropdown = element(
+    by.css('[class="dx-button-normal dx-button-mode-contained dx-widget dx-dropdowneditor-button"]')
+  );
   DrawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
+  SystemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+
+  // Drawing or System Breakdown section
+  DrawingBreakdownText = element(by.css('[class="drawing-breakdown"]')).element(by.tagName('h4'));
+  DrawingOrSystemAdjHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="4"]'));
+  DrawingOrSystemFactorTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="3"]'));
+  DrawingOrSystemGlobalAdjHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="5"]'));
+  DrawingOrSystemInitialHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="2"]'));
+  DrawingOrSystemTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="1"]'));
+  SystemBreakdownText = element(by.css('[class="system-breakdown"]')).element(by.tagName('h4'));
+  TotalDrawingOrSystemHoursTextbox = element
+    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
+    .get(1)
+    .element(by.css('[aria-colindex="6"]'));
+
+  // Footer
+  ProjectTotalInFooter = element.all(by.css('[class="total-value"]')).get(1);
+  TotalLaborHoursInFooter = element.all(by.css('[class="total-value"]')).get(0);
 
   // Global Factor section
-  GlobalFactorTextBox = element(by.css('[data-test-field="globalFactor"]'));
-  GlobalFactorTextBox2 = element(by.css('[class="dx-texteditor-container"]'))
-    .element(by.css('[class="dx-texteditor-input-container"]'))
-    .element(by.css('[class="dx-texteditor-input"]'));
-  TotalGlobalHours = element(by.css('[data-test-field="totalGlobalHours"]'));
+  GlobalAdjHoursTextbox = element(by.css('[data-test-field="globalAdjHoursDisplay"]'));
+  GlobalFactorTextbox = element(by.css('[data-test-field="globalFactor"]'));
+  GlobalInitialHoursTextbox = element(by.css('[data-test-field="initialHours"]'));
+  TotalGlobalHoursTextbox = element(by.css('[data-test-field="totalGlobalHours"]'));
 
-  // Other
-  OpenSpaceOnPage = element(by.css('[class="breakdown-sidebar"]'));
-
-  public async ReturnDefiningBreakdownsText(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DefiningBreakdownsText);
-    return await this.DefiningBreakdownsText.getText();
+  public async ClickAddABreakdownButton() {
+    await this.EventHandler.Click(this.AddABreakdownButton);
   }
 
-  public async ClickAddABreakdownButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.AddABreakdownButton);
-    await this.AddABreakdownButton.click();
+  public async ReturnDrawingOrSystemAdjHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.DrawingOrSystemAdjHoursTextbox);
   }
 
-  public async ClickBreakdownDropdown(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.BreakdownDropdown);
-    await this.BreakdownDropdown.click();
+  public async ReturnDrawingOrSystemFactorTextboxValue() {
+    return await this.EventHandler.GetElementText(this.DrawingOrSystemFactorTextbox);
   }
 
-  public async SelectSystemBreakdown(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.SystemBreakdown);
-    await this.SystemBreakdown.click();
+  public async ReturnDrawingOrSystemGlobalAdjHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.DrawingOrSystemGlobalAdjHoursTextbox);
   }
 
-  public async ReturnSystemBreakdownText(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.SystemBreakdownText);
-    return await this.SystemBreakdownText.getText();
+  public async ReturnDrawingOrSystemInitialHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.DrawingOrSystemInitialHoursTextbox);
   }
 
-  public async SelectDrawingBreakdown(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingBreakdown);
-    await this.DrawingBreakdown.click();
+  public async ReturnDrawingOrSystemTextboxValue() {
+    return await this.EventHandler.GetElementText(this.DrawingOrSystemTextbox);
   }
 
-  public async ReturnDrawingBreakdownText(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingBreakdownText);
-    return await this.DrawingBreakdownText.getText();
+  public async ReturnGlobalAdjHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.GlobalAdjHoursTextbox);
   }
 
-  public async ClickDeleteBreakdownTrashCanButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DeleteBreakdownTrashCanButton);
-    await this.DeleteBreakdownTrashCanButton.click();
+  public async ReturnGlobalFactorTextboxValue() {
+    return await this.EventHandler.GetElementText(this.GlobalFactorTextbox);
   }
 
-  public async ClickRemoveBreakdownConfirmationButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.RemoveBreakdownConfirmationButton);
-    await this.RemoveBreakdownConfirmationButton.click();
+  public async ReturnGlobalInitialHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.GlobalInitialHoursTextbox);
   }
 
-  public async ReturnIsSystemBreakdownTextPresent(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilInvisibilityOf(this.SystemBreakdownText);
-    return await this.SystemBreakdownText.isPresent();
+  public async ReturnDrawingOrSystemBreakdownTextValue(drawingOrSystemBreakdownText) {
+    if (drawingOrSystemBreakdownText === DrawingBreakdownResources.DrawingBreakdownText) {
+      return await this.EventHandler.GetElementText(this.DrawingBreakdownText);
+    } else if (drawingOrSystemBreakdownText === SystemBreakdownResources.SystemBreakdownText) {
+      return await this.EventHandler.GetElementText(this.SystemBreakdownText);
+    }
   }
 
-  public async ReturnIsDrawingBreakdownTextPresent(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilInvisibilityOf(this.DrawingBreakdownText);
-    return await this.DrawingBreakdownText.isPresent();
+  public async ReturnTotalDrawingOrSystemHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.TotalDrawingOrSystemHoursTextbox);
   }
 
-  public async EnterValueInGlobalFactorTextBox(value): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.GlobalFactorTextBox);
-    await this.GlobalFactorTextBox.click();
-    await this.GlobalFactorTextBox2.sendKeys(value);
+  public async ReturnTotalGlobalHoursTextboxValue() {
+    return await this.EventHandler.GetElementText(this.TotalGlobalHoursTextbox);
   }
 
-  public async ReturnTotalGlobalHours(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.TotalGlobalHours);
-    return await this.TotalGlobalHours.getText();
+  public async ReturnTotalLaborFactorInCloseoutFooterValue() {
+    return await this.EventHandler.GetElementText(this.TotalLaborFactorInCloseoutFooter);
   }
 
-  public async ClickOpenSpaceOnPage(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.OpenSpaceOnPage);
-    await this.OpenSpaceOnPage.click();
+  public async ReturnTotalLaborHoursInCloseoutFooterValue() {
+    return await this.EventHandler.GetElementText(this.TotalLaborHoursInCloseoutFooter);
   }
 
-  public async ClickSwitchBreakdownButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.SwitchBreakdownButton);
-    await this.SwitchBreakdownButton.click();
+  public async ReturnUnfactoredLaborHoursInCloseoutFooterValue() {
+    return await this.EventHandler.GetElementText(this.UnfactoredLaborHoursInCloseoutFooter);
+  }
+
+  public async SelectDrawingFromBreakdownDropdown() {
+    await this.EventHandler.Click(this.BreakdownDropdown);
+    await this.EventHandler.Click(this.DrawingBreakdown);
+  }
+
+  public async SelectSystemFromBreakdownDropdown() {
+    await this.EventHandler.Click(this.BreakdownDropdown);
+    await this.EventHandler.Click(this.SystemBreakdown);
+  }
+
+  public async UpdateValueInDrawingOrSystemFactorTextbox(value) {
+    await this.EventHandler.Click(this.DrawingOrSystemFactorTextbox);
+    await this.EventHandler.SendKeys(value);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
+  }
+
+  public async UpdateValueInGlobalFactorTextbox(value) {
+    await this.EventHandler.Click(this.GlobalFactorTextbox);
+    await this.EventHandler.SendKeys(value);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 } // end CloseoutBreakdownFactoringPage

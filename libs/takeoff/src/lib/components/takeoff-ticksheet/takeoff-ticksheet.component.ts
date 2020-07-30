@@ -1,59 +1,28 @@
-import {
-  Component,
-  OnInit,
-  Output,
-  EventEmitter,
-  ViewChild,
-  HostListener,
-  Input,
-  OnDestroy,
-  OnChanges,
-  SimpleChange,
-  ChangeDetectorRef,
-  ChangeDetectionStrategy,
-  AfterViewInit
-} from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, HostListener, Input, OnDestroy, OnChanges, 
+  SimpleChange, ChangeDetectorRef, ChangeDetectionStrategy, AfterViewInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/operators';
-import { combineLatest, Observable, of, EMPTY } from 'rxjs';
+import { combineLatest, Observable, of, EMPTY, merge  } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
-
-import { LogsFacade } from '@hcworkspace/logger';
 import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
-
-// Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 import {
-  PricingViewModel,
-  CustomSizeData,
-  TakeoffPartView,
-  FlatSystemsView,
-  NewJobItemViewModel,
-  CustomSizeViewModel,
-  CreateJobItemModel,
-  Catalog,
-  AuditTrailRecord,
-  CanvasCommand,
-  CanvasCommandRequest,
-  COMMAND,
-  UniqueTakeoffs
+  PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel, CustomSizeViewModel, CreateJobItemModel,
+  Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND, UniqueTakeoffs, Industry, Region, DiscriminatorIndustry,
+  Discriminator
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
-import {
-  ContentSearchService,
-  ContentProviderConfig,
-  ContentSearchComponent
-} from '@hcworkspace/shared/content-search/feature';
-import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
-import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
-import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { LogsFacade } from '@hcworkspace/logger';
+import { CreateCustomItemService } from '../../services/create-custom-item.service';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -91,14 +60,13 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   addRowInit = false;
   isEditing = false;
   editIndex = -1;
-  drawMode = true; //default to draw takeoff mode
-  selectedEstimates$ = this.estimatesService.selectedEstimates$;
+  drawMode = true; // default to draw takeoff mode
+  selectedEstimates$ = this.estimatesFacade.selectedEstimates$;
   configureMaterialParts$ = this.picklistFacade.allPicklistParts$;
   sizes$ = this.picklistFacade.allItemSizes$;
   private alive = true;
   addCustomSizeVisible = false;
   isSearchVisible$: Observable<boolean>;
-  currentKey = -1;
   createJobItemVisible$: Observable<boolean>;
   createJobItem: NewJobItemViewModel;
   customSizeItem: CustomSizeViewModel;
@@ -113,9 +81,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isGettingPricing = false;
   newRun$ = this.takeoffFacade.newRun$;
 
-  appendExistingTakeoff = true;
-  initNewRun = false;
-  newRunInfo = null;
+  appendExistingTakeoff = true; // never re-assigned!
   noDataText = '';
   runPending = false;
   pendingRunTakeoffId = null;
@@ -123,6 +89,9 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   pendingRunRowIdx = null;
   userQuantityEdit = false;
   laborUnit: LaborUnits;
+  region: Region;
+  industry: Industry;
+  isContentSearchVisible = false;
 
   //devnote: historical sortDate used to persist the ticksheet grid row to the topmost row during takeoff
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.
@@ -130,10 +99,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //ref: https://www.w3schools.com/jsref/tryit.asp?filename=tryjsref_date_obj
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   sortOrder = 'desc';
-  @ViewChild('ticksheetGridView', { static: true }) tickSheetDataGrid;
-  @ViewChild('tbQuantity', { static: true }) tbQuantity;
-  @ViewChild('groupedSystemsSelectBox', { static: true }) groupedSystemsSelectBox;
-  @ViewChild('groupedItemsSelectBox', { static: true }) groupedItemsSelectBox;
+  @ViewChild('ticksheetGridView', { static: false }) tickSheetDataGrid;
+  @ViewChild('tbQuantity', { static: true }) tbQuantity; // Should be static false, wrapped in transloco div.
   @ViewChild('sizesSelectBox', { static: true }) sizesSelectBox;
 
   isManageDrawingsAllowed$: Observable<boolean>;
@@ -182,9 +149,10 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   estimateId: string;
   isEUContent = false;
   isCHLicense = false;
+  isContentSearchFeatureEnabled = false;
 
   constructor(
-    private estimatesService: EstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
@@ -196,9 +164,9 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private translocoDecimalPipe: TranslocoDecimalPipe,
     private ticksheetStateService: StateService,
     private contentSearchService: ContentSearchService,
-    private mockContentProviderConfig: MockContentProviderConfig,
-    private luckinsProviderConfig: LuckinsProviderConfig
-  ) {}
+    private createCustomItemService: CreateCustomItemService,
+    private appSettingsFacade: ApplicationSettingsFacade,
+  ) { }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -224,15 +192,12 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     //devnote: fetch the autoAssignedSize which sees if size on previous row
     //exists in the new item's array
-    this.picklistFacade.autoAssignedSize$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      if (x) {
-        this.autoAssignedSize = x;
-      }
+    this.picklistFacade.autoAssignedSize$.pipe(
+      takeWhile(() => this.alive),
+      filter(size => !!size)
+    ).subscribe(size => {
+      this.autoAssignedSize = size;
     });
-
-    if (this.enableOST) {
-      this.monitorTicksheetCollapse();
-    }
 
     //devnote: this could probably be a straight boolean per
     //activeAuditTrail input var is streaming in from smart container
@@ -240,7 +205,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     // chosen to do drawing-less takeoff show upload drawing ONLY if they have not done any takeoff
     this.showUploadDrawing$ = this.takeoffFacade.auditTrail$.pipe(
       takeWhile(() => this.alive),
-      watch('showUploadDrawing', 500),
       switchMap(auditTrail => {
         if (this.enableOST) {
           return of(true);
@@ -254,41 +218,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     this.bindHotkeys();
 
+    this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
     this.createJobItemVisible$ = this.contentDataService.jobItemStatus$;
-
-    this.contentDataService.fittingId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
-      if (id !== null && id !== undefined) {
-        this.picklistFacade.createNewBDItem(id);
-        this.contentDataService.setSearchItemStatus(false);
-      }
-    });
-
-    this.contentDataService.tsiItemCode$
-      .pipe(
-        takeWhile(() => this.alive),
-        switchMap(id => {
-          if (!(id == null)) {
-            return this.contentDataService.getItemDetails(id);
-          }
-          return of(null);
-        })
-      )
-      .subscribe((luckinsFitting: LuckinsFittingViewModel) => {
-        if (!(luckinsFitting == null)) {
-          const customItem: CreateJobItemModel = <any>{
-            itemName: luckinsFitting.basicDetails.shortDescription,
-            size: luckinsFitting.sizesString[0],
-            shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
-            laborHours: undefined,
-            unitPrice: undefined,
-            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null,
-            luckinsManufacturerName: luckinsFitting.manufacturerName,
-            catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
-          };
-          this.picklistFacade.createNewJobItem(customItem);
-        }
-        this.contentDataService.setSearchItemStatus(false);
-      });
 
     this.ticksheetStateService.isUkLicense$
       .pipe(takeWhile(() => this.alive))
@@ -309,12 +240,20 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
           key: 0 // row index is always 0 (the first item from take-off list)
         });
 
-        this.estimatesService.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs>{
+        this.takeoffFacade.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs>{
           fittingEntryId: result.tsiItemCode,
           unitLabor: result.labor,
           unitPrice: result.price
         });
       }
+    });
+
+    merge(this.contentDataService.fittingId$, this.contentDataService.tsiItemCode$).pipe(
+      takeWhile(() => this.alive),
+    )
+      .subscribe(itemId => {
+        this.createCustomItemService.createCustomItemFromCatalog(itemId);
+        this.contentDataService.setSearchItemStatus(false);
     });
 
     this.picklistFacade.isGettingPricing$.pipe(takeWhile(() => this.alive)).subscribe(result => {
@@ -345,35 +284,33 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     // load the takeoff list per estimate only for EU (UK/CH) users
     if (this.isEUContent) {
-      this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-        this.estimateId = result;
-        this.estimatesService.loadUniqueLuckinsTakeoffItems(this.estimateId);
-      });
+      this.estimatesFacade.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
+        result => {
+          this.estimateId = result;
+          this.takeoffFacade.loadUniqueLuckinsTakeoffItems(this.estimateId);
+        }
+      );
     }
-
-    this.getContentProvider().subscribe(provider => {
-      this.contentSearchService.addContentProvider(provider);
-    });
 
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
       if (isCHLicense) {
         this.isCHLicense = isCHLicense;
       }
     });
-  }
 
-  private getContentProvider(): Observable<ContentProviderConfig> {
-    return this.featureFlagData$.pipe(
-      withLatestFrom(this.ticksheetStateService.isUkLicense$),
-      filter(([data, _]) => data && data.TruEst_ContentSearch),
-      map(([_, isUkLicense]) => {
-        if (isUkLicense) {
-          return this.luckinsProviderConfig;
-        }
-        return this.mockContentProviderConfig;
-      }),
-      takeWhile(() => this.alive)
-    );
+    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.region = companySettings.region;
+      this.industry = companySettings.industry;
+    });
+
+    this.featureFlagData$.pipe(
+      takeWhile(() => this.alive),
+      map(flags => flags && flags.TruEst_ContentSearch)
+    ).subscribe(isFeatureEnabled => {
+      this.isContentSearchFeatureEnabled = isFeatureEnabled
+    });
+
+    this.isSearchVisible$ = this.contentDataService.searchItemStatus$
   }
 
   bindHotkeys() {
@@ -449,42 +386,59 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.tickSheetDataGrid.instance.searchByText(e.value);
   }
 
-  addNewCreateCustomItem(customItemInfo) {
-    this.autoAssignedSize = 'sizeNotFound'; //fix bug with race condition on autoassigned and create custom item, there's a better fix but need to add batch update to multiple newRun props
-    this.createCustomItem(
-      customItemInfo.itemName,
-      customItemInfo.picklistId ? customItemInfo.picklistId : this.selectedPicklistId
+  /**
+   * Fires when the 'Search and Create' option is selected in Add Takeoff
+   **/
+  searchAndCreateCustomItem(customItemInfo) {
+    //fix bug with race condition on autoassigned and create custom item, there's a better fix but need to add batch update to multiple newRun props
+    this.autoAssignedSize = 'sizeNotFound'; 
+    this.searchItem(
+      customItemInfo.itemName, // Item name used for search or ends up being used for new custom item if create new is selected.
+      customItemInfo.picklistId ? customItemInfo.picklistId : this.selectedPicklistId //  customItemInfo.picklistId looks to always be blank from add takeoff.
     );
   }
 
-  createCustomItem(itemName: string, picklistId: string) {
+  searchItem(itemName: string, picklistId: string) {
+    // Providing the create new item dialog with the item name and current takeoff list id.
+    // Better to do this when the create new dialog is actually being opened. Here we are only dealing with the search dialog.
     this.createJobItem = new NewJobItemViewModel();
-    this.createJobItem.itemName = itemName;
-    this.createJobItem.picklistId = picklistId;
+    this.createJobItem.itemName = itemName; 
+    this.createJobItem.picklistId = picklistId; 
 
-    this.contentDataService.searchItemProvided(itemName);
-    this.contentDataService.setSearchItemStatus(true);
+    if (this.isContentSearchFeatureEnabled) {
+      this.contentSearchService.options.searchTerm = itemName;
+      this.isContentSearchVisible = true;
+    }
+    else {
+      this.contentDataService.searchItemProvided(itemName);
+      this.contentDataService.setSearchItemStatus(true);
 
-    this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
-
-    if (itemName && itemName.length > 0) {
-      this.contentDataService.setIsSearchingStatus(true);
-      this.contentDataService.showGridSpinner(true);
-      // Set off search
-      const catalogBody: DataFilter = {
-        searchWords: itemName,
-        unitsOriginID: null,
-        manufacturerID: null
-      };
-      this.contentDataFacade.loadAll(catalogBody);
-    } else {
-      this.contentDataService.setIsSearchingStatus(false);
-      if (this.isEUContent) {
-        this.contentDataService.setNoDataGridText('Use keywords to search the LUCKINSlive database');
+      if (itemName && itemName.length > 0) {
+        this.contentDataService.setIsSearchingStatus(true);
+        this.contentDataService.showGridSpinner(true);
+        // Set off search
+        const catalogBody: DataFilter = {
+          searchWords: itemName,
+          unitsOriginID: null,
+          manufacturerID: null
+        };
+        this.contentDataFacade.loadAll(catalogBody);
       } else {
-        this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+        this.contentDataService.setIsSearchingStatus(false);
+        if (this.isEUContent) {
+          this.contentDataService.setNoDataGridText('Use keywords to search the LUCKINSlive database');
+        } else {
+          this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+        }
       }
     }
+  }
+
+  /**
+   * Fires when the 'Create New Item' option is selected on the content search dialog.
+   **/
+  createNewItemClicked() {
+    this.contentDataService.setJobItemStatus(true); // This will open the create new item dialog.
   }
 
   loadPicklistParts() {
@@ -501,8 +455,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     });
   }
 
+  /**
+   * Emits when a custom item is created from either a searched catalog item or from scratch.
+   * */
   spyCustomItemAvailable() {
-    this.picklistFacade.customItem$.pipe(takeWhile(() => this.alive)).subscribe(customItem => {
+    this.picklistFacade.customItem$.pipe(
+      takeWhile(() => this.alive)
+    )
+    .subscribe(customItem => {
       if (customItem) {
         this.addNewTakeoffItemChanged({
           type: customItem.type,
@@ -523,7 +483,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   spyEstimateLaborUnits() {
-    this.estimatesService.selectedEstimateLabor$
+    this.estimatesFacade.selectedEstimateLabor$
       .pipe(
         takeWhile(() => this.alive),
         watch('labor units')
@@ -550,26 +510,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
       this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
     });
-  }
-
-  @HostListener('document:click', ['$event'])
-  onCLick() {
-    if (
-      !this.isGridClicked &&
-      this.isEditing &&
-      !this.activeCommand &&
-      (!this.addCustomSizeVisible && !this.searchItemStatus)
-    ) {
-      this.cancelEdit({ cancelBubble: false });
-    } else {
-      this.isGridClicked = false;
-    }
-  }
-
-  @HostListener('click', ['$event'])
-  clickInside(event) {
-    this.isGridClicked = true;
-    event.stopPropagation();
   }
 
   onEditingStart(e) {
@@ -610,12 +550,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       return false;
     }
     return true;
-  }
-
-  onSysSelContentReady(e, sys) {
-    if (sys.data.quantity > 0) {
-      e.component.disabled = true;
-    }
   }
 
   setDrawMode(drawMode) {
@@ -953,50 +887,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.picklistFacade.selectTakeoffPicklist(material.picklistId);
   }
 
-  takeoffItemChanged(event, ekp, setValueMethod) {
-    if (event) {
-      let isCustomItem = false;
-      if (event.fittingEntryId) {
-        ekp.data.isValid = true;
-        this.cancelRun();
-        const itemType = event.type;
-
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalogueNumber', event.catalogueNumber);
-
-        if (event.catalog === Catalog.Custom) {
-          isCustomItem = true;
-          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
-        } else {
-          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
-        }
-        setValueMethod(event.fittingEntryId);
-        this.picklistFacade.selectTakeoffItem(event.fittingEntryId);
-      } else {
-        //perform a search in the dialog to create a new custom item
-        this.createCustomItem(event.name, ekp.data.picklistId);
-      }
-      if (this.autoAssignedSize !== 'sizeNotFound') {
-        ekp.data.sizeId = this.autoAssignedSize;
-        ekp.data.type = event.type;
-        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
-
-        this.loadPriceBasedOnSize(ekp.data.sizeId, event.fittingEntryId, ekp.rowIndex);
-
-        if (ekp.data.quantity === 0) {
-          //start a new run if quantity is 0 and size has been changed
-          this.initNewRun = true;
-          this.newRunInfo = ekp;
-          this.loadingEvent.emit(true);
-        }
-      }
-    } else {
-      ekp.data.isValid = false;
-    }
-  }
-
   itemSizeChanged(event, ekp, setValueMethod) {
     if (event) {
       this.currentSizeOnEdit = event.value == null ? event : event.value;
@@ -1109,7 +999,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //devnote: without this, spinner was eternally spinning with no way to stop it
   //when escape key used in new size or job item popup
   onInitialized(e) {
-    e.component.registerKeyHandler('escape', function(arg) {
+    e.component.registerKeyHandler('escape', function (arg) {
       arg.stopPropagation();
     });
   }
@@ -1128,6 +1018,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0
     );
   }
+
 
   itemSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length === 0) {
@@ -1175,25 +1066,26 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         if (isExisting) {
           this.getPriceAndLaborForUkItem(result.fittingEntryId);
         } else {
-          console.log('fetching price for Luckins items..');
           this.fetchPriceForLuckinsItems(result.fittingEntryId);
         }
       });
   }
 
   getPriceAndLaborForUkItem(id: string) {
-    this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(take(1)).subscribe(takeoff => {
-      if (!(takeoff === null)) {
-        const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
-        if (!(usedTakeoff === null)) {
-          this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+    this.takeoffFacade.uniqueLuckinsTakeoffItems$.pipe(
+      take(1)).subscribe(takeoff => {
+        if (!(takeoff === null)) {
+          const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
+          if (!(usedTakeoff === null)) {
+            this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+          }
         }
-      }
-    });
-  }
+      });
+  };
+
 
   isExistingTakeoff(id: string): Observable<boolean> {
-    return this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
+    return this.takeoffFacade.uniqueLuckinsTakeoffItems$.pipe(
       take(1),
       map((result: UniqueTakeoffs[]) => {
         if (!(result == null) && result.some(x => x.fittingEntryId === id)) {
@@ -1309,6 +1201,12 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     }
   }
 
+  /**
+   * Fires when an item is selected in the Add Takeoff item dropdown:
+   * 1. Existing item selected
+   * 2. Searched custom item created and selected automatically.
+   * 3. New custom item created and selected automatically.
+   * */
   addNewTakeoffItemChanged(event) {
     const options: AuditTrailRecord = {
       catalog: null,
@@ -1320,7 +1218,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       itemType: null,
       manufacturerName: null,
       sizeId: null,
-      catalogueNumber: null
+      catalogueNumber: null,
+      priceUnit: null
     };
 
     if (event.fittingEntryId) {
@@ -1343,6 +1242,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
         options.catalogueNumber = selectedFitting.catalogueNumber;
+        options.priceUnit = selectedFitting.shortDescription;
 
         if (selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1) {
           this.autoAssignedSize = selectedFitting.sizes[0];
@@ -1360,11 +1260,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       }
 
       options.laborUnits = this.laborUnit;
-
       this.takeoffFacade.updateRun(options, null, this.isEUContent);
     } else {
+      // Cannot identify under what case this would happen?
       if (event.name && this.selectedPicklistId) {
-        this.createCustomItem(event.name, this.selectedPicklistId);
+        this.searchItem(event.name, this.selectedPicklistId);
       }
     }
   }
@@ -1430,11 +1330,38 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   ngAfterViewInit() {
+    if (this.enableOST) {
+      this.monitorTicksheetCollapse();
+    }
+
     if (this.isCHLicense) {
       this.tickSheetDataGrid.instance.columnOption('sizeId', 'visible', false);
     }
-    if(this.isEUContent) {
+    if (this.isEUContent) {
       this.tickSheetDataGrid.instance.columnOption("catalogueNumber", "visible", true);
+    }
+  }
+
+  getPricePerValue = (rowData) => {
+    if (this.region === Discriminator.UK || this.region === Discriminator.CH) {
+      if (this.industry === DiscriminatorIndustry.Mechanical || this.industry === DiscriminatorIndustry.Electrical) {
+        return rowData.priceUnit;
+      }
+    }
+
+    if (this.region === Discriminator.US || this.region === Discriminator.CA) {
+      if (this.industry === DiscriminatorIndustry.Mechanical) {
+        if (rowData.type === "count") {
+          return "E"; // each
+        }
+        else {
+          return "Ft"; // feet
+        }
+      }
+      // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
+      else if (this.industry === DiscriminatorIndustry.Electrical) {
+        return "";
+      }
     }
   }
 
@@ -1462,5 +1389,25 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         }
       }
     }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onCLick() {
+    if (
+      !this.isGridClicked &&
+      this.isEditing &&
+      !this.activeCommand &&
+      (!this.addCustomSizeVisible && !this.searchItemStatus)
+    ) {
+      this.cancelEdit({ cancelBubble: false });
+    } else {
+      this.isGridClicked = false;
+    }
+  }
+
+  @HostListener('click', ['$event'])
+  clickInside(event) {
+    this.isGridClicked = true;
+    event.stopPropagation();
   }
 }

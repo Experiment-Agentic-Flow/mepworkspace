@@ -1,18 +1,20 @@
 import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired,
-  AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken } from '../actions/actions';
+  AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken, SendGainsightInfo } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
 import { DataPersistence } from '@nrwl/nx';
-import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
+import { LICENSE_FEATURE_KEY, LicenseState } from '../../license/license.reducer';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
-import { CUSTOMER_FEATURE_KEY, AUTH_FEATURE_KEY, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { CUSTOMER_FEATURE_KEY, AUTH_FEATURE_KEY, AuthState, McaaAuthDetails, CustomerState } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
+import { APPLICATION_SETTINGS_FEATURE_KEY, ApplicationSettingsState } from 'libs/application-settings/src/lib/+state/application-settings.reducer';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 
 @Injectable({
@@ -43,11 +45,12 @@ export class AuthEffects {
   });
 
   @Effect()
-  gainSight$ = this.dataPersistence.fetch(AuthActionTypes.SessionAcquired, {
-    run: (action: SessionAcquired, state: any) => {
-      const authState = { ...state[AUTH_FEATURE_KEY] };
-      const licenseState = { ...state[LICENSE_FEATURE_KEY] };
-      const customerState = { ...state[CUSTOMER_FEATURE_KEY] };
+  gainSight$ = this.dataPersistence.fetch(AuthActionTypes.SendGainsightInfo, {
+    run: (action: SendGainsightInfo, state: any) => {
+      const authState: AuthState = { ...state[AUTH_FEATURE_KEY] };
+      const licenseState: LicenseState = { ...state[LICENSE_FEATURE_KEY] };
+      const customerState: CustomerState = { ...state[CUSTOMER_FEATURE_KEY] };
+      const applicationSettingsState: ApplicationSettingsState = { ...state[APPLICATION_SETTINGS_FEATURE_KEY] };
 
       const userFields = new GainsightUser();
       userFields.id = authState.token.uuid;
@@ -56,8 +59,9 @@ export class AuthEffects {
       // don't have sign up date
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
-      userFields.RegionNameCustom = customerState.companySettings.region;
-      userFields.IndustryNameCustom = customerState.companySettings.industry;
+      userFields.RegionNameCustom = applicationSettingsState.companySettings.region;
+      userFields.IndustrySettingCustom = applicationSettingsState.companySettings.industry;
+      userFields.BrowserLanguage = this._getBrowserCultureLang();
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
@@ -66,7 +70,7 @@ export class AuthEffects {
 
       this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
     },
-    onError: (action: SessionAcquired, error) => {
+    onError: (action: SendGainsightInfo, error) => {
       return new GetSessionError('gainsight error');
     }
   });
@@ -150,6 +154,8 @@ export class AuthEffects {
     );
   }
 
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+
   setMcaaAuthCookie(mcaaAuthDetailsToSave) {
     this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetailsToSave), 90);
   }
@@ -167,6 +173,5 @@ export class AuthEffects {
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
     private licenseFacade: LicenseFacade,
-    private aptrinsicService: AptrinsicService
-  ) { }
+    private aptrinsicService: AptrinsicService  ) { }
 }

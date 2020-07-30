@@ -95,6 +95,8 @@ describe('SendQuoteComponent', () => {
       form: formGroup
     };
 
+    jasmine.getEnv().allowRespy(true);
+
     fixture.detectChanges();
   });
 
@@ -253,42 +255,44 @@ describe('SendQuoteComponent', () => {
     expect(result.split("split").length).toBe(3);
   });
 
-  it('textAreaKeyUp should focus the textArea on enter press', () => {
-    let keyEvent = new KeyboardEvent("keyup", {key: "Enter"});
-    let textArea = document.createElement('textarea');
-    document.getElementById = jasmine.createSpy().and.returnValue(textArea);
-    const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
-    
-    component.textAreaKeyUp(keyEvent);
-    expect(focusSpy).toHaveBeenCalled();
-  });
+  describe('textAreaKeyUp', () => {
+    it('textAreaKeyUp should focus the textArea on enter press', () => {
+      let keyEvent = new KeyboardEvent("keyup", {key: "Enter"});
+      let textArea = document.createElement('textarea');
+      document.getElementById = jasmine.createSpy().and.returnValue(textArea);
+      const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
+      
+      component.textAreaKeyUp(keyEvent);
+      expect(focusSpy).toHaveBeenCalled();
+    });
 
-  it('textAreaKeyUp should not focus the textArea on backspace press', () => {
-    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
-    let textArea = document.createElement('textarea');
-    document.getElementById = jasmine.createSpy().and.returnValue(textArea);
-    const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
-    
-    component.textAreaKeyUp(keyEvent);
-    expect(focusSpy).not.toHaveBeenCalled();
-  });
+    it('textAreaKeyUp should not focus the textArea on backspace press', () => {
+      let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+      let textArea = document.createElement('textarea');
+      document.getElementById = jasmine.createSpy().and.returnValue(textArea);
+      const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
+      
+      component.textAreaKeyUp(keyEvent);
+      expect(focusSpy).not.toHaveBeenCalled();
+    });
 
-  it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is true', () => {
-    component.isQuoteMessageInvalid = true;
-    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
-    const functionSpy = spyOn(component, "isTextAreaEmpty");
+    it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is true', () => {
+      component.isQuoteMessageInvalid = true;
+      let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+      const functionSpy = spyOn(component, "isTextAreaEmpty");
 
-    component.textAreaKeyUp(keyEvent);
-    expect(functionSpy).toHaveBeenCalled();
-  });
+      component.textAreaKeyUp(keyEvent);
+      expect(functionSpy).toHaveBeenCalled();
+    });
 
-  it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is false', () => {
-    component.isQuoteMessageInvalid = false;
-    let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
-    const functionSpy = spyOn(component, "isTextAreaEmpty");
+    it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is false', () => {
+      component.isQuoteMessageInvalid = false;
+      let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+      const functionSpy = spyOn(component, "isTextAreaEmpty");
 
-    component.textAreaKeyUp(keyEvent);
-    expect(functionSpy).not.toHaveBeenCalled();
+      component.textAreaKeyUp(keyEvent);
+      expect(functionSpy).not.toHaveBeenCalled();
+    });
   });
 
   it('addVendor should add a new empty vendor to the list of vendors', () => {
@@ -404,6 +408,24 @@ describe('SendQuoteComponent', () => {
 
     let result = component.submitForm(testForm);
     expect(result).toBeTruthy();
+  });
+  describe('isTextAreaEmpty', () => {
+    it('isTextAreaEmpty should return true if the text area is empty', () => {
+      let textArea = document.createElement("textarea");
+      let textAreaSpy = spyOn(document, "getElementById").and.returnValue(textArea);
+      let result = component.isTextAreaEmpty();
+      expect(textAreaSpy).toHaveBeenCalledWith("send-quote-message");
+      expect(result).toBe(true);
+    });
+
+    it('isTextAreaEmpty should return false if the text area is not empty', () => {
+      let textArea = document.createElement("textarea");
+      let textAreaSpy = spyOn(document, "getElementById").and.returnValue(textArea);
+      textArea.value = "text";
+      let result = component.isTextAreaEmpty();
+      expect(textAreaSpy).toHaveBeenCalledWith("send-quote-message");
+      expect(result).toBe(false);
+    });
   });
 
   it('indexTracker should return the index (first argument)', () => {

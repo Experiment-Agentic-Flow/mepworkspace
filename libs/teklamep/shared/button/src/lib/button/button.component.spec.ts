@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ButtonComponent } from './button.component';
@@ -8,9 +12,8 @@ describe('ButtonComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ButtonComponent ]
-    })
-    .compileComponents();
+      declarations: [ButtonComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +24,17 @@ describe('ButtonComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('test onClick', () => {
+    component.label = 'testLabel';
+    const testMessage = 'testLabel button was pressed';
+
+    spyOn((component as any).clicked, 'emit');
+
+    component.onClick();
+
+    expect((component as any).clicked.emit).toHaveBeenCalledWith(testMessage);
+    expect((component as any).clicked.emit).toHaveBeenCalledTimes(1);
   });
 });

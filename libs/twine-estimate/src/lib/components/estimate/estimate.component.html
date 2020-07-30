@@ -40,8 +40,8 @@
           ngClass="ticons ticons-delete"
           style="line-height: inherit !important; color: #6A6976;cursor: pointer;"
           tabindex="0"
-          (click)="spreadsheet.clipboardDelete()"
-          (keyup)="spreadsheet.onKeyUpDelete($event)"
+          (click)="spreadsheet.clipboardDelete(); takeoffLoading = true;"
+          (keyup)="spreadsheet.onKeyUpDelete($event); takeoffLoading = true;"
         ></i>
       </div>
       <div class="col-auto pr-3" style="font-size:24px" *ngIf="devConfig.showFilter">
@@ -68,8 +68,8 @@
         class="col-auto pr-3"
         style="font-size:24px"
         tabindex="0"
-        (click)="spreadsheet.clipboardPaste()"
-        (keyup)="spreadsheet.onKeyUpPaste($event)"
+        (click)="spreadsheet.clipboardPaste(); takeoffLoading = true;"
+        (keyup)="spreadsheet.onKeyUpPaste($event); takeoffLoading = true;"
       >
         <!-- TODO: Enable paste by copiedItemIds -->
         <i
@@ -140,6 +140,7 @@
           backgroundColor="#FFFFFF"
           [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateWbs' ? true : false"
           [focusOutHide]="true"
+          [keepSidePanelOpen]="keepSidePanelOpen"
         >
           <ng-container [ngSwitch]="selectedPanelToolbarName">
             <estimate-info
@@ -153,6 +154,7 @@
               <hcworkspace-estimate-wbs
                 *ngIf="!isCreatePanelViewMode"
                 [estimate]="estimate"
+                [mepEstimate]="mepEst"
                 (createPanelView)="displayCreatePanelView()"
               ></hcworkspace-estimate-wbs>
               <hcworkspace-wbs-create
@@ -173,6 +175,7 @@
               (onEditingViewSortInfo)="displayViewSortInfoChip($event)"
               [deleteSortedChip]="deleteSortedChip"
               [removeEmptyRow]="removeNewRow"
+              (keepSidePanelOpen)="restrictSidePanelClosing($event)"
             >
             </hcworkspace-group-sort-panel>
           </ng-container>

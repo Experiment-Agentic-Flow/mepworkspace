@@ -1,4 +1,15 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit, Input } from '@angular/core';
+
+export enum KEY {
+  DOWN_ARROW = 'ArrowDown',
+  UP_ARROW = 'ArrowUp',
+  ENTER = 'Enter',
+  TAB = 'Tab'
+}
 
 @Component({
   selector: 'hcworkspace-single-option-list',
@@ -11,51 +22,47 @@ export class SingleOptionListComponent implements OnInit {
   @Input() properties: string[];
   selectedProperty: string[];
 
-  selectedIndex: number;
+  selectedIndex = -1;
   preselectedIndex = -1;
-  preselectedBool = false;
 
   constructor() {}
 
   ngOnInit() {}
 
-  isSelected(i): boolean {
-    return i === this.selectedIndex ? true : false;
+  isSelected(index): boolean {
+    return index === this.selectedIndex ? true : false;
   }
 
-  isPreselected(i): boolean {
-    return this.preselectedBool && this.preselectedIndex === i ? true : false;
+  isPreselected(index): boolean {
+    return this.preselectedIndex !== -1 && this.preselectedIndex === index ? true : false;
   }
 
-  onSelect(i): void {
-    if (this.selectedIndex === i) {
-      this.selectedIndex = undefined;
+  onSelect(index): void {
+    if (this.selectedIndex === index) {
+      this.selectedIndex = -1;
     } else {
-      this.selectedIndex = i;
-      this.preselectedIndex = i;
+      this.selectedIndex = index;
+      this.preselectedIndex = index;
     }
   }
 
-  onKeyDown(event: any) {
+  onKeyDown(event: KeyboardEvent) {
     switch (event.key) {
-      case 'ArrowDown':
+      case KEY.DOWN_ARROW:
         if (this.preselectedIndex < this.objects.length - 1) {
           this.preselectedIndex++;
-          this.preselectedBool = true;
         }
         break;
-      case 'ArrowUp':
+      case KEY.UP_ARROW:
         if (this.preselectedIndex > -1) {
           this.preselectedIndex--;
-          this.preselectedBool = true;
         }
         break;
-      case 'Enter':
+      case KEY.ENTER:
         this.selectedIndex = this.preselectedIndex;
         break;
-      case 'Tab':
+      case KEY.TAB:
         {
-          this.preselectedBool = false;
           this.preselectedIndex = -1;
         }
         break;
@@ -65,9 +72,8 @@ export class SingleOptionListComponent implements OnInit {
   }
 
   onFocusLost(event: any) {
-    this.preselectedBool = false;
     this.preselectedIndex = -1;
-    if (this.selectedIndex !== undefined) {
+    if (this.selectedIndex !== -1) {
       this.preselectedIndex = this.selectedIndex;
     }
   }

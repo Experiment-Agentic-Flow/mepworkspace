@@ -5,7 +5,7 @@ import { Component, Input, Directive, ChangeDetectionStrategy } from '@angular/c
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { ClearToken } from '@hcworkspace/persist';
+import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
@@ -70,7 +70,8 @@ describe('DrawingComponent', () => {
         //these are referenced in MepFeatureService which inject MepFeatureConfigService
         { provide: LoggerConfig, useFactory: () => loggerConfig },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: AptrinsicService, useFactory: () => aptrinsicStub }
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: LicenseFacade, useValue: {} }
       ],
       declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
         DxButtonStubComponent, NgBusyStubDirective],

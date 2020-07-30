@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UserDefinedSysPropsComponent } from './user-defined-sys-props.component';
@@ -5,7 +9,6 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { SystemManagerShellComponent } from '../system-manager-shell/system-manager-shell.component';
-import { SysPropsActionsComponent } from '../sys-props-actions/sys-props-actions.component';
 
 describe('UserDefinedSysPropsComponent', () => {
   let component: UserDefinedSysPropsComponent;
@@ -14,7 +17,7 @@ describe('UserDefinedSysPropsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSharedButtonModule, TeklamepSharedSingleOptionListModule, FormsModule],
-      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent, SysPropsActionsComponent]
+      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent]
     }).compileComponents();
   });
 

@@ -18,8 +18,6 @@
     "duplicateEstimate": "Duplicate estimate",
     "delete": "Delete",
     "edit": "Edit",
-    "jobName": "Job Name",
-    "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
     "idNumberJob": "ID number for job",
@@ -144,8 +142,9 @@
       "labor": "Labor",
       "total": "Total",
       "loading": "Loading...",
-      "noData":"No data",
-      "catalogueNumber": "Catalog Number"
+      "noData": "No data",
+      "catalogueNumber": "Catalog Number",
+      "pricePer": "Price per"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -240,7 +239,8 @@
     "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
-    "itemManager": "Item Manager"
+    "itemManager": "Item Manager",
+    "companySettings": "Company Settings"
   },
   "systems": {
     "title": "Define your systems",
@@ -431,8 +431,8 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     },
-    "grid":{
-      "noData":"No data"
+    "grid": {
+      "noData": "No data"
     }
   },
   "ticksheet": {
@@ -463,7 +463,8 @@
       "totalLabor": "Total Labor",
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
-      "sizeRequired": "Please enter a size"
+      "sizeRequired": "Please enter a size",
+      "pricePer": "Price per"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor Hours",
@@ -489,9 +490,14 @@
       "createNewSize": "Create New Size",
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
+    },
+    "contentSearch": {
+      "title": "Let's see if this item already exists",
+      "cancelSearch": "Cancel"
     }
   },
   "takeoff": {
+    "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -612,7 +618,9 @@
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Company Settings",
     "continue": "Continue",
-    "validationMessage": "You need to select a region before starting!"
+    "validationMessage": "You need to select a region before starting!",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
@@ -653,8 +661,8 @@
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
-	  "createFolder": "Create Folder",
-  	"createItemList": "Create Item List"
+    "createFolder": "Create Folder",
+    "createItemList": "Create Item List"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -685,16 +693,28 @@
     "stickyNoteText": "Enter your note"
   },
   "contentSearch": {
-    "cancelSearch": "Cancel",
+    "actionPanel": {
+      "addSearchItem": "Add Item",
+      "createNewItem": "Create new item"
+    },
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
         "search": "Search",
-        "clear": "Clear"
+        "clear": "Clear",
+        "searchTermRequired": "Search term is required"
       },
       "searchResults": {
         "noResultsText": "No results found"
       }
     }
+  },
+  "luckinsProvider": {
+    "catalogueNumber": "Catalog Number",
+    "description": "Description",
+    "size": "Size",
+    "finish": "Finish",
+    "price": "Price",
+    "pricePer": "Price per"
   }
 }
