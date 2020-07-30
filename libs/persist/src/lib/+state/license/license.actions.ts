@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { License, TrimbleLicense } from '@hcworkspace/meplicense';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, Customer } from '@hcworkspace/data-models/estimate-models';
 
 export enum LicenseActionTypes {
   LoadSingleLicense = '[License] Load Single License',
@@ -27,7 +27,9 @@ export enum LicenseActionTypes {
   RequestInitialFeatureFlags = "[License] Request Initial Feature Flags",
   FeatureFlagSuccess = "[License] FeatureFlagSuccess",
   InitialFeatureFlagSuccess = "[License] Initial Feature Flags Success",
-  FeatureFlagError = "[License] FeatureFlagError"
+  FeatureFlagError = "[License] FeatureFlagError",
+  SameCustomerSelection = "[License] Same Customer Selection",
+  NewCustomerSelection = "[License] New Customer Selection"
 }
 
 export class LoadSingleLicense implements Action {
@@ -145,6 +147,15 @@ export class FeatureFlagError implements Action {
   readonly type = LicenseActionTypes.FeatureFlagError;
 }
 
+export class SameCustomerSelection implements Action {
+  readonly type = LicenseActionTypes.SameCustomerSelection;
+}
+
+export class NewCustomerSelection implements Action {
+  readonly type = LicenseActionTypes.NewCustomerSelection;
+  constructor(public payload: Customer) {}
+}
+
 export type LicenseAction = LoadLicense | LicenseLoaded
 | LicenseLoadError | LicenseSelected
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError
@@ -153,6 +164,7 @@ export type LicenseAction = LoadLicense | LicenseLoaded
 | ValidateLicense | ValidationError | LicenseValid | RequestTrial
 | TrialRequestSuccess | TrialRequestError | RequestInitialFeatureFlags
 | FeatureFlagSuccess | InitialFeatureFlagSuccess | FeatureFlagError
+| SameCustomerSelection | NewCustomerSelection
 
 
 export const fromLicenseActions = {
@@ -179,5 +191,7 @@ export const fromLicenseActions = {
   TrialRequestError,
   RequestInitialFeatureFlags,
   InitialFeatureFlagSuccess,
-  FeatureFlagError
+  FeatureFlagError,
+  SameCustomerSelection,
+  NewCustomerSelection
 };

@@ -21,7 +21,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
+import { MepcustomerGuard, MepEmsLicenseGuard, AccessGuard } from '@hcworkspace/meplicense';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
@@ -31,7 +31,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { RegionGuardService } from '@hcworkspace/application-settings';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, RegionGuardService],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, AccessGuard], //, RegionGuardService?????
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
