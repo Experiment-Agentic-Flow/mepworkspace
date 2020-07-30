@@ -11,8 +11,8 @@ import * as Lists from './lists.json';
   styleUrls: ['./system-manager-shell.component.scss']
 })
 export class SystemManagerShellComponent implements OnInit {
-  private isWarningVisible = false;
-  private itemToDelete: string;
+  isWarningVisible = false;
+  itemToDelete: string;
 
   constructor() {}
 
