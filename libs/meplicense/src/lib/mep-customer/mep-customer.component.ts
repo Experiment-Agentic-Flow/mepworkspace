@@ -1,6 +1,7 @@
+import { Router } from '@angular/router';
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { takeWhile, filter, first } from 'rxjs/operators';
+import { takeWhile, filter, first, take } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 
@@ -14,8 +15,9 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   customers: Customer[];
   customers$ = this.mepLicenseApi.allCustomer$;
   selectedCustomer$ = this.mepLicenseApi.selectedCustomer$;
+  selectedCustomer: Customer;
 
-  constructor(private mepLicenseApi: MepLicenseApi) {
+  constructor(private mepLicenseApi: MepLicenseApi, private router: Router) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
     this.mepLicenseApi.allCustomer$
@@ -28,24 +30,35 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       .subscribe(data => {
         this.customers = data;
       });
+
+    this.mepLicenseApi.selectedCustomer$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(currentCustomer => (this.selectedCustomer = currentCustomer));
   }
 
   onValueChanged(e) {
     const customer: Customer = e.value;
-    this.mepLicenseApi.selectCustomer(customer);
+
+    if (this.selectedCustomer === customer) {
+      this.mepLicenseApi.sameCustomerSelection();
+    } else {
+      this.mepLicenseApi.newCustomerSelection(customer);
+    }
   }
 
   ngOnInit() {
-    this.mepLicenseApi.customerCount$
-      .pipe(
-        watch('customer component checking count', 360),
-        takeWhile(() => this.alive)
-      )
-      .subscribe(count => {
-        if (count === 0) {
-          this.mepLicenseApi.requestTrial();
-        }
-      });
+    //REMOVE: trial request in resolver
+
+    // this.mepLicenseApi.customerCount$
+    //   .pipe(
+    //     watch('customer component checking count', 360),
+    //     takeWhile(() => this.alive)
+    //   )
+    //   .subscribe(count => {
+    //     if (count === 0) {
+    //       this.mepLicenseApi.requestTrial();
+    //     }
+    //   });
   }
 
   ngOnDestroy() {

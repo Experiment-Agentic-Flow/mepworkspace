@@ -122,6 +122,7 @@ export function licenseReducer(
       break;
     }
 
+    case LicenseActionTypes.NewCustomerSelection:
     case AuthActionTypes.SetToken: {
       state = initialStateLicense;
       break;
@@ -144,7 +145,6 @@ export function licenseReducer(
       }
       break;
     }
-
   }
   return state;
 }

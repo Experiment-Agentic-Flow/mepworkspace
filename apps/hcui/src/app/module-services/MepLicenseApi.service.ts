@@ -1,29 +1,34 @@
-import { Injectable } from "@angular/core";
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LicenseFacade, CustomerFacade, AuthFacade } from "@hcworkspace/persist";
-import { MepLicenseApi } from "@hcworkspace/meplicense";
-import { Customer} from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade, CustomerFacade, AuthFacade } from '@hcworkspace/persist';
+import { MepLicenseApi } from '@hcworkspace/meplicense';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class MepLicenseApiService extends MepLicenseApi {
+  allCustomer$: Observable<Customer[]>;
+  selectedCustomer$: Observable<Customer>;
+  customerCount$: Observable<number>;
+  loaded$: Observable<boolean>;
+  validAuthentication$: Observable<boolean>;
+  customer$: Observable<Customer>;
+  customerSelected$: Observable<boolean>;
+  //featureFlagsAcquired$: Observable<boolean>;
+  sessionAcquired$: Observable<boolean>;
+  licenseCheckedOut$: Observable<boolean>;
+  validationComplete$: Observable<boolean>;
+  customerClaimAcquired$: Observable<boolean>;
+  licenseValid$: Observable<boolean>;
+  trialExpired$: Observable<boolean>;
+  licenseLoaded$: Observable<boolean>;
 
-allCustomer$: Observable<Customer[]>;
-selectedCustomer$: Observable<Customer>;
-customerCount$: Observable<number>;
-loaded$: Observable<boolean>;
-validAuthentication$: Observable<boolean>;
-customer$:  Observable<Customer>;
-customerSelected$: Observable<boolean>;
-//featureFlagsAcquired$: Observable<boolean>;
-sessionAcquired$: Observable<boolean>;
-licenseCheckedOut$: Observable<boolean>;
-validationComplete$: Observable<boolean>;
-customerClaimAcquired$: Observable<boolean>;
-licenseValid$: Observable<boolean>;
-trialExpired$: Observable<boolean>;
-licenseLoaded$: Observable<boolean>;
-
-constructor(private licenseFacade: LicenseFacade, private customerFacade: CustomerFacade, private authFacade: AuthFacade) {
+  constructor(
+    private licenseFacade: LicenseFacade,
+    private customerFacade: CustomerFacade,
+    private authFacade: AuthFacade,
+    private appSettings: ApplicationSettingsFacade
+  ) {
     super();
     this.allCustomer$ = customerFacade.allCustomer$;
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
@@ -35,46 +40,55 @@ constructor(private licenseFacade: LicenseFacade, private customerFacade: Custom
     //this.featureFlagsAcquired$ = licenseFacade.featureFlagsAcquired$;
     this.sessionAcquired$ = authFacade.sessionAcquired$;
     this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
-    this.validationComplete$= licenseFacade.validationComplete$;
-    this.licenseValid$ = licenseFacade.licenseValid$
+    this.validationComplete$ = licenseFacade.validationComplete$;
+    this.licenseValid$ = licenseFacade.licenseValid$;
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
     this.trialExpired$ = licenseFacade.trialExpired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
   }
 
-  selectCustomer(customer: Customer){
-    this.customerFacade.selectCustomer(customer)
+  selectCustomer(customer: Customer) {
+    this.customerFacade.selectCustomer(customer);
   }
 
-  selectCurrentCustomer(customer: Customer){
+  selectCurrentCustomer(customer: Customer) {
     this.customerFacade.selectCurrentCustomer(customer);
   }
 
-  requestTrial(){
+  requestTrial() {
     this.licenseFacade.requestTrial();
   }
 
-  loadAll(){
+  loadAll() {
     this.customerFacade.loadAll();
   }
 
-  fetchInitialFeatureFlags(){
+  fetchInitialFeatureFlags() {
     this.licenseFacade.fetchInitialFeatureFlags();
   }
 
-  getSession(){
+  getSession() {
     this.authFacade.getSession();
   }
 
-  validate(){
+  validate() {
     this.licenseFacade.validate();
   }
 
-  checkout(customerSku: string){
+  checkout(customerSku: string) {
     this.licenseFacade.checkout(customerSku);
   }
 
-  clearSession(){
+  clearSession() {
     this.authFacade.clearSession();
+  }
+
+  sameCustomerSelection() {
+    this.licenseFacade.sameCustomerSelection();
+  }
+
+  newCustomerSelection(customer: Customer) {
+    this.appSettings.clearCompanySettings(customer.accountId);
+    this.licenseFacade.newCustomerSelection(customer);
   }
 }

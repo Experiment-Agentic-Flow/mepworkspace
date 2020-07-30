@@ -4,10 +4,10 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, FeatureFlagSuccess } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, FeatureFlagSuccess, SameCustomerSelection, NewCustomerSelection } from './license.actions';
 import { map } from 'rxjs/operators';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, initialFeatureData, Customer } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
   providedIn: 'root'
 })
@@ -78,5 +78,13 @@ export class LicenseFacade {
 
   fetchInitialFeatureFlags() {
     this.store.dispatch(new RequestInitialFeatureFlags());
+  }
+
+  sameCustomerSelection() {
+    this.store.dispatch(new SameCustomerSelection());
+  }
+
+  newCustomerSelection(customer: Customer) {
+    this.store.dispatch(new NewCustomerSelection(customer));
   }
 }

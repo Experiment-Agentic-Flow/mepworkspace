@@ -26,4 +26,6 @@ export abstract class  MepLicenseApi {
   abstract validate();
   abstract checkout(customerSku: string);
   abstract clearSession();
+  abstract sameCustomerSelection();
+  abstract newCustomerSelection(customer: Customer);
 }
