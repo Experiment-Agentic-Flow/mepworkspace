@@ -26,6 +26,7 @@
 
                    <div class="noOstAddTakeoff" *transloco="let t; read: 'ticksheet'">
                       <mep-add-takeoff
+                       id="addTakeoffTicksheet"
                        [isRunActive]="runActive$ | async"
                        [isRunValid]="runValid$ | async"
                        [isStartTakeoffAllowed]="(isStartTakeoffAllowed$ | async)"
@@ -50,7 +51,7 @@
                        (onAddNewTakeoffSizeChanged)="addNewTakeoffSizeChanged($event)"
                        (onAddNewTakeoffQuantityChanged)="addNewTakeoffQuantityChanged($event)"
 
-                       (onCreateCustomItem)="addNewCreateCustomItem($event)"
+                       (onCreateCustomItem)="searchAndCreateCustomItem($event)"
                        (onCreateNewSize)="showCreateNewSize()"
 
                       ></mep-add-takeoff>
@@ -82,6 +83,7 @@
 
                 <div *transloco="let t; read: 'ticksheet'">
                     <mep-add-takeoff
+                     id="addTakeoffGraphical"
                      [isRunActive]="runActive$ | async"
                      [isRunValid]="runValid$ | async"
                      [isStartTakeoffAllowed]="isStartTakeoffAllowed$ | async"
@@ -106,7 +108,7 @@
                      (onAddNewTakeoffSizeChanged)="addNewTakeoffSizeChanged($event)"
                      (onAddNewTakeoffQuantityChanged)="addNewTakeoffQuantityChanged($event)"
 
-                     (onCreateCustomItem)="addNewCreateCustomItem($event)"
+                     (onCreateCustomItem)="searchAndCreateCustomItem($event)"
                      (onCreateNewSize)="showCreateNewSize()"
 
                     ></mep-add-takeoff>
@@ -205,7 +207,7 @@
                   editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''"
                   [width]="enableOST ? '90' : null">
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-                  <div *dxTemplate="let pkp of 'barTemplate'">
+                  <div *dxTemplate="let pkp of 'barTemplate'" style="margin-right: 8px; overflow: hidden;">
                     <label>{{ pkp.data.sizeId }}</label>
                   </div>
 
@@ -508,32 +510,8 @@
     </div>
   </dx-popup>
 
-  <dx-popup *featureToggle="'TruEst_ContentSearch'"
-    id="contentSearchNewModal"
-    [width]="1050"
-    [height]="590"
-    [showTitle]="true"
-    titleTemplate="searchTitle"
-    [resizeEnabled]="false"
-    [shading]="true"
-    [dragEnabled]="true"
-    [visible]="isSearchVisible$ | async"
-    (onInitialized)="onInitialized($event)"
-  >
-    <div *dxTemplate="let data of 'searchTitle'">
-      <div class="popup-center-title">{{ 'contentSearch.title' | transloco }}</div>
-    </div>
-    <div *dxTemplate="let data of 'content'">
-      <div class="content-search-dialog-container">
-        <div class="content-main">
-          <mep-content-search data-test="new-content-search" *ngIf="isSearchVisible$ | async"></mep-content-search>
-        </div>
-        <div class="content-footer">
-          <button class="t-button secondary-color --small cancel-button" id="btnCancel" (click)="onCancelContentSearch()">
-            {{ 'contentSearch.cancelSearch' | transloco }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </dx-popup>
-  </feature-toggle-provider>
+  <mep-content-search-dialog
+    [(visible)]="isContentSearchVisible"
+    (createNewItemClick)="createNewItemClicked()">
+  </mep-content-search-dialog>
+</feature-toggle-provider>

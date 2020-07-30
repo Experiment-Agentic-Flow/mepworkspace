@@ -17,33 +17,35 @@ import { StateService } from '../../application-services/state.service'
 @Injectable()
 export class UniqueQuoteNameValidatorDirective implements AsyncValidator {
   alreadyExists: string = null;
+  pricedItems;
   // tslint:disable-next-line: no-input-rename
   @Input('uniqueQuoteName') subjectParam: any;
 
   alive = true;
+  
   constructor(private stateService: StateService) {
-
+    this.stateService.summary$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.pricedItems = x.pricedItems;
+    })
   }
 
 
   validate(control: AbstractControl) {
     const spySubject = this.subjectParam;
     this.alreadyExists = null;
-    this.stateService.summary$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      x.pricedItems.forEach(y => {
-        if(y.vendorQuotes){ // Can be null, added this check to avoid breaking with null error
-          y.vendorQuotes.forEach(z => {
-            if (z) {
-              if (spySubject && z.subject === spySubject.value) {
-                this.alreadyExists = 'yes';
-                //console.log('this.alreadyExists: ' + this.alreadyExists);
-              }
+    
+    this.pricedItems.forEach(y => {
+      if(y.vendorQuotes){ // Can be null, added this check to avoid breaking with null error
+        y.vendorQuotes.forEach(z => {
+          if (z) {
+            if (spySubject && z.subject === spySubject.value) {
+              this.alreadyExists = 'yes';
             }
-          });
-        }
-      });
-    }
-    );
+          }
+        });
+      }
+    });
+
     return of(this.alreadyExists ? { uniqueName: true } : null)
   }
 

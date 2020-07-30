@@ -19,10 +19,14 @@ interface HasCodeAndName {
     name: string;
 }
 
+interface HasTitle {
+    title: string;
+}
+
 // we have problems with circular references.  WbsItems have a WbsType, and WbsTypes contain a list of WbsItems, etc.  
 // One solution is using interfaces, and that is what we are doing for the moment 
 
-export interface WbsItemLike extends HasQuantityEtc, HasCodeAndName, HasRecalcOnFieldChange {
+export interface WbsItemLike extends HasQuantityEtc, HasCodeAndName, HasRecalcOnFieldChange, HasTitle {
     id: string;
     isDeleted: boolean;    
     parentWbsItem: WbsItemLike;
@@ -39,7 +43,7 @@ export interface WbsItemLike extends HasQuantityEtc, HasCodeAndName, HasRecalcOn
     addToWbsItemCostTypeTotals: (code: string, valueToAdd: number) => void;
 }
 
-export interface WbsTypeLike extends HasCodeAndName {
+export interface WbsTypeLike extends HasCodeAndName, HasTitle {
     id: string;
     parentWbsType: WbsTypeLike;
     parentWbsTypeId: string;    

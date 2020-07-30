@@ -11,12 +11,13 @@ import {
 } from '@angular/core';
 
 import DataSource from 'devextreme/data/data_source';
-import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
+import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
@@ -322,13 +323,10 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   addNewTakeoffQuantityChanged(event) {
-    console.log('quantitychanged');
     this.onAddNewTakeoffQuantityChanged.emit(event ? event.value : 0);
   }
 
   quantityEnter(event) {
-    let temp = this.newRun;
-    console.log('enterhit');
     this.endNewTakeoff();
   }
 

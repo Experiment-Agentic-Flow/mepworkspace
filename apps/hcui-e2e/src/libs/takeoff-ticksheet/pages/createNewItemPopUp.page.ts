@@ -5,7 +5,8 @@ export enum CreateNewItemFormFields {
   ChooseTakeoffList = 'Choose Takeoff List',
   ItemName = 'Item name',
   Price = 'Price',
-  Labour = 'Labor (Hours)',
+  Labor = 'Labor (Hours)',
+  Labour = 'Labour (Hours)',
   Size1 = 'Size One',
   Size2 = 'Size Two',
   Size3 = 'Size Three',
@@ -79,7 +80,14 @@ export class CreateNewItemPopUpPage {
   }
 
   async enterLabour(labour: string): Promise<void> {
-    await this.enterFieldValue(CreateNewItemFormFields.Labour, labour);
+    switch (browser.params.login.browserLocale) {
+      case 'en_GB':
+        await this.enterFieldValue(CreateNewItemFormFields.Labour, labour);
+        break;
+      case 'en_US':
+        await this.enterFieldValue(CreateNewItemFormFields.Labor, labour);
+        break;
+    }
   }
 
   async clickCreateNewButton(): Promise<void> {
