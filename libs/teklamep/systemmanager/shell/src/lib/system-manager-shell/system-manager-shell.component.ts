@@ -11,6 +11,9 @@ import * as Lists from './lists.json';
   styleUrls: ['./system-manager-shell.component.scss']
 })
 export class SystemManagerShellComponent implements OnInit {
+  private isWarningVisible = false;
+  private itemToDelete: string;
+
   constructor() {}
 
   public firstlist = Lists.firstlist;
@@ -18,4 +21,8 @@ export class SystemManagerShellComponent implements OnInit {
   public thirdlist = Lists.thirdlist;
 
   ngOnInit() {}
+
+  deleteWarningConfirmation() {
+    this.isWarningVisible = false;
+  }
 }
