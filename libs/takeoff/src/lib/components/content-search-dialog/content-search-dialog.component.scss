@@ -1,0 +1,48 @@
+@import '../../../../../../trimbleStyles/colors.scss';
+
+.content-search-dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  height: 100%;
+  padding-left: 15px;
+  padding-right: 15px;
+
+  .content-main {
+    flex: 0 0 90%;
+    height: 90%;
+    max-height: 90%;
+  }
+  .content-footer {
+    display: flex;
+    flex: 0 0 10%;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .cancel-button {
+    min-width: 100px;
+  }
+}
+
+// Overriding application wide styles for dx grid as they don't appear to work well on read only grid.
+// Row 
+::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td { // Cell
+  background-color: white;
+}
+::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td .grid-cell { // Content
+  background-color: white;
+}
+::ng-deep #contentSearchResultsGrid tr.dx-row.dx-data-row.dx-state-hover td {  // Hover
+  background: $col_yellow_pale_darkened !important;  
+}
+
+// Row Selected
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td { // Cell 
+  background-color: $col_yellow_pale_darkened !important;
+}
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td .grid-cell { // Content
+  background-color: $col_yellow_pale_darkened !important;
+}
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection.dx-state-hover td .grid-cell { // Hover
+  background-color: $col_yellow_pale_darkened !important;
+}

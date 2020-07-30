@@ -104,6 +104,12 @@ export async function getEstimateStatus(estimateName: string): Promise<string> {
   return requiredEstimate.status;
 }
 
+export async function getCustomerSKU(customerName: string): Promise<string> {
+  const customerInfo = await this.getCustomersInfo();
+  const customerSKU = customerInfo.customer;
+  return customerSKU.sku;
+}
+
 export async function getLicenseInfo(): Promise<Licenses> {
   const licenses = await <string><any>browser.executeScript('return window.localStorage.getItem(\'license\');');
   const licensesModel = <Licenses>JSON.parse(licenses);

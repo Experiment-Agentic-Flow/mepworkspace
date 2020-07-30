@@ -1,0 +1,33 @@
+<div class="container">
+  <div class="discipline-list-area">
+    <hcworkspace-single-option-list
+      [label]="'Discipline'"
+      [objects]="firstlist"
+      [properties]="['name']"
+    ></hcworkspace-single-option-list>
+  </div>
+  <div class="system-type-list-area">
+    <hcworkspace-single-option-list
+      [label]="'System type'"
+      [objects]="secondlist"
+      [properties]="['name']"
+    ></hcworkspace-single-option-list>
+  </div>
+  <div class="system-name-code-list-area">
+    <hcworkspace-single-option-list
+      [label]="'System name & code'"
+      [objects]="thirdlist"
+      [properties]="['name', 'code']"
+    ></hcworkspace-single-option-list>
+  </div>
+  <div class="input-area">
+    <hcworkspace-user-defined-sys-props></hcworkspace-user-defined-sys-props>
+  </div>
+  <div class="action-buttons-area">
+    <hcworkspace-button label="New" [isPrimary]="false"></hcworkspace-button>
+    <hcworkspace-button label="Delete" [isPrimary]="false"></hcworkspace-button>
+  </div>
+  <div class="app-buttons-area">
+    <hcworkspace-button label="Cancel" [isPrimary]="false"></hcworkspace-button>
+  </div>
+</div>
