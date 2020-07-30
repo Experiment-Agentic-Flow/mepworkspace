@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit } from '@angular/core';
 import { SystemManagerRecieveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';

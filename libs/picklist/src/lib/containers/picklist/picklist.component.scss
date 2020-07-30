@@ -27,7 +27,15 @@
   font-size: 20px;
   font-weight: 600;
   line-height: 27px;
-  text-align: center;
+
+  &.title-left {
+    text-align: left;
+    padding-left: 16px;
+  }
+
+  &.title-center {
+    text-align: center;
+  }
 }
 
 .card-body-main {
@@ -72,6 +80,10 @@
   font-weight: 600;
   line-height: 19px;
   text-align: center;
+}
+
+#usca-card #btnAddSystem {
+  margin-top: 7px !important;
 }
 
 .card-outer-body {

@@ -1,12 +1,23 @@
 <div class="row mt-4">
   <div class="col">
     <div style="border-bottom: 1px solid #e5f0f8;">
-    <div *ngFor="let wbsType of allEstimateWbsTypes" class="row align-items-center wbs-type-row">
-      <div class="col pl-3 wbs-type-name text-truncate" [title]="wbsType?.name" (click)="navigateToWBSPage(wbsType.rootWorkBreakDownTypeId)">{{ wbsType.name }}</div>
-      <div id="wbs-more-menu" class="col-auto pr-2">
-        <more-menu id="wbs-more-menu" [items]="moreItems" (onItem)="moreClicked($event, wbsType)"> </more-menu>
+      <div
+        *ngFor="let wbsType of allEstimateWbsTypes"
+        class="row align-items-center wbs-type-row"
+        tabindex="0"
+        (keyup)="onKeyUpNavigateToWBSPage($event, wbsType.rootWorkBreakDownTypeId)"
+      >
+        <div
+          class="col pl-3 wbs-type-name text-truncate"
+          [title]="wbsType?.name"
+          (click)="navigateToWBSPage(wbsType.rootWorkBreakDownTypeId)"
+        >
+          {{ wbsType.name }}
+        </div>
+        <div id="wbs-more-menu" class="col-auto pr-2">
+          <more-menu id="wbs-more-menu" [items]="moreItems" (onItem)="moreClicked($event, wbsType)"> </more-menu>
+        </div>
       </div>
-    </div>
     </div>
     <div class="row mt-4" style="float: right">
       <div class="col">
@@ -24,3 +35,10 @@
     </div>
   </div>
 </div>
+<bs-confirm-modal
+  #confirmDeleteModal
+  [id]="'bs-confirm' + estimateWbsType?.id"
+  [showInput]="false"
+  (okClicked)="confirmDeleteOk()"
+  (cancelClicked)="confirmDeleteCancel()"
+></bs-confirm-modal>

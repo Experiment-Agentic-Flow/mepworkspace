@@ -23,7 +23,9 @@ export class SidePanelComponent {
   @Input() backgroundColor: string;
   @ViewChild('panel', { static: false }) panel: ElementRef;
   @Input() isFocusedClosedButton: boolean = true;
-
+  @Input('keepSidePanelOpen') set setFocusOutHide(value: boolean){
+    this.focusOutHide = !value;
+  }
   defaultColor = "#FFF"
   /**
    * Whether or not the panel is visible.

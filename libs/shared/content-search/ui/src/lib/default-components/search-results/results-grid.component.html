@@ -3,6 +3,7 @@
     #resultsGrid
     id="contentSearchResultsGrid"
     height="100%"
+    keyExpr="id"
     [dataSource]="searchResults"
     [columnAutoWidth]="true"
     [allowColumnReordering]="true"
@@ -12,7 +13,8 @@
     [showRowLines]="true"
     [showColumnLines]="true"
     [showBorders]="true"
-    (onOptionChanged)="onOptionChanged($event)"
+    (onOptionChanged)="gridOptionChanged($event)"
+    (onSelectionChanged)="selectedItemsChanged($event)"
   >
     <dxo-scrolling showScrollbar="never"></dxo-scrolling>
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
@@ -20,7 +22,7 @@
     <dxo-header-filter [visible]="false" [allowSearch]="false"></dxo-header-filter>
     <dxo-sorting mode="single"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="pageSize" [pageIndex]="0"></dxo-paging>
+    <dxo-paging [pageSize]="pageSize" [pageIndex]="pageIndex"></dxo-paging>
     <dxo-pager [visible]="showPager()" [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
     <ng-container *ngFor="let column of config.columnDefinitions">
       <dxi-column
@@ -35,7 +37,7 @@
     
     <!-- Templates -->
     <!-- Pseudo classes have been added to the templates to provide a means of targetting externally to component -->
-    <div *dxTemplate="let cell of 'defaultHeaderCell'" class="grid-header" [attr.data-test-header]="cell.column.dataField">
+    <div *dxTemplate="let cell of 'defaultHeaderCell'" class="grid-column-header" [attr.data-test-header]="cell.column.dataField">
       {{cell.column.caption}}
     </div>
 

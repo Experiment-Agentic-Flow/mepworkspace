@@ -8,6 +8,7 @@ export class ViewRow extends wjRow {
         // When adding wjRow to grid, height must be known (38 px is based on observation). Otherwise, FlexGrid will render them in 2 passes:
         // One using a height smaller than 38 to quickly display row data, another using actual height of each row and hence the visual delay. 
         // Grid's autoSizeRows() doesn't help in that it isn't async and may take a while to complete.
+        // All row heights are 38px for now, and will be shorter in the future
         this.height = 38;
     }
 
@@ -46,6 +47,13 @@ export class ViewRow extends wjRow {
 }
 
 export class ViewGroupRow extends wjGroupRow {
+    constructor(dataItem?: any) {
+        super(dataItem);
+        // PM decided to use same height to cut down empty space; may reduce top/bottom padding later on
+        // All row heights are 38px for now, and will be shorter in the future
+        this.height = 38;
+    }
+
     get isGroupRow(): boolean {
         return true;
     }

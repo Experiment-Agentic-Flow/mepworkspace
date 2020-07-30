@@ -5,6 +5,7 @@ export class CostTypeDto {
     name: string;
     order: number;
     iconName: string;  
+    costCategory: string;    
     lastModified: Date;  
     quantityAdjustmentMethod: number;
     costAdjustmentMethod: number;

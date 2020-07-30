@@ -16,18 +16,18 @@ export class SystemsHelper {
   EstimatesHelper: EstimatesHelper;
   SystemsPage: SystemsPage;
 
-  public async EstimateSetupForNewSystem(region: string, industry: string, estimate: Estimate) {
-    const companySettings = new CompanySettings(region, industry);
-    await new CompanySettingsHelper().SetCompanySettings(companySettings);
-    await this.EstimatesHelper.CreateFirstEstimate(estimate);
-    await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
-    await this.SystemsPage.ClickAddNewSystemButton();
-    await browser.sleep(5000);
+  public async AddNewSystem(region: string, industry: string, estimate: Estimate, system: any) {
+    await this.AddSystemSanitaryVent(region, industry, estimate, system);
+    await this.SystemsPage.ClickAllItemListsDropdownEditorIcons(0);
+    await browser.sleep(1000);
   }
 
-  public async AddNewSystem(region: string, industry: string, estimate: Estimate, system: any) {
+  public async AddSystemSanitaryVent(region: string, industry: string, estimate: Estimate, system: any) {
+    await browser.sleep(2000);
     await this.EstimateSetupForNewSystem(region, industry, estimate);
+    await browser.sleep(2000);
     const countOfAllSystemsFound = await new SystemsPage().ReturnCountOfAllSystems();
+    await browser.sleep(2000);
     for (let i = 0; i < countOfAllSystemsFound; i++) {
       const systemNameFound = await new SystemsPage().ReturnSpecificSystemName(i);
       if (systemNameFound === system) {
@@ -35,9 +35,17 @@ export class SystemsHelper {
         break;
       }
     }
+    await browser.sleep(2000);
     await this.SystemsPage.ClickCreateNewSystemButton();
-    await browser.sleep(8000);
-    await this.SystemsPage.ClickAllItemListsDropdownEditorIcons(0);
-    await browser.sleep(5000);
+    await browser.sleep(2000);
+  }
+
+  public async EstimateSetupForNewSystem(region: string, industry: string, estimate: Estimate) {
+    const companySettings = new CompanySettings(region, industry);
+    await new CompanySettingsHelper().SetCompanySettings(companySettings);
+    await this.EstimatesHelper.CreateFirstEstimate(estimate);
+    await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
+    await this.SystemsPage.ClickAddNewSystemButton();
+    await browser.sleep(1000);
   }
 } // end SystemsHelper

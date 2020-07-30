@@ -159,6 +159,23 @@ describe('BreakpanelComponent', () => {
 
   });
 
+  it('ngOnDestroy()', ()=>{
+    // Arrange
+    const fixture = TestBed.createComponent(BreakpanelComponent);
+    const component = fixture.componentInstance;
+
+    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+      
+    // Act
+    component.ngOnDestroy();
+    fixture.detectChanges();
+      
+    // Assert
+    expect(breakSpy).toHaveBeenCalledWith(false);
+    expect(component.alive).toBeFalsy();
+  });
+
   it('should update component and emit with onValueChanged', () => {
     const fixture = TestBed.createComponent(BreakpanelComponent);
     const component = fixture.componentInstance;
