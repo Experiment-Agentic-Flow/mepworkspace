@@ -1,5 +1,7 @@
 import { by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../../common/handlers/event-handler';
+import * as DrawingBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
+import * as SystemBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/system-breakdown/system-breakdown.resources';
 
 export class BreakdownFactoringPage {
   constructor() {
@@ -8,13 +10,21 @@ export class BreakdownFactoringPage {
 
   EventHandler: EventHandler;
 
+  // Closeout footer
+  TotalLaborFactorInCloseoutFooter = element.all(by.css('[class="closeout-footer-value"]')).get(1);
+  TotalLaborHoursInCloseoutFooter = element.all(by.css('[class="closeout-footer-value"]')).get(2);
+  UnfactoredLaborHoursInCloseoutFooter = element.all(by.css('[class="closeout-footer-value"]')).get(0);
+
   // Defining Breakdowns section
   AddABreakdownButton = element(by.id('btnAddBreakdown'));
   BreakdownDropdown = element(
     by.css('[class="dx-button-normal dx-button-mode-contained dx-widget dx-dropdowneditor-button"]')
   );
+  DrawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
+  SystemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
 
   // Drawing or System Breakdown section
+  DrawingBreakdownText = element(by.css('[class="drawing-breakdown"]')).element(by.tagName('h4'));
   DrawingOrSystemAdjHoursTextbox = element
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
@@ -35,10 +45,15 @@ export class BreakdownFactoringPage {
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
     .element(by.css('[aria-colindex="1"]'));
+  SystemBreakdownText = element(by.css('[class="system-breakdown"]')).element(by.tagName('h4'));
   TotalDrawingOrSystemHoursTextbox = element
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
     .element(by.css('[aria-colindex="6"]'));
+
+  // Footer
+  ProjectTotalInFooter = element.all(by.css('[class="total-value"]')).get(1);
+  TotalLaborHoursInFooter = element.all(by.css('[class="total-value"]')).get(0);
 
   // Global Factor section
   GlobalAdjHoursTextbox = element(by.css('[data-test-field="globalAdjHoursDisplay"]'));
@@ -82,6 +97,14 @@ export class BreakdownFactoringPage {
     return await this.EventHandler.GetElementText(this.GlobalInitialHoursTextbox);
   }
 
+  public async ReturnDrawingOrSystemBreakdownTextValue(drawingOrSystemBreakdownText) {
+    if (drawingOrSystemBreakdownText === DrawingBreakdownResources.DrawingBreakdownText) {
+      return await this.EventHandler.GetElementText(this.DrawingBreakdownText);
+    } else if (drawingOrSystemBreakdownText === SystemBreakdownResources.SystemBreakdownText) {
+      return await this.EventHandler.GetElementText(this.SystemBreakdownText);
+    }
+  }
+
   public async ReturnTotalDrawingOrSystemHoursTextboxValue() {
     return await this.EventHandler.GetElementText(this.TotalDrawingOrSystemHoursTextbox);
   }
@@ -90,17 +113,26 @@ export class BreakdownFactoringPage {
     return await this.EventHandler.GetElementText(this.TotalGlobalHoursTextbox);
   }
 
+  public async ReturnTotalLaborFactorInCloseoutFooterValue() {
+    return await this.EventHandler.GetElementText(this.TotalLaborFactorInCloseoutFooter);
+  }
+
+  public async ReturnTotalLaborHoursInCloseoutFooterValue() {
+    return await this.EventHandler.GetElementText(this.TotalLaborHoursInCloseoutFooter);
+  }
+
+  public async ReturnUnfactoredLaborHoursInCloseoutFooterValue() {
+    return await this.EventHandler.GetElementText(this.UnfactoredLaborHoursInCloseoutFooter);
+  }
+
   public async SelectDrawingFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
-    await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
-    await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
-    await this.EventHandler.SendKeys(protractor.Key.TAB);
+    await this.EventHandler.Click(this.DrawingBreakdown);
   }
 
   public async SelectSystemFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
-    await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
-    await this.EventHandler.SendKeys(protractor.Key.TAB);
+    await this.EventHandler.Click(this.SystemBreakdown);
   }
 
   public async UpdateValueInDrawingOrSystemFactorTextbox(value) {

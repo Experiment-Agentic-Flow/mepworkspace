@@ -31,7 +31,7 @@ describe('Confirm Delete Current View modal validations', () => {
   });
 
   afterAll(async () => {
-    await estimateGridPage.clickDeleteCurrentViewModalCancelButton();
+    await estimateGridPage.clickViewModalCancelButton();
     await deleteAllUserDefinedViewsUtil.deleteAllUserDefinedViews();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
