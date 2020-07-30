@@ -10,7 +10,13 @@ import {
   NewRunUpdated,
   CollapseTicksheetPanel,
   UniqueLuckinsTakeoffItemsLoaded,
-  NewLuckinsTakeoffItemAdded
+  NewLuckinsTakeoffItemAdded,
+  ResetCustomSize,
+  TakeoffSetCustomSize,
+  UpdateNewRunSize,
+  DeleteTakeoff,
+  EndNewRun,
+  SaveTakeoff
 } from './takeoff.actions';
 import { takeoffReducer } from './takeoff.reducer';
 import { TakeoffViewModel, TakeoffDataModel, AuditTrailRecord, TakeoffState, TakeoffView, initialTakeoffState, CanvasCommand,
@@ -110,7 +116,8 @@ describe('Takeoff Reducer', () => {
       runActive: false,
       runValid: false,
       isTicksheetCollapsed: false,
-      uniqueLuckinsTakeoffItems: []
+      uniqueLuckinsTakeoffItems: [],
+      customSize :null
     });
   });
 
@@ -407,6 +414,69 @@ describe('Takeoff Reducer', () => {
         expect(result.isTicksheetCollapsed).toBe(payload);
       })
     });
+
+
+    it('should clear the new takeoff customSize object when  new custom size it was used', () => {
+      const clearAction = new ResetCustomSize();
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      expect(newResult.customSize).toBeNull();
+    });
+
+
+    it('should set  takeoffDeleting  on true  when delete the takeoff', () => {
+      const clearAction = new DeleteTakeoff(null);
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      expect(newResult.takeoffDeleting).toBeTruthy(true);
+    });
+
+    it('should set  takeoffSaving  on true  when  the item is saved', () => {
+      const clearAction = new EndNewRun(true, null);
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      expect(newResult.takeoffSaving).toBeTruthy(true);
+    });
+
+    it('should set  takeoffSaving  on true  when the   save takeoff item is started', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const clearAction = new SaveTakeoff(newTakeoff, 1);
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      expect(newResult.takeoffSaving).toBeTruthy(true);
+    });
+
+
+    it('should add customSize object when custom size is added', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload.unitPrice = 12;
+
+      expect(newState.newRun).toBeTruthy(true);
+      expect(newState.newRun.secondaryPayload.quantity).toBe(0);
+
+      const size = "1";
+      const updateAction = new TakeoffSetCustomSize(size);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.customSize.customSize).toBe(size);
+      expect(newResult.customSize.isCustomSizeCreated).toBe(true);
+    });
+
+    it('should update newRun secondaryPayload sizeId when a custom size  is added', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload.unitPrice = 12;
+
+      expect(newState.newRun).toBeTruthy(true);
+      expect(newState.newRun.secondaryPayload.quantity).toBe(0);
+
+      const size = "1";
+      const updateAction = new UpdateNewRunSize(size);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.newRun.secondaryPayload.sizeId).toBe(size);
+    });
+
+
   });
 
   describe('unknown action', () => {

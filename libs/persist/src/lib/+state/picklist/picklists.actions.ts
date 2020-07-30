@@ -207,7 +207,7 @@ export class ItemCustomSize implements Action {
 
 export class CustomSizeAdded implements Action {
   readonly type = PicklistsActionTypes.CustomSizeAdded;
-  constructor(public sizes: string[], public itemId: string) {}
+  constructor(public sizes: string[], public itemId: string, public sizeId :string) {}
 }
 
 export class CustomSizeError implements Action {

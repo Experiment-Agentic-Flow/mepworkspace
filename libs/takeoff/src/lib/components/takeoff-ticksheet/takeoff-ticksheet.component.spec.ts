@@ -245,6 +245,9 @@ describe('TakeoffTicksheetComponent', () => {
       get uniqueLuckinsTakeoffItems$() {
         return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
       },
+      get  customSizeCreated$() {
+        return of(<any>{ isCustomSizeCreated: false, customSize:'1'});
+      },
       loadUniqueLuckinsTakeoffItems() { },
       addUniqueLuckinsTakeoffItem() { },
     };
@@ -2274,7 +2277,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
-  
+
       expect(result).toEqual("other");
     });
 
@@ -2285,10 +2288,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockRowData = {type:"count"};
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
-  
+
       expect(result).toEqual("E");
     });
 
@@ -2299,10 +2302,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockRowData = {type:"length"};
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
-  
+
       expect(result).toEqual("Ft");
     });
 
@@ -2314,10 +2317,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockRowData = {};
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
-  
+
       expect(result).toEqual("");
     });
 
@@ -2824,7 +2827,7 @@ describe('TakeoffTicksheetComponent', () => {
       translocoService.translateObject = () => <any>'customized-text';
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      
+
       // Act
       fixture.detectChanges();
 
@@ -2839,7 +2842,7 @@ describe('TakeoffTicksheetComponent', () => {
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
       const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setItemEntryId = jasmine.createSpy('setItemEntryId'); 
+      contentDataService.setItemEntryId = jasmine.createSpy('setItemEntryId');
 
       const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
       const addSubject = new Subject();
@@ -2861,12 +2864,12 @@ describe('TakeoffTicksheetComponent', () => {
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
       const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus'); 
+      contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus');
 
       const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      
+
       const createNewSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
+      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable());
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
@@ -2883,12 +2886,12 @@ describe('TakeoffTicksheetComponent', () => {
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
       const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus'); 
+      contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
 
       const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      
+
       const createNewSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
+      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable());
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
@@ -2913,7 +2916,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       // Assert
       const expectedOptions  = new ContentSearchOptions();
-      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
+      expectedOptions.actions.addSearchItem.text =undefined;
       expectedOptions.actions.createNewItem.isVisible = true;
       expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
     });
@@ -2935,7 +2938,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       // Assert
       const expectedOptions  = new ContentSearchOptions();
-      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
+      expectedOptions.actions.addSearchItem.text = undefined;
       expectedOptions.actions.createNewItem.isVisible = false;
       expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
     });
