@@ -22,7 +22,11 @@ export class SystemManagerShellComponent implements OnInit {
 
   ngOnInit() {}
 
-  deleteWarningConfirmation() {
+  /**
+   * Method called when the delete warning window is closed
+   * @param confirmation
+   */
+  deleteWarningConfirmation(confirmation: boolean) {
     this.isWarningVisible = false;
   }
 }
