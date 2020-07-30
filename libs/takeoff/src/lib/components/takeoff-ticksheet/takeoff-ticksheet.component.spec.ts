@@ -2,22 +2,18 @@ import { async, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { By, DomSanitizer } from '@angular/platform-browser';
-import { PersistConfigService, TicksheetService, PicklistsFacade, LicenseFacade } from '@hcworkspace/persist';
+import { By } from '@angular/platform-browser';
+import { PicklistsFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
-import { of, EMPTY, Subject, ReplaySubject } from 'rxjs';
+import { ContentDataService, ContentDataFacade, SearchItemComponent } from '@hcworkspace/content-data';
+import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent } from '@hcworkspace/drawings';
-import { DataPersistence } from '@nrwl/nx';
+import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, DrawingScaleComponent } from '@hcworkspace/drawings';
 import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { Component, Input, Directive } from '@angular/core';
-import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { hot } from '@nrwl/nx/testing';
-import { ToolsService } from '@hcworkspace/canvas';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -34,112 +30,15 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
-import { ContentSearchService, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
-import { LuckinsProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-
-@Directive({ selector: '[mepBusy]' })
-class MepBusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
-  @Input() mepBusyPosition;
-}
-
-@Component({ selector: 'mep-job-item', template: '' })
-class MepJobItemTestDoubleComponent {
-  @Input() jobItem;
-  @Input() sizeLov;
-  @Input() currencySymbol$;
-}
-
-@Component({ selector: 'mep-new-size', template: '' })
-class MepNewSizeTestDoubleComponent {
-  @Input() sizeData;
-  @Input() sizeLov;
-  @Input() currencySymbol$;
-}
-
-@Component({ selector: 'mep-search-item', template: '' })
-class MepSearchItemTestDoubleComponent { }
-
-@Component({ selector: 'mep-content-search', template: '' })
-class MepContentSearchTestDoubleComponent { }
-
-@Component({ selector: 'mep-takeoffinstruct', template: '' })
-class MepTakeoffInstructTestDoubleComponent { }
-
-@Component({ selector: 'mep-drawing-scale', template: '' })
-class MepDrawingScaleTestDoubleComponent {
-  @Input() activeDrawing;
-  @Input() showInstructions;
-  @Input() calculatedScale;
-}
-
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'ng-select', template: '' })
-class NgSelectTestDoubleComponent {
-  @Input() items;
-  @Input() addTag;
-  @Input() searchFn;
-  @Input() placeholder;
-  @Input() clearable;
-}
-class TickSheetStub {
-  getMockItems() {
-    return null;
-  }
-  getMockSizes() {
-    return null;
-  }
-  getConfiguredMaterials(id) {
-    return null;
-  }
-}
-
-class SanitizerStub { }
-
-class ToolsStub {
-  buildSimpleCommand() { }
-  buildAddTakeoffCommand() {
-    return { commandArgs: { takeoffId: 'takeoffId' } };
-  }
-  newGuid() { }
-}
-
-let contentDataFacade: ContentDataFacade;
-contentDataFacade = <any>{
-  get loaded$() {
-    return;
-  },
-  get allContentData$() {
-    return of([]);
-  },
-  get selectedContentData$() {
-    return;
-  },
-  get selectedContentId$() {
-    return;
-  },
-  get gridColumns$() {
-    return;
-  },
-  get itemDetails$() {
-    return;
-  },
-  get luckinsItemPrice$() {
-    return of();
-  },
-  loadAll() { },
-  selectRowItem: function () { },
-  onAddNewBDItem() { },
-  loadGridColumns() { },
-  clearContentData() { },
-  setIsSearchingStatus() { },
-  fetchPriceForLuckinsItems() { },
-  unloadPricing() { }
-};
+import { CreateCustomItemService } from '../../services/create-custom-item.service';
+import { ContentSearchDialogComponent } from '../content-search-dialog/content-search-dialog.component';
+import { JobItemComponent } from '../job-item/job-item.component';
+import { NewSizeComponent } from '../new-size/new-size.component';
+import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { BusyDirective } from '@hcworkspace/utils-common';
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [
@@ -194,23 +93,47 @@ describe('TakeoffTicksheetComponent', () => {
   }
 
   beforeEach(async(() => {
-    let estimatesStub: EstimatesFacade;
-    let drawingsFacadeStub: DrawingsFacade;
-    let logsFacadeStub: LogsFacade;
-    let takeoffServiceStub: TakeoffService;
-    let contentDataServiceStub: ContentDataService;
 
-    const store: Store<any> = <any>{
-      select: () => { }
+    const contentDataFacadeStub = <any>{
+      tsiItemCode$: EMPTY,
+      fittingId$: EMPTY,
+
+      get loaded$() {
+        return EMPTY;
+      },
+      get allContentData$() {
+        return of([]);
+      },
+      get selectedContentData$() {
+        return EMPTY;
+      },
+      get selectedContentId$() {
+        return EMPTY;
+      },
+      get gridColumns$() {
+        return EMPTY;
+      },
+      get itemDetails$() {
+        return EMPTY;
+      },
+      get luckinsItemPrice$() {
+        return EMPTY;
+      },
+      loadAll() { },
+      selectRowItem: function () { },
+      loadGridColumns() { },
+      clearContentData() { },
+      fetchPriceForLuckinsItems() { },
+      unloadPricing() { }
     };
 
-    estimatesStub = <any>{
+    const estimatesStub = <any>{
       selectedEstimates$: of(['123']),
       selectedEstimateId$: of('1234'),
       selectedEstimateLabor$: of('Trimble Labor')
     };
 
-    drawingsFacadeStub = <any>{
+    const drawingsFacadeStub = <any>{
       activeDrawingScale$: of(),
       selectedDrawing$: of(),
       allDrawings$: of(),
@@ -249,23 +172,23 @@ describe('TakeoffTicksheetComponent', () => {
       addUniqueLuckinsTakeoffItem() { },
     };
 
-    logsFacadeStub = <any>{
+    const logsFacadeStub = <any>{
       saveLog() { }
     };
 
-    takeoffServiceStub = <any>{
+    const takeoffServiceStub = <any>{
       getAllTakeoffRecordsByDrawingId: () => of([]),
       getAllTakeoffByDrawingId: () => of([])
     };
 
-    contentDataServiceStub = <any>{
+    const contentDataServiceStub = <any>{
       searchItemProvided: () => { },
       setSearchItemStatus: () => { },
       setItemEntryId: () => { },
       showGridSpinner: () => { },
-      fittingId$: of('123'),
-      tsiItemCode$: of(),
-      get searchItemStatus$() {
+      fittingId$: EMPTY,
+      tsiItemCode$: EMPTY,
+      get searchItemStatus$() { 
         return of(false);
       },
       setIsSearchingStatus() { },
@@ -335,10 +258,15 @@ describe('TakeoffTicksheetComponent', () => {
         get searchItemAdded$() { return EMPTY },
       },
       addContentProvider() {},
-      setContentSearchOptions() {}
+      options: { 
+        actions: { 
+          addSearchItem: {},
+          createNewItem: {},
+        } 
+      }
     };
 
-    const mockProviderConfigStub = {};
+    const createCustomItemServiceStub = {};
 
     TestBed.configureTestingModule({
       imports: [
@@ -350,27 +278,21 @@ describe('TakeoffTicksheetComponent', () => {
         TranslocoLocaleModule.init()
       ],
       declarations: [
+        TakeoffTicksheetComponent,
         MockComponent(DrawingSelectComponent),
         MockComponent(AddTakeoffComponent),
-        TakeoffTicksheetComponent,
-        MepSearchItemTestDoubleComponent,
-        MepContentSearchTestDoubleComponent,
-        NgSelectTestDoubleComponent,
-        MepTakeoffInstructTestDoubleComponent,
-        MepDrawingScaleTestDoubleComponent,
-        MepJobItemTestDoubleComponent,
-        MepNewSizeTestDoubleComponent,
-        MepBusyStubDirective
+        MockComponent(SearchItemComponent),
+        MockComponent(NgSelectComponent),
+        MockComponent(TakeoffInstructComponent),
+        MockComponent(DrawingScaleComponent),
+        MockComponent(JobItemComponent),
+        MockComponent(NewSizeComponent),
+        MockDirective(BusyDirective),
+        MockComponent(ContentSearchDialogComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Store, useFactory: () => store },
-        DataPersistence,
-        { provide: PersistConfigService, useValue: {} },
-        { provide: TicksheetService, useClass: TickSheetStub },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
-        { provide: DomSanitizer, useClass: SanitizerStub },
-        { provide: ToolsService, useClass: ToolsStub },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
@@ -379,14 +301,12 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
         { provide: TakeoffService, useValue: takeoffServiceStub },
-        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub },
         { provide: StateService, useFactory: () => ticksheetStateServiceStub },
-        { provide: MepFeatureConfigService, useValue: {} },
-        { provide: LicenseFacade, useValue: <any>{} },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: CreateCustomItemService, useFactory: () => createCustomItemServiceStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-        { provide: MockContentProviderConfig, useFactory: () => mockProviderConfigStub },
-        { provide: LuckinsProviderConfig, useFactory: () => ({}) },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub}
+        
       ]
     }).compileComponents();
   }));
@@ -532,29 +452,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.drawingSelectedEvent.emit).toHaveBeenCalled();
   });
 
-  it('createCustomItem should make search visible', () => {
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-    fixture.detectChanges();
-
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    service.searchItemStatus$ = of(true);
-
-    const searchItemSpy = spyOn(service, 'searchItemProvided');
-    const setItemSpy = spyOn(service, 'setSearchItemStatus');
-
-    component.createCustomItem('itemName', 'picklistId');
-
-    expect(searchItemSpy).toHaveBeenCalled();
-    expect(setItemSpy).toHaveBeenCalled();
-    expect(component.isSearchVisible$).toBeDefined();
-
-    let isVisible = false;
-    component.isSearchVisible$.subscribe(data => (isVisible = data));
-    expect(isVisible).toBeTruthy();
-  });
-
   it('should select all input with focusInAction', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -649,8 +546,8 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
 
       let takeoffInstructionsStub = testFixture.debugElement
-        .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-        .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+        .queryAll(By.directive(TakeoffInstructComponent))
+        .map(e => e.injector.get(TakeoffInstructComponent))[0];
 
       expect(takeoffInstructionsStub).toBeUndefined();
 
@@ -658,8 +555,8 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.detectChanges();
 
       takeoffInstructionsStub = testFixture.debugElement
-        .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-        .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+        .queryAll(By.directive(TakeoffInstructComponent))
+        .map(e => e.injector.get(TakeoffInstructComponent))[0];
 
       expect(takeoffInstructionsStub).toBeDefined();
     });
@@ -674,8 +571,8 @@ describe('TakeoffTicksheetComponent', () => {
       await testFixture.whenStable();
 
       const takeoffInstructionsStub = testFixture.debugElement
-        .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-        .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+        .queryAll(By.directive(TakeoffInstructComponent))
+        .map(e => e.injector.get(TakeoffInstructComponent))[0];
 
       expect(takeoffInstructionsStub).toBeUndefined();
     });
@@ -692,8 +589,8 @@ describe('TakeoffTicksheetComponent', () => {
       await testFixture.whenStable();
 
       const takeoffInstructionsStub = testFixture.debugElement
-        .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-        .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+        .queryAll(By.directive(TakeoffInstructComponent))
+        .map(e => e.injector.get(TakeoffInstructComponent))[0];
 
       expect(takeoffInstructionsStub).toBeUndefined();
     });
@@ -725,8 +622,8 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.detectChanges();
 
       const scaleInstructions = testFixture.debugElement
-        .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
-        .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+        .queryAll(By.directive(DrawingScaleComponent))
+        .map(e => e.injector.get(DrawingScaleComponent))[0];
 
       expect(scaleInstructions).toBeDefined();
     });
@@ -746,8 +643,8 @@ describe('TakeoffTicksheetComponent', () => {
       await testFixture.whenStable();
 
       const scaleInstructions = testFixture.debugElement
-        .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
-        .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+        .queryAll(By.directive(DrawingScaleComponent))
+        .map(e => e.injector.get(DrawingScaleComponent))[0];
 
       expect(scaleInstructions).toBeUndefined();
     });
@@ -767,8 +664,8 @@ describe('TakeoffTicksheetComponent', () => {
       await testFixture.whenStable();
 
       const scaleInstructions = testFixture.debugElement
-        .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
-        .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+        .queryAll(By.directive(DrawingScaleComponent))
+        .map(e => e.injector.get(DrawingScaleComponent))[0];
 
       expect(scaleInstructions).toBeUndefined();
     });
@@ -928,8 +825,8 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.detectChanges();
 
       const scaleInstructions = testFixture.debugElement
-        .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
-        .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+        .queryAll(By.directive(DrawingScaleComponent))
+        .map(e => e.injector.get(DrawingScaleComponent))[0];
 
       expect(scaleInstructions).toBeUndefined();
     });
@@ -1158,9 +1055,9 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123' });
 
-    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const contentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(of(null));
-    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
+    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1181,7 +1078,7 @@ describe('TakeoffTicksheetComponent', () => {
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '1235', catalog: Catalog.Luckins });
 
-    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const contentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(
       of(<any>{
         price: {
@@ -1192,7 +1089,7 @@ describe('TakeoffTicksheetComponent', () => {
         }
       })
     );
-    const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
+    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
@@ -1402,17 +1299,17 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spyUpdateRun).toHaveBeenCalled();
     });
 
-    it('should call createCustomItem and not update the newTakeoff object if addNewTakeoffItemChanged is executed with a create custom item request', () => {
-      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
-      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-      subject.enableOST = true;
-      subject.selectedPicklistId = 'picklistId';
-      subject.ngOnInit();
-      const spyCreateCustomItem = spyOn(subject, 'createCustomItem');
+    // it('should call createCustomItem and not update the newTakeoff object if addNewTakeoffItemChanged is executed with a create custom item request', () => {
+    //   const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+    //   subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+    //   subject.enableOST = true;
+    //   subject.selectedPicklistId = 'picklistId';
+    //   subject.ngOnInit();
+    //   const spyCreateCustomItem = spyOn(subject, 'createCustomItem');
 
-      subject.addNewTakeoffItemChanged({ name: 'customItem' });
-      expect(spyCreateCustomItem).toHaveBeenCalled();
-    });
+    //   subject.addNewTakeoffItemChanged({ name: 'customItem' });
+    //   expect(spyCreateCustomItem).toHaveBeenCalled();
+    // });
 
     it('should update the newTakeoff if addNewTakeoffSizeChanged is executed', () => {
       const picklistsFacade = TestBed.get(PicklistsFacade);
@@ -1639,42 +1536,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.saveData).not.toHaveBeenCalled();
   });
 
-  it('createCustomItem should call setNoDataGridText with specific Luckins text for UK/CH users', () => {
-    const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isEUContent$ = of(true);
-
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-    fixture.detectChanges();
-
-    const service: ContentDataService = TestBed.get(ContentDataService);
-
-    const setNoDataTextSpy = spyOn(service, 'setNoDataGridText');
-
-    component.createCustomItem('', 'picklistId');
-
-    expect(setNoDataTextSpy).toHaveBeenCalledWith('Use keywords to search the LUCKINSlive database');
-  });
-
-  it('createCustomItem should call setNoDataGridText with specific Truest text for US users', () => {
-    const ticksheetStateService: StateService = TestBed.get(StateService);
-    ticksheetStateService.isEUContent$ = of(false);
-
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-    fixture.detectChanges();
-
-    const service: ContentDataService = TestBed.get(ContentDataService);
-
-    const setNoDataTextSpy = spyOn(service, 'setNoDataGridText');
-
-    component.createCustomItem('', 'picklistId');
-
-    expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
-  });
-
   it('should call takeoffFacade.updateRun on addNewTakeoffItemChanged with specified options', () => {
     const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
     subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
@@ -1729,26 +1590,6 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(searchSpy).toHaveBeenCalled();
-  });
-
-  it('addNewCreateCustomItem() should call createCustomItem()', () => {
-    // Arrange
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-    const customItemStub = {
-      itemName: 'aaa',
-      picklistId: 'bbb'
-    };
-    const createSpy = spyOn(component, 'createCustomItem');
-    component.autoAssignedSize = '';
-
-    // Act
-    component.addNewCreateCustomItem(customItemStub);
-
-    // Assert
-    expect(createSpy).toHaveBeenCalled();
-    expect(component.autoAssignedSize).toBeTruthy();
   });
 
   describe('canEdit()', () => {
@@ -2261,7 +2102,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(deleteSpy).toHaveBeenCalled();
   });
 
-
   describe('getPricePerValue()', () => {
 
     it('should return a value if CH||UK and Mechanical||Electrical', () => {
@@ -2697,247 +2537,268 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('Content Search', () => {
-    it('should display the new content search when the feature flag is enabled', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-      fixture.detectChanges();
+    describe('Exsting Search', () => {
+      it('should customize the text displayed when there are no search results for UK/CH users', () => {
+        const ticksheetStateService: StateService = TestBed.get(StateService);
+        ticksheetStateService.isEUContent$ = of(true);
+    
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+        fixture.detectChanges();
+    
+        const contentDataService: ContentDataService = TestBed.get(ContentDataService);
+        const setNoDataTextSpy = spyOn(contentDataService, 'setNoDataGridText');
+    
+        const addTakeoffComponent = fixture.debugElement.query(By.css('#addTakeoffTicksheet')).injector.get(AddTakeoffComponent);
+        addTakeoffComponent.onCreateCustomItem.emit({});
+        fixture.detectChanges();
+    
+        expect(setNoDataTextSpy).toHaveBeenCalledWith('Use keywords to search the LUCKINSlive database');
+      });
+    
+      it('should customize the text displayed when there are no search results for US users', () => {
+        const ticksheetStateService: StateService = TestBed.get(StateService);
+        ticksheetStateService.isEUContent$ = of(false);
+    
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+        fixture.detectChanges();
+    
+        const contentDataService: ContentDataService = TestBed.get(ContentDataService);
+        const setNoDataTextSpy = spyOn(contentDataService, 'setNoDataGridText');
+  
+        const addTakeoffComponent = fixture.debugElement.query(By.css('#addTakeoffTicksheet')).injector.get(AddTakeoffComponent);
+        addTakeoffComponent.onCreateCustomItem.emit({});
+        fixture.detectChanges();
+    
+        expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
+      });
+  
+      it('should display the existing dialog when the feature flag is disabled for ticksheet', () => {
+        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
+        contentDataService.fittingId$ = EMPTY;
+        const showSearchSource = new BehaviorSubject(false);
+        contentDataService.searchItemStatus$ = showSearchSource.asObservable();
+        contentDataService.setSearchItemStatus = (showSearch) => { showSearchSource.next(showSearch); }
+  
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
+  
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+        fixture.detectChanges();
+  
+        // Act
+        const addTakeoffComponent = fixture.debugElement.query(By.css('#addTakeoffTicksheet')).injector.get(AddTakeoffComponent);
+        addTakeoffComponent.onCreateCustomItem.emit({});
+        fixture.detectChanges();
+        
+        // Assert
+        const newSearchPopup = fixture.debugElement.query(By.css('#contentSearchExistingModal')).injector.get(DxPopupTestDoubleComponent);
+        expect(newSearchPopup.visible).toBeTruthy();
+      });
+  
+      it('should display the existing dialog when the feature flag is disabled for graphical takeoff', () => {
+        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
+        contentDataService.fittingId$ = EMPTY;
+        const showSearchSource = new BehaviorSubject(false);
+        contentDataService.searchItemStatus$ = showSearchSource.asObservable();
+        contentDataService.setSearchItemStatus = (showSearch) => { showSearchSource.next(showSearch); }
+  
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
+  
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+        fixture.componentInstance.enableOST = true;
+        fixture.detectChanges();
+  
+        // Act
+        const addTakeoffComponent = fixture.debugElement.query(By.css('#addTakeoffGraphical')).injector.get(AddTakeoffComponent);
+        addTakeoffComponent.onCreateCustomItem.emit({});
+        fixture.detectChanges();
+        
+        // Assert
+        const newSearchPopup = fixture.debugElement.query(By.css('#contentSearchExistingModal')).injector.get(DxPopupTestDoubleComponent);
+        expect(newSearchPopup.visible).toBeTruthy();
+      });
 
-      const newSearchPopup = fixture.debugElement.nativeElement.querySelector('#contentSearchNewModal');
-      expect(newSearchPopup).toBeTruthy();
+      it('should add the item to the picklist when the user adds a building data item from content search', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+  
+        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const itemAddedSource = new Subject<string>();
+        contentDataService.fittingId$ = itemAddedSource.asObservable();
+        
+        const createItemService = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
+        createItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
+        
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.detectChanges();
+  
+        // Act
+        itemAddedSource.next('building-data-fitting-id');
+  
+        // Assert
+        expect(createItemService.createCustomItemFromCatalog).toHaveBeenCalledWith('building-data-fitting-id');
+      });
+
+      it('should add the item to the picklist when the user adds a Luckins item from content search', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+  
+        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const itemAddedSource = new Subject<string>();
+        contentDataService.tsiItemCode$ = itemAddedSource.asObservable();
+        
+        const createItemService = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
+        createItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
+        
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.detectChanges();
+  
+        // Act
+        itemAddedSource.next('luckings-fitting-id');
+  
+        // Assert
+        expect(createItemService.createCustomItemFromCatalog).toHaveBeenCalledWith('luckings-fitting-id');
+      });
+
+      it('should close the search dialog when the user adds an item from content search', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+  
+        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const fittingIdSource = new Subject<string>();
+        contentDataService.fittingId$ = fittingIdSource.asObservable();
+        contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
+        
+        const createItemService = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
+        createItemService.createCustomItemFromCatalog = ()=> {};
+        
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.detectChanges();
+  
+        // Act
+        fittingIdSource.next('fitting-id');
+  
+        // Assert
+        expect(contentDataService.setSearchItemStatus).toHaveBeenCalledWith(false);
+      });
+
+      it('should display catalogueNumber column when isEUContent is true', () => {
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.isCHLicense$ = of(true);
+    
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+        component.ngAfterViewInit();
+    
+        expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('catalogueNumber', 'visible', true);
+      });
+
+      it('should be pre-configured to search for the specified item', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
+        
+        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        contentDataService.searchItemProvided = jasmine.createSpy('searchItemProvided'); 
+        
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.detectChanges();
+        
+        // Act
+        const addTakeoff = fixture.debugElement.query(By.directive(AddTakeoffComponent)).injector.get(AddTakeoffComponent);
+        addTakeoff.onCreateCustomItem.emit({ itemName: 'custom-item-name'});
+
+        // Assert
+        expect(contentDataService.searchItemProvided).toHaveBeenCalledWith('custom-item-name');
+      });
     });
 
-    it('should display the existing content search when the feature flag is disabled', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
+    describe('New Search', () => {
+      it('should display the content search dialog when the feature flag is enabled for ticksheet', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+  
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+        fixture.detectChanges();
+  
+        // Act
+        const addTakeoffComponent = fixture.debugElement.query(By.css('#addTakeoffTicksheet')).injector.get(AddTakeoffComponent);
+        addTakeoffComponent.onCreateCustomItem.emit({});
+        fixture.detectChanges();
+        
+        // Assert
+        const searchDialog = fixture.debugElement.query(By.directive(ContentSearchDialogComponent)).injector.get(ContentSearchDialogComponent);
+        expect(searchDialog.visible).toBeTruthy();
+      });
+  
+      it('should display the content search dialog when the feature flag is enabled for graphical takeoff', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+  
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
+        fixture.componentInstance.enableOST = true;
+        fixture.detectChanges();
+  
+        // Act
+        const addTakeoffComponent = fixture.debugElement.query(By.css('#addTakeoffGraphical')).injector.get(AddTakeoffComponent);
+        addTakeoffComponent.onCreateCustomItem.emit({});
+        fixture.detectChanges();
+        
+        // Assert
+        const searchDialog = fixture.debugElement.query(By.directive(ContentSearchDialogComponent)).injector.get(ContentSearchDialogComponent);
+        expect(searchDialog.visible).toBeTruthy();
+      });
 
-      // Act
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-      fixture.detectChanges();
+      it('should be pre-configured to search for the specified item', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+        ticksheetStateService.isUkLicense$ = of(true);
+  
+        const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+        contentSearchService.options.searchTerm = '';
+        
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.detectChanges();
+        
+        // Act
+        const addTakeoff = fixture.debugElement.query(By.directive(AddTakeoffComponent)).injector.get(AddTakeoffComponent);
+        addTakeoff.onCreateCustomItem.emit({ itemName: 'custom-item-name'});
 
-      // Assert
-      const existingSearchPopup = fixture.debugElement.nativeElement.querySelector('#contentSearchExistingModal');
-      expect(existingSearchPopup).toBeTruthy();
-    });
+        // Assert
+        expect(contentSearchService.options.searchTerm).toEqual('custom-item-name');
+      });
 
-    it('should NOT be configured to search any content when the feature flag is disabled', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
-
-      // Act
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-      fixture.detectChanges();
-
-      // Assert
-      expect(contentSearchService.addContentProvider).not.toHaveBeenCalled();
-    });
-
-    it('should be configured to search Mock content by default', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
-
-      const mockContentProviderConfig = TestBed.get(MockContentProviderConfig) as MockContentProviderConfig;
-
-      // Act
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-      fixture.detectChanges();
-
-      // Assert
-      expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(mockContentProviderConfig);
-    });
-
-    it('should be configured to search Luckins content when the user has a UK license', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-      ticksheetStateService.isUkLicense$ = of(true);
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
-
-      const luckinsProviderConfig = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-      fixture.detectChanges();
-
-      expect(contentSearchService.addContentProvider).toHaveBeenCalledWith(luckinsProviderConfig);
-    });
-
-    it('should set search item status false when click content search cancel button', () => {
-      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.isSearchVisible$ = of(true);
-      fixture.detectChanges();
-
-      const btnCancel = fixture.debugElement.query(By.css('#contentSearchNewModal')).query(By.css('#btnCancel'))
-        .nativeElement;
-      btnCancel.click();
-      fixture.detectChanges();
-
-      expect(contentDataService.setSearchItemStatus).toHaveBeenCalledWith(false);
-    });
-
-    it('should remove content search component when search visible is false', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.isSearchVisible$ = of(false);
-      fixture.detectChanges();
-
-      const popup = fixture.debugElement
-        .query(By.css('#contentSearchNewModal'))
-        .injector.get(DxPopupTestDoubleComponent);
-      expect(popup.visible).toBeFalsy();
-
-      const contentSearch = fixture.debugElement
-        .query(By.css('#contentSearchNewModal'))
-        .query(By.directive(MepContentSearchTestDoubleComponent));
-      expect(contentSearch).toBeNull();
-    });
-
-    it('should customize the the content search add button text for takeoff', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
-
-      const translocoService = TestBed.get(TranslocoService) as TranslocoService;
-      translocoService.translateObject = () => <any>'customized-text';
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      const expectedOptions  = new ContentSearchOptions();
-      expectedOptions.actions.addSearchItem.text = 'customized-text';
-      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
-    });
-
-    it('should add the item to the picklist when the user has added an item from content search', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setItemEntryId = jasmine.createSpy('setItemEntryId'); 
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      const addSubject = new Subject();
-
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addSubject.asObservable());
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.detectChanges();
-
-      // Act
-      addSubject.next({ id: '1'});
-
-      // Assert
-      expect(contentDataService.setItemEntryId).toHaveBeenCalledWith('1');
-    });
-
-    it('should display the create new item form when the create new action is emitted from content search', () => {
+      it('should display the create new item dialog when the create new action is emitted from content search', () => {
       const ticksheetStateService = TestBed.get(StateService) as StateService;
       ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
       const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
       contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus'); 
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
       
-      const createNewSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
-
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.detectChanges();
+      const searchDialog = fixture.debugElement.query(By.directive(ContentSearchDialogComponent)).injector.get(ContentSearchDialogComponent);
 
       // Act
-      createNewSubject.next({ });
+      searchDialog.createNewItemClick.emit();
 
       // Assert
       expect(contentDataService.setJobItemStatus).toHaveBeenCalledWith(true);
-    });
-
-    it('should close the content search screen when a new item is being created.', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus'); 
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      
-      const createNewSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.detectChanges();
-
-      // Act
-      createNewSubject.next({ });
-
-      // Assert
-      expect(contentDataService.setSearchItemStatus).toHaveBeenCalledWith(false);
-    });
-
-    it('should be configured to display the "Create New Item" button for a UK license', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-      ticksheetStateService.isUkLicense$ = of(true);
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
-      // Act
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.detectChanges();
-
-      // Assert
-      const expectedOptions  = new ContentSearchOptions();
-      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
-      expectedOptions.actions.createNewItem.isVisible = true;
-      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
-    });
-
-    /**
-     * The create new button will in future be enabled always, we can remove this test and the code to toggle based on region once
-     * the configuration aspect has been tested to work.
-     **/
-    it('should be configured to NOT display the "Create New Item" button for a non-UK license', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-      ticksheetStateService.isUkLicense$ = of(false);
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
-      // Act
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.detectChanges();
-
-      // Assert
-      const expectedOptions  = new ContentSearchOptions();
-      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
-      expectedOptions.actions.createNewItem.isVisible = false;
-      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
+      });
     });
   });
 
@@ -2965,18 +2826,5 @@ describe('TakeoffTicksheetComponent', () => {
     component.ngAfterViewInit();
 
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
-  });
-
-  it('should display catalogueNumber column when isEUContent is true', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCHLicense$ = of(true);
-
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-    component.ngAfterViewInit();
-
-    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('catalogueNumber', 'visible', true);
   });
 });

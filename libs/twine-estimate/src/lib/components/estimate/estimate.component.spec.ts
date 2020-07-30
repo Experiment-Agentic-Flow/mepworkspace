@@ -60,6 +60,7 @@ import { PanelToolbarComponent } from './panel-toolbar.component';
 import { EstimateInfoComponent } from './estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/work-breakdown-structures';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
+import { SharedEstimateService } from '../../services/shared-estimate.service';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -189,6 +190,11 @@ describe('EstimateComponent', () => {
       }
     };
 
+    const sharedEstimateServiceStub = <any>{
+      setEstimate(estimate) {},
+      setMepEstimate(mepEstimate) {}
+    }
+
     const costLibrariesFacadeStub = <any>{
       get allCostlibraries$() {
         return of([]);
@@ -278,7 +284,8 @@ describe('EstimateComponent', () => {
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
-        { provide: UnitsFacade, useFactory: () => unitsFacadeStub }
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+        { provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub}
       ]
     }).compileComponents();
   }));

@@ -54,6 +54,16 @@ describe('Breakdown Factoring', () => {
       await _breakdownFactoringValidation.InitialDrawingBreakdownValues();
     });
 
+    it('Switch Drawing to System', async () => {
+      await _breakdownFactoringHelper.SwitchDrawingToSystem(
+        CompanySettingsResources.UnitedStates,
+        CompanySettingsResources.Mechanical,
+        _estimate,
+        SystemsResources.SanitaryVent
+      );
+      await _breakdownFactoringValidation.InitialSystemBreakdownValues();
+    });
+
     it('Updated Drawing Values', async () => {
       await _breakdownFactoringHelper.UpdateDrawingBreakdown(
         CompanySettingsResources.UnitedStates,
@@ -109,6 +119,16 @@ describe('Breakdown Factoring', () => {
         SystemsResources.SanitaryVent
       );
       await _breakdownFactoringValidation.InitialSystemBreakdownValues();
+    });
+
+    it('Switch System to Drawing', async () => {
+      await _breakdownFactoringHelper.SwitchSystemToDrawing(
+        CompanySettingsResources.UnitedStates,
+        CompanySettingsResources.Mechanical,
+        _estimate,
+        SystemsResources.SanitaryVent
+      );
+      await _breakdownFactoringValidation.InitialDrawingBreakdownValues();
     });
 
     it('Updated System Values', async () => {

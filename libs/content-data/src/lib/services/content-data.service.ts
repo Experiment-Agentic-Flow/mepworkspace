@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of, EMPTY, throwError } from 'rxjs';
+import { Observable, BehaviorSubject, of, EMPTY, throwError, Subject } from 'rxjs';
 import { switchMap, catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
@@ -30,7 +30,7 @@ export class ContentDataService {
   private searchItemSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   searchItemStatus$ = this.searchItemSource.asObservable();
 
-  private fittingIdSource: BehaviorSubject<string> = new BehaviorSubject(null);
+  private fittingIdSource: Subject<string> = new Subject();
   fittingId$ = this.fittingIdSource.asObservable();
 
   private showItemDetailsSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -48,7 +48,7 @@ export class ContentDataService {
   private noDataGridTextSource: BehaviorSubject<string> = new BehaviorSubject('');
   noDataGridText$ = this.noDataGridTextSource.asObservable();
 
-  private tsiItemCodeSource: BehaviorSubject<string> = new BehaviorSubject(null);
+  private tsiItemCodeSource: Subject<string> = new Subject();
   tsiItemCode$ = this.tsiItemCodeSource.asObservable();
 
   private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);

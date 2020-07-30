@@ -31,19 +31,23 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [
-
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
-    Closeout: './src/**/closeout/specs/*.e2e-spec.ts',
+    CloseoutGeneralExpenses: './src/**/closeout/general-expenses/specs/*.e2e-spec.ts',
+    CloseoutLaborDirectLaborAverageCrewRate: './src/**/closeout/**/average-crew-rate/specs/*.e2e-spec.ts',
+    CloseoutLaborDirectLaborCalculatedCrewRate: './src/**/closeout/**/calculated-crew-rate/specs/*.e2e-spec.ts',
+    CloseoutLaborIndirectLabor: './src/**/closeout/labor/indirect-labor/specs/*.e2e-spec.ts',
+    CloseoutRentalEquipment: './src/**/closeout/rental-equipment/specs/*.e2e-spec.ts',
+    CloseoutSubContractors: './src/**/closeout/sub-contractors/specs/*.e2e-spec.ts',
     Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
     EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
+    //ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
     MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
     PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
     ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
@@ -153,7 +157,7 @@ exports.config = {
       customerId: process.env.E2E_USER_CUSTOMER_ID,
       customerName: process.env.E2E_USER_CUSTOMER_NAME,
       customerName1: process.env.E2E_USER_CUSTOMER_NAME1,
-      browserLocale:process.env.E2E_BROWSER_LOCALE,
+      browserLocale: process.env.E2E_BROWSER_LOCALE,
       currencyLocale: process.env.E2E_CURRENCY_LOCALE,
       region: process.env.E2E_COMPANY_REGION,
       currency: process.env.E2E_CURRENCY,

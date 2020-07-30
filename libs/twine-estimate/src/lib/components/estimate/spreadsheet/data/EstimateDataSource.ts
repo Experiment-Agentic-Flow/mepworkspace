@@ -26,7 +26,7 @@ export class EstimateDataSourceParts {
     wbsLinks: Array<WbsLink>;
     costTypes: Array<CostType>;
     costCenters: Array<CostCenter>;
-    costItems: Array<CostItem>; 
+    costItems: Array<CostItem>;
 
     constructor()
     {
@@ -45,7 +45,7 @@ export class EstimateDataSourceParts {
 export class EstimateDataSource {
 
 
- 
+
     static connectCostsDictionary(estimate: Estimate, estimateItemOpt: EstimateItem | undefined, costCenterOpt: CostCenter | undefined, costsDictionary: object) {
         for (let costTypeCode in costsDictionary) {
             let costType = estimate.costTypes.firstOrDefault(ct => ct.code == costTypeCode);
@@ -56,9 +56,9 @@ export class EstimateDataSource {
                   if (estimateItemOpt) {
                       if ( ! estimateItemOpt.costItemsByCode)
                           estimateItemOpt.costItemsByCode = {};
-                      
+
                       estimateItemOpt.costItemsByCode[costType.code] = costItem;
-                      costItem.repairInconsistentCalculations(estimateItemOpt.takeoffQuantityAdjusted);                      
+                      costItem.repairInconsistentCalculations(estimateItemOpt.takeoffQuantityAdjusted);
                   }
                   //if (costCenterOpt)
                   //    costCenterOpt.costItems.add(costItem);
@@ -88,20 +88,20 @@ export class EstimateDataSource {
         //let itemsHaveChildWbsItemIds = false;
         //let itemsHaveChildCostCenters = false;
         //let costsPropertyName = "costs";
-        let costsPropertyName = "costsByCode";        
+        let costsPropertyName = "costsByCode";
         let costCentersPropertyName = "costCenters";
         //let wbsItemIdsPropertyName = "workBreakDownIds";
         let wbsItemIdsPropertyName = "wbsItemsByCode";
-        
+
 
         try {
-            
+
             parts.estimateItems.forEach((item) => estimate.estimateItems.add(item));
 
             // connect parents to children
             parts.estimateItems.forEach((item: EstimateItem) => {
                 estimate.connectEstimateItemToParents(item);
-                
+
                 // if (!itemsHaveChildCosts && item[costsPropertyName])
                 //     itemsHaveChildCosts = true;
                 // if (!itemsHaveChildWbsItemIds && item[wbsItemIdsPropertyName])
@@ -180,7 +180,7 @@ export class EstimateDataSource {
                     }
                 }
 
-                item.recalcGrandTotalAndUnitCost(false);                
+                item.recalcGrandTotalAndUnitCost(false);
             });
 
 
@@ -253,7 +253,7 @@ export class EstimateDataSource {
         let itemsHaveChildCosts = true;
         let itemsHaveChildWbsItemIds = true;
         let itemsHaveChildCostCenters = false;
- 
+
         try {
             // TODO: Fix null ref when switching language
             parts.estimateItems.forEach((item) => {
@@ -263,7 +263,7 @@ export class EstimateDataSource {
             // connect parents to children
             parts.estimateItems.forEach((item: EstimateItem) => {
                 estimate.connectEstimateItemToParents(item);
-                
+
             });
 
             timeEnd = Date.now();
@@ -272,7 +272,7 @@ export class EstimateDataSource {
             timeStart2 = timeEnd;
 
             EstimateDataSource.connectWbsParts(estimate, parts);
-            
+
             timeEnd = Date.now();
             secondsPassed = ((timeEnd - timeStart) / 1000);
             console.log("wired up wbsItems and wbsTypes in " + secondsPassed + " seconds.");
@@ -288,9 +288,9 @@ export class EstimateDataSource {
 
 
             parts.estimateItems.forEach((item: EstimateItem) => {
-                // TODO: transitional, if these are true dtos, this is false, will resove this 
+                // TODO: transitional, if these are true dtos, this is false, will resove this
                 if (item.costs && Object.keys(item.costs).length) {
-                    item.costItemsByCode = {};                        
+                    item.costItemsByCode = {};
                     // wire up correctly
                     Object.keys(item.costs).forEach(costTypeCode => {
                         let costType = parts.costTypes.firstOrDefault(ct => ct.code == costTypeCode);
@@ -299,7 +299,7 @@ export class EstimateDataSource {
                             costItem.fromDto(item.costs[costTypeCode]);
                             item.costItemsByCode[costTypeCode] = costItem;
                             costType.costItems.add(costItem);
-                            costItem.repairInconsistentCalculations(item.takeoffQuantityAdjusted);                            
+                            costItem.repairInconsistentCalculations(item.takeoffQuantityAdjusted);
                         }
                     });
 
@@ -314,11 +314,12 @@ export class EstimateDataSource {
                             }
                         }
                     });
-                } 
+                }
 
                 if (item.workBreakDownIds) {
                     item.loadFromWorkBreakDownIds();
-                    item.workBreakDownIds = undefined;
+                  // item.workBreakDownIds are needed to check whether the wbs is used in estimate items attribution or not.
+                  //  item.workBreakDownIds = undefined;
                 }
 
                 item.recalcGrandTotalAndUnitCost(false);
@@ -350,9 +351,13 @@ export class EstimateDataSource {
         // extract and add all the hierarchies
         allWbsTypes.forEach(wt => {
             if (!wt.parentWbsTypeId) {
+                if (wt.isOnline == undefined)
+                    wt.isOnline = false;
+
                 let wbsHierarchy = new WbsHierarchy(estimate.id, wt.id, wt.name, wt.code);
                 wbsHierarchy.wbsTypeClient = wt.wbsTypeClient;
-              
+                wbsHierarchy.isOnline = wt.isOnline;
+
                 // fix buggy records
                 if (wbsHierarchy.wbsTypeClient == WbsTypeClients.estimate && ! wbsHierarchy.isOnline)
                     wbsHierarchy.isOnline = true;
@@ -360,10 +365,10 @@ export class EstimateDataSource {
                 estimate.wbsHierarchies.add(wbsHierarchy);
             }
         });
- 
+
         // strip out all the hierachies
         allWbsTypes = allWbsTypes.filter(wt => wt.parentWbsTypeId != undefined);
-            
+
         // fix all the top level wbsTypes to not point at the "fake" parent
         allWbsTypes.forEach(wt => {
             if (estimate.wbsHierarchies.getById(wt.parentWbsTypeId)) {
@@ -378,6 +383,9 @@ export class EstimateDataSource {
                 wt.wbsHierarchy = estimate.wbsHierarchies.getById(wt.wbsHierarchyId);
                 wt.wbsHierarchy.wbsTypes.push(wt);
 
+                if (wt.isOnline == undefined)
+                    wt.isOnline = false;
+
                 // fix buggy records
                 if (wt.wbsTypeClient != wt.wbsHierarchy.wbsTypeClient)
                     wt.wbsTypeClient = wt.wbsHierarchy.wbsTypeClient;
@@ -385,10 +393,12 @@ export class EstimateDataSource {
                 // fix buggy records
                 if (wt.wbsTypeClient == WbsTypeClients.estimate && ! wt.isOnline)
                     wt.isOnline = true;              
+                else if (wt.isOnline != wt.wbsHierarchy.isOnline)
+                    wt.isOnline = wt.wbsHierarchy.isOnline;
             }
         });
 
-        // hook up the real wbsType parents 
+        // hook up the real wbsType parents
         allWbsTypes.forEach(wt => {
             if (wt.parentWbsTypeId) {
                 wt.parentWbsType = allWbsTypes.firstOrDefault(parent => parent.id == wt.parentWbsTypeId);
@@ -435,7 +445,7 @@ export class EstimateDataSource {
             }
         });
 
-        // add the wbsItems 
+        // add the wbsItems
         parts.wbsItems.forEach((wbsItem) => {
             let wbsType = estimate.wbsTypes.getById(wbsItem.wbsTypeId);
             if (wbsType)
@@ -444,7 +454,7 @@ export class EstimateDataSource {
             estimate.wbsItems.add(wbsItem);
         });
 
-        // hook up the wbsItem parents 
+        // hook up the wbsItem parents
         estimate.wbsTypes.forEach((wt) => {
             let parent = wt.parentWbsType;
             if (parent) {
@@ -455,12 +465,12 @@ export class EstimateDataSource {
                 });
             }
         });
-       
+
     }
 
     static addEstimateItemsToEstimate(estimate: Estimate, estimateItems: EstimateItem[]) {
 
-        // add to estimate    
+        // add to estimate
         estimateItems.forEach((item) => {
             if (item.id)
                 estimate.estimateItems.add(item);
@@ -469,7 +479,7 @@ export class EstimateDataSource {
         // connect parents to children
         estimateItems.forEach((item: EstimateItem) => {
             estimate.connectEstimateItemToParents(item);
-            
+
         });
 
         estimateItems.forEach((item) => {
@@ -496,7 +506,7 @@ export class EstimateDataSource {
                     let costType = estimate.costTypes.firstOrDefault(ct => ct.code == costTypeCode);
                     if (costType) {
                         let costItem = item.costItemsByCode[costTypeCode];
-                    
+
                         if (costItem) {
                             costType.costItems.add(costItem);
                         }
@@ -507,15 +517,16 @@ export class EstimateDataSource {
         // wire wbsItems
         if (item.workBreakDownIds) {
             item.loadFromWorkBreakDownIds();
-            item.workBreakDownIds = undefined;
+         // item.workBreakDownIds are needed to check whether the wbs is used in estimate items attribution or not.
+         // item.workBreakDownIds = undefined;
         }
-          
+
         item.recalcGrandTotalAndUnitCost(false);
 
         });
     }
 
-    
+
     static deleteEstimateItemsByIds(estimate: Estimate, ids: string[]) {
         ids.forEach(id=> {
             estimate.estimateItems.removeById(id);

@@ -310,13 +310,11 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   addNewTakeoffQuantityChanged(event) {
-    console.log('quantitychanged');
     this.onAddNewTakeoffQuantityChanged.emit(event ? event.value : 0);
   }
 
   quantityEnter(event) {
-    let temp = this.newRun;
-    console.log('enterhit');
+    const temp = this.newRun;
     this.endNewTakeoff();
   }
 
