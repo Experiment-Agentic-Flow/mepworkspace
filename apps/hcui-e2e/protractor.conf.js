@@ -30,7 +30,7 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [
+  specs: [ './src/libs/closeout/sub-contractors/specs/spec01-add-sub-contractor-group-and-quote-tests.e2e-spec.ts'
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
