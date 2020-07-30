@@ -150,6 +150,7 @@ export class ContentDataService {
 
           if (searchTerm.industry === "Electrical"){
             const returnedData =  this.ticksheetService.getContentDataElectrical(fittingDataFilter);
+            return returnedData;
           }
           else{
             return  this.ticksheetService.getContentDataMechanical(fittingDataFilter);
