@@ -85,7 +85,7 @@ export class CloseoutSubcontractorsPage {
   //sub-contractor group functions 
   async addSubContractorGroup(): Promise<void> {
     const noOfAllGroups = await this.allSubContractorGroups.count();
-    await browser.executeScript("arguments[0].scrollIntoView()", this.addSubContractorGroup);
+    await browser.executeScript("arguments[0].scrollIntoView()", this.addSubcontractorGroupButton);
     await this.addSubcontractorGroupButton.click();
     await browserWaitUntilExpression(async () => await this.allSubContractorGroups.count() === noOfAllGroups + 1);
   }
