@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
@@ -9,7 +9,7 @@ import { takeWhile } from 'rxjs/operators';
   templateUrl: './search-buttons.component.html',
   styleUrls: ['./search-buttons.component.scss']
 })
-export class SearchButtonsComponent implements OnInit {
+export class SearchButtonsComponent implements OnInit, OnDestroy {
   @ViewChild('btnSelectItem', { static: true }) btnSelectItem: DxButtonComponent;
   isSearchItemVisible: boolean;
   isJobItemVisible: boolean;
