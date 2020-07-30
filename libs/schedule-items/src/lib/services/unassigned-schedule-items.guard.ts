@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { switchMap, filter, take } from 'rxjs/operators';
-import { watch } from 'rxjs-watcher';
+import { switchMap, filter } from 'rxjs/operators';
 import { ScheduleItemsFacade } from '../+state/schedule-items/schedule-items.facade';
 
 @Injectable({
