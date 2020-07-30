@@ -262,6 +262,9 @@
     },
     "hcui-estimate-takeoff-ui": {
       "tags": ["scope:hcui", "type:ui"]
+    },
+    "teklamep-systemmanager-util": {
+      "tags": []
     }
   }
 }
