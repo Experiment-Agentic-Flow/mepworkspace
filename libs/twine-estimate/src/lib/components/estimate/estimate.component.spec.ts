@@ -191,7 +191,8 @@ describe('EstimateComponent', () => {
     };
 
     const sharedEstimateServiceStub = <any>{
-      setEstimate(estimate) {}
+      setEstimate(estimate) {},
+      setMepEstimate(mepEstimate) {}
     }
 
     const costLibrariesFacadeStub = <any>{

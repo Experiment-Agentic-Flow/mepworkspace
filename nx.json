@@ -41,9 +41,6 @@
     "adminpicklist": {
       "tags": []
     },
-    "picklist": {
-      "tags": []
-    },
     "share": {
       "tags": []
     },
@@ -239,11 +236,35 @@
     "systemmanager-e2e": {
       "tags": []
     },
+    "teklamep-systemmanager-shell": {
+      "tags": []
+    },
+    "teklamep-shared-button": {
+      "tags": []
+    },
+    "teklamep-shared-single-option-list": {
+      "tags": []
+    },
     "quickconnector": {
       "tags": []
     },
     "quickconnector-e2e": {
       "tags": []
+    },
+    "hcui-estimate-takeoff-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-estimate-takeoff-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-estimate-takeoff-ui": {
+      "tags": ["scope:hcui", "type:ui"]
+    },
+    "hcui-picklist-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-picklist-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
