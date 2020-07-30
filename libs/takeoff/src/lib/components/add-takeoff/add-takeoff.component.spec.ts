@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
 import { Input } from '@angular/core';
 import { equal } from 'assert';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
+import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',

@@ -169,11 +169,11 @@ describe('TakeoffTicksheetComponent', () => {
       get uniqueLuckinsTakeoffItems$() {
         return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
       },
+      loadUniqueLuckinsTakeoffItems() {},
+      addUniqueLuckinsTakeoffItem() {},
       get  customSizeCreated$() {
         return of(<any>{ isCustomSizeCreated: false, customSize:'1'});
       },
-      loadUniqueLuckinsTakeoffItems() { },
-      addUniqueLuckinsTakeoffItem() { },
     };
 
     const logsFacadeStub = <any>{
@@ -2206,7 +2206,7 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
 
-      expect(result).toEqual("other");
+      expect(result).toEqual('other');
     });
 
     it('should return a value if CA||US and Mechanical and type is count', () => {
@@ -2215,12 +2215,12 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {type:"count"};
+      const mockRowData = { type: 'count' };
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
 
-      expect(result).toEqual("E");
+      expect(result).toEqual('E');
     });
 
     it('should return a value if CA||US and Mechanical and type is length', () => {
@@ -2229,12 +2229,12 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {type:"length"};
+      const mockRowData = { type: 'length' };
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
 
-      expect(result).toEqual("Ft");
+      expect(result).toEqual('Ft');
     });
 
     // TODO: result values must be added once Topaz is in place
@@ -2248,8 +2248,8 @@ describe('TakeoffTicksheetComponent', () => {
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockRowData);
-  
-      expect(result).toEqual("");
+
+      expect(result).toEqual('');
     });
   });
 
@@ -2826,10 +2826,14 @@ describe('TakeoffTicksheetComponent', () => {
         const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
         contentDataService.searchItemProvided = jasmine.createSpy('searchItemProvided');
 
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      
-      // Act
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.detectChanges();
+
+        // Act
+        const addTakeoff = fixture.debugElement
+          .query(By.directive(AddTakeoffComponent))
+          .injector.get(AddTakeoffComponent);
+        addTakeoff.onCreateCustomItem.emit({ itemName: 'custom-item-name' });
 
         // Assert
         expect(contentDataService.searchItemProvided).toHaveBeenCalledWith('custom-item-name');
@@ -2841,16 +2845,11 @@ describe('TakeoffTicksheetComponent', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setItemEntryId = jasmine.createSpy('setItemEntryId'); 
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      const addSubject = new Subject();
-
-      spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addSubject.asObservable());
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.tickSheetDataGrid = <any>{
+          instance: { height: 0, scrolling: undefined, columnOption: () => {} }
+        };
+        fixture.detectChanges();
 
         // Act
         const addTakeoffComponent = fixture.debugElement
@@ -2870,16 +2869,12 @@ describe('TakeoffTicksheetComponent', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus'); 
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      
-      const createNewSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.tickSheetDataGrid = <any>{
+          instance: { height: 0, scrolling: undefined, columnOption: () => {} }
+        };
+        fixture.componentInstance.enableOST = true;
+        fixture.detectChanges();
 
         // Act
         const addTakeoffComponent = fixture.debugElement
@@ -2895,17 +2890,13 @@ describe('TakeoffTicksheetComponent', () => {
         expect(searchDialog.visible).toBeTruthy();
       });
 
-    it('should close the content search screen when a new item is being created.', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+      it('should be pre-configured to search for the specified item', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+        ticksheetStateService.isUkLicense$ = of(true);
 
-      const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
-      contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus'); 
-
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      
-      const createNewSubject = new Subject();
-      spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable()); 
+        const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+        contentSearchService.options.searchTerm = '';
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.detectChanges();
@@ -2927,36 +2918,18 @@ describe('TakeoffTicksheetComponent', () => {
         const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
         contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus');
 
-      const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
-      contentSearchService.setContentSearchOptions = jasmine.createSpy('setContentSearchOptions');
-      // Act
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      fixture.detectChanges();
-
-      // Assert
-      const expectedOptions  = new ContentSearchOptions();
-      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
-      expectedOptions.actions.createNewItem.isVisible = true;
-      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
-    });
-
-    /**
-     * The create new button will in future be enabled always, we can remove this test and the code to toggle based on region once
-     * the configuration aspect has been tested to work.
-     **/
-    it('should be configured to NOT display the "Create New Item" button for a non-UK license', () => {
-      const ticksheetStateService = TestBed.get(StateService) as StateService;
-      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-      ticksheetStateService.isUkLicense$ = of(false);
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.detectChanges();
+        const searchDialog = fixture.debugElement
+          .query(By.directive(ContentSearchDialogComponent))
+          .injector.get(ContentSearchDialogComponent);
 
         // Act
         searchDialog.createNewItemClick.emit();
 
-      // Assert
-      const expectedOptions  = new ContentSearchOptions();
-      expectedOptions.actions.addSearchItem.text = <any>jasmine.any(String);
-      expectedOptions.actions.createNewItem.isVisible = false;
-      expect(contentSearchService.setContentSearchOptions).toHaveBeenCalledWith(expectedOptions);
+        // Assert
+        expect(contentDataService.setJobItemStatus).toHaveBeenCalledWith(true);
+      });
     });
   });
 
