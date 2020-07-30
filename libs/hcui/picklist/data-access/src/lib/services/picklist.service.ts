@@ -1,9 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-import { BehaviorSubject, Observable, of, combineLatest } from 'rxjs';
-import {
-  Discriminator,
-  DiscriminatorIndustry
-} from '@hcworkspace/data-models/estimate-models';
+import { Observable, of, combineLatest } from 'rxjs';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -15,7 +12,6 @@ import { SystemSetupPayload } from '../models/system-setup-payload.model';
 import { SystemViewModel } from '../models/system-view.model';
 import { SeedSystemPayload } from '../models/seed-system-payload.model';
 import { PricingViewModel } from '../models/pricing-view.model';
-import { FittingDetailCustomer } from '../models/fitting-detail-customer';
 import { ManufacturerViewModel } from '../models/manufacturer-view.model';
 import { FlatSystemsView } from '../models/flat-systems-view.model';
 import { TakeoffPartView } from '../models/takeoff-part-view.model';
@@ -61,12 +57,6 @@ export class PicklistService {
     //full screen takeoff needs this fakePricing model
     const fakePricing: PricingViewModel = { fittingId: id, price: 0, labor: 0, itemSize: size, key: key };
     return of(fakePricing).pipe(delay(10));
-  }
-
-  getFittingDetailCustomer(id: string): Observable<FittingDetailCustomer> {
-    return this.httpClient
-      .get<FittingDetailCustomer>(this.config.consumerURI + '/fittingentryid/' + id)
-      .pipe(catchError(this.handleError('get fitting detail customer', null)));
   }
 
   getSystems(context: string): Observable<SystemViewModel[]> {
