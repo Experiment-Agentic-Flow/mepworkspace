@@ -1,0 +1,16 @@
+{
+  "discipline": "Discipline",
+  "systemType": "System type",
+  "systemName": "System name",
+  "systemCode": "System code",
+
+  "systemNameCode": "System name & code",
+  "newSystemNameCode": "New system name & code",
+  "editSystemNameCode": "Edit system name & code",
+
+  "new": "New",
+  "delete": "Delete",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel"
+}
