@@ -56,12 +56,12 @@ describe('Verify Estimate Status for UK specific user', () => {
     expect(await estimatesPage.getEstimateStatusValue(estimateNameWithFinalPricing)).toContain("Draft");
   });
 
-  /* Temporarily commenting this case as we do not have a proper Contract Management environment to transfer
+  /* Temporarily commenting this case as we do not have a proper Contract Management environment (against develop) to transfer
   it('Test 05 Ensure UK user clicking Transfer transfers Estimate to Contract Management', async () => {
     await estimatesPage.clickEstimateStatusOptions(estimateNameWithFinalPricing);
     await estimatesPage.setEstimateStatusOptions("Won");
     await estimatesPage.clickEstimateTransferButton();
-    expect(await estimatesPage.getEstimateStatusValue(estimateNameWithFinalPricing)).toContain("Won");
+    expect(await estimatesPage.getEstimateStatusValueTransferred(estimateNameWithFinalPricing)).toContain("Won (transferred)");
   });*/
 
   afterAll(async (done) => {

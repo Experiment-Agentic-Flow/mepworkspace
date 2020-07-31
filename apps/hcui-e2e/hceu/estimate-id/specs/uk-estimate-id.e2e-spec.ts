@@ -53,7 +53,7 @@ describe('Verify Estimate ID & Duplicate Estimate options for UK specific user',
 
   it('Test 006 Ensure Estimate Name and Estimate ID validation messages are shown properly for UK user in Duplicate Estimate UI', async () => {
     await createEstimatePopUpPage.saveDuplicateEstimateWithoutData();
-    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.jobName);
+    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateName);
     expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.en_GB.estimateValidationMessages.estimateID);
     await createEstimatePopUpPage.cancelDuplicateEstimate();
   });

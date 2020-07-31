@@ -1,14 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-
 import { ColorSelectorService } from './colorselector.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ColorselectorService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ColorSelectorService
-      ]
+      providers: [ColorSelectorService]
     });
   });
 
@@ -21,20 +17,46 @@ describe('ColorselectorService', () => {
     it('should set colors to the list of colors', () => {
       const subject = TestBed.get(ColorSelectorService);
       expect(subject.colors).toEqual([
-        '#6E0707', '#C97800', '#144707', '#000B69', '#45005F', '#DE1919', '#E9C700', '#5CCF3D',
-        '#1264DB', '#CF2DEC', '#FB824F', '#C7E26A', '#34A98D', '#6491D2', '#CD9FFC']);
+        '#6E0707',
+        '#C97800',
+        '#144707',
+        '#000B69',
+        '#45005F',
+        '#DE1919',
+        '#E9C700',
+        '#5CCF3D',
+        '#1264DB',
+        '#CF2DEC',
+        '#FB824F',
+        '#C7E26A',
+        '#34A98D',
+        '#6491D2',
+        '#CD9FFC'
+      ]);
     });
-
   });
 
   describe('getColorList', () => {
     it('should return the list of colors created in teh constructor', () => {
       const subject = TestBed.get(ColorSelectorService);
       expect(subject.getColorList()).toEqual([
-        '#6E0707', '#C97800', '#144707', '#000B69', '#45005F', '#DE1919', '#E9C700', '#5CCF3D',
-        '#1264DB', '#CF2DEC', '#FB824F', '#C7E26A', '#34A98D', '#6491D2', '#CD9FFC']);
+        '#6E0707',
+        '#C97800',
+        '#144707',
+        '#000B69',
+        '#45005F',
+        '#DE1919',
+        '#E9C700',
+        '#5CCF3D',
+        '#1264DB',
+        '#CF2DEC',
+        '#FB824F',
+        '#C7E26A',
+        '#34A98D',
+        '#6491D2',
+        '#CD9FFC'
+      ]);
     });
-
   });
 
   describe('getNextAvailableColor', () => {
@@ -45,10 +67,25 @@ describe('ColorselectorService', () => {
 
     it('should return the first color in the list of colors if all the colors have been used', () => {
       const subject = TestBed.get(ColorSelectorService);
-      expect(subject.getNextAvailableColor([
-        '#6E0707', '#C97800', '#144707', '#000B69', '#45005F', '#DE1919', '#E9C700', '#5CCF3D',
-        '#1264DB', '#CF2DEC', '#FB824F', '#C7E26A', '#34A98D', '#6491D2', '#CD9FFC'])).toEqual('#6E0707');
+      expect(
+        subject.getNextAvailableColor([
+          '#6E0707',
+          '#C97800',
+          '#144707',
+          '#000B69',
+          '#45005F',
+          '#DE1919',
+          '#E9C700',
+          '#5CCF3D',
+          '#1264DB',
+          '#CF2DEC',
+          '#FB824F',
+          '#C7E26A',
+          '#34A98D',
+          '#6491D2',
+          '#CD9FFC'
+        ])
+      ).toEqual('#6E0707');
     });
-
   });
 });
