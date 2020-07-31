@@ -9,6 +9,7 @@ import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { TopazSearchService, TopazFiqlQueryService} from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,9 @@ export class ContentDataService {
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private topazSearchService: TopazSearchService,
+    private topazFiqlQueryService: TopazFiqlQueryService
   ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -149,11 +152,12 @@ export class ContentDataService {
           };
 
           if (searchTerm.industry === "Electrical"){
-            const returnedData =  this.ticksheetService.getContentDataElectrical(fittingDataFilter);
+            fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString(fittingDataFilter.searchWords);
+            const returnedData =  this.topazSearchService.search(fittingDataFilter);
             return returnedData;
           }
           else{
-            return  this.ticksheetService.getContentDataMechanical(fittingDataFilter);
+            return  this.ticksheetService.getContentData(fittingDataFilter);
           }
         }
       }),

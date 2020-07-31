@@ -7,6 +7,7 @@ import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 import { TranslocoService } from '@ngneat/transloco';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,11 @@ export class HttpinterceptService implements HttpInterceptor {
   private token: string;
   private license: TrimbleLicense;
 
-  constructor(private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade, private translocoService: TranslocoService) {
+  constructor(private licenseFacade: LicenseFacade, 
+    private authFacade: AuthFacade, 
+    private logsFacade: LogsFacade, 
+    private translocoService: TranslocoService,
+    private persistConfig: PersistConfig) {
     this.authFacade.token$.pipe(
     ).subscribe(data => {
       this.token = data;
@@ -38,7 +43,7 @@ export class HttpinterceptService implements HttpInterceptor {
     const currentLang = this.translocoService.getActiveLang();
 
     let authToken;
-    if (request && request.url && request.url.startsWith('https://topaz')){
+    if (request && request.url && request.url.startsWith(this.persistConfig.topazURI)){
       authToken = `Bearer ${this.token}`;
     }
     else{

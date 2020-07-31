@@ -1,5 +1,5 @@
 export interface TopazDataFilter {
   searchWords: string;
-  recordCount: string;
-  startRecordIndex: string;
+  recordCount: number;
+  startRecordIndex: number;
 }

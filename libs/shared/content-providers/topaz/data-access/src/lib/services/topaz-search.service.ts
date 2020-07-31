@@ -1,5 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, of, combineLatest,take,map } from 'rxjs';
+import { Observable, of, combineLatest } from 'rxjs';
+import { map, take } from "rxjs/operators";
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
@@ -14,7 +15,7 @@ export class TopazSearchService {
     private httpClient: HttpClient
   ) {}
 
-  search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel> {
+  search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
     return combineLatest([this.getAllManufacturersForElectricalContent(),this.searchHttpRequest(searchTerm)])
     .pipe(
       take(1),
@@ -59,9 +60,9 @@ export class TopazSearchService {
   }
 
   
-  getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
-    return this.luckinsHttpClient
-      .get<LuckinsFittingViewModel>(this.config.luckinsURI + '/luckins/itemdetail/' + itemId);
+  getItemDetails(itemId: string): Observable<any> {
+    return this.httpClient
+      .get<any>(this.config.topazURI + '/luckins/itemdetail/' + itemId);
   }
 
 }
