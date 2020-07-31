@@ -4,4 +4,4 @@
 
 export * from './lib/teklamep-systemmanager-util.module';
 export * from './lib/models/systemProperties';
-export * from './lib/models/property';
+export * from './lib/models/listProperty';

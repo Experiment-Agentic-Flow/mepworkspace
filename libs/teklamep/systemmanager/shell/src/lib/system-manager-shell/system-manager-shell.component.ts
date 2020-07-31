@@ -14,9 +14,9 @@ import * as List from './list.json';
 export class SystemManagerShellComponent implements OnInit {
   isWarningVisible = false;
   itemToDelete: string;
-  disciplineList: Array<util.Property>;
-  systemTypeList: Array<util.Property>;
-  systemNameCodeList: Array<util.Property>;
+  disciplineList: Array<util.ListProperty>;
+  systemTypeList: Array<util.ListProperty>;
+  systemNameCodeList: Array<util.ListProperty>;
   private objectList: Array<util.SystemProperties>;
   private stringList = JSON.stringify(List);
 
@@ -28,9 +28,9 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   private populateLists() {
-    this.disciplineList = new Array<util.Property>();
-    this.systemTypeList = new Array<util.Property>();
-    this.systemNameCodeList = new Array<util.Property>();
+    this.disciplineList = new Array<util.ListProperty>();
+    this.systemTypeList = new Array<util.ListProperty>();
+    this.systemNameCodeList = new Array<util.ListProperty>();
     this.objectList.forEach((element: util.SystemProperties) => {
       this.disciplineList.push({ name: element.discipline });
       this.systemTypeList.push({ name: element.systemType });
