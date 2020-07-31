@@ -10,6 +10,7 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { FormsModule } from '@angular/forms';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { FormsModule } from '@angular/forms';
     TeklamepSharedButtonModule,
     TeklamepSharedSingleOptionListModule,
     FormsModule,
+    TranslocoModule,
     TeklamepSharedWarningMessageBoxModule
   ],
   declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
