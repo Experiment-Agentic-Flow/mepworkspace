@@ -196,7 +196,7 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DragDropModule,
-    ApplicationSettingsModule.forRoot(applicationSettingsConfig)
+    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule
   ],
