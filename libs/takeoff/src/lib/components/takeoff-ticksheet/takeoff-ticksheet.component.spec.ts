@@ -2249,9 +2249,6 @@ describe('TakeoffTicksheetComponent', () => {
   
       expect(result).toEqual("");
     });
-
-      expect(result).toEqual('');
-    });
   });
 
   describe('onRowUpdating()', () => {
