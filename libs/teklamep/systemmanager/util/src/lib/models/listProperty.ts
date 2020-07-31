@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export class Property {
+export class ListProperty {
   name: string;
   code?: string;
 }
