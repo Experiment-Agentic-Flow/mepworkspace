@@ -79,7 +79,16 @@ describe('UtilsService', () => {
       ['9mm', MeasureUnit.mm],
       ['0.5mm', MeasureUnit.mm],
       ['1,5mm', MeasureUnit.mm],
-      ['Flexible pipe 1.5mm', MeasureUnit.none]
+      ['0.12323m', MeasureUnit.m],
+      ['100.43433mm', MeasureUnit.mm],
+      ['1m', MeasureUnit.m],
+      ['DN1', MeasureUnit.DN],
+      ['213213.312312m', MeasureUnit.m],
+      ['213213.312312mm', MeasureUnit.mm],
+      [`0''`, MeasureUnit.inch],
+      ['DN0', MeasureUnit.DN],
+      ['0m', MeasureUnit.m],
+      ['0mm', MeasureUnit.mm],
     )
     .it('test determine measure unit', (value, expectedResult) => {
       const result = (utilService as any).determineMeasureUnit(value);

@@ -46,7 +46,7 @@
   }
 
   & .ng-option {
-    
+
     text-align: left;
 
     &.ng-option-marked {
@@ -55,7 +55,7 @@
   }
 
   & .ng-select-container {
-    
+
     border: 1px solid $col_gray_1;
     border-radius: 0px;
 
@@ -69,7 +69,7 @@
 }
 
 #region-submit{
-  
+
   width: 100%;
   height: 32px;
   margin-top:16px;
@@ -83,4 +83,26 @@
 
 #industry-container {
   margin-top: 10px;
+}
+
+.button-container > .btn {
+  height: 32px;
+  margin-top:16px;
+  padding: 0 10px;
+
+  &:disabled {
+    background-color: $col_blue_light;
+    opacity: 0.5;
+  }
+}
+#company-settings-cancel{
+  margin-right: 10px;
+}
+#industry-container {
+  margin-top: 10px;
+}
+
+.button-container{
+  display: flex;
+  justify-content: flex-end;
 }

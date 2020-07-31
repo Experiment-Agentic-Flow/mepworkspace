@@ -37,7 +37,7 @@
 </div>
 <bs-confirm-modal
   #confirmDeleteModal
-  [id]="'bs-confirm'"
+  [id]="'bs-confirm' + estimateWbsType?.id"
   [showInput]="false"
   (okClicked)="confirmDeleteOk()"
   (cancelClicked)="confirmDeleteCancel()"

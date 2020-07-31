@@ -142,7 +142,7 @@
       "labor": "Main d'œuvre",
       "total": "Total",
       "loading": "Chargement en cours...",
-      "noData":"Pas de données",
+      "noData": "Pas de données",
       "catalogueNumber": "Numéro d'article",
       "pricePer": "Prix par"
     },
@@ -239,7 +239,8 @@
     "signOutCancel": "Annuler",
     "amp": "Gestion des comptes",
     "contractManagement": "Gestion du contrat",
-    "itemManager": "Gestionnaire d'éléments"
+    "itemManager": "Gestionnaire d'éléments",
+    "companySettings": "[Company Settings]"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -430,8 +431,8 @@
       "expenses": "Frais",
       "finalTotalMarkup": "Majorations et taxes définitives totales"
     },
-    "grid":{
-      "noData":"Pas de données"
+    "grid": {
+      "noData": "Pas de données"
     }
   },
   "ticksheet": {
@@ -491,7 +492,7 @@
       "sizeRequired": "La taille est requise"
     },
     "contentSearch": {
-    "title": "Voyons si cet élément existe déjà",   
+    "title": "Voyons si cet élément existe déjà",
     "cancelSearch": "Annuler"
     }
   },
@@ -607,7 +608,7 @@
     "UK": "Royaume-Uni",
     "US": "Etats-Unis",
     "CA": "Canada",
-	"CH": "Suisse",
+    "CH": "Suisse",
     "mechanical": "Mécanique",
     "electrical": "Électrique",
     "regionSelectBoxTitle": "Sélectionner la région",
@@ -617,7 +618,9 @@
     "selectBoxTextReadOnly": "Zone déjà sélectionnée comme ",
     "title": "Paramètres de la société",
     "continue": "Continuer",
-    "validationMessage": "Vous devez sélectionner une zone avant de commencer !"
+    "validationMessage": "Vous devez sélectionner une zone avant de commencer !",
+    "cancel": "[Cancel]",
+    "save": "[Save]"
   },
   "itemManager": {
     "addTakeofflistError": "Un erreur est survenue lors de l'enregistrement de la liste de lancement. Veuillez réessayer.",
@@ -647,7 +650,7 @@
     "lists": "Listes",
     "backToEstimates": "Retour aux estimations",
     "itemManager": "Gestionnaire d'éléments",
-	"description": "Description",
+    "description": "Description",
     "material": "Matériel",
     "installType": "Type d'installation",
     "itemType": "Type d'élément",
@@ -671,7 +674,7 @@
     "accept": "Accepter",
     "tosTitle": "Conditions d'utilisation",
     "tosSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
-	  "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
+    "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir l'onglet Demander une nouvelle licence."
   },
   "customer": {
@@ -693,7 +696,7 @@
     "actionPanel": {
       "addSearchItem": "[Ajouter un point]",
       "createNewItem": "Créer un nouvel élément"
-    }, 
+    },
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Taper ici pour chercher",
@@ -705,5 +708,13 @@
         "noResultsText": "Aucun résultat trouvé"
       }
     }
+  },
+  "luckinsProvider": {
+    "catalogueNumber": "Référence catalogue",
+    "description": "Description",
+    "size": "Taille",
+    "finish": "Finition",
+    "price": "Prix",
+    "pricePer": "Prix Par"
   }
 }
