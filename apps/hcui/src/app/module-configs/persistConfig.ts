@@ -24,5 +24,6 @@ export const persistConfig: PersistConfig = {
     licenseURIv2: environment.licenseURIv2,
     authenticationURIv2: environment.authenticationURIv2,
     featureFlagURI: environment.featureFlagURI,
-    contractManagementURI: environment.contractManagementURI
+    contractManagementURI: environment.contractManagementURI,
+    topazURI: environment.topazURI
   }

@@ -23,4 +23,5 @@ export interface PersistConfig {
   authenticationURIv2: string;
   featureFlagURI: string;
   contractManagementURI: string;
+  topazURI: string;
 }

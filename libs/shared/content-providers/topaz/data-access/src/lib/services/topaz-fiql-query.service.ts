@@ -427,7 +427,7 @@ export class FiqlFactory {
 
 }
 
-export class TopazFiqlService {
+export class TopazFiqlQueryService {
 
     getTopazSearchString(selector, operationType, searchValue){
         const returnedFiql =  FiqlFactory.GetFiql(selector, operationType, searchValue);
