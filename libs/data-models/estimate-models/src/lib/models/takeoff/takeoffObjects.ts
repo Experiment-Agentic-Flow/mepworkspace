@@ -1,5 +1,5 @@
-import { Catalog } from "@hcworkspace/data-models/estimate-models";
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { Catalog } from '../ticksheet/catalog';
 
 export interface AuditTrailRecord {
   takeoffId?: string;

@@ -305,12 +305,14 @@
     ]
   },
   "errorString": {
-    "duplicateViewName" : "Duplicate View names not permitted"
+    "duplicateViewName" : "Duplicate View names not permitted",
+    "duplicateViewNameSaveAs": "already exists"
   },
   "viewPopupTitle": {
     "duplicateView": "Duplicate Current View",
     "changeViewName": "Change Current View Name",
-    "deleteView": "Confirm Delete Current View"
+    "deleteView": "Confirm Delete Current View",
+    "saveAs": "Save Current View As"
   },
   "borderBottomRgb": {
     "blueBorderBottom": "2px solid rgb(0, 154, 217)",

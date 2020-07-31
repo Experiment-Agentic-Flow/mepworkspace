@@ -180,14 +180,16 @@ export class EstimateDataAccess {
 
     public batchAddEnd() {
         --this._batchAddCount;
-        if (this._batchAddCount !== 0)
+        if (this._batchAddCount !== 0) {
             return;
+        }
 
         const pendingAdds = this._pendingAdds;
         this._pendingAdds = undefined;
 
-        if (!this.estimateItemService)
+        if (!this.estimateItemService) {
             return;
+        }
 
         if (pendingAdds) {
             let estimateItems = [];
@@ -229,12 +231,14 @@ export class EstimateDataAccess {
                     TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
                     this.estimateItemService.add(dto).subscribe(result => {
                         if (result) {
-                        //    console.log("UpdateItem Result: " + JSON.stringify(result));
-                        //added spinner on copy- pasting records, So removing them once it is done
-                        let spinner= document.getElementsByClassName('spinner-container')[0];
-                        if(spinner) spinner.classList.remove('spinner-container');
-                        spinner = document.getElementsByClassName('spinner')[0];
-                        if(spinner) spinner.classList.remove('spinner');
+                            //    console.log("UpdateItem Result: " + JSON.stringify(result));
+                            //added spinner on copy-pasting records, So removing them once it is done
+                            // NOT the right place to do it
+                            // TODO: Fix it.
+                            let spinner = document.getElementsByClassName('spinner-container')[0];
+                            if(spinner) spinner.classList.remove('spinner-container');
+                            spinner = document.getElementsByClassName('spinner')[0];
+                            if(spinner) spinner.classList.remove('spinner');
                         }
                     },
                         error => {
@@ -243,7 +247,6 @@ export class EstimateDataAccess {
                         }
                     );
                 });
-
             }
         }
  
