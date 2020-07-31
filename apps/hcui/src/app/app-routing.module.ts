@@ -100,12 +100,13 @@ const appRoutes: Routes = [
     {
         path: 'ticksheet',
         children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
-        canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard, FullscreenTakeoffGuard],
+        canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService }
     },
     {
       path: 'estimate-takeoff',
-      children: [...estimateTakeoffRoutes]
+      children: [...estimateTakeoffRoutes],
+      canActivate: [FullscreenTakeoffGuard]
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, ScheduleItemsSavingGuard] },
     {

@@ -15,7 +15,6 @@ export class FullscreenTakeoffGuard implements CanActivate {
     return this.licenseFacade.featureNewTakeoff$.pipe(
       map(isFullscreenTakeoff => {
         if (isFullscreenTakeoff) {
-          this.router.navigate(['estimate-takeoff']);
           return true;
         } else {
           return false;
