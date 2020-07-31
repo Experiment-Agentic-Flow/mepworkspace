@@ -12,13 +12,20 @@ import * as List from './list.json';
   styleUrls: ['./system-manager-shell.component.scss']
 })
 export class SystemManagerShellComponent implements OnInit {
-  constructor() {}
-
+  isWarningVisible = false;
+  itemToDelete: string;
   disciplineList: Array<util.Property>;
   systemTypeList: Array<util.Property>;
   systemNameCodeList: Array<util.Property>;
   private objectList: Array<util.SystemProperties>;
   private stringList = JSON.stringify(List);
+
+  constructor() {}
+
+  ngOnInit() {
+    this.objectList = JSON.parse(this.stringList);
+    this.populateLists();
+  }
 
   private populateLists() {
     this.disciplineList = new Array<util.Property>();
@@ -31,8 +38,11 @@ export class SystemManagerShellComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-    this.objectList = JSON.parse(this.stringList);
-    this.populateLists();
+  /**
+   * Method called when the delete warning window is closed
+   * @param confirmation
+   */
+  deleteWarningConfirmation(confirmation: boolean) {
+    this.isWarningVisible = false;
   }
 }
