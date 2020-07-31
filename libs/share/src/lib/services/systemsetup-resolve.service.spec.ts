@@ -5,33 +5,40 @@ import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService, ItemService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-let picklistSetupEstimateService: SystemsetupResolveService;
-let storeStub: Store<any>;
-let itemServiceStub: ItemService;
+import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+
 describe('SystemsetupResolveService', () => {
+  let storeStub: Store<any>;
+  let picklistServiceStub: PicklistService;
   beforeEach(() => {
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() {
+        return;
+      },
       loadUserLogs() {},
       saveLog(op, msg) {}
-    }
+    };
 
-    itemServiceStub = <any>{ getEstimateSystemSetup() {} };
-    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
+    picklistServiceStub = <any>{ getEstimateSystemSetup() {} };
+    storeStub = <any>{
+      select() {
+        return of();
+      },
+      dispatch() {},
+      pipe() {}
+    };
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-      ],
+      imports: [HttpClientTestingModule],
       providers: [
         SystemsetupResolveService,
         { provide: Store, useFactory: () => storeStub },
-        { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useValue: {}},
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
-        { provide: ItemService, useFactory: () => itemServiceStub }
+        { provide: PicklistService, useFactory: () => picklistServiceStub }
       ]
     });
   });
@@ -42,10 +49,10 @@ describe('SystemsetupResolveService', () => {
 
   it('should call getEstimateSystemSetup', () => {
     const service = TestBed.get(SystemsetupResolveService);
-    let setupSpy = spyOn(itemServiceStub, 'getEstimateSystemSetup');
+    const setupSpy = spyOn(picklistServiceStub, 'getEstimateSystemSetup');
 
     service.resolve();
 
     expect(setupSpy).toHaveBeenCalled();
-  })
+  });
 });

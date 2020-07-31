@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { empty, of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { TicksheetTotalsComponent } from './ticksheet-totals.component';
 import { Store } from '@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -19,7 +19,7 @@ describe('TicksheetTotalsComponent', () => {
   beforeEach(async(() => {
     const storeStub = <any>{
       select() {
-        return empty();
+        return EMPTY;
       },
       dispatch(action: any) {}
     };

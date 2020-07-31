@@ -239,7 +239,8 @@
     "signOutCancel": "Annuler",
     "amp": "Gestion des comptes",
     "contractManagement": "Gestion du contrat",
-    "itemManager": "Gestionnaire d'éléments"
+    "itemManager": "Gestionnaire d'éléments",
+    "companySettings": "[Company Settings]"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -491,7 +492,7 @@
       "sizeRequired": "La taille est requise"
     },
     "contentSearch": {
-    "title": "Voyons si cet élément existe déjà",   
+    "title": "Voyons si cet élément existe déjà",
     "cancelSearch": "Annuler"
     }
   },
@@ -617,7 +618,9 @@
     "selectBoxTextReadOnly": "Zone déjà sélectionnée comme ",
     "title": "Paramètres de la société",
     "continue": "Continuer",
-    "validationMessage": "Vous devez sélectionner une zone avant de commencer !"
+    "validationMessage": "Vous devez sélectionner une zone avant de commencer !",
+    "cancel": "[Cancel]",
+    "save": "[Save]"
   },
   "itemManager": {
     "addTakeofflistError": "Un erreur est survenue lors de l'enregistrement de la liste de lancement. Veuillez réessayer.",
@@ -693,7 +696,7 @@
     "actionPanel": {
       "addSearchItem": "[Ajouter un point]",
       "createNewItem": "Créer un nouvel élément"
-    }, 
+    },
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Taper ici pour chercher",
