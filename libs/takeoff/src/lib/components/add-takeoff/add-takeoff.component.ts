@@ -11,12 +11,12 @@ import {
 } from '@angular/core';
 
 import DataSource from 'devextreme/data/data_source';
-import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
+import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -314,7 +314,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   quantityEnter(event) {
-    const temp = this.newRun;
     this.endNewTakeoff();
   }
 

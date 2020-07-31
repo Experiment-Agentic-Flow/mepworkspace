@@ -568,29 +568,6 @@
         }
       }
     },
-    "picklist": {
-      "root": "libs/picklist",
-      "sourceRoot": "libs/picklist/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/picklist/src/test.ts",
-            "tsConfig": "libs/picklist/tsconfig.spec.json",
-            "karmaConfig": "libs/picklist/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/picklist/tsconfig.lib.json", "libs/picklist/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "share": {
       "root": "libs/share",
       "sourceRoot": "libs/share/src",
@@ -4042,6 +4019,130 @@
             "main": "libs/hcui/estimate-takeoff/ui/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/ui/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-takeoff/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "teklamep-systemmanager-util": {
+      "projectType": "library",
+      "root": "libs/teklamep/systemmanager/util",
+      "sourceRoot": "libs/teklamep/systemmanager/util/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/systemmanager/util/tsconfig.lib.json",
+              "libs/teklamep/systemmanager/util/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/systemmanager/util/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/systemmanager/util/src/test.ts",
+            "tsConfig": "libs/teklamep/systemmanager/util/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/systemmanager/util/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "hcui-picklist-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/picklist/data-access",
+      "sourceRoot": "libs/hcui/picklist/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/picklist/data-access/tsconfig.lib.json",
+              "libs/hcui/picklist/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/picklist/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/picklist/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/picklist/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/picklist/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "hcui-picklist-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/picklist/feature",
+      "sourceRoot": "libs/hcui/picklist/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/picklist/feature/tsconfig.lib.json",
+              "libs/hcui/picklist/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/picklist/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/picklist/feature/src/test.ts",
+            "tsConfig": "libs/hcui/picklist/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/picklist/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "teklamep-shared-warning-message-box": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/warning-message-box",
+      "sourceRoot": "libs/teklamep/shared/warning-message-box/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/warning-message-box/tsconfig.lib.json",
+              "libs/teklamep/shared/warning-message-box/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/warning-message-box/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/warning-message-box/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/warning-message-box/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/warning-message-box/karma.conf.js"
           }
         }
       },

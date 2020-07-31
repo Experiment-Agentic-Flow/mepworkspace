@@ -1,0 +1,230 @@
+@import '../../../../../../../../apps/hcui/src/styles/colors';
+@import '../../../../../../../../trimbleStyles/font.scss';
+
+:host ::ng-deep .system-select-holder input {
+  color: #363545;
+}
+
+#pTag {
+  color: #1f7bb5;
+  font: bolder;
+}
+
+.systemHostDiv {
+  background: #f9f9fb;
+}
+
+#btnRemoveSystemNew {
+  background-color: inherit;
+  border: none;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.materials-disp {
+  color: gray;
+  font-size: smaller;
+  margin: 16px 0 8px 24px;
+  text-align: left;
+}
+
+#btnRemoveSystemNew i {
+  padding-right: 8px;
+}
+
+.material-element {
+  width: 50%;
+  text-align: left;
+  padding: 4px 0 10px 24px;
+}
+
+.edit-body {
+  border-top: 1px solid #e2e2e7;
+  background-color: #f3f3f7;
+  margin: -16px;
+  padding: 16px;
+}
+
+.edit-element {
+  width: 50%;
+  text-align: left;
+  padding: 4px 0 4px 16px;
+}
+
+#btnRemoveSystemTop {
+  margin-top: -4px;
+  position: absolute;
+  right: 24px;
+}
+
+#btnAddMaterialNew {
+  background-color: inherit;
+  border: none;
+  color: #005f9e;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 15px 0 24px 44px;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus {
+    outline: none;
+  }
+}
+
+#btnAddPicklistNew {
+  background-color: inherit;
+  border: none;
+  color: #005f9e;
+  font-size: 12px;
+  cursor: pointer;
+  padding-left: 32px;
+  padding-bottom: 24px;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus {
+    outline: none;
+  }
+}
+
+.system-color-type {
+  display: flex;
+}
+
+.system-color-holder {
+  padding-right: 4px;
+}
+
+.system-add-buttons {
+  display: flex;
+  align-items: center;
+}
+
+#btnCancelSystem {
+  max-width: 200px;
+  height: 32px;
+  margin-right: 16px;
+}
+
+#btnSaveSystem {
+  min-width: 128px;
+  max-width: 200px;
+  padding: 0px;
+}
+
+#btnAddMaterial {
+  background-color: inherit;
+  border: none;
+  color: $col_blue;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 16px;
+  margin-bottom: 24px;
+  padding-left: 24px;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus {
+    outline: none;
+  }
+}
+button:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+.system-color-holder-disabled {
+  pointer-events: none;
+}
+
+#btnCreateNewSystem {
+  min-width: 143px;
+  max-width: 200px;
+  height: 32px;
+}
+
+.button-font {
+  font-family: $primary-font;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+
+.multi-col-container {
+  white-space: normal;
+  display: flex;
+  flex-wrap: wrap;
+
+  padding-left: 20px;
+}
+
+.edit-picklist-div {
+  background-color: #f3f3f7;
+  border-top: solid 1px #e2e2e7;
+}
+
+.materials-edit {
+  color: #8c8b96;
+  font-size: 10px;
+  text-align: left;
+  padding-left: 40px;
+  padding-top: 16px;
+  line-height: 14px;
+}
+
+#buttons-holder {
+  float: right;
+  margin-left: auto;
+}
+
+.validation-div {
+  padding: 10px 170px 0 0;
+}
+
+.background-edit {
+  background-color: #f9f9fb;
+}
+
+.system-color-holder {
+  padding-right: 9px;
+}
+
+.add-system-div {
+  height: 66px;
+  padding: 16px 10px;
+  display: flex;
+}
+
+.top-border {
+  border-top: solid 1px #e2e2e7;
+}
+
+.bottom-border {
+  border-bottom: 1px solid #e2e2e7;
+}
+
+.system-controls {
+  border-top: 1px solid #e2e2e7;
+  border-bottom: 1px solid #e2e2e7;
+  padding: 16px;
+}
+
+.system-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+
+  & .dx-button {
+    min-width: 172px;
+    max-width: 200px;
+  }
+
+  & #btnCancelSystem {
+    margin-right: 16px;
+    min-width: auto!important;
+  }
+}
