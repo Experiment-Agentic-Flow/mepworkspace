@@ -5,7 +5,7 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
 import { takeWhile, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { TopazFiqlService, FiqlComparison } from '../../services/topaz-fiql.service';
+import { FiqlComparison, TopazFiqlQueryService} from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 @Component({
   selector: 'mep-search',
@@ -25,7 +25,7 @@ export class SearchComponent implements OnInit {
     private contentDataService: ContentDataService,
     private facade: ContentDataFacade,
     private contentDataStateService: StateService,
-    private topazDataService: TopazFiqlService
+    private topazFiqlQueryService: TopazFiqlQueryService
   ) {}
 
   ngOnInit() {
@@ -71,11 +71,6 @@ export class SearchComponent implements OnInit {
     this.contentDataStateService.selectedEstimates$.pipe(
       take(1)).subscribe((estimate) => {
       catalogBody.industry = estimate.industry;
-      
-      if (estimate.industry === 'Electrical'){
-        const searchString = this.topazDataService.getTopazSearchString("",FiqlComparison.textSearchAnd, catalogBody.searchWords);
-        catalogBody.searchWords = searchString;
-      }
       this.facade.loadAll(catalogBody);
     });
 
