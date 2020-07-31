@@ -6,7 +6,7 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
 import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError,
-  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo, CustomSizeAdded } from "@hcworkspace/persist";
+  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo } from "@hcworkspace/persist";
 import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
@@ -15,6 +15,7 @@ import { Customer } from "@hcworkspace/data-models/estimate-models";
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/takeoff";
 import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
+import { CustomSizeAdded } from "@hcworkspace/hcui/picklist/data-access";
 
 
 describe('Orchestration effects', () => {
