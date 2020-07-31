@@ -24,10 +24,18 @@
     <hcworkspace-user-defined-sys-props></hcworkspace-user-defined-sys-props>
   </div>
   <div class="action-buttons-area">
-    <hcworkspace-button label="New" [isPrimary]="false"></hcworkspace-button>
+    <hcworkspace-button label="New" [isPrimary]="false" class="new-button"></hcworkspace-button>
     <hcworkspace-button label="Delete" [isPrimary]="false"></hcworkspace-button>
   </div>
   <div class="app-buttons-area">
     <hcworkspace-button label="Cancel" [isPrimary]="false"></hcworkspace-button>
   </div>
 </div>
+<hcworkspace-warning-message-box
+  *ngIf="isWarningVisible"
+  title="Delete system name & code?"
+  warningText="Are you sure you want to delete {{ itemToDelete }}?"
+  confirmationButtonText="Delete"
+  isCancelVisible="true"
+  (confirmationClick)="deleteWarningConfirmation($event)"
+></hcworkspace-warning-message-box>
