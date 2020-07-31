@@ -11,6 +11,9 @@ import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule
 import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
 import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
+import compareDesc from 'date-fns/compareDesc';
+import parseJSON from 'date-fns/parseJSON';
+import isValid from 'date-fns/isValid';
 
 @Component({
   selector: 'mep-view',
@@ -276,28 +279,17 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   private sortDates(createdDateA, createdDateB) {
-    let dateA: Date;
-    let dateB: Date;
+    const dateA: Date = parseJSON(createdDateA);
+    const dateB: Date = parseJSON(createdDateB);
 
-    if (createdDateA == null) {
-      createdDateA = '';
-    }
-    if (createdDateB == null) {
-      createdDateB = '';
-    }
-
-    typeof createdDateA === 'string' ? (dateA = new Date(createdDateA)) : (dateA = createdDateA);
-    typeof createdDateB === 'string' ? (dateB = new Date(createdDateB)) : (dateB = createdDateB);
-
-    const dateATime = dateA.getTime();
-    const dateBTime = dateB.getTime();
-
-    if (isNaN(dateATime)) {
+    if (!isValid(dateA) && !isValid(dateB)) {
+      return 0;
+    } else if (!isValid(dateA) && isValid(dateB)) {
       return 1;
-    } else if (isNaN(dateBTime)) {
+    } else if (isValid(dateA) && !isValid(dateB)) {
       return -1;
     }
-    return dateBTime - dateATime;
+    return compareDesc(dateA,dateB);
   }
 
   ngOnDestroy() {
