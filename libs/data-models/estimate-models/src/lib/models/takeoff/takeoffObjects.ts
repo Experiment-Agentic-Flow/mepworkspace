@@ -39,7 +39,7 @@ export interface AuditTrailRecord {
   catalog?: Catalog;
   laborUnits?: LaborUnits;
   catalogueNumber?: string;
-  priceUnit?: string;
+  pricePerUnit?: string;
 }
 
 export interface RunIncludes {

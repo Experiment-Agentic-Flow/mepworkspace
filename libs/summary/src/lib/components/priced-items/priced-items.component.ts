@@ -300,7 +300,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
-    const updateValuetring = Object.values<string>(update)[0];
+    const updateValueString = Object.values<string>(update)[0];
 
     switch (updatePropertyName) {
       case 'discountMultiplier':
@@ -320,7 +320,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         }
       case 'vendor':
         {
-          this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
+          this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValueString);
           break;
         }
     }
@@ -398,24 +398,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
           }.bind(this)
         });
         $(e.cellElement).append(dropdownHolder);
-      }
-    }
-  }
-
-  // TODO: HON-4196 change logic and return values. FYI there are unit tests stubbed-out for this method.
-  getPricePerValue = (rowData) => {
-    if (this.companySettings.region === Discriminator.UK || this.companySettings.region === Discriminator.CH) {
-      if (this.companySettings.industry === DiscriminatorIndustry.Mechanical || this.companySettings.industry === DiscriminatorIndustry.Electrical) {
-        return "";
-      }
-    }
-
-    if (this.companySettings.region === Discriminator.US || this.companySettings.region === Discriminator.CA) {
-      if (this.companySettings.industry === DiscriminatorIndustry.Mechanical) {
-        return "";
-      }
-      else if (this.companySettings.industry === DiscriminatorIndustry.Electrical) {
-        return "";
       }
     }
   }

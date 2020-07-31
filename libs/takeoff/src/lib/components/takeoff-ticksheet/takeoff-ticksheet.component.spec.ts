@@ -190,7 +190,8 @@ describe('TakeoffTicksheetComponent', () => {
     itemType: '',
     manufacturerName: '',
     catalog: null,
-    catalogueNumber: ''
+    catalogueNumber: '',
+    pricePerUnit: ''
   }
 
   beforeEach(async(() => {
@@ -1706,7 +1707,7 @@ describe('TakeoffTicksheetComponent', () => {
       manufacturerName: null,
       sizeId: '29mm',
       itemId: '123',
-      priceUnit: null,
+      pricePerUnit: null,
       laborUnits: LaborUnits.TrimbleLabor,
       catalogueNumber: null
     };
@@ -2275,10 +2276,10 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {priceUnit: "other"};
+      const mockFittingData = {shortDescription: "other"} as TakeoffPartView;
 
       fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
+      const result = component.getPricePerValue(mockFittingData);
   
       expect(result).toEqual("other");
     });
@@ -2289,10 +2290,10 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {type:"count"};
+      const mockFittingData = {type:"count"} as TakeoffPartView;
       
       fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
+      const result = component.getPricePerValue(mockFittingData);
   
       expect(result).toEqual("E");
     });
@@ -2303,10 +2304,10 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {type:"length"};
+      const mockFittingData = {type:"length"} as TakeoffPartView;
       
       fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
+      const result = component.getPricePerValue(mockFittingData);
   
       expect(result).toEqual("Ft");
     });
@@ -2318,10 +2319,10 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockRowData = {};
+      const mockFittingData = {} as TakeoffPartView;
       
       fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
+      const result = component.getPricePerValue(mockFittingData);
   
       expect(result).toEqual("");
     });
