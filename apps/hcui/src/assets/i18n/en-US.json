@@ -239,7 +239,8 @@
     "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
-    "itemManager": "Item Manager"
+    "itemManager": "Item Manager",
+    "companySettings": "Company Settings"
   },
   "systems": {
     "title": "Define your systems",
@@ -617,7 +618,9 @@
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Company Settings",
     "continue": "Continue",
-    "validationMessage": "You need to select a region before starting!"
+    "validationMessage": "You need to select a region before starting!",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",

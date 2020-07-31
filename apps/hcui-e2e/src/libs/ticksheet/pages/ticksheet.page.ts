@@ -326,14 +326,14 @@ export class TicksheetPage {
   async verifyAddedItemToTakeoffInGrid(rowFlag: number, dataArray) {
     const itemContent: ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
     await expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
-    await expect(itemContent.get(1).getText()).toContain(dataArray.searchKey);
+    await expect((itemContent.get(1).getText())).toEqual(dataArray.searchKey);
     await expect(itemContent.get(2).getText()).toContain(dataArray.itemName);
     await expect(itemContent.get(3).getText()).toContain(dataArray.size);
     await expect(itemContent.get(4).getText()).toContain(dataArray.quanValidate);
     await expect(itemContent.get(5).getText()).toContain(dataArray.priceValidate);
     await expect(itemContent.get(6).getText()).toContain(dataArray.discountMultiplier);
     await expect(itemContent.get(7).getText()).toContain(dataArray.netPrice);
-    await expect(itemContent.get(8).getText()).toContain(dataArray.priceper);
+    await expect(itemContent.get(8).getText()).toContain(dataArray.pricePer);
     await expect(itemContent.get(9).getText()).toContain(dataArray.labourHrs);
     await expect(itemContent.get(10).getText()).toContain(dataArray.totalPrice);
     await expect(itemContent.get(11).getText()).toContain(dataArray.totalLabourHrs);

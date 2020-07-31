@@ -1,0 +1,68 @@
+@import '../../../../../shared/styles/colors.scss';
+
+.single-option-list {
+  height: 100%;
+  min-height: 244px;
+  display: grid;
+  grid-row-gap: 4px;
+  grid-template-columns: 1fr;
+  grid-template-rows: 16px 1fr;
+  grid-template-areas:
+    'property-label'
+    'selectable-list';
+
+  .property-label {
+    grid-area: property-label;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    color: $col_trimble_gray;
+  }
+
+  .selectable-list {
+    min-height: 220px;
+    grid-area: selectable-list;
+    border: 1px solid $col_gray_1;
+    background: $col_white;
+    &:focus {
+      outline: 0;
+      border: 1px solid $col_trimble_blue_mid;
+    }
+    .selected {
+      background: $col_trimble_blue_mid !important;
+      color: $col_white;
+      font-weight: 580;
+    }
+    .preselected {
+      background: $col_trimble_blue_light;
+      border: none;
+      color: $col_white;
+    }
+    .list-item {
+      display: grid;
+      grid-template-columns: 1.89fr;
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+      grid-column-gap: 35px;
+      &:hover {
+        background: $col_trimble_blue_light;
+        border: none;
+        color: $col_white;
+      }
+      &:active {
+        background: $col_trimble_blue;
+        color: $col_white;
+      }
+      .item-property {
+        justify-items: start;
+        padding-left: 9px;
+        padding-right: 9px;
+        line-height: 18px;
+        font-size: 12px;
+        font-family: 'Segoe UI Regular', 'Open Sans', sans-serif;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+}
