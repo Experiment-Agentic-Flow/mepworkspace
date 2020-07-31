@@ -12,8 +12,6 @@ export interface PersistConfig {
   consumerKey: string;
   productId: string;
   logoutUrl: string;
-  topazURI: string;
-  topazDB: string;
 
   authenticationURI: string;
   licenseURI: string;

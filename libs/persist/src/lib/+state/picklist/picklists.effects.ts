@@ -161,9 +161,9 @@ export class PicklistsEffects {
   createNewBDItem$ = this.dataPersistence.pessimisticUpdate( PicklistsActionTypes.CreateNewBDItem,
     {
       run: (action: CreateNewBDItem, state: any) => {
-        return this.tickSheetService.addBDItem(action.payload, state.estimates.selectedId, state.picklists.takeoffPicklistId).pipe(
+        return this.tickSheetService.addBDItem(action.payload).pipe(
           map( fittingId => {
-            this.logsFacade.saveLog('Building Data New item: fitting entry id ' + action.payload + ' created', 'success');
+            this.logsFacade.saveLog('Building Data New item: fitting entry id ' + action.payload.fittingEntryID + ' created', 'success');
             return new CustomItemAdded(fittingId);
           })
         )

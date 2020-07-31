@@ -6,7 +6,7 @@ import {
   CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, ResetSelectedSize as ResetSelectedSize, StartGettingPricing, SelectedItemPriceLoaded, SetItemSizeList
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
-import { CustomSizeData, PricingViewModel, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
+import { CustomSizeData, PricingViewModel, CreateJobItemModel, CreateCustomBDItemModel } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable()

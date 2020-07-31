@@ -130,8 +130,21 @@ export class TicksheetService {
              if (attributeSet.data.typeName === "Common.Product"){
               mappedData.longDescription = attributeSet.data.description;   
               mappedData.manufacturerName = manufacturerList.find(element => element.id === attributeSet.data.manufacturer).attributeSets[0].data.name; 
+              
            
              }
+             else if (attributeSet.data.typeName === "MEP.Labor.Accubid"){
+               mappedData.trimbleLabor = attributeSet.data.accubidLabor;   
+               mappedData.priceUnit = attributeSet.data.uom;   
+
+
+             }
+             else if (attributeSet.data.typeName === "MEP.Pricing.TradeService"){
+              mappedData.trimbleLabor = attributeSet.data.accubidLabor;   
+              mappedData.price = attributeSet.data.column3Price;
+
+            }
+            mappedData.topazData = item;
              
            });
 
@@ -165,13 +178,9 @@ export class TicksheetService {
     });
   }
 
-  addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {
-    const payload: CreateCustomBDItemModel = {
-      fittingEntryID: fittingId,
-      estimateId: estimateId,
-      picklistId: picklistId
-    };
-    return this.httpClient.post<string>(this.env.picklistURI + '/addcustombditem/', payload, {
+  addBDItem(customItem: CreateCustomBDItemModel): Observable<string> {
+    
+    return this.httpClient.post<string>(this.env.picklistURI + '/addcustombditem/', customItem, {
       responseType: 'text' as 'json'
     });
   }
