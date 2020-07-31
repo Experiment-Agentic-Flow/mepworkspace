@@ -13,6 +13,13 @@
     textMatchScore: number;   
     componentGroup: string;
     subProductName: string;
+    itemType: string;
+    size: string;
+    measureType: string;
+    trimbleLabor: string;
+    price: string;
+    priceUnit: string;
+    topazData: any;
 }
 
 
