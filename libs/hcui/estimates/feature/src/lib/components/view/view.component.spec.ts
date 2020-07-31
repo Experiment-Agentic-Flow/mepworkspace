@@ -717,11 +717,11 @@ describe('ViewComponent', () => {
       testFixture.detectChanges();
 
       component.allEstimatesCopy = [
-        <any>{ createdDate: "2020-07-40T08:16:22.164" },
+        <any>{ createdDate: new Date("2020-07-10T08:16:22.164Z") },
         <any>{ createdDate: null },
         <any>{ createdDate: "" },
+        <any>{ createdDate: "2020-07-4008:16:22.164Z" },
         <any>{ createdDate: undefined },
-        <any>{ createdDate: new Date("2020-07-10T08:16:22.164Z") },
         <any>{ createdDate: "2020-07-20T08:16:22.164Z" },
         <any>{ createdDate: "2020-07-30T08:16:22.164Z" }
       ];
@@ -729,15 +729,13 @@ describe('ViewComponent', () => {
       component.setupEstimateCardList();
 
       expect(component.allEstimatesCards.length).toEqual(component.allEstimatesCopy.length);
-      expect(component.allEstimatesCopy[0].createdDate).toEqual(component.allEstimatesCards[3].createdDate);
-      expect(component.allEstimatesCopy[1].createdDate).toEqual(component.allEstimatesCards[4].createdDate);
-      expect(component.allEstimatesCopy[2].createdDate).toEqual(component.allEstimatesCards[5].createdDate);
-      expect(component.allEstimatesCopy[3].createdDate).toEqual(component.allEstimatesCards[6].createdDate);
-      
-      expect(component.allEstimatesCopy[4].createdDate).toEqual(component.allEstimatesCards[2].createdDate);
-      expect(component.allEstimatesCopy[5].createdDate).toEqual(component.allEstimatesCards[1].createdDate);
+      expect(component.allEstimatesCopy[0].createdDate).toEqual(component.allEstimatesCards[2].createdDate);
+      expect(component.allEstimatesCopy[1].createdDate).toEqual(component.allEstimatesCards[3].createdDate);
+      expect(component.allEstimatesCopy[2].createdDate).toEqual(component.allEstimatesCards[4].createdDate);
+      expect(component.allEstimatesCopy[3].createdDate).toEqual(component.allEstimatesCards[5].createdDate);
+      expect(component.allEstimatesCopy[4].createdDate).toEqual(component.allEstimatesCards[6].createdDate);      
+      expect(component.allEstimatesCopy[5].createdDate).toEqual(component.allEstimatesCards[1].createdDate);     
       expect(component.allEstimatesCopy[6].createdDate).toEqual(component.allEstimatesCards[0].createdDate);
-      
     });
   });
 });
