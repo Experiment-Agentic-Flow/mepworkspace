@@ -1,0 +1,20 @@
+{
+  "discipline": "Discipline",
+  "systemType": "System type",
+  "systemName": "System name",
+  "systemCode": "System code",
+
+  "systemNameCode": "System name & code",
+  "newSystemNameCode": "New system name & code",
+  "editSystemNameCode": "Edit system name & code",
+
+  "deleteWarning": {
+    "title": "Delete system name & code?",
+    "message": "Are you sure you want to delete '{{ item }}'?"
+  },
+
+  "new": "New",
+  "save": "Save",
+  "delete": "Delete",
+  "cancel": "Cancel"
+}

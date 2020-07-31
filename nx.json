@@ -41,9 +41,6 @@
     "adminpicklist": {
       "tags": []
     },
-    "picklist": {
-      "tags": []
-    },
     "share": {
       "tags": []
     },
@@ -242,6 +239,9 @@
     "teklamep-systemmanager-shell": {
       "tags": []
     },
+    "teklamep-shared-warning-message-box": {
+      "tags": []
+    },
     "teklamep-shared-button": {
       "tags": []
     },
@@ -265,6 +265,15 @@
     },
     "shared-content-providers-topaz-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "teklamep-systemmanager-util": {
+      "tags": []
+    },
+    "hcui-picklist-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-picklist-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

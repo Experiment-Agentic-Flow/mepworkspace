@@ -25,7 +25,6 @@
       "@hcworkspace/sockets": ["libs/sockets/src/index.ts"],
       "@hcworkspace/summary": ["libs/summary/src/index.ts"],
       "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
-      "@hcworkspace/picklist": ["libs/picklist/src/index.ts"],
       "@hcworkspace/share": ["libs/share/src/index.ts"],
       "@hcworkspace/twine-persist": ["libs/twine-persist/src/index.ts"],
       "@hcworkspace/twine-libraries": ["libs/twine-libraries/src/index.ts"],
@@ -97,12 +96,16 @@
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/shared/button": ["libs/teklamep/shared/button/src/index.ts"],
       "@hcworkspace/teklamep/shared/single-option-list": ["libs/teklamep/shared/single-option-list/src/index.ts"],
+      "@hcworkspace/teklamep/shared/warning-message-box": ["libs/teklamep/shared/warning-message-box/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/data-access": ["libs/hcui/estimate-takeoff/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/feature": ["libs/hcui/estimate-takeoff/feature/src/index.ts"],
       "@hcworkspace/hcui/estimate-takeoff/ui": ["libs/hcui/estimate-takeoff/ui/src/index.ts"],
       "@hcworkspace/shared/content-providers/topaz/data-access": [
         "libs/shared/content-providers/topaz/data-access/src/index.ts"
-      ]
+      ],
+      "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
+      "@hcworkspace/hcui/picklist/data-access": ["libs/hcui/picklist/data-access/src/index.ts"],
+      "@hcworkspace/hcui/picklist/feature": ["libs/hcui/picklist/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
