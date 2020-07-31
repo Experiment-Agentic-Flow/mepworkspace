@@ -6,7 +6,7 @@
 
 #header-container {
   display: flex;
-  flex: 0 0 13%;
+  flex: 0 0 55px;
   
   #search-panel {
     flex: 2;
@@ -18,7 +18,7 @@
 
 #main-container {
   flex: 1;
-  height: 87%;
+  height: 98%;
   #search-results-panel {
     height: 100%;
   }

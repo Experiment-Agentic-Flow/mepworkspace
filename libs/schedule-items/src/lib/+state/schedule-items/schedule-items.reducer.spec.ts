@@ -1,8 +1,7 @@
 import { ScheduleItemsState, scheduleItemsReducer, OptimisticUpdateStatus } from "./schedule-items.reducer";
 import * as ScheduleItemActions from './schedule-items.actions';
 import { QuantityType } from "../../models/schedule-item.model";
-import { Discriminator } from "../../models/discriminator.model";
-import { optimisticUpdate } from "@nrwl/nx";
+import { Discriminator } from "@hcworkspace/data-models/estimate-models";
 
 describe('Schedule Items Reducer', () => {
 
