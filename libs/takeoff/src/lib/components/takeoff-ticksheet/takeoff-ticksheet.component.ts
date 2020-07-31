@@ -859,6 +859,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       newRecord.materialName = selectedFitting.materialName;
       newRecord.itemType = selectedFitting.product;
       newRecord.manufacturerName = selectedFitting.manufacturerName;
+      newRecord.pricePerUnit = this.getPricePerValue(selectedFitting);
 
       newRecord.userQuantityEdit = this.userQuantityEdit;
 
@@ -1276,7 +1277,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       manufacturerName: null,
       sizeId: null,
       catalogueNumber: null,
-      priceUnit: null
+      pricePerUnit: null
     };
 
     if (event.fittingEntryId) {
@@ -1299,7 +1300,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
         options.catalogueNumber = selectedFitting.catalogueNumber;
-        options.priceUnit = selectedFitting.shortDescription;
+        options.pricePerUnit = this.getPricePerValue(selectedFitting);
 
         if (selectedFitting.sizes !== undefined && selectedFitting.sizes.length === 1) {
           this.autoAssignedSize = selectedFitting.sizes[0];
@@ -1399,16 +1400,16 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     }
   }
 
-  getPricePerValue = (rowData) => {
+  getPricePerValue(fitting: TakeoffPartView) {
     if (this.region === Discriminator.UK || this.region === Discriminator.CH) {
       if (this.industry === DiscriminatorIndustry.Mechanical || this.industry === DiscriminatorIndustry.Electrical) {
-        return rowData.priceUnit;
+        return fitting.shortDescription;
       }
     }
 
     if (this.region === Discriminator.US || this.region === Discriminator.CA) {
       if (this.industry === DiscriminatorIndustry.Mechanical) {
-        if (rowData.type === "count") {
+        if (fitting.type === "count") {
           return "E"; // each
         }
         else {

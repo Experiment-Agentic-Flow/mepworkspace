@@ -14,4 +14,5 @@ export interface TakeoffPartView {
   manufacturerName: string;
   catalog: Catalog;
   catalogueNumber: string;
+  pricePerUnit: string;
 }
