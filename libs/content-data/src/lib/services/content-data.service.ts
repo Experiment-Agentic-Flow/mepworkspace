@@ -9,7 +9,7 @@ import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { TopazSearchService, TopazFiqlQueryService} from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { TopazSearchService, TopazFiqlQueryService, FiqlComparison} from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -152,7 +152,7 @@ export class ContentDataService {
           };
 
           if (searchTerm.industry === "Electrical"){
-            fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString(fittingDataFilter.searchWords);
+            fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString("",FiqlComparison.textSearchAnd, fittingDataFilter.searchWords);
             const returnedData =  this.topazSearchService.search(fittingDataFilter);
             return returnedData;
           }
