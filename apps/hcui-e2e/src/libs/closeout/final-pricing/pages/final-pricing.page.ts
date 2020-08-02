@@ -1,4 +1,4 @@
-import { browser, by, ElementFinder } from 'protractor/built';
+import { browser, by, ElementFinder, protractor } from 'protractor/built';
 
 export enum Sections {
     Material = "mep-finalmaterial",
@@ -56,7 +56,7 @@ export class CloseoutFinalPricingPage {
 
     private async enterValue(section: Sections, field: Fields, value: number): Promise<void> {
         await this.getField(section, field).click();
-        await this.getFieldInputBox(section, field).sendKeys(value);
+        await this.getFieldInputBox(section, field).sendKeys(value + protractor.Key.ENTER);
     }
 
     private async clickViewLink(section: Sections): Promise<void> {
