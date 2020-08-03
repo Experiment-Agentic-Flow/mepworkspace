@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { DotNetRequestMessageService } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
 
@@ -37,9 +37,6 @@ describe('SystemManagerRequestController', () => {
 
     const systemPropertiesJson = controller.getSystemProperties();
 
-    console.log(systemPropertiesJson);
-
-    //expect(systemPropertiesJson).toEqual('test');
     expect(getSystemPropertiesSpy).toHaveBeenCalledTimes(1);
   });
 });
