@@ -3,7 +3,6 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { PicklistsFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
@@ -17,6 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import { InstructionsService } from '../../services/instructions.service';
 import { CanvasCommand, AuditTrailRecord, TOOL_CATEGORY, TakeoffViewModel, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-takeoff',

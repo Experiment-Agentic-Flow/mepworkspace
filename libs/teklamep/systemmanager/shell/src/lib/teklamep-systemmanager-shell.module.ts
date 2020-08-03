@@ -8,8 +8,10 @@ import { SystemManagerShellComponent } from './system-manager-shell/system-manag
 import { UserDefinedSysPropsComponent } from './user-defined-sys-props/user-defined-sys-props.component';
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
+import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { FormsModule } from '@angular/forms';
 import { WebBrowserBridgeModule } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
   imports: [
@@ -17,7 +19,9 @@ import { WebBrowserBridgeModule } from '@hcworkspace/teklamep/shared/web-browser
     TeklamepSharedButtonModule,
     TeklamepSharedSingleOptionListModule,
     FormsModule,
-    WebBrowserBridgeModule
+    WebBrowserBridgeModule,
+    TranslocoModule,
+    TeklamepSharedWarningMessageBoxModule
   ],
   declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
   exports: [SystemManagerShellComponent]
