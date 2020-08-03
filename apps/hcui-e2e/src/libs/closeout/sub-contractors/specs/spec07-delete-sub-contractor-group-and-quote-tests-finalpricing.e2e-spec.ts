@@ -9,8 +9,8 @@ import { CloseoutSubcontractorsPage } from "../pages/closeout-sub-contractor.pag
 import { CloseoutFinalPricingPage } from "../../../closeout/final-pricing/pages/final-pricing.page";
 import { addGroupWithQuote, enterNewTaxOverheadAndMarkup, addQuoteWithLumpSum } from "../utils/add-edit-delete-subcontractor-quote-helper.util";
 
-describe('Spec04 - delete sub-contractor and quote tests - region ' + browser.params.login.region, () => {
-  const estimateName = generateUniqueName('DeleteSubContractorAndQuoteTests');
+describe('Spec07 - delete sub-contractor and quote tests for final pricing- region ' + browser.params.login.region, () => {
+  const estimateName = generateUniqueName('DeleteSubContractorAndQuoteTestsforfinalpricing');
   const closeoutPage = new CloseoutPage();
   const closeoutSubContractorPage = new CloseoutSubcontractorsPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
@@ -42,23 +42,22 @@ describe('Spec04 - delete sub-contractor and quote tests - region ' + browser.pa
     done();
   })
 
-  it('Test01 ensure that sub-toal for the group is correct after quote is deleted', async () => {
+  it('Test Case 1 -  ensure that final pricing sub-total of subcontractor  is correct after quote is deleted', async () => {
     await closeoutSubContractorPage.deleteQuote(1, 1);
     await closeoutPage.clickFinalPricingTab();
     expect(await closeoutFinalPricingPage.getSubContractorsSubTotal()).toContain(browser.params.login.currency + '0.00');
      })
 
-  it('Test02 ensure that total for the group is correct after quote is deleted', async () => {
+  it('Test Case 2 - ensure that final pricing total of subcontractor  is correct after quote is deleted', async () => {
     expect(await closeoutFinalPricingPage.getSubContractorsTotal()).toContain(browser.params.login.currency + '0.00');
      })
 
-  it('Test03 ensure that project total is correct after quote is deleted', async () => {
+  it('Test Case 3 - ensure that final pricing project total is correct after quote is deleted', async () => {
     switch (browser.params.login.region) {
       case 'UK':
        
     expect(await closeoutFinalPricingPage.getProjectTotal()).toEqual(browser.params.login.currency + '0.00');
-    await closeoutFinalPricingPage.clickSubContractorsViewLink();
-        break;
+           break;
       case 'US':
         expect(await closeoutFinalPricingPage.getProjectTotal()).toEqual(browser.params.login.currency + '0.00');
         break;
@@ -66,7 +65,7 @@ describe('Spec04 - delete sub-contractor and quote tests - region ' + browser.pa
     await closeoutFinalPricingPage.clickSubContractorsViewLink();
   })
 
-  it('Test04 delete sub-contractor group and ensure that project total is correct', async () => {
+  it('Test Case 4 -  delete sub-contractor group and ensure that final pricing project total, sub-total, total is correct', async () => {
     await closeoutSubContractorPage.deleteGroup(1);
     await closeoutPage.clickFinalPricingTab();
     expect(await closeoutFinalPricingPage.getSubContractorsSubTotal()).toContain(browser.params.login.currency + '0.00');
