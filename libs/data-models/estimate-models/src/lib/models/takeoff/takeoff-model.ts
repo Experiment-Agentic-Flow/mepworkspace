@@ -35,7 +35,7 @@ export interface UniqueTakeoffs
   unitPrice: number;
   unitLabor: number;
 }
-export interface LatestCustomSizeCreated{
+export interface CustomSize{
   isCustomSizeCreated: boolean,
   customSize: string
 }

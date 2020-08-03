@@ -297,11 +297,18 @@ describe('TakeoffFacade', () => {
     expect(action).toEqual(jasmine.any(TakeoffActions.ChangeTakeoffScale));
   });
 
-  it('roundTo should  return the positiv round  number  with specific format', () => {
+  it('roundTo should  return the negativ round  number  without specific format', () => {
     const facade = new TakeoffFacade(store, dateutilsService);
     const result =facade.roundTo(-2.333,null );;
 
     expect(Number(result)).toEqual(-2);
+  });
+
+  it('roundTo should  return the round number  with  2 decimals', () => {
+    const facade = new TakeoffFacade(store, dateutilsService);
+    const result =facade.roundTo(2.333,2 );;
+
+    expect(Number(result)).toEqual(2.33);
   });
 
 });

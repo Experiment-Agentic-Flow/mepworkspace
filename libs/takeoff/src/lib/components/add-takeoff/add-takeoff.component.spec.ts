@@ -60,9 +60,6 @@ const stateServiceStub = <any>{
 };
 
 const takeoffFacadeStub: TakeoffFacade = <any>{
-  get loaded$() {
-    return of(false);
-  },
   get allTakeoff$() {
     return of(<any>[]);
   },
@@ -80,11 +77,13 @@ const takeoffFacadeStub: TakeoffFacade = <any>{
   runCancelled() {},
   endNewRun() {},
   deleteTakeoff() {},
+  updateNewRunSize(){},
+  resetCustomSize(){},
   get uniqueLuckinsTakeoffItems$() {
     return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
   },
   get  customSizeCreated$() {
-    return of(<any>{ isCustomSizeCreated: false, customSize:'1'});
+    return of(<any>{ isCustomSizeCreated: true, customSize:'10'});
   },
   loadUniqueLuckinsTakeoffItems() { },
   addUniqueLuckinsTakeoffItem() { },
@@ -483,6 +482,21 @@ describe('AddTakeoffComponent', () => {
     });
   });
 
+  describe('ngOnInit()', () => {
+    it('should call takeoffFacade.updateNewRunSize and  resetCustomSize  when custom size is set ', () => {
+      const takeoffFacade = TestBed.get(TakeoffFacade);
+      const spyOnUpdateNewRunSize = spyOn(takeoffFacade, 'updateNewRunSize');
+      const spyOnResetCustomSize = spyOn(takeoffFacade, 'resetCustomSize');
+
+      component.newRun = {};
+      component.ngOnInit();
+      expect(spyOnUpdateNewRunSize).toHaveBeenCalled();
+      expect(spyOnResetCustomSize).toHaveBeenCalled();
+      expect(component.newTakeoff.sizeId).toBe("10");
+    });
+  });
+
+
   it('should trigger click() on catalogSearchEnterclick()', () => {
     const fixture = TestBed.createComponent(AddTakeoffComponent);
     const component = fixture.componentInstance;
@@ -499,4 +513,7 @@ describe('AddTakeoffComponent', () => {
     expect(document.getElementById).toHaveBeenCalledWith('createNewItemByCatalog');
     expect(createCatalogDiv.click).toHaveBeenCalled();
   });
+
+
+
 });
