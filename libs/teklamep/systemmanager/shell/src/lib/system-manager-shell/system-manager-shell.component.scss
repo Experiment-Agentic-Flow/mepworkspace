@@ -2,6 +2,9 @@
 
 .container {
   height: 100%;
+  width: 100%;
+  position: absolute;
+  z-index: 1;
   display: grid;
   box-sizing: border-box;
   background: $col_gray_light;
@@ -32,6 +35,10 @@
   }
   .action-buttons-area {
     grid-area: action-buttons;
+
+    .new-button {
+      margin-right: 8px;
+    }
   }
   .app-buttons-area {
     padding-top: 8px;

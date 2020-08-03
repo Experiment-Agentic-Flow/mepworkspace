@@ -38,6 +38,7 @@ export class LicenseFacade {
   featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
   featureIndustrySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_IndustrySetting));
   featureCompanySetting$ = this.featureFlagData$.pipe(map( data => data.TruEst_CompanySetting));
+  featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
 
   constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
 
