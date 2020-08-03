@@ -2,6 +2,7 @@
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
+  "createNew": "Create New",
   "delete": "Delete",
   "owner": "Owner",
   "cancel": "Cancel",
@@ -14,12 +15,22 @@
   "retry": "RETRY",
   "settings": "Settings",
   "filterIcon": "Filter",
+  "moreButtonTooltip": "More Options",
   "somethingWentWrong": "Something Went Wrong",
   "add": "ADD",
   "app": {
     "signOut": "Sign Out",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel"
+  },
+  "licenseError": {
+    "notAcceptable": "License - Access Denied! You don't have permission to access Twine application.",
+    "gatewayTimeout": "License - Timeout!",
+    "badGateway": "License - Bad Gateway!",
+    "internalServerError": "License - Internal Server Error",
+    "serviceUnavailable": "License - Service Unavailable",
+    "Unauthorized": "License - Something Went Wrong! Try Again",
+    "default": "License - Something Went Wrong!"
   },
   "addCostCenters": " Add New Cost Center/Location",
   "wbs": {
@@ -35,6 +46,11 @@
       "deleteError": "Error occured while deleting wbs item.",
       "cantTakeOfflineTitle": "Cannot take WBS System-Level Table offline",
       "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline."
+    },
+    "estimateWbs": {
+      "deleteAndUpdateConfirmationDescription": "The current item is being used. Delete it anyway?",
+      "deletePromptTitle": "Confirm Delete WBS",
+      "deletePromptDescription": "You are about to delete \"{{name}}\". Do you want to continue ?"
     },
     "itemsContainer": {
       "deleteSuccess": "WBS Items successfully deleted."
@@ -310,7 +326,7 @@
     "removeWbs_para1": "Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone."
   },
   "sidePanel": {
-    "close": "Close"
+    "close": "Close Drawer"
   },
   "itemsContainer": {
     "code": "Item Code",
@@ -393,7 +409,8 @@
         "addAttribute": "Add Attribute",
         "noItemsSelected": "No items selected yet!",
         "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
-        "noItemsAvailable": "No items available!"
+        "noItemsAvailable": "No items available!",
+        "duplicateItemLabel": "How many times would you like to duplicate this item?"
       },
       "addItems": "Add Items",
       "insertColumns": {
@@ -402,7 +419,6 @@
       },
       "groupSort": {
         "manageGroup": "Manage Group/Sort",
-        "sortPanelTitle": "Manage Grouping/Sorting",
         "addGroupSort": "Add Group/Sort",
         "noSortApplied": "No Sort/Group Applied",
         "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
@@ -411,8 +427,27 @@
         "ascendingIcon": "Ascending",
         "descendingIcon": "Descending"
       },
+      "estimateWbs": {
+        "createPanelTitle": "Define Work Breakdown Structure Hierarchy"
+      },
       "saveViewTitle": "Confirm Save View",
-      "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?"
+      "saveViewPara": "Do you want to save the changes you made to \"{{name}}\"?",
+      "panelToolbar": {
+        "exapnd": "Expand Toolbar",
+        "collapse": "Collapse Toolbar",
+        "estimateInfo": {
+          "itemCaption": "Estimate Info",
+          "panelTitle": "Estimate Info"
+        },
+        "estimateWbs": {
+          "itemCaption": "Estimate WBS",
+          "panelTitle": "Estimate Level WBS"
+        },
+        "groupSort": {
+          "itemCaption": "Group/Sort",
+          "panelTitle": "Manage Grouping/Sorting"
+        }
+      }
     },
     "title": "Estimates",
     "createButton": "+ CREATE ESTIMATE",
@@ -429,7 +464,9 @@
       "untitled": "Estimate"
     },
     "takeOffItem": {
-      "placeHolder": "Provide a brief description..."
+      "placeHolder": "Provide a brief description...",
+      "duplicateItemTooltip": "Duplicate Item",
+      "deleteItemTooltip": "Delete Item"
     },
     "views": {
       "twineViews": {
@@ -443,7 +480,7 @@
         "unitPrices": "Unit Costs",
         "other": "Other"
       },
-      
+
       "footerText":{
         "totals_for_this_view":"Totals for this View"
       },
@@ -510,8 +547,8 @@
       "formulaId": "Formula Id",
       "order": "Takeoff Order",
       "takeoffQuantity": "Takeoff Quantity",
-      "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",            
-      "takeoffMultiplier": "Takeoff Multiplier",            
+      "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
+      "takeoffMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
       "description": "Description",
       "code": "Code",

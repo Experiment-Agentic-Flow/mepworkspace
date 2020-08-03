@@ -10,49 +10,73 @@ import { NxModule, DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { UnitsEffects } from './units.effects';
-import { LoadUnits, UnitsLoaded, CreateUnit, UnitCreated, UnitsError, UnitEdit, UnitEdited, DeleteUnit, UnitDeleted, RestoreUnit, UnitRestored } from './units.actions';
+import {
+  UnitOfMeasureAndMetadataError,
+  LoadUnitOfMeasureAndMetadata,
+  UnitOfMeasureAndMetadataLoaded,
+  CreateUnit,
+  UnitCreated,
+  UnitEdit,
+  UnitEdited,
+  DeleteUnit,
+  UnitDeleted,
+  RestoreUnit,
+  UnitRestored
+} from './units.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitService } from '../../units/service/units.service';
-import { UnitDto } from 'libs/twine-persist/src/lib/units/models/dto/unit-dto';
 import { JsonPatch } from '../../CrudService';
+import { UnitDto } from '@hcworkspace/twine-persist';
+import { UnitOfMeasureAndMetadata } from '../../units/models/dto/unitOfMeasureAndMetadata';
 
 describe('UnitsEffects', () => {
   let actions: Observable<any>;
   let effects: UnitsEffects;
 
   beforeEach(() => {
-    const serviceStub: UnitService = <any>{
-      getUnits() { },
-      add() { },
-      update() { },
-      delete() { },
-      restore() { }
-    }
+    const unitServiceStub: UnitService = <any>{
+      getUnits() {},
+      add() {},
+      update() {},
+      delete() {},
+      restore() {},
+      getUnitsMetaData() {}
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
-      providers: [UnitsEffects, DataPersistence, provideMockActions(() => actions), { provide: UnitService, useFactory: () => serviceStub }]
+      providers: [
+        UnitsEffects,
+        DataPersistence,
+        provideMockActions(() => actions),
+        { provide: UnitService, useFactory: () => unitServiceStub }
+      ]
     });
 
     effects = TestBed.get(UnitsEffects);
   });
 
-  describe('loadUnits$', () => {
+  describe('loadUnitOfMeasureAndMetadata$', () => {
     it('should work', () => {
       const serviceStub = TestBed.get(UnitService);
-      spyOn(serviceStub, 'getUnits').and.returnValue(of([]));
+      const unitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
+      spyOn(serviceStub, 'getUnitsMetaData').and.returnValue(of(unitOfMeasureAndMetadata));
 
-      actions = hot('-a-|', { a: new LoadUnits() });
-      expect(effects.loadUnits$).toBeObservable(hot('-a-|', { a: new UnitsLoaded([]) }));
+      actions = hot('-a-|', { a: new LoadUnitOfMeasureAndMetadata() });
+      expect(effects.loadUnitOfMeasureAndMetadata$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataLoaded(unitOfMeasureAndMetadata) })
+      );
     });
 
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.get(UnitService);
-      const response = cold("#", null, { error: 'Error' })
-      spyOn(serviceStub, 'getUnits').and.returnValue(response);
+      const response = cold('#', null, { error: 'Error' });
+      spyOn(serviceStub, 'getUnitsMetaData').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new LoadUnits() });
-      expect(effects.loadUnits$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'load' }) }));
+      actions = hot('-a-|', { a: new LoadUnitOfMeasureAndMetadata() });
+      expect(effects.loadUnitOfMeasureAndMetadata$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: undefined, message: 'Error', type: 'load' }) })
+      );
     });
   });
 
@@ -69,11 +93,13 @@ describe('UnitsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.get(UnitService);
       const unit = new UnitDto();
-      const response = cold("#", null, { error: 'Error' })
+      const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'add').and.returnValue(response);
 
       actions = hot('-a-|', { a: new CreateUnit(unit) });
-      expect(effects.createUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'create' }) }));
+      expect(effects.createUnit$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: undefined, message: 'Error', type: 'create' }) })
+      );
     });
   });
 
@@ -92,11 +118,13 @@ describe('UnitsEffects', () => {
       const serviceStub = TestBed.get(UnitService);
       const unit = new UnitDto();
       const patch = new JsonPatch();
-      const response = cold("#", null, { error: 'Error' })
+      const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'update').and.returnValue(response);
 
       actions = hot('-a-|', { a: new UnitEdit(unit, patch) });
-      expect(effects.editUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'edit' }) }));
+      expect(effects.editUnit$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: undefined, message: 'Error', type: 'edit' }) })
+      );
     });
   });
 
@@ -113,11 +141,13 @@ describe('UnitsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.get(UnitService);
       const id = 'Product-AAA';
-      const response = cold("#", null, { error: 'Error' })
+      const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'delete').and.returnValue(response);
 
       actions = hot('-a-|', { a: new DeleteUnit(id) });
-      expect(effects.deleteUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: id, message: 'Error', type: 'delete' }) }));
+      expect(effects.deleteUnit$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: id, message: 'Error', type: 'delete' }) })
+      );
     });
   });
 
@@ -135,11 +165,13 @@ describe('UnitsEffects', () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.get(UnitService);
       const id = 'Product-AAA';
-      const response = cold("#", null, { error: 'Error' })
+      const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'restore').and.returnValue(response);
 
       actions = hot('-a-|', { a: new RestoreUnit(id) });
-      expect(effects.restoreUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: id, message: 'Error', type: 'restore' }) }));
+      expect(effects.restoreUnit$).toBeObservable(
+        hot('-a-|', { a: new UnitOfMeasureAndMetadataError({ id: id, message: 'Error', type: 'restore' }) })
+      );
     });
   });
 });

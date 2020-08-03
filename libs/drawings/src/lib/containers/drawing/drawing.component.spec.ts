@@ -1,5 +1,6 @@
 import { async, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Component, Input, Directive, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
@@ -42,6 +43,12 @@ describe('DrawingComponent', () => {
     @Input() mepBusySize;
   }
 
+  const aptrinsicStub = <any>{
+    aptrinsicTrack(e, o) {},
+    DU_FileType: '',
+    DU_InvalidFileType: ''
+  };
+
   beforeEach(async(() => {
     const loggerConfig: LoggerConfig = <any>{};
     const logsFacade: LogsFacade = <any>{};
@@ -63,6 +70,7 @@ describe('DrawingComponent', () => {
         //these are referenced in MepFeatureService which inject MepFeatureConfigService
         { provide: LoggerConfig, useFactory: () => loggerConfig },
         { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: LicenseFacade, useValue: {} }
       ],
       declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
@@ -302,6 +310,16 @@ describe('DrawingComponent', () => {
       fixture.componentInstance.fileUploadStarted();
 
       fixture.componentInstance.uploadingDrawings$.subscribe(result => expect(result).toBe(1));
+    });
+  });
+
+  describe('fileUploadInvalidType', () => {
+    it('should call aptrinsicTrack on invalid upload', () => {
+      const fixture = TestBed.createComponent(DrawingComponent);
+      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      fixture.componentInstance.fileUploadInvalidType(<any>{fileType: '.png'});
+
+      expect(aptrinsicSpy).toHaveBeenCalled();
     });
   });
 

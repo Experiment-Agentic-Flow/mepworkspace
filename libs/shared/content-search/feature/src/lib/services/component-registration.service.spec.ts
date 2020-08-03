@@ -4,7 +4,9 @@ import { EventEmitter } from '@angular/core';
 import { SearchBarComponent, ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 class MockSearchBarComponent implements ISearchPanelComponent {
-  searchTermChange = new EventEmitter();
+  searchTermChange = new EventEmitter<string>();
+  clearSearch = new EventEmitter<void>();
+  searchText = '';
 }
 
 describe('ComponentRegistrationService', () => {

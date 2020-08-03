@@ -7,7 +7,7 @@ import { WbsType as WbsTypeVM } from 'libs/work-breakdown-structures/src/lib/mod
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import { SystemwbsesFacade, WbsItemsFacade, JsonPatch, CostLibraryService, TwinePersistConfigService, WbsItem } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, WbsItemsFacade, JsonPatch, CostLibraryService, TwinePersistConfigService, WbsItem, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
@@ -311,17 +311,20 @@ describe('WbsSettingsComponent', () => {
   });
 
   it('Should be able to set WBS Settings Data', () => {
+    component.estimateWbs = false;
     let wbsType = new WbsTypeVM();
     wbsType.name = 'Test';
     wbsType.id = '1';
+    wbsType.wbsTypeClient = WbsTypeClients.estimate;
 
     let wbsSettingsVM: WbsSettingsVM = new WbsSettingsVM();
-    component.setWbsSettingsData = wbsSettingsVM;
     wbsSettingsVM.wbsTypeData = { ...wbsType };
+    component.setWbsSettingsData = wbsSettingsVM;
 
     wbsType = new WbsTypeVM();
     wbsType.name = 'Test wbs';
     wbsType.id = '2';
+    wbsType.wbsTypeClient = WbsTypeClients.estimate;
 
     wbsSettingsVM.wbsHierarchies = [{ ...wbsType }];
     wbsSettingsVM.lastModified = new Date();
@@ -330,6 +333,7 @@ describe('WbsSettingsComponent', () => {
 
     component.setWbsSettingsData = wbsSettingsVM;
     component.loadWbsSettingsData(wbsSettingsVM, true);
+    expect(component.estimateWbs).toBe(true);
     expect(spy).toBeTruthy();
   })
 });

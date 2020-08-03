@@ -8,6 +8,7 @@ export * from './lib/components/add-estimate-item/estimate-wbs-items/estimate-wb
 export * from './lib/components/add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 export * from './lib/components/add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 export * from './lib/components/add-estimate-item/takeoff-items/takeoff-items.component';
+export * from './lib/components/add-estimate-item/attributes/attribute/attribute.component';
 export * from './lib/components/view-manager/view-manager.component';
 export * from './lib/components/estimate/insert-column/insert-column.component';
 export * from './lib/components/estimate/estimate.component';
@@ -69,11 +70,12 @@ export * from './lib/components/estimate/spreadsheet/data/EstimateViewManager';
 export * from './lib/components/estimate/spreadsheet/data/testplace';
 export * from './lib/components/estimate/spreadsheet/data/testplace';
 
-export * from './lib/components/estimate/spreadsheet/services/UpdateToEstimate';
-export * from './lib/components/estimate/spreadsheet/services/AddItemToEstimate';
+//export * from './lib/components/estimate/spreadsheet/services/UpdateToEstimate';
+//export * from './lib/components/estimate/spreadsheet/services/AddItemToEstimate';
 export * from './lib/components/estimate/spreadsheet/services/TwineException';
 export * from './lib/components/estimate/spreadsheet/services/EstimateLoader';
 export * from './lib/components/estimate/spreadsheet/services/ViewInfoLoader';
 export * from './lib/components/estimate/spreadsheet-clipboard';
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/models/viewmodel/takeoffservice-estimateitem';
+export * from './lib/services/shared-estimate.service';

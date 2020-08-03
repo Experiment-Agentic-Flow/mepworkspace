@@ -1,9 +1,10 @@
-<div id="results-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
+<div id="resultsView" *transloco="let t; read: 'contentSearch.defaultComponents.searchResults'">
   <dx-data-grid
+    #resultsGrid
     id="contentSearchResultsGrid"
     height="100%"
+    keyExpr="id"
     [dataSource]="searchResults"
-    [columns]="config.columnDefinitions"
     [columnAutoWidth]="true"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
@@ -12,17 +13,40 @@
     [showRowLines]="true"
     [showColumnLines]="true"
     [showBorders]="true"
+    (onOptionChanged)="gridOptionChanged($event)"
+    (onSelectionChanged)="selectedItemsChanged($event)"
   >
-    <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-scrolling showScrollbar="never"></dxo-scrolling>
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
-    <dxo-header-filter [visible]="false" [allowSearch]="false"> </dxo-header-filter>
+    <dxo-header-filter [visible]="false" [allowSearch]="false"></dxo-header-filter>
     <dxo-sorting mode="single"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
-    <dxo-paging [pageSize]="pageSize" [pageIndex]="0"> </dxo-paging>
-    <dxo-pager [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
-    <div style="height:38px" *dxTemplate="let data of 'imageTemplate'">
-      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)" />
+    <dxo-paging [pageSize]="pageSize" [pageIndex]="pageIndex"></dxo-paging>
+    <dxo-pager [visible]="showPager()" [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
+    <ng-container *ngFor="let column of config.columnDefinitions">
+      <dxi-column
+        dataField="{{ column.dataField }}"
+        caption="{{ column.caption }}"
+        headerCellTemplate="defaultHeaderCell"
+        cellTemplate="defaultCell"
+        alignment="{{ column.cellTextAlign }}"
+      >
+      </dxi-column>
+    </ng-container>
+    
+    <!-- Templates -->
+    <!-- Pseudo classes have been added to the templates to provide a means of targetting externally to component -->
+    <div *dxTemplate="let cell of 'defaultHeaderCell'" class="grid-column-header" [attr.data-test-header]="cell.column.dataField">
+      {{cell.column.caption}}
     </div>
+
+    <div *dxTemplate="let cell of 'defaultCell'" class="grid-cell" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+      {{cell.text}}
+    </div>
+
+    <!-- <div *dxTemplate="let cell of 'imageCell'" class="grid-cell image-cell">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(cell.value)" />
+    </div> -->
   </dx-data-grid>
 </div>

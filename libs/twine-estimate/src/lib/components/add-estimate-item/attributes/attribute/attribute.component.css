@@ -1,0 +1,100 @@
+.attribute {
+    cursor: pointer;
+    padding: 0px;
+    padding-bottom: 4px;
+    margin: 0px;
+    margin-left: 0px;
+    margin-bottom: 0px;
+    width: 100%;
+    color: #403f4e;
+    border-bottom: 1px solid silver;
+}
+
+.attribute-title {
+}
+
+.attribute-chevron-icon {
+    margin: 0px;
+    margin-bottom: -6px;
+    padding-left: 6px;
+    padding-right: 0px;
+    padding-top: 6px;
+    padding-bottom: 0px;
+    font-size: 26px;
+    display: inline-block;
+}
+
+.wbs-dropdown-icon {
+    height: 29px;
+    color: gray;
+    background-color: white;
+    margin: 0px;
+    margin-bottom: 0px;
+    margin-top: 1px;
+    padding-left: 6px;
+    padding-right: 0px;
+    padding-top: 3px;
+    padding-bottom: 0px;
+    font-size: 26px;
+}
+
+.attribute-delete-icon {
+    margin: 0px;
+    /*margin-bottom: -8px;*/
+    font-size: 18px;
+    display: inline-block;
+}
+
+.attribute-type {
+    padding: 8px;
+    padding-bottom: 0px;
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    /*color: #ae9eae;*/
+}
+
+.attribute-value {
+    padding: 8px;
+    padding-bottom: 0px;
+}
+
+.attribute-breadcrumb {
+    padding: 8px;
+    padding-top: 0px;
+    /*color: #007bff;*/
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.text {
+    margin: 0px;
+    padding: 4px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.attribute-drill-wbs-items {
+    padding: 0px;
+    margin-top: 3px;
+    background-color: #ffffff;
+    /*max-height: 200px; this is horrible ui - scroll container within a scroll container*/
+    /*overflow: auto;*/
+}
+
+.attribute-drill-wbs-item {
+    padding-left: 8px;
+    padding-right: 8px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    background-color: #ffffff;
+}
+.attribute-drill-wbs-item:hover {
+    background-color: #f3f3f7;
+}
+.attribute-drill-wbs-item:focus {
+    background-color: #f3f3f7;
+    outline: none;
+}

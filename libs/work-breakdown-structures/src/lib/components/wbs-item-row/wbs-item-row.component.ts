@@ -1,5 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { WbsDto } from '@hcworkspace/twine-persist';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { WbsDto, WbsTypeClients } from '@hcworkspace/twine-persist';
 import { Wbs as WbsVM } from 'libs/work-breakdown-structures/src/lib/models/viewmodel/wbs';
 import { JsonPatch } from '@hcworkspace/twine-persist';
 import { WbsItemsFacade, WbsService, CostLibraryItemService } from '@hcworkspace/twine-persist';
@@ -7,17 +7,29 @@ import { Key } from '@grapecity/wijmo';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { TextInputComponent, BsConfirmModalComponent, DropdownItem, SnackbarService, SnackbarEntryActionType, SnackbarEntryMessageType, MoreKeys, ConfirmModalData, BaseModalData } from '@hcworkspace/twine-libraries';
+import {
+  TextInputComponent,
+  BsConfirmModalComponent,
+  DropdownItem,
+  SnackbarService,
+  SnackbarEntryActionType,
+  SnackbarEntryMessageType,
+  MoreKeys,
+  ConfirmModalData,
+  BaseModalData
+} from '@hcworkspace/twine-libraries';
 import { BsSimpleModalComponent } from '@hcworkspace/twine-libraries';
 import { EditingWbsRow } from '../../models/wbs-model';
+import { SharedEstimateService } from 'libs/twine-estimate/src/lib/services/shared-estimate.service';
 
 @Component({
   selector: 'wbs-item-row',
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss']
 })
-export class WbsItemRowComponent implements OnInit {
+export class WbsItemRowComponent implements OnInit, OnDestroy {
   @Input() wbsHierarchies: any;
+  @Input() wbsTypeClient: number;
   private unsubscribe = new Subject<void>();
 
   // wbs type
@@ -51,6 +63,7 @@ export class WbsItemRowComponent implements OnInit {
   @ViewChild('wbsItemsDeleteConfirmModal', { static: false }) wbsItemsDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('wbsItemsCantDeleteModal', { static: false }) wbsItemsCantDeleteModal: BsSimpleModalComponent;
   @ViewChild('wbsRowItem', { static: false }) wbsRowItem: ElementRef;
+  @ViewChild('confirmModal', { static: false }) confirmModal: BsConfirmModalComponent;
 
   // wbs item object
   public units: MockUnits[] = [];
@@ -70,7 +83,8 @@ export class WbsItemRowComponent implements OnInit {
     private wbsService: WbsService,
     private readonly _snackbarService: SnackbarService,
     private costLibraryItemService: CostLibraryItemService,
-    private translation: TranslocoService
+    private translation: TranslocoService,
+    private sharedEstimateService: SharedEstimateService
   ) {
     // Mock units data
     let sampleUnits = new MockUnits();
@@ -103,9 +117,12 @@ export class WbsItemRowComponent implements OnInit {
           }
         }, 0);
 
-        this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+        this.showSnackbar(
+          this.translation.translate('wbs.itemRowHeader.addSuccess'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Success
+        );
       }
-
 
       this.wbsItemsFacade.clearCreatedWbsItem();
     });
@@ -118,17 +135,22 @@ export class WbsItemRowComponent implements OnInit {
       }
     });
 
-    this.translation.langChanges$
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.loadMoreMenu();
+    });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMoreMenu();
       });
 
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.loadMoreMenu();
-      });
+    this.sharedEstimateService.sharedEstimate$.subscribe(estimate => {
+      if (estimate) {
+        this.wbs.estimate = estimate;
+      }
+    });
   }
 
   ngOnDestroy() {
@@ -355,7 +377,9 @@ export class WbsItemRowComponent implements OnInit {
       this.checkCodeAndDescriptionEmpty();
 
       let isCurrentRowElement: boolean =
-        event.relatedTarget != null && this.wbsRowItem && this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
+        event.relatedTarget != null &&
+        this.wbsRowItem &&
+        this.wbsRowItem.nativeElement.contains(event.relatedTarget as HTMLElement);
 
       if (!this.wbs.wbsHasError) {
         if (!this.wbs.isNewParentWbs) {
@@ -425,7 +449,9 @@ export class WbsItemRowComponent implements OnInit {
   //Deleting Wbs item
   deleteWbs() {
     this.deleteWbsFromCollection();
-    if (!this.wbs.isNewParentWbs) { this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteSuccess'), SnackbarEntryActionType.None); }
+    if (!this.wbs.isNewParentWbs) {
+      this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteSuccess'), SnackbarEntryActionType.None);
+    }
   }
 
   deleteWbsFromCollection() {
@@ -456,12 +482,7 @@ export class WbsItemRowComponent implements OnInit {
     actionType: SnackbarEntryActionType,
     messageType = SnackbarEntryMessageType.Success
   ) {
-    this._snackbarService.show(
-      WbsItemRowComponent.constRouter,
-      messageType,
-      messageId,
-      actionType
-    );
+    this._snackbarService.show(WbsItemRowComponent.constRouter, messageType, messageId, actionType);
   }
 
   getLevelsForDeletion(level: EditingWbsRow) {
@@ -494,7 +515,9 @@ export class WbsItemRowComponent implements OnInit {
       data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
 
       data.confirmText = this.translation.translate('delete');
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
+        value: data.confirmText.toLowerCase()
+      });
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
@@ -528,18 +551,73 @@ export class WbsItemRowComponent implements OnInit {
   checkWbsItemIsInUse() {
     this.deleteLevels = [this.wbs];
     this.getLevelsForDeletion(this.wbs);
-    this.costLibraryItemService.checkWbsIsInUse(this.deleteLevels.map(level => level.wbs.id)).subscribe(
-      result => {
-        if (result) {
-          this.showWbsItemsCantDeleteModal();
-        } else {
-          this.showWbsItemsDeleteConfirmModal();
+    if (this.wbsTypeClient === WbsTypeClients.system) {
+      this.costLibraryItemService.checkWbsIsInUse(this.deleteLevels.map(level => level.wbs.id)).subscribe(
+        result => {
+          if (result) {
+            this.showWbsItemsCantDeleteModal();
+          } else {
+            this.showWbsItemsDeleteConfirmModal();
+          }
+        },
+        error => {
+          this.showSnackbar(
+            this.translation.translate('somethingWentWrong'),
+            SnackbarEntryActionType.None,
+            SnackbarEntryMessageType.Error
+          );
         }
-      },
-      error => {
-        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+      );
+    }
+
+    if (this.wbsTypeClient === WbsTypeClients.estimate) {
+      const wbsItem = this.wbs.wbs;
+      const wbsType = wbsItem.wbsType;
+      if (this.wbs.estimate && wbsType) {
+        const wbsCode = wbsType.code;
+        let numberOfItems = 0;
+        this.wbs.estimate.estimateItems.forEach(ei => {
+          const inUse = Object.keys(ei.workBreakDownIds).includes(wbsCode);
+          if (inUse) {
+            numberOfItems++;
+          }
+        });
+        // In use
+        if (numberOfItems > 0) {
+          this.onPromptDelete(true);
+        } else {
+          this.onPromptDelete(false);
+        }
       }
-    );
+    }
+  }
+
+  onPromptDelete(inUse: boolean) {
+    const data = new ConfirmModalData();
+    data.width = '460px';
+    data.title = this.translation.translate('wbs.estimateWbs.deletePromptTitle');
+
+    if (inUse) {
+      data.paragraphs = [this.translation.translate('wbs.estimateWbs.deleteAndUpdateConfirmationDescription')];
+    } else {
+      data.paragraphs = [
+        this.translation.translate('wbs.estimateWbs.deletePromptDescription', { name: this.wbs.wbs.name })
+      ];
+    }
+    data.cancelText = this.translation.translate('cancel');
+    data.okText = this.translation.translate('ok');
+    data.confirmText = '';
+
+    this.confirmModal.init(data);
+    this.confirmModal.show();
+  }
+
+  confirmDeleteOk() {
+    this.wbsServiceDelete();
+  }
+
+  confirmDeleteCancel() {
+    // may be hide the modal?
   }
 
   wbsItemsDeleteConfirmCancel() {
@@ -549,12 +627,23 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   wbsItemsDeleteConfirmOk() {
+    if (this.wbsTypeClient === WbsTypeClients.estimate) {
+      //TODO: Update the takeoff item as unassigned
+    }
+    this.wbsServiceDelete();
+  }
+
+  wbsServiceDelete() {
     this.wbsService.delete(this.wbs.wbs.id).subscribe(
       result => {
         this.deleteWbs();
       },
       error => {
-        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(
+          this.translation.translate('somethingWentWrong'),
+          SnackbarEntryActionType.None,
+          SnackbarEntryMessageType.Error
+        );
       }
     );
   }
@@ -605,16 +694,16 @@ export class WbsItemRowComponent implements OnInit {
       if (!this.wbs.isRowSelected) {
         this.wbs.isRowSelected = true;
 
-      setTimeout(() => {
-        if (this.wbs.codeInput && this.wbs.codeInput.input) {
-          let element = this.wbs.codeInput.input.nativeElement;
-          if (element) {
-            element.focus();
+        setTimeout(() => {
+          if (this.wbs.codeInput && this.wbs.codeInput.input) {
+            let element = this.wbs.codeInput.input.nativeElement;
+            if (element) {
+              element.focus();
+            }
           }
-        }
-      }, 0);
-    } else {
-      let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
+        }, 0);
+      } else {
+        let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
 
         if (wbs) {
           wbs.setFocusOnErrorElement();

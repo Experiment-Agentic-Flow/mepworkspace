@@ -6,6 +6,7 @@ import { ItemsPageGlobals } from "../../../globals/items-page-global";
 import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
 import { DeleteAllLibrariesUtil } from "../../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../../../systemLevelTable/utils/delete-all-user-defined-wbses-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
@@ -22,7 +23,7 @@ describe("Duplicate item code validations", () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewLibraryUtil.createNewLibraryWithNoWBSesAndCostCenters();
-    await itemsPage.addItem(0);
+    await itemsPage.addItem(0, generateUniqueName(4, "alphanumericCharacters"));
   });
 
   afterAll(async () => {

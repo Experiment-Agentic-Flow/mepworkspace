@@ -1,15 +1,22 @@
-<div class="row" *transloco="let t; read:'contentSearch.defaultComponents.searchBar'">
-  <div class="col pr-2">
-    <div class="input-group">
-      <div class="input-group-prepend">
-        <span class="input-group-text" id="contentSearchIcon"><i class="fa fa-search"></i></span>
-      </div>
-      <input type="text" id="contentSearchInput" class="form-control" [(ngModel)]="searchText"
-        placeholder="{{ t('searchTextPlaceHolder') }}" aria-describedby="contentSearchIcon" (keyup.enter)="onSearch()">
+<div id="search-bar-view" *transloco="let t; read:'contentSearch.defaultComponents.searchBar'">
+  <div class="search-container">
+    <div class="search-input">
+      <i class="t-input-icon ticons ticons-search"></i>
+      <input name="searchText" type="text" id="contentSearchInput" [class.invalid]="!isValidOrPristine"
+        class="t-input input-with-icon" [ngModel]="searchText" (ngModelChange)="onSearchTextChange($event)"
+        autocomplete="off" required placeholder="{{ t('searchTextPlaceHolder') }}" aria-describedby="contentSearchIcon"
+        (keyup.enter)="onSearch()">
+    </div>
+    <div class="search-buttons">
+      <button type="button" id="btnSearch" class="t-button secondary-color --small search-bar-button" (click)="onSearch()">
+        {{ t('search') }}
+      </button>
+      <button type="button" id="btnClear" class="t-button secondary-color --small search-bar-button" (click)="onClear()"> 
+        {{ t('clear') }}
+      </button>
     </div>
   </div>
-  <div class="col-auto">
-    <button type="button" id="btnSearch" class="btn btn-secondary search-button" (click)="onSearch()"> {{ t('search') }}
-    </button>
-  </div>
+  <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">
+    Search term is required
+  </label>
 </div>

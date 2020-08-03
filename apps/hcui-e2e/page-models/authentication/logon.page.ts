@@ -1,11 +1,18 @@
 import { browser, by, element } from 'protractor/built';
+import { EventHandler } from '../../common/handlers/event-handler';
 
 export class LogonPage {
-  UserName = element(by.id('email'));
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
+
+  EventHandler: EventHandler;
+
+  FailedLogonMessage = element.all(by.css('[class="alert alert-danger"]')).first();
+  NextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
   Password = element(by.id('password'));
   SignIn = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
-  FailedLogonMessage = element(by.css('[class="alert alert-danger"]'));
-  NextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
+  UserName = element(by.id('email'));
 
   // Used for load testing - do not remove
   // 101 seconds - 2000 users at 20 per second is 100 seconds so use 101 to avoid collisions
@@ -13,7 +20,7 @@ export class LogonPage {
   // static randomWaitTimeToLogon = Math.floor(Math.random() * LogonPage.numberOfMilliseconds);
   // static remainingWaitTimeBeforeStartingTest = LogonPage.numberOfMilliseconds - LogonPage.randomWaitTimeToLogon;
 
-  public async GetPage(url): Promise<any> {
+  public async GetPage(url: string) {
     // Used for load testing - do not remove
     //let randomNumber = 0;
     //let randomNumber = await Math.floor(Math.random() * 30001); // 30 seconds
@@ -26,32 +33,30 @@ export class LogonPage {
 
     // this allows me to use the element(...) syntax
     // instead of browser.driver.findElement(...) since this isn't an angular.js page
-    browser.ignoreSynchronization = true;
+    browser.waitForAngularEnabled(false);
 
     await browser.driver.get(url);
   }
 
-  public async EnterEmail(email): Promise<any> {
-    await this.UserName.clear();
-
-    await this.UserName.sendKeys(email);
+  public async EnterEmail(email: string) {
+    await this.EventHandler.ClearAndClick(this.UserName);
+    await this.EventHandler.SendKeys(email);
   }
 
-  public async EnterPassword(pwd): Promise<any> {
-    await this.Password.clear();
-
-    await this.Password.sendKeys(pwd);
+  public async EnterPassword(password: string) {
+    await this.EventHandler.ClearAndClick(this.Password);
+    await this.EventHandler.SendKeys(password);
   }
 
-  public async ClickSignIn(): Promise<any> {
-    await this.SignIn.click();
+  public async ClickSignIn() {
+    await this.EventHandler.Click(this.SignIn);
   }
 
-  public async ReturnFailedLogonMessage(): Promise<any> {
-    return await this.FailedLogonMessage.getText();
+  public async ReturnFailedLogonMessage() {
+    return await this.EventHandler.GetElementText(this.FailedLogonMessage);
   }
 
-  public async ClickNextButton(): Promise<any> {
-    await this.NextButton.click();
+  public async ClickNextButton() {
+    await this.EventHandler.Click(this.NextButton);
   }
 } // end LogonPage

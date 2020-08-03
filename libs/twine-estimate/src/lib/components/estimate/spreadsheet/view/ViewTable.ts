@@ -351,6 +351,7 @@ export class ViewTable {
             }
 
             this.copyTotals(totalsOut, temp);
+            this.totalsComplete(totalsOut);
             const timeEnd = Date.now();
 
             console.log("ViewTable.totalizeViewRecs completed in " + ((timeEnd - timeStart) / 1000) + " seconds");
@@ -956,6 +957,10 @@ export class ViewTable {
 
         const timeEnd = Date.now();
         console.log("ViewTable.createSortedAndGroupedRows completed in " + ((timeEnd - timeStart) / 1000) + " seconds");
+        //DW: Remove when done
+        for (let i = 0; i < Math.min(5, newRows.length); i++) {
+            console.log(`ViewTable.createSortedAndGroupedRows: r ${i}, h ${newRows[i].height}`);
+        }
 
         //newRows = this.insertChildItems(newRows, sorts);
 

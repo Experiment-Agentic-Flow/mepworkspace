@@ -22,6 +22,9 @@
   "availableViews": {
     "twineViewsSectionHeader": "TWINE Views (7)",
     "takeoffList": "Takeoff",
+    "viewCategories": [
+      "User-Defined Views"
+    ],
     "twineViews": [
       "All Details",
       "Labor",
@@ -30,7 +33,12 @@
       "Subcontractor",
       "Incomplete Takeoff",
       "Unit Costs"
-    ]
+    ],
+    "editedTag": "EDITED"
+  },
+  "snackbarText": {
+    "viewUpdate": "View successfully updated.",
+    "delete": "Estimate successfully deleted"
   },
   "defaultColumns": {
     "takeoffView": [
@@ -187,7 +195,7 @@
       "Sort Column Z-A"
     ]
   },
-  "insertColumnModal": {
+  "costTypesAndWBSFields": {
     "validSearchTerm": "Cost",
     "singleCharSearchTerm": "y",
     "wbsFieldsHeaderText": "Work Breakdown Structures",
@@ -273,5 +281,51 @@
     "manageGroupSortText": "Manage Group/Sort",
     "addGroupSortText": "Add Group/Sort",
     "manageGroupSortPanelText": "Manage Grouping/Sorting"
+  },
+  "manageCurrentViewOptions": {
+    "twineViews": [
+      "Set As Default View",
+      "Duplicate View"
+    ],
+    "userDefinedViews": [
+      "Set As Default View",
+      "Change View Name",
+      "Duplicate View",
+      "Delete View"
+    ],
+    "twineViewsWhenEdited": [
+      "Save As",
+      "Set As Default View"
+    ],
+    "userDefinedViewsWhenEdited": [
+      "Save",
+      "Save As",
+      "Set As Default View",
+      "Delete View"
+    ]
+  },
+  "errorString": {
+    "duplicateViewName" : "Duplicate View names not permitted"
+  },
+  "viewPopupTitle": {
+    "duplicateView": "Duplicate Current View",
+    "changeViewName": "Change Current View Name",
+    "deleteView": "Confirm Delete Current View"
+  },
+  "borderBottomRgb": {
+    "blueBorderBottom": "2px solid rgb(0, 154, 217)",
+    "redBorderBottom": "2px solid rgb(231, 43, 45)",
+    "whiteBorderBottom": "1px solid rgb(234, 234, 239)"
+  },
+  "borderBottomRgba": { 
+    "blueBorderBottom": "2px solid rgba(0, 154, 217, 1)",
+    "redBorderBottom": "2px solid rgba(231, 43, 45, 1)",
+    "whiteBorderBottom": "1px solid rgba(234, 234, 239)"
+  },
+  "confirmDeleteCurrentView": {
+    "description1": "Are you sure you want to delete the current view",
+    "description2": "?",
+    "typeDeleteLabel": "Type \"delete\" and click OK to confirm."
   }
+
 }

@@ -9,7 +9,8 @@ import { of, EMPTY } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, PickListViewModel, SystemOrder, Hardware } from '@hcworkspace/data-models/estimate-models';
+import { PickListViewModel, SystemOrder, Hardware } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -79,7 +80,8 @@ describe('ManagePartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     subject.systempicklists = new Array<PickListViewModel>();
@@ -95,7 +97,8 @@ describe('ManagePartsComponent', () => {
       delete: false,
       originalSeedSystemId: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
 
@@ -113,7 +116,8 @@ describe('ManagePartsComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     subject.allpicklists.push(allpicklistsSingle);

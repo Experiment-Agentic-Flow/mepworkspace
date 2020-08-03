@@ -1,34 +1,43 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateComponent } from './estimate.component';
-import { AddEstimateItemComponent } from '../add-estimate-item/add-estimate-item.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { TwineCommonModule, CommandRouter, CommandInfo, CommandExecuter, MoreKeys, BsComponentModalComponent } from '@hcworkspace/twine-libraries';
 import { StoreModule, Store } from '@ngrx/store';
+import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
+import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
+import { CellRange } from '@grapecity/wijmo.grid';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import * as $ from 'jquery';
+
+import { EstimateComponent } from './estimate.component';
+import { AddEstimateItemComponent } from '../add-estimate-item/add-estimate-item.component';
+import { TwineCommonModule, MoreKeys } from '@hcworkspace/twine-libraries';
+// Long path
 import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TakeoffItemsComponent } from '../add-estimate-item/takeoff-items/takeoff-items.component';
-import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade, MEPEstimateDto, EstimateError, MEPAuditViewEstimateItemDto, TwinePersistConfigService, CostLibraryService, WbsItemsFacade, SettingsServiceFacade } from '@hcworkspace/twine-persist';
-import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
-import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { SelectionMode, CellRange } from "@grapecity/wijmo.grid";
-import { Key, DataType } from '@grapecity/wijmo';
-//import { TwineContextMenu, ContextMenuCommand } from './view/TwineContextMenu';
-//import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
-import { of } from 'rxjs';
-//import { CostDto } from '@hcworkspace/twine-persist';
-import { CostTypeDto, WbsTypeDto, WbsDto } from '@hcworkspace/twine-persist';
-//import { FlexGridUpdatableWrapper } from './spreadsheet/view/FlexGridUpdatableWrapper';
-//import { EstimateItemColumn, EstimateItem, Views, AddEstimateTakeOffItem, EstimateCostType } from '../../models/estimate-model';
+import {
+  SystemwbsesFacade,
+  CostLibrariesFacade,
+  AppconfigFacade,
+  CosttypesFacade,
+  EstimatesFacade,
+  EstimateItemsFacade,
+  MEPEstimateDto,
+  TwinePersistConfigService,
+  CostLibraryService,
+  WbsItemsFacade,
+  FeatureFacade,
+  UnitsFacade
+} from '@hcworkspace/twine-persist';
+import { AddEstimateTakeOffItem } from '../../models/estimate-model';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { 
+import {
   CosttypeService,
-  WbsTypeService, 
+  WbsTypeService,
   WbsService,
   EstimateService,
   EstimateItemService,
@@ -36,55 +45,104 @@ import {
 } from '@hcworkspace/twine-persist';
 import { ViewManagerComponent } from '../view-manager/view-manager.component';
 import { ViewPopupComponent } from '../view-popup/view-popup.component';
-import { SettingsHelper } from './view/transition.spec';
 import { TranslocoHelper } from './spreadsheet/data/WbsItem.spec';
 import { GroupSortPanelComponent } from './group-sort/group-sort-panel/group-sort-panel.component';
 import { GroupSortRowComponent } from './group-sort/group-sort-row/group-sort-row.component';
-import * as $ from 'jquery';
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
-import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto, ViewColumnInfo } from './spreadsheet/view/ViewInfo';
+import { ViewInfoKeys, ViewInfo, ViewInfoType, ViewOperationData, ViewSettingsDto } from './spreadsheet/view/ViewInfo';
 import { EstimateItem } from './spreadsheet/data/EstimateItem';
 import { ViewRow } from './spreadsheet/view/ViewRow';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { AttributeComponent } from '../add-estimate-item/attributes/attribute/attribute.component';
+import { Estimate } from './spreadsheet/data/Estimate';
+import { SpreadsheetComponent } from './spreadsheet.component';
+import { PanelToolbarComponent } from './panel-toolbar.component';
+import { EstimateInfoComponent } from './estimate-info.component';
+import { WbsCreateComponent } from '@hcworkspace/work-breakdown-structures';
+import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
+import { SharedEstimateService } from '../../services/shared-estimate.service';
 
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
 
   beforeEach(async(() => {
-
-    const wbsTypeServiceStub =<any>{
-      get() { return of([]); }
-    }
-    const wbsServiceStub =<any>{
-      get() { return of([]); }
-    }
-    const costtypeServiceStub =<any>{
-      getAllCostTypes() { return of([]); }
-    }
-    const estimateServiceStub =<any>{
-      getById(id: string) { return of({ id: id }); },
-      update(dto: any) { return of(dto) }
-    }
-    const estimateItemServiceStub =<any>{
+    const featureToggleData: any = {
+      Twine_Estimate: true,
+      Twine_CostLib: true,
+      Twine_Attribute_Section: true
+    };
+    const featureFacadeStub = {
+      get featureFlagData$() {
+        return of(featureToggleData);
+      },
+      get featureFlagsAcquired$() {
+        return of();
+      }
+    };
+    const wbsTypeServiceStub = <any>{
+      get() {
+        return of([]);
+      },
+      getWbsTypes() {
+        return of([]);
+      }
+    };
+    const wbsServiceStub = <any>{
+      get() {
+        return of([]);
+      }
+    };
+    const costtypeServiceStub = <any>{
+      getAllCostTypes() {
+        return of([]);
+      }
+    };
+    const estimateServiceStub = <any>{
+      getById(id: string) {
+        return of({ id: id });
+      },
+      update(dto: any) {
+        return of(dto);
+      }
+    };
+    const estimateItemServiceStub = <any>{
       // IF return undefined, UI MUST handle it properly
-      getById(id: string) { return of({auditList: []}); },
-      delete(request: any) { return of(); },
-      add(item: any) { return of(item); }
-    }
+      getById(id: string) {
+        return of({ auditList: [] });
+      },
+      delete(request: any) {
+        return of();
+      },
+      add(item: any) {
+        return of(item);
+      }
+    };
+    const unitsFacadeStub = <any>{
+      get allUnitOfMeasureAndMetadata$() {
+        return of(null);
+      },
+      loadAllUnitOfMeasureAndMetadata() {},
+      clearUnits() {}
+    };
 
     const appConfigFacadeStub = {
-      setNavMenuExpand() { }
+      setNavMenuExpand() {}
     };
     const estimateFacadeStub = {
+      get allEstimates$() {
+        return of(null);
+      },
       get seletedEstimate$() {
         return of(undefined);
       },
       get error$() {
         return of(undefined);
       },
-      selectEstimate: () => { },
-      clearEstimatesState: () => { },
-    }
+      loadAll() {},
+      selectEstimate: () => {},
+      clearEstimatesState: () => {}
+    };
     const estimateItemsFacadeStub = {
       get selectedEstimateItems$() {
         return of([]);
@@ -92,17 +150,17 @@ describe('EstimateComponent', () => {
       get error$() {
         return of(undefined);
       },
-      selectEstimateItems: () => { },
-      clearEstimateItemsState: () => { },
-      addEstimateItem: () => { }
-    }
+      selectEstimateItems: () => {},
+      clearEstimateItemsState: () => {},
+      addEstimateItem: () => {}
+    };
 
     const costtypeFacadeStub = <any>{
       get allCosttypes$() {
         return of([]);
       },
-      loadAllCostTypes() { },
-      clearCostType() { }
+      loadAllCostTypes() {},
+      clearCostType() {}
     };
 
     const systemWbsesFacadeStub = <any>{
@@ -118,12 +176,12 @@ describe('EstimateComponent', () => {
       get getSelectedWbsTypes$() {
         return of(undefined);
       },
-      clearSelectedWbsTypes() { },
-      clearSystemwbsesState() { },
-      loadAllSystemWbses() { },
-      selectWbsTypes() { },
-      deleteWbsType() { },
-      updateWbsType() { }
+      clearSelectedWbsTypes() {},
+      clearSystemwbsesState() {},
+      loadAllSystemWbses() {},
+      selectWbsTypes() {},
+      deleteWbsType() {},
+      updateWbsType() {}
     };
 
     const costLibraryServiceStub = <any>{
@@ -132,6 +190,10 @@ describe('EstimateComponent', () => {
       }
     };
 
+    const sharedEstimateServiceStub = <any>{
+      setEstimate(estimate) {}
+    }
+
     const costLibrariesFacadeStub = <any>{
       get allCostlibraries$() {
         return of([]);
@@ -139,27 +201,25 @@ describe('EstimateComponent', () => {
       get costlibrariesWithCostCenters$() {
         return of([]);
       },
-      updateCostLibrary: () => { },
-      deleteCostLibrary: () => { },
-      loadAll() { },
-      costLibrariesWithCostCenters: () => { }
+      updateCostLibrary: () => {},
+      deleteCostLibrary: () => {},
+      loadAll() {},
+      costLibrariesWithCostCenters: () => {}
     };
 
     const wbsItemsFacadeStub = <any>{
       get allWbsItems$() {
         return of([]);
       },
-      loadAll: () => { },
-      clearWbsItemsState: () => { }
+      loadAll: () => {},
+      clearWbsItemsState: () => {}
     };
 
-    const settingsServiceFacade = <any>{
+    const appSettingsFacadeStub = <any>{
       get userAppData$() {
-        return of({value: {settings: {"Views": new ViewSettingsDto()}}});
+        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
       },
-      saveUserAppSettings: () => { },
-      getUserSetting: (s:string, k:string) => { return ""; },
-      setUserSetting: (s:string, k:string, v:any) => { },
+      saveUserAppSettings: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -170,12 +230,32 @@ describe('EstimateComponent', () => {
         HttpClientModule,
         TwineCommonModule,
         StoreModule.forRoot({}),
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoTestingModule
       ],
-      declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
-        EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
-        WjFlexGridCellTemplate, InsertColumnComponent, ViewManagerComponent, ViewPopupComponent, GroupSortPanelComponent, GroupSortRowComponent],
+      declarations: [
+        EstimateComponent,
+        AddEstimateItemComponent,
+        TakeoffItemsComponent,
+        EstimateClItemRowComponent,
+        EstimateWbsItemRowComponent,
+        AttributeComponent,
+        EstimateWbsItemContainerComponent,
+        WjMenu,
+        WjContextMenu,
+        WjFlexGrid,
+        WjFlexGridColumn,
+        WjFlexGridCellTemplate,
+        ViewManagerComponent,
+        ViewPopupComponent,
+        GroupSortPanelComponent,
+        GroupSortRowComponent,
+        SpreadsheetComponent,
+        InsertColumnComponent,
+        PanelToolbarComponent,
+        EstimateInfoComponent,
+        WbsCreateComponent,
+        EstimateWbsComponent
+      ],
       providers: [
         { provide: Store },
         {
@@ -196,13 +276,15 @@ describe('EstimateComponent', () => {
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        SettingsHelper.getFacadeStub(),
         { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: CosttypeService, useFactory: () => costtypeServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        { provide: SettingsServiceFacade, useFactory: () => settingsServiceFacade }
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+        { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
+        { provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub}
       ]
     }).compileComponents();
   }));
@@ -211,32 +293,11 @@ describe('EstimateComponent', () => {
     TranslocoHelper.translationEstimateFieldsLoader();
     fixture = TestBed.createComponent(EstimateComponent);
     component = fixture.componentInstance;
-    // let commandRouter = new CommandRouter();
-    // let commandInfo = new CommandInfo();
-    // let column = new EstimateItemColumn;
-    // column.binding = 'estimate';
-    // component.estimateColumns = [column, new EstimateItemColumn(), new EstimateItemColumn()];
-    // commandInfo.getMenuLabel;
-    // component.menu = new TwineContextMenu(commandRouter, commandInfo);
-    // component.commandExecuter = new EstimateItemsExecuter(component);
-    // commandRouter.addCommandExecuter(new CommandExecuter('estimateItems', new Object));
-    // component.data = [new EstimateItem];
-    // component.data[0].id = '123';
-    // component.takeoffLoading = false;
-    // let menuCommands = [new ContextMenuCommand('estimateItems.HideColumn', 'test', new CommandRouter(), 2)];
-    // component.menuItems = menuCommands;
-    // component.menu.menuItems = menuCommands;
-    // component.getMenuItems;
-    // component.menu.menuItems = [new ContextMenuCommand('estimateItems.RemoveColumn', 'test', new CommandRouter(), 2)];
-    // component.estimateAddItemPopup = new BsComponentModalComponent();
-    // component.estimateAddItemPopup.id = '1234'
-    // component.estimateAddItemPopup.hide();
     fixture.detectChanges();
   });
-  
+
   it('should create', () => {
-     expect(component).toBeTruthy();
-     expect(component.selectionMode).toBe(SelectionMode.MultiRange);
+    expect(component).toBeTruthy();
   });
 
   it('initialize', () => {
@@ -251,7 +312,7 @@ describe('EstimateComponent', () => {
   it('gotEstimate', () => {
     const ctSvc = TestBed.get(CosttypeService);
     const spy1 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of([]));
-    
+
     const wtSrv = TestBed.get(WbsTypeService);
     const spy2 = spyOn(wtSrv, 'get').and.returnValue(of([]));
 
@@ -261,10 +322,12 @@ describe('EstimateComponent', () => {
     let estimate = new MEPEstimateDto();
     estimate.id = '1';
     estimate.name = 'test';
+    estimate.customPayload = '{"projectSize":"3000","unitId":"m2"}';
+
     const esSvc = TestBed.get(EstimateService);
     const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate));
 
-    let result: any = { };
+    let result: any = {};
     result.auditList = new Array<TakeoffServiceEstimateItemDto>();
     const eiSvc = TestBed.get(EstimateItemService);
     const spy5 = spyOn(eiSvc, 'getById').and.returnValue(of(result));
@@ -281,127 +344,90 @@ describe('EstimateComponent', () => {
     expect(component.estimate).toBeDefined();
     expect(component.estimate.id).toBe('1');
     expect(component.estimate.name).toBe('test');
+
+    expect(component.estimate.info).toBeDefined();
+    expect(component.estimate.info.projectUnit).toBe('m2');
   });
 
   it('doProcessAddedEstimateItems', () => {
-    let estimate = new MEPEstimateDto();
-    estimate.id = '1';
-    estimate.name = 'test';
+    let mepEstimateDto = new MEPEstimateDto();
+    mepEstimateDto.id = '1';
+    mepEstimateDto.name = 'test';
     const esSvc = TestBed.get(EstimateService);
-    spyOn(esSvc, 'getById').and.returnValue(of(estimate));
+    spyOn(esSvc, 'getById').and.returnValue(of(mepEstimateDto));
 
-    let result: any = { };
+    let result: any = {};
     const eiSvc = TestBed.get(EstimateItemService);
     spyOn(eiSvc, 'getById').and.returnValue(of(result));
     const spy = spyOn(eiSvc, 'add').and.returnValue(of());
 
     component.gotEstimate('1');
 
-    let estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, "ei1")];
+    let estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
+
     component.doProcessAddedEstimateItems(estimateItems);
 
     expect(spy).toHaveBeenCalled();
-    expect(estimate.modifiedDate).toBeDefined();
+    //expect(mepEstimateDto.modifiedDate).toBeDefined();
   });
 
   // Grid has some columns
-  it('columnHeaderBackgroundColor', () => {
-    expect(component.columnIsLastVisible(component.flexGrid.columns.length - 1)).toBeTruthy();
-
-    component.flexGrid.selection = new CellRange(0, 2, 0, 2);
-    expect(component.columnHeaderBackgroundColor(2)).toBe("#DDDDDD");
-    expect(component.columnHeaderBackgroundColor(3)).toBe("#EEEEEE");
-  });
-
-  it('should hide and unhide column to left', () => {
-    expect(component.viewStatePreMep.getViewInfo()).toBeDefined();
-    // Use cmd executer to increase coverage
-    expect(component.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
-
-    component.commandExecuter.executeHideColumn(2);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
-    expect(component.viewHasBeenEdited).toBeTruthy();
-
-    expect(component.commandExecuter.queryUnhideColumnLeft(undefined, 3)).toBeTruthy();
-    component.unhideColumnLeft(3);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
-
-    component.commandExecuter.executeHideColumn(2);
-    expect(component.commandExecuter.executeUnhideColumnLeft(3)).toBeTruthy();
-  });
-
-  it('should hide and unhide column to right', () => {
-    component.viewStatePreMep.viewStateColumns.hideColumn(2);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(true);
-    expect(component.columnToRightIsHidden(1)).toBeTruthy();
-
-    expect(component.commandExecuter.queryUnhideColumnRight(undefined, 1)).toBeTruthy();
-    component.commandExecuter.executeUnhideColumnRight(1);
-    expect(component.viewStatePreMep.viewStateColumns.columns[2].hidden).toBe(false);
-  });
-
-  it('remove column', () => {
-    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-
-    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
-    expect(component.commandExecuter.queryRemoveColumn(undefined)).toBeTruthy();
-    
-    component.commandExecuter.executeRemoveColumn(1);
-    expect(component.viewStatePreMep.getViewInfo().columns.length).toBe(3);
-    expect(component.viewStatePreMep.getViewInfo().columns[1].fieldName).toBe("takeoffQuantity");
-  });
-
   // View UTs
-  describe('changeView', () => {
-    it('no change', () => {
+  describe('Views', () => {
+    it('hide column and edit view', () => {
+      expect(component.viewState.getViewInfo()).toBeDefined();
+
+      expect(component.spreadsheet.commandExecuter.queryHideColumn(undefined)).toBeTruthy();
+      component.spreadsheet.commandExecuter.executeHideColumn(2);
+      expect(component.viewHasBeenEdited).toBeTruthy();
+    });
+
+    it('changeView - no change', () => {
       // Setup
-      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
-      component.viewStatePreMep.setViewInfo(vi);
+      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
+      component.viewState.setViewInfo(vi);
       component.views = [vi, ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2')];
-  
+
       component.changeView('2');
       fixture.detectChanges();
-  
-      expect(component.viewStatePreMep.getViewInfo().id).toBe(component.views[1].id);
+
+      expect(component.viewState.getViewInfo().id).toBe(component.views[1].id);
       expect(component.selectedEstimateView).toBe(component.views[1].id);
-      
+
       expect(component.chipItems.length).toBe(0);
     });
 
-    it('onPromptSave', () => {
+    it('changeView - onPromptSave', () => {
       let helper = new TestHelper(fixture.debugElement);
       expect(component.confirmModal).toBeDefined();
       expect($('#bs-confirm').hasClass('show')).toBeFalsy();
-      
+
       // Just check if modal can show and hide
       component.onPromptSave('Labor');
       fixture.detectChanges();
-  
+
       expect($('#bs-confirm').hasClass('show')).toBeTruthy();
       helper.cantHaveIds(['logic-bs-confirm']);
     });
-  
-    it('confirmOk', () => {
+
+    it('changeView - confirmOk', () => {
       // Setup
-      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff)
-      component.viewStatePreMep.setViewInfo(vi);
-  
+      let vi = ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff);
+      component.viewState.setViewInfo(vi);
+
       component.confirmSaveOk();
       fixture.detectChanges();
-  
+
       expect($('#view-modal').hasClass('show')).toBeTruthy();
       expect(component.viewPopup.operation).toBe(ViewInfoKeys.SaveAs);
     });
 
-    it('confirmCancel', () => {
+    it('changeView - confirmCancel', () => {
       // Add 1 UV
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
       let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
       component.views = [uv];
-      component.viewStatePreMep.setViewInfo(uv);
+      component.viewState.setViewInfo(uv);
       uv.changedByUser = true;
 
       component.confirmSaveCancel();
@@ -433,7 +459,7 @@ describe('EstimateComponent', () => {
     });
     it(ViewInfoKeys.Default, () => {
       expect(component.viewInfoLoader.getDefaultViewId()).toBe(ViewInfoKeys.Takeoff);
-      component.viewStatePreMep.setViewInfo(ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
+      component.viewState.setViewInfo(ViewInfo.create(ViewInfoType.TrimbleSupplied, 'Labor', '2'));
       component.onViewMenu(ViewInfoKeys.Default);
       expect(component.viewInfoLoader.getDefaultViewId()).toBe('2');
     });
@@ -442,7 +468,7 @@ describe('EstimateComponent', () => {
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2'));
       let uv = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '2');
       component.views = [uv];
-      component.viewStatePreMep.setViewInfo(uv);
+      component.viewState.setViewInfo(uv);
       uv.changedByUser = true;
 
       component.onViewMenu(ViewInfoKeys.Save);
@@ -477,7 +503,7 @@ describe('EstimateComponent', () => {
 
       let data = new ViewOperationData(ViewInfoKeys.Rename);
       data.view = ViewInfo.create(ViewInfoType.User, 'User1', '1');
-      component.viewStatePreMep.setViewInfo(data.view);
+      component.viewState.setViewInfo(data.view);
       spyOn(component.snackbarService.onShow, 'emit');
 
       component.closeViewModal(data);
@@ -495,14 +521,14 @@ describe('EstimateComponent', () => {
       expect(component.viewMenuResult).toBeDefined();
       expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
       expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
-      expect(component.viewStatePreMep.getViewInfo().id).toBe(ViewInfoKeys.Takeoff);
+      expect(component.viewState.getViewInfo().id).toBe(ViewInfoKeys.Takeoff);
     });
 
     it(ViewInfoKeys.SaveAs, () => {
       // Add 1 UV
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
       component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
-      component.viewStatePreMep.setViewInfo(component.views[0]);
+      component.viewState.setViewInfo(component.views[0]);
 
       let data = new ViewOperationData(ViewInfoKeys.SaveAs);
       data.view = component.views[0];
@@ -526,7 +552,7 @@ describe('EstimateComponent', () => {
       component.viewInfoLoader.addViewInfo(ViewInfo.create(ViewInfoType.User, 'User1', '1'));
 
       component.views = [ViewInfo.create(ViewInfoType.User, 'User1', '1')];
-      component.viewStatePreMep.setViewInfo(component.views[0]);
+      component.viewState.setViewInfo(component.views[0]);
     });
 
     it('canDeactivate', () => {
@@ -543,7 +569,7 @@ describe('EstimateComponent', () => {
       component.views[0].changedByUser = true;
       spyOn(component.promptSaveSubject, 'emit');
 
-      component.canDeactivate()
+      component.canDeactivate();
       component.confirmSaveOk();
       fixture.detectChanges();
 
@@ -562,29 +588,15 @@ describe('EstimateComponent', () => {
 
   // Test coverage for now; testing row CRUD is more like integration test, w/ various underlying parts, all leading to the GRID!
   describe('Row management', () => {
-    it('Navigate up/down', () => {
-      expect(component.onKeyDownGrid({code: 'Delete', preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-      expect(component.onKeyDownGrid({code: 'KeyC', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-      expect(component.onKeyDownGrid({code: 'KeyV', ctrlKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent)).toBeUndefined();
-
-      component.onKeyUpCopy({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-      component.onKeyUpCopy({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-
-      component.onKeyUpPaste({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-      component.onKeyUpPaste({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-
-      component.onKeyUpDelete({keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-      component.onKeyUpDelete({keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
-    });
-
     function setupGrid() {
       let estimate = new MEPEstimateDto();
       estimate.id = '1';
       estimate.name = 'test';
+
       const esSvc = TestBed.get(EstimateService);
       spyOn(esSvc, 'getById').and.returnValue(of(estimate));
 
-      let result: any = { };
+      let result: any = {};
       result.auditList = new Array<TakeoffServiceEstimateItemDto>();
       const eiSvc = TestBed.get(EstimateItemService);
       spyOn(eiSvc, 'getById').and.returnValue(of(result));
@@ -604,143 +616,89 @@ describe('EstimateComponent', () => {
 
       // REQUIRED or VS will have null grid wrapper
       component.initializeGrid();
+      component.spreadsheet.initializeGrid();
       component.gotEstimate('1');
     }
 
+    // TODO: Move to SP when row setup is ready
     it('Delete, copy and paste w/ real rows', () => {
       setupGrid();
       let estimateItems: EstimateItem[] = [];
 
       const numRows = 3;
       for (let i = 1; i <= numRows; i++) {
-        let ei = new EstimateItem(component.estimate, "ei" + i);
+        let ei = new EstimateItem(component.estimate, 'ei' + i);
         estimateItems.push(ei);
       }
-      
+
       // Add 3 rows
       component.transition.addEstimateItems(component.estimate, estimateItems);
-      expect(component.flexGrid.rows.length).toBe(101);
-      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
+      component.transition.refreshGridAfterAddingItems(estimateItems[0].id);
+      expect(component.viewState.viewStateRows.rowCount).toBe(3);
+      expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows])).toBeTruthy();
 
-      component.flexGrid.select(new CellRange(0, 0, 0, 5));
-      expect(component.flexGrid.selection.col2).toBe(5);
+      // Select 1st row
+      component.viewState.viewStateRows.selectRows(0, 0);
+      expect(component.viewState.grid.getSelectedRows().length).toBe(1);
+      expect(component.spreadsheet.rowHeaderBackgroundColor(0)).toBe('#DDDDDD');
+      expect(component.spreadsheet.rowHeaderBackgroundColor(1)).toBe('#EEEEEE');
 
       // Delete 1st row
-      expect(component.commandExecuter.queryClipboardDelete(undefined)).toBeTruthy();
-      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
-      expect(ViewRow.isDummyRow(component.flexGrid.rows[0])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows - 1])).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.queryClipboardDelete(undefined)).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(ViewRow.isDummyRow(component.spreadsheet.flexGrid.rows[0])).toBeFalsy();
+      expect(ViewRow.isEmptyBottomRow(component.spreadsheet.flexGrid.rows[numRows - 1])).toBeTruthy();
+      expect(component.viewState.viewStateRows.rowCount).toBe(numRows - 1);
 
-      // Select 2 rows from 2nd and copy them
-      component.flexGrid.select(new CellRange(1, 0, 2, 5));
-      expect(component.commandExecuter.queryClipboardCopy(undefined)).toBeTruthy();
-      expect(component.commandExecuter.executeClipboardCopy()).toBeTruthy();
+      // Select 2 rows
+      component.viewState.viewStateRows.selectRows(0, 1);
+      expect(component.spreadsheet.commandExecuter.queryClipboardCopy(undefined)).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.executeClipboardCopy()).toBeTruthy();
 
       // Then paste them
-      expect(component.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
-      expect(component.commandExecuter.executeClipboardPaste()).toBeTruthy();
-      expect(ViewRow.isDummyRow(component.flexGrid.rows[numRows - 1])).toBeFalsy();
-      expect(ViewRow.isEmptyBottomRow(component.flexGrid.rows[numRows])).toBeTruthy();
-
-      // Row header color
-      component.flexGrid.selection = new CellRange(0, 2, 0, 2);
-      expect(component.rowHeaderBackgroundColor(0)).toBe("#DDDDDD");
-      expect(component.rowHeaderBackgroundColor(1)).toBe("#EEEEEE");
+      expect(component.spreadsheet.commandExecuter.queryClipboardPaste(undefined)).toBeTruthy();
+      expect(component.spreadsheet.commandExecuter.executeClipboardPaste()).toBeTruthy();
+      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 1);
     });
 
+    // TODO: Move to SP
     it('Delete cells', () => {
       setupGrid();
 
-      let ei = new EstimateItem(component.estimate, "ei1");
+      let ei = new EstimateItem(component.estimate, 'ei1');
       ei.code = '10';
       ei.description = 'U210';
       component.transition.addEstimateItems(component.estimate, [ei]);
+      component.transition.refreshGridAfterAddingItems(ei.id);
 
-      component.flexGrid.select(new CellRange(0, 1, 0, 1));
-      expect(component.flexGrid.rows[0].dataItem.description).toBe('U210');
+      component.spreadsheet.flexGrid.select(new CellRange(0, 1, 0, 1));
+      expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('U210');
 
       // Delete description
-      expect(component.commandExecuter.executeClipboardDelete()).toBeTruthy();
-      expect(component.flexGrid.rows[0].dataItem.description).toBe('');
+      expect(component.spreadsheet.commandExecuter.executeClipboardDelete()).toBeTruthy();
+      expect(component.spreadsheet.flexGrid.rows[0].dataItem.description).toBe('');
     });
   });
 
-  // it('should hide popup', () => {
-  //   component.estimateAddItemPopup = undefined;
-  //   component.hideEstimateAddItemPopup(undefined, 'cancel');
-
-  //   component.estimateAddItemPopup = new BsComponentModalComponent();
-  //   component.estimateAddItemPopup.id = '1234'
-  //   component.estimateAddItemPopup.hide();
-  //   component.hideEstimateAddItemPopup(undefined, 'cancel');
-  //   expect(component.estimateAddItemPopup.hide).toBeTruthy();
-
-  //   component.hideEstimateAddItemPopup(undefined, 'ok');
-  //   expect(component.estimateAddItemPopup.hide).toBeTruthy();
-  // });
-
-  // it('should display the menu items', () => {
-  //   component.menu = new TwineContextMenu(new CommandRouter(), new CommandInfo());
-  //   component.menuItems;
-  //   expect(component.menu.items).toBeTruthy();
-  // });
-
   it('should display add item modal popup', () => {
-    let systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
-    let costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
-    let costLibraryServiceStub = TestBed.get(CostLibraryService);
-    let settingsServiceStub = TestBed.get(SettingsServiceFacade);
-    component.estimateAddItemPopup = undefined;
+    const spy1 = spyOn(component.estimateAddItemPopup, 'show');
     component.showEstimateAddItemPopup();
-    component.estimateAddItemPopup = new BsComponentModalComponent();
-    component.estimateAddItem = new AddEstimateItemComponent(systemWbsesFacadeStub, costLibrariesFacadeStub, costLibraryServiceStub, settingsServiceStub);
-    //const spy = spyOn(component.estimateAddItem, 'initialize');
-    const spy1 = spyOn(component.estimateAddItemPopup, 'show')
-    component.showEstimateAddItemPopup();
-    //expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
+
+    // Requires ids
+    let item1 = new AddEstimateTakeOffItem();
+    item1.id = 'ei1';
+    item1.code = '10:0001';
+    // Hide it
+    component.estimate = new Estimate('test', 'test');
+    const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
+
+    component.hideEstimateAddItemPopup([[item1], ['wt1']], 'ok');
+    expect(spy2).toHaveBeenCalled();
   });
 
-  it('onMouseEnterColumnHeader', () => {
-    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
-    component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
-
-    component.onMouseLeaveColumnHeader(column2.fieldName);
-    expect(this.hoveringColumnFieldName).toBeFalsy;
-  });
-
-  it('is hovering', () => {
-    let column1 = new ViewColumnInfo("code", "Code", DataType.String);
-    let column2 = new ViewColumnInfo("description", "Description", DataType.String);
-    let column3 = new ViewColumnInfo("takeoffQuantity", "Qty", DataType.Number);
-    let column4 = new ViewColumnInfo("takeoffUnit", "Unit", DataType.String);
-    component.viewStatePreMep.getViewInfo().columns = [column1, column2, column3, column4];
-    component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
-    expect(component.isHovering(column2.fieldName)).toBeTruthy;
-  });
-
-  // it('should sort column on clicking Sort ColumnA-Z from Context Menu', () => {
-  //   let column_index = 2;
-  //   let isAscending = true;
-  //   component.sortColumn(column_index, isAscending);
-  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('+');
-  // });
-
-  // it('should sort column on clicking Sort ColumnZ-A from Context Menu', () => {
-  //   let isAscending = false;
-  //   let column_index = 1;
-  //   component.sortColumn(column_index, isAscending);
-  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('-');
-  // });
-
-  // it('ngOnInit', () => {
+  /*it('ngOnInit', () => {
   //   let estimate = new EstimateDto()
   //   const estimateFacade = TestBed.get(EstimatesFacade);
   //   const spy = spyOnProperty(estimateFacade, 'seletedEstimate$').and.returnValue(of(estimate));
@@ -781,7 +739,7 @@ describe('EstimateComponent', () => {
   //   const spy3 = spyOnProperty(estimateItemFacade, 'error$').and.returnValue(of(error));
   //   component.ngOnInit();
   //   expect(spy3).toHaveBeenCalled();
-  // })
+  })*/
 
   // it('error check in persist', () => {
   //   const estimateItemFacade = TestBed.get(EstimateItemsFacade);
@@ -799,138 +757,20 @@ describe('EstimateComponent', () => {
   //   fixture.detectChanges();
   // });
 
-  // it('should get context menu items', () => {
-  //   component.selectedEstimateView = Views.AllDetailsView;
-  //   component.getMenuItems();
-  //   expect(component.selectedEstimateView).toBe(2);
+  // Column UTs
+  // it('should sort column on clicking Sort ColumnA-Z from Context Menu', () => {
+  //   let column_index = 2;
+  //   let isAscending = true;
+  //   component.sortColumn(column_index, isAscending);
+  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('+');
   // });
 
-  // it('onContextMenu', () => {
-  //   let column1 = new EstimateItemColumn();
-  //   column1.binding = 'sno'
-  //   column1.disableSorting = true;
-  //   column1.allowSorting = false;
-
-  //   let column2 = new EstimateItemColumn();
-  //   column2.binding = 'description';
-  //   column2.disableSorting = false;
-  //   column2.allowSorting = false;
-
-  //   let column3 = new EstimateItemColumn();
-  //   column3.binding = 'takeoffquantity';
-  //   column3.disableSorting = false;
-  //   column3.allowSorting = false;
-
-  //   component.estimateColumns = [column1, column2, column3];
-  //   component.selectedEstimateView = Views.AllDetailsView;
-
-  //   let colIndex = 0;
-  //   component.onContextMenu(colIndex);
-  //   expect(component.estimateColumns[colIndex].allowSorting).toBe(false);
-
-  //   colIndex = 1;
-  //   component.onContextMenu(colIndex);
-  //   expect(component.estimateColumns[colIndex].allowSorting).toBe(true);
-
-  //   colIndex = 2;
-  //   component.selectedEstimateView = Views.TakeOffView;
-  //   component.onContextMenu(colIndex);
-  //   expect(component.estimateColumns[colIndex].allowSorting).toBe(false);
+  // it('should sort column on clicking Sort ColumnZ-A from Context Menu', () => {
+  //   let isAscending = false;
+  //   let column_index = 1;
+  //   component.sortColumn(column_index, isAscending);
+  //   expect(component.flexGrid.columns[column_index].currentSort).toBe('-');
   // });
-
-  // it('should able to change the view', () => {
-  //   let column = new EstimateItemColumn();
-  //   component.estimateColumns = [new EstimateItemColumn(), column, new EstimateItemColumn()];
-  //   component.changeView(2);
-  //   expect(component.selectedEstimateView).not.toEqual(Views.TakeOffView);
-  //   fixture.detectChanges();
-
-  //   component.data = [new EstimateItem, new EstimateItem];
-  //   let estColumn = new EstimateItemColumn();
-  //   component.estimateColumns = [new EstimateItemColumn(), estColumn, new EstimateItemColumn()];
-  //   component.changeView(1);
-  //   expect(component.selectedEstimateView).toEqual(Views.TakeOffView);
-  // });
-
-  // it('dragged column', () => {
-  //   component.contextMenuOpen(event);
-
-  //   component.draggedColumn(event);
-  //   expect(component._gridWrapper).toBeFalsy();
-
-  //   component._gridWrapper = new FlexGridUpdatableWrapper(component.flexGrid);
-  //   component.draggedColumn(event);
-  //   expect(component._gridWrapper).toBeTruthy();
-  // });
-
-  // it('should hide estimate add item popup', () => {
-  //   component.estimate = new EstimateDto();
-  //   component.estimate.id = "12";
-  //   component.estimateAddItemPopup = new BsComponentModalComponent();
-  //   component.estimateAddItemPopup.id = '1234'
-  //   component.estimateAddItemPopup.hide();
-  //   let cost = new CostDto();
-  //   cost.costTypeId = '12'
-  //   let items = new TakeOffItem();
-  //   let takeOffItem = new AddEstimateTakeOffItem();
-  //   takeOffItem.id = '1234';
-  //   takeOffItem.description = "test description";
-  //   takeOffItem.takeOffUnit = 'sqft';
-  //   takeOffItem.costs = { cost };
-  //   items.TakeOffItems = [takeOffItem, new AddEstimateTakeOffItem()];
-
-  //   items.TakeOffItems[0].costs = { cost };
-  //   component.costTypes = [new EstimateCostType(), new EstimateCostType()];
-  //   component.costTypes[0].id = '12';
-  //   component.costTypes[0].costTypeTemplate = new CostTypeDto();
-  //   component.costTypes[0].costTypeTemplate.id = '1'
-  //   component.hideEstimateAddItemPopup(items, 'ok');
-  //   expect(component.costTypes).toBeTruthy();
-  // });
-
-  // it('hideEstimateAddItemPopup', () => {
-  //   component.estimate = new EstimateDto();
-  //   component.estimate.id = "13";
-  //   component.data = [new EstimateItem(), new EstimateItem()];
-  //   let item = new TakeOffItem();
-  //   item.TakeOffItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
-  //   let cost = new CostDto();
-  //   cost.costTypeId = '12'
-  //   item.TakeOffItems[0].costs = { cost };
-  //   component.costTypes = [new EstimateCostType(), new EstimateCostType()];
-  //   component.costTypes[0].id = '12';
-  //   component.costTypes[0].costTypeTemplate = new CostTypeDto();
-  //   component.costTypes[0].costTypeTemplate.id = '3'
-  //   component.hideEstimateAddItemPopup(item, 'ok');
-  //   expect(component.costTypes).toBeTruthy();
-  // })
-
-  // it('hideEstimateAddItemPopup1', () => {
-  //   component.estimate = new EstimateDto();
-  //   component.estimate.id = "14";
-  //   component.estimateAddItemPopup = new BsComponentModalComponent();
-  //   component.estimateAddItemPopup.id = '1234'
-  //   component.estimateAddItemPopup.hide();
-  //   let item = new TakeOffItem();
-  //   item.TakeOffItems = [new AddEstimateTakeOffItem(), new AddEstimateTakeOffItem()];
-
-  //   let cost1 = new CostDto();
-  //   cost1.costTypeId = '12'
-  //   item.TakeOffItems[0].costs = { cost1 };
-  //   component.costTypes = [new EstimateCostType(), new EstimateCostType()];
-  //   component.costTypes[0].id = '12';
-  //   // component.costTypes[0].costTypeTemplate = new CostTypeDto();
-  //   // component.costTypes[0].costTypeTemplate.id = '3'
-  //   component.hideEstimateAddItemPopup(item, 'ok');
-  //   expect(component.costTypes).toBeTruthy();
-  // })
-
-  it('should click menu item', () => {
-    const sender = component.ctxMenu;
-    sender.selectedIndex = 0;
-    fixture.detectChanges();
-    component.menuItemClicked(sender);
-  })
 
   // it('get all cost types using facade in ngOninit()', () => {
   //   const costType = new CostTypeDto();
@@ -940,17 +780,62 @@ describe('EstimateComponent', () => {
   //   expect(costTypesSpy).toHaveBeenCalled();
   // })
 
-  // it('remove column with context menu', () => {
-  //   let column_index = 2;
-  //   let menuCommand = new ContextMenuCommand('estimateItems.RemoveColumn', 'test', new CommandRouter(), 2)
-  //   component.columnFilter(column_index, menuCommand);
-  //   expect(component.estimateColumns[column_index].hidden).toBe(false);
-  // });
+  // Side panel
+  it('onOpenSidePanel', () => {
+    const spy = spyOn(component.sidePanel, 'show');
+    component.onOpenSidePanel();
+    expect(spy).toHaveBeenCalled();
 
-  // it('else part of column filter', () => {
-  //   let column_index = 2;
-  //   let menuCommand = new ContextMenuCommand('test.column', 'test', new CommandRouter(), 2)
-  //   component.columnFilter(column_index, menuCommand);
-  //   expect(component.columnFilter(column_index, menuCommand)).toBe(true);
-  // });
+    component.onCloseSidePanel();
+  });
+
+  it('onPanelTooblarItem', () => {
+    expect(component.panelToolbarItems.length).toBe(3);
+
+    component.estimate = new Estimate('1', 'test');
+    component.estimate.info.projectSize = 1000;
+    component.estimate.info.projectUnit = 'm2';
+
+    const spy = spyOn(component.sidePanel, 'show');
+    component.panelToolbarItems[0].selected = true;
+    component.onPanelTooblarItem('estimateInfo');
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.selectedPanelToolbarName).toBe('estimateInfo');
+    component.onCloseSidePanel();
+
+    component.panelToolbarItems[0].selected = false;
+    component.panelToolbarItems[2].selected = true;
+    component.onPanelTooblarItem('groupSort');
+    fixture.detectChanges();
+
+    expect(component.selectedPanelToolbarName).toBe('groupSort');
+    component.onCloseSidePanel();
+
+    // TODO: Est Wbs
+  });
+
+  it('should display create panel view mode', () => {
+    component.isCreatePanelViewMode = false;
+    component.displayCreatePanelView();
+    expect(component.isCreatePanelViewMode).toBe(true);
+  });
+
+  it('should close side panel', () => {
+    component.isCreatePanelViewMode = true;
+    component.onCloseSidePanel();
+    expect(component.isCreatePanelViewMode).toBe(false);
+  });
+
+  /*describe('group/sort', () => {
+    // TODO: Group/sort row and chip DnD
+    // TODO:  toggleCollapseExpand
+  });*/
+
+  // TODO: Grid cell/row header
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
 });

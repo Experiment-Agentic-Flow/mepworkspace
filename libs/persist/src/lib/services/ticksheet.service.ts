@@ -1,9 +1,9 @@
 import { catchError, flatMap, map, take } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { Observable, of, combineLatest } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../config/services/persist-config.service';
-import { EstimatesFacade } from '../+state/estimates/estimates/estimates.facade';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
 import { LicenseFacade } from '../+state/license/license.facade';
@@ -93,9 +93,11 @@ export class TicksheetService {
   }
 
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
-    this.licenseFacade.isEUContent$
-      .pipe(take(1))
-      .subscribe(flag => (this.discriminator = flag ? Discriminator.UK : Discriminator.US));
+    combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.isCHLicenseFlag$]).pipe(
+      take(1),
+      map(([isUkLicense, isChLicense]) => {
+        this.discriminator = isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US);
+      })).subscribe();
     return this.httpClient.get<FlatSystemsView[]>(
       this.env.systemURI + '/listflattenedsystems/' + selectedId + '/' + this.discriminator);
   }

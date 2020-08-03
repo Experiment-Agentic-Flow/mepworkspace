@@ -1,75 +1,121 @@
-<!-- class="flexColumnContainer" -->
-<div #root class="col">
-  twine-spreadsheet
-  <div>
-    <!-- Context menu -->
-    <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'" 
-      (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
-    </wj-menu>
-    <!--
-      (draggedColumn)="draggedColumn(flex, $event)"
-      (draggingColumn)="draggingColumn(flex, $event)"
-      (draggedRow)="draggedRow(flex, $event)"
-      (draggingRow)="draggingRow(flex, $event)"
-      (droppingRowColumn)="droppingRowOrColumn(flex, $event)"
-      size-to-parent-->
-    <wj-flex-grid #flex
-      style="z-index: 1; width: 1300px"
-      [autoGenerateColumns]="false"
-      [allowSorting]="false"
-      [showSort]="false"
-      [wjContextMenu]="ctxMenu"
-      (initialized)="initialize(flex)"
-      >
-      <wj-flex-grid-column *ngFor="let col of columns"
-        [header]="col.header" allowSorting="true" [width]="col.width">
+<wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'" [dropDownCssClass]="'ctx-menu'"
+  (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
+</wj-menu>
 
-        <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'" let-cell="cell">
-          <div class="grid-centerContent headerText centerVertical" id="col-{{col.binding}}"
-            (mouseenter)="onMouseEnterColumnHeader(col.binding)" (mouseleave)="onMouseLeaveColumnHeader(col.binding)">
-            <!--[ngClass]="{'currentHeader': isColumnCurrentOrInserting(cell.col), 'twine-column-selected' : cell.col.isSelected}"-->
-            <div [innerHtml]="cell ? cell.col.header : ''"></div>
-            <!--<div *ngIf="cell && cell.col.currentSort">
-                <i class="material-icons grid-colheader-arrow" *ngIf="cell && cell.col.currentSort === '+'">arrow_drop_up</i>
-                <i class="material-icons grid-colheader-arrow" *ngIf="cell && cell.col.currentSort === '-'">arrow_drop_down</i>
-            </div>-->
-            <div style="width: 26px; float: right" (click)="onMoreClicked($event)">
-              <mat-icon *ngIf="isHovering(col.binding)" style="cursor: pointer;" [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
+<wj-flex-grid #flex class="grid" [wjContextMenu]="ctxMenu" (initialized)="initializeGrid()"
+  [autoRowHeights]="false" [selectionMode]="selectionMode" 
+  [keyActionTab]="keyActionTab" [allowSorting]="false" 
+  (keydown)="onKeyDownGrid($event)">
+
+  <wj-flex-grid-column *ngFor="let column of gridColumns; let i = index;" [name]="column.fieldName" 
+    [visible]="!column.hidden" [isReadOnly]="column.readOnly" [header]="column.label" [allowSorting]="false"
+    [allowDragging]="true" [width]="column.width" [wordWrap]="false">
+
+    <!-- Column headers -->
+    <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
+      <div class="row align-items-center" [id]="'header' + column.fieldName"
+        (mouseenter)="onMouseEnterColumnHeader(column.fieldName)"
+        (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)"
+        [style.backgroundColor]="columnHeaderBackgroundColor(i)">
+        <div *ngIf="!column.hidden && columnToLeftIsHidden(i)" [id]="column.fieldName + 'unhideleft'" (contextmenu)="contextMenu($event)"
+          (click)="unhideColumnLeft(i)" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+          style="background-color: #0085c7; width: 8px; cursor: pointer;">
+          <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
+        </div>
+
+        <div [id]="'headerName' + column.fieldName" [title]="column?.fieldDisplayName"
+          [ngClass]="['col-auto', 'headerText', 'centerVertical', 'align-items-center', 'text-truncate']"
+          [ngStyle]="{'justify-content': 'center',
+          'text-align': 'center',
+          'cursor': 'default',
+          'padding-left': '0px',
+          'width': 'calc(100% - ' + (26 + ((columnToLeftIsHidden(i) || columnToRightIsHidden(i)) ? 8 : 0) + 'px')}">
+          {{ column?.label }}
+        </div>
+        <div [id]="column.fieldName + 'menu'" style="width: 26px;" class="centerVertical"
+          (click)="onMoreClicked($event);" (mouseleave)="onContextMenu(i)">
+          <mat-icon *ngIf="isHovering(column.fieldName)"
+            style="font-size: 15px; color: #6A6976; cursor:pointer;" [svgIcon]="'common:moreicon'"
+            class="more-icon"></mat-icon>
+        </div>
+        <div *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)"
+          [id]="column.fieldName + 'unhideright'" (click)="unhideColumnRight(i)" (contextmenu)="contextMenu($event)"
+          [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
+          style="background-color: #0085c7; width: 8px;  cursor: pointer;">
+          <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
+        </div>
+
+      </div>
+    </ng-template>
+
+    <!-- Grid cells -->
+    <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell"  [autoSizeRows]="false">
+      <div class="row" [id]="'cell' + column.fieldName">
+        <div class="col cellText useEllipses text-display"
+          [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}"
+          (mousedown)="clickCell($event, cell)"
+          (dblclick)="dblClickCell($event, cell)">
+          {{getFormattedGridText(cell.row, column)}}
+        </div>
+      </div>
+    </ng-template>
+
+    <!-- Column footer -->
+    <!-- Footer types: pair, single, and empty -->
+    <!-- <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
+      <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
+        <ng-container [ngSwitch]="column.footer.type">
+          <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
+            <span [ngStyle]="column.footer.value.style">{{column.footer.value.text}}</span>
+          </div>
+          <ng-container *ngSwitchCase="'pair'">
+            <div class="grid-footer-label">{{column.footer.label}}</div>
+            <div class="grid-footer-value" [ngStyle]="column.footer.value.style">{{column.footer.value.text}}
             </div>
-          </div>
-        </ng-template>
+          </ng-container>
+        </ng-container>
+      </div>
+    </ng-template> -->
 
-        <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
-          <div class="grid-cellContent useEllipses"
-               style="position: relative">
-               <!--[ngClass]="{'currentCell': isColumnCurrentOrInserting(cell.col)}"-->
-            <span class="grid-cellValue" [innerHtml]="bindingResolver(item, col.binding)">
-              <!-- | formatGridValue:col:cell.row-->
-            </span>
-            <!--<div class="analysisIndicator" *ngIf="shouldShowAnalysisIndicator(item, col)" (mouseenter)="showAnalysisPopup($event, item, col)"></div>-->
-          </div>
-        </ng-template>
-        
-        <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-          <!-- [innerHtml]="columnFooterHtml(col.binding)"-->
-          <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
-            <!-- Footer types: pair, single, and empty -->
-            <ng-container [ngSwitch]="col.footer.type">
-              <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
-                <span [ngStyle]="col.footer.value.style">{{col.footer.value.text}}</span>
-              </div>
-              <ng-container *ngSwitchCase="'pair'">
-                <div class="grid-footer-label">{{col.footer.label}}</div>
-                <div class="grid-footer-value" [ngStyle]="col.footer.value.style">{{col.footer.value.text}}</div>
-              </ng-container>
-            </ng-container>
-              <!--[ngClass]="{'currentFooter': isColumnCurrentOrInserting(cell.col)}"
-            <span class="grid-cellValue" [innerHtml]="bindingResolver(item, col.binding)">
-              | formatGridValue:col:cell.row
-            </span>-->
-          </div>
-        </ng-template>
-      </wj-flex-grid-column>
-    </wj-flex-grid>
-  </div>
-</div>
+    <!-- Column footer -->
+    <!-- just using basic display like oldtwine for now -->
+    <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
+      <div class="row" [id]="'cell' + column.fieldName">
+        <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
+          [ngStyle]="{'justify-content': column?.align === 'right'? 'flex-end':column?.align, 'text-align': column?.align}">
+          {{getFormattedGridFooterText(cell.row, column)}}
+        </div>
+      </div>
+    </ng-template>
+
+  </wj-flex-grid-column>
+
+  <!-- Grid top left arow dropdown -->
+  <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
+    <div class="row h-50">
+      <div class="col">
+        <i class="ticons ticons-arrow_drop_up" style="font-size: 21px;"></i>
+      </div>
+    </div>
+    <div class="row h-50">
+      <div class="col">
+        <i class="ticons ticons-arrow_drop_down" style="font-size: 21px;"></i>
+      </div>
+    </div>
+  </ng-template>
+  
+  <!-- Grid row headers -->
+  <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell"
+    let-isGroupRow="cell.row.level != null">
+    <div (click)="toggleCollapseExpand(cell.row, flex)"
+      style="padding-top:9px; padding-bottom:30px"
+      [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)">
+      {{getRowHeaderText(cell.row)}}</div>
+  </ng-template>
+</wj-flex-grid>
+
+<hcworkspace-bs-component-modal [id]="'insert-column-modal'" [class]="['h-100', 'p-4']"
+  [style]="insertColumnModalStyle" #insertColumnModal>
+  <hcworkspace-insert-column [id]="'insert-column'" (close)="insertColumnModal.hide()" #insertColumn>
+  </hcworkspace-insert-column>
+</hcworkspace-bs-component-modal>

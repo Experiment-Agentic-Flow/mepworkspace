@@ -11,7 +11,8 @@ import { PicklistComponent } from '../../components/picklist/picklist.component'
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, SystemViewModel, ContextSetting, PickListViewModel, SeedSystemPayload, FittingDetail, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { SystemViewModel, ContextSetting, PickListViewModel, SeedSystemPayload, FittingDetail, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('AdminpicklistComponent', () => {
 
@@ -97,7 +98,8 @@ describe('AdminpicklistComponent', () => {
       delete: false,
       jobItem: false,
       originalSeedSystemId: '',
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
 
     const list = [foo];
@@ -121,7 +123,8 @@ describe('AdminpicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: null,
+      industry: null
     };
     const bar : SeedSystemPayload = {
       systems: [],
@@ -129,8 +132,13 @@ describe('AdminpicklistComponent', () => {
     }
 
     const list = [foo];
+
     spyOn(itemStub, 'publishPicklists').and.returnValue( of(bar));
-    component.onPublishPicklists(list);
+    component.onPublishPicklists({list, discriminator: {
+      name: "US: Mechanical",
+      region: Discriminator.US,
+      industry: DiscriminatorIndustry.Mechanical
+    }});
     fixture.detectChanges();
     expect(component.allpicklists).toBeTruthy();
   });
@@ -161,7 +169,8 @@ it('should call save on add item', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   component.allpicklists = [foo];
@@ -244,7 +253,8 @@ it('should check unique before saveing part', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   component.allpicklists = [foo];
@@ -277,7 +287,8 @@ it('should check plist name p', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   spyOn(itemStub, 'picklistNameCheckUnique');
@@ -309,7 +320,8 @@ it('should verify system name 2', () => {
     delete: false,
     jobItem: false,
     originalSeedSystemId: '',
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   component.systems = [foo];
@@ -332,7 +344,8 @@ it('should ask for confirmation prior to delete', () => {
     delete: false,
     jobItem: false,
     originalSeedSystemId: '',
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
@@ -353,7 +366,8 @@ it('should call on save when delete confirmed', () => {
     delete: false,
     jobItem: false,
     originalSeedSystemId: '',
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   component.systems = [foo];
@@ -379,7 +393,8 @@ it('should save system with picklist', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
   component.allpicklists = [];
 
@@ -408,7 +423,8 @@ it('should reorder parts', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   const picklistService = TestBed.get(ItemService);
@@ -440,7 +456,8 @@ it('should reorder picklists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
   const picklistService = TestBed.get(ItemService);
   const fakeLog = TestBed.get(LogsFacade);
@@ -469,7 +486,8 @@ it('should delete selected picklist', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   const picklistService = TestBed.get(ItemService);
@@ -504,7 +522,8 @@ it('should compare 2 lists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   const b: PickListViewModel = {
@@ -520,7 +539,8 @@ it('should compare 2 lists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   const foo : SystemViewModel = {
@@ -535,7 +555,8 @@ it('should compare 2 lists', () => {
     delete: false,
     jobItem: false,
     originalSeedSystemId: '',
-    discriminator: null
+    discriminator: null,
+    industry: null
   };
 
   const list = [foo];

@@ -4,18 +4,16 @@ import { HttpClient } from '@angular/common/http';
 
 import { Guid } from 'guid-typescript';
 
-import { take } from 'rxjs/operators';
-import { PersistConfig, TakeoffView, AuditTrailRecord, TakeoffViewModel, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { take, switchMap } from 'rxjs/operators';
+import { PersistConfig, TakeoffView, AuditTrailRecord, TakeoffViewModel, RunIncludes, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TakeoffService {
-  private isEUContent: boolean;
 
-  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, licenseFacade: LicenseFacade) {
-    licenseFacade.isEUContent$.pipe(take(1)).subscribe(result => this.isEUContent = result);
+  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, private licenseFacade: LicenseFacade) {
   }
 
   getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
@@ -36,6 +34,16 @@ export class TakeoffService {
     scale.screenLength = parseFloat(scale.screenLength);
     scale.drawingLength = parseFloat(scale.drawingLength);
     return this.httpClient.post(this.env.takeoffV2_URI + '/takeoff/recordsscale/' + drawingId, scale);
+  }
+
+  getUniqueTakeoffForUkEstimate(estimateId: string): Observable<UniqueTakeoffs[]> {
+    return this.licenseFacade.isEUContent$.pipe(
+      take(1),
+      switchMap(isEUContent => {
+        if (isEUContent) {
+          return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+        }
+      }));
   }
 
   createNewRun(drawingId: string, estimateId: string, options?: AuditTrailRecord): TakeoffViewModel {
@@ -75,13 +83,16 @@ export class TakeoffService {
       discountMultiplierManuallyChanged: false,
       unitLaborManuallyChanged: false,
       netPriceManuallyChanged: false,
-      catalog: null
+      catalog: null,
+      catalogueNumber: null
     };
 
-    if(this.isEUContent) {
-      // for EU items, run object is invalid if unitPrice is null or undefined
-      auditTrail.unitPrice = null;
-    }
+    this.licenseFacade.isEUContent$.pipe(take(1)).subscribe(isEUContent => {
+      if(isEUContent) {
+        // for EU items, run object is invalid if unitPrice is null or undefined
+        auditTrail.unitPrice = null;
+      }
+    });
 
     if (options) {
       auditTrail = { ...auditTrail, ...options };
@@ -116,6 +127,7 @@ export class TakeoffService {
       materialName: includes && includes.item ? lastRun.materialName : null,
       itemType: includes && includes.item ? lastRun.itemType : null,
       manufacturerName: includes && includes.item ? lastRun.manufacturerName : null,
+      catalogueNumber: includes && includes.item ? lastRun.catalogueNumber : null,
       //size
       sizeId: includes && includes.size ? lastRun.sizeId : null,
       unitPrice: includes && includes.size ? lastRun.unitPrice : null,

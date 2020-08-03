@@ -16,7 +16,7 @@ import { of } from 'rxjs';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfigService } from '@hcworkspace/logger';
-import { initialStateEst, estimatesReducer } from './../estimates/estimates/estimates.reducer';
+import { initialStateEst, estimatesReducer } from '@hcworkspace/hcui/estimates/data-access';
 import { ItemService } from './../../item/services/item.service';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';

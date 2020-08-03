@@ -18,8 +18,6 @@
     "duplicateEstimate": "Duplicate estimate",
     "delete": "Delete",
     "edit": "Edit",
-    "jobName": "Job Name",
-    "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
     "idNumberJob": "ID number for job",
@@ -29,6 +27,7 @@
     "systems": "Systems",
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
+    "contentLanguage": "Content language",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -67,7 +66,14 @@
     "statusLabel": "Status",
     "WonTransferred": "Won (transferred)",
     "finalPricingNotification1": "But first, please complete the ",
-    "finalPricingNotification2": "Final Pricing section."
+    "finalPricingNotification2": "Final Pricing section.",
+    "editEstimateStatus": "The estimate has been successfully updated",
+    "transferWonEstimate": "The estimate has been successfully transferred",
+    "estimateTransferError": "The estimate has not been transferred",
+    "estimateUpdated": "Estimate updated",
+    "estimateCreated": "Estimate created",
+    "languageGermanSwitzerland": "German (Switzerland)",
+    "languageFrenchSwitzerland": "French (Switzerland)"
   },
   "menu": {
     "drawings": "Drawings",
@@ -135,7 +141,10 @@
       "pricedItems": "Priced Items",
       "labor": "Labour",
       "total": "Total",
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "noData":"No data",
+      "catalogueNumber": "Catalogue Number",
+      "pricePer": "Price per"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -189,7 +198,12 @@
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
-    }
+    },
+    "saveSummary": "Unable to save summary information",
+    "requestVendorQuote": "Quote request sent.",
+    "unableRequestVendorQuote": "Unable to request vendor quote",
+    "loadSummary": "Error loading priced items",
+    "applyPricingUpdate": "Error applying price updates"
   },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
@@ -208,7 +222,14 @@
     "deleteDrawing": "Delete drawing",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "removeDrawing": "Remove Drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?"
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
+    "loadDrawings": "Error loading drawings",
+    "convertDrawing": "Failed to process drawing",
+    "deleteDrawingError": "Failed to delete drawing:",
+    "editDrawingName": "Failed to update the drawing name to ",
+    "editDrawingOrder": "Failed to update the drawing order",
+    "editDrawingScale": "Failed to update the drawing scale to ",
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -240,9 +261,9 @@
     "picklist": "Item list",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
-    "picklistInUseValidation": "This Material is in use. Enter a unique Material.",
+    "picklistInUseValidation": "This Item list is in use. Enter a unique Item list.",
     "systemRequired": "System is required",
-    "picklistRequired": "Material is required",
+    "picklistRequired": "Item list is required",
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
@@ -257,8 +278,6 @@
     "addScheduleItem": "Add a Schedule Item",
     "noItems": "No Items",
     "title": "Add items from schedules",
-    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
-    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
     "symbol": "Symbol",
     "description": "Description",
     "itemType": "Item Type",
@@ -410,9 +429,13 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes"
+    },
+    "grid":{
+      "noData":"No data"
     }
   },
   "ticksheet": {
+    "catalogueNumber": "Catalogue Number",
     "projectDrawings": "Estimate drawings",
     "noDrawing": "No drawing",
     "startTakeoff": "Start Takeoff",
@@ -438,7 +461,9 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
       "discountMultiplier": "Discount Multiplier",
-      "netPrice": "Net Price"
+      "netPrice": "Net Price",
+      "sizeRequired": "Please enter a size",
+      "pricePer": "Price per"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
@@ -467,6 +492,7 @@
     }
   },
   "takeoff": {
+    "takeoffItem":"Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
@@ -578,10 +604,15 @@
     "US": "United States",
     "CA": "Canada",
     "CH": "Switzerland",
-    "selectBoxText": "Please select your region",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "regionSelectBoxTitle": "Select Region",
+    "regionSelectBoxText": "Choose your country",
+    "industrySelectBoxTitle": "Select Industry",
+    "industrySelectBoxText": "Choose your industry",
     "selectBoxTextReadOnly": "Region already selected as ",
-    "title": "Please select your region",
-    "description": "This setting ensures that items specific to your region are available for your estimates.",
+    "title": "Company Settings",
+    "continue": "Continue",
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {
@@ -622,7 +653,9 @@
     "takeoffListName": "Takeoff List Name",
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
-    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name."
+    "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+  	"createFolder": "Create Folder",
+  	"createItemList": "Create Item List"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -634,7 +667,7 @@
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use this product.",
-    "trialExpiredLn1": "Your 30 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
   },
   "customer": {
@@ -653,13 +686,19 @@
     "stickyNoteText": "Enter your note"
   },
   "contentSearch": {
+    "actionPanel": {
+      "addSearchItem": "Add Item",
+      "createNewItem": "Create new item"
+    },
+    "cancelSearch": "Cancel",
     "defaultComponents": {
       "searchBar": {
         "searchTextPlaceHolder": "Type here to search",
-        "search": "Search"
+        "search": "Search",
+        "clear": "Clear"
       },
       "searchResults": {
-        "noResultsText": "No Results"
+        "noResultsText": "No results found"
       }
     }
   }

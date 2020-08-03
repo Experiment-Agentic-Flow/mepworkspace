@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AuthFacade, LicenseFacade, Logout } from '@hcworkspace/persist';
+import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { CustomerFacade } from '@hcworkspace/persist';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Injectable({ providedIn: 'root' })
 export class MepFeatureApiService extends MepFeatureApi {
@@ -10,11 +10,11 @@ export class MepFeatureApiService extends MepFeatureApi {
   sessionAcquired$: Observable<boolean>;
   region$: Observable<string>;
 
-  constructor(private authFacade: AuthFacade, customerFacade: CustomerFacade, licenseFacade: LicenseFacade) {
+  constructor(authFacade: AuthFacade, appSettingsFacade: ApplicationSettingsFacade, licenseFacade: LicenseFacade) {
     super();
     this.sessionAcquired$ = authFacade.sessionAcquired$;
     this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
-    this.region$ = customerFacade.region$;
+    this.region$ = appSettingsFacade.region$;
   }
   
 }

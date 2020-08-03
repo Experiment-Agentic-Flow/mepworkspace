@@ -1,4 +1,9 @@
 {
+  "Closeout": "/closeout",
   "Estimates": "/estimates",
-  "ItemManager": "/itemmanager"
+  "EstimateSetup": "/estimate-setup",
+  "ItemManager": "/itemmanager",
+  "Region": "/region",  
+  "Systems": "/systems",
+  "Takeoff": "/ticksheet"
 }

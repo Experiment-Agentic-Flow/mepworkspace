@@ -1,4 +1,4 @@
-import { Drawing } from './../../../../drawings/src/lib/models/drawing-model';
+import { Drawing } from "@hcworkspace/drawings";
 import { Observable } from "rxjs";
 import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
@@ -6,17 +6,15 @@ import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
-import { Estimate, Region } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
 
 @Injectable()
 export class SummaryService {
- 
+
   constructor(
     private summaryConfig: SummaryConfig,
-    private httpClient: HttpClient,
-    private translocoService: TranslocoService
+    private httpClient: HttpClient
   ) {}
 
   applyPricingUpdate(estimateId: string): Observable<boolean> {
@@ -24,38 +22,25 @@ export class SummaryService {
   }
 
   getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary> {
-    var compositeObject: CompositeObjectGetModel = new CompositeObjectGetModel();
+    const compositeObject: CompositeObjectGetModel = new CompositeObjectGetModel();
     compositeObject.estimate = estimate;
     compositeObject.drawingList = drawingList;
-    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/summaryget`, compositeObject);  
+    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/summaryget`, compositeObject);
   }
 
-  putSummaryWithDrawings(summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate): Observable<TakeoffSummary> {     
-   var compositeObject: CompositeObjectPutModel = new CompositeObjectPutModel();
+  putSummaryWithDrawings(summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate): Observable<TakeoffSummary> {
+   const compositeObject: CompositeObjectPutModel = new CompositeObjectPutModel();
    compositeObject.estimate = estmate;
    compositeObject.takeoffSummary = summary;
    compositeObject.drawingList = drawingList;
    return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}`, compositeObject);
   }
 
-  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel, regionData: Region): Observable<TakeoffSummary> {
+  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> {
     return this.httpClient.post<TakeoffSummary>(
-      `${this.summaryConfig.summaryV2_URI}/vendorquote?${this.buildCultureQueryString(regionData)}`,
+      `${this.summaryConfig.summaryV2_URI}/vendorquote`,
       mantaEmailRequestModel
     );
-  }
-
-  private buildCultureQueryString(regionData: Region): string {
-    const uiCulture = this.translocoService.getActiveLang();
-    let specificCulture = uiCulture;
-
-    //includes the culture and the region
-    if (regionData === 'CH' && (uiCulture === 'de' || uiCulture === 'fr')) {
-      specificCulture = uiCulture + '-' + regionData;
-    }
-
-    const cultureQueryStrings = `${encodeURI('culture=' + specificCulture)}&${encodeURI('ui-culture=' + uiCulture)}`;
-    return cultureQueryStrings;
   }
 }
 

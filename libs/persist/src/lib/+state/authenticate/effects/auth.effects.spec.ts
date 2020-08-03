@@ -7,7 +7,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/nx';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Logout, GetSession, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken, FailedMcaaAuthentication } from '../actions/actions';
+import { Logout, GetSession, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken, FailedMcaaAuthentication, SendGainsightInfo } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
@@ -15,6 +15,7 @@ import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
@@ -48,9 +49,12 @@ describe('Auth Effects', () => {
             accountId: '123',
             accountName: 'accname',
             sku: 'sku',
-          },
+          }
+        },
+        applicationSettings: {
             companySettings: {
-              region: 'UK'
+                region: 'UK',
+                industry: 'Mechanical'
             }
         }
     }
@@ -70,7 +74,8 @@ describe('Auth Effects', () => {
                 HttpClientTestingModule,
                 NxModule.forRoot(),
                 //   StoreModule.forRoot({}),
-                EffectsModule.forRoot([])
+                EffectsModule.forRoot([]),
+                TranslocoTestingModule
             ],
             providers: [
                 AuthEffects,
@@ -116,10 +121,9 @@ describe('Auth Effects', () => {
         });
     });
 
-    describe('gainSight$ (AuthActionTypes.SessionAcquired action)', () => {
+    describe('gainSight$ (AuthActionTypes.SendGainsightInfo action)', () => {
         it('should call gainsight', () => {
-            actions$ = of(new SessionAcquired());
-            const emissions = [];
+            actions$ = of(new SendGainsightInfo());
             spyOn(aptrinsicStub, 'aptrinsicIdentify').and.callFake( (u, a) => {});
 
             const userFields = new GainsightUser();
@@ -128,7 +132,8 @@ describe('Auth Effects', () => {
             userFields.lastName ='name';
             userFields.subscriptionId = 'sku';
             userFields.RegionNameCustom ='UK';
-
+            userFields.IndustrySettingCustom ='Mechanical';
+            userFields.BrowserLanguage = 'en-GB';
 
             const accountFields = new GainsightAccount();
             accountFields.id = '123';
@@ -136,7 +141,8 @@ describe('Auth Effects', () => {
             accountFields.Program = 'sku';
 
             const authEffects = TestBed.get(AuthEffects);
-            authEffects.gainSight$.subscribe((x => { emissions.push }));
+            spyOn(authEffects, '_getBrowserCultureLang').and.returnValue('en-GB');
+            authEffects.gainSight$.subscribe();
 
             expect(aptrinsicStub.aptrinsicIdentify).toHaveBeenCalledWith(userFields,accountFields);
         });

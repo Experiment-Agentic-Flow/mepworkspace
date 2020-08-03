@@ -2,6 +2,8 @@ import { browser, by, element, $, $$ } from 'protractor/built';
 import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
  
 export class CloseoutPage {
+    static timeout = 5000;
+    
     laborTab = element(by.id('btnShowLaborPanel'));
     rentalEquipmentTab = element(by.id('btnShowEquipmentPanel'));
     generalExpensesTab = element(by.id('btnShowGEPanel'));
@@ -20,8 +22,7 @@ export class CloseoutPage {
     totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
     estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
 
-    static timeout = 5000;
-    
+   
     async clickLaborTab(){
         await this.laborTab.click();
     }

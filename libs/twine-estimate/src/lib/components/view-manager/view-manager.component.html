@@ -28,7 +28,7 @@
         [style.width]="menuWidth" [style.font-size]="itemFontSize">
 
         <div id="manage-view" tabindex="0" class="dropdown-item dropdown-submenu row centerVertical" style="cursor: pointer;"
-          (click)="restrictDropDownClose($event); toggleSubMenu($event)" click-on-enter-or-space>
+          (click)="restrictDropDownClose($event); toggleSubMenu($event)" (keydown)="onKeyDownManageView($event)" click-on-enter-or-space>
           
           <div class="col pl-3" style="color: #363545; font-size: 14px; font-weight: 600; line-height: 19px;">{{t('manageCurrentView')}}</div>
           <div class="col-auto pr-2" style="cursor: pointer"><!--(focusout)="toggleButtonFocusOut($event)"-->
@@ -37,7 +37,7 @@
 
           <ul class="dropdown-menu" id="subMenu">
             <li *ngFor="let subItem of visibleSubItems; let i = index" class="dropdown-Row">
-              <a class="dropdown-item useEllipses centerVertical" [ngClass]="shouldDisable(subItem)? 'disabled' : ''"
+              <a class="dropdown-item useEllipses centerVertical"  (keydown)="onKeyDownSubMenu($event)" [ngClass]="shouldDisable(subItem)? 'disabled' : ''"
                 id="{{subItem.key}}" style="height: 100% !important; line-height: 19px;" 
                 href="javascript:void(0)" tabindex="0" (click)="subMenuClicked(subItem.key)">
                 <span>{{subItem.text}}</span>
@@ -54,8 +54,6 @@
         <div id="available-views" class="row pl-3 pt-2 my-2" style="user-select: none; border-top: 1px solid #D8D8D8;"
           (click)="restrictDropDownClose($event)">
           <div class="col">{{t('totalViews')}}: {{visibleItems?.length}}</div>
-          <!--DEV only-->
-          <button class="col-auto" (click)="resetViews()">DEBUG: Reset Views</button>
         </div>
 
         <!-- height and padding overwrite dropdown-item's; search must have tapindex to focus -->
@@ -63,7 +61,7 @@
           [id]="'search'" #search [placeholder]="t('search')" [maxLength]="consts.name.maxLength"
           [iconFontSize]="'24px'" [iconColor]="'#7B7A86'" [rightIconColor]="'#AEAEB6'" [style]="searchStyle"
           (searching)="onSearching($event)" (searchCleared)="onSearchCleared()" (click)="restrictDropDownClose($event)"
-          (keyup)="onKeyUpSearch($event)">
+          (keydown)="onKeyDownSearch($event)">
         </search>
 
         <!-- Search results -->
@@ -76,7 +74,7 @@
               <div *ngIf="itemFontIcon" class="iconPadding">
                 <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
               </div>
-              <span style="padding-left: 28px">{{item.text}}</span>
+              <span style="padding-left: 28px" class="text-truncate">{{item.text}}</span>
               <div class="item-icon ml-1" style="width: 22px;">
                 <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
               </div>
@@ -124,7 +122,7 @@
                     <div *ngIf="itemFontIcon" class="iconPadding">
                       <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
                     </div>
-                    <span style="padding-left: 28px">{{item.text}}</span>
+                    <span style="padding-left: 28px" class="text-truncate">{{item.text}}</span>
                     <div class="item-icon ml-1" style="width: 22px;">
                       <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
                     </div>

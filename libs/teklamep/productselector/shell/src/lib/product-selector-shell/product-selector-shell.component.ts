@@ -16,7 +16,7 @@ import { Product } from '@hcworkspace/teklamep/productselector/util';
 import { ProductListComponent } from '../product-list/product-list.component';
 
 @Component({
-  selector: 'app-product-selector-shell',
+  selector: 'hcworkspace-product-selector-shell',
   templateUrl: './product-selector-shell.component.html',
   styleUrls: ['./product-selector-shell.component.scss']
 })

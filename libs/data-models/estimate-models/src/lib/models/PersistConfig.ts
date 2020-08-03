@@ -1,7 +1,6 @@
 import { Product } from './product.model';
 export interface PersistConfig {
   production: boolean;
-  estimateURI: string;
   consumerURI: string;
   picklistURI: string;
   systemURI: string;
@@ -23,7 +22,5 @@ export interface PersistConfig {
   licenseURIv2: string;
   authenticationURIv2: string;
   featureFlagURI: string;
-  companySettingsURI: string;
-  applicationSettingsURI: string;
   contractManagementURI: string;
 }

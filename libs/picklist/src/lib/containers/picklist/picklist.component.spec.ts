@@ -1,5 +1,6 @@
 import { async, TestBed } from '@angular/core/testing';
 import { PicklistsFacade, SystemSetupViewModel }  from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
@@ -12,13 +13,16 @@ import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
   @Input() tenantPicklistsForEstimate;
   @Input() nextAvailableColor;
-
+  @Input() estimateIndustry;
 }
 
 @Component({ selector: 'mep-systemhostlist', template: '' })
@@ -27,6 +31,7 @@ class MepSystemHostListDoubleComponent {
   @Input() tenantPicklistsForEstimate;
   @Input() inAddMode;
   @Input() selectedScheduleItems;
+  @Input() estimateIndustry;
 }
 
 @Component({ selector: 'mep-assign-schedule', template: '' })
@@ -63,6 +68,14 @@ const scheduleItemsFacadeStub = <any>{
   resetUnassignedScheduleItems: () => {}
 }
 
+const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
+  companySettings$: of(<any>{ region: 'US' })
+}
+
+const appSettingsConfig: ApplicationSettingsConfig = <any> {
+  regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
+};
+
 describe('PicklistComponent', () => {
 
   let router: Router;
@@ -84,6 +97,8 @@ describe('PicklistComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ColorSelectorService, useValue: { } },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade},
+        { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         {
           provide: PicklistsFacade,
           useValue: {
@@ -103,7 +118,15 @@ describe('PicklistComponent', () => {
             menuItems$: of([])
           }
         },
-        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
+        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        {
+          provide: EstimatesFacade,
+          useValue: {
+            selectedEstimates$: of({
+              industry: DiscriminatorIndustry.Mechanical
+            })
+          }
+        }
       ],
       declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
     }).compileComponents();
@@ -228,6 +251,58 @@ describe('PicklistComponent', () => {
     });
 
   })
+
+  describe('Card Body Text Visibility', ()=> {
+    it('should set isRegionUSCA to true if the region is in North America', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.isRegionUSCA).toBeTruthy();
+    });
+
+    it('should set isRegionUSCA to false if the region is NOT in North America', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.isRegionUSCA).toBeFalsy();
+    });
+
+    it('should not show Card Body Text if isRegionUSCA is true', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const cardBodyText = fixture.debugElement.query(By.css("#txtSystemPicklists"));
+      
+      expect(subject.isRegionUSCA).toBeTruthy();
+      expect(cardBodyText).toBeFalsy();
+    });
+
+    it('should show Card Body Text if isRegionUSCA is false', () => {
+      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' })
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const cardBodyText = fixture.debugElement.query(By.css("#txtSystemPicklists"));
+
+      expect(subject.isRegionUSCA).toBeFalsy();
+      expect(cardBodyText).toBeTruthy();
+    });
+  });
 
   describe('Add New System Button', ()=> {
     it('should be enabled when the component loads', () => {

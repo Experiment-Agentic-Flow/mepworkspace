@@ -1,9 +1,9 @@
 import { VendorQuoteViewModel } from './../../../../../share/src/lib/models/priced-item.model';
-import { PricedItemViewModel, round } from "./priced-item.view-model";
+import { PricedItemViewModel, round, calculateTotalPrice } from "./priced-item.view-model";
 
 describe('Priced Item View Model', () => {
 
-  describe('addItem', ()=> {
+  describe('addItem', () => {
     it('should assign the specific properties', () => {
       const subject = new PricedItemViewModel();
       const item = {
@@ -20,20 +20,20 @@ describe('Priced Item View Model', () => {
         discountMultiplier: 0.5,
         netPrice: 4.02
       }
-  
+
       subject.addItem(<any>item);
       expect(subject).toEqual(jasmine.objectContaining(item));
     });
   });
 
-  describe('getItemIds', ()=> {
-    it('should return a list of item ids that have been added to the model', ()=> {
+  describe('getItemIds', () => {
+    it('should return a list of item ids that have been added to the model', () => {
       const subject = new PricedItemViewModel();
-  
+
       subject.addItem(<any>{ id: '1' });
       subject.addItem(<any>{ id: '2' });
 
-      expect(subject.getItemIds()).toEqual(['1','2']);
+      expect(subject.getItemIds()).toEqual(['1', '2']);
     });
   });
 
@@ -71,9 +71,9 @@ describe('Priced Item View Model', () => {
     // Assert
     expect(id).toEqual('1,2');
   });
-  
+
   it('should calculate the price total by using the quantity of items rolled up', () => {
-    const vqViewModel = new Array<VendorQuoteViewModel>();  
+    const vqViewModel = new Array<VendorQuoteViewModel>();
     const pricedItemA = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50, vendorQuotes: vqViewModel };
     const pricedItemB = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50, vendorQuotes: vqViewModel };
     const subject = new PricedItemViewModel();
@@ -83,18 +83,17 @@ describe('Priced Item View Model', () => {
     expect(subject.totalPrice).toEqual(100);
   });
 
-  it(`should calculate the price total using a net price value that has been rounded to 2dp`, () => {
-    const vqViewModel = new Array<VendorQuoteViewModel>(); 
+  it('should calculate the price total using a net price value that has been rounded to 2 dp', () => {
+    const vqViewModel = new Array<VendorQuoteViewModel>();
     const pricedItemA = <any>{ netPrice: 29798.00673, quantity: 34, vendorQuotes: vqViewModel };
     const subject = new PricedItemViewModel();
     subject.addItem(<any>pricedItemA);
 
-    expect(subject.totalPrice).toBe(1013132.34);
+    expect(subject.totalPrice).toBe(1013132.23);
   });
 
   it('should calculate the labor total using the quantity of items rolled up', () => {
-
-    const vqViewModel  = new Array<VendorQuoteViewModel>(); 
+    const vqViewModel = new Array<VendorQuoteViewModel>();
     const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel };
     const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20, vendorQuotes: vqViewModel };
 
@@ -102,7 +101,6 @@ describe('Priced Item View Model', () => {
     subject.addItem(<any>pricedItemA);
     subject.addItem(<any>pricedItemB);
     expect(subject.totalLabor).toEqual(30);
-
   });
 
   describe('sortableSize', () => {
@@ -136,7 +134,7 @@ describe('Priced Item View Model', () => {
       { value: 'junk', expected: '000000.000000x000000.000000x000000.000000' }
     ];
 
-    for(let i = 0; i < testData.length; i++) {
+    for (let i = 0; i < testData.length; i++) {
       const data = testData[i];
 
       it(`${data.value} = ${data.expected}`, () => {
@@ -156,11 +154,42 @@ describe('Priced Item View Model', () => {
       { value: 1000.005, expected: 1000.01 }
     ];
 
-    for(let i = 0; i < testData.length; i++) {
+    for (let i = 0; i < testData.length; i++) {
       it(`should round ${testData[i].value} to ${testData[i].expected}`, () => {
         const result = round(testData[i].value, 2);
         expect(result).toBe(testData[i].expected);
       });
     }
+
+    it('should calculate return value of calculateTotalPrice() correctly', () => {
+      const result = calculateTotalPrice(555, 9.435);
+      expect(result).toEqual(5236.43);
+    });
+  });
+
+  describe('quantity', () => {
+    it('should calculate the correct quantity when vendor quotes exist', () => {
+      const vqViewModel = new Array<VendorQuoteViewModel>();
+      vqViewModel.length = 1;
+      const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel };
+      const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20, vendorQuotes: vqViewModel };
+
+      const subject = new PricedItemViewModel();
+      subject.addItem(<any>pricedItemA);
+      subject.addItem(<any>pricedItemB);
+      expect(subject.quantity).toEqual(10);
+    });
+
+    it('should calculate the correct quantity when no vendor quotes exist', () => {
+      const vqViewModel = new Array<VendorQuoteViewModel>();
+      vqViewModel.length = 0;
+      const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10 };
+      const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20 };
+
+      const subject = new PricedItemViewModel();
+      subject.addItem(<any>pricedItemA);
+      subject.addItem(<any>pricedItemB);
+      expect(subject.quantity).toEqual(30);
+    });
   });
 });

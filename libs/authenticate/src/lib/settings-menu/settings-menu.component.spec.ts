@@ -15,6 +15,7 @@ import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selecto
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AuthConfig } from '../config/auth.config';
 import { AuthState, SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -40,9 +41,19 @@ describe('SettingsMenuComponent', () => {
       { path: 'estimates', component: FakeComponent },
       { path: 'other', component: FakeComponent },
       { path: 'mcaaauthentication', component: FakeComponent },
-      { path: 'itemmanager', component: FakeComponent },
-      
+      { path: 'itemmanager', component: FakeComponent }
     ];
+
+    const appSettingsFacadeStub = <any>{
+      companySettings$: of()
+    };
+
+    const licenseFacadeStub = <any>{
+      featureMCAALabor$: of(true),
+      featureFlagData$: of({
+        TruEst_MCAA_Labor: true
+      })
+    }
 
     const authFacadeStub = {
       mcaaAuthDetails$: of({}),
@@ -77,11 +88,8 @@ describe('SettingsMenuComponent', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: AuthConfig, useValue: {} },
-        {
-          provide: LicenseFacade, useValue: {
-            featureFlagData$: of({ TruEst_MCAA_Labor: true })
-          }
-        }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
       ]
     }).compileComponents();
   });
@@ -130,16 +138,27 @@ describe('SettingsMenuComponent', () => {
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
     const fakeEvent = { stopImmediatePropagation(){} } as Event;
-  
+
     // Act
     component.clickItemManagerLink(fakeEvent);
     flush();
     fixture.detectChanges();
-  
+
     // Assert
     expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
     expect(component.popupVisible).toBeFalsy();
   }));
+
+  it('should set industry', () => {
+    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical' });
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.industry).toEqual('Electrical');
+  });  
 
   describe('MCAA Settings', () => {
     it('should call router.navigate when  "addMcaaToken()" is called', () => {
@@ -221,7 +240,40 @@ describe('SettingsMenuComponent', () => {
 
       const result = authQuery.isTrimbleAdmin(storeState);
       expect(result).toBeTruthy();
-    });      
+    });
+
+    it('should set clickedInside true when clickedInside() is called', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.clickInside();
+
+      expect(component.clickedInside).toBeTruthy();
+    });
+
+    it('should set clickedInside false when clickout() is called', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      component.clickedInside = true;
+
+      fixture.detectChanges();
+      component.clickout({event: "e"});
+
+      expect(component.clickedInside).toBeFalsy();
+    });
+
+    it('should set clickedInside and popupVisible false when clickout() is called and clickedInside is false', () => {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+      component.clickedInside = false;
+
+      fixture.detectChanges();
+      component.clickout({event: "e"});
+
+      expect(component.clickedInside).toBeFalsy();
+      expect(component.popupVisible).toBeFalsy();
+    });
   });
 });
 

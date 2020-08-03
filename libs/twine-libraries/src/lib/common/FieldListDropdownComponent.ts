@@ -13,6 +13,8 @@ import {
 import { Key } from '@grapecity/wijmo';
 import { DisplayCategory } from '@hcworkspace/twine-estimate';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-list/field-list.model';
+import { TextInputLogic } from './textinput/TextInputLogic';
+import { TextInputComponent } from './textinput/TextInputComponent';
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -23,7 +25,6 @@ import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfo } from './field-
   styleUrls: ['./BaseDropdown.css', './FieldListDropdownComponent.scss']
 })
 export class FieldListDropdownComponent {
-
   @Input('disabledMembers') set setDisabledMembers(value: string[]) {
     this.disabledMembers = value;
   }
@@ -31,6 +32,7 @@ export class FieldListDropdownComponent {
   @Input() displayCategories: DisplayCategory[];
   // Need true for valid itemTemplate
   @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
+  @ViewChild('fieldListButton', { static: false }) fieldListButton: TextInputComponent;
 
   // Optional
   @Input() placeholder: string;
@@ -55,7 +57,8 @@ export class FieldListDropdownComponent {
   @Input() menuHeight: string;
   @Input() itemFontIcon = false;
   @Input() id: string;
-  
+  @Input() alignMenuRight = true;
+
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   @Output() OnFocusOutEvent = new EventEmitter();
@@ -68,9 +71,13 @@ export class FieldListDropdownComponent {
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
   selectedItem: string;
   // Copied from combo-box
-  focused = false;
+  focused = true;
   hoverErrorIcon = false;
   disabledMembers: string[];
+  searchTextLogic: TextInputLogic = new TextInputLogic();
+  searchTextMinLength: number = SEARCH_TEXT_MIN_LENGTH;
+  isBubbleErrorToolTip: boolean = false;
+  isDropdownVisible: boolean = false;
 
   public get hasError() {
     return this.dropDownErrorCode;
@@ -101,56 +108,75 @@ export class FieldListDropdownComponent {
     return '#363545';
   }
 
-  constructor() {
-  }
+  constructor() {}
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.searchTextLogic.setInitialValue('');
+  }
   onSelectedFieldItem(item: FieldInfo) {
     this.selectedItem = item.displayName;
     this.onItem.next(item);
   }
 
   onKeyUp(event: KeyboardEvent) {
-    if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
-      
+    if (event.keyCode === Key.Enter) {
+      if (this.focused) {
+      let dropdown = document.getElementById(this.id + 'List');
+      if (dropdown && !dropdown.classList.contains('show')) {
+        dropdown.classList.add('show');
+      } else if (dropdown && dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
+      }
+      let element = document.getElementById('searchTextInput') as HTMLElement;
+      element.focus();
+    }
+    } else if (event.keyCode === Key.Up || event.keyCode === Key.Down) {
       if (this.focused) {
         let dropdownElements = document.getElementsByClassName('field-row');
         let dropdownElement = dropdownElements.item(0) as HTMLElement;
 
-        if (dropdownElement) { dropdownElement.focus(); }
+        if (dropdownElement) {
+          dropdownElement.focus();
+        }
         this.focused = false;
       }
       return;
-    }
-  }
-
-  onFocusOut() {
-    if (this.selectedItem != undefined) {
-      this.dropDownErrorCode = undefined;
-      this.dropDownErrorArgs = undefined;
-    }
-    if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
-      this.focused = false;
-      this.focusout.emit();
-      if (this.OnFocusOutEvent) {
-        this.OnFocusOutEvent.emit();
-      }
-    } else {
+    } else if (event.keyCode === Key.Tab) {
       this.focused = true;
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
+      if (this.focused) {
+        let element = document.getElementById(this.id);
+
+        if (element) {
+          element.focus();
+        }
       }
+    } else if (event.keyCode >= 48 || event.keyCode <= 90) {
+      let dropdown = document.getElementById(this.id + 'List');
+      if (dropdown && !dropdown.classList.contains('show')) dropdown.classList.add('show');
     }
   }
 
-  onFocus() {
-    this.focused = true;
-    this.focus.emit();
+  onFocusOut(event) {
+    if (
+      !event ||
+      !(event as FocusEvent).relatedTarget ||
+      !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement)
+    ) {
+      let dropdown = document.getElementById(this.id + 'List');
+      if (dropdown && dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
+        this.focused = false;
+      }
+    }
   }
 
   onSelectedFieldIds(selectedIds: string) {
     //will get the selected option string
     this.selectedItem = selectedIds;
   }
+
+  onFocus() {
+    this.focused = true;
+  }
 }
+const SEARCH_TEXT_MIN_LENGTH = 1;

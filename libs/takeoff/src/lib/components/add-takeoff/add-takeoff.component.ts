@@ -14,6 +14,9 @@ import DataSource from 'devextreme/data/data_source';
 import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -56,6 +59,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   manualEdit = false;
   showNewTakeoffForm = false;
   openSystem = false;
+  sizeWarningVisible = false;
 
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
@@ -87,7 +91,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     laborTotal: 0,
     sortOrder: null,
     version: 0,
-    catalog: null
+    catalog: null,
+    catalogueNumber: ''
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
@@ -96,9 +101,20 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
   @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
   @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
+  @ViewChild('addNewTakeoffCatalogueNrSelect', { static: false }) addNewTakeoffCatalogueNrSelect;
 
-  constructor(private config: NgSelectConfig, private translation: TranslocoService) {
+  isCHLicense$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  isUKLicense$: Observable<boolean>;
+  filteredPartsByCatalog: TakeoffPartView[] = null;
+  isCatalogListFiltered: Boolean = false;
+
+  constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
+    this.isCHLicense$ = this.stateService.isCHLicense$;
+    this.isEUContent$ = this.stateService.isEUContent$;
+    this.isUKLicense$ = this.stateService.isUkLicense$;
+
   }
 
   ngOnInit() {}
@@ -130,6 +146,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.itemId = newObject.itemId;
     this.newTakeoff.sizeId = newObject.sizeId;
     this.newTakeoff.catalog = newObject.catalog;
+    this.newTakeoff.catalogueNumber = newObject.catalogueNumber;
+    this.isCatalogListFiltered = false;
 
     if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
       this.openSystem = false;
@@ -201,9 +219,24 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.onEndNewTakeoff.emit(includes);
   }
 
+  displaySizeWarning(){
+    if (this.newTakeoff.itemId !==null && this.newTakeoff.itemId !== '' && !this.newTakeoff.sizeId) {
+      this.sizeWarningVisible = true;
+      setTimeout(() => {
+        this.sizesSelectBoxNgNewTakeoff.focus();
+      });
+      return true;
+    }
+    return false;
+  }
+
   cancelNewTakeoff() {
-    this.resetNewTakeoff();
-    this.onCancelNewTakeoff.emit();
+    if (!this.displaySizeWarning()){
+      this.sizeWarningVisible = false;
+      this.resetNewTakeoff();
+      this.onCancelNewTakeoff.emit();
+    }
+
   }
 
   private resetNewTakeoff() {
@@ -237,6 +270,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
     this.newTakeoff.catalog = null;
+    this.newTakeoff.catalogueNumber = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
   }
@@ -249,15 +283,27 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   addNewTakeoffItemChanged(event) {
     if (event) {
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffItemChanged.emit(event);
     }
   }
 
+  addNewTakeoffItemClose(event) {
+    this.displaySizeWarning();
+  }
+
+  addNewTakeoffItemKeydown(event) {
+    this.sizeWarningVisible = false;
+  }
+
+
   addNewTakeoffSizeChanged(event) {
     if (event && event.value) {
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffSizeChanged.emit(event);
     }
     else {
+      this.sizeWarningVisible = false;
       this.onAddNewTakeoffSizeChanged.emit({value: event}); // ng-select emits only the change value
     }
     this.tbNewTakeoffQuantity.instance.focus();
@@ -290,6 +336,15 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     }
   }
 
+  catalogSearchEnterClick() {
+    if (document.getElementsByClassName('ng-option-marked').length === 0) {
+      const createItemDiv = document.getElementById('createNewItemByCatalog');
+      if (createItemDiv) {
+        createItemDiv.click();
+      }
+    }
+  }
+
   createCustomItem(itemName: string, picklistId: string) {
     this.onCreateCustomItem.emit({ itemName: itemName, picklistId: picklistId });
   }
@@ -302,5 +357,17 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
+  }
+
+  /**
+   * filter materialParts with null CatalogNumber to not show an empty option in the dropdown
+   * CatalogueNumber is null for custom items
+   */
+  filterMaterialPartsForCatalogNr(materialParts: TakeoffPartView[]){
+    this.filteredPartsByCatalog = materialParts;
+    if(materialParts && materialParts.length > 0){
+      this.filteredPartsByCatalog = materialParts.filter(item => item.catalogueNumber && item.catalogueNumber.trim());
+      this.isCatalogListFiltered = true;
+    }
   }
 }

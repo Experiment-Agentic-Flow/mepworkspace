@@ -8,10 +8,25 @@ const getSearchTerm = createSelector(
   (state: ContentSearchState) => state.searchTerm
 );
 
+const getIsSearching = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => state.isSearching
+);
+
 const getSearchResults = createSelector(
   getfeatureState,
   (state: ContentSearchState) => state.searchResults
 );
+
+const getPageNumber = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => state.pageNumber
+);
+
+const getTotalCount = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => state.totalCount
+)
 
 const getContentProviders = createSelector(
   getfeatureState,
@@ -23,9 +38,23 @@ const getSelectedProvider = createSelector(
   (state: ContentSearchState) => state.selectedProviderId
 );
 
+const getSelectedSearchResults = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => {
+    if(state.selectedSearchResultsKeys.length > 0) {
+     return state.searchResults.filter(x => state.selectedSearchResultsKeys.indexOf(x.id) >= 0);
+    }
+    return [];
+  }
+);
+
 export const contentSearchQuery = {
   getSearchTerm,
+  getIsSearching,
   getSearchResults,
   getContentProviders,
   getSelectedProvider,
+  getSelectedSearchResults,
+  getTotalCount,
+  getPageNumber
 };

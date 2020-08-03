@@ -1,0 +1,86 @@
+@import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../trimbleStyles/inputs.scss';
+
+#region {
+  padding-top: 60px;
+  .row, .py-2 {
+    justify-content: center;
+  }
+  h1 {
+    font-size: 18px;
+    line-height: 28px;
+    text-align: left;
+    margin-bottom: 4px;
+  }
+  .card {
+    max-width: 300px!important;
+    min-width: 300px;
+    box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
+  }
+}
+
+.p-6{
+  padding-right: 6px;
+  padding-left: 6px;
+}
+#region ::ng-deep .region-form .dx-button-mode-contained.dx-button-default {
+  background-color: #005F9E;
+}
+
+.selectLabel {
+  font-weight: 600;
+  color: $col_gray_6;
+  font-size: 10px;
+  line-height: 15px;
+  margin-bottom: 3px;
+  height: 16px;
+  width:100%;
+  text-align: left;
+}
+
+:host ::ng-deep #region-form .ng-select {
+
+  & .ng-dropdown-panel {
+    margin-top: 4px;
+  }
+
+  & .ng-option {
+    
+    text-align: left;
+
+    &.ng-option-marked {
+      background-color: #F3F3F7;
+    }
+  }
+
+  & .ng-select-container {
+    
+    border: 1px solid $col_gray_1;
+    border-radius: 0px;
+
+      & .ng-value-container .ng-placeholder {
+      font-size: 12px;
+      font-style: italic;
+      color: $col_gray_4;
+      line-height: 220%;
+    }
+  }
+}
+
+#region-submit{
+  
+  width: 100%;
+  height: 32px;
+  margin-top:16px;
+  padding: 4px;
+
+  &:disabled {
+    background-color: $col_blue_light;
+    opacity: 0.5;
+  }
+}
+
+#industry-container {
+  margin-top: 10px;
+}

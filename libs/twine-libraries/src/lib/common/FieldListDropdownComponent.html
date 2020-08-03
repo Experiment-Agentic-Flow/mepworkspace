@@ -1,47 +1,19 @@
 <!-- Default background to white, use comboClass to override it and set others -->
 <!-- Size is independent from class -->
 <div class="row">
-  <div class="col">
+  <div class="col" (focusout)="onFocusOut($event)">
     <div [id]="id" class="dropdown" [style.backgroundColor]="backgroundColor" (keyup)="onKeyUp($event)">
-      <button id="{{id}}Button" class="dropdown-toggle bs-combo"
-        [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
-        [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
-        [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled" (focus)="onFocus()">
-        <div class="centerVertical">
-          <!-- Left icon if given -->
-          <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass">
-          </mat-icon>
-          <i *ngIf="itemFontIcon && selectedItem?.icon" [ngClass]="'ticons ticons-' + selectedItem.icon"></i>
-
-          <!-- Text -->
-          <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0"
-            [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
-            <span *ngIf="!selectedItem" class="placeholder-text">{{placeholder}}</span>
-            <span *ngIf="selectedItem" class="selected-text" [title]="selectedText"
-              [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem}}
-            </span>
-          </div>
-
-          <div id="error-bubble-icon" *ngIf="hasError && isBubbleErrorToolTip"
-            style="cursor: pointer; padding-right: 8px; padding-top: 4px">
-            <i id="error-bubble-icon" class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
-              (mouseover)="hoverErrorIcon = true;" (mouseout)="hoverErrorIcon = false;"></i>
-          </div>
-
-          <!-- Right icon -->
-          <div [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''">
-            <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
-            </mat-icon>
-            <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
-              <i [ngClass]="'ticons ticons-' + icon"></i>
-            </div>
-          </div>
-        </div>
-      </button>
-
+      <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']"
+        attr.data-toggle="{{disabled? '' : 'dropdown'}}" (click)="onFocus()">
+      <text-input #fieldListButton [id]="'searchTextInput'" tabindex="-1" [placeHolder]="placeholder" [style.width]="width"
+          [style.height]="height" [textInput]="searchTextLogic" [isCssMedium]="true" [title]="searchTextLogic?.value"
+          [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isCssNoBorder]="true" [leftIconFontSize]="20">
+      </text-input>
+      </div>
       <div id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
-        [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
+        [style.width]="menuWidth" [style.height]="'auto'" style="max-height: 201px">
         <hcworkspace-field-list [displayCategories]="displayCategories" [disabledMembers]="disabledMembers"
+        [searchText]="searchTextLogic?.hasValue ? searchTextLogic?.value.trim() : ''" [searchTextMinLength]="searchTextMinLength"
           (selectedIds)="onSelectedFieldIds($event)" (selectedItem)="onSelectedFieldItem($event)"
           [selectionMode]="fieldSelectionMode" [headerMode]="fieldHeaderMode"></hcworkspace-field-list>
       </div>

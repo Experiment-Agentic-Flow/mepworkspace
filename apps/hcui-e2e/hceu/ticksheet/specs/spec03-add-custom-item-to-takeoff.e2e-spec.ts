@@ -1,21 +1,21 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff,addExistingCustomItemToTakeoff } from "../../../src/libs/search/utils/search-helper.util";
+import { createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff,addExistingCustomItemToTakeoff, openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
-import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
+import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
+import { SearchPage } from '../../../src/libs/search/pages/search.page';
 
 describe('Verify Adding Custom Item to Takeoff', () => {
   const estimateName = generateUniqueName('custom item e2e');
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
-  const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
+  const searchPage = new SearchPage();
   const tickSheetPage = new TicksheetPage();
   const drawingsPage = new DrawingsPage();
   const takeoffPage = new TakeoffPage();
@@ -30,6 +30,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     done();
   });
   it('Test01 Verify ability to add new custom item to takeoff', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test1);
     await addCustomItemToTakeoff(customItemData.test1);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test1);
@@ -41,6 +42,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add another new custom item to takeoff', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test2);
     await addCustomItemToTakeoff(customItemData.test2);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test2);
@@ -62,6 +64,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test07 Verify ability to add new custom item to takeoff with different size and same item name', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test4);
     await addCustomItemToTakeoff(customItemData.test4);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test4);
@@ -71,6 +74,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test08 Verify ability to add new custom item to takeoff with same size and same item name', async () => {
+    await openSearchWindow();
     await createNewCustomItem(customItemData.test5);
     await addCustomItemToTakeoff(customItemData.test5);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.test5);
@@ -82,7 +86,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
   it('Test09 Verify inability to create custom item leaving item name field blank', async () => {
     await tickSheetPage.clickStartTakeoffButton();
     await tickSheetPage.clickSearchAndCreateItemLink();
-    await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
+    await searchPage.clickCreateNewItemButton();
     expect(await createNewItemPopUpPage.clickCreateNewButtonAndValidateText()).toContain(customItemData.validationMessage);
     await createNewItemPopUpPage.clickCancelCreateNewItemButton();
     await tickSheetPage.clickNextSummaryButton();

@@ -400,7 +400,6 @@ export enum ViewInfoKeys {
     // View operations
     Default = "default",
     Rename = "rename",
-    Reset = "reset",    // DEV only
     // Can factor these out
     Save = "save",
     SaveAs = "saveAs"
@@ -603,17 +602,16 @@ export class ViewInfo {
         return this.numberOfGroups > 0;
     }
 
-     static sortsMatch(sorts1: ViewSortInfo[], sorts2: ViewSortInfo[]): boolean {
+    static sortsMatch(sorts1: ViewSortInfo[], sorts2: ViewSortInfo[]): boolean {
         if (sorts1.length != sorts2.length)
             return false;
 
         for (let ix = 0; ix < sorts1.length; ++ix) {
             if (!ViewSortInfo.sortsMatch(sorts1[ix], sorts2[ix]))
                 return false;
-    }
+        }
 
         return true;
-
     }
 
     static conditionsMatch(conditions1: ViewConditionInfo[], conditions2: ViewConditionInfo[]): boolean {
@@ -626,9 +624,7 @@ export class ViewInfo {
         }    
 
         return true;
-
     }
-
 
     // We have (at least) three collections of objects that maybe manipulated via UI (sorts, columns, conditions).  
     // This is general routine to manipulate a collection.  It does not do any businiss logic (like each column must have a unique field name)
