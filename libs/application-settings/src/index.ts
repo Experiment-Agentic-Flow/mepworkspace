@@ -7,4 +7,5 @@ export * from './lib/services/regional-settings.service';
 export * from './lib/services/regionguard.service';
 export * from './lib/application-services/state.service';
 export * from './lib/config/application-settings.config';
+export * from './lib/config/application-settings-config.service';
 export * from './lib/containers/region-selection/region-selection.component';

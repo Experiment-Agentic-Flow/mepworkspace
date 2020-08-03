@@ -1,58 +1,59 @@
 import { TestBed, inject } from '@angular/core/testing';
-
 import { PicklistsetupestimateResolveService } from './picklistsetupestimate-resolve.service';
-import { SystemsetupResolveService } from './systemsetup-resolve.service';
 import { Store } from '@ngrx/store';
-import { LogsFacade } from '@hcworkspace/logger';
-import { of, Observable, Subject, BehaviorSubject } from 'rxjs';
+import { of, Subject, BehaviorSubject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService, ItemService, PicklistsFacade, PicklistsActionTypes, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant } from '@hcworkspace/persist';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import { Actions } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-let picklistSetupEstimateService: PicklistsetupestimateResolveService;
-let storeStub: Store<any>;
+import { PicklistsFacade, PicklistService, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant } from '@hcworkspace/hcui/picklist/data-access';
+
 describe('PicklistsetupestimateResolveService', () => {
-  
+  let picklistSetupEstimateService: PicklistsetupestimateResolveService;
+  let storeStub: Store<any>;
   let actions$: Subject<any>;
 
   beforeEach(() => {
     actions$ = new Subject();
 
     const pickListsFacade: PicklistsFacade = <any>{
-      loadPicklistsForTenant() { },
+      loadPicklistsForTenant() {},
       loadedPicklistsForTenant$: new BehaviorSubject(false)
     };
 
-
-    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
+    storeStub = <any>{
+      select() {
+        return of();
+      },
+      dispatch() {},
+      pipe() {}
+    };
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-      ],
+      imports: [HttpClientTestingModule],
       providers: [
         PicklistsetupestimateResolveService,
         { provide: Store, useFactory: () => storeStub },
         { provide: PicklistsFacade, useFactory: () => pickListsFacade },
-        { provide: ItemService, useValue: {} },
+        { provide: PicklistService, useValue: {} },
         provideMockActions(() => actions$)
       ]
     });
     picklistSetupEstimateService = TestBed.get(PicklistsetupestimateResolveService);
   });
 
-  it('should be created', inject([PicklistsetupestimateResolveService], (service: PicklistsetupestimateResolveService) => {
-    expect(service).toBeTruthy();
-  }));
+  it('should be created', inject(
+    [PicklistsetupestimateResolveService],
+    (service: PicklistsetupestimateResolveService) => {
+      expect(service).toBeTruthy();
+    }
+  ));
 
   it('should provide true on action PicklistsLoadedForTenant', () => {
     // Arrange
     const picklistFacadeStub = TestBed.get(PicklistsFacade);
     let hasLoaded = false;
-    picklistSetupEstimateService.resolve().subscribe(
-      () => { hasLoaded = true; },
-    );
+    picklistSetupEstimateService.resolve().subscribe(() => {
+      hasLoaded = true;
+    });
 
     // Act
     actions$.next(new PicklistsLoadedForTenant(<any>{}));
@@ -66,8 +67,10 @@ describe('PicklistsetupestimateResolveService', () => {
     // Arrange
     let hasError = false;
     picklistSetupEstimateService.resolve().subscribe(
-      () => { },
-      () => { hasError = true; }
+      () => {},
+      () => {
+        hasError = true;
+      }
     );
 
     // Act

@@ -1,20 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 
 import { SystemsetupestimateResolveService } from './systemsetupestimate-resolve.service';
-import { PicklistsFacade, PicklistsLoaded, PicklistsLoadError } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of, BehaviorSubject, Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { PicklistsFacade, PicklistsLoaded, PicklistsLoadError } from '@hcworkspace/hcui/picklist/data-access';
 
-let storeStub: Store<any>;
+
 describe('SystemsetupestimateResolveService', () => {
+  let storeStub: Store<any>;
   let actions$: Subject<any>;
+
   beforeEach(() => {
     actions$ = new Subject();
 
-    let picklistFacadeStub: PicklistsFacade = <any>{
+    const picklistFacadeStub: PicklistsFacade = <any>{
       loadAll() {},
       loaded$: new BehaviorSubject(false)
     };
