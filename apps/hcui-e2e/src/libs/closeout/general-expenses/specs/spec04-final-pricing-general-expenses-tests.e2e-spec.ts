@@ -171,8 +171,6 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
 
     it('Test09 Ensure General Expenses Subtotal and Total in Final Pricing with Adjustments over 100%', async () => {
         await closeoutFinalPricingPage.enterGeneralExpensesAdjustment(0);
-        let adjValue = closeoutFinalPricingPage.getGeneralExpensesAdjustment();
-        console.log("adjValue: "+adjValue);
         switch (browser.params.login.region) {
             case 'UK':
                 expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency +'2,800.00');
