@@ -1,9 +1,9 @@
 import * as dialog from 'devextreme/ui/dialog';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
-import { DomSanitizer } from '@angular/platform-browser';
+import { DomSanitizer, By } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxTextBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { of } from 'rxjs';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
@@ -38,35 +38,6 @@ class MeppicklisteditJobItemDoubleComponent {
   @Input() selectedSystem;
 }
 
-// class MockRestServiceStub {
-//   public Materials: Material[];
-//   public isHovering: boolean;
-
-//   constructor() {
-//     this.Materials = new Array<Material>();
-//     const item: Material = {
-//       materialId: 0,
-//       materialName: 'copper',
-//       base64ImageMaterial: ''
-//     };
-//     this.Materials.push(item);
-//     this.isHovering = false;
-//   }
-
-//   getMaterials() : Observable<Material[]> {
-//     const materialList = new Array<Material>();
-//     const result = new BehaviorSubject(materialList);
-//     return result.asObservable();
-//   }
-
-//   getJoints() : Observable<Joint[]> {
-//     const jointist = new Array<Joint>();
-//     const result = new BehaviorSubject(jointist);
-//     return result.asObservable();
-//   }
-
-//}
-
 const scheduleItemsFacade: ScheduleItemsFacade = <any>{
   SelectedScheduleItems$: of([])
 };
@@ -76,7 +47,7 @@ describe('SystemUpdateComponent', () => {
   let fixture: ComponentFixture<SystemUpdateComponent>;
   let mockAptrinsic: AptrinsicService;
 
-  mockAptrinsic = <any>{
+  mockAptrinsic = <AptrinsicService>{
     aptrinsicTrack(event, params) {}
   };
 
@@ -151,74 +122,45 @@ describe('SystemUpdateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should save on submit', () => {
-    let saved: SystemSetupViewModel = component.systemForEstimate;
-    component.saveChanges.subscribe((data: SystemSetupViewModel) => {
-      saved = data;
+  describe('saveChanges', () => {
+    it('should save on submit', () => {
+      let saved: SystemSetupViewModel = component.systemForEstimate;
+      component.saveChanges.subscribe((data: SystemSetupViewModel) => {
+        saved = data;
+      });
+      expect(saved.id).toEqual('123');
     });
-    expect(saved.id).toEqual('123');
   });
 
-  it('should emit on cancel', () => {
-    let cancelled = false;
-    component.cancelUpdate.subscribe(() => {
-      cancelled = true;
+  describe('cancelUpdate', () => {
+    it('should emit on cancel', () => {
+      let cancelled = false;
+      component.cancelUpdate.subscribe(() => {
+        cancelled = true;
+      });
+      const event = jasmine.createSpyObj('event', ['stopPropagation']);
+      component.onCancel(event);
+      fixture.detectChanges();
+      expect(component.isHovering === false);
+      expect(cancelled).toBe(true);
     });
-    const event = jasmine.createSpyObj('event', ['stopPropagation']);
-    component.onCancel(event);
-    fixture.detectChanges();
-    expect(component.isHovering === false);
-    expect(cancelled).toBe(true);
   });
 
-  it('should select picklist', () => {
-    const newPicklist: PickListSetupViewModel = {
-      id: '123',
-      context: ContextSetting.Estimate,
-      name: 'iron',
-      used: null,
-      imageBase64: null,
-      estimateId: null,
-      tid: null,
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null
-    };
-    component.systemForEstimate.pickLists.push(newPicklist);
-    component.onPicklistSelectedChanged(newPicklist, newPicklist, 0);
-    fixture.detectChanges();
-    expect(component.systemForEstimate.pickLists[1].name).toEqual('iron');
+  describe('onColorChange', () => {
+    it('should change color', () => {
+      component.onColorChange('yellow');
+      fixture.detectChanges();
+      expect(component.systemForEstimate.color).toEqual('yellow');
+    });
   });
 
-  it('should change color', () => {
-    component.onColorChange('yellow');
-    fixture.detectChanges();
-    expect(component.systemForEstimate.color).toEqual('yellow');
-  });
-
-  it('should remove the material', () => {
-    const expected = 0;
-    component.onRemovePicklistSelected(0, 0);
-    fixture.detectChanges();
-    expect(component.systemForEstimate.pickLists.length).toEqual(expected);
-  });
-
-  it('synchronizeTrackPicklists should set trackPicklists to the current set of picklists', () => {
-    const expected = 2;
-    const newPicklist = { ...component.systemForEstimate[0], id: '456' };
-    component.systemForEstimate.pickLists.push(newPicklist);
-    component.synchronizeTrackPicklists(false);
-    fixture.detectChanges();
-    expect(component.systemForEstimate.pickLists.length).toEqual(expected);
-  });
-
-  it('synchronizeTrackPicklists should set isCancelInProgress to false if called with false', () => {
-    const expected = false;
-    component.isCancelInProgress = true;
-    component.synchronizeTrackPicklists(false);
-    fixture.detectChanges();
-    expect(component.isCancelInProgress).toEqual(expected);
+  describe('onRemovePicklistSelected', () => {
+    it('should remove the material', () => {
+      const expected = 0;
+      component.onRemovePicklistSelected(0, 0);
+      fixture.detectChanges();
+      expect(component.systemForEstimate.pickLists.length).toEqual(expected);
+    });
   });
 
   describe('onSaveSystem ', () => {
@@ -303,87 +245,303 @@ describe('SystemUpdateComponent', () => {
     });
   });
 
-  it('should emit on remove system', () => {
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-    component.removeSystemForEstimate();
-    fixture.detectChanges();
-    expect(confirmSpy).toHaveBeenCalled();
+  describe('removeSystemForEstimate', () => {
+    it('should delete the system when click remove from dialog', (done) => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+      const deleteSystemSpy = spyOn(component.deleteSystem, 'emit');
+      component.isUpdate = true;
+      fixture.detectChanges();
 
-    component.systemForEstimate.id = '1';
-    const deleteSystemSpy = spyOn(component.deleteSystem, 'emit');
-    const showFunc = {
-      show: (): Promise<boolean> => {
-        return Promise.resolve(true);
-      }
-    };
-    confirmSpy.and.returnValue(showFunc);
-    const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
-    component.removeSystemForEstimate();
-    fixture.detectChanges();
-    expect(showSpyOn).toHaveBeenCalled();
+      const btnRemoveSystemTop = fixture.debugElement.query(By.css('#btnRemoveSystemTop'))
+        .nativeElement as HTMLButtonElement;
+      btnRemoveSystemTop.click();
+      fixture.detectChanges();
 
-    /* This is always get fail. Because deleteSystem.emit calling after expect execution. 
-      Need to investigate further.
-    */
-    //expect(deleteSystemSpy).toHaveBeenCalledWith('1');
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(dialogButtons[0].onClick(null)).toBeFalsy();
+      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
+      expect(dialogButtons[1].onClick(null)).toBeTruthy();
+
+      component.systemForEstimate.id = '1';
+      const showFunc = {
+        show: (): Promise<boolean> => {
+          return Promise.resolve(true);
+        }
+      };
+      confirmSpy.and.returnValue(showFunc);
+      const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
+
+      btnRemoveSystemTop.click();
+      fixture.detectChanges();
+
+      expect(showSpyOn).toHaveBeenCalled();
+      showSpyOn.calls.mostRecent().returnValue.then(() => {
+        fixture.detectChanges();
+        expect(deleteSystemSpy).toHaveBeenCalledWith('1');
+        done();
+      });
+    });
+
+    it('should not delete the system when click cancel from dialog', (done) => {
+      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+      const deleteSystemSpy = spyOn(component.deleteSystem, 'emit');
+      component.isUpdate = true;
+      fixture.detectChanges();
+
+      const btnRemoveSystemTop = fixture.debugElement.query(By.css('#btnRemoveSystemTop'))
+        .nativeElement as HTMLButtonElement;
+      btnRemoveSystemTop.click();
+      fixture.detectChanges();
+
+      component.systemForEstimate.id = '1';
+      const showFunc = {
+        show: (): Promise<boolean> => {
+          return Promise.resolve(false);
+        }
+      };
+      confirmSpy.and.returnValue(showFunc);
+      const showSpyOn = spyOn(showFunc, 'show').and.callThrough();
+
+      btnRemoveSystemTop.click();
+      fixture.detectChanges();
+
+      expect(showSpyOn).toHaveBeenCalled();
+      showSpyOn.calls.mostRecent().returnValue.then(() => {
+        fixture.detectChanges();
+        expect(deleteSystemSpy).not.toHaveBeenCalled();
+        done();
+      });
+    });
   });
 
-  it('should validate not taken', () => {
-    const func = (name: string, picklistId: string): boolean => true;
-    component.beforeSavingSystem = func;
-    const res = component.validateCallBackSystemNotTaken({ value: 'a' });
-    fixture.detectChanges();
-    expect(res).toBe(true);
+  describe('validateCallBackSystemNotTaken', () => {
+    it('should validate not taken', () => {
+      const func = (name: string, picklistId: string): boolean => true;
+      component.beforeSavingSystem = func;
+      const res = component.validateCallBackSystemNotTaken({ value: 'a' });
+      fixture.detectChanges();
+      expect(res).toBe(true);
+    });
   });
 
-  it('should validate picklist name', () => {
-    const res = component.isPicklistNameValid('booya');
-    fixture.detectChanges();
-    expect(res).toBe(true);
+  describe('addMaterial', () => {
+    it('should set the discriminator for picklist based on parent system', () => {
+      component.addMaterial(null);
+      expect(component.systemForEstimate.pickLists[0].discriminator).toBe(component.systemForEstimate.discriminator);
+      expect(component.systemForEstimate.pickLists[1].discriminator).toBe(component.systemForEstimate.discriminator);
+    });
   });
 
-  it('should set the discriminator for picklist based on parent system', () => {
-    component.addMaterial(null);
-    expect(component.systemForEstimate.pickLists[0].discriminator).toBe(component.systemForEstimate.discriminator);
-    expect(component.systemForEstimate.pickLists[1].discriminator).toBe(component.systemForEstimate.discriminator);
+  describe('moveSelectedScheduleItems', () => {
+    it('moveSelectedScheduleItems should emit', () => {
+      const testModel: SystemSetupViewModel = {
+        id: 'id',
+        context: ContextSetting.Estimate,
+        estimateId: 'est id',
+        name: 'string',
+        color: 'string',
+        createdDate: null,
+        modifiedDate: null,
+        delete: false,
+        pickLists: [],
+        update: false, // used in app to indicate if this object is in update mode
+        jobItem: false,
+        measurementSystem: null,
+        originalSeedSystemId: 'string',
+        discriminator: Discriminator.US
+      };
+      component.systemForEstimate = testModel;
+
+      spyOn(component.moveScheduleItems, 'emit');
+      component.moveSelectedScheduleItems(testModel);
+
+      expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(testModel);
+    });
+
+    it('moveSelectedScheduleItems should stop event propogation on mouse event', () => {
+      const event: MouseEvent = new MouseEvent('mouseup', { bubbles: true });
+      const event2: any = {
+        stopPropagation() {}
+      };
+      const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+      aptrinsicService.SI_MoveScheduleItems = 'SI_MoveScheduleItems';
+      aptrinsicService.ListNum = 'ListNum';
+      aptrinsicService.Action = 'Action';
+      component.selectedScheduleItems = [];
+      spyOn(event, 'stopPropagation');
+      spyOn(event2, 'stopPropagation');
+      spyOn(aptrinsicService, 'aptrinsicTrack');
+
+      component.moveSelectedScheduleItems(event);
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('SI_MoveScheduleItems', {
+        ['ListNum']: 0,
+        ['Action']: 'Click'
+      });
+
+      component.moveSelectedScheduleItems(event2);
+      expect(event2.stopPropagation).not.toHaveBeenCalled();
+      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('SI_MoveScheduleItems', {
+        ['ListNum']: 0,
+        ['Action']: 'Drag'
+      });
+    });
   });
 
-  it('moveSelectedScheduleItems should emit', () => {
-    const testModel: SystemSetupViewModel = {
-      id: 'id',
-      context: ContextSetting.Estimate,
-      estimateId: 'est id',
-      name: 'string',
-      color: 'string',
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      pickLists: [],
-      update: false, // used in app to indicate if this object is in update mode
-      jobItem: false,
-      measurementSystem: null,
-      originalSeedSystemId: 'string',
-      discriminator: Discriminator.US
-    };
-    component.systemForEstimate = testModel;
+  describe('ngAfterContentChecked', () => {
+    it('should page scroll to the remove button position', () => {
+      component.isUpdate = true;
+      component.scrolledRemoveBtn = false;
+      const removeButton = document.createElement('button');
+      document.getElementById = jasmine
+        .createSpy('getElementById')
+        .withArgs('btnRemoveSystemTop')
+        .and.returnValue(removeButton);
+      removeButton.scrollIntoView = jasmine.createSpy('scrollIntoView');
 
-    spyOn(component.moveScheduleItems, 'emit');
-    component.moveSelectedScheduleItems(testModel);
+      component.ngAfterContentChecked();
 
-    expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(testModel);
+      expect(component.scrolledRemoveBtn).toBeTruthy();
+      expect(removeButton.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+    });
   });
 
-  it('moveSelectedScheduleItems should stop event propogation on mouse event', () => {
-    const event: MouseEvent = new MouseEvent('mouseup', { bubbles: true });
-    const event2: any = {
-      stopPropagation() {}
-    };
-    spyOn(event, 'stopPropagation');
-    component.moveSelectedScheduleItems(event);
-    expect(event.stopPropagation).toHaveBeenCalled();
+  describe('determineSystemUsed', () => {
+    it('should disable the remove button and make system name textbox as readonly', () => {
+      fixture = TestBed.createComponent(SystemUpdateComponent);
+      component = fixture.componentInstance;
+      component.isUpdate = true;
+      component.systemForEstimate = <SystemSetupViewModel>{
+        id: '123',
+        context: ContextSetting.Estimate,
+        estimateId: null,
+        name: null,
+        color: null,
+        measurementSystem: null,
+        createdDate: null,
+        modifiedDate: null,
+        delete: false,
+        pickLists: [
+          {
+            id: '123',
+            context: ContextSetting.Estimate,
+            name: 'copper',
+            used: true,
+            imageBase64: null,
+            estimateId: null,
+            tid: null,
+            createdDate: null,
+            modifiedDate: null,
+            jobItem: false,
+            discriminator: Discriminator.US
+          }
+        ],
+        update: false, // used in app to indicate if this object is in update mode
+        jobItem: false,
+        originalSeedSystemId: null,
+        discriminator: Discriminator.US
+      };
+      component.tenantPicklistsForEstimate = new Array<PickListSetupViewModel>();
+      component.beforeSavingSystem = (systemName: string, id: string) => false;
 
-    spyOn(event2, 'stopPropagation');
-    component.moveSelectedScheduleItems(event2);
-    expect(event2.stopPropagation).not.toHaveBeenCalled();
+      //ngOnInit
+      fixture.detectChanges();
+
+      //systemUsed
+      fixture.detectChanges();
+
+      expect(
+        fixture.debugElement.query(By.css('#txtSystemName')).injector.get(DxTextBoxTestDoubleComponent).readOnly
+      ).toBeTruthy();
+      expect(
+        (fixture.debugElement.query(By.css('#btnRemoveSystemTop')).nativeElement as HTMLButtonElement).disabled
+      ).toBeTruthy();
+    });
+  });
+
+  describe('onPicklistSelectedChanged', () => {
+    it('should select picklist', () => {
+      const newPicklist: PickListSetupViewModel = {
+        id: '123',
+        context: ContextSetting.Estimate,
+        name: 'iron',
+        used: null,
+        imageBase64: null,
+        estimateId: null,
+        tid: null,
+        createdDate: null,
+        modifiedDate: null,
+        jobItem: false,
+        discriminator: null
+      };
+
+      component.onPicklistSelectedChanged(newPicklist, newPicklist, 0);
+
+      expect(component.trackPicklistSelects[0].name).toEqual('iron');
+    });
+
+    it('should push the picklist to track', () => {
+      const newPicklist: PickListSetupViewModel = {
+        id: '123',
+        context: ContextSetting.Estimate,
+        name: 'iron',
+        used: null,
+        imageBase64: null,
+        estimateId: null,
+        tid: null,
+        createdDate: null,
+        modifiedDate: null,
+        jobItem: false,
+        discriminator: null
+      };
+      component.invalidValidationGroup = { validate: () => {} };
+      component.invalidValidationGroup.validate = jasmine.createSpy('validate');
+
+      component.onPicklistSelectedChanged(newPicklist, newPicklist, 1);
+
+      expect(component.trackPicklistSelects.length).toEqual(2);
+      expect(component.trackPicklistSelects[0].name).toEqual('copper');
+      expect(component.trackPicklistSelects[1].name).toEqual('iron');
+      expect(component.invalidValidationGroup.validate).toHaveBeenCalled();
+    });
+  });
+
+  describe('isPicklistNameValid', () => {
+    it('should validate picklist name', () => {
+      const res = component.isPicklistNameValid('booya');
+      fixture.detectChanges();
+      expect(res).toBe(true);
+    });
+
+    it('should return invalid when have more than one picklist', () => {
+      component.trackPicklistSelects = [<PickListSetupViewModel>{ tid: '1' }, <PickListSetupViewModel>{ tid: '1' }];
+      expect(component.isValidPicklist('1')).toBeFalsy();
+    });
+  });
+
+  describe('synchronizeTrackPicklists', () => {
+    it('synchronizeTrackPicklists should set trackPicklists to the current set of picklists', () => {
+      const expected = 2;
+      const newPicklist = { ...component.systemForEstimate[0], id: '456' };
+      component.systemForEstimate.pickLists.push(newPicklist);
+      component.synchronizeTrackPicklists(false);
+      fixture.detectChanges();
+      expect(component.systemForEstimate.pickLists.length).toEqual(expected);
+    });
+
+    it('synchronizeTrackPicklists should set isCancelInProgress to false if called with false', () => {
+      const expected = false;
+      component.isCancelInProgress = true;
+      component.synchronizeTrackPicklists(false);
+      fixture.detectChanges();
+      expect(component.isCancelInProgress).toEqual(expected);
+    });
+
+    it('should not change the cancel progress status when synchronize picklists cancel in progress', () => {
+      component.isCancelInProgress = true;
+      component.synchronizeTrackPicklists(true);
+      expect(component.isCancelInProgress).toBeTruthy();
+    });
   });
 });

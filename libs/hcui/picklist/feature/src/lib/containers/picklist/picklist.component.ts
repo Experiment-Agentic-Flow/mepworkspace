@@ -174,8 +174,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimateCopy);
   }
 
-  removeDroppedScheduleItems() {}
-
   ngOnDestroy() {
     this.picklistFacade.setIsModifyingSystem(false);
     this.alive = false;
