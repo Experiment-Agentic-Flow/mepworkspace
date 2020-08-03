@@ -2,11 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export class SystemManagerRecieveController {
+export class SystemManagerReceiveController {
   constructor() {}
 
-  public requestSystemProperties(message: string) {
-    console.log(message);
-    return +' a fost trimis inapoi';
+  public requestSystemProperties(): string {
+    return ''; // TODO: return property when added
   }
 }

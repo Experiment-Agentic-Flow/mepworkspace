@@ -3,7 +3,7 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { SystemManagerRecieveController } from './system-manager-receive.controller';
+import { SystemManagerReceiveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
 import * as Lists from './lists.json';
@@ -20,14 +20,14 @@ export class SystemManagerShellComponent implements OnInit {
   readonly boundMethodNameSecondaryButton = 'closeWindow';
 
   constructor(private controller: SystemManagerRequestController, receiveMessageService: ReceiveMessageHandler) {
-    const recieveController = new SystemManagerRecieveController();
+    const recieveController = new SystemManagerReceiveController();
     receiveMessageService.registerController(recieveController);
   }
 
   ngOnInit() {
     const properties = this.controller.getSystemProperties();
-    console.log(properties);
   }
 
+  // TODO: modify when properties are added
   closeUI() {}
 }
