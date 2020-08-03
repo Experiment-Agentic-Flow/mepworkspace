@@ -1,38 +1,63 @@
-<div class="card mx-auto upload-card">
-  <div class="card-body">
-    <div class="row">
-      <div class="col text-center upload-title">
-        {{ 'drawings.title' | transloco }}
+<div style="min-width: 998px;">
+  <div class="row">
+    <div class="col">
+      <div class="card mx-auto upload-card" style="margin-right: 0px;">
+        <div class="card-body" >
+          <div class="row">
+            <div class="col text-center upload-title">
+              {{ 'drawings.takeOffWithDrawings' | transloco }}
+            </div>
+          </div>
+          <div class="uploader-holder">
+            <mep-file-upload
+              [uploadUrl]="uploadUrl"
+              [httpHeaders]="headers$ | async"
+              (uploadStarted)="fileUploadStarted()"
+              (uploadAborted)="fileUploadAborted()"
+              (uploaded)="fileUploadComplete($event)"
+              (uploadError)="fileUploadError($event)"
+              (uploadInvalidType)="fileUploadInvalidType($event)"
+            >
+            </mep-file-upload>
+          </div>
+          <div class="row search-list-holder">
+            <div class="col">
+              <mep-drawings-list
+                [drawings]="drawings$ | async"
+                [mepBusy]="loadDrawingsBusy$ | async"
+                mepBusySize="large"
+                mepBusyPosition="top"
+              >
+              </mep-drawings-list>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="uploader-holder">
-      <mep-file-upload
-        [uploadUrl]="uploadUrl"
-        [httpHeaders]="headers$ | async"
-        (uploadStarted)="fileUploadStarted()"
-        (uploadAborted)="fileUploadAborted()"
-        (uploaded)="fileUploadComplete($event)"
-        (uploadError)="fileUploadError($event)"
-        (uploadInvalidType)="fileUploadInvalidType($event)"
-      >
-      </mep-file-upload>
-    </div>
-    <div class="row search-list-holder">
-      <div class="col">
-        <mep-drawings-list
-          [drawings]="drawings$ | async"
-          [mepBusy]="loadDrawingsBusy$ | async"
-          mepBusySize="large"
-          mepBusyPosition="top"
-        >
-        </mep-drawings-list>
-      </div>
+    <div class="col" *ngIf="(drawings$ | async)?.length == 0">
+      <div class="card mx-auto upload-card">
+        <div class="card-body" style="text-align: left;">
+          <div class="row">
+            <div class="col text-center upload-title">
+              {{ 'drawings.takeOffWithoutDrawings' | transloco }}
+            </div>
+          </div>
+          <div class="uploader-holder">
+            <div class="nofileuploader-wrapper text-center">
+              <div class="nofileuploader-container" >
+              </div>          
+              <dx-button id="btnNavigateScheduledItems" class="btn btn-primary" *ngIf="(scheduleItemsFeatureFlag$ | async)" routerLink="/estimate-setup/scheduleitems" >
+                {{ 'drawings.continue' | transloco }}
+              </dx-button>
+              <dx-button id="btnNavigateSystems" class="btn btn-primary" *ngIf="!(scheduleItemsFeatureFlag$ | async)" routerLink="/systems">
+                {{ 'drawings.continue' | transloco }}
+              </dx-button>
+            </div>
+          </div>
+        </div>
+      </div>    
     </div>
   </div>
-</div>
-
-<div class="text-center continueLink" *ngIf="showContinueWithoutDrawings$ | async">
-  <a id="no-drawings-systems-link" class="action-link" [routerLink]="(scheduleItemsFeatureFlag$ | async) ? ['/estimate-setup/scheduleitems'] : ['/systems']">{{ 'drawings.continueWithoutDrawings' | transloco }}</a>
 </div>
 
 <div class="footer">

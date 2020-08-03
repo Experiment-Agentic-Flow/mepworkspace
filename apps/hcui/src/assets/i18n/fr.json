@@ -212,8 +212,12 @@
   },
   "drawings": {
     "title": "Télécharger vos dessins",
-    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
+    "takeOffWithDrawings": "Télécharger vos dessins",
+    "dragAndDrop": "Glisser et déplacer vos fichiers ici",
+    "or": "OU",
     "browseFiles": "Parcourer les fichiers",
+    "takeOffWithoutDrawings": "Continuer sans les dessins",    
+    "continue": "Continue",        
     "searchByDrawingName": "Chercher par nom de dessin",
     "uploaded": "Téléchargé",
     "scheduleItems": "Suivant : Éléments du schéma",
