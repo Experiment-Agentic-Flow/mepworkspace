@@ -1,46 +1,52 @@
-<div id="assign-schedule-pane" [hidden]="unassignedScheduleItems.length <= 0" *transloco="let t; read:'systems'">
+<div id="assign-schedule-pane" [hidden]="unassignedScheduleItems.length <= 0" *transloco="let t; read: 'systems'">
   <div class="assign-schedule-content">
-    <div *ngIf="(creating$ | async)" class="disable-pane">
+    <div *ngIf="creating$ | async" class="disable-pane"></div>
 
-    </div>
+    <div class="assign-schedule-title">{{ t('scheduleItemTitle') }}</div>
 
-    <div class="assign-schedule-title"> {{ t('scheduleItemTitle')}} </div>
-
-    <div class="assign-schedule-copy"> {{ t('scheduleItemNote')}} </div>
+    <div class="assign-schedule-copy">{{ t('scheduleItemNote') }}</div>
     <div class="assign-schedule-list" #assignScheduleList cdkDropList cdkDropListSortingDisabled>
       <div class="items-list-header items-list-row">
         <div class="check-box-holder">
-          <dx-check-box id="selectAllScheduleItems" [value]="unassignedScheduleItems.length > 0 && (unassignedScheduleItems.length == selectedScheduleItems.length)" 
-            (onValueChanged)="toggleSelectAll($event)">
+          <dx-check-box
+            id="selectAllScheduleItems"
+            [value]="
+              unassignedScheduleItems.length > 0 && unassignedScheduleItems.length === selectedScheduleItems.length
+            "
+            (onValueChanged)="toggleSelectAll($event)"
+          >
           </dx-check-box>
         </div>
         <div class="items-list-name">
           {{ t('scheduleItemLists') }}
         </div>
-
       </div>
 
-
-      <div *ngFor="let curItem of unassignedScheduleItems" class="items-list-item" [ngClass]="{ 'selected-row' : selectedItemContains(curItem) }" 
-        cdkDrag [cdkDragDisabled]="!selectedItemContains(curItem)">
-
+      <div
+        *ngFor="let curItem of unassignedScheduleItems"
+        class="items-list-item"
+        [ngClass]="{ 'selected-row': selectedItemContains(curItem) }"
+        cdkDrag
+        [cdkDragDisabled]="!selectedItemContains(curItem)"
+      >
         <div class="draggable-row items-list-row">
           <div class="check-box-holder">
-            <dx-check-box [value]="selectedItemContains(curItem)" (onValueChanged)="selectScheduleItemClick($event, curItem)">
+            <dx-check-box
+              [value]="selectedItemContains(curItem)"
+              (onValueChanged)="selectScheduleItemClick($event, curItem)"
+            >
             </dx-check-box>
           </div>
           <div class="items-list-name">
-            {{curItem.name}}
+            {{ curItem.name }}
           </div>
 
           <div *cdkDragPreview class="draggable-row items-list-row dragging-row">
-            <i class="ticons ticons-solid_view_list"></i> Move {{selectedScheduleItems.length}} {{t('scheduleItemLists')}} {{selectedScheduleItems.length > 1 ? 's' : ''}}
+            <i class="ticons ticons-solid_view_list"></i> Move {{ selectedScheduleItems.length }}
+            {{ t('scheduleItemLists') }} {{ selectedScheduleItems.length > 1 ? 's' : '' }}
           </div>
-
         </div>
-        
       </div>
-
     </div>
   </div>
 </div>
