@@ -6,14 +6,13 @@ import { Component, OnInit } from '@angular/core';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
-import * as Lists from './lists.json';
 import * as util from '@hcworkspace/teklamep/systemmanager/util';
 import * as List from './list.json';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
   templateUrl: './system-manager-shell.component.html',
-  styleUrls: ['./system-manager-shell.component.scss'],
+  styleUrls: ['./system-manager-shell.component.scss']
 })
 export class SystemManagerShellComponent implements OnInit {
   isWarningVisible = false;
