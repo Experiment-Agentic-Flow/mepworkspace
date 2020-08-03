@@ -416,37 +416,51 @@ describe('Takeoff Reducer', () => {
     });
 
 
-    it('should clear the new takeoff customSize object when  new custom size it was used', () => {
-      const clearAction = new ResetCustomSize();
-      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
-      expect(newResult.customSize).toBeNull();
+    it('should clear the new takeoff customize object after  why new custom size it was used and i want to reset the state', () => {
+
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const newRunStartedAction = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
+      newState.newRun.secondaryPayload.unitPrice = 12;
+      expect(newState.customSize).toBeNull();
+
+      const size = "1";
+      const updateAction = new TakeoffSetCustomSize(size);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.customSize.customSize).toBe(size);
+      expect(newResult.customSize.isCustomSizeCreated).toBe(true);
+
+      const resetCustomSizeAction = new ResetCustomSize();
+      const newResultCustomSize: TakeoffState = takeoffReducer(initialTakeoffState, resetCustomSizeAction);
+      expect(newResultCustomSize.customSize).toBeNull();
     });
 
 
     it('should set  takeoffDeleting  on true  when delete the takeoff', () => {
-      const clearAction = new DeleteTakeoff(null);
-      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      const deleteAction = new DeleteTakeoff(null);
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, deleteAction);
       expect(newResult.takeoffDeleting).toBeTruthy(true);
     });
 
     it('should set  takeoffSaving  on true  when  the item is saved', () => {
-      const clearAction = new EndNewRun(true, null);
-      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      const endNewRunAction = new EndNewRun(true, null);
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, endNewRunAction);
       expect(newResult.takeoffSaving).toBeTruthy(true);
     });
 
     it('should set  takeoffSaving  on true  when the   save takeoff item is started', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const clearAction = new SaveTakeoff(newTakeoff, 1);
-      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, clearAction);
+      const saveTakeoffAction = new SaveTakeoff(newTakeoff, 1);
+      const newResult: TakeoffState = takeoffReducer(initialTakeoffState, saveTakeoffAction);
       expect(newResult.takeoffSaving).toBeTruthy(true);
     });
 
 
     it('should add customSize object when custom size is added', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
-      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      const newRunStartedAction = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
       newState.newRun.secondaryPayload.unitPrice = 12;
 
       expect(newState.newRun).toBeTruthy(true);
@@ -462,8 +476,8 @@ describe('Takeoff Reducer', () => {
 
     it('should update newRun secondaryPayload sizeId when a custom size  is added', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
-      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      const newRunStartedAction = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
       newState.newRun.secondaryPayload.unitPrice = 12;
 
       expect(newState.newRun).toBeTruthy(true);

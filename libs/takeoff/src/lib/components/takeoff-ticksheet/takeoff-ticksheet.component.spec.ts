@@ -171,9 +171,6 @@ describe('TakeoffTicksheetComponent', () => {
       },
       loadUniqueLuckinsTakeoffItems() {},
       addUniqueLuckinsTakeoffItem() {},
-      get  customSizeCreated$() {
-        return of(<any>{ isCustomSizeCreated: false, customSize:'1'});
-      },
     };
 
     const logsFacadeStub = <any>{

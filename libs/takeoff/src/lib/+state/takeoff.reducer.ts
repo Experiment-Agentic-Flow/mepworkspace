@@ -1,6 +1,6 @@
 
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
-import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel, CanvasObject, LatestCustomSizeCreated } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel, CanvasObject, CustomSize } from '@hcworkspace/data-models/estimate-models';
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
@@ -79,7 +79,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     }
     case TakeoffActionTypes.TakeoffSetCustomSize: {
       if (state.newRun) {
-       const customSizeNew : LatestCustomSizeCreated ={
+       const customSizeNew : CustomSize ={
         isCustomSizeCreated :true,
         customSize :action.payload
        };

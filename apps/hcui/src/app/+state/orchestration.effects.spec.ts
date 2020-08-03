@@ -295,10 +295,10 @@ describe('Orchestration effects', () => {
 
   it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
     const  sizes = ["1", "2", "3"];
-    actions$ = hot('a', { a: new CustomSizeAdded(sizes, "1","2")  });
+    actions$ = hot('a', { a: new CustomSizeAdded(sizes, "1","7")  });
     const subject = TestBed.get(OrchestrationEffects);
     expect(subject.customSizeAdded$).toBeObservable(
-      hot('a', { a: new TakeoffSetCustomSize("2") })
+      hot('a', { a: new TakeoffSetCustomSize("7") })
     );
   });
 
