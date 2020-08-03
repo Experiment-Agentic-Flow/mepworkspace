@@ -44,3 +44,20 @@
 .continueLink {
     height: 0px;
 }
+
+.nofileuploader-wrapper {
+    padding: 20px;
+    margin: 1px;
+    flex-direction: column;
+
+.nofileuploader-container {
+    order: 0;
+    text-align: center;
+    height: 200px;
+    background-image: url("/assets/images/takeoff_without_drawing.svg");
+    background-repeat: no-repeat;
+    background-position: 50% 10%;
+    background-size: auto 75%;
+    margin-bottom: 5px;
+  }
+  }
