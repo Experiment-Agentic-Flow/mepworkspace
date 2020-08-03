@@ -8,11 +8,18 @@ import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig, AppconfigFacade, TwinePersistConfigService, SettingsServiceFacade, CustomerFacade } from '@hcworkspace/twine-persist';
-import { FeatureFacade } from "@hcworkspace/twine-persist";
+import {
+  TwinePersistConfig,
+  AppconfigFacade,
+  TwinePersistConfigService,
+  CustomerFacade
+} from '@hcworkspace/twine-persist';
+import { FeatureFacade } from '@hcworkspace/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 import { Location } from '@angular/common';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { MepAuthApi } from '@hcworkspace/mepauthenticate';
 
 @Component({
   selector: 'twine-root',
@@ -65,9 +72,10 @@ export class AppComponent implements OnInit {
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private appConfigFacade: AppconfigFacade,
-    private settingsServiceFacade: SettingsServiceFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
-    private location: Location
+    private location: Location,
+    private appApi: MepAuthApi,
   ) {
     this.estimateURL = '/estimates';
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
@@ -112,7 +120,7 @@ export class AppComponent implements OnInit {
           );
         }
 
-        this.settingsServiceFacade.loadAll();
+        this.applicationSettingsFacade.loadUserAppSettings();
       });
 
     this.showBusy$ = this.store.select(state => state.isBusy);
@@ -134,14 +142,39 @@ export class AppComponent implements OnInit {
       });
 
     // //TODO: Fix it once feature flag ready
-    // this.featureFacade.featureFlagData$
-    // .pipe(takeUntil(this.unsubscribe))
-    // .subscribe(data => {
-    //   // Right way?
-    //   if (data["Twine_Estimate"]) {
-    //     this.addEstimateToFeatureMenu();
-    //   }
-    // });
+    this.appApi.validAuthentication$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(valid => {
+    this.featureFacade.featureFlagsAcquired$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(flag => {
+        this.featureFacade.featureFlagData$
+          .pipe(takeUntil(this.unsubscribe))
+          .subscribe(data => {
+            if (valid && flag && data != null) {
+              if (data["Twine_Estimate"] && data["Twine_CostLib"]) {
+                if (this.location.path().match(this.estimateURL)) {
+                  this.featureMenuItems.find(data => { if (data.featureName === "Twine_Estimate") data.selected = true; });
+                }
+                else{
+                this.featureMenuItems.find(data => { if (data.featureName === "Twine_CostLib") data.selected = true; });
+                }
+              }
+              else if (!data["Twine_Estimate"] && data["Twine_CostLib"] && (this.router.url.includes("login") || this.router.url.includes("estimates") || this.router.url === ("/"))) {
+                this.router.navigate(['libraries']);
+                this.featureMenuItems.find(data => { if (data.featureName === "Twine_CostLib") data.selected = true; });
+              }
+              else if (!data["Twine_CostLib"] && data["Twine_Estimate"] && (this.router.url.includes("login") || this.router.url.includes("libraries") || this.router.url === ("/"))) {
+                this.router.navigate(['estimates']);
+                this.featureMenuItems.find(data => { if (data.featureName === "Twine_Estimate") data.selected = true; });
+              }
+              else if (!data["Twine_Estimate"] && !data["Twine_CostLib"]) {
+                this.router.navigate(['AccessForbidden']);
+              }
+            }
+          });
+      });
+    });
 
     this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
       this.isMenuExpanded = isMenuExpand;
@@ -180,20 +213,20 @@ export class AppComponent implements OnInit {
 
     this.featureMenuItems = [
       {
-        text: this.translation.translate('estimates.title'),
-        link: '/estimates',
-        icon: 'folder_project',
-        selected: isSelected,
-        featureName: 'Twine_Estimate',
-        id: 'left-nav-menu-item-estimate'
-      },
-      {
         text: this.translation.translate('libraries.costLibraries.title'),
         link: '/libraries',
         icon: 'monetization_on',
-        selected: !isSelected,
+        selected: false,
         featureName: 'Twine_CostLib',
         id: 'left-nav-menu-item-cost-library'
+      },
+      {
+        text: this.translation.translate('estimates.title'),
+        link: '/estimates',
+        icon: 'folder_project',
+        selected: false,
+        featureName: 'Twine_Estimate',
+        id: 'left-nav-menu-item-estimate'
       }
     ];
   }

@@ -1,7 +1,7 @@
-import { stripGeneratedFileSuffix } from "@angular/compiler/src/aot/util";
-
+// TODO: Delete
+/*
 export class WbsTypeDto {
-
+    // Copy to DTO's
     static constraints = class {
         static readonly codeMinLength = 3;
         static readonly codeMaxLength = 30;
@@ -23,3 +23,4 @@ export class WbsTypeDto {
     created: Date;
     createdBy: string;
 }
+*/

@@ -9,7 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
-import { TwinePersistConfigService } from '@hcworkspace/twine-persist';
+import { TwinePersistConfigService, UnitOfMeasureAndMetadata } from '@hcworkspace/twine-persist';
 
 import { CostLibraryComponent } from './cost-library.component';
 import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
@@ -169,9 +169,8 @@ describe(CostLibraryComponent.name, () => {
     }
 
     const wbsTypeServiceStub =<any>{
-      get() {
-        return of([]);
-      }
+      get() { return of([]); },
+      getWbsTypes() { return of([]) }
     }
     const wbsServiceStub =<any>{
       get() {
@@ -185,7 +184,7 @@ describe(CostLibraryComponent.name, () => {
     }
 
     const unitServiceStub =<any>{
-      get([]) {
+      getUnitsMetaData() {
         return of({ items: undefined });
       }
     }
@@ -277,7 +276,12 @@ describe(CostLibraryComponent.name, () => {
     //component.ngOnInit();
 
     const uService = TestBed.get(UnitService);
-    let usvc = spyOn(uService, 'get').and.returnValue(of(units));
+    const unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata = {
+      uom: units,
+      unitType: [],
+      unitSystem: []
+    };
+    let usvc = spyOn(uService, 'getUnitsMetaData').and.returnValue(of(unitOfMeasureAndMetadata));
     component.ngOnInit();
     expect(csvc).toHaveBeenCalled();
     expect(wsvc).toHaveBeenCalled();
@@ -966,5 +970,5 @@ describe(CostLibraryComponent.name, () => {
   afterAll(() => {
     //TestBed.resetTestingModule();
   });
-  
+
 });

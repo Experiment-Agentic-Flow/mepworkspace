@@ -5,16 +5,16 @@ import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import {
-  EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected,
-  CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate,
-  ApiErrorEstimates, LicenseFacade, EstimateDuplicated
-} from "@hcworkspace/persist";
+import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError,
+  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo } from "@hcworkspace/persist";
+import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
-import { EstimateViewModel, DuplicateEstimateViewModel, Customer } from "@hcworkspace/data-models/estimate-models";
+import { Customer } from "@hcworkspace/data-models/estimate-models";
+import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff } from "@hcworkspace/takeoff";
+import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
 
 
 describe('Orchestration effects', () => {
@@ -90,7 +90,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(true);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user','en');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -111,7 +111,8 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(false);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user');
+
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user','en');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -125,7 +126,7 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('navigateToDrawings$', () => {
+  describe('navigateFromEstimateSelectedToDrawings$', () => {
     it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
@@ -138,7 +139,7 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
 
-      subject.navigateToDrawings$.subscribe();
+      subject.navigateFromEstimateSelectedToDrawings$.subscribe();
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
@@ -156,7 +157,7 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
 
-      subject.navigateToDrawings$.subscribe();
+      subject.navigateFromEstimateSelectedToDrawings$.subscribe();
       getTestScheduler().flush();
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
@@ -281,6 +282,14 @@ describe('Orchestration effects', () => {
       );
     });
 
+  });
+
+  it('should disptach an action to send gainsight info after the Company and Industry Settings are loaded', () => {
+    actions$ = hot('a', { a: new ReadyForGainsightCall()  });
+    const subject = TestBed.get(OrchestrationEffects);
+    expect(subject.sendGainsightInfo$).toBeObservable(
+      hot('a', { a: new SendGainsightInfo() })
+    );
   });
 
   describe('api errors', () => {

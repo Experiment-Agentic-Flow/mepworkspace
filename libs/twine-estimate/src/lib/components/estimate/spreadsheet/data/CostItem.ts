@@ -11,6 +11,8 @@ import { TemplateFieldInfo } from '../field/TemplateFieldInfo';
 import { TypeId } from './TypeId';
 import { Undefined } from '../util/undefined';
 
+// tslint:disable:member-ordering
+
 export enum AdjustmentMethod {
     None = 0,
     Multiply = 1,
@@ -29,13 +31,14 @@ export enum CostItemFlags {
 export class CostItemBase extends EstimatingEntity {
 
     constructor(estimateOrEstimateId: string | Estimate, id: string) {
-        super(estimateOrEstimateId, CostItem.typeId, id);
+        super(estimateOrEstimateId, TypeId.CostItem, id);
     }
 
     itemId: string;
     costTypeId: string;
     costCenterId: string;
     jobCostCategoryId: string;
+    costCategory: string;    
 
     code: string;
     conversion: number;
@@ -157,6 +160,7 @@ export class CostItem extends CostItemBase {
         defaultRec.costTypeId = "";
         defaultRec.jobCostCategoryId = "";
         defaultRec.code = "";
+        defaultRec.costCategory = "";
 
         defaultRec.conversion = 0;
         defaultRec.conversionFlags = 0;
@@ -234,6 +238,7 @@ export class CostItem extends CostItemBase {
         this.grossUnitCost = 0;        
     }
 
+    // tslint:disable-next-line:member-ordering
     static initializeCalculationValues(costItem: CostItemBase, takeoffQuantityAdjusted?: number) {
         costItem.conversionAdjusted = CostItem.calculateAdjustedFromBase(costItem.conversion, costItem.quantityAdjustment, costItem.quantityAdjustmentMethod);        
 
@@ -347,6 +352,10 @@ export class CostItem extends CostItemBase {
                 costItem.unitCostAdjusted = costItem.totalAdjusted / takeoffQuantityAdjusted;
                 costItem.conversion = costItem.quantity / takeoffQuantityAdjusted;
                 costItem.conversionAdjusted = costItem.quantityAdjusted / takeoffQuantityAdjusted;
+                if (costItem.costType.hasRate && costItem.quantity) {
+                    costItem.rate = costItem.total / costItem.quantity;
+                    costItem.rateAdjusted = costItem.totalAdjusted / costItem.quantity;
+                }
             } else {
                 costItem.unitCost = 0;
                 costItem.unitCostAdjusted = 0;
@@ -842,6 +851,7 @@ export class CostItem extends CostItemBase {
         return CostItem.calculateAdjustedFromBase(baseValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
+    // tslint:disable-next-line:member-ordering
     public static calculateAdjustedFromBase(baseValue: number, adjustment: number, method: AdjustmentMethod): number {
         // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         baseValue = Undefined.toValue(baseValue, 0);
@@ -888,6 +898,7 @@ export class CostItem extends CostItemBase {
         return CostItem.calculateBaseFromAdjusted(adjustedValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
+    // tslint:disable-next-line:member-ordering
     public static calculateBaseFromAdjusted(adjustedValue: number, adjustment: number, method: AdjustmentMethod): number {
         // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         adjustedValue = Undefined.toValue(adjustedValue, 0);
@@ -1017,12 +1028,12 @@ export class CostItem extends CostItemBase {
                     costItem.total = takeoffQuantityAdjusted * costItem.unitCost
             
                 if (costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted)
-                    costItem.totalAdjusted != takeoffQuantityAdjusted * costItem.unitCostAdjusted;
+                    costItem.totalAdjusted = takeoffQuantityAdjusted * costItem.unitCostAdjusted;
             }
         } else {
                 
             if (costItem.unitCostAdjusted != costItem.calculateAdjustedCostFromBase(costItem.unitCost))
-                costItem.unitCostAdjusted == costItem.calculateAdjustedCostFromBase(costItem.unitCost);
+                costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
 
             if (takeoffQuantityAdjusted != undefined) {
             

@@ -1,17 +1,22 @@
 import { TestBed, inject } from '@angular/core/testing';
-
+import { LoggerConfig } from '@hcworkspace/logger';
 import { LoggerService } from './logger.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-
 import { LoggerConfigService } from './logger-config.service';
 import { ToastService } from '@hcworkspace/utils-common';
 
 describe('LoggerService', () => {
+  const loggerConfigService: LoggerConfig = {
+    showToasts: true,
+    loggerURI: '',
+    production: false
+  };
+
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientTestingModule],
     providers:[
       ToastService,
-      {provide: LoggerConfigService, useValue: {}}
+      { provide: LoggerConfigService, useFactory: () => loggerConfigService },
     ]
 
   }));
@@ -21,26 +26,19 @@ describe('LoggerService', () => {
     expect(service).toBeTruthy();
   });
 
-  xit('should call createToast on save log of type error', inject([LoggerService], (service: LoggerService) => {
+  it('should call createToast on save log of type error', inject([LoggerService], (service: LoggerService) => {
     const toastService: ToastService = TestBed.get(ToastService);
     spyOn(toastService, 'createToast');
 
-
     service.saveLog('error', 'mockLog');
-
     expect(toastService.createToast).toHaveBeenCalled();
-
   }));
 
   it('should not call createToast on save log of type success', inject([LoggerService], (service: LoggerService) => {
     const toastService: ToastService = TestBed.get(ToastService);
     spyOn(toastService, 'createToast');
-
-
     service.saveLog('success', 'mockLog');
 
     expect(toastService.createToast).not.toHaveBeenCalled();
-
   }));
-
 });

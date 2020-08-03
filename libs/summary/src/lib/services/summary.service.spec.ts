@@ -1,12 +1,11 @@
-import { Estimate, EstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
 import { TestScheduler } from "rxjs/testing";
 import { SummaryConfig } from "@hcworkspace/summary";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary, TakeoffSummaryModel } from "../models/takeoff-summary.model";
-import { DrawingViewModel } from './../../../../drawings/src/lib/models/drawing-model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DrawingViewModel } from '@hcworkspace/drawings';
 
 const scheduler = new TestScheduler((actual, expected) => {
   // asserting the two objects are equal
@@ -14,22 +13,15 @@ const scheduler = new TestScheduler((actual, expected) => {
   expect(actual).toEqual(expected);
 });
 
-
-let translocoServiceStub: TranslocoService = <any>{
-  getActiveLang() {}
-}
-
 describe('Summary Services', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
-        TranslocoTestingModule
+        HttpClientTestingModule
       ],
       providers: [
         SummaryService,
-        { provide: SummaryConfig, useValue: {  } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: SummaryConfig, useValue: {  } }
       ]
     });
   });
@@ -67,7 +59,7 @@ describe('Summary Services', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const subject: SummaryService = TestBed.get(SummaryService);
-      const drawings: any = new Array<DrawingViewModel>(); 
+      const drawings: any = new Array<DrawingViewModel>();
       const singleDrawing: DrawingViewModel = new DrawingViewModel;
       singleDrawing.id = "123";
       singleDrawing.name = "smokeyDrawing";
@@ -92,7 +84,7 @@ describe('Summary Services', () => {
 
       let data: TakeoffSummary;
 
-      const drawings: any = new Array<DrawingViewModel>(); 
+      const drawings: any = new Array<DrawingViewModel>();
       const singleDrawing: DrawingViewModel = new DrawingViewModel;
       singleDrawing.id = "123";
       singleDrawing.name = "smokeyDrawing";
@@ -119,9 +111,9 @@ describe('Summary Services', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const subject: SummaryService = TestBed.get(SummaryService);
-      //summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate 
+      //summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate
 
-      const drawings: any = new Array<DrawingViewModel>(); 
+      const drawings: any = new Array<DrawingViewModel>();
       const singleDrawing: DrawingViewModel = new DrawingViewModel;
       singleDrawing.id = "123";
       singleDrawing.name = "smokeyDrawing";
@@ -131,7 +123,7 @@ describe('Summary Services', () => {
       estimate.name = "smokeyEstimate";
       const summary: TakeoffSummary = new TakeoffSummaryModel();
       summary.id = "789";
-      
+
       subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe();
 
       const req = httpTestingController.expectOne(config.summaryV2_URI);
@@ -149,7 +141,7 @@ describe('Summary Services', () => {
 
       let hasEmitted = false;
 
-      const drawings: any = new Array<DrawingViewModel>(); 
+      const drawings: any = new Array<DrawingViewModel>();
       const singleDrawing: DrawingViewModel = new DrawingViewModel;
       singleDrawing.id = "123";
       singleDrawing.name = "smokeyDrawing";
@@ -169,68 +161,19 @@ describe('Summary Services', () => {
   });
 
   describe('postVendorQuote()', () => {
-    it('should call postVendorQuote() and httpClient post with correct URL and culture query strings for a non CH region.', () => {
+    it('should call postVendorQuote() and httpClient post with correct URL', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
       config.summaryV2_URI = 'https://dev-services.summary';
-
-      const activeCulture = 'en-GB';
-      const translocoService: TranslocoService = TestBed.get(TranslocoService);
-      spyOn(translocoService, 'getActiveLang').and.returnValue(activeCulture);
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const service: SummaryService = TestBed.get(SummaryService);
       const mantaEmailRequest = <any>{};
-      service.postVendorQuote(mantaEmailRequest, 'UK').subscribe();
+      service.postVendorQuote(mantaEmailRequest).subscribe();
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote?culture=${activeCulture}&ui-culture=${activeCulture}`);
-
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `/vendorquote?culture=${activeCulture}&ui-culture=${activeCulture}`);
-      expect(testRequest.request.body).toEqual(mantaEmailRequest);
-    });
-
-    it('should call postVendorQuote() and httpClient post with correct URL and culture query strings for a CH region and de culture.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.summaryV2_URI = 'https://dev-services.summary';
-
-      const activeCulture = 'de';
-      const specificCulture = 'de-CH';
-      const translocoService: TranslocoService = TestBed.get(TranslocoService);
-      spyOn(translocoService, 'getActiveLang').and.returnValue(activeCulture);
-
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const service: SummaryService = TestBed.get(SummaryService);
-      const mantaEmailRequest = <any>{};
-      service.postVendorQuote(mantaEmailRequest, 'CH').subscribe();
-
-      const cultureQueryString = `/vendorquote?culture=${specificCulture}&ui-culture=${activeCulture}`
-
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + cultureQueryString);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote`);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.summaryV2_URI + cultureQueryString);
-      expect(testRequest.request.body).toEqual(mantaEmailRequest);
-    });
-
-    it('should call postVendorQuote() and httpClient post with correct URL and culture query strings for a CH region and fr culture.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.summaryV2_URI = 'https://dev-services.summary';
-      const activeCulture = 'fr';
-      const specificCulture = 'fr-CH';
-      const translocoService: TranslocoService = TestBed.get(TranslocoService);
-      spyOn(translocoService, 'getActiveLang').and.returnValue(activeCulture);
-
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const service: SummaryService = TestBed.get(SummaryService);
-      const mantaEmailRequest = <any>{};
-      service.postVendorQuote(mantaEmailRequest, 'CH').subscribe();
-
-      const cultureQueryString = `/vendorquote?culture=${specificCulture}&ui-culture=${activeCulture}`
-
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + cultureQueryString);
-
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.summaryV2_URI + cultureQueryString);
+      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `/vendorquote`);
       expect(testRequest.request.body).toEqual(mantaEmailRequest);
     });
 
@@ -238,17 +181,13 @@ describe('Summary Services', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
       config.summaryV2_URI = 'https://dev-services.summary';
 
-      const activeCulture = 'de';
-      const translocoService: TranslocoService = TestBed.get(TranslocoService);
-      spyOn(translocoService, 'getActiveLang').and.returnValue(activeCulture);
-
       const service: SummaryService = TestBed.get(SummaryService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       let result: TakeoffSummary;
       const mantaEmailRequest = <any>{};
-      service.postVendorQuote(mantaEmailRequest, 'UK').subscribe(summaryResult => (result = summaryResult));
+      service.postVendorQuote(mantaEmailRequest).subscribe(summaryResult => (result = summaryResult));
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI +`/vendorquote?culture=${activeCulture}&ui-culture=${activeCulture}`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI +`/vendorquote`);
       const expectedSummaryResult = <any>{};
       testRequest.flush(expectedSummaryResult);
 

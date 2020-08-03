@@ -16,11 +16,11 @@ describe('SystemhostlistComponent', () => {
   let component: SystemhostlistComponent;
   let fixture: ComponentFixture<SystemhostlistComponent>;
 
-  beforeEach(async(() => {
+  const itemServiceStub = <any>{
+    getEstimateSystemSetupForEstimate:()=> of([])
+  }
 
-    const itemServiceStub = <any>{
-      getEstimateSystemSetupForEstimate:()=> of([])
-    }
+  beforeEach(async(() => {
 
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},
@@ -52,6 +52,19 @@ describe('SystemhostlistComponent', () => {
 
   beforeEach(() => {
 
+     // systemViewModel to revert back to when cancelling
+     const cancelSystemViewModel = {
+      id: '123',
+      context: ContextSetting.Estimate,
+      name: 'test',
+      color: null,
+      pickLists: null,
+      update: false,
+
+    };
+
+    spyOn(itemServiceStub, 'getEstimateSystemSetupForEstimate').and.returnValue(of([cancelSystemViewModel]));
+
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
 
@@ -60,8 +73,6 @@ describe('SystemhostlistComponent', () => {
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>();
     component.systemsForEstimate = systemSetupViewModelVar;
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
-
-
 
     component.systemsForEstimate = [{
       id: '123',
@@ -82,7 +93,6 @@ describe('SystemhostlistComponent', () => {
 
     component.selected = component.systemsForEstimate[0];
 
-
     fixture.detectChanges();
   });
 
@@ -93,16 +103,16 @@ describe('SystemhostlistComponent', () => {
   describe('change methods', () => {
     it('should emit when cancel changed', () => {
       const indexVal = 0;
-      const idVal = "1";
       let called = false;
-
+      
+      const synchronizeTrackPicklists = (sync: boolean) => {  };
 
       component.isUpdating.subscribe(() => {
         called = true;
 
       });
       component.systemsForEstimate[indexVal].update = false;
-      component.onCancelChanged(null, indexVal);
+      component.onCancelChanged(synchronizeTrackPicklists, indexVal);
       expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
 

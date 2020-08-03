@@ -1,13 +1,17 @@
 import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
-import { takeWhile, map, distinctUntilChanged, mapTo } from 'rxjs/operators';
+import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { Router } from '@angular/router';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
   selector: 'mep-picklist',
@@ -24,11 +28,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
   nextLocation$: Observable<string[]>;
   canAddNewSystem$: Observable<boolean>;
   hasUnassignedScheduleItems: boolean;
+  isRegionUSCA: boolean;
 
   selectedScheduleItems: PickListSetupViewModel[];
+  selectedEstimate: EstimateViewModel;
 
   constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
-    private scheduleItemsFacade: ScheduleItemsFacade) {
+    private scheduleItemsFacade: ScheduleItemsFacade, private estimateFacade: EstimatesFacade, private appSettingsFacade: ApplicationSettingsFacade) {
 
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
@@ -50,6 +56,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
     scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => this.selectedScheduleItems = x);
 
     this.canAddNewSystem$ = merge(hasFinishedDeleting$, hasFinishedCreating$, hasUserCancelled$);
+
+    appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+      this.isRegionUSCA = companySettings.region == 'US' || companySettings.region == 'CA';
+    });
   }
 
   ngOnInit() {
@@ -68,6 +78,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
     this.scheduleItemsFacade.unassignedScheduleItems$.pipe(takeWhile( () => this.alive)).subscribe(list => {
       this.hasUnassignedScheduleItems = list.length > 0 ? true : false;
+    });
+
+    this.estimateFacade.selectedEstimates$.pipe(takeWhile( () => this.alive)).subscribe(estimate => {
+      this.selectedEstimate = estimate;
     })
   }
 

@@ -15,7 +15,7 @@ import { License } from '@hcworkspace/meplicense';
 import { LicenseLoaded, RequestInitialFeatureFlags } from './license.actions';
 import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
-import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
+import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';
@@ -145,6 +145,24 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.showSwissRegion$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureIndustrySetting$ should return whether the current user has the TruEst_IndustrySetting feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData><unknown>{ TruEst_IndustrySetting: true });
+        }
+      });
+      const facade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureIndustrySetting$.subscribe(data => emits.push(data));
 
       expect(emits).toEqual([true]);
     });

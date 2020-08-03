@@ -1,18 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY, throwError } from 'rxjs';
 import { switchMap, catchError, take } from 'rxjs/operators';
-import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
-import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
-import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { DataFilter } from '../models/data-filter.model';
-import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { TicksheetService } from '@hcworkspace/persist';
+import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -141,7 +137,7 @@ export class ContentDataService {
       switchMap(isEUContent => {
         if (isEUContent) {
           const luckinsDataFilter: LuckinsDataFilter = searchTerm;
-          return this.luckinsSearchService.getContentData(luckinsDataFilter);
+          return this.luckinsSearchService.search(luckinsDataFilter);
         } else {
           const fittingDataFilter: FittingDataFilter = {
             searchWords: searchTerm.searchWords,
@@ -175,7 +171,7 @@ export class ContentDataService {
     return this.contentDataStateService.isEUContent$.pipe(
       switchMap(isEUContent => {
         if (isEUContent) {
-          return this.luckinsSearchService.getMore(items);
+          return this.luckinsSearchService.lookupItems(items);
         } else {
           return EMPTY;
         }
@@ -189,7 +185,7 @@ export class ContentDataService {
       take(1),
       switchMap(isEUContent => {
         if (isEUContent) {
-          return this.luckinsSearchService.fetchDataPrice(itemId);
+          return this.luckinsSearchService.getItemPrice(itemId);
         } else {
           return EMPTY;
         }
@@ -197,6 +193,7 @@ export class ContentDataService {
       catchError(error => this.handleError('get fetchDataPrice', error))
     );
   }
+
   private handleError(operation, error): Observable<any> {
     console.error(error);
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');

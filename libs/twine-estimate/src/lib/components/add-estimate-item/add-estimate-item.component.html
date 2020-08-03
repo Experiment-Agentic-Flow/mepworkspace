@@ -1,58 +1,104 @@
 <!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
 <div class="row h-100">
-  <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
+  <div class="col h-100" *transloco="let tl; read: 'estimates.estimate.addEstimateItem'">
     <div class="row h-100 row-of-icons">
       <div class="col-8 p-4  h-100">
         <div class="row" (click)="clearSelection()">
           <div id="add-estimate-items-title" class="col title add-estimate-items-title">
-            {{tl('addItemToEstimate')}}
+            {{ tl('addItemToEstimate') }}
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
         <div class="row pb-3 align-items-center" (click)="clearSelection()">
           <div class="col"></div>
-          <div class="col-auto dropdown pr-2">
-            <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
-              [hierarchy]="'costCenters'" [itemsSource]="costLibraries" [selectedValue]="addEstimateItemUserAppData?.selectedCostLibraryIdWithCostCenter"
-              [isHierarchyAvailable]="true" (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%"
-              menuWidth="auto" menuHeight="auto" fontIcon="true" fontSize="12px" itemFontSize="12px"
-              [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
-            </bs-combo-box>
-          </div>
-          <div class="col-auto dropdown">
-            <bs-combo-box *ngIf="wbsTypes?.length > 0; else noWbs" [id]="'addEstimateItemWbsHierarchies'"
-              [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="addEstimateItemUserAppData?.selectedWbsTypeId"
-              (onItem)="estimateWbsChanged($event)" height="24px" width="100%" menuWidth="auto" menuHeight="auto"
-              fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" itemFontSize="12px"
-              iconSize="24px" isCssNoBorder="true">
-            </bs-combo-box>
-            <ng-template #noWbs>
-              <div class="row">
-                <div class="col pt-1">
-                  <span>No WBS available</span>
-                </div>
+          <div class="col-auto pr-2">
+            <div class="row align-items-center">
+              <div class="col-auto mr-1 dropdown-label">Cost Library:</div>
+              <div class="col dropdown">
+                <bs-combo-box
+                  #costLibraryComboBox
+                  [id]="'addEstimateItemCostLibraries'"
+                  [inheritBackground]="true"
+                  [hierarchy]="'costCenters'"
+                  [itemsSource]="costLibraries"
+                  [selectedValue]="addEstimateItemUserAppData?.selectedCostLibraryIdWithCostCenter"
+                  [isHierarchyAvailable]="true"
+                  (onItem)="estimateCostLibraryChanged($event)"
+                  height="24px"
+                  width="100%"
+                  menuWidth="auto"
+                  menuHeight="auto"
+                  fontIcon="true"
+                  fontSize="12px"
+                  itemFontSize="12px"
+                  [icon]="'arrow_drop_down'"
+                  iconColor="#8C8B96"
+                  iconSize="24px"
+                  isCssNoBorder="true"
+                >
+                </bs-combo-box>
               </div>
-            </ng-template>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="row align-items-center">
+              <div class="col-auto mr-1 dropdown-label">Organized By:</div>
+              <div class="col dropdown">
+                <bs-combo-box
+                  *ngIf="wbsTypes?.length > 0; else noWbs"
+                  [id]="'addEstimateItemWbsHierarchies'"
+                  [inheritBackground]="true"
+                  [itemsSource]="wbsTypes"
+                  [selectedValue]="addEstimateItemUserAppData?.selectedWbsTypeId"
+                  (onItem)="estimateWbsChanged($event)"
+                  height="24px"
+                  width="100%"
+                  menuWidth="auto"
+                  menuHeight="auto"
+                  fontIcon="true"
+                  fontSize="12px"
+                  [icon]="'arrow_drop_down'"
+                  iconColor="#8C8B96"
+                  itemFontSize="12px"
+                  iconSize="24px"
+                  isCssNoBorder="true"
+                >
+                </bs-combo-box>
+                <ng-template #noWbs>
+                  <div class="row">
+                    <div class="col pt-1">
+                      <span>No WBS available</span>
+                    </div>
+                  </div>
+                </ng-template>
+              </div>
+            </div>
           </div>
         </div>
         <!-- CL & WBS Column -->
         <div class="row" [style.height]="'calc(100% - 60px)'">
           <div class="col-6 h-100 scroll-box" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
-              <hcworkspace-estimate-wbs-item-container *ngIf="wbses?.length > 0; else noWbses" [wbses]="wbses"
-                [leafWbsHierarchyId]="leafWbsHierarchyId">
+              <hcworkspace-estimate-wbs-item-container
+                *ngIf="wbses?.length > 0; else noWbses"
+                [wbses]="wbses"
+                [leafWbsHierarchyId]="leafWbsHierarchyId"
+              >
               </hcworkspace-estimate-wbs-item-container>
             </div>
             <ng-template #noWbses>
               <div id="no-wbs-items-selected" class="card h-100 mw-100">
                 <div class="row h-100" style="margin: 75px; align-items: center;">
                   <div class="col-auto" id="no-wbs-items-selected-icon">
-                    <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
-                      inline="true"></mat-icon>
+                    <mat-icon
+                      svgIcon="common:emptystateitem"
+                      style="margin-right: 5px; width: 120px; height: 100px"
+                      inline="true"
+                    ></mat-icon>
                   </div>
                   <div id="no-wbs-items-selected-text" class="col m-2">
                     <div class="row">
-                      <div class="nocl-item-text" style="font-size: 20px">{{tl('noItemsAvailable')}}</div>
+                      <div class="nocl-item-text" style="font-size: 20px">{{ tl('noItemsAvailable') }}</div>
                     </div>
                   </div>
                 </div>
@@ -60,27 +106,40 @@
             </ng-template>
           </div>
           <div class="col-6 h-100 pl-3">
-            <div *ngIf="selectedCostLibraryItems?.length > 0; else noSelectedCostLibraryItems" id="estimate-cl-item-card"
-              class="card h-100 mw-100 rounded-0 card-border scroll-box">
-              <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems; let i = index;"
-                (dblclick)="addItemToTakeOffOnDoubleClick(item)" (click)="onRowSelection(item,$event)" draggable="true"
-                [isSelected]="selectedIndexes.indexOf(item)!=-1" (dragstart)="onDrag($event,item)" [item]="item"
-                (keydown)="onKeyupSelectedItems($event, item, i)" (keypress)="onKeypressPreventDefault($event)">
+            <div
+              *ngIf="selectedCostLibraryItems?.length > 0; else noSelectedCostLibraryItems"
+              id="estimate-cl-item-card"
+              class="card h-100 mw-100 rounded-0 card-border scroll-box"
+            >
+              <hcworkspace-estimate-cl-item-row
+                *ngFor="let item of selectedCostLibraryItems; let i = index"
+                (dblclick)="addItemToTakeOffOnDoubleClick(item)"
+                (click)="onRowSelection(item, $event)"
+                draggable="true"
+                [isSelected]="selectedIndexes.indexOf(item) != -1"
+                (dragstart)="onDrag($event, item)"
+                [item]="item"
+                (keydown)="onKeyupSelectedItems($event, item, i)"
+                (keypress)="onKeypressPreventDefault($event)"
+              >
               </hcworkspace-estimate-cl-item-row>
             </div>
             <ng-template #noSelectedCostLibraryItems>
               <div id="no-cl-items-selected" class="card h-100 mw-100">
                 <div class="row h-100" style="margin: 75px; align-items: center;">
                   <div class="col-auto" id="no-items-selected-icon">
-                    <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
-                      inline="true"></mat-icon>
+                    <mat-icon
+                      svgIcon="common:emptystateitem"
+                      style="margin-right: 5px; width: 120px; height: 100px"
+                      inline="true"
+                    ></mat-icon>
                   </div>
                   <div id="no-items-selected-text" class="col m-2">
                     <div class="row">
-                      <div class="nocl-item-text" style="font-size: 20px">{{tl('noItemsSelected')}}</div>
+                      <div class="nocl-item-text" style="font-size: 20px">{{ tl('noItemsSelected') }}</div>
                     </div>
                     <div class="row">
-                      <div class="nocl-item-text" style="font-size: 14px">{{tl('itemsSelectGuide')}}</div>
+                      <div class="nocl-item-text" style="font-size: 14px">{{ tl('itemsSelectGuide') }}</div>
                     </div>
                   </div>
                 </div>
@@ -95,16 +154,28 @@
           <div class="col h-100">
             <div class="row pb-3">
               <div id="takeoff-items-title" class="col title takeoff-items-title">
-                {{tl('takeOffItems', {count: takeOffList?.length})}}
+                {{ tl('takeOffItems', { count: takeOffList?.length }) }}
               </div>
             </div>
             <div class="row" [style.height]="'calc(100% - 32px)'">
               <div class="col h-100">
-                <div id="estimate-takeoff-items-card" (drop)="drop($event)" (dragover)="allowDrop($event)"
-                  class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
-                  <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
-                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item"
-                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)" [index]="i">
+                <div
+                  id="estimate-takeoff-items-card"
+                  (drop)="drop($event)"
+                  (dragover)="allowDrop($event)"
+                  class="card h-100 scroll-box mw-100 wbs-item-row rounded-0 border-0"
+                  #divTakeOffList
+                >
+                  <hcworkspace-takeoff-items
+                    *ngFor="let item of takeOffList; let i = index"
+                    [item]="item"
+                    [items]="takeOffList"
+                    [index]="i"
+                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)"
+                    (takeOffItemSelectedEvent)="onSelectedTakeOffItem($event)"
+                    (takeOffItemDuplicateEvent)="getDuplicatedTakeOffItem($event)"
+                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)"
+                  >
                   </hcworkspace-takeoff-items>
                 </div>
               </div>
@@ -114,41 +185,91 @@
         <!-- Attributes & Buttons -->
         <div class="row h-50">
           <div class="col h-100 pt-3">
-            <div class="row pb-3">
-              <div class="col title attributes-title">
-                {{tl('attributes', {count: count})}}
-              </div>
-              <div class="col-auto title add-attributes-title">
-                <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)">+
-                  {{tl('addAttribute')}}</a>
-              </div>
-            </div>
-            <div class="col float-right attributes-choices position-relative" [style.height]="'calc(100% - 80px)'" *ngIf="showAttributeChoices">
-              <div class="row" *ngFor="let choice of wbsTypeChoicesForAttributes; let i = index;">
-                <div class="row attribute-row" (click)="handleClickAttribute(i)">
-                  <div [ngClass]="['col', 'attribute-name', 'float-left', choice.selected ? 'attribute-gray' : 'attribute-black']">{{choice.wbsType.name}}</div>
-                  <div class="col-auto float-right" *ngIf="choice.selected">
-                    <i class="ticons ticons-check attribute-check attribute-gray"></i>
-                  </div>
+            <div *ngIf="(featureFlagData$ | async)?.Twine_Attribute_Section === true" class="col h-100">
+              <!-- <div class="col h-100"> -->
+              <div class="row pb-3">
+                <div class="col title attributes-title">
+                  <i class="ticons ticons-model_tree"></i>
+                  {{ tl('attributes', { count: attributesCount }) }}
+                </div>
+                <div class="col-auto title add-attributes-title">
+                  <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)"
+                    >+ {{ tl('addAttribute') }}</a
+                  >
                 </div>
               </div>
-            </div>
-            <div class="col attributes-wbs-item-trees" [style.height]="'calc(100% - 80px)'" [style.font-size]="'14px'" *ngIf="!showAttributeChoices">
-              <div class="col">
-                <!-- TODO: Attributes (this is just temp display) -->
-                <ng-container *ngFor="let choice of wbsTypeChoicesForAttributes" style="padding: 8px">
-                  <div class="attribute-row" *ngIf="choice.selected">{{choice.wbsType.name + " - " + choice.bottomWbsType.name}}</div>
+              <div
+                class="col float-right attributes-choices position-relative"
+                id="attribute-choices"
+                [style.height]="'calc(100% - 80px)'"
+                *ngIf="showAttributeChoices"
+              >
+                <ng-container class="row" *ngFor="let attribute of attributes; let i = index">
+                  <div
+                    class="row attribute-row"
+                    tabindex="0"
+                    [id]="'attribute-choice-' + i"
+                    (click)="handleClickAttribute(i)"
+                    (keydown)="onKeyDownAttribute($event, i)"
+                    (blur)="onBlurAttributeChoice()"
+                  >
+                    <div
+                      [ngClass]="[
+                        'col',
+                        'attribute-name',
+                        'float-left',
+                        attribute.included ? 'attribute-gray' : 'attribute-black'
+                      ]"
+                    >
+                      {{ attribute.wbsType.name }}
+                    </div>
+                    <div class="col-auto float-right" *ngIf="attribute.included">
+                      <i class="ticons ticons-check attribute-check attribute-gray"></i>
+                    </div>
+                  </div>
                 </ng-container>
+              </div>
+              <div
+                class="col attributes-wbs-item-trees"
+                [style.height]="'calc(100% - 80px)'"
+                [style.font-size]="'14px'"
+                *ngIf="!showAttributeChoices"
+              >
+                <div class="col-100 attribute-container">
+                  <ng-container *ngFor="let attribute of attributes" style="padding: 8px">
+                    <wbs-attribute
+                      *ngIf="attribute.included"
+                      [attribute]="attribute"
+                      [allWbsDtos]="allWbsDtos"
+                      [takeoffItems]="takeOffList"
+                      [selectedTakeOffItemIndex]="selectedTakeOffItemIndex"
+                      (removeAttributeEvent)="onRemoveAttribute($event)"
+                    ></wbs-attribute>
+                  </ng-container>
+                </div>
               </div>
             </div>
             <div class="row" style="position: absolute; bottom: 0px; right: 0px">
               <div class="col d-flex justify-content-end align-items-center">
-                <secondary-button id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
-                  [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true"
-                  (onButton)="cancelClicked.emit()" style="margin-right: 8px"></secondary-button>
-                <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
-                  [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="addButtonDisabled"
-                  (onButton)="onAddTakeOffItems($event)">
+                <secondary-button
+                  id="estimate-add-item-cancel-button"
+                  [text]="'cancel' | transloco | uppercase"
+                  [title]="'cancel' | transloco | uppercase"
+                  height="2.5em"
+                  isButtonMedium="true"
+                  (onButton)="onCancelAddItems()"
+                  style="margin-right: 8px"
+                ></secondary-button>
+                <primary-button
+                  id="estimate-add-item-add-button"
+                  [text]="'add' | transloco"
+                  [title]="'add' | transloco"
+                  [rightIcon]="false"
+                  isButtonMedium="true"
+                  height="2.5em"
+                  [disabled]="addButtonDisabled"
+                  (onButton)="onAddTakeOffItems()"
+                >
                 </primary-button>
               </div>
             </div>
@@ -159,3 +280,11 @@
   </div>
 </div>
 <hcworkspace-spinner [loading]="itemsLoaded"></hcworkspace-spinner>
+<bs-confirm-modal
+  #duplicateItemModal
+  [id]="'duplicateItem'"
+  inputType="number"
+  [numberConfig]="numberConfig"
+  (okClicked)="duplicateItemOk()"
+  (cancelClicked)="duplicateItemCancel()"
+></bs-confirm-modal>

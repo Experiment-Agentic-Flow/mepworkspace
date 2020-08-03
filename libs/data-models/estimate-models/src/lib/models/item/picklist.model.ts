@@ -1,7 +1,7 @@
-import { MeasurementSystem } from "../estimate";
+import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { FittingDetail } from "./fittingDetail-model";
 import { Fitting } from "./scheduleFittings-model";
-import { Discriminator } from "../discriminator.model";
+import { Discriminator, DiscriminatorIndustry } from "../discriminator.model";
 
 export enum ContextSetting {
     Seed,           //published: not; this is the dirty copy of seed prior to publishing
@@ -24,6 +24,7 @@ export interface SystemViewModel {
     jobItem: boolean;
     originalSeedSystemId: string;
     discriminator: Discriminator;
+    industry: DiscriminatorIndustry;
 }
 
 export interface Hardware {
@@ -47,6 +48,7 @@ export interface PickListViewModel {
     modifiedDate: Date | string | null;
     jobItem: boolean;
     discriminator: Discriminator;
+    industry: DiscriminatorIndustry;
 }
 
 export interface SystemOrder {
@@ -78,6 +80,7 @@ export class PickListViewModelClass implements PickListViewModel {
     modifiedDate: Date | string | null;
     jobItem: boolean;
     discriminator: Discriminator;
+    industry: DiscriminatorIndustry;
 }
 
 export interface CustomSizeData {

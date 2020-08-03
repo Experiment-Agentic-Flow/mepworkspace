@@ -1,7 +1,4 @@
-$highlighted_background_read_only: #FAF5DF;
-$highlighted_border_read_only: #E3DDCD;
-$text_color: #363545;
-
+@import '../../../../../../apps/hcui/src/styles/colors.scss';
 
 .content-search-dialog-container {
   display: flex;
@@ -10,7 +7,6 @@ $text_color: #363545;
   height: 100%;
   padding-left: 15px;
   padding-right: 15px;
-  justify-content: space-between;
 
   .content-main {
     flex: 0 0 90%;
@@ -18,51 +14,34 @@ $text_color: #363545;
   }
   .content-footer {
     display: flex;
-    flex: 0 0 70px;
+    flex: 0 0 10%;
     align-items: center;
+    margin-top: 10px;
   }
-  .content-footer-button {
+  .cancel-button {
     min-width: 100px;
   }
 }
 
-// Overriding application wide styles for dx grid. 
-// This grid is read only however we cannot target readonly vs editable at an application level so must do it here instead.
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+// Overriding application wide styles for dx grid as they don't appear to work well on read only grid.
+// Row 
+::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td { // Cell
   background-color: white;
 }
-
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.customColor {
-  background-color: $highlighted_background_read_only;
+::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td .grid-cell { // Content
+  background-color: white;
+}
+::ng-deep #contentSearchResultsGrid tr.dx-row.dx-data-row.dx-state-hover td {  // Hover
+  background: $col_yellow_pale_darkened !important;  
 }
 
-::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.customColor td {
-  background-color: $highlighted_background_read_only;
+// Row Selected
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td { // Cell 
+  background-color: $col_yellow_pale_darkened !important;
 }
-
-::ng-deep #contentSearchResultsGrid .dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row > td:not(.dx-focused).dx-datagrid-group-space,
-.dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row:hover > td:not(.dx-focused).dx-datagrid-group-space {
-  border-left-color: $highlighted_border_read_only !important;
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td .grid-cell { // Content
+  background-color: $col_yellow_pale_darkened !important;
 }
-
-::ng-deep #contentSearchResultsGrid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-lines) > td,
-.dx-datagrid-rowsview .dx-selection.dx-row:hover:not(.dx-row-lines) > td {
-  border-bottom: 1px solid $highlighted_border_read_only !important;
-  border-top: 1px solid $highlighted_border_read_only !important;
-}
-
-::ng-deep #contentSearchResultsGrid .dx-datagrid-rowsview .dx-selection.dx-row > td.dx-datagrid-group-space,
-.dx-datagrid-rowsview .dx-selection.dx-row:hover > td.dx-datagrid-group-space {
-  border-right-color: $highlighted_border_read_only !important;
-}
-
-::ng-deep #contentSearchResultsGrid .dx-datagrid-rowsview .dx-selection.dx-row > td,
-.dx-datagrid-rowsview .dx-selection.dx-row:hover > td {
-  border: 1px solid $highlighted_border_read_only !important;
-  background-color: $highlighted_background_read_only !important;
-  color: $text_color;
-}
-
-::ng-deep #contentSearchResultsGrid td.dx-datagrid-action:hover .dx-column-indicators {
-  display: block;
+::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection.dx-state-hover td .grid-cell { // Hover
+  background-color: $col_yellow_pale_darkened !important;
 }

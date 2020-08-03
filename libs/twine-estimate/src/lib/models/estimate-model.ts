@@ -3,12 +3,11 @@ import { WbsDto } from "@hcworkspace/twine-persist";
 import { ItemDto } from "@hcworkspace/twine-persist";
 import { ElementRef } from "@angular/core";
 import { TextInputLogic } from "@hcworkspace/twine-libraries";
-import { EstimateTakeOffItemsPickWindow } from "@hcworkspace/twine-persist";
+import { EstimateTakeOffItemsPickWindow } from "./user-app-data-model";
 import { EstimateItem  } from "../components/estimate/spreadsheet/data/EstimateItem";
 import { CostItem  } from "../components/estimate/spreadsheet/data/CostItem";
 import { Guid } from "../components/estimate/spreadsheet/util/guid";
 import { DataType } from "../components/estimate/spreadsheet/field/DataType";
-
 
 export class EstimateWbsItem extends WbsDto {
   constructor(init?: Partial<EstimateWbsItem>) {
@@ -18,7 +17,8 @@ export class EstimateWbsItem extends WbsDto {
       Object.assign(this, init);
     }
   }
-
+  // Required by EstimateWbsItemRowComponent
+  // Dan, did you comment it out by mistake?
   get title(): string {
     let title: string;
 
@@ -78,14 +78,19 @@ export class AddEstimateTakeOffItem extends ItemDto {
   constructor(init?: Partial<AddEstimateTakeOffItem>) {
     super();
     if (init) {
-      Object.assign(this, init);
+      //Object.assign(this, init); //this does only a shallow copy - but we need a deep clone here instead,
+      // so we can do things like assign different WBS attributes to copies of the same cost library item.
+      // https://stackoverflow.com/questions/122102/what-is-the-most-efficient-way-to-deep-clone-an-object-in-javascript
+      // WARNING: this way of deep cloning does not work with Dates, functions, undefined, Infinity, RegExps, Maps, Sets, Blobs, FileLists, ImageDatas, sparse Arrays, Typed Arrays or other complex types.
+      Object.assign(this, JSON.parse(JSON.stringify(init)));
     }
+    this.descriptionLogic = new TextInputLogic();
   }
 
   costLibraryId: string = "";
 
   divElement: ElementRef;
-  descriptionLogic: TextInputLogic = new TextInputLogic();
+  descriptionLogic: TextInputLogic;
   isRowSelected: boolean = false;
   costCenterId: string = '';
 
@@ -102,7 +107,6 @@ export class AddEstimateTakeOffItem extends ItemDto {
     let estimateItem = new EstimateItem(estimateId, Guid.createAsString());
     
     estimateItem.fromDto(this);
-    
     EstimateItem.initializeCalculationValues(estimateItem);
 
     // The cost fields column from the db are not fully populated and calculated.  Do that now  
@@ -275,7 +279,7 @@ export class EstimateItemColumn {
   allowDragging: boolean = true;
   isRequired: boolean = true;
   bindingObject: any;
-  
+
   dataType: DataType;
   format: string;
 
@@ -294,15 +298,15 @@ export class EstimateItemColumn {
   loadFromPreMepColumns(column: {fieldName: string, fieldDisplayName: string, width: number | string, dataType: DataType, align: string, format: string}) {
       let width: number;
       let align: string;
-    
+
       if (typeof column.width == "number")
           width = column.width;
-      else if (typeof column.width == "string") 
+      else if (typeof column.width == "string")
           width = parseInt(column.width);
-    
+
       if (width == undefined || isNaN(width))
           width = 40;
-    
+
       if (column.align == "right")
           align = "right"
       else if (column.align == "center")
@@ -316,7 +320,7 @@ export class EstimateItemColumn {
       this.headerName = column.fieldDisplayName;
       this.binding = column.fieldName;
       this.width = width;
-      this.format = column.format;    
+      this.format = column.format;
       this.cellTextAlign = align;
       this.dataType = column.dataType;
   }

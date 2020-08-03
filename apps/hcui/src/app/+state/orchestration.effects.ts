@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, combineLatest } from 'rxjs/operators';
-import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LoadEstimate,
-         LicenseFacade } from '@hcworkspace/persist';
+import { tap, filter, switchMapTo, map, combineLatest, switchMap } from 'rxjs/operators';
+import { AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LicenseFacade, SendGainsightInfo } from '@hcworkspace/persist';
+import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { TakeoffActionTypes } from '@hcworkspace/takeoff';
+import { TakeoffActionTypes, CollapseTicksheetPanel } from '@hcworkspace/takeoff';
+import { of } from 'rxjs';
+import { AppSettingsActionTypes } from '@hcworkspace/application-settings';
 
 
 @Injectable()
@@ -19,13 +21,17 @@ export class OrchestrationEffects {
     private licenseFacade: LicenseFacade) { }
 
 
-  @Effect({ dispatch: false })
-  navigateToDrawings$ = this.actions$.pipe(
-    filter((action) => action.type === EstimatesActionTypes.EstimateSelected),
-    tap((action) => {
-      this.router.navigate(['drawings'], { state: { waitForResolver: true } })
-    })
-  );
+    @Effect()
+    navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
+      ofType(EstimatesActionTypes.EstimateSelected),
+      switchMap(() => {
+        return of(new CollapseTicksheetPanel(false));
+      }),
+      tap(() => {
+        this.router.navigate(['drawings'], { state: { waitForResolver: true } });
+      })
+    );
+
 
   @Effect({ dispatch: false })
   navigateToEstimateSetup$ = this.actions$.pipe(
@@ -108,7 +114,10 @@ export class OrchestrationEffects {
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
     map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload)))
 
-
+  @Effect()
+  sendGainsightInfo$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.ReadyForGainsightCall),
+    map(() => new SendGainsightInfo()))
 
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);

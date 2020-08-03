@@ -22,7 +22,7 @@
     padding: 1.5em;
     pointer-events: all;
     /* Use auto here instead of hover to avoid squeezing chips to more rows */
-    overflow: auto;
+    /* overflow: auto; */
 }
 
 .panel-title {

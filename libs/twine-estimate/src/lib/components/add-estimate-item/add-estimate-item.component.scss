@@ -1,6 +1,6 @@
 .title {
   color: #403f4e;
-  font-family: "Open Sans";
+  font-family: 'Open Sans';
   font-weight: 600;
 }
 
@@ -34,7 +34,7 @@
 }
 
 .attributes-wbs-item-trees {
-  padding: 8px;
+  padding: 0px;
   font-size: 14px;
   width: 100%;
   z-index: 1000;
@@ -45,11 +45,15 @@
   padding: 8px;
   cursor: pointer;
   width: 100%;
+  background-color: #ffffff;
 }
-
-  .attribute-row:hover {
-    background-color: #f3f3f7;
-  }
+.attribute-row:hover {
+  background-color: #f3f3f7;
+}
+.attribute-row:focus {
+  outline: none;
+  background-color: #f3f3f7;
+}
 
 .attribute-name {
   font-size: 14px;
@@ -65,6 +69,12 @@
 
 .attribute-gray {
   color: #ae9eae;
+}
+
+.attribute-container {
+  border-top: 1px solid silver;
+  margin: 0px;
+  padding: 0px;
 }
 
 //TODO: Need to change appropriate color from invision
@@ -96,3 +106,10 @@
   user-select: none; /* Likely future */
 }
 
+.dropdown-label {
+  font-size: 12px;
+  padding-top: 2px;
+  color: #8c8b96;
+  font-weight: 600;
+  line-height: 17px;
+}

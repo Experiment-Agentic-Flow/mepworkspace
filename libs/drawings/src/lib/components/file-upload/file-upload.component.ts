@@ -13,6 +13,9 @@ export class FileUploadComponent {
   @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
   @Output() uploadStarted = new EventEmitter<void>();
   @Output() uploadAborted = new EventEmitter<void>();
+  @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
+
+  fileArray = [];
 
   onUploadStarted(event: any) {
     event.file['id'] = Math.random();
@@ -23,12 +26,15 @@ export class FileUploadComponent {
     this.uploadAborted.emit();
   }
 
-  onUploaded(event: { component: { _files: any[], _options: any }, request: XMLHttpRequest, file: File }) {
+  onUploaded(event: {
+    component: { _files: any[]; _options: any; reset: () => void };
+    request: XMLHttpRequest;
+    file: File;
+  }) {
     let responseObj;
     try {
       responseObj = JSON.parse(event.request.response);
-    }
-    catch(e) {
+    } catch (e) {
       responseObj = e;
     }
 
@@ -37,32 +43,60 @@ export class FileUploadComponent {
       file: event.file
     });
 
-    interval(1000).pipe(take(1)).subscribe(() => {
-      if(event.component) {
-        const fileNode = event.component._files.find(file => file.value.id === event.file['id']);
+    //this reset the uploader controller state to new once uploded complete
+    //https://supportcenter.devexpress.com/ticket/details/t705317/fileuploader-cannot-upload-the-same-file-twice
+    if (event.component._files.every(file => file._isLoaded)) {
+      event.component.reset();
+    }
 
-        if(fileNode && fileNode.$file.length === 1){
-          fileNode.$file[0].parentNode.hidden = true;
+    interval(1000)
+      .pipe(take(1))
+      .subscribe(() => {
+        if (event.component) {
+          const fileNode = event.component._files.find(file => file.value.id === event.file['id']);
+
+          if (fileNode && fileNode.$file.length === 1) {
+            fileNode.$file[0].parentNode.hidden = true;
+          }
         }
-      }
-    });
+      });
   }
 
-  onUploadError(event: { request: XMLHttpRequest, file: File }) {
+  onUploadError(event: { request: XMLHttpRequest; file: File }) {
     this.uploadError.emit({
       response: event.request.response,
       httpStatus: event.request.status
     });
   }
+
+  onValueChanged(event) {
+    event.value.forEach(file => {
+      if (this.fileArray.indexOf(file.name) !== -1) {
+        return;
+      }
+      this.fileArray.push(file.name);
+      const extension = file.name.substr(file.name.lastIndexOf('.'), file.name.length);
+      const allowedExtensions = event.component.option('allowedFileExtensions');
+
+      if (!allowedExtensions.includes(extension)) {
+        this.uploadInvalidType.emit({
+          fileType: extension
+        });
+      }
+    });
+  }
 }
 
 export interface FileUploadedEvent<T> {
-  response: T,
-  file: File
+  response: T;
+  file: File;
 }
 
 export interface FileUploadErrorEvent {
-  response: any,
-  httpStatus: number
+  response: any;
+  httpStatus: number;
 }
 
+export interface FileUploadInvalidEvent {
+  fileType: string;
+}

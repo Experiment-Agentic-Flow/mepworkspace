@@ -3,6 +3,8 @@ import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitU
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
+import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';
+import { openContentSearchPopUp } from '../../takeoff-ticksheet/content-search/utils/content-search.util';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
@@ -23,11 +25,36 @@ export class TakeoffPage {
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     takeoffMaterial = browser.element.all(by.css('.total-value')).last();
     takeoffLabour = browser.element.all(by.css('.total-title')).first();
-    takeoffLabourHrs =browser.element.all(by.css('.total-value')).first();
+    takeoffLabourHrs = browser.element.all(by.css('.total-value')).first();
     estimateSetupLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
+    async clickSearchAndCreateItemLink(): Promise<void> {
+        const addTakeoffPage = new AddTakeoffPage();
+        await addTakeoffPage.clickSearchAndCreateItemLink();
+    }
+
+    async clickItemSelectCell(): Promise<void> {
+        const addTakeoffPage = new AddTakeoffPage();
+        await addTakeoffPage.clickItemSelectCell();
+    }
+
+    async clickStartTakeoffButton(): Promise<void> {
+        const addTakeoffPage = new AddTakeoffPage();
+        await addTakeoffPage.clickStartTakeoffButton();
+    }
+
+    async clickCancelEditTakeoffButton(): Promise<void> {
+        const addTakeoffPage = new AddTakeoffPage();
+        await addTakeoffPage.clickCancelEditTakeoffButton();
+    }
+
+    async clickEndTakeoffButton(): Promise<void> {
+        const addTakeoffPage = new AddTakeoffPage();
+        await addTakeoffPage.clickEndTakeoffButton();
+    }
+
     async enterDrawingName(drawingName: string): Promise<void> {
-        await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
+        await browserWaitUntilElementIsClickable(this.selectDrawingComboBox, 120000);
         await this.selectDrawingComboBox.click();
         await this.selectDrawingComboBox.sendKeys(drawingName + protractor.Key.ENTER);
     }
@@ -106,7 +133,7 @@ export class TakeoffPage {
 
     async navigateToDrawingsPage(): Promise<void> {
         const estimateSetupPage = new EstimateSetupPage();
-        
+
         await this.clickMenuButton();
         await this.clickEstimateSetupLink();
         await estimateSetupPage.clickDrawingsLink();
@@ -133,9 +160,13 @@ export class TakeoffPage {
         return await this.takeoffLabourHrs.getText();
     }
 
-    async validateTotalPriceLabourInTakeoff(totalPrice,totalLabour){
+    async validateTotalPriceLabourInTakeoff(totalPrice, totalLabour) {
         expect(await this.getTakeoffMaterial()).toContain(totalPrice);
         expect(await this.getTakeoffLabourHrs()).toContain(totalLabour);
     }
+
+    async openContentSearchPopUp(): Promise<void> {
+        await openContentSearchPopUp();
+      }
 }
 

@@ -18,7 +18,7 @@ import {
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
-import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsSearchResultsViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Injectable()
 export class ContentDataFacade {
