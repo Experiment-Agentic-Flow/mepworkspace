@@ -169,7 +169,9 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         }
     });
 
-    it('Test09 Ensure General Expenses Subtotal and Total in Final Pricing with Adjustments over 100%', async () => {
+    it('Test09 Ensure General Expenses Subtotal and Total in Final Pricing after deleting Adjustments', async () => {
+        await closeoutPage.clickGeneralExpensesTab();
+        await closeoutPage.clickFinalPricingTab();
         await closeoutFinalPricingPage.enterGeneralExpensesAdjustment(0);
         switch (browser.params.login.region) {
             case 'UK':
