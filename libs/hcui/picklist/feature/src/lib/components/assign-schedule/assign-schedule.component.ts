@@ -22,7 +22,9 @@ export class AssignScheduleComponent implements OnInit, OnDestroy {
       this.scheduleItemsFacade.setSelectedScheduleItems(this.selectedScheduleItems);
     });
 
-    this.scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => (this.selectedScheduleItems = x));
+    this.scheduleItemsFacade.SelectedScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe(
+      x => (this.selectedScheduleItems = x)
+    );
   }
 
   ngOnInit() {
@@ -38,22 +40,12 @@ export class AssignScheduleComponent implements OnInit, OnDestroy {
   selectScheduleItemClick(event, item: PickList) {
     if (!event.event) return; // Break if this was not triggered by click
 
-    let indexOfItem = -1; // = this.selectedScheduleItems.indexOf(item);
+    const indexOfItem = this.selectedScheduleItems.findIndex(scheduleItem => scheduleItem.id === item.id);
 
-    // Loop and find index of this item
-    for (let i = 0; i < this.selectedScheduleItems.length; i++) {
-      if (this.selectedScheduleItems[i].id === item.id) {
-        indexOfItem = i;
-        i = this.selectedScheduleItems.length;
-      }
-    }
-
-    if (indexOfItem < 0) {
-      // Wasn't currently selected
-      this.selectedScheduleItems.push(item);
-    } else {
-      // Already selected, remove from selected list
+    if (indexOfItem > -1) {
       this.selectedScheduleItems.splice(indexOfItem, 1);
+    } else {
+      this.selectedScheduleItems.push(item);
     }
 
     this.scheduleItemsFacade.setSelectedScheduleItems(this.selectedScheduleItems);
