@@ -16,6 +16,7 @@ export class PricedItemViewModel {
   discountMultiplierManuallyChanged;
   netPrice;
   netPriceManuallyChanged;
+  pricePerUnit;
   subProductName;
   vendor;
   sendQuoteModelSubject;
@@ -45,6 +46,7 @@ export class PricedItemViewModel {
       this.discountMultiplierManuallyChanged = item.discountMultiplierManuallyChanged;
       this.netPrice = item.netPrice;
       this.netPriceManuallyChanged = item.netPriceManuallyChanged;
+      this.pricePerUnit = item.pricePerUnit;
       this.subProductName = 'default'; //TODO: change this when subProductName is provided from takeOff
       this.vendor = item.vendor;
       this.sendQuoteModelSubject = item.sendQuoteModelSubject;
