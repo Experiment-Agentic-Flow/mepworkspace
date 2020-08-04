@@ -45,9 +45,9 @@ export const commonTakeoffTestData =
     "totLabour": "0.150"
   },
   "searchData2": {
-    "system": "Cold water - uk",
-    "picklist": "Picklist for cold water - UK",
-    "picklistitem": "Picklist for cold water - UK-Cold water - uk",
+    "system": "Circuit Protection",
+    "picklist": "Circuit Breakers",
+    "picklistitem": "Circuit Breakers-Circuit Protection",
     "searchKey": "Hager JK030BEB Earth Bar Kit Hi INT",
     "quantity": 10,
     "itemName": "Hager JK030BEB Earth Bar Kit Hi INT",
