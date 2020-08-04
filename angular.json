@@ -4028,6 +4028,37 @@
         }
       }
     },
+    "teklamep-systemmanager-util": {
+      "projectType": "library",
+      "root": "libs/teklamep/systemmanager/util",
+      "sourceRoot": "libs/teklamep/systemmanager/util/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/systemmanager/util/tsconfig.lib.json",
+              "libs/teklamep/systemmanager/util/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/systemmanager/util/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/systemmanager/util/src/test.ts",
+            "tsConfig": "libs/teklamep/systemmanager/util/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/systemmanager/util/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "hcui-picklist-data-access": {
       "projectType": "library",
       "root": "libs/hcui/picklist/data-access",
@@ -4081,6 +4112,37 @@
             "main": "libs/hcui/picklist/feature/src/test.ts",
             "tsConfig": "libs/hcui/picklist/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/picklist/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "teklamep-shared-warning-message-box": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/warning-message-box",
+      "sourceRoot": "libs/teklamep/shared/warning-message-box/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/warning-message-box/tsconfig.lib.json",
+              "libs/teklamep/shared/warning-message-box/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/warning-message-box/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/warning-message-box/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/warning-message-box/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/warning-message-box/karma.conf.js"
           }
         }
       },
