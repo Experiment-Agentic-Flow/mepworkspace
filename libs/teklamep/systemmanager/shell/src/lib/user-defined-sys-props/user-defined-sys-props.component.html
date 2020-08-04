@@ -1,0 +1,30 @@
+<ng-container *transloco="let t">
+  <p class="input-title">{{ t('newSystemNameCode') }}</p>
+
+  <form class="input-form">
+    <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
+    <input
+      class="input-textbox"
+      name="systemName"
+      [(ngModel)]="systemName"
+      [ngClass]="{ 'empty-input': !systemName }"
+      type="text"
+      id="system-name-input"
+      required
+    />
+
+    <label class="input-label" for="system-code-input">{{ t('systemCode') }}</label>
+    <input
+      class="input-textbox"
+      name="systemCode"
+      [(ngModel)]="systemCode"
+      [ngClass]="{ 'empty-input': !systemCode }"
+      type="text"
+      id="system-code-input"
+      required
+    />
+  </form>
+
+  <hcworkspace-button [label]="t('save')" [isPrimary]="true" class="save-button"></hcworkspace-button>
+  <hcworkspace-button [label]="t('cancel')" [isPrimary]="false"></hcworkspace-button>
+</ng-container>
