@@ -70,9 +70,9 @@ describe('Spec03 - delete priced item and material final pricing  tests - region
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '11.65');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '11.74');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '11.65');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '11.65');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '11.74');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '11.65');
       })
       break;
     case 'US':
@@ -83,9 +83,9 @@ describe('Spec03 - delete priced item and material final pricing  tests - region
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '1,262.95');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '1,317.34');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '1,262.95');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '1,262.95');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '1,317.34');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '1,262.95');
       })
       break;
   }

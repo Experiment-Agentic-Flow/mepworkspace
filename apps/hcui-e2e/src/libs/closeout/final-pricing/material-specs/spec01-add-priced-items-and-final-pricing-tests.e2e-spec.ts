@@ -56,16 +56,16 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
   switch (browser.params.login.region) {
     case 'UK':
       it('Test01 ensure that default value of sub-total, total and total cost is correct when a priced item is added', async () => {
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '223.28');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '223.28');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '223.28');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '223.28');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '223.28');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '223.28');
       })
 
       it('Test02 ensure that sub-total, total and total cost is correct when markup is entered', async () => {
         await closeoutFinalPricingPage.enterMaterialMarkup(0.75);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '223.28');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '224.95');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '223.28');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '223.28');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '224.95');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '223.28');
       })
 
       it('Test03 ensure that sub-total, total and total cost is correct when takeoff item is added after marekup is entered', async () => {
@@ -75,25 +75,25 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '434.91');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '438.17');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '434.91');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '434.91');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '438.17');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '434.91');
       })
       break;
     case 'US':
       it('Test01 ensure that default value of sub-total, total and total cost is correct when a priced item is added', async () => {
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '1,546.00');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '1,546.00');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '1,546.00');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '1,546.00');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '1,546.00');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '1,546.00');
       })
 
       it('Test02 ensure that sub-total, total and total cost is correct when tax, overhead and markup are entered', async () => {
         await closeoutFinalPricingPage.enterMaterialTax(2);
         await closeoutFinalPricingPage.enterMaterialOverhead(1.5);
         await closeoutFinalPricingPage.enterMaterialMarkup(0.75);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '1,546.00');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '1,612.58');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '1,546.00');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '1,546.00');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '1,612.58');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '1,546.00');
       })
 
       it('Test03 ensure that sub-total, total and total cost is correct when takeoff item is added after marekup is entered', async () => {
@@ -103,9 +103,9 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '1,829.05');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '1,907.82');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '1,829.05');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '1,829.05');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '1,907.82');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '1,829.05');
       })
       break;
   }
