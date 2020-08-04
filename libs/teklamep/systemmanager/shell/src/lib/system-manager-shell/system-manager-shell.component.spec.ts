@@ -9,18 +9,10 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
-import { ReceiveMessageHandler, DotNetRequestMessageService } from '@hcworkspace/teklamep/shared/web-browser-bridge';
-import { SystemManagerReceiveController } from './system-manager-receive.controller';
+import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
-
-class ReceiveMessageHandlerMock {
-  public registerController(controller: SystemManagerReceiveController) {}
-}
-
-class SystemManagerRequestControllerMock {
-  public getSystemProperties() {}
-}
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
+import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
 
 describe('SystemManagerShellComponent', () => {
   let component: SystemManagerShellComponent;
