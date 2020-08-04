@@ -21,7 +21,7 @@ import { Estimate, draft, estimateStatus } from '@hcworkspace/hcui/estimates/dat
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
-
+import { using } from 'jasmine-test-cases';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -691,51 +691,79 @@ describe('ViewComponent', () => {
     );
   });
 
-  describe('sortDates', () => {
-    it('should test if sort descending dates works with valid dates', () => {
-      const testFixture = TestBed.createComponent(ViewComponent);
-      const component = testFixture.componentInstance;
-      testFixture.detectChanges();
+  using
+    .cases(
+      [
+        [
+          <any>{ createdDate: "2020-07-10T08:16:22.164Z", isValid: true },
+          <any>{ createdDate: "2020-07-20T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-20T08:16:22.164Z" },
+          <any>{ createdDate: "2020-07-10T08:16:22.164Z" }
+        ]
+      ],
+      [
+        [
+          <any>{ createdDate: undefined, isValid: false },
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" }, 
+          <any>{ createdDate: undefined }
+        ]
+      ],
+      [
+        [
+          <any>{ createdDate: "", isValid: false },
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
+          <any>{ createdDate: "" }
+        ]
+      ],
+      [
+        [
+          <any>{ createdDate: "2020-07-4008:16:22.164Z", isValid: false }, // invalid date
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
+          <any>{ createdDate: "2020-07-4008:16:22.164Z" }
+        ]
+      ],
+      [        
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
+          <any>{ createdDate: null, isValid: false },
+        ],         
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
+          <any>{ createdDate: null }
+        ]
+      ],
+      [        
+        [
+          <any>{ createdDate: null, isValid: false },
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
+        ],         
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
+          <any>{ createdDate: null }
+        ]
+      ]
+    )
+    .it('should test if sortDates sorts the data descending correctly', (unsortedList, expectedResult) => {
+      spyOn(component.dateFns, "parseJSON" ).and.returnValues(unsortedList[0].createdDate, unsortedList[1].createdDate);
+      spyOn(component.dateFns, "isValid" ).and.returnValues(unsortedList[0].isValid, unsortedList[1].isValid);
+      spyOn(component.dateFns, "compareDesc" ).and.returnValue(-1);
 
-      component.allEstimatesCopy = [
-        <any>{ createdDate: "2020-07-27T08:16:22.164Z" },
-        <any>{ createdDate: "2020-07-28T08:16:22.164Z" },
-        <any>{ createdDate: "2020-07-29T08:16:22.164Z" },
-      ];
-        
-      component.setupEstimateCardList();
+      const result = component.sortByDate(unsortedList);
 
-      expect(component.allEstimatesCards.length).toEqual(component.allEstimatesCopy.length);
-      expect(component.allEstimatesCards[0].createdDate).toEqual(component.allEstimatesCopy[2].createdDate);
-      expect(component.allEstimatesCards[1].createdDate).toEqual(component.allEstimatesCopy[1].createdDate);
-      expect(component.allEstimatesCards[2].createdDate).toEqual(component.allEstimatesCopy[0].createdDate);
+      expect(result.length).toEqual(expectedResult.length);
+      for(let index = 0; index < result.length; index++){
+        expect(result[index].createdDate).toEqual(expectedResult[index].createdDate)
+      }
     });
-
-    it('should test if sort descending dates works with valid and invalid dates', () => {
-      const testFixture = TestBed.createComponent(ViewComponent);
-      const component = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      component.allEstimatesCopy = [
-        <any>{ createdDate: new Date("2020-07-10T08:16:22.164Z") },
-        <any>{ createdDate: null },
-        <any>{ createdDate: "" },
-        <any>{ createdDate: "2020-07-4008:16:22.164Z" },
-        <any>{ createdDate: undefined },
-        <any>{ createdDate: "2020-07-20T08:16:22.164Z" },
-        <any>{ createdDate: "2020-07-30T08:16:22.164Z" }
-      ];
-        
-      component.setupEstimateCardList();
-
-      expect(component.allEstimatesCards.length).toEqual(component.allEstimatesCopy.length);
-      expect(component.allEstimatesCopy[0].createdDate).toEqual(component.allEstimatesCards[2].createdDate);
-      expect(component.allEstimatesCopy[1].createdDate).toEqual(component.allEstimatesCards[3].createdDate);
-      expect(component.allEstimatesCopy[2].createdDate).toEqual(component.allEstimatesCards[4].createdDate);
-      expect(component.allEstimatesCopy[3].createdDate).toEqual(component.allEstimatesCards[5].createdDate);
-      expect(component.allEstimatesCopy[4].createdDate).toEqual(component.allEstimatesCards[6].createdDate);      
-      expect(component.allEstimatesCopy[5].createdDate).toEqual(component.allEstimatesCards[1].createdDate);     
-      expect(component.allEstimatesCopy[6].createdDate).toEqual(component.allEstimatesCards[0].createdDate);
-    });
-  });
 });
