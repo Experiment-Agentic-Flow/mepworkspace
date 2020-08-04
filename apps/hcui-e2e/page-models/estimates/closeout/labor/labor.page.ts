@@ -10,16 +10,13 @@ export class LaborPage {
 
   EventHandler: EventHandler;
   
-  //BreakdownFactoringFactoredHours = element.all(by.css('[ng-reflect-ng-class="labor-section-complete"]')).get(1).element(by.css('[class="col-2"]')).element(by.tagName('strong'));
-  BreakdownFactoringFactoredHours = element.all(by.tagName('strong')).get(2);
-  BreakdownFactoringTotalCost = element.all(by.tagName('strong')).get(3);
+  BreakdownFactoringFactoredHours = element.all(by.tagName('strong')).get(2);  
   BreakdownFactoringStartButton = element(by.id('breakBtn'));
+  BreakdownFactoringTotalCost = element.all(by.tagName('strong')).get(3);
   DirectLaborStartButton = element(by.id('crewRateBtn'));
-  
-  // BreakdownFactoringTotalCost = element(by.id('breakBtn'));
 
   public async ClickBreakdownFactoringStartButton(): Promise<any> {
-    await await this.EventHandler.Click(this.BreakdownFactoringStartButton);
+    await this.EventHandler.Click(this.BreakdownFactoringStartButton);
   }
 
   public async ClickDirectLaborStartButton(): Promise<any> {
