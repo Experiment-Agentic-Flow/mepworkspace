@@ -170,7 +170,7 @@ describe('TakeoffTicksheetComponent', () => {
         return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
       },
       loadUniqueLuckinsTakeoffItems() {},
-      addUniqueLuckinsTakeoffItem() {},
+      addUniqueLuckinsTakeoffItem() {}
     };
 
     const logsFacadeStub = <any>{

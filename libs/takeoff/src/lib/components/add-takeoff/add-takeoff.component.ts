@@ -7,7 +7,8 @@ import {
   OnChanges,
   SimpleChange,
   ViewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  OnDestroy
 } from '@angular/core';
 
 import DataSource from 'devextreme/data/data_source';
@@ -26,7 +27,7 @@ import { TakeoffFacade } from '../../+state/takeoff.facade';
   styleUrls: ['./add-takeoff.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AddTakeoffComponent implements OnInit, OnChanges {
+export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   @Input() isRunActive = false;
   @Input() isRunValid = false;
   @Input() busy = false;
@@ -110,7 +111,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   isUKLicense$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
-
+  private alive = true;
   constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
@@ -121,15 +122,18 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   ngOnInit() {
 
-    this.takeoffFacade.customSizeCreated$.subscribe(x => {
-      if ( x != null && x.isCustomSizeCreated) {
+    this.takeoffFacade.customSizeCreated$ .pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
+      if ( customSizeCreated != null && customSizeCreated.isCustomSizeCreated) {
           if(this.newRun!=null){
-            this.newTakeoff.sizeId = x.customSize;
-            this.takeoffFacade.updateNewRunSize(x.customSize);
+            this.newTakeoff.sizeId = customSizeCreated.customSize;
+            this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
           }
-          this.takeoffFacade.resetCustomSize();
       }
     });
+  }
+
+  ngOnDestroy() {
+    this.alive =false;
   }
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
