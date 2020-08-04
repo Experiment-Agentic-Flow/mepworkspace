@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable, of, combineLatest } from 'rxjs';
-import { map, take } from "rxjs/operators";
+import { map, take, switchMap, flatMap, tap, concatMap } from "rxjs/operators";
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
@@ -25,18 +25,12 @@ export class TopazSearchService {
         const manufacturerList = (<any>manufacturersResults).data;
 
         searchResults.data.forEach(item => {
-           const mappedData = <TopazSearchResultsViewModel>{}
-           mappedData.fittingEntryID = item.id;
-
-           item.attributeSets.forEach(attributeSet => {
-             if (attributeSet.data.typeName === "Common.Product"){
-              mappedData.longDescription = attributeSet.data.description;   
-              mappedData.manufacturerName = manufacturerList.find(element => element.id === attributeSet.data.manufacturer).attributeSets[0].data.name; 
-           
-             }
-             
-           });
-
+          const mappedData = this.mapTopazToSearchResultViewModel(item);
+          const manufacturer = manufacturerList.find(element => element.id === mappedData.manufacturerId)
+          
+          if (manufacturer && manufacturer.attributeSets && manufacturer.attributeSets[0]){
+            mappedData.manufacturerName = manufacturer.attributeSets[0].data.name; 
+          }
           mappedDataList[x] = mappedData;
           x++;
         });
@@ -58,11 +52,50 @@ export class TopazSearchService {
     return this.httpClient
       .get<any[]>(url)
   }
-
-  
-  getItemDetails(itemId: string): Observable<any> {
+  getManufacturerDetails(manufacturerId: string): Observable<any> {
     return this.httpClient
-      .get<any>(this.config.topazURI + '/luckins/itemdetail/' + itemId);
+      .get<any>(`${this.config.topazURI}/Entities/${manufacturerId}?backend=${this.config.topazDB}`);
+  }
+  
+  
+  getItemDetails(itemId: string): Observable<TopazSearchResultsViewModel> {
+    
+   return this.httpClient.get<any>(`${this.config.topazURI}/Entities/${itemId}?backend=${this.config.topazDB}`).pipe(
+     
+     concatMap(itemDetails => {
+        
+      const mappedData = this.mapTopazToSearchResultViewModel(itemDetails);
+        
+        return this.getManufacturerDetails(mappedData.manufacturerId).pipe(
+          map(manufacturerDetails => {
+            mappedData.manufacturerName = manufacturerDetails.attributeSets[0].data.name;
+            return mappedData;
+          }));
+      }));
+     
+  }
+
+  private mapTopazToSearchResultViewModel(topazItem) : TopazSearchResultsViewModel {
+    const mappedData = <TopazSearchResultsViewModel>{}        
+    mappedData.fittingEntryID = topazItem.id;      
+    
+    topazItem.attributeSets.forEach(attributeSet => {
+      if (attributeSet.data.typeName === "Common.Product"){
+        mappedData.manufacturerId = attributeSet.data.manufacturer;
+        mappedData.longDescription = attributeSet.data.description;   
+      }
+      else if (attributeSet.data.typeName === "MEP.Labor.Accubid"){
+        mappedData.trimbleLabor = attributeSet.data.accubidLabor;
+
+      }
+      else if (attributeSet.data.typeName === "MEP.Pricing.TradeService"){
+        mappedData.trimbleLabor = attributeSet.data.column3Price;
+        mappedData.priceUnit = attributeSet.data.unitOfMeasure;
+      }
+
+    });
+
+    return mappedData;
   }
 
 }

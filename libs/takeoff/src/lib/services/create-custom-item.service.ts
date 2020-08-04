@@ -2,7 +2,8 @@ import { StateService } from '../application-services/state.service';
 import { take, map, filter } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Injectable } from '@angular/core';
-import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/data-access';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { PicklistsFacade, CreateJobItemModel, FittingDetail, CreateCustomTopazItemModel } from '@hcworkspace/hcui/picklist/data-access';
 import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { combineLatest } from 'rxjs';
@@ -74,22 +75,24 @@ export class CreateCustomItemService {
   private createTopazCustomItem(id: string) {
     this.topazSearchService.getItemDetails(id).pipe(
       filter(details => !!details),
-      map(luckinsFitting => {
-        const item: CreateJobItemModel = <any>{
-          itemName: luckinsFitting.basicDetails.shortDescription,
-          size: luckinsFitting.sizesString[0],
-          shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
-          laborHours: undefined,
-          unitPrice: undefined,
-          fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null,
-          luckinsManufacturerName: luckinsFitting.manufacturerName,
-          catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
+      map(topazFitting => {
+        const item: CreateCustomTopazItemModel = <CreateCustomTopazItemModel>{
+          fittingEntryID: id,
+          fittingDetail: <FittingDetail>{
+            manufacturerName: topazFitting.manufacturerName,
+            sizes: [
+              {
+                calculatedPriceUnit: topazFitting.priceUnit
+              }
+            ]
+          }
+          
         };
         return item;
       })
     )
     .subscribe(item => {
-      this.picklistFacade.createNewJobItem(item);
+      this.picklistFacade.createNewTopazItem(item);
     });
   }
 }

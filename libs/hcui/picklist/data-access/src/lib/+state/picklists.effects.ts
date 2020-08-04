@@ -174,6 +174,29 @@ export class PicklistsEffects {
   });
 
   @Effect()
+  createNewTopazItem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewTopazItem, {
+    run: (action: PicklistsActions.CreateNewTopazItem, state: any) => {
+      // action.payload.estimateId = state.estimates.selectedId;
+      // action.payload.picklistId = state.picklists.takeoffPicklistId;
+      return this.picklistService
+        .addTopazItem(action.payload)
+        .pipe(
+          map(fittingId => {
+            this.logsFacade.saveLog(
+              'Topaz New item: fitting entry id ' + action.payload + ' created',
+              'success'
+            );
+            return new PicklistsActions.CustomItemAdded(fittingId);
+          })
+        );
+    },
+    onError: (action: PicklistsActions.CreateNewTopazItem, error) => {
+      console.error('Error', error);
+      return new PicklistsActions.CreateNewItemError(error);
+    }
+  });
+
+  @Effect()
   reloadParts$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.CustomItemAdded, {
     run: (action: PicklistsActions.CustomItemAdded, state: any) => {
       return this.picklistService.getPicklistParts(state.picklists.takeoffPicklistId).pipe(

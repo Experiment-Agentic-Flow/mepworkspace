@@ -5,6 +5,7 @@ import { TakeoffPartView } from '../models/takeoff-part-view.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
 import { PricingViewModel } from '../models/pricing-view.model';
 import { CustomSizeData } from '../models/custom-size-data.model';
+import { CreateCustomTopazItemModel } from '../models/customer-topaz-item.model';
 
 export enum PicklistsActionTypes {
   LoadPicklists = '[Picklists] Load Picklists',
@@ -42,7 +43,8 @@ export enum PicklistsActionTypes {
   CustomSizeError = "[Picklists] CustomSizeError",
   SetItemSizeList = "[Picklists] SetItemSizeList",
   CreateNewJobItem = "[Picklists] CreateNewJobItem",
-  StartGettingPricing = "[Picklists] StartGettingPricing"
+  StartGettingPricing = "[Picklists] StartGettingPricing",
+  CreateNewTopazItem = "[Picklists]  CreateNewTopazItem",
 }
 
 //Begin load systems and picklists
@@ -175,6 +177,11 @@ export class CreateNewBDItem implements Action {
   constructor(public payload: string) { }
 }
 
+export class CreateNewTopazItem implements Action {
+  readonly type = PicklistsActionTypes.CreateNewTopazItem;
+  constructor(public payload: CreateCustomTopazItemModel) { }
+}
+
 export class ItemSizeSelected implements Action {
   readonly type = PicklistsActionTypes.ItemSizeSelected;
   constructor(public size: string, public key: number) { }
@@ -264,4 +271,5 @@ export type PicklistsAction =
   | CreateNewJobItem
   | CustomSizeError
   | StartGettingPricing
-  | SetItemSizeList;
+  | SetItemSizeList
+  | CreateNewTopazItem
