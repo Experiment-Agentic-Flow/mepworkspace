@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, tick, flush } from "@angular/core/testing";
+import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { EstimateSetupComponent } from './estimate-setup.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
@@ -6,33 +6,29 @@ import { Routes, Router } from '@angular/router';
 import { NavigationService } from '../services/navigation.service';
 import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { Location } from "@angular/common";
-import { PicklistModule } from "@hcworkspace/picklist";
-import { StoreModule } from "@ngrx/store";
-import { PersistConfigService, LicenseFacade } from "@hcworkspace/persist";
-import { MepFeatureConfigService } from "libs/mepfeature/src/lib/config/MepFeatureConfigService";
-import { HttpClientTestingModule } from "@angular/common/http/testing";
-import { LoggerConfigService } from "@hcworkspace/logger";
-import { DataPersistence } from "@nrwl/nx";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { EffectsModule } from "@ngrx/effects";
-import { ScheduleItemsFacade } from "@hcworkspace/schedule-items";
-
+import { Location } from '@angular/common';
+import { StoreModule } from '@ngrx/store';
+import { PersistConfigService, LicenseFacade } from '@hcworkspace/persist';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { LoggerConfigService } from '@hcworkspace/logger';
+import { DataPersistence } from '@nrwl/nx';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { EffectsModule } from '@ngrx/effects';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
+import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 
 @Component({ template: '' })
-class FakeComponent { }
+class FakeComponent {}
 
 describe('EstimateSetupComponent', () => {
-
-  let actions$: Observable<any>;
+  const actions$: Observable<any> = <any>{};
   let location: Location;
-  let scheduleItemsFacade = {
+  const scheduleItemsFacade = {
     unassignedScheduleItems$: of([]),
     SelectedScheduleItems$: of([]),
-    loadUnassignedScheduleItems(){},
-    setSelectedScheduleItems(){},
-
-
+    loadUnassignedScheduleItems() {},
+    setSelectedScheduleItems() {}
   };
   let router: Router;
 
@@ -45,27 +41,29 @@ describe('EstimateSetupComponent', () => {
 
   const scheduleItemsFacadeStub = <any>{
     unassignedScheduleItems$: of([]),
-    loadUnassignedScheduleItems() { },
-    setSelectedScheduleItems() { },
+    loadUnassignedScheduleItems() {},
+    setSelectedScheduleItems() {},
     SelectedScheduleItems$: of([])
   };
 
   const licenseFacadeStub = <any>{
     featureScheduleItems$: of({})
-  }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes),
-        PicklistModule,
+      imports: [
+        RouterTestingModule.withRoutes(routes),
+        HcuiPicklistFeatureModule,
         StoreModule.forRoot({}),
         EffectsModule.forRoot([]),
-        HttpClientTestingModule ],
+        HttpClientTestingModule
+      ],
       providers: [
         { provide: NavigationService, useValue: { menuEstimateSetupItems$: <any>of([]) } },
-        { provide: PersistConfigService, useValue: {}},
-        { provide: MepFeatureConfigService, useValue: {}},
-        { provide: LoggerConfigService, useValue: {}},
+        { provide: PersistConfigService, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {} },
+        { provide: LoggerConfigService, useValue: {} },
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
         DataPersistence,
         provideMockActions(() => actions$),
@@ -108,11 +106,11 @@ describe('EstimateSetupComponent', () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
 
-    router.navigate(["scheduleitems"]);
+    router.navigate(['scheduleitems']);
     flush();
     fixture.detectChanges();
 
-    expect(location.path()).toBe("/scheduleitems");
+    expect(location.path()).toBe('/scheduleitems');
     expect(flexContainer.classList.contains('estimate-setup-container-large')).toBeTruthy();
     tick();
   }));
@@ -121,11 +119,11 @@ describe('EstimateSetupComponent', () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
 
-    router.navigate(["systems"]);
+    router.navigate(['systems']);
     flush();
     fixture.detectChanges();
 
-    expect(location.path()).toBe("/systems");
+    expect(location.path()).toBe('/systems');
     expect(flexContainer.classList.contains('estimate-setup-container')).toBeTruthy();
     tick();
   }));
@@ -134,11 +132,11 @@ describe('EstimateSetupComponent', () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
 
-    router.navigate(["drawings"]);
+    router.navigate(['drawings']);
     flush();
     fixture.detectChanges();
 
-    expect(location.path()).toBe("/drawings");
+    expect(location.path()).toBe('/drawings');
     expect(flexContainer.classList.contains('estimate-setup-container-small')).toBeTruthy();
     tick();
   }));
@@ -147,11 +145,11 @@ describe('EstimateSetupComponent', () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
-    router.navigate(["scheduleitems"]);
+    router.navigate(['scheduleitems']);
     flush();
     fixture.detectChanges();
 
-    expect(location.path()).toBe("/scheduleitems");
+    expect(location.path()).toBe('/scheduleitems');
     expect(flexContainer.classList.contains('card-xlarge')).toBeTruthy();
     tick();
   }));
@@ -160,11 +158,11 @@ describe('EstimateSetupComponent', () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
-    router.navigate(["systems"]);
+    router.navigate(['systems']);
     flush();
     fixture.detectChanges();
 
-    expect(location.path()).toBe("/systems");
+    expect(location.path()).toBe('/systems');
     expect(flexContainer.classList.contains('card-large')).toBeTruthy();
     tick();
   }));
@@ -173,11 +171,11 @@ describe('EstimateSetupComponent', () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
-    router.navigate(["drawings"]);
+    router.navigate(['drawings']);
     flush();
     fixture.detectChanges();
 
-    expect(location.path()).toBe("/drawings");
+    expect(location.path()).toBe('/drawings');
     expect(flexContainer.classList.contains('card-small')).toBeTruthy();
     tick();
   }));

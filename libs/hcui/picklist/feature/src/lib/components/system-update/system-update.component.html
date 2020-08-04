@@ -1,0 +1,140 @@
+<div *transloco="let t;">
+  <div *ngIf="isUpdate; else isStatic" class="background-view">
+    <div class="add-system-div border-bottom">
+      <div class="system-color-type">
+        <div class="system-color-holder">
+          <mep-colorselector [systemColor]="systemForEstimate?.color" (selectedColor)="onColorChange($event)">
+          </mep-colorselector>
+        </div>
+        <div class="system-select-holder">
+          <dx-text-box id="txtSystemName" [(value)]="systemForEstimate.name" [width]="288" [readOnly]="systemUsed"
+            [disabled]="systemForEstimate?.jobItem">
+            <dx-validator [validationGroup]="systemNameValidationGroup">
+              <dxi-validation-rule type="required" message="{{ t('systems.systemRequired') }}"></dxi-validation-rule>
+              <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
+                message="{{ t('systems.systemInUseValidation') }}">
+              </dxi-validation-rule>
+            </dx-validator>
+          </dx-text-box>
+        </div>
+
+        <button class="btn btn-delete --small" type="button" id="btnRemoveSystemTop" [disabled]="systemUsed"
+          (click)="removeSystemForEstimate()">
+          {{ t('systems.removeSystem') }}
+        </button>
+      </div>
+    </div>
+
+    <div class="edit-body">
+
+      <div *ngIf="itemLists?.length > 0">
+        <div class="materials-edit">{{ t('systems.itemLists') }}:</div>
+        <div class="multi-col-container">
+          <div *ngFor="let item of systemForEstimate?.pickLists; let i = index">
+            <div *ngIf="!item?.jobItem" style="width: 325px;">
+              <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]="item?.tid"
+                (removePicklistSelected)="onRemovePicklistSelected($event, i)" [used]="item.used"
+                [beforeSavingPicklist]="isValidPicklist"
+                (picklistSelectedChanged)="onPicklistSelectedChanged($event, item, i)">
+              </mep-picklistedit>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="btnAddMaterialNew" (click)="addMaterial($event)">
+        + {{systemForEstimate?.jobItem===true ? t('systems.addCategory') : t('systems.addItemList') }}
+      </button>
+
+      <div *ngIf="scheduleItemLists?.length > 0" class="schedule-items-edit-list">
+        <div class="materials-edit schedule-items-materials-edit"
+          [ngClass]="{ 'schedule-items-divider' : itemLists?.length > 0 }">{{ t('systems.scheduleItemLists') }}:</div>
+        <div class="multi-col-container">
+          <div *ngFor="let item of systemForEstimate?.pickLists; let i = index"
+            [ngClass]="{ 'schedule-item-edit' : item?.jobItem }">
+            <div *ngIf="item?.jobItem" class="picklist-row-holder">
+              <input disabled value="{{item?.name}}" class="t-input schedule-item-name"
+                [title]="item?.used ? 'Cannot remove or edit list. List is currently in use.' : 'Name of schedule item list is not editable.'" />
+              <button *ngIf="!item?.used" class="material-remove" title="Remove schedule item list from this system."
+                (click)="onRemovePicklistSelected(null, i)">
+                <i class="ticons ticons-trash_outline"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="system-controls">
+      <div class="system-buttons">
+        <div class="validation-div">
+          <dx-validation-summary id="summary"></dx-validation-summary>
+        </div>
+        <button class="btn btn-secondary --small" itemType="button" id="btnCancelSystem" (click)="onCancel($event)">
+          {{ t('cancel') }}
+        </button>
+
+        <dx-button class="btn btn-primary --small" itemtype="default" id="btnSaveSystem"
+          (onClick)="onSaveSystem($event)" [validationGroup]="validationGroupName" [disabled]="isCancelInProgress">
+          {{ t('systems.saveChanges') }}
+        </dx-button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #isStatic>
+    <div class="relative-position" [ngClass]="{ 'min-height-drag-drop' : selectedScheduleItems?.length > 0 }"
+      (mouseover)="isHovering=true" (mouseout)="isHovering=false">
+      <div class="update-color-name">
+        <div [ngStyle]="{'background-color': systemForEstimate?.color}" class="color-swatch"></div>
+        <div class="static-estimate-name" [ngClass]="{'graytext' : anySystemUpdating}">
+          {{systemForEstimate?.name}}
+        </div>
+        <div *ngIf="!systemForEstimate.jobItem"
+          [hidden]="!isHovering || anySystemUpdating || selectedScheduleItems?.length > 0" class="edit-pencil">
+          <img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;{{ t('edit') }}
+        </div>
+      </div>
+
+      <div class="read-only-view" *ngIf="systemForEstimate?.pickLists?.length > 0">
+        <div class="schedule-items-display" *ngIf="itemLists?.length > 0">
+          <div class="vi-divider"></div>
+
+          <div class="materials-disp">{{ t('systems.itemLists') }}:</div>
+
+          <div style="padding: 0 0 8px 8px">
+            <div class="multi-col-container">
+              <div *ngFor="let mj of itemLists" class="material-element" [ngClass]="{'graytext' : anySystemUpdating}">
+                {{mj.name}}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="schedule-items-display" *ngIf="scheduleItemLists?.length > 0">
+          <div class="vi-divider"></div>
+
+          <div class="materials-disp">{{t('systems.scheduleItemLists')}}:</div>
+
+          <div style="padding: 0 0 8px 8px">
+            <div class="multi-col-container">
+              <div *ngFor="let mj of scheduleItemLists" class="material-element"
+                [ngClass]="{'graytext' : anySystemUpdating}">
+                {{mj.name}}
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <div class="drag-drop-accept" *ngIf="(selectedScheduleItems?.length > 0) && !anySystemUpdating">
+
+        <div class="click-drag-area " cdkDropList (cdkDropListDropped)="moveSelectedScheduleItems($event)"
+          (click)="moveSelectedScheduleItems($event)">
+          {{t('systems.dragItemInfo')}}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

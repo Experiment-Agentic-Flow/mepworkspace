@@ -8,7 +8,11 @@ import { TestBed } from '@angular/core/testing';
 
 describe('UniqueQuoteNameValidatorDirective', () => {
   it('should create an instance', () => {
-    const mockStateService = {};
+    const mockStateService = {
+      summary$: of({
+        pricedItems: []
+      })
+    };
     const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
     expect(subject).toBeTruthy();
   });
@@ -69,7 +73,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       const emits = [];
       subject.validate(<any>{subject: 'test'}).subscribe(x => emits.push(x));
 
-      expect(emits[0]).toEqual({ uniqueName: true });
+      expect(emits[0]).toBeNull();
     });
 
     it('should complete the stream', () => {
@@ -131,7 +135,11 @@ describe('UniqueQuoteNameValidatorDirective', () => {
   });
 
   it('should set alive to false on ngOnDestroy', () => {
-    const mockStateService = <any>{ };
+    const mockStateService = <any>{
+      summary$: of({
+        pricedItems: []
+      })
+    };
     const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
 
     subject.alive = true;

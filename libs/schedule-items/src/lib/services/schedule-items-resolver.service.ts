@@ -23,7 +23,7 @@ export class ScheduleItemsResolverService implements Resolve<boolean> {
       ofType(ScheduleItemActions.scheduleItemTypesLoadSuccess),
     );
 
-    const loadSuccess$ = combineLatest(itemsSuccess$, itemTypesSuccess$).pipe(
+    const loadSuccess$ = combineLatest([itemsSuccess$, itemTypesSuccess$]).pipe(
       mapTo(true),
     );
     const loadError$ = this.actions$.pipe(
