@@ -5,6 +5,8 @@
         [label]="t('discipline')"
         [objects]="disciplineList"
         [properties]="['name']"
+        [selectedIndex]="selectedDisciplineIndex"
+        (selectedIndexChange)="onSelectDiscipline($event)"
       ></hcworkspace-single-option-list>
     </div>
     <div class="system-type-list-area">
@@ -12,6 +14,8 @@
         [label]="t('systemType')"
         [objects]="systemTypeList"
         [properties]="['name']"
+        [selectedIndex]="selectedSystemTypeIndex"
+        (selectedIndexChange)="onSelectSystemType($event)"
       ></hcworkspace-single-option-list>
     </div>
     <div class="system-name-code-list-area">
@@ -19,6 +23,8 @@
         [label]="t('systemNameCode')"
         [objects]="systemNameCodeList"
         [properties]="['name', 'code']"
+        [selectedIndex]="selectedSystemNameCodeIndex"
+        (selectedIndexChange)="onSelectSystemNameCode($event)"
       ></hcworkspace-single-option-list>
     </div>
     <div class="input-area">
