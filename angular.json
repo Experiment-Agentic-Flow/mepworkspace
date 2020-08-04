@@ -1867,6 +1867,38 @@
         }
       }
     },
+    "teklamep-shared-web-browser-bridge": {
+      "projectType": "library",
+      "root": "libs/teklamep/shared/web-browser-bridge",
+      "sourceRoot": "libs/teklamep/shared/web-browser-bridge/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/teklamep/shared/web-browser-bridge/tsconfig.lib.json",
+              "libs/teklamep/shared/web-browser-bridge/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/web-browser-bridge/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/teklamep/shared/web-browser-bridge/src/test.ts",
+            "tsConfig": "libs/teklamep/shared/web-browser-bridge/tsconfig.spec.json",
+            "karmaConfig": "libs/teklamep/shared/web-browser-bridge/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "teklamep-shared-loading-screen": {
       "projectType": "library",
       "root": "libs/teklamep/shared/loading-screen",
