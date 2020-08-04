@@ -19,7 +19,8 @@ import {
   ResetSelectedSize,
   StartGettingPricing,
   SelectedItemPriceLoaded,
-  SetItemSizeList
+  SetItemSizeList,
+  CreateNewTopazItem
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import { BehaviorSubject } from 'rxjs';
@@ -27,6 +28,7 @@ import { SystemSetupViewModel } from '../models/system-setup-view.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
 import { CustomSizeData } from '../models/custom-size-data.model';
 import { PricingViewModel } from '../models/pricing-view.model';
+import { CreateCustomTopazItemModel } from '../models/customer-topaz-item.model';
 
 @Injectable()
 export class PicklistsFacade {
@@ -102,6 +104,10 @@ export class PicklistsFacade {
 
   createNewBDItem(fittingEntryId: string) {
     this.store.dispatch(new CreateNewBDItem(fittingEntryId));
+  }
+
+  createNewTopazItem(topazItemData: CreateCustomTopazItemModel) {
+    this.store.dispatch(new CreateNewTopazItem(topazItemData));
   }
 
   resetSelectedPicklist() {
