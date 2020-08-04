@@ -429,7 +429,6 @@ describe('Takeoff Reducer', () => {
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.customSize.customSize).toBe(size);
-      expect(newResult.customSize.isCustomSizeCreated).toBe(true);
 
       const resetCustomSizeAction = new ResetCustomSize();
       const newResultCustomSize: TakeoffState = takeoffReducer(initialTakeoffState, resetCustomSizeAction);
@@ -471,7 +470,6 @@ describe('Takeoff Reducer', () => {
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.customSize.customSize).toBe(size);
-      expect(newResult.customSize.isCustomSizeCreated).toBe(true);
     });
 
     it('should update newRun secondaryPayload sizeId when a custom size  is added', () => {

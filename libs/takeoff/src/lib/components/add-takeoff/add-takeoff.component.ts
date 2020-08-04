@@ -123,7 +123,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   ngOnInit() {
 
     this.takeoffFacade.customSizeCreated$ .pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
-      if ( customSizeCreated != null && customSizeCreated.isCustomSizeCreated) {
+      if ( customSizeCreated != null) {
           if(this.newRun!=null){
             this.newTakeoff.sizeId = customSizeCreated.customSize;
             this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
