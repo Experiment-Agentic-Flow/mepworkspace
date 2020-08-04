@@ -9,6 +9,7 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { SystemManagerShellComponent } from '../system-manager-shell/system-manager-shell.component';
+import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 
 describe('UserDefinedSysPropsComponent', () => {
   let component: UserDefinedSysPropsComponent;
@@ -16,7 +17,12 @@ describe('UserDefinedSysPropsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TeklamepSharedButtonModule, TeklamepSharedSingleOptionListModule, FormsModule],
+      imports: [
+        TeklamepSharedButtonModule,
+        TeklamepSharedSingleOptionListModule,
+        FormsModule,
+        TeklamepSharedWarningMessageBoxModule
+      ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent]
     }).compileComponents();
   });
