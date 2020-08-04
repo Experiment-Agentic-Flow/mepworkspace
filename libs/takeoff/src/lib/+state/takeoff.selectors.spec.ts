@@ -40,7 +40,7 @@ describe('Takeoff Selectors', () => {
         auditTrail:[],
         takeoffDeleting:true,
         takeoffSaving:true,
-        customSize:{isCustomSizeCreated:true, customSize:'1'}
+        customSize:{customSize:'1'}
       }
     };
   });
@@ -113,7 +113,7 @@ describe('Takeoff Selectors', () => {
 
   it('getCustomSizeCreated() should return the customSize', () => {
     const results = takeoffQuery.getCustomSizeCreated(storeState);
-    expect(results.isCustomSizeCreated).toBe(true);
+    expect(results.customSize).toBe('1');
 
   });
 

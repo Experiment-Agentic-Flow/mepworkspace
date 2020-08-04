@@ -80,7 +80,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     case TakeoffActionTypes.TakeoffSetCustomSize: {
       if (state.newRun) {
        const customSizeNew : CustomSize ={
-        isCustomSizeCreated :true,
         customSize :action.payload
        };
 
@@ -102,7 +101,9 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.UpdateNewRunSize: {
-      const updatedRun = state.newRun;
+      const updatedRun = {...state.newRun};
+      updatedRun.secondaryPayload={...state.newRun.secondaryPayload}
+
       if (updatedRun && updatedRun.secondaryPayload) {
         updatedRun.secondaryPayload.sizeId = action.newCustomSize;
       }

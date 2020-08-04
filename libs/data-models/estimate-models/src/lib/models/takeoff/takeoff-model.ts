@@ -36,7 +36,6 @@ export interface UniqueTakeoffs
   unitLabor: number;
 }
 export interface CustomSize{
-  isCustomSizeCreated: boolean,
   customSize: string
 }
 

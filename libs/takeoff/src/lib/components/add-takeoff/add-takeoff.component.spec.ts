@@ -83,7 +83,7 @@ const takeoffFacadeStub: TakeoffFacade = <any>{
     return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
   },
   get  customSizeCreated$() {
-    return of(<any>{ isCustomSizeCreated: true, customSize:'10'});
+    return of(<any>{ customSize:'10'});
   },
   loadUniqueLuckinsTakeoffItems() { },
   addUniqueLuckinsTakeoffItem() { },

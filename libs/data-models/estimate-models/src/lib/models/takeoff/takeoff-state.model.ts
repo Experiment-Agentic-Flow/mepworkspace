@@ -1,6 +1,6 @@
-import { CustomSize } from '@hcworkspace/data-models/estimate-models';
+
 import { AuditTrailRecord } from "./takeoffObjects";
-import { TakeoffViewModel, UniqueTakeoffs } from "./takeoff-model";
+import { TakeoffViewModel, UniqueTakeoffs, CustomSize } from "./takeoff-model";
 import { CanvasCommand } from "../canvas/canvasCommand";
 
 export interface TakeoffState {
