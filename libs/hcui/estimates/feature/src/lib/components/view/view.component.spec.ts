@@ -21,7 +21,7 @@ import { Estimate, draft, estimateStatus } from '@hcworkspace/hcui/estimates/dat
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
-
+import { using } from 'jasmine-test-cases';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -690,4 +690,80 @@ describe('ViewComponent', () => {
       <any>{ status: 'Draft', id: 'id1' }]
     );
   });
+
+  using
+    .cases(
+      [
+        [
+          <any>{ createdDate: "2020-07-10T08:16:22.164Z", isValid: true },
+          <any>{ createdDate: "2020-07-20T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-20T08:16:22.164Z" },
+          <any>{ createdDate: "2020-07-10T08:16:22.164Z" }
+        ]
+      ],
+      [
+        [
+          <any>{ createdDate: undefined, isValid: false },
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" }, 
+          <any>{ createdDate: undefined }
+        ]
+      ],
+      [
+        [
+          <any>{ createdDate: "", isValid: false },
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
+          <any>{ createdDate: "" }
+        ]
+      ],
+      [
+        [
+          <any>{ createdDate: "2020-07-4008:16:22.164Z", isValid: false }, // invalid date
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
+        ], 
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
+          <any>{ createdDate: "2020-07-4008:16:22.164Z" }
+        ]
+      ],
+      [        
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
+          <any>{ createdDate: null, isValid: false },
+        ],         
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
+          <any>{ createdDate: null }
+        ]
+      ],
+      [        
+        [
+          <any>{ createdDate: null, isValid: false },
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
+        ],         
+        [
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
+          <any>{ createdDate: null }
+        ]
+      ]
+    )
+    .it('should test if sortDates sorts the data descending correctly', (unsortedList, expectedResult) => {
+      spyOn(component.dateFns, "parseJSON" ).and.returnValues(unsortedList[0].createdDate, unsortedList[1].createdDate);
+      spyOn(component.dateFns, "isValid" ).and.returnValues(unsortedList[0].isValid, unsortedList[1].isValid);
+      spyOn(component.dateFns, "compareDesc" ).and.returnValue(-1);
+
+      const result = component.sortByDate(unsortedList);
+
+      expect(result.length).toEqual(expectedResult.length);
+      for(let index = 0; index < result.length; index++){
+        expect(result[index].createdDate).toEqual(expectedResult[index].createdDate)
+      }
+    });
 });
