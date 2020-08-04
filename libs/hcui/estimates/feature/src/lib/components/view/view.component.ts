@@ -15,12 +15,15 @@ import compareDesc from 'date-fns/compareDesc';
 import parseJSON from 'date-fns/parseJSON';
 import isValid from 'date-fns/isValid';
 
+type dateFnsType = { isValid: Function, parseJSON: Function, compareDesc: Function };
+
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
+  dateFns : dateFnsType = { isValid, parseJSON, compareDesc };
 
   searchTerm = '';
   estimatesFilter: { name: string };
@@ -99,10 +102,8 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   setupEstimateCardList() {
     //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
-    const updatedEstimateList = [...this.allEstimatesCopy];
-    updatedEstimateList.sort((a, b) => {
-      return this.sortDates(a.createdDate, b.createdDate);
-    });
+    let updatedEstimateList = [...this.allEstimatesCopy];
+    updatedEstimateList = this.sortByDate(updatedEstimateList);
 
     //this goes first because we want to remove any deleted estimates so the copy array for displaying card estimates is updated in the same session
     if (this.allEstimatesCards && this.allEstimatesCards.length != updatedEstimateList.length) {
@@ -278,18 +279,30 @@ export class ViewComponent implements OnInit, OnDestroy {
     estimate.isCardClicked = true;
   }
 
-  private sortDates(createdDateA, createdDateB) {
-    const dateA: Date = parseJSON(createdDateA);
-    const dateB: Date = parseJSON(createdDateB);
+  sortByDate(data) {
+    return this.sortDates(data, this.dateFns);
+  }
 
-    if (!isValid(dateA) && !isValid(dateB)) {
-      return 0;
-    } else if (!isValid(dateA) && isValid(dateB)) {
-      return 1;
-    } else if (isValid(dateA) && !isValid(dateB)) {
-      return -1;
+  sortDates(data: any[], dateFns: dateFnsType) {
+    const sortFn=(a, b)=> {
+      const date1 = dateFns.parseJSON(a.createdDate);
+      const date2 = dateFns.parseJSON(b.createdDate);
+
+      const isValidDate1 = dateFns.isValid(date1);
+      const isValidDate2 = dateFns.isValid(date2);
+
+      if (!isValidDate1 && !isValidDate2) {
+        return 0;
+      }
+      if (!isValidDate1) {
+        return -1;
+      }
+      if (!isValidDate2) {
+        return 1;
+      }
+      return dateFns.compareDesc(date1, date2);
     }
-    return compareDesc(dateA,dateB);
+    return data.sort(sortFn);
   }
 
   ngOnDestroy() {

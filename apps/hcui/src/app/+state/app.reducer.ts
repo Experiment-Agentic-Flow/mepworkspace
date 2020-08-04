@@ -38,7 +38,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
-      // restoreDates is false because we want to have dates in ISO string format.
+      // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)      
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, k => k, false);
       return { ...state, ...rehydratedState };
     }
