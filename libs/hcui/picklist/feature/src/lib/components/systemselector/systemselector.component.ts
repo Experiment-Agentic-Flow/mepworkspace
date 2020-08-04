@@ -16,7 +16,6 @@ import { System } from '../../models/system.model';
   styleUrls: ['./systemselector.component.scss']
 })
 export class SystemselectorComponent implements OnInit {
-
   @ViewChild(NgSelectComponent, { static: true }) selectBox: NgSelectComponent;
   @ViewChild(DxFormComponent, { static: false }) form: DxFormComponent;
   @Input() estimateIndustry: DiscriminatorIndustry;
@@ -28,45 +27,32 @@ export class SystemselectorComponent implements OnInit {
   popupVisible = false;
   newSystem: any;
   defaultMeasurementSystem: MeasurementSystem;
-  uoms: string[];
-  translationSystems: { saveSystem: any, selectSystem: any, createSystem: any, addSystem: any };
-  estimateIndustry$
+  translationSystems: { saveSystem: any; selectSystem: any; createSystem: any; addSystem: any };
+  estimateIndustry$;
 
   submitButtonOptions: any = {
     type: 'default',
     width: '100%',
     elementAttr: { id: 'btnSave' },
     useSubmitBehavior: true
-  }
+  };
 
-  constructor(private picklistService: PicklistService,
+  constructor(
+    private picklistService: PicklistService,
     private contentDataStateService: StateService,
-    translocoService: TranslocoService) {
+    translocoService: TranslocoService
+  ) {
     this.translationSystems = translocoService.translateObject('systems');
     this.submitButtonOptions.text = this.translationSystems.saveSystem;
-   }
+  }
 
   ngOnInit() {
-    this.initUomOptions();
-    
-    this.systems$ = this.picklistService.getEstimateSystemSetup(this.estimateIndustry).pipe(tap(x => {
-      this.defaultMeasurementSystem = x[0].measurementSystem;
-         this.selectBox.open();
-    }));
-  }
-
-  initUomOptions() {
-    const units = Array<string>();
-    for (const key in MeasurementSystem) {
-      if (MeasurementSystem.hasOwnProperty(key)) {
-        units.push(MeasurementSystem[key].toString());
-      }
-    }
-    this.uoms = units;
-  }
-
-  addTag(name) {
-    return { name: name, tag: true };
+    this.systems$ = this.picklistService.getEstimateSystemSetup(this.estimateIndustry).pipe(
+      tap(x => {
+        this.defaultMeasurementSystem = x[0].measurementSystem;
+        this.selectBox.open();
+      })
+    );
   }
 
   onChange(system: any) {
@@ -78,7 +64,7 @@ export class SystemselectorComponent implements OnInit {
   }
 
   //this is when user enters a custom system by typing it in and circumvents the popup
-  onAddNewItem = (name) => {
+  onAddNewItem(name) {
     // if user provided system name, we're done here else throw up a new system form and get the system name
     if (name) {
       const uomNewSystem = this.defaultMeasurementSystem;
@@ -86,16 +72,15 @@ export class SystemselectorComponent implements OnInit {
       let isUkLicense = false;
       let isCHLicense = false;
 
-      this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => isUkLicense = result);
-      this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(result => isCHLicense = result);
-
+      this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => (isUkLicense = result));
+      this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(result => (isCHLicense = result));
 
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
         id: Guid.create().toString(),
         context: ContextSetting.Estimate,
         estimateId: '',
         name: name,
-        color: "",
+        color: '',
         createdDate: null,
         modifiedDate: null,
         delete: false,
@@ -104,16 +89,12 @@ export class SystemselectorComponent implements OnInit {
         jobItem: false,
         measurementSystem: uomNewSystem,
         originalSeedSystemId: null,
-        discriminator: isUkLicense ? Discriminator.UK : (isCHLicense ? Discriminator.CH : Discriminator.US)
-      }
+        discriminator: isUkLicense ? Discriminator.UK : isCHLicense ? Discriminator.CH : Discriminator.US
+      };
 
       this.systemSelected.emit(newEstimateSystemFromTenant);
     }
 
-
     return { id: Guid.create().toString(), name: name, tag: true };
   }
-
-
-
 }

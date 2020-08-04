@@ -113,6 +113,7 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
           [USGridColumns.Tax, USGridColumns.Overhead, USGridColumns.Markup],
           ['20.00', '30.00', '40.00']);
         expect(await closeoutGeneralExpensesPage.grid.getValueInGridCell(3, GridColumns.Total)).toEqual('10,701.60');
+        break;
     }
   })
   
