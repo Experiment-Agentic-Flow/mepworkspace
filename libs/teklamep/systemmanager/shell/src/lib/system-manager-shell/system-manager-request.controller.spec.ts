@@ -5,12 +5,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DotNetRequestMessageService } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
-
-class DotNetRequestMessageServiceMock {
-  public sendRequest(message: string) {
-    return 'test';
-  }
-}
+import { DotNetRequestMessageServiceMock } from './system-manager.controllers.mocks';
 
 describe('SystemManagerRequestController', () => {
   let controller: SystemManagerRequestController;
