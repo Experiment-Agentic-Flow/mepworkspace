@@ -486,16 +486,13 @@ describe('AddTakeoffComponent', () => {
     it('should call takeoffFacade.updateNewRunSize and  resetCustomSize  when custom size is set ', () => {
       const takeoffFacade = TestBed.get(TakeoffFacade);
       const spyOnUpdateNewRunSize = spyOn(takeoffFacade, 'updateNewRunSize');
-      const spyOnResetCustomSize = spyOn(takeoffFacade, 'resetCustomSize');
 
       component.newRun = {};
       component.ngOnInit();
       expect(spyOnUpdateNewRunSize).toHaveBeenCalled();
-      expect(spyOnResetCustomSize).toHaveBeenCalled();
       expect(component.newTakeoff.sizeId).toBe("10");
     });
   });
-
 
   it('should trigger click() on catalogSearchEnterclick()', () => {
     const fixture = TestBed.createComponent(AddTakeoffComponent);
