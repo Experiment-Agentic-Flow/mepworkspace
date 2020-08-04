@@ -239,6 +239,9 @@
     "teklamep-systemmanager-shell": {
       "tags": []
     },
+    "teklamep-shared-warning-message-box": {
+      "tags": []
+    },
     "teklamep-shared-button": {
       "tags": []
     },
@@ -259,6 +262,9 @@
     },
     "hcui-estimate-takeoff-ui": {
       "tags": ["scope:hcui", "type:ui"]
+    },
+    "teklamep-systemmanager-util": {
+      "tags": []
     },
     "hcui-picklist-data-access": {
       "tags": ["scope:hcui", "type:data-access"]

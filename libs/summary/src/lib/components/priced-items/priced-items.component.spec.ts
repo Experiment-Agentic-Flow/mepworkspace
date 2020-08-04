@@ -1590,48 +1590,6 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('getPricePerValue()', () => {
-    it('should return a value if CH||UK and Mechanical||Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(PricedItemsComponent)
-      const component = fixture.componentInstance;
-      const mockRowData = {};
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
-
-      expect(result).toEqual("");
-    });
-
-    it('should return a value if CA||US and Mechanical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(PricedItemsComponent)
-      const component = fixture.componentInstance;
-
-      const mockRowData = {};
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
-
-      expect(result).toEqual("");
-    });
-
-    it('should return a value if CA||US and Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
-      const fixture = TestBed.createComponent(PricedItemsComponent)
-      const component = fixture.componentInstance;
-      const mockRowData = {};
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
-
-      expect(result).toEqual("");
-    });
-  });
-
   describe('apply Missing QuoteRequest Filter', () => {
     it('should filter the grid to show only rows that have a vendor quote', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)

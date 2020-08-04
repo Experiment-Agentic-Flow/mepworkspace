@@ -12,44 +12,22 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { of } from 'rxjs';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
-
-class MockRestServiceStub {
-  constructor() {}
-}
+import { By } from '@angular/platform-browser';
 
 describe('SystemhostComponent', () => {
   let component: SystemhostComponent;
   let fixture: ComponentFixture<SystemhostComponent>;
-
-  const mockRestService = new MockRestServiceStub();
-  const translocoServiceStub: TranslocoService = <any>{
-    translateObject() {
-      return <any>{ removeSystemTitle: 'Remove system', removeSystemQuestion: 'Remove system?' };
-    },
-    translate() {},
-    config: {
-      availableLangs: ['ro-ro'],
-      defaultLang: 'ro-ro',
-      reRenderOnLangChange: false
-    },
-    getActiveLang() {},
-    langChanges$: of()
-  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule],
       declarations: [
         SystemhostComponent,
-        // MockSystemSeletorComponent,
         MockComponent(SystemselectorComponent),
         MockComponent(ColorselectorComponent),
         MockComponent(PicklisteditComponent)
       ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
-      ]
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
 
@@ -112,98 +90,56 @@ describe('SystemhostComponent', () => {
   describe('onCreateNewSytem', () => {
     it('should set the systemSetupViewModel picklist items jobitem to true if the systemSetupViewModel has a jobitem', () => {
       component.systemSetupViewModel.jobItem = true;
-      component.systemSetupViewModel.pickLists = <any>[{ id: 'PL1', jobItem: false }, { id: 'PL2', jobItem: false }];
+      component.systemSetupViewModel.pickLists = [
+        <PickListSetupViewModel>{ id: 'PL1', jobItem: false },
+        <PickListSetupViewModel>{ id: 'PL2', jobItem: false }
+      ];
       component.onCreateNewSystem({});
-      expect(component.systemSetupViewModel.pickLists).toEqual(<any>[
-        { id: 'PL1', jobItem: true },
-        { id: 'PL2', jobItem: true }
+      fixture.detectChanges();
+
+      expect(component.systemSetupViewModel.pickLists).toEqual([
+        <PickListSetupViewModel>{ id: 'PL1', jobItem: true },
+        <PickListSetupViewModel>{ id: 'PL2', jobItem: true }
       ]);
+      expect(fixture.debugElement.queryAll(By.css('.materials-edit')).length).toEqual(1);
+      expect(fixture.debugElement.queryAll(By.css('mep-picklistedit')).length).toEqual(2);
     });
 
     it('should not set the systemSetupViewModel picklist items jobitem to true if the systemSetupViewModel has no jobitem', () => {
       component.systemSetupViewModel.jobItem = false;
-      component.systemSetupViewModel.pickLists = <any>[{ id: 'PL1', jobItem: false }, { id: 'PL2', jobItem: false }];
+      component.systemSetupViewModel.pickLists = [
+        <PickListSetupViewModel>{ id: 'PL1', jobItem: false },
+        <PickListSetupViewModel>{ id: 'PL2', jobItem: false }
+      ];
+
       component.onCreateNewSystem({});
-      expect(component.systemSetupViewModel.pickLists).toEqual(<any>[
-        { id: 'PL1', jobItem: false },
-        { id: 'PL2', jobItem: false }
+      fixture.detectChanges();
+
+      expect(component.systemSetupViewModel.pickLists).toEqual([
+        <PickListSetupViewModel>{ id: 'PL1', jobItem: false },
+        <PickListSetupViewModel>{ id: 'PL2', jobItem: false }
       ]);
+      expect(fixture.debugElement.queryAll(By.css('.materials-edit')).length).toEqual(1);
+      expect(fixture.debugElement.queryAll(By.css('mep-picklistedit')).length).toEqual(2);
     });
 
-    it('should set saved to true', () => {
+    it('should not visible picklist edit component when there is not picklists in system', () => {
       component.systemSetupViewModel.jobItem = false;
+
       component.onCreateNewSystem({});
+      fixture.detectChanges();
+
       expect(component.saved).toEqual(true);
+      expect(fixture.debugElement.queryAll(By.css('.materials-edit')).length).toEqual(0);
+      expect(fixture.debugElement.queryAll(By.css('mep-picklistedit')).length).toEqual(0);
+      expect(fixture.debugElement.query(By.css('#btnSaveSystem'))).toBeDefined();
+      expect(fixture.debugElement.query(By.css('#btnCancelSystem'))).toBeDefined();
     });
   });
 
   describe('onSaveSytem', () => {
-    it('should emit saveSystem if validation passes', () => {
-      const spy = spyOn(component.saveSystem, 'emit');
-      component.onSaveSystem({
-        validationGroup: {
-          validate() {
-            return {
-              isValid: true
-            };
-          }
-        }
-      });
-      fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
-    });
-
-    it('should not emit if validation fails', () => {
-      const spy = spyOn(component.saveSystem, 'emit');
-      component.onSaveSystem({
-        validationGroup: {
-          validate() {
-            return {
-              isValid: false
-            };
-          }
-        }
-      });
-      fixture.detectChanges();
-      expect(spy).not.toHaveBeenCalled();
-    });
-
-    it('should set the systemSetupViewModel picklist to the trackPickListSelects if estimate doesnt have a jobitem and validation passed', () => {
-      component.trackPicklistSelects = <any>[{ id: 'TPL1' }, { id: 'TPL2' }];
-      component.systemSetupViewModel.jobItem = false;
-      component.systemSetupViewModel.pickLists = undefined;
-
-      component.onSaveSystem({
-        validationGroup: {
-          validate() {
-            return {
-              isValid: true
-            };
-          }
-        }
-      });
-      expect(component.systemSetupViewModel.pickLists).toEqual(<any>[{ id: 'TPL1' }, { id: 'TPL2' }]);
-    });
-
-    it('should set the trackPickListSelects array to empty if validation passed', () => {
-      component.trackPicklistSelects = <any>[{ id: 'TPL1' }, { id: 'TPL2' }];
-      component.systemSetupViewModel.jobItem = false;
-
-      component.onSaveSystem({
-        validationGroup: {
-          validate() {
-            return {
-              isValid: true
-            };
-          }
-        }
-      });
-      expect(component.trackPicklistSelects).toEqual(<any>[]);
-    });
-
-    it('should not set the trackPickListSelects array to empty if validation failed', () => {
-      component.trackPicklistSelects = <any>[{ id: 'TPL1' }, { id: 'TPL2' }];
-      component.systemSetupViewModel.jobItem = false;
+    it('should not save system if system is invalid', () => {
+      spyOn(component.saveSystem, 'emit');
 
       component.onSaveSystem({
         validationGroup: {
@@ -214,7 +150,68 @@ describe('SystemhostComponent', () => {
           }
         }
       });
-      expect(component.trackPicklistSelects).toEqual(<any>[{ id: 'TPL1' }, { id: 'TPL2' }]);
+
+      expect(component.saveSystem.emit).not.toHaveBeenCalled();
+    });
+
+    it('should save system if system is valid', () => {
+      spyOn(component.saveSystem, 'emit');
+      component.systemSetupViewModel = <SystemSetupViewModel>{ id: '1', pickLists: [], jobItem: false };
+      component.trackPicklistSelects = [
+        <PickListSetupViewModel>{ id: '1', jobItem: true },
+        <PickListSetupViewModel>{ id: '1', jobItem: false }
+      ];
+
+      component.onSaveSystem({
+        validationGroup: {
+          validate() {
+            return {
+              isValid: true
+            };
+          }
+        }
+      });
+
+      expect(component.saveSystem.emit).toHaveBeenCalledWith(<SystemSetupViewModel>{
+        id: '1',
+        pickLists: [
+          <PickListSetupViewModel>{ id: '1', jobItem: true },
+          <PickListSetupViewModel>{ id: '1', jobItem: false }
+        ],
+        jobItem: false
+      });
+      expect(component.trackPicklistSelects).toEqual([]);
+    });
+
+    it('should save system with all picklists as jobitem when system as jobitem', () => {
+      spyOn(component.saveSystem, 'emit');
+      component.systemSetupViewModel = <SystemSetupViewModel>{
+        id: '1',
+        pickLists: [
+          <PickListSetupViewModel>{ id: '1', jobItem: true },
+          <PickListSetupViewModel>{ id: '1', jobItem: false }
+        ],
+        jobItem: true
+      };
+
+      component.onSaveSystem({
+        validationGroup: {
+          validate() {
+            return {
+              isValid: true
+            };
+          }
+        }
+      });
+
+      expect(component.saveSystem.emit).toHaveBeenCalledWith(<SystemSetupViewModel>{
+        id: '1',
+        pickLists: [
+          <PickListSetupViewModel>{ id: '1', jobItem: true },
+          <PickListSetupViewModel>{ id: '1', jobItem: true }
+        ],
+        jobItem: true
+      });
     });
   });
 
@@ -224,60 +221,6 @@ describe('SystemhostComponent', () => {
     expect(component.systemSetupViewModel.color).toEqual('yellow');
   });
 
-  it('should remove the pickListSetupViewModel', () => {
-    let pickListSetupViewModel: PickListSetupViewModel;
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
-
-    pickListSetupViewModel = {
-      id: '123',
-      context: ContextSetting.Estimate,
-      name: null,
-      used: false,
-      imageBase64: null,
-      estimateId: null,
-      tid: null,
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null
-    };
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-    const translationSpy = spyOn(translocoService, 'translate');
-
-    const expected = 0;
-    component.removeSystemNew();
-    fixture.detectChanges();
-
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(translationSpy).toHaveBeenCalledTimes(2);
-  });
-
-  it('should emit on save', () => {
-    const spy = spyOn(component.saveSystem, 'emit');
-    component.onSaveSystem({
-      validationGroup: {
-        validate() {
-          return {
-            isValid: Boolean
-          };
-        }
-      }
-    });
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should validate name', () => {
-    const res = component.isPicklistNameValid('booya');
-    fixture.detectChanges();
-    expect(res).toBe(true);
-  });
-
-  it('should add first material', () => {
-    component.addMaterial();
-    expect(component.systemSetupViewModel.pickLists.length).toBe(1);
-  });
-
   it('should validate not taken', () => {
     const func = (name: string, picklistId: string): boolean => true;
     component.beforeSavingSystem = func;
@@ -285,19 +228,84 @@ describe('SystemhostComponent', () => {
     expect(res).toBe(true);
   });
 
-  it('should set the discriminator for picklist based on parent system', () => {
-    const system: SystemSetupViewModel = <any>{
-      pickLists: null,
-      discriminator: Discriminator.US
-    };
+  describe('addMaterial', () => {
+    it('should add first material', () => {
+      component.addMaterial();
+      expect(component.systemSetupViewModel.pickLists.length).toBe(1);
+    });
 
-    component.nextAvailableColor = () => {
-      return 'blue';
-    };
-    component.onSystemSelected(system);
+    it('should set the discriminator for picklist based on parent system', () => {
+      const system: SystemSetupViewModel = <any>{
+        pickLists: null,
+        discriminator: Discriminator.US
+      };
+      component.nextAvailableColor = () => {
+        return 'blue';
+      };
+      component.onSystemSelected(system);
+      component.saved = true;
+      fixture.detectChanges();
 
-    component.addMaterial();
+      (fixture.debugElement.query(By.css('#btnAddMaterialNew')).nativeElement as HTMLButtonElement).click();
+      fixture.detectChanges();
 
-    expect(component.systemSetupViewModel.pickLists[0].discriminator).toBe(system.discriminator);
+      expect(component.systemSetupViewModel.pickLists[0].discriminator).toBe(system.discriminator);
+    });
+  });
+
+  describe('onRemovePicklistSelected', () => {
+    it('should remove selected picklist', () => {
+      component.systemSetupViewModel.pickLists = [
+        <PickListSetupViewModel>{ id: '1' },
+        <PickListSetupViewModel>{ id: '2' }
+      ];
+      component.trackPicklistSelects = [<PickListSetupViewModel>{ id: '1' }, <PickListSetupViewModel>{ id: '2' }];
+
+      component.onRemovePicklistSelected({}, 1);
+
+      expect(component.systemSetupViewModel.pickLists.length).toEqual(1);
+      expect(component.systemSetupViewModel.pickLists[0].id).toEqual('1');
+      expect(component.trackPicklistSelects.length).toEqual(1);
+      expect(component.trackPicklistSelects[0].id).toEqual('1');
+    });
+  });
+
+  describe('isPicklistNameValid', () => {
+    it('should validate name', () => {
+      const res = component.isPicklistNameValid('booya');
+      fixture.detectChanges();
+      expect(res).toBe(true);
+    });
+
+    it('should return invalid when more than one picklist', () => {
+      component.trackPicklistSelects = [
+        <PickListSetupViewModel>{ id: '1', name: '1' },
+        <PickListSetupViewModel>{ id: '1', name: '2' },
+        <PickListSetupViewModel>{ id: '2', name: '2' }
+      ];
+
+      expect(component.isValidPicklist('1')).toBeFalsy();
+    });
+  });
+
+  describe('onPicklistSelectedChanged', () => {
+    it('should update picklist when already selected picklist', () => {
+      component.trackPicklistSelects = [<PickListSetupViewModel>{ id: '1' }, <PickListSetupViewModel>{ id: '2' }];
+      const picklist = <PickListSetupViewModel>{ id: '1', name: '1', tid: '1' };
+
+      component.onPicklistSelectedChanged(picklist, picklist, 0);
+
+      expect(component.trackPicklistSelects[0]).toEqual(picklist);
+    });
+
+    it('should add picklist when new selected picklist', () => {
+      component.trackPicklistSelects = [<PickListSetupViewModel>{ id: '1' }, <PickListSetupViewModel>{ id: '2' }];
+      const picklist = <PickListSetupViewModel>{ id: '3', name: '3', tid: '3' };
+
+      component.onPicklistSelectedChanged(picklist, picklist, 2);
+
+      expect(component.trackPicklistSelects.length).toEqual(3);
+      expect(component.trackPicklistSelects[2]).toEqual(picklist);
+    });
   });
 });
