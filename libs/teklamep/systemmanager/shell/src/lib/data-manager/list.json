@@ -1,0 +1,101 @@
+[
+  {
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Condensation pressure 1",
+    "systemCode": "64244675632499"
+  },
+  {
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Condensation pressure 2",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Awesome system",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Cool water",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "11",
+    "systemType": "Condensation pressure",
+    "systemName": "Cool water 2",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Heating",
+    "disciplineKey": "1",
+    "systemKey": "33",
+    "systemType": "Condensation pressure2",
+    "systemName": "Cool water",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Condensation pressure",
+    "systemName": "Electrical Condensation pressure 1",
+    "systemCode": "64244675632499"
+  },
+  {
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Condensation pressure",
+    "systemName": "Electrical Condensation pressure 2",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Condensation pressure",
+    "systemName": "Electrical Awesome system",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "22",
+    "systemType": "Condensation pressure",
+    "systemName": "Electrical Cool water",
+    "systemCode": "MS610"
+  },
+  {
+    "localization": "string",
+    "discipline": "Electrical",
+    "disciplineKey": "2",
+    "systemKey": "44",
+    "systemType": "Condensation pressure2",
+    "systemName": "Electrical Condensation pressure 1",
+    "systemCode": "64244675632499"
+  }
+]
