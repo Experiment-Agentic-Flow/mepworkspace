@@ -213,8 +213,7 @@
   "drawings": {
     "title": "Télécharger vos dessins",
     "takeOffWithDrawings": "Télécharger vos dessins",
-    "dragAndDrop": "Glisser et déplacer vos fichiers ici",
-    "or": "OU",
+    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
     "browseFiles": "Parcourer les fichiers",
     "takeOffWithoutDrawings": "Continuer sans les dessins",    
     "continue": "Continue",        
@@ -244,7 +243,7 @@
     "amp": "Gestion des comptes",
     "contractManagement": "Gestion du contrat",
     "itemManager": "Gestionnaire d'éléments",
-    "companySettings": "[Company Settings]"
+    "companySettings": "Paramètres de la société"
   },
   "systems": {
     "title": "Définir vos systèmes",

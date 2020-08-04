@@ -1,13 +1,10 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
-import {
-  Discriminator,
-  DiscriminatorIndustry
-} from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { PicklistService } from './picklist.service';
 import { LicenseFacade } from '@hcworkspace/persist';
@@ -16,6 +13,12 @@ import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
 import { SeedSystemPayload } from '../models/seed-system-payload.model';
 import { FlatSystemsView } from '../models/flat-systems-view.model';
 import { ContextSetting } from '../models/context-setting.model';
+import { PricingViewModel } from '../models/pricing-view.model';
+import { SystemViewModel } from '../models/system-view.model';
+import { PickList } from '../models/picklist.model';
+import { CustomSizeData } from '../models/custom-size-data.model';
+import { CreateJobItemModel } from '../models/create-job-item.model';
+import { CreateCustomBDItemModel } from '../models/customer-building-data-item.model';
 
 const config: PicklistDataAccessConfig = <any>{};
 
@@ -303,6 +306,30 @@ describe('PicklistService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.systemURI + '/systemsetup/' + id + '/' + discriminator);
+    });
+
+    it('should check the request details while get estimate system setup for estimate industry flag on', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const id = '1234US';
+      const discriminator = Discriminator.US;
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureIndustrySetting$ = of(true);
+      config.systemURI = 'https://dev-estimateserviceTest/system/v2';
+
+      picklistService.getEstimateSystemSetupForEstimate(id, DiscriminatorIndustry.Electrical).subscribe();
+
+      const testRequest = httpTestingController.expectOne(
+        config.systemURI + '/systemsetupindustry/' + id + '/' + discriminator + '/' + DiscriminatorIndustry.Electrical
+      );
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(
+        config.systemURI + '/systemsetupindustry/' + id + '/' + discriminator + '/' + DiscriminatorIndustry.Electrical
+      );
     });
 
     it('should catchError when the httpClient get throws an error for getEstimateSystemSetupForEstimate()', () => {
@@ -996,6 +1023,442 @@ describe('PicklistService', () => {
       testRequest.flush(expected);
 
       expect(resultSystems).toEqual(expected);
+    });
+  });
+
+  describe('getFittingDetail', () => {
+    it('should get fittingDetail for fitting entry id', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.consumerURI = 'https://consumers';
+
+      picklistService.getFittingDetail('1').subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.consumerURI + '/fittingentryid/1');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.consumerURI + '/fittingentryid/1');
+    });
+
+    it('should catchError when an error occurs while get fitting detail', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.consumerURI = 'https://consumer';
+      const requestUri = config.consumerURI + '/fittingentryid/1';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.getFittingDetail('1').subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get fitting detail failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('getFittingPricing', () => {
+    it('should apply delay to get fitting detail for building data item', fakeAsync(() => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+
+      config.consumerURI = 'https://consumers';
+
+      const emits = [];
+      picklistService.getFittingPricing('1', 1, '1/4', '1').subscribe(result => emits.push(result));
+
+      tick(10);
+
+      expect(emits[0]).toEqual(<PricingViewModel>{ fittingId: '1', price: 0, labor: 0, itemSize: '1/4', key: 1 });
+    }));
+  });
+
+  describe('getSystems', () => {
+    it('should check the request details while getting seed systems', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.systemURI = 'https://systems';
+
+      picklistService.getSystems('SEED').subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/seed');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/seed');
+    });
+
+    it('should check the request details while getting tenant systems', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.systemURI = 'https://systems';
+
+      picklistService.getSystems('TENANT').subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/tenant');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/tenant');
+    });
+
+    it('should catchError when an error occurs while get systems', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.systemURI = 'https://systems';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.getSystems('ALL').subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI);
+
+      const expectedError = `Http failure response for ${config.systemURI}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get systems ALL failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('getManufacturers', () => {
+    it('should check request details while getting manufacturers', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.consumerURI = 'https://consumers';
+
+      picklistService.getManufacturers().subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.consumerURI + '/listallbdmanufacturer');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.consumerURI + '/listallbdmanufacturer');
+    });
+
+    it('should catchError when an error occurs while get manufacturers', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.consumerURI = 'https://consumer';
+      const requestUri = config.consumerURI + '/listallbdmanufacturer';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.getManufacturers().subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get manufacturer list failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('getSeedPicklists', () => {
+    it('should check request details while getting seed picklists', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.picklistURI = 'https://picklists';
+
+      picklistService.getSeedPicklists().subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.picklistURI + '/seed');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.picklistURI + '/seed');
+    });
+
+    it('should catchError when an error occurs while get seed picklists', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.picklistURI = 'https://picklists';
+      const requestUri = config.picklistURI + '/seed';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.getSeedPicklists().subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get seed picklists failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('saveSeedSystems', () => {
+    it('should check request details while save seed systems', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const systems = [<SystemViewModel>{ id: '1' }];
+
+      config.systemURI = 'https://systems';
+
+      picklistService.saveSeedSystems(systems).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.systemURI);
+      expect(testRequest.request.body).toEqual(systems);
+    });
+
+    it('should catchError when an error occurs while save seed systems', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const systems = [<SystemViewModel>{ id: '1' }];
+
+      config.systemURI = 'https://systems';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.saveSeedSystems(systems).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.systemURI);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.systemURI);
+
+      const expectedError = `Http failure response for ${config.systemURI}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`save seeed systems failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('saveSeedPicklists', () => {
+    it('should check request details while save seed picklists', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const picklists = [<PickList>{ id: '1' }];
+
+      config.picklistURI = 'https://picklists';
+
+      picklistService.saveSeedPicklists(picklists).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.picklistURI + '/seed');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.picklistURI + '/seed');
+      expect(testRequest.request.body).toEqual(picklists);
+    });
+
+    it('should catchError when an error occurs while save seed picklists', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const picklists = [<PickList>{ id: '1' }];
+
+      config.picklistURI = 'https://picklists';
+      const requestUri = config.picklistURI + '/seed';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.saveSeedPicklists(picklists).subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`save seeed picklists failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('addCustomsize', () => {
+    it('should check request details while adding custom size', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const size = <CustomSizeData>{ itemId: '1' };
+
+      config.picklistURI = 'https://picklists';
+
+      picklistService.addCustomsize(size).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.picklistURI + '/addcustomsize');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.picklistURI + '/addcustomsize');
+      expect(testRequest.request.body).toEqual(size);
+    });
+
+    it('should catchError when an error occurs while adding custom size', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const size = <CustomSizeData>{ itemId: '1' };
+
+      config.picklistURI = 'https://picklists';
+      const requestUri = config.picklistURI + '/addcustomsize';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.addCustomsize(size).subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`add custom size failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('getPicklistParts', () => {
+    it('should check request details while getting picklist part by takeoff item id', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.picklistURI = 'https://picklists';
+
+      picklistService.getPicklistParts('1').subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.picklistURI + '/listpicklistparts/1');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.picklistURI + '/listpicklistparts/1');
+    });
+
+    it('should catchError when an error occurs while getting picklist part by takeoff item id', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.picklistURI = 'https://picklists';
+      const requestUri = config.picklistURI + '/listpicklistparts/2';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.getPicklistParts('2').subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get picklist parts failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('addCustomItem', () => {
+    it('should check request details while adding custom item', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const customItem = <CreateJobItemModel>{ fittingEntryId: '1' };
+
+      config.picklistURI = 'https://picklists';
+
+      picklistService.addCustomItem(customItem).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.picklistURI + '/addjobitem/');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.picklistURI + '/addjobitem/');
+      expect(testRequest.request.body).toEqual(customItem);
+      expect(testRequest.request.responseType).toEqual('text' as 'json');
+    });
+
+    it('should catchError when an error occurs while adding custom item', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const customItem = <CreateJobItemModel>{ fittingEntryId: '1' };
+
+      config.picklistURI = 'https://picklists';
+      const requestUri = config.picklistURI + '/addjobitem/';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.addCustomItem(customItem).subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`add custom item failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('addBDItem', () => {
+    it('should check request details while adding custom item', () => {
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const createCustomBDItemModel = <CreateCustomBDItemModel>{
+        fittingEntryID: '1',
+        estimateId: '2',
+        picklistId: '3'
+      };
+
+      config.picklistURI = 'https://picklists';
+
+      picklistService.addBDItem('1', '2', '3').subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.picklistURI + '/addcustombditem/');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.picklistURI + '/addcustombditem/');
+      expect(testRequest.request.body).toEqual(createCustomBDItemModel);
+      expect(testRequest.request.responseType).toEqual('text' as 'json');
+    });
+
+    it('should catchError when an error occurs while adding custom item', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const picklistService: PicklistService = TestBed.get(PicklistService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.picklistURI = 'https://picklists';
+      const requestUri = config.picklistURI + '/addcustombditem/';
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      picklistService.addBDItem('1', '2', '3').subscribe();
+
+      const testRequest = httpTestingController.expectOne(requestUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(requestUri);
+
+      const expectedError = `Http failure response for ${requestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`add buildingdata item failed: ${expectedError}`, 'error');
     });
   });
 });

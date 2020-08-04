@@ -18,7 +18,7 @@ import {
   ApplicationSettingsConfigService
 } from '@hcworkspace/application-settings';
 import { ColorSelectorService } from '@hcworkspace/share';
-import { PicklistsFacade, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -162,37 +162,51 @@ describe('PicklistComponent', () => {
     expect(component.newSystemAddVisible).toBe(false);
   });
 
-  it('should call save system on save new system', () => {
-    const component = TestBed.createComponent(PicklistComponent).componentInstance;
-
-    const spy = spyOn(component, 'onSaveSystem').and.callFake(() => {});
-    component.onSaveNewSystem(<SystemSetupViewModel>{});
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should decison on save system', () => {
-    const pickListFacade = TestBed.get(PicklistsFacade);
-    pickListFacade.createSystem = jasmine.createSpy('createSystem');
-
-    const fixture = TestBed.createComponent(PicklistComponent);
-    fixture.detectChanges();
-    const component = fixture.componentInstance;
-
-    component.onSaveSystem(<SystemSetupViewModel>{});
-    expect(pickListFacade.createSystem).toHaveBeenCalled();
-  });
-
   it('should delete system for estimate', () => {
-    const pickListFacade = TestBed.get(PicklistsFacade);
+    const pickListFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
     pickListFacade.deleteSystem = jasmine.createSpy('deleteSystem');
-    pickListFacade.allPicklists = of();
-
-    const component = TestBed.createComponent(PicklistComponent).componentInstance;
-
+    pickListFacade.allPicklists$ = of(undefined)
+    const fixture = TestBed.createComponent(PicklistComponent);
+    const component = fixture.componentInstance;
     component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: 'pkp' }];
+    fixture.detectChanges();
 
     component.onDeleteSystemForEstimate('pkp');
+
     expect(pickListFacade.deleteSystem).toHaveBeenCalled();
+  });
+
+  describe('onSaveNewSystem', () => {
+    it('should save the system when new system passed', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const pickListFacade = TestBed.get(PicklistsFacade);
+      pickListFacade.createSystem = jasmine.createSpy('createSystem');
+      component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: '1' }];
+
+      component.onSaveNewSystem(<SystemSetupViewModel>{ id: '2' });
+
+      expect(pickListFacade.createSystem).toHaveBeenCalledWith([
+        <SystemSetupViewModel>{ id: '1' },
+        <SystemSetupViewModel>{ id: '2' }
+      ]);
+      expect(component.newSystemAddVisible).toBeFalsy();
+    });
+
+    it('should not save the system when passed existing system', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const pickListFacade = TestBed.get(PicklistsFacade);
+      pickListFacade.createSystem = jasmine.createSpy('createSystem');
+      component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: '1' }];
+
+      component.onSaveNewSystem(<SystemSetupViewModel>{ id: '1' });
+
+      expect(pickListFacade.createSystem).toHaveBeenCalledWith([<SystemSetupViewModel>{ id: '1' }]);
+      expect(component.newSystemAddVisible).toBeFalsy();
+    });
   });
 
   describe('Begin Takeoff Button', () => {
@@ -397,6 +411,21 @@ describe('PicklistComponent', () => {
       expect(addSystemButton.disabled).toBeFalsy();
     });
 
+    it('should cancel all update when new add system is visible', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.systemSetupViewModelsForEstimateCopy = [
+        <SystemSetupViewModel>{ id: '1', update: true },
+        <SystemSetupViewModel>{ id: '1', update: false }
+      ];
+      component.newSystemAddVisible = true;
+
+      component.onUpdating(true);
+
+      expect(component.systemSetupViewModelsForEstimateCopy.every(system => !system.update)).toBeTruthy();
+    });
+
     it('should be enabled after a system has been saved', () => {
       const pickListFacade = TestBed.get(PicklistsFacade);
       pickListFacade.creating$ = new BehaviorSubject(false);
@@ -425,7 +454,6 @@ describe('PicklistComponent', () => {
       pickListFacade.allPicklists$ = new BehaviorSubject([]);
 
       const fixture = TestBed.createComponent(PicklistComponent);
-      const subject = fixture.componentInstance;
       fixture.detectChanges();
 
       // Act
@@ -498,29 +526,82 @@ describe('PicklistComponent', () => {
 
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
-      const component = TestBed.createComponent(PicklistComponent).componentInstance;
+      const component = fixture.componentInstance;
 
       component.systemSetupViewModelsForEstimateCopy = <any>[{ color: 'red' }];
 
-      expect(component.getNextAvailableColor()).toEqual('indigo');
+      expect(component.nextAvailableColor()).toEqual('indigo');
     });
   });
 
-  it('ngOnDestroy() should set alive to false and call setIsModifyingSystem()', () => {
-    // Arrange
-    const fixture = TestBed.createComponent(PicklistComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.alive = true;
-    const pickListFacadeStub = TestBed.get(PicklistsFacade);
-    const setSpy = spyOn(pickListFacadeStub, 'setIsModifyingSystem');
+  describe('onRemoveSystemPicklist', () => {
+    it('should remove system picklist', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.onSaveSystem = jasmine.createSpy('onSaveSystem');
 
-    // Act
-    component.ngOnDestroy();
-    fixture.detectChanges();
+      component.onRemoveSystemPicklist(<SystemSetupViewModel>{ id: '1' });
 
-    // Assert
-    expect(setSpy).toHaveBeenCalledWith(false);
-    expect(component.alive).toEqual(false);
+      expect(component.newSystemAddVisible).toBeFalsy();
+      expect(component.onSaveSystem).toHaveBeenCalledWith(<SystemSetupViewModel>{ id: '1' });
+    });
+  });
+
+  describe('isValid', () => {
+    it('should return valid when system name is different', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: '1', name: 'System 1' }];
+
+      expect(component.isValid('System 2', '2')).toBeTruthy();
+    });
+
+    it('should return not valid when system name is same', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: '1', name: 'System 1' }];
+
+      expect(component.isValid('System 1', '2')).toBeFalsy();
+    });
+  });
+
+  describe('onMoveScheduleItems', () => {
+    it('should move the schedule items to particular system', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.systemSetupViewModelsForEstimateCopy = [
+        <SystemSetupViewModel>{ id: '1', pickLists: [] },
+        <SystemSetupViewModel>{ id: '2', pickLists: [] }
+      ];
+      component.selectedScheduleItems = [<PickListSetupViewModel>{ id: '1' }, <PickListSetupViewModel>{ id: '2' }];
+
+      component.onMoveScheduleItems(1);
+
+      expect(component.systemSetupViewModelsForEstimateCopy[0].pickLists.length).toEqual(0);
+      expect(component.systemSetupViewModelsForEstimateCopy[1].pickLists.length).toEqual(2);
+      expect(component.systemSetupViewModelsForEstimateCopy[1].pickLists).toEqual([
+        <PickListSetupViewModel>{ id: '1' },
+        <PickListSetupViewModel>{ id: '2' }
+      ]);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should disable modifying system while destroy component', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const pickListsFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
+      pickListsFacade.setIsModifyingSystem = jasmine.createSpy('setIsModifyingSystem');
+
+      fixture.destroy();
+
+      expect(pickListsFacade.setIsModifyingSystem).toHaveBeenCalledWith(false);
+      expect(component.alive).toBeFalsy();
+    });
   });
 });
