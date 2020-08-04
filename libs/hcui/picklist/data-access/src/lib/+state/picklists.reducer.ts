@@ -27,7 +27,6 @@ export interface PicklistsState {
   customItemId: string;
   isCreatingJobItem: boolean;
   isGettingPricing: boolean;
-
 }
 
 export interface PicklistsPartialState {

@@ -141,39 +141,87 @@ describe('SystemhostlistComponent', () => {
       expect(called).toBe(true);
     });
 
-    it('should emit when item selected', () => {
-      let called = false;
+    describe('onItemSelected', () => {
+      it('should emit when item selected', () => {
+        let called = false;
 
-      component.isUpdating.subscribe(() => {
-        called = true;
+        component.isUpdating.subscribe(() => {
+          called = true;
+        });
+
+        component.onItemSelected({
+          itemData: {
+            id: '123',
+            context: ContextSetting.Estimate,
+            estimateId: null,
+            name: 'test',
+            color: null,
+            uom: null,
+            createdDate: null,
+            modifiedDate: null,
+            delete: false,
+            pickLists: null,
+            update: true, // used in app to indicate if this object is in update mode
+            jobItem: false
+          }
+        });
+
+        fixture.detectChanges();
+
+        component.systemsForEstimate.forEach(x => (x.update = false));
+        expect(component.systemsForEstimate[0].update).toEqual(false);
+
+        expect(component.selected.name).toEqual('test');
+        expect(component.selected.update).toEqual(true);
+
+        expect(called).toBe(true);
       });
 
-      component.onItemSelected({
-        itemData: {
-          id: '123',
-          context: ContextSetting.Estimate,
-          estimateId: null,
-          name: 'test',
-          color: null,
-          uom: null,
-          createdDate: null,
-          modifiedDate: null,
-          delete: false,
-          pickLists: null,
-          update: true, // used in app to indicate if this object is in update mode
-          jobItem: false
-        }
+      it('should not select the item when existing item is updating', () => {
+        const itemData = <SystemSetupViewModel>{
+          id: '1',
+          update: false
+        };
+
+        component.selectedScheduleItems = [];
+        component.selected = undefined;
+        component.systemsForEstimate = [
+          <SystemSetupViewModel>{ id: '1', update: false },
+          <SystemSetupViewModel>{ id: '2', update: true }
+        ];
+        component.isUpdating.emit = jasmine.createSpy('emit');
+
+        component.onItemSelected({ itemData: itemData });
+
+        expect(component.systemsForEstimate[0].update).toBeFalsy();
+        expect(component.systemsForEstimate[1].update).toBeTruthy();
+        expect(component.selected).toBeUndefined();
+        expect(component.isUpdating.emit).not.toHaveBeenCalled();
+        expect(component.anySystemUpdating).toBeFalsy();
       });
 
-      fixture.detectChanges();
+      it('should not select the item when item is job item', () => {
+        const itemData = <SystemSetupViewModel>{
+          id: '1',
+          update: false,
+          jobItem: true
+        };
 
-      component.systemsForEstimate.forEach(x => (x.update = false));
-      expect(component.systemsForEstimate[0].update).toEqual(false);
+        component.selectedScheduleItems = [];
+        component.selected = undefined;
+        component.systemsForEstimate = [
+          <SystemSetupViewModel>{ id: '1', update: false },
+          <SystemSetupViewModel>{ id: '2', update: false }
+        ];
+        component.isUpdating.emit = jasmine.createSpy('emit');
 
-      expect(component.selected.name).toEqual('test');
-      expect(component.selected.update).toEqual(true);
+        component.onItemSelected({ itemData: itemData });
 
-      expect(called).toBe(true);
+        expect(component.systemsForEstimate[0].update).toBeFalsy();
+        expect(component.selected).toBeUndefined();
+        expect(component.isUpdating.emit).not.toHaveBeenCalled();
+        expect(component.anySystemUpdating).toBeFalsy();
+      });
     });
 
     it('should delete a system', () => {
@@ -203,9 +251,16 @@ describe('SystemhostlistComponent', () => {
       expect(res).toBe('abc');
     });
 
-    it('should detect name used', () => {
-      const res = component.isSystemNameValid('test', 'pkp');
-      expect(res).toBe(false);
+    describe('isSystemNameValid', () => {
+      it('should check system name not valid when system name already in use', () => {
+        const res = component.isSystemNameValid('test', 'pkp');
+        expect(res).toBeFalsy();
+      });
+
+      it('should check system name valid', () => {
+        const res = component.isValid('test1', 'pkp');
+        expect(res).toBeTruthy();
+      });
     });
 
     it('should emit model when onMoveScheduleItems called', () => {
