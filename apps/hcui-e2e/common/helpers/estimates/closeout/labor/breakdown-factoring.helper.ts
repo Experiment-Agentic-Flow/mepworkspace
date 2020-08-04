@@ -11,6 +11,8 @@ import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup
 import { TicksheetPage } from '../../../../../page-models/estimates/takeoff/ticksheet.page';
 import { NavigationHelper } from '../../../common/navigation.helper';
 import { SystemsHelper } from '../../estimate-setup/systems/systems.helper';
+import * as DirectLaborResources from '../../../../../common/resources/estimates/closeout/labor/direct-labor/direct-labor.resources.json';
+
 
 export class BreakdownFactoringHelper {
   constructor() {
@@ -84,7 +86,7 @@ export class BreakdownFactoringHelper {
     await this.NavigationHelper.DirectlyTo(PagesResources.Closeout);
     await browser.sleep(1000);
     await new LaborPage().ClickDirectLaborStartButton();
-    await new DirectLaborPage().UpdateValueInAverageCrewRateCostTextbox('10');
+    await new DirectLaborPage().UpdateValueInAverageCrewRateCostTextbox(DirectLaborResources.Cost);
     await this.NavigationHelper.DirectlyTo(PagesResources.Closeout);
     await browser.sleep(10000);
   }
@@ -122,7 +124,7 @@ export class BreakdownFactoringHelper {
     await this.BreakdownFactoringPage.ClickAddABreakdownButton();
     await browser.sleep(5000);
     await this.BreakdownFactoringPage.SelectDrawingFromBreakdownDropdown();
-    await browser.sleep(5000);
+    await browser.sleep(8000);
     await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(
       DrawingBreakdownResources.UpdatedDrawingFactor
     );
