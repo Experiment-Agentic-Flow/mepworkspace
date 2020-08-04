@@ -69,17 +69,17 @@ describe('Spec02 - edit priced item and material final pricing  tests - region '
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '250.93');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '252.81');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '250.93');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '250.93');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '252.81');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '250.93');
       })
 
       it('Test02 ensure that sub-total, total and total cost is correct when markup is changed', async () => {
         await closeoutFinalPricingPage.enterMaterialMarkup(1);
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '250.93');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '253.44');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '250.93');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '250.93');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '253.44');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '250.93');
       })
       break;
     case 'US':
@@ -91,9 +91,9 @@ describe('Spec02 - edit priced item and material final pricing  tests - region '
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '1,731.32');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '1,805.88');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '1,731.32');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '1,731.32');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '1,805.88');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '1,731.32');
       })
 
       it('Test02 ensure that sub-total, total and total cost is correct when tax, overhead and markup are changed', async () => {
@@ -101,9 +101,9 @@ describe('Spec02 - edit priced item and material final pricing  tests - region '
         await closeoutFinalPricingPage.enterMaterialOverhead(2.5);
         await closeoutFinalPricingPage.enterMaterialMarkup(0.99);
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toContain(browser.params.login.currency + '1,731.32');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toContain(browser.params.login.currency + '1,810.09');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toContain(browser.params.login.currency + '1,731.32');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '1,731.32');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '1,810.09');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '1,731.32');
       })
       break;
   }

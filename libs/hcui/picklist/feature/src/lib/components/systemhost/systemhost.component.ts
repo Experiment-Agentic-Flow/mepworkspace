@@ -1,7 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { custom } from 'devextreme/ui/dialog';
 import { DomSanitizer } from '@angular/platform-browser';
-import { TranslocoService } from '@ngneat/transloco';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
@@ -20,13 +18,12 @@ export class SystemhostComponent implements OnInit {
   @Output() removePicklistSelected: EventEmitter<any> = new EventEmitter();
   @Output() deleteNewSystemForEstimate: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   systemSetupViewModel: SystemSetupViewModel;
-  translationSystems: { removeSystemTitle: any; removeSystemQuestion: any };
   systemNameTextBox;
   saved = false;
   systemSelected = false;
   trackPicklistSelects: PickListSetupViewModel[];
 
-  constructor(public sanitizer: DomSanitizer, private translocoService: TranslocoService) {
+  constructor(public sanitizer: DomSanitizer) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
 
@@ -46,7 +43,6 @@ export class SystemhostComponent implements OnInit {
       originalSeedSystemId: null,
       discriminator: null
     };
-    this.translationSystems = translocoService.translateObject('systems');
   }
 
   ngOnInit() {
@@ -102,35 +98,6 @@ export class SystemhostComponent implements OnInit {
   onRemovePicklistSelected(e, index) {
     this.systemSetupViewModel.pickLists.splice(index, 1);
     this.trackPicklistSelects.splice(index, 1);
-  }
-
-  removeSystemNew() {
-    const result = custom({
-      title: this.translationSystems.removeSystemTitle,
-      message: this.translationSystems.removeSystemQuestion,
-      buttons: [
-        {
-          text: this.translocoService.translate('cancel'),
-          onClick: e => {
-            return false;
-          }
-        },
-        {
-          text: this.translocoService.translate('remove'),
-          elementAttr: { class: 'modal-delete-button' },
-          onClick: e => {
-            return true;
-          }
-        }
-      ],
-      showTitle: true
-    }).show();
-
-    result.then((dialogResult: any) => {
-      if (dialogResult) {
-        this.cancelSystemEdit.emit(null);
-      }
-    });
   }
 
   onPicklistSelectedChanged(e: PickListSetupViewModel, item: PickListSetupViewModel, index) {

@@ -50,13 +50,14 @@ export class CloseoutFinalPricingPage {
     private getField(section: Sections, field: Fields): ElementFinder { return this.getSection(section).element(by.id('' + field)) }
     private getFieldInputBox(section: Sections, field: Fields): ElementFinder { return this.getField(section, field).element(by.css('input[class="dx-texteditor-input"]')) }
 
-    private getCalculatedValueElement(section: Sections, field: Fields): ElementFinder { return this.getSection(section).element(by.css('[class="' + field + '"]')); }
+    private getCalculatedValueElement(section: Sections, field: Fields): ElementFinder { return this.getSection(section).element(by.css("."+field+ " p")); }  
 
     private getViewLink(section: Sections): ElementFinder { return this.getSection(section).element(by.cssContainingText('span.clickable-text.view-button', '(View)')); }
 
     private async enterValue(section: Sections, field: Fields, value: number): Promise<void> {
         await this.getField(section, field).click();
-        await this.getFieldInputBox(section, field).sendKeys(value + protractor.Key.ENTER);
+        await this.getFieldInputBox(section, field).sendKeys(value);
+        await browser.actions().sendKeys(protractor.Key.ENTER).perform();
     }
 
     private async clickViewLink(section: Sections): Promise<void> {

@@ -31,6 +31,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() rotationChange: any;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
+  @Input() isListExpanded: boolean;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -41,22 +42,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   currentRotation = 0;
   resizeId = null;
   options = null;
-  initialViewport = null;
-  @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
+  currentViewport = null;
+  masterContainerElement;
+
+  // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
+  // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
+  // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
+
+    // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
     const viewport = { height: 1000, width: 1680 };
-    const drawingPosition = this.appSettings && this.appSettings.drawingPosition ? this.appSettings.drawingPosition : {
-      rotate: 0,
-      scale: 0,
-      x: 0,
-      y: 0,
-      xr: 0,
-      yr: 0,
-      width: 1680,
-      height: 1000,
-      loaded: true
-    }
 
     this.options = {
       viewport: viewport,
@@ -86,19 +82,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
     this.MEPCanvas.init(this.options);
 
-    if (this.activeAnnotations) {
-      this.processAnnotationsChange();
-    }
-
-
-    this.MEPCanvas.setPosition(drawingPosition);
     this.MEPCanvas.changeMode({ name: 'Select' });
   }
 
   ngAfterViewInit() {
-    this.initialViewport = this.calculateCanvasSize();
-    // console.log('AFTER CANVAS SIZE: height: '+ this.calculateCanvasSize().height + ' width: ' + this.calculateCanvasSize().width );
-    this.MEPCanvas.setViewport(this.initialViewport);
+    this.masterContainerElement = document.getElementById('takeoffMasterContainer');
+    this.currentViewport = this.calculateCanvasSize();
   }
 
   onCanvasResize(event: any) {
@@ -107,18 +96,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       this.canvasResized();
     }, 500);
   }
+
   canvasResized() {
-    // const height = this.canvasContainerElement.nativeElement.offsetHeight;
-    // const width = this.canvasContainerElement.nativeElement.offsetWidth;
-    // this.MEPCanvas.setViewport({ width: width, height: height });
-    this.MEPCanvas.setViewport(this.calculateCanvasSize());
+    this.currentViewport = this.calculateCanvasSize();
+    this.MEPCanvas.setViewport(this.currentViewport, this.isListExpanded, true);
   }
 
   calculateCanvasSize() {
-    const height = this.canvasContainerElement.nativeElement.offsetHeight;
-    const width = this.canvasContainerElement.nativeElement.offsetWidth;
+    const height = this.masterContainerElement.offsetHeight;
+    const width = this.masterContainerElement.offsetWidth;
     return { width: width, height: height };
   }
+  
   // simple little change tracker, copied verbatim from angular.io tutorials
   // tracks initial and changed states of any @Input() variable
   // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
@@ -270,8 +259,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
             this.MEPCanvas.loadDrawing(this.activeDrawing);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
-            // this.canvasResized();
-            this.MEPCanvas.setViewport(this.initialViewport); //reset canvas to initial viewport to keep it from growing outside the visible area
+            this.MEPCanvas.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
           }
           break;
         default:

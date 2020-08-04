@@ -1,0 +1,29 @@
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+<div class="message-box-background">
+  <div class="message-box-area">
+    <div class="message-box-outer-area">
+      <div class="message-box-title-bar-area">
+        <div class="message-box-title">
+          {{ title }}
+        </div>
+        <span>
+          <button class="close-button" (click)="closeClick()"><i class="material-icons">close</i></button>
+        </span>
+      </div>
+      <div class="message-box-inner-area">
+        <div class="message-area">
+          {{ warningText }}
+        </div>
+        <div class="buttons-area">
+          <hcworkspace-button
+            class="confirmation-button"
+            label="{{ confirmationButtonText }}"
+            [isPrimary]="isCancelVisible"
+            (clicked)="confirmClick()"
+          ></hcworkspace-button>
+          <hcworkspace-button label="Cancel" *ngIf="isCancelVisible" (clicked)="closeClick()"></hcworkspace-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
