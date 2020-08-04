@@ -109,4 +109,9 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
       })
       break;
   }
+  it('Test04 ensure that view link works fine', async () => {
+    await closeoutFinalPricingPage.clickPricedItemsViewLink();
+    expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/summary');
+  })
+
 })
