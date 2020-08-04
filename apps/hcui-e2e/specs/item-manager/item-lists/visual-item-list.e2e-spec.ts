@@ -4,7 +4,7 @@ import * as PagesResources from '../../../common/resources/pages/pages.resources
 import { ModalValidation } from '../../../common/validation/item-manager/modal.validation';
 import { HeaderPage } from '../../../page-models/common/header.page';
 
-describe('Visual Elements: Add New Item List Modal', () => {
+xdescribe('Visual Elements: Add New Item List Modal', () => {
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
