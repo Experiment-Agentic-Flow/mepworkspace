@@ -274,7 +274,7 @@
 
                 </div>
 
-                <dxi-column [caption]="t('grid.pricePer')" [calculateCellValue]="getPricePerValue">
+                <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit">
                 </dxi-column>
 
                 <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
