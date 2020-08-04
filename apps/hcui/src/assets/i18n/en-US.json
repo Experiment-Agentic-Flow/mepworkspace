@@ -213,8 +213,7 @@
   "drawings": {
     "title": "Upload your drawings",
     "takeOffWithDrawings": "Takeoff with drawings",
-    "dragAndDrop": "Drag and drop your files here",
-    "or": "Or",    
+    "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
     "takeOffWithoutDrawings": "Takeoff without drawings",
     "continue": "Continue",

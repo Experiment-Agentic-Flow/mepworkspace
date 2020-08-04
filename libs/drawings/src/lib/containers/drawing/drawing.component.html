@@ -1,7 +1,7 @@
-<div style="min-width: 998px;">
-  <div class="row">
+<div class="col"  >
+  <div class="row" id="select-drawings-row" style="max-width: 998px; margin: auto;">
     <div class="col">
-      <div class="card mx-auto upload-card" style="margin-right: 0px;">
+      <div class="card mx-auto upload-card">
         <div class="card-body" >
           <div class="row">
             <div class="col text-center upload-title">
@@ -27,6 +27,7 @@
                 [mepBusy]="loadDrawingsBusy$ | async"
                 mepBusySize="large"
                 mepBusyPosition="top"
+                (deleteClicked)="onDeleteDrawing()"
               >
               </mep-drawings-list>
             </div>
@@ -34,25 +35,29 @@
         </div>
       </div>
     </div>
-    <div class="col" *ngIf="(drawings$ | async)?.length == 0">
-      <div class="card mx-auto upload-card">
-        <div class="card-body" style="text-align: left;">
+    <div class="col" *ngIf="showContinueWithoutDrawings$ | async">
+      <div class="card mx-auto upload-card" id="no-drawings-card">
+        <div class="card-body">
           <div class="row">
             <div class="col text-center upload-title">
               {{ 'drawings.takeOffWithoutDrawings' | transloco }}
             </div>
           </div>
           <div class="uploader-holder">
+            <div class="dx-fileuploader-wrapper" >
             <div class="nofileuploader-wrapper text-center">
               <div class="nofileuploader-container" >
-              </div>          
-              <dx-button id="btnNavigateScheduledItems" class="btn btn-primary" *ngIf="(scheduleItemsFeatureFlag$ | async)" routerLink="/estimate-setup/scheduleitems" >
-                {{ 'drawings.continue' | transloco }}
-              </dx-button>
-              <dx-button id="btnNavigateSystems" class="btn btn-primary" *ngIf="!(scheduleItemsFeatureFlag$ | async)" routerLink="/systems">
-                {{ 'drawings.continue' | transloco }}
-              </dx-button>
+              </div>       
+              <div>
+                <dx-button id="btnNavigateScheduledItems" class="btn btn-primary" *ngIf="(scheduleItemsFeatureFlag$ | async)" routerLink="/estimate-setup/scheduleitems" >
+                  {{ 'drawings.continue' | transloco }}
+                </dx-button>
+                <dx-button id="btnNavigateSystems" class="btn btn-primary" *ngIf="!(scheduleItemsFeatureFlag$ | async)" routerLink="/systems">
+                  {{ 'drawings.continue' | transloco }}
+                </dx-button>
+              </div>   
             </div>
+          </div>
           </div>
         </div>
       </div>    
@@ -62,7 +67,6 @@
 
 <div class="footer">
   <div class="next-button">
-
     <dx-button
       *ngIf="(scheduleItemsFeatureFlag$ | async ); else notScheduleItemsFeatureFlag"
       text="{{ 'drawings.scheduleItems' | transloco }}"

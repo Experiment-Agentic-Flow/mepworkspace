@@ -1,3 +1,8 @@
+.select-drawings-row {
+    max-width: 998px; 
+    margin: auto;
+}
+
 .upload-card {
   border: none;
 }
@@ -50,14 +55,14 @@
     margin: 1px;
     flex-direction: column;
 
-.nofileuploader-container {
-    order: 0;
-    text-align: center;
-    height: 200px;
-    background-image: url("/assets/images/takeoff_without_drawing.svg");
-    background-repeat: no-repeat;
-    background-position: 50% 10%;
-    background-size: auto 75%;
-    margin-bottom: 5px;
-  }
+    .nofileuploader-container {
+        order: 0;
+        text-align: center;
+        height: 200px;
+        background-image: url("/assets/images/takeoff_without_drawing.svg");
+        background-repeat: no-repeat;
+        background-position: 50% 10%;
+        background-size: auto 75%;
+        margin-bottom: 5px;
+    }
   }

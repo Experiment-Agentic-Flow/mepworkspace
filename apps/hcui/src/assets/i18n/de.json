@@ -214,7 +214,6 @@
     "title": "Laden Sie Ihre Zeichnungen hoch",
     "takeOffWithDrawings": "Laden sie ihre zeichnungen hoch",    
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
-    "or": "ODER",
     "browseFiles": "Dateien durchsuchen",
     "takeOffWithoutDrawings": "Ziehen sie ihre dateien heirher",           
     "continue": "Fortsetzen",    
@@ -244,7 +243,7 @@
     "amp": "Kontoverwaltung",
     "contractManagement": "Vertragsmanagement",
     "itemManager": "Elementemanager",
-    "companySettings": "[Company Settings]"
+    "companySettings": "Unternehmenseinstellungen"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
