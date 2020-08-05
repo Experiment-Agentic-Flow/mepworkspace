@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ɵɵcontainerRefreshEnd } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 
@@ -14,7 +14,8 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
 
-  isWarningVisible = false;
+  isDeleteWarningVisible = false;
+  isCancelWarningVisible = false;
   itemToDelete: string;
   disciplineList: Array<ListProperty>;
   systemTypeList: Array<ListProperty>;
@@ -26,7 +27,7 @@ export class SystemManagerShellComponent implements OnInit {
   deleteButtonDisabled = true;
   userInputButtonsVisible = false;
   userInputFieldsDisabled = true;
-  userInputTitleText = 'editSystemNameCode';
+  userInputTitleText = 'systemNameCode';
   userInputSystemName: string;
   userInputSystemCode: string;
   userInputButtonsDisabled = true;
@@ -58,7 +59,7 @@ export class SystemManagerShellComponent implements OnInit {
       this.onSelectSystemType(this.unselectIndex);
       return;
     }
-    this.userInputButtonsDisabled = false;
+    this.userInputButtonsDisabled = true;
     this.systemTypeList = this.dataManager.filterSystemTypes(this.disciplineList[index].key);
     this.selectedSystemTypeIndex = this.unselectIndex;
     this.systemNameCodeList = [];
@@ -77,7 +78,6 @@ export class SystemManagerShellComponent implements OnInit {
       this.newButtonDisabled = true;
       return;
     }
-    this.userInputButtonsDisabled = true;
     this.selectedSystemNameCodeIndex = this.unselectIndex;
     this.systemNameCodeList = this.dataManager.filterSystemNameCodes(this.systemTypeList[index].key);
     this.newButtonDisabled = false;
@@ -129,7 +129,7 @@ export class SystemManagerShellComponent implements OnInit {
    * @param confirmation
    */
   deleteWarningConfirmation(confirmation: boolean) {
-    this.isWarningVisible = false;
+    this.isDeleteWarningVisible = false;
     if (confirmation) {
       this.dataManager.deleteSystemProperty(
         this.systemNameCodeList[this.selectedSystemNameCodeIndex],
@@ -140,6 +140,18 @@ export class SystemManagerShellComponent implements OnInit {
         this.systemTypeList[this.selectedSystemTypeIndex].key
       );
       this.onSelectSystemNameCode(this.unselectIndex);
+    }
+  }
+
+  /**
+   * Method called when the delete warning window is closed
+   * @param confirmation
+   */
+  cancelWarningConfirmation(confirmation: boolean) {
+    this.isCancelWarningVisible = false;
+    if (confirmation) {
+      this.userInputSystemName = this.systemNameCodeList[this.selectedSystemNameCodeIndex].name;
+      this.userInputSystemCode = this.systemNameCodeList[this.selectedSystemNameCodeIndex].code;
     }
   }
 
@@ -155,7 +167,7 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   deleteButtonClicked() {
-    this.isWarningVisible = true;
+    this.isDeleteWarningVisible = true;
   }
 
   saveUserChanges(listProperty: ListProperty) {
@@ -177,8 +189,20 @@ export class SystemManagerShellComponent implements OnInit {
       );
       this.onSelectSystemNameCode(this.systemNameCodeList.length - 1);
     } else {
+      const oldListProperty = this.systemNameCodeList[this.selectedSystemNameCodeIndex];
+      this.dataManager.updateSystemProperty(
+        oldListProperty,
+        listProperty,
+        this.systemTypeList[this.selectedSystemTypeIndex].key,
+        this.disciplineList[this.selectedDisciplineIndex].key
+      );
+      this.systemNameCodeList = this.dataManager.filterSystemNameCodes(
+        this.systemTypeList[this.selectedSystemTypeIndex].key
+      );
     }
   }
 
-  cancelUserChanges() {}
+  cancelUserChanges() {
+    this.isCancelWarningVisible = true;
+  }
 }
