@@ -78,12 +78,17 @@ export class CreateCustomItemService {
       map(topazFitting => {
         const item: CreateCustomTopazItemModel = <CreateCustomTopazItemModel>{
           fittingEntryID: id,
+          industry: 'Electrical',
           fittingDetail: <FittingDetail>{
+           fittingEntryID: id, 
             manufacturerName: topazFitting.manufacturerName,
+            product: 'Custom Item',
             sizes: [
               {
-                calculatedPriceUnit: topazFitting.priceUnit
-              }
+                calculatedPriceUnit: topazFitting.priceUnit,
+                nominalSize: topazFitting.size
+              },
+     
             ]
           }
           

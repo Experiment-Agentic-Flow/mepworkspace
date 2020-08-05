@@ -176,8 +176,8 @@ export class PicklistsEffects {
   @Effect()
   createNewTopazItem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewTopazItem, {
     run: (action: PicklistsActions.CreateNewTopazItem, state: any) => {
-      // action.payload.estimateId = state.estimates.selectedId;
-      // action.payload.picklistId = state.picklists.takeoffPicklistId;
+      action.payload.estimateId = state.estimates.selectedId;
+      action.payload.picklistId = state.picklists.takeoffPicklistId;
       return this.picklistService
         .addTopazItem(action.payload)
         .pipe(
