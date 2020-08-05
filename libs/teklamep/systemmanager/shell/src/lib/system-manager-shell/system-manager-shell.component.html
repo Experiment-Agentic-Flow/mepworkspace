@@ -33,11 +33,11 @@
         [buttonsRemoved]="userInputButtonsVisible"
         [inputFieldsDisabled]="userInputFieldsDisabled"
         [titleText]="t(userInputTitleText)"
-        [systemName]="userInputSystemName"
-        [systemCode]="userInputSystemCode"
+        [(systemName)]="userInputSystemName"
+        [(systemCode)]="userInputSystemCode"
+        [(buttonsDisabled)]="userInputButtonsDisabled"
         (saveChanges)="saveUserChanges($event)"
         (cancelChanges)="cancelUserChanges()"
-        [buttonsDisabled]=""
       ></hcworkspace-user-defined-sys-props>
     </div>
     <div class="action-buttons-area">
@@ -60,11 +60,19 @@
     </div>
   </div>
   <hcworkspace-warning-message-box
-    *ngIf="isWarningVisible"
+    *ngIf="isDeleteWarningVisible"
     [title]="t('deleteWarning.title')"
     [warningText]="t('deleteWarning.message', { item: itemToDelete })"
     [confirmationButtonText]="t('delete')"
     isCancelVisible="true"
     (confirmationClick)="deleteWarningConfirmation($event)"
+  ></hcworkspace-warning-message-box>
+  <hcworkspace-warning-message-box
+    *ngIf="isCancelWarningVisible"
+    [title]="t('deleteWarning.title')"
+    [warningText]="t('deleteWarning.message', { item: itemToDelete })"
+    [confirmationButtonText]="t('delete')"
+    isCancelVisible="true"
+    (confirmationClick)="cancelWarningConfirmation($event)"
   ></hcworkspace-warning-message-box>
 </ng-container>

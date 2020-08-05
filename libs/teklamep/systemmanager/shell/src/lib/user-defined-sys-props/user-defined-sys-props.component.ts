@@ -12,11 +12,14 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 })
 export class UserDefinedSysPropsComponent implements OnInit {
   @Input() buttonsDisabled = true;
+  @Output() buttonsDisabledChange = new EventEmitter<boolean>();
   @Input() titleText: string;
-  @Input() inputFieldsDisabled = false;
   @Input() buttonsRemoved = true;
+  @Input() inputFieldsDisabled = false;
   @Input() systemName = '';
+  @Output() systemNameChange = new EventEmitter<string>();
   @Input() systemCode = '';
+  @Output() systemCodeChange = new EventEmitter<string>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
   @Output() cancelChanges: EventEmitter<any> = new EventEmitter();
 
@@ -33,6 +36,8 @@ export class UserDefinedSysPropsComponent implements OnInit {
   }
 
   inputChanged(event: any) {
-    this.buttonsDisabled = false;
+    this.systemCodeChange.emit(this.systemCode);
+    this.systemNameChange.emit(this.systemName);
+    this.buttonsDisabledChange.emit(false);
   }
 }
