@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, SimpleChanges, OnChanges } from '@angular/core';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 
 @Component({
@@ -11,33 +11,57 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
   styleUrls: ['./user-defined-sys-props.component.scss']
 })
 export class UserDefinedSysPropsComponent implements OnInit {
-  @Input() buttonsDisabled = true;
-  @Output() buttonsDisabledChange = new EventEmitter<boolean>();
   @Input() titleText: string;
   @Input() buttonsRemoved = true;
   @Input() inputFieldsDisabled = false;
-  @Input() systemName = '';
+
   @Output() systemNameChange = new EventEmitter<string>();
-  @Input() systemCode = '';
   @Output() systemCodeChange = new EventEmitter<string>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
   @Output() cancelChanges: EventEmitter<any> = new EventEmitter();
+
+  areValuesChanged = false;
+  currentSystemCode = this.systemCode;
+  currentSystemName = this.systemName;
+
+  private _systemName: string;
+  private _systemCode: string;
+  @Input() set systemName(value: string) {
+    this._systemName = value;
+    this.currentSystemName = value;
+  }
+  get systemName(): string {
+    return this._systemName;
+  }
+
+  @Input() set systemCode(value: string) {
+    this._systemCode = value;
+    this.currentSystemCode = value;
+  }
+  get systemCode(): string {
+    return this._systemCode;
+  }
 
   constructor() {}
 
   ngOnInit() {}
 
   userDefinedSystemNameCode() {
-    this.saveChanges.emit({ name: this.systemName, code: this.systemCode });
+    this.systemCode = this.currentSystemCode;
+    this.systemName = this.currentSystemName;
+    this.saveChanges.emit({ name: this.currentSystemName, code: this.currentSystemCode });
   }
 
   cancel() {
     this.cancelChanges.emit();
   }
 
-  inputChanged(event: any) {
-    this.systemCodeChange.emit(this.systemCode);
-    this.systemNameChange.emit(this.systemName);
-    this.buttonsDisabledChange.emit(false);
+  inputChanged(name: any, code: any) {
+    this.currentSystemName = name;
+    this.currentSystemCode = code;
+    this.areValuesChanged = true;
+    if (this.systemName === this.currentSystemName && this.systemCode === this.currentSystemCode) {
+      this.areValuesChanged = false;
+    }
   }
 }
