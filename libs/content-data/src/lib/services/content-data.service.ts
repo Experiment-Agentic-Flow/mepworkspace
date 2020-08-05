@@ -152,9 +152,14 @@ export class ContentDataService {
           };
 
           if (searchTerm.industry === "Electrical"){
-            fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString("",FiqlComparison.textSearchAnd, fittingDataFilter.searchWords);
-            const returnedData =  this.topazSearchService.search(fittingDataFilter);
-            return returnedData;
+            if (fittingDataFilter.searchWords.trim().length > 0){
+              fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString("",FiqlComparison.textSearchAnd, fittingDataFilter.searchWords);
+              const returnedData =  this.topazSearchService.search(fittingDataFilter);
+              return returnedData;
+            }
+            else{
+              return of([]);
+            }
           }
           else{
             return  this.ticksheetService.getContentData(fittingDataFilter);
