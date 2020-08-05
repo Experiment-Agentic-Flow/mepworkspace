@@ -15,6 +15,8 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
     this.components = {
       searchComponent: {},
 
+      filterComponent: {},
+
       resultsComponent: {
         componentConfig: {
           columnDefinitions: this.getGridColumns(),

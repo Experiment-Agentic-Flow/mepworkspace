@@ -1,4 +1,5 @@
 export enum ContentPanelComponentKey {
   searchBar = 'searchBar',
-  searchResults = 'searchResults'
+  searchResults = 'searchResults',
+  filter = 'filter'
 }
