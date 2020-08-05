@@ -81,12 +81,22 @@ export class CreateCustomItemService {
           industry: 'Electrical',
           fittingDetail: <FittingDetail>{
            fittingEntryID: id, 
+           longDescription: topazFitting.longDescription,
+           shortDescription: topazFitting.priceUnit,
             manufacturerName: topazFitting.manufacturerName,
+            sizesString: ["No Size"],
+            materialName: "",
             product: 'Custom Item',
             sizes: [
-              {
+              {        
                 calculatedPriceUnit: topazFitting.priceUnit,
-                nominalSize: topazFitting.size
+                nominalSize: topazFitting.size,
+                decSizes: [],
+                sizeID: 0,
+                stdLaborHours: 0,
+                stdLaborID: 1,
+                weightImperial: 0,
+                weightMetric: 0                
               },
      
             ]
