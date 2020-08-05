@@ -31,6 +31,5 @@ export class ComponentRegistrationService {
     }
 
     return this.componentMap[parentId][commponentKey];
-    
   }
 }
