@@ -12,10 +12,6 @@ export class CloseoutDirectLaborPage {
     totalHours = element.all(by.css('[class="closeout-footer-labor"]')).get(0).element(by.css('[class="closeout-footer-value"]'));
     totalLaborCost = element.all(by.css('[class="closeout-footer-labor"]')).get(1).element(by.css('[class="closeout-footer-value"]'));
     projectTotal = element.all(by.css('.total-value')).last();
-    totalHoursDirectLaborFooter = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
-    totalLaborCostDirectLaborFooter = element(by.css('[class="closeout-footer-labor"]')).element(by.css('[class="closeout-footer-value"]'));
-    totalHoursDirectLabor = element(by.css('[class="row"]')).all(by.css('[class="col-2"]')).get(0).all(by.tagName('strong')).first();
-    totalCostDirectLabor = element(by.css('[class="row"]')).all(by.css('[class="col-2"]')).get(1).all(by.tagName('strong')).last();
 
     getRateTableDropDownOption(rateTable: RateTables): ElementFinder {
         return browser.element(by.cssContainingText('span.ng-option-label', '' + rateTable));
@@ -47,21 +43,5 @@ export class CloseoutDirectLaborPage {
 
     async getProjectTotal(): Promise<string> {
         return this.projectTotal.getText();
-    }
-
-    async getTotalHoursDirectLabor(): Promise<string> {
-        return this.totalHoursDirectLabor.getText();
-    }
-
-    async getTotalCostDirectLabor(): Promise<string> {
-        return this.totalCostDirectLabor.getText();
-    }
-
-    async getTotalHoursDirectLaborFooter(): Promise<string> {
-        return this.totalHoursDirectLaborFooter.getText();
-    }
-
-    async getTotalCostDirectLaborFooter(): Promise<string> {
-        return this.totalLaborCostDirectLaborFooter.getText();
     }
 }
