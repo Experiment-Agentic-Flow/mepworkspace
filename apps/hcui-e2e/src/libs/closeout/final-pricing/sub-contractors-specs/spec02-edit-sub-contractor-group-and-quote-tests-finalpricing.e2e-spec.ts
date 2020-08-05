@@ -5,11 +5,11 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutSubcontractorsPage } from "../pages/closeout-sub-contractor.page";
-import { CloseoutFinalPricingPage } from "../../../closeout/final-pricing/pages/final-pricing.page";
-import { addGroupWithQuote, enterNewTaxOverheadAndMarkup, addQuoteWithLumpSum } from "../utils/add-edit-delete-subcontractor-quote-helper.util";
+import { CloseoutSubcontractorsPage } from "../../sub-contractors/pages/closeout-sub-contractor.page";
+import { CloseoutFinalPricingPage } from "../pages/final-pricing.page";
+import { addGroupWithQuote, enterNewTaxOverheadAndMarkup, addQuoteWithLumpSum } from "../../sub-contractors/utils/add-edit-delete-subcontractor-quote-helper.util";
 
-describe('Spec06 - edit sub-contractor and quote tests - region ' + browser.params.login.region, () => {
+describe('Spec02 - edit sub-contractor and quote tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('EditSubContractorAndQuoteTests');
   const closeoutPage = new CloseoutPage();
   const closeoutSubContractorPage = new CloseoutSubcontractorsPage();
@@ -22,18 +22,18 @@ describe('Spec06 - edit sub-contractor and quote tests - region ' + browser.para
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
         break;
       case 'US':
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);   
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         break;
     }
 
     await navigateToCloseoutPage();
     await closeoutPage.clickSubContractorsTab();
-    await addGroupWithQuote(1,'789.00', true);
-    await enterNewTaxOverheadAndMarkup(1,'2','1','2');
+    await addGroupWithQuote(1, '789.00', true);
+    await enterNewTaxOverheadAndMarkup(1, '2', '1', '2');
     await closeoutPage.clickFinalPricingTab();
-        await closeoutFinalPricingPage.enterSubContractorsAdjustment(2);  
-        await closeoutFinalPricingPage.clickSubContractorsViewLink();
-        done();
+    await closeoutFinalPricingPage.enterSubContractorsAdjustment(2);
+    await closeoutFinalPricingPage.clickSubContractorsViewLink();
+    done();
   })
 
   afterAll(async (done) => {
@@ -41,8 +41,8 @@ describe('Spec06 - edit sub-contractor and quote tests - region ' + browser.para
     done();
   })
 
-  it('Test Case 1 -  ensure that  final pricing project total, sub-total, total of the contractor is correct when lumpsum is changed', async () => {
-    await closeoutSubContractorPage.enterNewLumpSum(1,1,'999.00');
+  it('Test01 - ensure that final pricing project total, sub-total, total of the contractor is correct when lumpsum is changed', async () => {
+    await closeoutSubContractorPage.enterNewLumpSum(1, 1, '999.00');
     await closeoutPage.clickFinalPricingTab();
 
     switch (browser.params.login.region) {
@@ -59,15 +59,13 @@ describe('Spec06 - edit sub-contractor and quote tests - region ' + browser.para
         expect(await closeoutFinalPricingPage.getSubContractorsTotal()).toContain(browser.params.login.currency + '1,102.24');
         expect(await closeoutFinalPricingPage.getProjectTotal()).toEqual(browser.params.login.currency + '1,102.24');
         await closeoutFinalPricingPage.clickSubContractorsViewLink();
-       break;
+        break;
     }
 
   })
 
- 
-
-  it('Test Case 2 -  ensure that  final pricing project total, sub-total, total for the contractor are correct when tax, overhead, markup are changed ', async () => {
-    await enterNewTaxOverheadAndMarkup(1,'1.5','0.9','1.8');
+  it('Test02 - ensure that final pricing project total, sub-total, total for the contractor are correct when tax, overhead, markup are changed ', async () => {
+    await enterNewTaxOverheadAndMarkup(1, '1.5', '0.9', '1.8');
     await closeoutPage.clickFinalPricingTab();
     switch (browser.params.login.region) {
       case 'UK':
@@ -85,8 +83,8 @@ describe('Spec06 - edit sub-contractor and quote tests - region ' + browser.para
     }
   })
 
-  it('Test Case 3 - ensure that  final pricing project total, sub-total, total  for the contractor  are correct when new quote is added and used', async () => {
-    await addQuoteWithLumpSum(1, 2,'399.99',true);
+  it('Test03 - ensure that final pricing project total, sub-total, total for the contractor are correct when new quote is added and used', async () => {
+    await addQuoteWithLumpSum(1, 2, '399.99', true);
     await closeoutPage.clickFinalPricingTab();
     switch (browser.params.login.region) {
       case 'UK':
