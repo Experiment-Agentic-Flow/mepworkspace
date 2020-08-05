@@ -22,7 +22,7 @@ describe('Spec03 - Hide Drawing Tab from Estimate Setup when physical drawing pr
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-    await drawingsPage.clickContinueWithoutDrawingsLink();
+    await drawingsPage.clickContinueWithoutDrawingLink()
     await navigateToTicksheetPage();
     await addPhysicalDrawings('TestDrawing');
     done();

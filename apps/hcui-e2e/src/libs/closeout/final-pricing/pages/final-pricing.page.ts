@@ -1,5 +1,4 @@
-import { browser, by, ElementFinder } from 'protractor/built';
-import { protractor } from 'protractor/built/ptor';
+import { browser, by, ElementFinder, protractor } from 'protractor/built';
 
 export enum Sections {
     Material = "mep-finalmaterial",
@@ -51,7 +50,7 @@ export class CloseoutFinalPricingPage {
     private getField(section: Sections, field: Fields): ElementFinder { return this.getSection(section).element(by.id('' + field)) }
     private getFieldInputBox(section: Sections, field: Fields): ElementFinder { return this.getField(section, field).element(by.css('input[class="dx-texteditor-input"]')) }
 
-        private getCalculatedValueElement(section: Sections, field: Fields): ElementFinder { return this.getSection(section).element(by.css("."+field+ " p")); }
+    private getCalculatedValueElement(section: Sections, field: Fields): ElementFinder { return this.getSection(section).element(by.css("."+field+ " p")); }  
 
     private getViewLink(section: Sections): ElementFinder { return this.getSection(section).element(by.cssContainingText('span.clickable-text.view-button', '(View)')); }
 
@@ -59,7 +58,6 @@ export class CloseoutFinalPricingPage {
         await this.getField(section, field).click();
         await this.getFieldInputBox(section, field).sendKeys(value);
         await browser.actions().sendKeys(protractor.Key.ENTER).perform();
-        
     }
 
     private async clickViewLink(section: Sections): Promise<void> {

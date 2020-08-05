@@ -15,6 +15,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ContextSetting, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { Guid } from 'guid-typescript';
 
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
@@ -195,6 +196,14 @@ describe('SystemselectorComponent', () => {
       component.onAddNewItem('System Name');
 
       expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.CH }));
+    });
+
+    it('should create new system with empty name', () => {
+      component.systemSelected.emit = jasmine.createSpy('emit');
+      Guid.create = jasmine.createSpy('create').and.returnValue('1');
+
+      expect(component.onAddNewItem(null)).toEqual({ id: '1', name: null, tag: true });
+      expect(component.systemSelected.emit).not.toHaveBeenCalled();
     });
   });
 });

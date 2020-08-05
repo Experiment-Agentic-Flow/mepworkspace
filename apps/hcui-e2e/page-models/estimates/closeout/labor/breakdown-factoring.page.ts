@@ -1,7 +1,7 @@
 import { by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../../common/handlers/event-handler';
-import * as DrawingBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
-import * as SystemBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/system-breakdown/system-breakdown.resources';
+import * as DrawingBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
+import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
 
 export class BreakdownFactoringPage {
   constructor() {
