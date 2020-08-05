@@ -9,7 +9,10 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
+import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { SystemManagerRequestController } from './system-manager-request.controller';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
+import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
 
 describe('SystemManagerShellComponent', () => {
   let component: SystemManagerShellComponent;
@@ -23,7 +26,11 @@ describe('SystemManagerShellComponent', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule
       ],
-      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent]
+      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
+      providers: [
+        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
+        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SystemManagerShellComponent);

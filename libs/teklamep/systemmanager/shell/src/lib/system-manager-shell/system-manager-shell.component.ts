@@ -3,6 +3,9 @@
  */
 
 import { Component, OnInit } from '@angular/core';
+import { SystemManagerReceiveController } from './system-manager-receive.controller';
+import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { SystemManagerRequestController } from './system-manager-request.controller';
 import * as util from '@hcworkspace/teklamep/systemmanager/util';
 import * as List from './list.json';
 
@@ -20,7 +23,10 @@ export class SystemManagerShellComponent implements OnInit {
   private objectList: Array<util.SystemProperties>;
   private stringList = JSON.stringify(List);
 
-  constructor() {}
+  constructor(private controller: SystemManagerRequestController, receiveMessageService: ReceiveMessageHandler) {
+    const recieveController = new SystemManagerReceiveController();
+    receiveMessageService.registerController(recieveController);
+  }
 
   ngOnInit() {
     this.objectList = JSON.parse(this.stringList);
