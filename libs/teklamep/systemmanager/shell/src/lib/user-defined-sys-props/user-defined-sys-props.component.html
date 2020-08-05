@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  <p class="input-title">{{ t('newSystemNameCode') }}</p>
+  <p class="input-title">{{ titleText }}</p>
 
   <form class="input-form">
     <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
@@ -7,9 +7,11 @@
       class="input-textbox"
       name="systemName"
       [(ngModel)]="systemName"
-      [ngClass]="{ 'empty-input': !systemName }"
+      [ngClass]="{ 'empty-input': !systemName && !inputFieldsDisabled }"
       type="text"
       id="system-name-input"
+      [disabled]="inputFieldsDisabled"
+      (ngModelChange)="inputChanged($event)"
       required
     />
 
@@ -18,13 +20,28 @@
       class="input-textbox"
       name="systemCode"
       [(ngModel)]="systemCode"
-      [ngClass]="{ 'empty-input': !systemCode }"
+      [ngClass]="{ 'empty-input': !systemCode && !inputFieldsDisabled }"
       type="text"
       id="system-code-input"
+      [disabled]="inputFieldsDisabled"
+      (ngModelChange)="inputChanged($event)"
       required
     />
   </form>
 
-  <hcworkspace-button [label]="t('save')" [isPrimary]="true" class="save-button"></hcworkspace-button>
-  <hcworkspace-button [label]="t('cancel')" [isPrimary]="false"></hcworkspace-button>
+  <div *ngIf="buttonsRemoved">
+    <hcworkspace-button
+      [label]="t('save')"
+      [isPrimary]="true"
+      class="save-button"
+      [isDisabled]="buttonsDisabled"
+      (click)="userDefinedSystemNameCode()"
+    ></hcworkspace-button>
+    <hcworkspace-button
+      [label]="t('cancel')"
+      [isPrimary]="false"
+      [isDisabled]="buttonsDisabled"
+      (click)="cancel()"
+    ></hcworkspace-button>
+  </div>
 </ng-container>
