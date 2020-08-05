@@ -119,7 +119,7 @@ export class RegionSelectionComponent implements OnInit {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
     this.showBusy = true;
-    this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
+    this.appSettingsFacade.buildCompanySettingsByRegion(this.companySettingsModel);
   }
 
   goToEstimates() {

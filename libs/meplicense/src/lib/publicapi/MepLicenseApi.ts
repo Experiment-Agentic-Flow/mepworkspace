@@ -10,13 +10,14 @@ export abstract class  MepLicenseApi {
   abstract validAuthentication$: Observable<boolean>;
   abstract customer$:  Observable<Customer>;
   abstract customerSelected$: Observable<boolean>;
-  //abstract featureFlagsAcquired$: Observable<boolean>;
+  abstract flagsByGroupLoaded$: Observable<boolean>;
   abstract sessionAcquired$: Observable<boolean>;
   abstract licenseCheckedOut$: Observable<boolean>;
   abstract validationComplete$: Observable<boolean>;
   abstract licenseValid$: Observable<boolean>;
   abstract customerClaimAcquired$: Observable<boolean>;
   abstract trialExpired$: Observable<boolean>;
+  abstract validRegion$: Observable<boolean>;
   abstract selectCustomer(customer: Customer);
   abstract selectCurrentCustomer(customer: Customer);
   abstract requestTrial();

@@ -38,7 +38,7 @@ export class CustomerEffects {
     switchMap(payload =>
       this.restlicenseService.addCustomerClaim(payload.accountId, payload.sku).pipe(
         map(_ => {
-          return new CustomerClaimAdded();
+          return new CustomerClaimAdded(payload.sku);
         })
       )
     )

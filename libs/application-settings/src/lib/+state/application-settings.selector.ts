@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ApplicationSettingsState, APPLICATION_SETTINGS_FEATURE_KEY } from './application-settings.reducer';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 
 const getAppSettingsState = createFeatureSelector<ApplicationSettingsState>(APPLICATION_SETTINGS_FEATURE_KEY);
 
@@ -19,6 +19,11 @@ const getRegion = createSelector(
   (companySettings: CompanySettings) => (companySettings ? companySettings.region : null)
 );
 
+const getIsValidRegion = createSelector(
+  getRegion,
+  (region: Region) => region == null ? false : true
+);
+
 const getUserAppDataLoaded = createSelector(
   getAppSettingsState,
   (state: ApplicationSettingsState) => state.userAppDataLoaded
@@ -33,6 +38,7 @@ export const applicationSettingsQuery = {
   getCompanySettings,
   getCompanySettingsPending,
   getRegion,
+  getIsValidRegion,
   getUserAppDataLoaded,
   getUserAppData
 };

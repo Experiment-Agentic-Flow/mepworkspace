@@ -39,27 +39,14 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   onValueChanged(e) {
     const customer: Customer = e.value;
 
-    if (this.selectedCustomer === customer) {
+    if (this.selectedCustomer != null && this.selectedCustomer.accountId === customer.accountId) {
       this.mepLicenseApi.sameCustomerSelection();
     } else {
       this.mepLicenseApi.newCustomerSelection(customer);
     }
   }
 
-  ngOnInit() {
-    //REMOVE: trial request in resolver
-
-    // this.mepLicenseApi.customerCount$
-    //   .pipe(
-    //     watch('customer component checking count', 360),
-    //     takeWhile(() => this.alive)
-    //   )
-    //   .subscribe(count => {
-    //     if (count === 0) {
-    //       this.mepLicenseApi.requestTrial();
-    //     }
-    //   });
-  }
+  ngOnInit() {}
 
   ngOnDestroy() {
     this.alive = false;

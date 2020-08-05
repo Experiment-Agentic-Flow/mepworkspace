@@ -77,22 +77,29 @@ const trialExpired = createSelector(
   (state: LicenseState) => state.trialExpired
 );
 
+//we should removbe this
 const featureFlagsAcquired = createSelector(
   getLicenseState,
   (state: LicenseState) => !state.featureData ? false : true
 );
 
-const featureFlagData = createSelector(
-  getLicenseState,
-  featureFlagsAcquired,
-  (state: LicenseState, acquired) => {
-    return acquired ? state.featureData: initialFeatureData;
-  }
-);
-
 const getFlagsLoaded = createSelector(
   getLicenseState,
   (state: LicenseState) => state.flagsLoaded
+);
+
+const getFlagsByGroupLoaded = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.flagsByGroupLoaded
+);
+
+const featureFlagData = createSelector(
+  getFlagsLoaded,
+  getFlagsByGroupLoaded,
+  getLicenseState,
+  (flagsLoaded, flagsByGroupLoaded, state: LicenseState) => {
+    return  (flagsLoaded || flagsByGroupLoaded) ? state.featureData: initialFeatureData;
+  }
 );
 
 export const licenseQuery = {
@@ -109,6 +116,7 @@ export const licenseQuery = {
   validationComplete,
   trialRequestSucceeded,
   trialExpired,
-  featureFlagsAcquired,
-  featureFlagData
+  featureFlagData,
+  getFlagsByGroupLoaded,
+  featureFlagsAcquired
 };

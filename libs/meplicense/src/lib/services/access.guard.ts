@@ -14,17 +14,21 @@ export class AccessGuard implements CanActivate {
     return combineLatest([
       this.mepLicenseApi.customerSelected$,
       this.mepLicenseApi.licenseCheckedOut$,
-      this.mepLicenseApi.sessionAcquired$
+      this.mepLicenseApi.sessionAcquired$,
+      this.mepLicenseApi.validRegion$,
+      this.mepLicenseApi.flagsByGroupLoaded$
     ]).pipe(
-      switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired]) => {
-        if (isSelectedCustomer === true && isLicenseCheckedOut === true && isSessionAcquired === true) {
+      switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion, flagsByGroupLoaded]) => {
+        if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isValidRegion && flagsByGroupLoaded) {
           return of(true);
         } else {
-          if (isSelectedCustomer === false) {
+          if (!isSelectedCustomer) {
             return this.buildTree('customers');
-          } else {
-            return this.buildTree('licenseError');
           }
+          if (!isValidRegion) {
+            return this.buildTree('region');
+          }
+          return this.buildTree('licenseError');
         }
       })
     );
