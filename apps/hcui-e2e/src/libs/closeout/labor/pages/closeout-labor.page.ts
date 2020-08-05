@@ -7,8 +7,8 @@ export class CloseoutLaborPage {
     directLaborStartReviewButton = browser.element(by.id('crewRateBtn'));
     totalHoursDirectLaborFooter = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
     totalLaborCostDirectLaborFooter = element(by.css('[class="closeout-footer-labor"]')).element(by.css('[class="closeout-footer-value"]'));
-    totalHoursDirectLabor = element(by.css('[class="row"]')).all(by.css('[class="col-2"]')).get(0).all(by.tagName('strong')).first();
-    totalCostDirectLabor = element(by.css('[class="row"]')).all(by.css('[class="col-2"]')).get(1).all(by.tagName('strong')).last();
+    totalHoursDirectLabor = element(by.id('main-content')).all(by.css('[class="row"]')).first().all(by.css('[class="col-2"]')).get(0).all(by.tagName('strong')).first();
+    totalCostDirectLabor = element(by.id('main-content')).all(by.css('[class="row"]')).first().all(by.css('[class="col-2"]')).get(1).all(by.tagName('strong')).last();
 
     async startOrReviewDirectLabor(): Promise<void> {
         await this.directLaborStartReviewButton.click();
