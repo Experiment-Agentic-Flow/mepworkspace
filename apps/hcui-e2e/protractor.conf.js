@@ -31,7 +31,6 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 90000,
   specs: [ 
-    './src/**/sub-contractors-specs/*.e2e-spec.ts'
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!

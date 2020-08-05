@@ -1,10 +1,12 @@
 import * as fs from 'fs';
 import { Guid } from 'guid-typescript';
 import { browser } from 'protractor/built';
-import * as DrawingBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
-import * as GlobalFactorResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/global-factor/global-factor.resources';
-import * as SystemBreakdownResources from '../../../../common/resources/estimates/estimate-setup/breakdown-factoring/system-breakdown/system-breakdown.resources';
+import * as DrawingBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
+import * as GlobalFactorResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/global-factor/global-factor.resources';
+import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
+import * as LaborResources from '../../../../common/resources/estimates/closeout/labor/labor.resources';
 import { BreakdownFactoringPage } from '../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
+import { LaborPage } from '../../../../page-models/estimates/closeout/labor/labor.page';
 
 export class BreakdownFactoringValidation {
   constructor() {
@@ -43,6 +45,18 @@ export class BreakdownFactoringValidation {
       SystemBreakdownResources.SystemGlobalAdjHours,
       SystemBreakdownResources.TotalSystemHours,
       SystemBreakdownResources.SystemBreakdownText
+    );
+  }
+
+  public async MainBreakdownFactoringValues() {
+    await browser.takeScreenshot().then(png => {
+      this.writeScreenShot(png);
+    });
+    expect(await new LaborPage().ReturnBreakdownFactoringFactoredHoursValue()).toBe(
+      LaborResources.BreakdownFactoringFactoredHours
+    );
+    expect(await new LaborPage().ReturnBreakdownFactoringTotalCostValue()).toBe(
+      LaborResources.BreakdownFactoringTotalCost
     );
   }
 

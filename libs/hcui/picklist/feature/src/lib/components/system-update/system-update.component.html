@@ -7,7 +7,7 @@
           </mep-colorselector>
         </div>
         <div class="system-select-holder">
-          <dx-text-box [(value)]="systemForEstimate.name" [width]="288" [readOnly]="systemUsed"
+          <dx-text-box id="txtSystemName" [(value)]="systemForEstimate.name" [width]="288" [readOnly]="systemUsed"
             [disabled]="systemForEstimate?.jobItem">
             <dx-validator [validationGroup]="systemNameValidationGroup">
               <dxi-validation-rule type="required" message="{{ t('systems.systemRequired') }}"></dxi-validation-rule>
