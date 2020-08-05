@@ -21,6 +21,7 @@ export class SingleOptionListComponent implements OnInit {
   @Input() objects: [];
   @Input() properties: string[];
   @Input() selectedIndex = -1;
+  @Input() isDisabled = false;
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
 
   selectedProperty: string[];
