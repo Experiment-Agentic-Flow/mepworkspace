@@ -9,6 +9,7 @@ export enum AppSettingsActionTypes {
   BuildCompanySettings = '[ApplicationSettings] Build Company Settings',
   ApplicationSettingsError = '[ApplicationSettings] Application Settings Error',
   ClearCompanySettings = '[ApplicationSettings] Clear Company Settings',
+  SelectRegionForAppSetting = '[ApplicationSettings] Select Region For App Setting',
 
   LoadUserAppSettings = '[ApplicationSettings] Load User App Settings',
   UserAppSettingsLoaded = '[ApplicationSettings] User App Settings Loaded',
@@ -38,7 +39,6 @@ export class AddCompanySettings implements Action {
 
 export class LoadCompanySettings implements Action {
   readonly type = AppSettingsActionTypes.LoadCompanySettings;
-  constructor(public payload: string) {}
 }
 
 export class BuildCompanySettings implements Action {
@@ -89,6 +89,10 @@ export class ReadyForGainsightCall implements Action {
   readonly type = AppSettingsActionTypes.ReadyForGainsightCall;
 }
 
+export class SelectRegionForAppSetting implements Action {
+  readonly type = AppSettingsActionTypes.SelectRegionForAppSetting;
+}
+
 export type ApplicationSettingsAction =
   | LoadCompanySettings
   | AddCompanySettings
@@ -103,4 +107,5 @@ export type ApplicationSettingsAction =
   | SaveUserAppSettings
   | UserAppSettingsSaved
   | UserAppSettingsSaveError
-  | ReadyForGainsightCall;
+  | ReadyForGainsightCall
+  | SelectRegionForAppSetting;

@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { Observable, throwError } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
-import { Region, CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, mergeMap, tap } from 'rxjs/operators';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { switchMap, map, catchError } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -12,7 +12,6 @@ import {
   LoadCompanySettings,
   CompanySettingsLoaded,
   AddCompanySettings,
-  CompanySettingsLoadedSuccess,
   BuildCompanySettings,
   ApplicationSettingsError,
   LoadUserAppSettings,
@@ -21,7 +20,7 @@ import {
   SaveUserAppSettings,
   UserAppSettingsSaved,
   UserAppSettingsSaveError,
-  ReadyForGainsightCall
+  SelectRegionForAppSetting
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/nx';
@@ -31,14 +30,15 @@ import { UserSettingsService } from '../services/user-settings.service';
 export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadCompanySettings, {
-    run: (action: LoadCompanySettings, state: ApplicationSettingsState) => {
-      return this.companySettingsService.getCompanySettings(action.payload).pipe(
-        mergeMap((settings: CompanySettings) => {
-          if (!settings.region) {
-            settings.region = '' as Region;
-            return [new CompanySettingsLoaded(settings)];
-          } 
-          return [new CompanySettingsLoaded(settings), new ReadyForGainsightCall()];          
+    run: (action: LoadCompanySettings, state: any) => {
+      const customerId = state.customer.customer.accountId; //REMOVE: use claim in service
+      return this.companySettingsService.getCompanySettings(customerId).pipe(
+        map((settings: CompanySettings) => {
+          if (settings.region == null) {
+            return new SelectRegionForAppSetting();
+          } else {
+            return new CompanySettingsLoaded(settings);
+          }
         })
       );
     },
@@ -50,16 +50,10 @@ export class ApplicationSettingsEffects {
 
   @Effect()
   saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.AddCompanySettings, {
-    run: (action: AddCompanySettings, state: ApplicationSettingsState) => {
+    run: (action: AddCompanySettings) => {
       return this.companySettingsService
         .addCompanySettings(action.payload)
-        .pipe(
-          mergeMap((companySettings: CompanySettings) => [
-            new CompanySettingsLoaded(companySettings),
-            new CompanySettingsLoadedSuccess(companySettings),
-            new ReadyForGainsightCall()
-          ])
-        );
+        .pipe(map((companySettings: CompanySettings) => new CompanySettingsLoaded(companySettings)));
     },
     onError: (action: AddCompanySettings, error) => {
       console.error('Error', error);
@@ -79,19 +73,6 @@ export class ApplicationSettingsEffects {
         catchError(error => this.handleError('Building the Company settings', error))
       )
     )
-  );
-
-  @Effect({ dispatch: false })
-  navigateToEstimates$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.CompanySettingsLoadedSuccess),
-    tap((action: CompanySettingsLoadedSuccess) => {
-      if (action.payload.region && action.payload.region.length > 0) {
-        this.logsFacade.saveLog(
-          'Region ' + action.payload.region + '  was added for the current customer ' + action.payload.tenant
-        );
-        this.router.navigate(['estimates']);
-      }
-    })
   );
 
   @Effect() loadUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadUserAppSettings, {
@@ -135,7 +116,6 @@ export class ApplicationSettingsEffects {
     private companySettingsService: CompanySettingsService,
     private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
-    private logsFacade: LogsFacade,
-    private router: Router
+    private logsFacade: LogsFacade
   ) {}
 }

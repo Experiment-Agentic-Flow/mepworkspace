@@ -22,23 +22,19 @@ export class ApplicationSettingsFacade {
   companySettings$ = this.store.select(applicationSettingsQuery.getCompanySettings);
   isCompanySettingsPending$ = this.store.select(applicationSettingsQuery.getCompanySettingsPending);
   region$ = this.store.select(applicationSettingsQuery.getRegion);
+  validRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
   userAppData$ = this.store.pipe(select(applicationSettingsQuery.getUserAppData));
   userAppDataLoaded$ = this.store.pipe(select(applicationSettingsQuery.getUserAppDataLoaded));
 
-  loadCompanySettings(accountId: string) {
-    this.companySettings$.pipe(take(1)).subscribe(companySettings => {
-      if (companySettings.region == null) {
-        // load settings from service only when state value is null
-        this.store.dispatch(new LoadCompanySettings(accountId));
-      }
-    });
+  loadCompanySettings() {
+    this.store.dispatch(new LoadCompanySettings());
   }
 
-  saveCompanySettings(companySettings: CompanySettings) {
+  updateCompanySettings(companySettings: CompanySettings) {
     this.store.dispatch(new AddCompanySettings(companySettings));
   }
 
-  addCompanySettings(companySettings: CompanySettings) {
+  buildCompanySettingsByRegion(companySettings: CompanySettings) {
     this.store.dispatch(new BuildCompanySettings(companySettings));
   }
 

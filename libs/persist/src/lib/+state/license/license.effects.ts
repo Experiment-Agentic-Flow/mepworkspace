@@ -19,7 +19,9 @@ import {
   TrialRequestSuccess,
   TrialRequestError,
   InitialFeatureFlagSuccess,
-  RequestInitialFeatureFlags
+  RequestInitialFeatureFlags,
+  LoadFeatureFlagsByGroup,
+  FeatureFlagSuccess
 } from './license.actions';
 import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -120,6 +122,26 @@ export class LicenseEffects {
       ),
       catchError(error => of(new LicenseLoadError(error)))
     ))
+  );
+
+  @Effect()
+  loadFeatureFlagsByGroup$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.LoadFeatureFlagsByGroup),
+    map((action: LoadFeatureFlagsByGroup) => action),
+    switchMap(action =>
+      this.mepFeatureService.getFeatureFlagsByGroup(action.payload).pipe(
+        map(data => {
+          if (data) {
+            const featureData: FeatureToggleData = initialFeatureData;
+            data.forEach(function(item) {
+              featureData[item] = true;
+            });
+            return new FeatureFlagSuccess(featureData);
+          }
+        }),
+        catchError(error => of(new LicenseLoadError(error)))
+      )
+    )
   );
 
   constructor(

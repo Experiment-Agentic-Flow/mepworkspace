@@ -89,8 +89,8 @@ export class AppComponent implements OnInit, OnDestroy {
             //Sets the industry to mechanical if one hasnt been set on an existing customer.
             if(companySettings.region && !companySettings.industry){
               companySettings.industry = 'Mechanical';
-              this.appSettingsFacade.saveCompanySettings(companySettings);
-            } 
+              this.appSettingsFacade.updateCompanySettings(companySettings);
+            }
 
             const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
             locale(language);

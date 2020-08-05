@@ -21,10 +21,9 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { MepcustomerGuard, MepEmsLicenseGuard, AccessGuard } from '@hcworkspace/meplicense';
+import { AccessGuard } from '@hcworkspace/meplicense';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
-import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';

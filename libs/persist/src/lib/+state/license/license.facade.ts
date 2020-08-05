@@ -4,10 +4,9 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, FeatureFlagSuccess, SameCustomerSelection, NewCustomerSelection } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, SameCustomerSelection, NewCustomerSelection } from './license.actions';
 import { map } from 'rxjs/operators';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData, initialFeatureData, Customer } from '@hcworkspace/data-models/estimate-models';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
   providedIn: 'root'
 })
@@ -38,19 +37,9 @@ export class LicenseFacade {
   featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
   featureIndustrySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_IndustrySetting));
   featureCompanySetting$ = this.featureFlagData$.pipe(map( data => data.TruEst_CompanySetting));
+  flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
 
-  constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
-
-    mepFeatureService.mepFeatureFlags$.pipe().subscribe(data => {
-      if (data) {
-        const featureData: FeatureToggleData = initialFeatureData;
-        data.forEach(function (item) {
-          featureData[item] = true;
-        });
-        this.store.dispatch(new FeatureFlagSuccess(featureData));
-      }
-    })
-  }
+  constructor(private store: Store<{ license: LicenseState }>) { }
 
   loadAll() {
     this.store.dispatch(new LoadLicense());

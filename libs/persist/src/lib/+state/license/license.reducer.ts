@@ -3,7 +3,6 @@ import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
-
 export const LICENSE_FEATURE_KEY = 'license';
 
 export interface LicenseState {
@@ -18,9 +17,9 @@ export interface LicenseState {
   trialRequestSucceeded: boolean;
   trialExpired: boolean;
   flagsLoaded: boolean;
+  flagsByGroupLoaded: boolean;
   featureData: FeatureToggleData;
 }
-
 
 export const initialStateLicense: LicenseState = {
   loaded: false,
@@ -32,8 +31,8 @@ export const initialStateLicense: LicenseState = {
   trialRequestSucceeded: false,
   trialExpired: false,
   flagsLoaded: false,
+  flagsByGroupLoaded: false,
   featureData: null
-
 };
 
 export function licenseReducer(
@@ -44,8 +43,8 @@ export function licenseReducer(
     case LicenseActionTypes.LicenseSelected: {
       state = {
         ...state,
-       loaded: true,
-       selectedId: action.licenseId
+        loaded: true,
+        selectedId: action.licenseId
       };
       break;
     }
@@ -55,7 +54,6 @@ export function licenseReducer(
         single: action.payload,
         loaded: true,
         licenseValid: true
-
       };
       break;
     }
@@ -128,21 +126,21 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.InitialFeatureFlagSuccess:
+    case LicenseActionTypes.InitialFeatureFlagSuccess: {
+      state = {
+        ...state,
+        flagsLoaded: true,
+        featureData: action.payload
+      };
+      break;
+    }
+
     case LicenseActionTypes.FeatureFlagSuccess: {
-      let identical = false;
-
-      if (state.featureData) {
-        identical = JSON.stringify(state.featureData) === JSON.stringify(action.payload);
-      }
-
-      if (!identical) {
-        state = {
-          ...state,
-          flagsLoaded: true,
-          featureData: action.payload
-        }
-      }
+      state = {
+        ...state,
+        flagsByGroupLoaded: true,
+        featureData: action.payload
+      };
       break;
     }
   }

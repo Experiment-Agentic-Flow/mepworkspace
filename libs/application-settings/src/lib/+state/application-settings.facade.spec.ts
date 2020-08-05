@@ -101,7 +101,7 @@ describe('ApplicationSettings Facade', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     facade = new ApplicationSettingsFacade(store);
-    facade.addCompanySettings(<any>{});
+    facade.buildCompanySettingsByRegion(<any>{});
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(BuildCompanySettings));
@@ -111,7 +111,7 @@ describe('ApplicationSettings Facade', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     facade = new ApplicationSettingsFacade(store);
-    facade.saveCompanySettings(<any>{});
+    facade.updateCompanySettings(<any>{});
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(AddCompanySettings));

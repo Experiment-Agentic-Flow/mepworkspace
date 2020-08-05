@@ -20,13 +20,9 @@ export class CustomerResolverService implements Resolve<boolean> {
         if (customerListLength === 0) {
           //after a trial success we have to load customer list again
           this.mepLicenseApi.requestTrial(); //check that with debug
-          return of(false);
         }
         if (customerListLength === 1) {
           this.mepLicenseApi.selectCustomer(customerList[0]);
-          //REMOVE: navigation should be started when the latest info we need is loaded - that line should be removed when the entire process is refactored
-          this.router.navigate(['']);
-          return of(false);
         }
         return of(isCustomerListLoaded);
       })

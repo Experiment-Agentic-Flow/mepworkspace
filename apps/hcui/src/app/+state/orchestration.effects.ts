@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, combineLatest, switchMap } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, combineLatest, switchMap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import {
   AuthActionTypes,
   AuthFacade,
@@ -11,7 +11,16 @@ import {
   SendGainsightInfo,
   CustomerFacade,
   CustomerSelected,
-  NewCustomerSelection
+  NewCustomerSelection,
+  CustomerClaimAdded,
+  CheckoutLicense,
+  GetSession,
+  LicenseCheckedOut,
+  SessionAcquired,
+  RequestInitialFeatureFlags,
+  InitialFeatureFlagSuccess,
+  LoadFeatureFlagsByGroup,
+  LicenseState
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -20,7 +29,7 @@ import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { TakeoffActionTypes, CollapseTicksheetPanel } from '@hcworkspace/takeoff';
 import { of } from 'rxjs';
-import { AppSettingsActionTypes } from '@hcworkspace/application-settings';
+import { AppSettingsActionTypes, LoadCompanySettings, CompanySettingsLoaded } from '@hcworkspace/application-settings';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -29,8 +38,7 @@ export class OrchestrationEffects {
     private router: Router,
     private authFacade: AuthFacade,
     private credentialsService: MepCredentialService,
-    private licenseFacade: LicenseFacade,
-    private customerFacade: CustomerFacade
+    private licenseFacade: LicenseFacade
   ) {}
 
   @Effect()
@@ -59,14 +67,6 @@ export class OrchestrationEffects {
       }
     })
   );
-
-  //REMOVE:  this should be removed in the end
-
-  // @Effect({ dispatch: false })
-  // navigateToEstimates$ = this.actions$.pipe(
-  //   ofType(CustomerActionTypes.CustomerSelected),
-  //   tap(() => this.router.navigate(['estimates'], { state: { from: 'customers' } }))
-  // );
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
@@ -146,8 +146,6 @@ export class OrchestrationEffects {
   customerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.NewCustomerSelection),
     map((action: NewCustomerSelection) => {
-      //REMOVE: navigation should be started when the latest info we need is loaded - that line should be removed when the entire process is refactored
-      this.router.navigate(['estimates']);
       return new CustomerSelected(action.payload);
     })
   );
@@ -156,6 +154,65 @@ export class OrchestrationEffects {
   newTrial$ = this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestSuccess),
     tap(() => this.router.navigate(['customers']))
+  );
+
+  @Effect()
+  checkoutLicense$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.CustomerClaimAdded),
+    map((action: CustomerClaimAdded) => {
+      return new CheckoutLicense(action.payload);
+    })
+  );
+
+  @Effect()
+  checkSessionAcquired$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.LicenseCheckedOut),
+    map((action: LicenseCheckedOut) => new GetSession())
+  );
+
+  @Effect()
+  fetchFlags$ = this.actions$.pipe(
+    ofType(AuthActionTypes.SessionAcquired),
+    map((action: SessionAcquired) => new RequestInitialFeatureFlags())
+  );
+
+  @Effect()
+  loadAppSettings$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
+    map((action: InitialFeatureFlagSuccess) => new LoadCompanySettings())
+  );
+
+  @Effect({ dispatch: false })
+  selectRegion$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SelectRegionForAppSetting),
+    tap(() => this.router.navigate(['region']))
+  );
+
+  @Effect()
+  fetchFlagsByRegion$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.CompanySettingsLoaded),
+    map((action: CompanySettingsLoaded) => action),
+    withLatestFrom(this.licenseFacade.flagsByGroupLoaded$),
+    mergeMap(([action, flagsByGroupLoaded]) => {
+
+      //is really needed an extra check?
+      if (action.payload.region == null) {
+        return this.router.navigate(['region']);
+      }
+      // is really needed an extra check? - that is the case when industry is updated from app.component
+      // and CompanySettingsLoaded action is dispatched again
+      if (flagsByGroupLoaded) {
+        return [new SendGainsightInfo()];
+      }
+
+      return [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)];
+    })
+  );
+
+  @Effect({ dispatch: false })
+  navigateToEstimate$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagSuccess),
+    tap(() => this.router.navigate(['estimates']))
   );
 
   navigateApiError(errorString: any) {

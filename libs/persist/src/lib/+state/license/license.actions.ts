@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { License, TrimbleLicense } from '@hcworkspace/meplicense';
-import { FeatureToggleData, Customer } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, Customer, Region } from '@hcworkspace/data-models/estimate-models';
 
 export enum LicenseActionTypes {
   LoadSingleLicense = '[License] Load Single License',
@@ -29,7 +29,8 @@ export enum LicenseActionTypes {
   InitialFeatureFlagSuccess = "[License] Initial Feature Flags Success",
   FeatureFlagError = "[License] FeatureFlagError",
   SameCustomerSelection = "[License] Same Customer Selection",
-  NewCustomerSelection = "[License] New Customer Selection"
+  NewCustomerSelection = "[License] New Customer Selection",
+  LoadFeatureFlagsByGroup = "[License] Load Feature Flags By Group"
 }
 
 export class LoadSingleLicense implements Action {
@@ -102,6 +103,7 @@ export class LicenseCheckoutError implements Action {
 
 export class CustomerClaimAdded implements Action {
   readonly type = LicenseActionTypes.CustomerClaimAdded;
+  constructor(public payload: string) {}
 }
 
 export class ValidateLicense implements Action {
@@ -156,6 +158,11 @@ export class NewCustomerSelection implements Action {
   constructor(public payload: Customer) {}
 }
 
+export class LoadFeatureFlagsByGroup implements Action {
+  readonly type = LicenseActionTypes.LoadFeatureFlagsByGroup;
+  constructor(public payload: Region) {}
+}
+
 export type LicenseAction = LoadLicense | LicenseLoaded
 | LicenseLoadError | LicenseSelected
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError
@@ -164,7 +171,7 @@ export type LicenseAction = LoadLicense | LicenseLoaded
 | ValidateLicense | ValidationError | LicenseValid | RequestTrial
 | TrialRequestSuccess | TrialRequestError | RequestInitialFeatureFlags
 | FeatureFlagSuccess | InitialFeatureFlagSuccess | FeatureFlagError
-| SameCustomerSelection | NewCustomerSelection
+| SameCustomerSelection | NewCustomerSelection | LoadFeatureFlagsByGroup
 
 
 export const fromLicenseActions = {
@@ -193,5 +200,7 @@ export const fromLicenseActions = {
   InitialFeatureFlagSuccess,
   FeatureFlagError,
   SameCustomerSelection,
-  NewCustomerSelection
+  NewCustomerSelection,
+  LoadFeatureFlagsByGroup,
+  FeatureFlagSuccess
 };

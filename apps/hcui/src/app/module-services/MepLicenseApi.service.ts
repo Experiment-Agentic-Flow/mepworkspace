@@ -14,7 +14,7 @@ export class MepLicenseApiService extends MepLicenseApi {
   validAuthentication$: Observable<boolean>;
   customer$: Observable<Customer>;
   customerSelected$: Observable<boolean>;
-  //featureFlagsAcquired$: Observable<boolean>;
+  flagsByGroupLoaded$: Observable<boolean>;
   sessionAcquired$: Observable<boolean>;
   licenseCheckedOut$: Observable<boolean>;
   validationComplete$: Observable<boolean>;
@@ -22,12 +22,13 @@ export class MepLicenseApiService extends MepLicenseApi {
   licenseValid$: Observable<boolean>;
   trialExpired$: Observable<boolean>;
   licenseLoaded$: Observable<boolean>;
+  validRegion$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private customerFacade: CustomerFacade,
     private authFacade: AuthFacade,
-    private appSettings: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
     this.allCustomer$ = customerFacade.allCustomer$;
@@ -37,7 +38,7 @@ export class MepLicenseApiService extends MepLicenseApi {
     this.validAuthentication$ = authFacade.validAuthentication$;
     this.customer$ = customerFacade.customer$;
     this.customerSelected$ = customerFacade.customerSelected$;
-    //this.featureFlagsAcquired$ = licenseFacade.featureFlagsAcquired$;
+    this.flagsByGroupLoaded$ = licenseFacade.flagsByGroupLoaded$;
     this.sessionAcquired$ = authFacade.sessionAcquired$;
     this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
     this.validationComplete$ = licenseFacade.validationComplete$;
@@ -45,6 +46,7 @@ export class MepLicenseApiService extends MepLicenseApi {
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
     this.trialExpired$ = licenseFacade.trialExpired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
+    this.validRegion$ = appSettingsFacade.validRegion$;
   }
 
   selectCustomer(customer: Customer) {
@@ -88,7 +90,7 @@ export class MepLicenseApiService extends MepLicenseApi {
   }
 
   newCustomerSelection(customer: Customer) {
-    this.appSettings.clearCompanySettings(customer.accountId);
+    this.appSettingsFacade.clearCompanySettings(customer.accountId);
     this.licenseFacade.newCustomerSelection(customer);
   }
 }
