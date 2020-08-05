@@ -1,5 +1,5 @@
 <button
-  type="submit"
+  [type]="isPrimary ? 'submit' : 'button'"
   class="btn"
   [ngClass]="{ 'btn-blue': isPrimary, 'btn-gray': !isPrimary }"
   (click)="onClick()"
