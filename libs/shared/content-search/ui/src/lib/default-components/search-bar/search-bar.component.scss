@@ -16,16 +16,16 @@
 .search-input {
   position: relative;
   display: flex;
-  flex: 3;
+  flex: 2;
   margin-right: 2px;
   flex-direction: row;
 }
 .search-buttons {
   display: flex;
-  flex: 1;
+  flex: 0.5;
 }
 .search-bar-button {
   flex: 1;
-  margin-left: 6px;
+  margin-left: 5px;
   min-width: 100px;
 }
