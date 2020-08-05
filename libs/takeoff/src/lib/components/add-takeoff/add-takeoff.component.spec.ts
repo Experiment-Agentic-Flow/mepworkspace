@@ -484,6 +484,8 @@ describe('AddTakeoffComponent', () => {
 
   describe('ngOnInit()', () => {
     it('should call takeoffFacade.updateNewRunSize and  resetCustomSize  when custom size is set ', () => {
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
       const takeoffFacade = TestBed.get(TakeoffFacade);
       const spyOnUpdateNewRunSize = spyOn(takeoffFacade, 'updateNewRunSize');
 
