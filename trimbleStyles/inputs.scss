@@ -37,10 +37,15 @@ form.submitted .t-input.ng-invalid{
 }
 .t-input-icon {
   position: absolute;
-  left: 8px;
+  left: 5px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 24px;
   color: $col_gray_8;
   text-align: center;
+  &:hover {
+    color: $col_blue;
+    background-color: $col_blue_pale;
+    border-radius: 2px;
+  }
 }
