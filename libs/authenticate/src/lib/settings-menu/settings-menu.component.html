@@ -1,6 +1,11 @@
 <feature-toggle-provider [features]="featureToggleData$ | async" *transloco="let t; read:'settingsMenu'">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
     <ng-container *ngIf="(featureToggleData$ | async).TruEst_CompanySetting; else oldMenu">
+
+      <div id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()">
+        <i class="ticons ticons-help_outline"></i>
+      </div>
+
       <div id="settings-cog" class="settings-icon-holder" [ngClass]="{'menu-active' : settingsPopupVisible}"
            (click)="openSettingsPopover()">
         <i class="ticons ticons-settings"></i>
