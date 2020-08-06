@@ -1,14 +1,29 @@
-<div id="search-bar-view" *transloco="let t; read:'contentSearch.defaultComponents.searchBar'">
+<div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
   <div class="search-container">
     <div class="search-input">
       <div id="btnSearch" class="t-input-icon ticons ticons-search" (click)="onSearch()"></div>
-      <input name="searchText" type="text" id="contentSearchInput" [class.invalid]="!isValidOrPristine"
-        class="t-input input-with-icon" [ngModel]="searchText" (ngModelChange)="onSearchTextChange($event)"
-        autocomplete="off" required placeholder="{{ t('searchTextPlaceHolder') }}" aria-describedby="contentSearchIcon"
-        (keyup.enter)="onSearch()">
+      <input
+        name="searchText"
+        type="text"
+        id="contentSearchInput"
+        [class.invalid]="!isValidOrPristine"
+        class="t-input input-with-icon"
+        [ngModel]="searchText"
+        (ngModelChange)="onSearchTextChange($event)"
+        autocomplete="off"
+        required
+        placeholder="{{ t('searchTextPlaceHolder') }}"
+        aria-describedby="contentSearchIcon"
+        (keyup.enter)="onSearch()"
+      />
     </div>
     <div class="search-buttons">
-      <button type="button" id="btnClear" class="t-button secondary-color --small search-bar-button" (click)="onClear()"> 
+      <button
+        type="button"
+        id="btnClear"
+        class="t-button secondary-color --small search-bar-button"
+        (click)="onClear()"
+      >
         {{ t('clear') }}
       </button>
     </div>

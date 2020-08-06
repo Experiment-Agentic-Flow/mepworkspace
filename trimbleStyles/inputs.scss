@@ -44,8 +44,9 @@ form.submitted .t-input.ng-invalid{
   color: $col_gray_8;
   text-align: center;
   &:hover {
-    color: $col_blue;
-    background-color: $col_blue_pale;
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
     border-radius: 2px;
+    cursor: pointer;
   }
 }
