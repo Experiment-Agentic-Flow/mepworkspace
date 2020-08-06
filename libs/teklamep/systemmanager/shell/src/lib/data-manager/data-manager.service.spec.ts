@@ -7,9 +7,8 @@ import { using } from 'jasmine-test-cases';
 
 import { DataManagerService } from './data-manager.service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import * as List from './list.json';
 
-fdescribe('DataManagerService', () => {
+describe('DataManagerService', () => {
   let service: DataManagerService;
   const emptySet = new Set();
   const mockListProperties = [
@@ -56,9 +55,6 @@ fdescribe('DataManagerService', () => {
     }
   ];
 
-  const expectedSystemType = new Set();
-  expectedSystemType.addUnique({ key: '11', name: 'Condensation pressure' });
-
   const expectedDiscipline = new Set();
   expectedDiscipline.addUnique({ key: '1', name: 'Heating' });
 
@@ -86,21 +82,20 @@ fdescribe('DataManagerService', () => {
 
   using
     .cases(
-      [777, 1, emptySet, emptySet],
-      [null, 1, emptySet, emptySet],
-      [[], 1, emptySet, emptySet],
-      [['test'], 1, emptySet, emptySet],
-      [mockListPropertiesWithoutAProp, 1, emptySet, emptySet],
-      [mockListPropertiesWithEmptyProp, 1, emptySet, emptySet],
-      [mockListProperties, 0, expectedDiscipline, expectedSystemType]
+      [777, 1, emptySet],
+      [null, 1, emptySet],
+      [[], 1, emptySet],
+      [['test'], 1, emptySet],
+      [mockListPropertiesWithoutAProp, 1, emptySet],
+      [mockListPropertiesWithEmptyProp, 1, emptySet],
+      [mockListProperties, 0, expectedDiscipline]
     )
-    .it('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList, expectedSystemTypeList) => {
+    .it('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList) => {
       (service as any).systemProperties = systemProperties;
 
       spyOn((service as any).errorHandlerService, 'handleError');
       (service as any).mapData();
       expect((service as any).errorHandlerService.handleError).toHaveBeenCalledTimes(expectedHandleErrorCalls);
       expect((service as any).disciplineList).toEqual(expectedDisciplineList);
-      expect((service as any).systemTypeList).toEqual(expectedSystemTypeList);
     });
 });

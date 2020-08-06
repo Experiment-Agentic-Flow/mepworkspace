@@ -12,7 +12,7 @@ import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-def
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 
-fdescribe('SystemManagerShellComponent', () => {
+describe('SystemManagerShellComponent', () => {
   const disciplineListMock = [{ name: 'testDiscipline1' }, { name: 'testDiscipline2' }];
   const systemTypeListMock = [{ name: 'testSystemType1' }, { name: 'testSystemType2' }];
   const systemNameCodeMock = [
