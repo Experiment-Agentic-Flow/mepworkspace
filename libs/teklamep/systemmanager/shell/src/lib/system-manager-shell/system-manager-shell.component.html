@@ -59,6 +59,7 @@
       <hcworkspace-button [label]="t('close')" [isPrimary]="false"></hcworkspace-button>
     </div>
   </div>
+
   <hcworkspace-warning-message-box
     *ngIf="isDeleteWarningVisible"
     [title]="t('deleteWarning.title')"
@@ -67,11 +68,12 @@
     isCancelVisible="true"
     (confirmationClick)="deleteWarningConfirmation($event)"
   ></hcworkspace-warning-message-box>
+
   <hcworkspace-warning-message-box
     *ngIf="isCancelWarningVisible"
-    [title]="t('deleteWarning.title')"
-    [warningText]="t('deleteWarning.message', { item: itemToDelete })"
-    [confirmationButtonText]="t('delete')"
+    [title]="t('discardChanges.title')"
+    [warningText]="t('discardChanges.message')"
+    [confirmationButtonText]="t('yes')"
     isCancelVisible="true"
     (confirmationClick)="cancelWarningConfirmation($event)"
   ></hcworkspace-warning-message-box>
