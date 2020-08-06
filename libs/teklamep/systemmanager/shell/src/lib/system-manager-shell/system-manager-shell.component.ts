@@ -166,6 +166,7 @@ export class SystemManagerShellComponent implements OnInit {
     this.isCancelWarningVisible = false;
     if (confirmation) {
       this.deleteButtonDisabled = true;
+      this.deleteButtonOnEditDisabled = false;
       this.userInputSystemName = undefined;
       this.userInputSystemCode = undefined;
       this.userInputFieldsDisabled = true;
@@ -188,10 +189,13 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   deleteButtonClicked() {
+    this.itemToDelete = this.systemNameCodeList[this.selectedSystemNameCodeIndex].name;
     this.isDeleteWarningVisible = true;
   }
 
   saveUserChanges(listProperty: ListProperty) {
+    this.deleteButtonDisabled = false;
+    this.deleteButtonOnEditDisabled = false;
     if (this.selectedSystemNameCodeIndex === this.unselectIndex) {
       //New
       this.userInputSystemName = '';
