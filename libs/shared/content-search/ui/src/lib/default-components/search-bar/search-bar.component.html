@@ -1,6 +1,6 @@
 <div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
   <div class="search-container">
-    <button id="btnSearch" class="t-input-icon-button ticons ticons-search" (click)="onSearch()"></button>
+    <button id="btnSearch" class="t-input-icon ticons ticons-search" (click)="onSearch()"></button>
     <input
       name="searchText"
       type="text"
@@ -18,7 +18,7 @@
     <button
       id="btnClear"
       *ngIf="!!searchText"
-      class="t-input-icon-button clear ticons ticons-clear"
+      class="t-input-icon clear ticons ticons-clear"
       (click)="onClear()"
     ></button>
   </div>
