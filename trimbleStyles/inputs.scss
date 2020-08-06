@@ -12,6 +12,9 @@
 .t-input.input-with-icon {
   padding-left: 34px;
 }
+.t-input.input-with-clear {
+  padding-right: 34px;
+}
 .t-input:focus {
   border-bottom: 2px solid $col_blue;
   padding-top: 2px;
@@ -45,7 +48,7 @@ form.submitted .t-input.ng-invalid {
   text-align: center;
 }
 
-.t-input-icon-button {
+button.t-input-icon {
   position: absolute;
   left: 5px;
   top: 50%;
@@ -57,22 +60,14 @@ form.submitted .t-input.ng-invalid {
   border-radius: 2px;
   padding: 0;
   background: transparent;
+  outline: none;
 
   &:hover {
     color: $col_gray_dark_3;
     background-color: $col_gray_1;
   }
-  &:focus {
-    color: $col_blue;
-    background-color: $col_blue_pale;
-    outline: none;
-  }
   &.clear { 
     left: unset;
     right: 5px;
   }
-}
-
-.t-input.input-with-clear {
-  padding-right: 34px;
 }
