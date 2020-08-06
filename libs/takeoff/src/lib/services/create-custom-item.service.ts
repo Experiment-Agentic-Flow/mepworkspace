@@ -32,7 +32,9 @@ export class CreateCustomItemService {
           this.createLuckinsCustomItem(itemId);
         }
         else if (selectedEstimate.industry === 'Electrical') {
-          this.createTopazCustomItem(itemId)
+          if (itemId){
+            this.createTopazCustomItem(itemId);
+          }
         }
         else{
           this.createBuildingDataCustomItem(itemId);
@@ -76,38 +78,22 @@ export class CreateCustomItemService {
     this.topazSearchService.getItemDetails(id).pipe(
       filter(details => !!details),
       map(topazFitting => {
-        const item: CreateCustomTopazItemModel = <CreateCustomTopazItemModel>{
-          fittingEntryID: id,
-          industry: 'Electrical',
-          fittingDetail: <FittingDetail>{
-           fittingEntryID: id, 
-           longDescription: topazFitting.longDescription,
-           shortDescription: topazFitting.priceUnit,
-            manufacturerName: topazFitting.manufacturerName,
-            sizesString: ["No Size"],
-            materialName: "",
-            product: 'Custom Item',
-            sizes: [
-              {        
-                calculatedPriceUnit: topazFitting.priceUnit,
-                nominalSize: topazFitting.size,
-                decSizes: [],
-                sizeID: 0,
-                stdLaborHours: 0,
-                stdLaborID: 1,
-                weightImperial: 0,
-                weightMetric: 0                
-              },
-     
-            ]
-          }
-          
+        const item: CreateJobItemModel = <any>{
+          itemName: topazFitting.longDescription,
+          size: "No Size",
+          shortDescription: topazFitting.priceUnit || undefined,
+          laborHours: undefined,
+          unitPrice: undefined,
+          fittingEntryId: id,
+          luckinsManufacturerName: topazFitting.manufacturerName,
+          catalogueNumber: topazFitting.catalogueNumber
         };
         return item;
+
       })
     )
     .subscribe(item => {
-      this.picklistFacade.createNewTopazItem(item);
+      this.picklistFacade.createNewJobItem(item);
     });
   }
 }

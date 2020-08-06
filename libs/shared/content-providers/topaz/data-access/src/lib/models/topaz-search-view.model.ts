@@ -19,4 +19,5 @@ export interface TopazSearchResultsViewModel {
   textMatchScore: number;   
   componentGroup: string;
   subProductName: string;
+  catalogueNumber: string;
 }
