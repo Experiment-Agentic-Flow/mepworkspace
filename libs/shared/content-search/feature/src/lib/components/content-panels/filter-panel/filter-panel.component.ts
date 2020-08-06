@@ -43,9 +43,7 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
     this.isAlive = false;
   }
 
-  bindComponentInputs = (component: any) => {
-  };
+  bindComponentInputs(component: any) { }
 
-  bindComponentOutputs(component: any) {
-  }
+  bindComponentOutputs(component: any) { }
 }
