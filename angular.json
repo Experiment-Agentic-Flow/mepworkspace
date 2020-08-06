@@ -3361,7 +3361,10 @@
               "apps/systemmanager/src/assets",
               "apps/systemmanager/src/index"
             ],
-            "styles": ["apps/systemmanager/src/styles.scss"],
+            "styles": [
+              "apps/systemmanager/src/styles.scss",
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+            ],
             "scripts": []
           },
           "configurations": {
