@@ -1,30 +1,43 @@
 <ng-container *transloco="let t">
-  <p class="input-title">{{ t('newSystemNameCode') }}</p>
+  <p class="input-title">{{ titleText }}</p>
 
-  <form class="input-form">
-    <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
-    <input
-      class="input-textbox"
-      name="systemName"
-      [(ngModel)]="systemName"
-      [ngClass]="{ 'empty-input': !systemName }"
-      type="text"
-      id="system-name-input"
-      required
-    />
-
-    <label class="input-label" for="system-code-input">{{ t('systemCode') }}</label>
-    <input
-      class="input-textbox"
-      name="systemCode"
-      [(ngModel)]="systemCode"
-      [ngClass]="{ 'empty-input': !systemCode }"
-      type="text"
-      id="system-code-input"
-      required
-    />
+  <form class="input-form" #userForm="ngForm" (ngSubmit)="userDefinedSystemNameCode()">
+    <div class="form-group">
+      <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
+      <input
+        class="input-textbox form-control"
+        name="systemName"
+        [ngModel]="systemName"
+        [ngClass]="{ 'empty-input': !currentSystemName && !inputFieldsDisabled }"
+        type="text"
+        id="system-name-input"
+        [disabled]="inputFieldsDisabled"
+        (ngModelChange)="inputChanged($event, currentSystemCode)"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label class="input-label" for="system-code-input">{{ t('systemCode') }}</label>
+      <input
+        class="input-textbox form-control"
+        name="systemCode"
+        [ngModel]="systemCode"
+        [ngClass]="{ 'empty-input': !currentSystemCode && !inputFieldsDisabled }"
+        type="text"
+        id="system-code-input"
+        [disabled]="inputFieldsDisabled"
+        (ngModelChange)="inputChanged(currentSystemName, $event)"
+        required
+      />
+    </div>
+    <div *ngIf="buttonsRemoved">
+      <hcworkspace-button
+        [label]="t('save')"
+        [isPrimary]="true"
+        class="save-button"
+        [isDisabled]="!userForm.form.valid || !areValuesChanged"
+      ></hcworkspace-button>
+      <hcworkspace-button [label]="t('cancel')" [isPrimary]="false" (click)="cancel()"></hcworkspace-button>
+    </div>
   </form>
-
-  <hcworkspace-button [label]="t('save')" [isPrimary]="true" class="save-button"></hcworkspace-button>
-  <hcworkspace-button [label]="t('cancel')" [isPrimary]="false"></hcworkspace-button>
 </ng-container>

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ɵɵcontainerRefreshEnd } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 
@@ -12,14 +12,27 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
   styleUrls: ['./system-manager-shell.component.scss']
 })
 export class SystemManagerShellComponent implements OnInit {
-  isWarningVisible = false;
+  private readonly unselectIndex = -1;
+
+  isDeleteWarningVisible = false;
+  isCancelWarningVisible = false;
   itemToDelete: string;
   disciplineList: Array<ListProperty>;
   systemTypeList: Array<ListProperty>;
   systemNameCodeList: Array<ListProperty>;
-  selectedDisciplineIndex = -1;
-  selectedSystemTypeIndex = -1;
-  selectedSystemNameCodeIndex = -1;
+  selectedDisciplineIndex = this.unselectIndex;
+  selectedSystemTypeIndex = this.unselectIndex;
+  selectedSystemNameCodeIndex = this.unselectIndex;
+  newButtonDisabled = true;
+  deleteButtonDisabled = true;
+  deleteButtonOnEditDisabled = false;
+  userInputButtonsVisible = false;
+  userInputFieldsDisabled = true;
+  userInputTitleText = 'systemNameCode';
+  userInputSystemName: string;
+  userInputSystemCode: string;
+  userInputButtonsDisabled = true;
+  systemNameCodeListDisabled = false;
 
   constructor(private dataManager: DataManagerService) {}
 
@@ -33,7 +46,6 @@ export class SystemManagerShellComponent implements OnInit {
   private populateLists() {
     this.dataManager.getData();
     this.disciplineList = this.dataManager.disciplines;
-    this.systemTypeList = this.dataManager.systemTypes;
   }
 
   /**
@@ -43,13 +55,17 @@ export class SystemManagerShellComponent implements OnInit {
    */
   onSelectDiscipline(index: number) {
     this.selectedDisciplineIndex = index;
-    if (index === -1) {
-      this.systemTypeList = this.dataManager.systemTypes;
-      this.onSelectSystemType(-1);
+    this.setUserInputs(undefined, undefined);
+    this.disableDeleteButtonAndNameCodeList(true, false);
+    this.newButtonDisabled = true;
+    this.userInputTitleText = 'systemNameCode';
+    if (index === this.unselectIndex) {
+      this.systemTypeList = [];
+      this.onSelectSystemType(this.unselectIndex);
       return;
     }
     this.systemTypeList = this.dataManager.filterSystemTypes(this.disciplineList[index].key);
-    this.selectedSystemTypeIndex = -1;
+    this.selectedSystemTypeIndex = this.unselectIndex;
     this.systemNameCodeList = [];
   }
 
@@ -60,14 +76,19 @@ export class SystemManagerShellComponent implements OnInit {
    */
   onSelectSystemType(index: number) {
     this.selectedSystemTypeIndex = index;
-    if (index === -1) {
+    this.setUserInputs(undefined, undefined);
+    this.disableDeleteButtonAndNameCodeList(true, false);
+    this.newButtonDisabled = false;
+    this.userInputTitleText = 'systemNameCode';
+    if (index === this.unselectIndex) {
       this.systemNameCodeList = [];
-      this.onSelectSystemNameCode(-1);
+      this.onSelectSystemNameCode(this.unselectIndex);
+      this.newButtonDisabled = true;
       return;
     }
-    this.selectedSystemNameCodeIndex = -1;
+    this.selectedSystemNameCodeIndex = this.unselectIndex;
     this.systemNameCodeList = this.dataManager.filterSystemNameCodes(this.systemTypeList[index].key);
-    this.preselectDiscipline(this.systemTypeList[index].key);
+    this.deleteButtonOnEditDisabled = this.systemNameCodeList.length === 1;
   }
 
   /**
@@ -76,23 +97,16 @@ export class SystemManagerShellComponent implements OnInit {
    */
   onSelectSystemNameCode(index: number) {
     this.selectedSystemNameCodeIndex = index;
-  }
-
-  /**
-   * Preselects discipline if the user directly selects a system type
-   * @param systemTypeKey
-   */
-  private preselectDiscipline(systemTypeKey: string) {
-    const preselectDisciplineKey = this.dataManager.getDisciplineKeyOfSystemType(systemTypeKey);
-    if (
-      this.selectedDisciplineIndex === -1 ||
-      preselectDisciplineKey !== this.disciplineList[this.selectedDisciplineIndex].key
-    ) {
-      const disciplineIndex = this.disciplineList.findIndex(element => element.key === preselectDisciplineKey);
-      this.systemTypeList = this.dataManager.filterSystemTypes(this.disciplineList[disciplineIndex].key);
-      this.selectedDisciplineIndex = disciplineIndex;
-      this.selectedSystemTypeIndex = this.systemTypeList.findIndex(element => element.key === systemTypeKey);
+    if (index === this.unselectIndex) {
+      this.userInputTitleText = 'systemNameCode';
+      this.deleteButtonDisabled = true;
+      this.setUserInputs(undefined, undefined);
+      return;
     }
+    this.setUserInputs(this.systemNameCodeList[index].name, this.systemNameCodeList[index].code, false, true);
+    this.userInputTitleText = 'editSystemNameCode';
+    this.deleteButtonDisabled = false;
+    this.deleteButtonOnEditDisabled = this.systemNameCodeList.length === 1;
   }
 
   /**
@@ -100,6 +114,105 @@ export class SystemManagerShellComponent implements OnInit {
    * @param confirmation
    */
   deleteWarningConfirmation(confirmation: boolean) {
-    this.isWarningVisible = false;
+    this.isDeleteWarningVisible = false;
+    if (confirmation) {
+      this.dataManager.deleteSystemProperty(
+        this.systemNameCodeList[this.selectedSystemNameCodeIndex],
+        this.systemTypeList[this.selectedSystemTypeIndex].key,
+        this.disciplineList[this.selectedDisciplineIndex].key
+      );
+      this.systemNameCodeList = this.dataManager.filterSystemNameCodes(
+        this.systemTypeList[this.selectedSystemTypeIndex].key
+      );
+      this.onSelectSystemNameCode(this.unselectIndex);
+      this.deleteButtonOnEditDisabled = this.systemNameCodeList.length === 1;
+    }
+  }
+
+  /**
+   * Method called when the delete warning window is closed
+   * @param confirmation
+   */
+  cancelWarningConfirmation(confirmation: boolean) {
+    this.isCancelWarningVisible = false;
+    if (confirmation) {
+      this.setUserInputs(undefined, undefined);
+      this.disableDeleteButton(true, false);
+      this.systemNameCodeListDisabled = false;
+      this.userInputTitleText = 'systemNameCode';
+      this.selectedSystemNameCodeIndex = this.unselectIndex;
+    }
+  }
+
+  newButtonClicked() {
+    this.userInputTitleText = 'newSystemNameCode';
+    this.selectedSystemNameCodeIndex = this.unselectIndex;
+    this.setUserInputs('', '', false, true);
+    this.disableDeleteButtonAndNameCodeList();
+  }
+
+  deleteButtonClicked() {
+    this.itemToDelete = this.systemNameCodeList[this.selectedSystemNameCodeIndex].name;
+    this.isDeleteWarningVisible = true;
+  }
+
+  saveUserChanges(listProperty: ListProperty) {
+    this.disableDeleteButton(false, false);
+    if (this.selectedSystemNameCodeIndex === this.unselectIndex) {
+      //New mode
+      this.setUserInputs(undefined, undefined);
+      this.systemNameCodeListDisabled = false;
+      this.dataManager.createSystemProperty(
+        listProperty,
+        this.systemTypeList[this.selectedSystemTypeIndex].key,
+        this.disciplineList[this.selectedDisciplineIndex].key
+      );
+      this.systemNameCodeList = this.dataManager.filterSystemNameCodes(
+        this.systemTypeList[this.selectedSystemTypeIndex].key
+      );
+      this.onSelectSystemNameCode(this.systemNameCodeList.length - 1);
+    } else {
+      //edit mode
+      const oldListProperty = this.systemNameCodeList[this.selectedSystemNameCodeIndex];
+      this.dataManager.updateSystemProperty(
+        oldListProperty,
+        listProperty,
+        this.systemTypeList[this.selectedSystemTypeIndex].key,
+        this.disciplineList[this.selectedDisciplineIndex].key
+      );
+      this.systemNameCodeList = this.dataManager.filterSystemNameCodes(
+        this.systemTypeList[this.selectedSystemTypeIndex].key
+      );
+      this.deleteButtonOnEditDisabled = this.systemNameCodeList.length === 1;
+    }
+  }
+
+  cancelUserChanges(areChanges: boolean) {
+    if (areChanges) {
+      this.isCancelWarningVisible = true;
+    } else {
+      this.setUserInputs(undefined, undefined);
+      this.disableDeleteButton(true, true);
+      this.systemNameCodeListDisabled = false;
+      this.userInputTitleText = 'systemNameCode';
+      this.selectedSystemNameCodeIndex = this.unselectIndex;
+    }
+  }
+
+  setUserInputs(systemName: string, systemCode: string, fieldsDisabled = true, buttonsVisible = false) {
+    this.userInputSystemName = systemName;
+    this.userInputSystemCode = systemCode;
+    this.userInputFieldsDisabled = fieldsDisabled;
+    this.userInputButtonsVisible = buttonsVisible;
+  }
+
+  disableDeleteButton(disabled: boolean, disabledOnEditMode: boolean) {
+    this.deleteButtonDisabled = disabled;
+    this.deleteButtonOnEditDisabled = disabledOnEditMode;
+  }
+
+  disableDeleteButtonAndNameCodeList(disableDelete = true, disableList = true) {
+    this.deleteButtonDisabled = disableDelete;
+    this.systemNameCodeListDisabled = disableList;
   }
 }
