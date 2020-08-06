@@ -22,4 +22,3 @@ export * from './lib/models/system-order.model';
 export * from './lib/services/picklist.service';
 export * from './lib/+state/picklists.facade';
 export * from './lib/+state/picklists.actions';
-export * from './lib/models/customer-topaz-item.model';

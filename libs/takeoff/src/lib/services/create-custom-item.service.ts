@@ -3,7 +3,7 @@ import { take, map, filter } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Injectable } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { PicklistsFacade, CreateJobItemModel, FittingDetail, CreateCustomTopazItemModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, CreateJobItemModel, FittingDetail } from '@hcworkspace/hcui/picklist/data-access';
 import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { combineLatest } from 'rxjs';
