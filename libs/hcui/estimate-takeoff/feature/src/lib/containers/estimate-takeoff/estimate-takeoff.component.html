@@ -1,36 +1,14 @@
-<!-- <div class="alin">
-
-  <div class="h-100">
-    <div class="row p-2 ">
-      <div class="col-1">
-        <a routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
-      </div>
-      <div class="col-4">
-        <div class="mt-25">Html template Full screen container.</div>
-      </div>
-
-      <div class="col-4">
-
-      </div>
-      <div class="col-2"></div>
-
-      <div class="col-1 text-right">
-
-      </div>
-    </div>
-    <div class="row ml-100 ml-xs-50" >
-      <div class="col-12">
-        left alin
-      </div>
-    </div>
-
-
-  </div>
-</div> -->
-<div class="row ml-100 ml-xs-50" >
+<div class="row" >
   <div class="col-12">
-
-    <a routerLink="/takeoff-favorites">Favorite takeoff</a>
+    <a routerLink="/">
+      <i  class="ticons ticons-home"></i>
+        Home
+    </a>
+    <a routerLink="/favorites-takeoff"><i  class="ticons ticons-star"></i>Favorites</a>
+    <a routerLink="/estimate-takeoff">
+      <i  class="ticons ticons-fullscreen"></i>
+        Full-screen
+    </a>
   </div>
 </div>
-
+<router-outlet></router-outlet>
