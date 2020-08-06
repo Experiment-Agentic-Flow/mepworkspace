@@ -1,4 +1,3 @@
-import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { Catalog } from '../ticksheet/catalog';
 
 export interface AuditTrailRecord {
@@ -47,4 +46,11 @@ export interface RunIncludes {
   system: boolean;
   item: boolean;
   size: boolean;
+}
+
+export enum LaborUnits {
+  MCAALabor = "MCAA Labor",
+  TrimbleLabor = "Trimble Labor",
+  UKLabour = "UK Labour",
+  CHLabour = "CH Labour"
 }

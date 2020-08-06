@@ -2,6 +2,7 @@ import { Observable } from "rxjs";
 import { Inject, Injectable } from "@angular/core";
 import { LuckinsConfig } from "../config/luckins.config";
 import { LuckinsHttpClientService } from "@hcworkspace/shared/content-providers/luckins/data-access";
+import { Region } from "../models/region";
 
 
 @Injectable({
@@ -13,9 +14,9 @@ export class LuckinsSetupService {
     private luckinsHttpClient: LuckinsHttpClientService,
   ) {}
 
-  createCustomer(customerName: string): Observable<string> {
+  createCustomer(customerName: string, customerRegion: Region): Observable<string> {
     return this.luckinsHttpClient
-      .post<string>(this.config.luckinsURI + '/luckins/customer', JSON.stringify(customerName), { responseType: 'text' as 'json' })
+      .post<string>(this.config.luckinsURI + '/luckins/customer', JSON.stringify({ customerName, customerRegion }), { responseType: 'text' as 'json' })
   }
 
   createContractManagementDb(): Observable<any> {
