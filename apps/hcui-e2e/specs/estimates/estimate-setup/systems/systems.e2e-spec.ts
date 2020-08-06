@@ -1,5 +1,4 @@
 import { browser } from 'protractor';
-import { CompanySettings } from '../../../../common/data-setup/company-settings/company-settings';
 import { Estimate } from '../../../../common/data-setup/estimates/estimate';
 import { AllElectricalItemLists } from '../../../../common/data-setup/estimates/estimate-setup/item-lists/all-electrical-item-lists';
 import { AllMechanicalItemLists } from '../../../../common/data-setup/estimates/estimate-setup/item-lists/all-mechanical-item-lists';
@@ -7,9 +6,7 @@ import { ElectricalItemLists } from '../../../../common/data-setup/estimates/est
 import { MechanicalItemLists } from '../../../../common/data-setup/estimates/estimate-setup/item-lists/mechanical-item-lists';
 import { ElectricalSystems } from '../../../../common/data-setup/estimates/estimate-setup/systems/electrical-systems';
 import { MechanicalSystems } from '../../../../common/data-setup/estimates/estimate-setup/systems/mechanical-systems';
-import { StateHandler } from '../../../../common/handlers/state-handler';
 import { NavigationHelper } from '../../../../common/helpers/common/navigation.helper';
-import { CompanySettingsHelper } from '../../../../common/helpers/company-settings/company-settings.helper';
 import { SystemsHelper } from '../../../../common/helpers/estimates/estimate-setup/systems/systems.helper';
 import { EstimatesHelper } from '../../../../common/helpers/estimates/estimates.helper';
 import * as CompanySettingsResources from '../../../../common/resources/company-settings/company-settings.resources.json';
@@ -28,32 +25,19 @@ describe('Systems', () => {
   const _systemsHelper = new SystemsHelper();
   const _systemsValidation = new SystemsValidation();
 
-  const ResetRegion = async function() {
-    await new StateHandler().ResetRegionSettings(browser.params.regionLogin.customerName);
-    await _navigationHelper.DirectlyTo(PagesResources.Region);
-  };
-
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.CompanySettings(browser.params.regionLogin.email, browser.params.regionLogin.password);
     } else {
-      await ResetRegion();
+      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
   });
 
   afterEach(async () => {
     await new EstimatesHelper().DeleteEstimate(_estimate.EstimateName);
-    await ResetRegion();
   });
 
-  afterAll(async () => {
-    await ResetRegion();
-    await new CompanySettingsHelper().SetCompanySettings(
-      new CompanySettings(CompanySettingsResources.UnitedStates, CompanySettingsResources.Mechanical)
-    );
-  });
-
-  describe('Canada', () => {
+  xdescribe('Canada', () => {
     it('Electrical System', async () => {
       await _systemsHelper.EstimateSetupForNewSystem(
         CompanySettingsResources.Canada,
@@ -110,7 +94,7 @@ describe('Systems', () => {
   });
 
   describe('United States', () => {
-    it('Electrical System', async () => {
+    xit('Electrical System', async () => {
       await _systemsHelper.EstimateSetupForNewSystem(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Electrical,
@@ -136,7 +120,7 @@ describe('Systems', () => {
       );
     });
 
-    it('Electrical Item List', async () => {
+    xit('Electrical Item List', async () => {
       await _systemsHelper.AddNewSystem(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Electrical,

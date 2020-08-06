@@ -2,7 +2,7 @@ import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
-import { openSearchWindow, addSystemAndNavigateToTakeOff, createNewCustomItem, addCustomItemToTakeoff,addExistingCustomItemToTakeoff, openSwissSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
+import { addSystemAndNavigateToTakeOff, createNewCustomItem, addCustomItemToTakeoff, openSwissSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
@@ -12,7 +12,6 @@ import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { searchData } from "../../../test-data/search-data/search-data";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
-import { browser } from 'protractor';
 
 describe('Verify Swiss Currency Format Separator', () => {
   const estimateName = generateUniqueName('Swiss currency format e2e');
@@ -23,7 +22,6 @@ describe('Verify Swiss Currency Format Separator', () => {
   const tickSheetPage = new TicksheetPage();
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
-
   
   beforeAll(async (done) => {
     await login();
