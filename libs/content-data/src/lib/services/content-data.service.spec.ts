@@ -366,6 +366,21 @@ describe('ContentDataService', () => {
     });
   });
 
+  it('should NOT emit null values for fittingId$', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(false);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.fittingId$.subscribe(result => emits.push(result));
+
+    // Act
+    service.setItemEntryId(null);
+    
+    // Assert
+    expect(emits.length).toEqual(0);
+  });
+
   it('should emit a new value for tsiItemCodeSource when there is a UK/CH license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
@@ -379,6 +394,21 @@ describe('ContentDataService', () => {
     service.tsiItemCode$.pipe(take(1)).subscribe(result => {
       expect(result).toBe(id);
     });
+  });
+
+  it('should NOT emit null values for tsiItemCode$', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(true);
+    const service: ContentDataService = TestBed.get(ContentDataService);    
+
+    const emits = [];
+    service.tsiItemCode$.subscribe(result => emits.push(result));
+
+    // Act
+    service.setItemEntryId(null);
+
+    // Assert
+    expect(emits.length).toEqual(0);
   });
 
   it('should getDataSourceItems() when using a UK/CH license', () => {

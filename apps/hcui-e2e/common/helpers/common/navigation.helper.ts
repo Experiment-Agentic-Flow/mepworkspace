@@ -38,8 +38,6 @@ export class NavigationHelper {
       await this.LogonHelper.Logon(email, password);
       await this.StateHandler.SetEULACookie();
       await browser.sleep(5000);
-      await this.StateHandler.ResetRegionSettings(browser.params.regionLogin.customerName);
-      await this.DirectlyTo(PagesResources.Region);
     } catch (e) {
       console.log('ERROR: ', e);
     }
@@ -59,7 +57,7 @@ export class NavigationHelper {
 
   public async Estimates() {
     await this.Logon();
-    await this.LogonHelper.Logon(LogonResources.EmailAddress, LogonResources.Password);
+    await this.LogonHelper.Logon(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await this.StateHandler.SetEULACookie();
   }
 
