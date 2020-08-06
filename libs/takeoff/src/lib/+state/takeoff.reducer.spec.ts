@@ -11,7 +11,6 @@ import {
   CollapseTicksheetPanel,
   UniqueLuckinsTakeoffItemsLoaded,
   NewLuckinsTakeoffItemAdded,
-  ResetCustomSize,
   TakeoffSetCustomSize,
   UpdateNewRunSize,
   DeleteTakeoff,
@@ -416,25 +415,6 @@ describe('Takeoff Reducer', () => {
     });
 
 
-    it('should clear the new takeoff customize object after  why new custom size it was used and i want to reset the state', () => {
-
-      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const newRunStartedAction = new NewRunStarted(newTakeoff);
-      const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
-      newState.newRun.secondaryPayload.unitPrice = 12;
-      expect(newState.customSize).toBeNull();
-
-      const size = "1";
-      const updateAction = new TakeoffSetCustomSize(size);
-      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
-
-      expect(newResult.customSize.customSize).toBe(size);
-
-      const resetCustomSizeAction = new ResetCustomSize();
-      const newResultCustomSize: TakeoffState = takeoffReducer(initialTakeoffState, resetCustomSizeAction);
-      expect(newResultCustomSize.customSize).toBeNull();
-    });
-
 
     it('should set  takeoffDeleting  on true  when delete the takeoff', () => {
       const deleteAction = new DeleteTakeoff(null);
@@ -472,7 +452,7 @@ describe('Takeoff Reducer', () => {
       expect(newResult.customSize.customSize).toBe(size);
     });
 
-    it('should update newRun secondaryPayload sizeId when a custom size  is added', () => {
+    it('should update newRun secondaryPayload sizeId an reset custom size when a custom size  is added', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
       const newRunStartedAction = new NewRunStarted(newTakeoff);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
@@ -484,7 +464,7 @@ describe('Takeoff Reducer', () => {
       const size = "1";
       const updateAction = new UpdateNewRunSize(size);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
-
+      expect(newResult.customSize).toBeNull();
       expect(newResult.newRun.secondaryPayload.sizeId).toBe(size);
     });
 

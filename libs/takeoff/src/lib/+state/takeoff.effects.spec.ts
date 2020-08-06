@@ -7,7 +7,7 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
-import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled, TakeoffSaved, TakeoffSaveError, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, NewLuckinsTakeoffItemAdded, UniqueLuckinsTakeoffItemsLoaded, TakeoffLoadError, ResetCustomSize, UpdateNewRunSize } from './takeoff.actions';
+import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled, TakeoffSaved, TakeoffSaveError, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, NewLuckinsTakeoffItemAdded, UniqueLuckinsTakeoffItemsLoaded, TakeoffLoadError } from './takeoff.actions';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -171,16 +171,6 @@ describe('TakeoffEffects', () => {
       );
     });
 
-  });
-
-  describe('updateNewRunSize$', () => {
-
-    it('should work', () => {
-      actions$ = hot('-a-|', { a: new UpdateNewRunSize("1") });
-      expect(effects.updateNewRunSize$).toBeObservable(
-        hot('-a-|', { a: new ResetCustomSize()})
-      );
-    });
   });
 
   describe('runCancelled$', () => {

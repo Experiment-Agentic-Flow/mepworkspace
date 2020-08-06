@@ -92,14 +92,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
 
-    case TakeoffActionTypes.ResetCustomSize: {
-      state = {
-        ...state,
-        customSize: null
-      };
-
-      break;
-    }
     case TakeoffActionTypes.UpdateNewRunSize: {
       const updatedRun = {...state.newRun};
       updatedRun.secondaryPayload={...state.newRun.secondaryPayload}
@@ -110,7 +102,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
 
       state = {
         ...state,
-        newRun: updatedRun
+        newRun: updatedRun,
+        customSize: null
       };
 
       break;
