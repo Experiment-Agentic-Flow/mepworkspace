@@ -1,4 +1,4 @@
-import { Route } from '@angular/router';
+import { RouterModule, Route } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
@@ -15,7 +15,7 @@ export const favoriteTakeoffRoutes: Route[] = [
 
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   declarations: [EstimateTakeoffComponent, TakeoffFavoritesComponent]
 })
 export class HcuiEstimateTakeoffFeatureModule {}

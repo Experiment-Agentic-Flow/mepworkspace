@@ -109,7 +109,7 @@ const appRoutes: Routes = [
       canActivate: [FullscreenTakeoffGuard]
     },
     {
-      path: 'takeoff-favorites',
+      path: 'favorites-takeoff',
       children: [...favoriteTakeoffRoutes],
       // redirectTo: 'estimate-takeoff/takeoff-favorites',
       canActivate: [FullscreenTakeoffGuard]
