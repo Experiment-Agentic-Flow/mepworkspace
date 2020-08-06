@@ -9,7 +9,11 @@ import { TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/est
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { Input } from '@angular/core';
+import { equal } from 'assert';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
+import { hot } from 'jasmine-marbles';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -56,6 +60,13 @@ const stateServiceStub = <any>{
   isCHLicense$: of(false)
 };
 
+const takeoffFacadeStub: TakeoffFacade = <any>{
+  get customSizeCreated$() {
+    return of(null);
+  },
+  updateNewRunSize() {}
+};
+
 describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
   let fixture: ComponentFixture<AddTakeoffComponent>;
@@ -73,6 +84,7 @@ describe('AddTakeoffComponent', () => {
       declarations: [AddTakeoffComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TakeoffFacade, useFactory: () =>  takeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
@@ -448,6 +460,23 @@ describe('AddTakeoffComponent', () => {
     });
   });
 
+  describe('ngOnInit()', () => {
+    it('should call takeoffFacade.updateNewRunSize and  resetCustomSize  when custom size is set ', () => {
+
+      const takeoffFacade = TestBed.get(TakeoffFacade);
+      const spyOnUpdateNewRunSize = spyOn(takeoffFacade, 'updateNewRunSize');
+      spyOnProperty(takeoffFacade, 'customSizeCreated$', 'get').and.returnValue(of({ customSize: "10" }));
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.newRun = {};
+      component.ngOnInit();
+      expect(spyOnUpdateNewRunSize).toHaveBeenCalled();
+      expect(component.newTakeoff.sizeId).toBe("10");
+    });
+  });
+
   it('should trigger click() on catalogSearchEnterclick()', () => {
     const fixture = TestBed.createComponent(AddTakeoffComponent);
     const component = fixture.componentInstance;
@@ -464,4 +493,7 @@ describe('AddTakeoffComponent', () => {
     expect(document.getElementById).toHaveBeenCalledWith('createNewItemByCatalog');
     expect(createCatalogDiv.click).toHaveBeenCalled();
   });
+
+
+
 });
