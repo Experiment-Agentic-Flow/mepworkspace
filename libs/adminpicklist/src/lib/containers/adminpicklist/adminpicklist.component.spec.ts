@@ -75,7 +75,8 @@ describe('AdminpicklistComponent', () => {
       setPicklistIsDeleted(isDeleted: boolean) {},
       deletePicklist(picklist: PickList) {},
       setPicklistNameIsUnique(isUnique: boolean) {},
-      setPartIsUnique(isUnique: boolean) {}
+      setPartIsUnique(isUnique: boolean) {},
+      updateAllPicklists(picklists: PickList[]) {}
     };
 
     TestBed.configureTestingModule({

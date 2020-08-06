@@ -85,11 +85,13 @@ export class CloseoutSubcontractorsPage {
   //sub-contractor group functions 
   async addSubContractorGroup(): Promise<void> {
     const noOfAllGroups = await this.allSubContractorGroups.count();
+    await browser.executeScript("arguments[0].scrollIntoView()", this.addSubcontractorGroupButton);
     await this.addSubcontractorGroupButton.click();
     await browserWaitUntilExpression(async () => await this.allSubContractorGroups.count() === noOfAllGroups + 1);
   }
 
   async renameGroup(groupNumber: number, newName: string): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getSubContractorGroupEditButton(groupNumber));
     await this.getSubContractorGroupEditButton(groupNumber).click();
     await this.getGroupEditNameInputBox(groupNumber).click();
     await this.getGroupEditNameInputBox(groupNumber).clear();
@@ -97,19 +99,23 @@ export class CloseoutSubcontractorsPage {
   }
 
   async addQuoteToTheGroup(groupNumber: number, quoteNumber: number): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getAddQuoteButtonForTheGroup(groupNumber));
     await this.getAddQuoteButtonForTheGroup(groupNumber).click();
     await browserWaitUntilVisibilityOf(this.getQuoteLumpSumInputBox(groupNumber, quoteNumber), 1000);
   }
 
   async deleteGroup(groupNumber: number): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getGroupDeleteButton(groupNumber));
     await this.getGroupDeleteButton(groupNumber).click();
   }
 
   async getGroupSubTotal(groupNumber: number): Promise<string> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getGroupSubTotalElement(groupNumber));
     return await this.getGroupSubTotalElement(groupNumber).getText();
   }
 
   async getGroupTotalCost(groupNumber: number): Promise<string> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getGroupTotalCostElement(groupNumber));
     return await this.getGroupTotalCostElement(groupNumber).getText();
   }
 
@@ -117,13 +123,14 @@ export class CloseoutSubcontractorsPage {
     const totalCostForEachGroup: string[] = [];
     const noOfAllGroups = await this.allSubContractorGroups.count();
     for (let groupNumber = 1; groupNumber <= noOfAllGroups; groupNumber++) {
-      const groupName = await this.getGroupTotalCostElement(groupNumber).getText();
+      const groupName = await this.getGroupTotalCost(groupNumber);
       totalCostForEachGroup.push(groupName.replace(/\n/, ' '));
     }
     return totalCostForEachGroup;
   }
 
   async getSubContractorGroupName(groupNumber: number): Promise<string> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getSubContractorGroupHeader(groupNumber));
     return this.getSubContractorGroupHeader(groupNumber).getText();
   }
 
@@ -131,7 +138,7 @@ export class CloseoutSubcontractorsPage {
     const allSubContractorGroupNames: string[] = [];
     const noOfAllGroups = await this.allSubContractorGroups.count();
     for (let groupNumber = 1; groupNumber <= noOfAllGroups; groupNumber++) {
-      const groupName = await this.getSubContractorGroupHeader(groupNumber).getText();
+      const groupName = await this.getSubContractorGroupName(groupNumber);
       allSubContractorGroupNames.push(groupName);
     }
     return allSubContractorGroupNames;
@@ -139,15 +146,18 @@ export class CloseoutSubcontractorsPage {
 
   //sub-contractor quote functions
   async clickUseQuoteLink(groupNumber: number, quoteNumber: number): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getUseQuoteLink(groupNumber, quoteNumber));
     await this.getUseQuoteLink(groupNumber, quoteNumber).click();
     await browserWaitUntilVisibilityOf(this.getQuoteUsingTextHolder(groupNumber, quoteNumber), 1000);
   }
 
   async getQuoteLumpSum(groupNumber: number, quoteNumber: number): Promise<string> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getQuoteLumpSumInputBox(groupNumber, quoteNumber));
     return await this.getQuoteLumpSumInputBox(groupNumber, quoteNumber).getAttribute('value');
   }
 
   async renameQuote(groupNumber: number, quoteNumber: number, newName: string): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getRequiredSubContractorQuote(groupNumber, quoteNumber));
     await browser.actions().mouseMove(this.getRequiredSubContractorQuote(groupNumber, quoteNumber)).perform();
     await this.getQuoteEditButton(groupNumber, quoteNumber).click();
     await this.getQuoteEditInputBox(groupNumber, quoteNumber).click();
@@ -156,11 +166,13 @@ export class CloseoutSubcontractorsPage {
   }
 
   async deleteQuote(groupNumber: number, quoteNumber: number): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getRequiredSubContractorQuote(groupNumber, quoteNumber));
     await browser.actions().mouseMove(this.getRequiredSubContractorQuote(groupNumber, quoteNumber)).perform();
     await this.getQuoteDeleteButton(groupNumber, quoteNumber).click();
   }
 
   async getQuoteName(groupNumber: number, quoteNumber: number): Promise<string> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getRequiredSubContractorQuote(groupNumber, quoteNumber));
     return this.getRequiredSubContractorQuote(groupNumber, quoteNumber).element(by.css('[class="subcontractor-name"]')).getText();
   }
 
@@ -181,26 +193,31 @@ export class CloseoutSubcontractorsPage {
 
   //enter values functions
   async enterNewLumpSum(groupNumber: number, quoteNumber: number, value: string): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getQuoteLumpSumInputBox(groupNumber, quoteNumber));
     await this.getQuoteLumpSumInputBox(groupNumber, quoteNumber).click();
     await this.getQuoteLumpSumInputBox(groupNumber, quoteNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewTax(groupNumber: number, value: string): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getGroupTaxInputBox(groupNumber));
     await this.getGroupTaxInputBox(groupNumber).click();
     await this.getGroupTaxInputBox(groupNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewOverhead(groupNumber: number, value: string): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getGroupOverheadInputBox(groupNumber));
     await this.getGroupOverheadInputBox(groupNumber).click();
     await this.getGroupOverheadInputBox(groupNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewMarkup(groupNumber: number, value: string): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getGroupMarkupInputBox(groupNumber));
     await this.getGroupMarkupInputBox(groupNumber).click();
     await this.getGroupMarkupInputBox(groupNumber).sendKeys(value + protractor.Key.ENTER);
   }
 
   async enterNewGroupName(groupNumber: number, newName: string): Promise<void> {
+    await browser.executeScript("arguments[0].scrollIntoView()", this.getSubContractorGroupEditButton(groupNumber));
     await this.getSubContractorGroupEditButton(groupNumber).click();
     await this.getGroupEditNameInputBox(groupNumber).sendKeys(newName + protractor.Key.ENTER);
   }

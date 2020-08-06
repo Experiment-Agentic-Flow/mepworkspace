@@ -3,6 +3,7 @@ import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
+import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 
 @Component({
   selector: 'mep-content-search',
@@ -11,19 +12,24 @@ import { EventPublisherService } from '../../services/event-publisher.service';
 })
 export class ContentSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions: ContentSearchOptions;
-  
-  constructor(private contentSearchService: ContentSearchService, private contentSearchFacade: ContentSearchFacade, private eventPublisherService: EventPublisherService) { 
+
+  constructor(
+    private contentSearchService: ContentSearchService,
+    private contentSearchFacade: ContentSearchFacade,
+    private eventPublisherService: EventPublisherService,
+    private configurationService: ContentSearchConfigurationService
+  ) {
     this.contentSearchOptions = this.contentSearchService.options;
   }
 
   ngOnInit() {
-    if(this.contentSearchOptions.searchTerm) {
+    if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
   }
 
   ngOnDestroy() {
-    this.contentSearchService.resetContentSearchOptions();
+    this.configurationService.resetContentSearchOptions();
     this.eventPublisherService.completeEventStreams();
     this.contentSearchFacade.cancelSearch();
   }
