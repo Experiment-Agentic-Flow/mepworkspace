@@ -73,7 +73,7 @@
     *ngIf="isCancelWarningVisible"
     [title]="t('discardChanges.title')"
     [warningText]="t('discardChanges.message')"
-    [confirmationButtonText]="t('yes')"
+    [confirmationButtonText]="t('discard')"
     isCancelVisible="true"
     (confirmationClick)="cancelWarningConfirmation($event)"
   ></hcworkspace-warning-message-box>
