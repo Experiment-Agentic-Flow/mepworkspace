@@ -18,7 +18,7 @@ export const environment = {
     settingsURI: "settingsuri-goes-here",
     estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
     consumerURI: "https://dev-services.trimbleplatform.ninja/estimates/consumer",
-    picklistURI: "http://localhost:49791/estimates/picklist",
+    picklistURI: "https://dev-services.trimbleplatform.ninja/estimates/picklist",
     systemURI: "https://dev-services.trimbleplatform.ninja/estimates/system",
     drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
     drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",

@@ -84,6 +84,8 @@ export class TopazSearchService {
         mappedData.manufacturerId = attributeSet.data.manufacturer;
         mappedData.longDescription = attributeSet.data.description;   
         mappedData.size = attributeSet.data.nominalSize || "No Size";
+        mappedData.catalogueNumber = attributeSet.data.usaArticleNumber;
+
       }
       else if (attributeSet.data.typeName === "MEP.Labor.Accubid"){
         mappedData.trimbleLabor = attributeSet.data.accubidLabor;

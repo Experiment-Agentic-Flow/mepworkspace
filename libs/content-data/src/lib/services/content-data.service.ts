@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of, EMPTY, throwError, Subject } from 'rxjs';
+import { Observable, BehaviorSubject, of, EMPTY, throwError, Subject, combineLatest } from 'rxjs';
 import { switchMap, catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
@@ -10,6 +10,7 @@ import { SearchResultsViewModel } from '../models/search-view.model';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService, TopazFiqlQueryService, FiqlComparison} from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +22,8 @@ export class ContentDataService {
     private contentDataStateService: StateService,
     private logsFacade: LogsFacade,
     private topazSearchService: TopazSearchService,
-    private topazFiqlQueryService: TopazFiqlQueryService
+    private topazFiqlQueryService: TopazFiqlQueryService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -84,10 +86,13 @@ export class ContentDataService {
   }
 
   setItemEntryId(id: string) {
-    this.contentDataStateService.isEUContent$.pipe(take(1)).subscribe(isEUContent => {
-      if (isEUContent) {
+    combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
+      take(1))
+      .subscribe(([isEUContent, estimate]) => {
+      if (isEUContent || estimate.industry === "Electrical") {
         this.tsiItemCodeSource.next(id);
-      } else {
+      } 
+      else {
         this.fittingIdSource.next(id);
       }
     }, catchError(error => this.handleError('setItemEntryId', error)));
@@ -118,12 +123,16 @@ export class ContentDataService {
   }
 
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
-    return this.contentDataStateService.isEUContent$.pipe(
+    return combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
       take(1),
-      switchMap(isEUContent => {
+      switchMap(([isEUContent, estimate]) => {
         if (isEUContent) {
           return this.luckinsSearchService.getItemDetails(itemId);
-        } else {
+        } 
+        else if (estimate.industry === "Electrical"){
+          return this.topazSearchService.getItemDetails(itemId);
+        }
+        else {
           return EMPTY;
         }
       }),
