@@ -12,9 +12,8 @@ describe('PicklisteditjobitemComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
-      declarations: [ PicklisteditjobitemComponent ]
-    })
-    .compileComponents();
+      declarations: [PicklisteditjobitemComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -34,27 +33,49 @@ describe('PicklisteditjobitemComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should validate not taken', () => {
+  describe('validateCallBackPicklistNotTaken', () => {
+    it('should validate not taken', () => {
+      const foo: PickListSetupViewModel = {
+        id: 'a',
+        context: null,
+        name: 'abc',
+        used: false,
+        imageBase64: '',
+        estimateId: '',
+        tid: '',
+        createdDate: null,
+        modifiedDate: null,
+        jobItem: false,
+        discriminator: null
+      };
 
-    const foo : PickListSetupViewModel = {
-      id: 'a',
-      context: null,
-      name: 'abc',
-      used: false,
-      imageBase64: '',
-      estimateId: '',
-      tid: '',
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null
-    }
+      component.picklistsForEstimate = [foo];
 
-    component.picklistsForEstimate = [foo];
+      const res = component.validateCallBackPicklistNotTaken({ isValid: false, value: 'abc' });
+      fixture.detectChanges();
+      expect(res).toBeFalsy();
+    });
 
-    const res = component.validateCallBackPicklistNotTaken( {'isValid': false, 'value': 'abc'});
-    fixture.detectChanges();
-    expect(res).toBe(false);
-  })
+    it('should check valid one before picklist not taken', () => {
+      const foo: PickListSetupViewModel = {
+        id: 'a',
+        context: null,
+        name: 'abc',
+        used: false,
+        imageBase64: '',
+        estimateId: '',
+        tid: '',
+        createdDate: null,
+        modifiedDate: null,
+        jobItem: false,
+        discriminator: null
+      };
 
+      component.picklistsForEstimate = [foo];
+
+      const res = component.validateCallBackPicklistNotTaken({ isValid: false, value: 'abc1' });
+      fixture.detectChanges();
+      expect(res).toBeTruthy();
+    });
+  });
 });

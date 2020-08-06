@@ -1,10 +1,8 @@
 import { browser } from 'protractor';
-import { CompanySettings } from '../../../../../common/data-setup/company-settings/company-settings';
 import { Estimate } from '../../../../../common/data-setup/estimates/estimate';
 import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
 import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup/systems/systems.page';
 import { NavigationHelper } from '../../../common/navigation.helper';
-import { CompanySettingsHelper } from '../../../company-settings/company-settings.helper';
 import { EstimatesHelper } from '../../estimates.helper';
 
 export class SystemsHelper {
@@ -41,8 +39,6 @@ export class SystemsHelper {
   }
 
   public async EstimateSetupForNewSystem(region: string, industry: string, estimate: Estimate) {
-    const companySettings = new CompanySettings(region, industry);
-    await new CompanySettingsHelper().SetCompanySettings(companySettings);
     await this.EstimatesHelper.CreateFirstEstimate(estimate);
     await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
     await this.SystemsPage.ClickAddNewSystemButton();

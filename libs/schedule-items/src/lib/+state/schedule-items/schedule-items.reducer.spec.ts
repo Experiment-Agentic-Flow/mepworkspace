@@ -22,6 +22,16 @@ describe('Schedule Items Reducer', () => {
       });
     })
 
+    describe('resetUnassignedScheduleItems', () => {
+      it('should reset the unassigned schedule items in the payload', () => {
+        const initialState: ScheduleItemsState = <any>{};
+        const action = ScheduleItemActions.resetUnassignedScheduleItems();
+        const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
+
+        expect(newState.unassignedScheduleItems).toEqual([]);
+      });
+    })
+
     describe('scheduleItemsLoadSuccess', () => {
       it('should update the schedule items list to be a new list containing the schedule items in the payload', () => {
         const initialState: ScheduleItemsState = <any>{};

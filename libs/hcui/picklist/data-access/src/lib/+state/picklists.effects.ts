@@ -29,7 +29,6 @@ export class PicklistsEffects {
     },
 
     onError: (action: PicklistsActions.LoadPicklists, error) => {
-      console.error('Error', error);
       return new PicklistsActions.PicklistsLoadError(error);
     }
   });
@@ -47,7 +46,6 @@ export class PicklistsEffects {
     },
 
     onError: (action: PicklistsActions.LoadPicklistsForTenant, error) => {
-      console.error('Error', error);
       return new PicklistsActions.PicklistsLoadErrorForTenant(error);
     }
   });
@@ -69,7 +67,6 @@ export class PicklistsEffects {
     },
 
     onError: (action: PicklistsActions.CreateSystem, error) => {
-      console.error('Error', error);
       return new PicklistsActions.CreateSystemCreateError(error);
     }
   });
@@ -91,7 +88,6 @@ export class PicklistsEffects {
         );
     },
     onError: (action: PicklistsActions.DeleteSystem, error) => {
-      console.error('Error', error);
       return new PicklistsActions.DeleteSystemDeleteError(error);
     }
   });
@@ -112,14 +108,14 @@ export class PicklistsEffects {
 
   @Effect()
   loadedParts$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPickListParts, {
-    run: (action: PicklistsActions.TakeoffPicklistSelected, state: PicklistsPartialState) => {
+    run: (action: PicklistsActions.LoadPickListParts, state: PicklistsPartialState) => {
       return this.picklistService.getPicklistParts(state.picklists.takeoffPicklistId).pipe(
         map(data => {
           return new PicklistsActions.PartsLoaded(data);
         })
       );
     },
-    onError: (action: PicklistsActions.TakeoffPicklistSelected, error) => {
+    onError: (action: PicklistsActions.LoadPickListParts, error) => {
       return new PicklistsActions.PartsLoadedError(error);
     }
   });
@@ -147,7 +143,6 @@ export class PicklistsEffects {
       );
     },
     onError: (action: PicklistsActions.CreateNewJobItem, error) => {
-      console.error('Error', error);
       return new PicklistsActions.CreateNewItemError(error);
     }
   });
@@ -168,7 +163,6 @@ export class PicklistsEffects {
         );
     },
     onError: (action: PicklistsActions.CreateNewBDItem, error) => {
-      console.error('Error', error);
       return new PicklistsActions.CreateNewItemError(error);
     }
   });
@@ -206,7 +200,6 @@ export class PicklistsEffects {
       );
     },
     onError: (action: PicklistsActions.CustomItemAdded, error) => {
-      console.error('Error', error);
       return new PicklistsActions.PartsLoadedError(error);
     }
   });
@@ -217,7 +210,7 @@ export class PicklistsEffects {
     run: (action: PicklistsActions.ItemSizeSelected, state: any) => {
       const itemId = state.picklists.selectedTakeoffItemId;
       const estimateId = state.estimates.selectedId;
-      
+
       return this.picklistService.getFittingPricing(itemId, action.key, action.size, estimateId).pipe(
         map(data => {
           return new PicklistsActions.SelectedItemPriceLoaded(data, action.size);
@@ -225,7 +218,6 @@ export class PicklistsEffects {
       );
     },
     onError: (action: PicklistsActions.ItemSizeSelected, error) => {
-      console.error('Error', error);
       return new PicklistsActions.SelectedItemPriceLoadedError(error);
     }
   });
@@ -242,7 +234,6 @@ export class PicklistsEffects {
       );
     },
     onError: (action: PicklistsActions.ItemCustomSize, error) => {
-      console.error('Error', error);
       return new PicklistsActions.CustomSizeError(error);
     }
   });
