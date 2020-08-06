@@ -13,6 +13,7 @@ import { Input } from '@angular/core';
 import { equal } from 'assert';
 import { TakeoffFacade } from '../../+state/takeoff.facade';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
+import { hot } from 'jasmine-marbles';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -60,33 +61,10 @@ const stateServiceStub = <any>{
 };
 
 const takeoffFacadeStub: TakeoffFacade = <any>{
-  get allTakeoff$() {
-    return of(<any>[]);
+  get customSizeCreated$() {
+    return of(null);
   },
-  get auditTrail$() {
-    return of(<any>[]);
-  },
-  loadTickSheetBusy$: of([]),
-  takeoffSaving$: of([]),
-  takeoffDeleting$: of([]),
-  collapseTicksheetPanel(x: boolean) { },
-  isTicksheetCollapsed$: of(false),
-  startRun() {},
-  updateRun(options, metrics) {},
-  cancelNewRun() {},
-  runCancelled() {},
-  endNewRun() {},
-  deleteTakeoff() {},
-  updateNewRunSize(){},
-  resetCustomSize(){},
-  get uniqueLuckinsTakeoffItems$() {
-    return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
-  },
-  get  customSizeCreated$() {
-    return of(<any>{ customSize:'10'});
-  },
-  loadUniqueLuckinsTakeoffItems() { },
-  addUniqueLuckinsTakeoffItem() { },
+  updateNewRunSize() {}
 };
 
 describe('AddTakeoffComponent', () => {
@@ -106,7 +84,7 @@ describe('AddTakeoffComponent', () => {
       declarations: [AddTakeoffComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+        { provide: TakeoffFacade, useFactory: () =>  takeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
@@ -484,10 +462,13 @@ describe('AddTakeoffComponent', () => {
 
   describe('ngOnInit()', () => {
     it('should call takeoffFacade.updateNewRunSize and  resetCustomSize  when custom size is set ', () => {
-      const fixture = TestBed.createComponent(AddTakeoffComponent);
-      const component = fixture.componentInstance;
+
       const takeoffFacade = TestBed.get(TakeoffFacade);
       const spyOnUpdateNewRunSize = spyOn(takeoffFacade, 'updateNewRunSize');
+      spyOnProperty(takeoffFacade, 'customSizeCreated$', 'get').and.returnValue(of({ customSize: "10" }));
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
 
       component.newRun = {};
       component.ngOnInit();

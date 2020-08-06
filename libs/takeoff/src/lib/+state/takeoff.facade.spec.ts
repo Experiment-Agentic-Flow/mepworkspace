@@ -11,7 +11,7 @@ import { takeoffQuery } from './takeoff.selectors';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import * as TakeoffActions from './takeoff.actions';
-import { LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, ResetCustomSize, UpdateNewRunSize } from './takeoff.actions';
+import { LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, UpdateNewRunSize } from './takeoff.actions';
 
 describe('TakeoffFacade', () => {
   const initialState: TakeoffPartialState = {
@@ -168,14 +168,6 @@ describe('TakeoffFacade', () => {
     expect(action).toEqual(jasmine.any(UpdateNewRunSize));
   });
 
-  it('resetCustomSize should dispatch a ResetCustomSize action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const facade = new TakeoffFacade(store, dateutilsService);
-    facade.resetCustomSize();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(jasmine.any(ResetCustomSize));
-  });
 
   it('runCancelled should dispatch a RunCancelled action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();

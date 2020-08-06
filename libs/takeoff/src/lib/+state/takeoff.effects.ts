@@ -25,8 +25,6 @@ import {
   UniqueLuckinsTakeoffItemsLoaded,
   AddNewLuckinsTakeoffItem,
   NewLuckinsTakeoffItemAdded,
-  UpdateNewRunSize,
-  ResetCustomSize
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
@@ -109,14 +107,6 @@ export class TakeoffEffects {
       return new TakeoffLoadError(error);
     }
   });
-
-  @Effect()
-  updateNewRunSize$ = this.dataPersistence.fetch(TakeoffActionTypes.UpdateNewRunSize, {
-    run: (action: UpdateNewRunSize, state: TakeoffState) => {
-      return  new ResetCustomSize();
-    }
-  });
-
 
   @Effect()
   startRun$ = this.dataPersistence.fetch(TakeoffActionTypes.StartNewRun, {

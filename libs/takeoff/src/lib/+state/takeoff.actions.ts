@@ -12,7 +12,6 @@ export enum TakeoffActionTypes {
   SaveTakeoff = "[Takeoff] Save Takeoff",
   TakeoffSaved = "[Takeoff] Takeoff Saved",
   TakeoffSetCustomSize ="[Takeoff] Takeoff Set CustomSize",
-  ResetCustomSize ="[Takeoff] Takeoff Reset CustomSize ",
   UpdateNewRunSize = "[Takeoff] New Run SizeId Updated",
   TakeoffSaveError = "[Takeoff] Takeoff Save Error",
 
@@ -100,10 +99,6 @@ export class TakeoffSetCustomSize  implements Action {
 export class UpdateNewRunSize  implements Action {
   readonly type = TakeoffActionTypes.UpdateNewRunSize ;
   constructor( public newCustomSize :string ) {}
-}
-
-export class ResetCustomSize  implements Action {
-  readonly type = TakeoffActionTypes.ResetCustomSize;
 }
 
 export class TakeoffUpdated implements Action {
@@ -213,7 +208,7 @@ export class NewLuckinsTakeoffItemAdded implements Action {
 
 export type TakeoffAction = ApiErrorTakeoff |
 LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
-TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |  TakeoffSetCustomSize |ResetCustomSize |UpdateNewRunSize|
+TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |  TakeoffSetCustomSize  |UpdateNewRunSize|
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
 ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale | StartNewRun |
 NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity | CollapseTicksheetPanel
