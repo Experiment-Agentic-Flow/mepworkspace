@@ -8,6 +8,7 @@ import { ContentSearchOptions } from '../models/content-search-options';
 import { EventPublisherService } from './event-publisher.service';
 import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
+import { ContentSearchConfigurationService } from './content-search-configuration.service';
 
 /**
  * Service that provides all interactions with Content Search
@@ -15,7 +16,7 @@ import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
   private defaultSelected = false;
-  private contentSearchOptions = new ContentSearchOptions();
+  
   
   /**
    * Options to customize the look and functionality of content search.
@@ -23,7 +24,7 @@ export class ContentSearchService {
    * All options will be defaulted when the component is destroyed.
    **/
   get options() {
-    return this.contentSearchOptions;
+    return this.configurationService.options;
   }
 
   /**
@@ -46,22 +47,16 @@ export class ContentSearchService {
   constructor(
     private eventPublisherService: EventPublisherService,
     private contentProviderFacade: ContentProviderFacade,
-    private componentRegistrationService: ComponentRegistrationService) {
+    private componentRegistrationService: ComponentRegistrationService,
+    private configurationService: ContentSearchConfigurationService) {
   }
 
   /**
    * Register search providers that should be available to content search to perform searches against.
    **/
   addContentProvider(providerConfig: ContentProviderConfig): void {
-    if (!providerConfig) { throw new Error('Invalid provider configuration'); }
-    if (!providerConfig.providerName) { throw new Error('Invalid provider configuration. A name for the provider must be specified'); }
-    if (!providerConfig.searchProvider) { throw new Error('Invalid provider configuration. No search provider'); }
-    if (providerConfig.searchProvider.paginationMode === 'client' && !providerConfig.searchProvider.runSearchQuery) { 
-      throw new Error('Invalid provider configuration. A client provider must be specified'); 
-    }
-    if (providerConfig.searchProvider.paginationMode === 'server' && !providerConfig.searchProvider.runPagedSearchQuery) { 
-      throw new Error('Invalid provider configuration. A paged provider must be specified'); 
-    }
+
+    this.configurationService.validateProviderConfig(providerConfig);
 
     const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.searchProvider);
 
@@ -83,14 +78,5 @@ export class ContentSearchService {
       this.contentProviderFacade.selectContentProvider(providerId);
       this.defaultSelected = true;
     }
-  }
-
-  /**
-   * Resets content search options to their defaults. 
-   * 
-   * This will happen automatically when the component is detsroyed.
-  */
-  resetContentSearchOptions() {
-    this.contentSearchOptions = new ContentSearchOptions();
   }
 }
