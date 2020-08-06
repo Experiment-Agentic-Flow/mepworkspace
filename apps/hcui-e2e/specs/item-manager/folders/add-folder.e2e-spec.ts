@@ -8,7 +8,7 @@ import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
-describe('Add Folder', () => {
+xdescribe('Add Folder', () => {
   const _itemLibraryPage = new ItemLibraryPage();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
