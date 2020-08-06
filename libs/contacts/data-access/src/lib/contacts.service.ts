@@ -18,6 +18,6 @@ export class ContactsService {
   }
 
   createContact(contact: Contact): Observable<Contact> {
-    return this.httpClient.post<Contact>('http://localhost:49791/contacts/create', contact);
+    return this.httpClient.put<Contact>('http://localhost:49791/contacts', contact);
   }
 }
