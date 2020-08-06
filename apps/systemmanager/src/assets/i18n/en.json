@@ -13,9 +13,15 @@
     "message": "Are you sure you want to delete '{{ item }}'?"
   },
 
+  "discardChanges": {
+    "title": "Discard changes?",
+    "message": "Are you sure you want to discard your changes?"
+  },
+
   "new": "New",
   "save": "Save",
   "delete": "Delete",
   "cancel": "Cancel",
-  "close": "Close"
+  "close": "Close",
+  "yes": "Yes"
 }
