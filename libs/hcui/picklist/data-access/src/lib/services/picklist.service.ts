@@ -17,11 +17,10 @@ import { FlatSystemsView } from '../models/flat-systems-view.model';
 import { TakeoffPartView } from '../models/takeoff-part-view.model';
 import { CustomSizeData } from '../models/custom-size-data.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
-import { CreateCustomTopazItemModel } from '../models/customer-topaz-item.model';
+import { CreateCustomBDItemModel } from '../models/customer-building-data-item.model';
 import { PickList } from '../models/picklist.model';
 import { ContextSetting } from '../models/context-setting.model';
 import { FittingDetail } from '../models/fitting-detail.model';
-import { CreateCustomBDItemModel } from '../models/customer-building-data-item.model';
 
 @Injectable({
   providedIn: 'root'
@@ -238,14 +237,6 @@ export class PicklistService {
         responseType: 'text' as 'json'
       })
       .pipe(catchError(this.handleError('add buildingdata item', null)));
-  }
-
-  addTopazItem(topazCustomItem: CreateCustomTopazItemModel): Observable<string> {
-    return this.httpClient
-      .post<string>(this.config.picklistURI + '/addcustombditem/', topazCustomItem, {
-        responseType: 'text' as 'json'
-      })
-      .pipe(catchError(this.handleError('add Topaz item', null)));
   }
 
   /**
