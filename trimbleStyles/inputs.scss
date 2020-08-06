@@ -16,16 +16,16 @@
   border-bottom: 2px solid $col_blue;
   padding-top: 2px;
 }
-form.submitted .t-input.ng-invalid{
+form.submitted .t-input.ng-invalid {
   border-bottom: 2px solid $col_red_dark;
 }
 .t-input.invalid {
   border-bottom: 2px solid $col_red_dark;
 }
 .t-input:disabled {
-  border-color: #D3D3D3;
+  border-color: #d3d3d3;
   background-color: white;
-  opacity: .5;
+  opacity: 0.5;
 }
 .t-input::placeholder {
   color: $col_gray_5;
@@ -43,9 +43,36 @@ form.submitted .t-input.ng-invalid{
   font-size: 24px;
   color: $col_gray_8;
   text-align: center;
+}
+
+.t-input-icon-button {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24px;
+  color: $col_gray_8;
+  text-align: center;
+  border: none;
+  border-radius: 2px;
+  padding: 0;
+  background: transparent;
+
   &:hover {
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
+  }
+  &:focus {
     color: $col_blue;
     background-color: $col_blue_pale;
-    border-radius: 2px;
+    outline: none;
   }
+  &.clear { 
+    left: unset;
+    right: 5px;
+  }
+}
+
+.t-input.input-with-clear {
+  padding-right: 34px;
 }
