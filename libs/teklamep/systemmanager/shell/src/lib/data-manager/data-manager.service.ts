@@ -16,7 +16,6 @@ export class DataManagerService {
   private readonly emptyString = '';
   private systemProperties: Array<SystemProperties>;
   private disciplineList: Set<ListProperty> = new Set<ListProperty>();
-  private systemTypeList: Set<ListProperty> = new Set<ListProperty>();
 
   constructor(private errorHandlerService: ErrorHandlerService) {}
 
@@ -34,7 +33,7 @@ export class DataManagerService {
   }
 
   /**
-   * Initializes data and populates the lists
+   * Maps the data
    */
   private mapData() {
     try {
@@ -55,7 +54,6 @@ export class DataManagerService {
           { key: element.disciplineKey, name: element.discipline },
           (item1, item2) => item1.name === item2.name
         );
-        this.systemTypeList.addUnique({ key: element.systemKey, name: element.systemType });
       });
     } catch (ex) {
       this.errorHandlerService.handleError(ex);
@@ -109,13 +107,6 @@ export class DataManagerService {
   }
 
   /**
-   * Gets system types
-   */
-  get systemTypes() {
-    return [...this.systemTypeList];
-  }
-
-  /**
    * Sends data
    */
   public sendData() {
@@ -128,7 +119,23 @@ export class DataManagerService {
    * @param systemKey
    * @param disciplineKey
    */
-  public createSystemProperty(listProperty: ListProperty, systemKey: string, disciplineKey: string) {}
+  public createSystemProperty(listProperty: ListProperty, systemKey: string, disciplineKey: string) {
+    const systemProperty = this.systemProperties.find(
+      systemProperty => systemProperty.disciplineKey === disciplineKey && systemProperty.systemKey === systemKey
+    );
+    if (
+      systemProperty !== undefined &&
+      systemProperty.systemName !== listProperty.name &&
+      systemProperty.systemCode !== listProperty.code
+    ) {
+      const newSystemProperty: SystemProperties = {
+        ...systemProperty,
+        systemName: listProperty.name,
+        systemCode: listProperty.code
+      };
+      this.systemProperties.push(newSystemProperty);
+    }
+  }
 
   /**
    * Updates system property
@@ -142,5 +149,32 @@ export class DataManagerService {
     listProperty: ListProperty,
     systemKey: string,
     disciplineKey: string
-  ) {}
+  ) {
+    const systemProperty = this.systemProperties.find(
+      systemProperty =>
+        systemProperty.disciplineKey === disciplineKey &&
+        systemProperty.systemKey === systemKey &&
+        systemProperty.systemName === oldListProperty.name &&
+        systemProperty.systemCode === oldListProperty.code
+    );
+    systemProperty.systemName = listProperty.name;
+    systemProperty.systemCode = listProperty.code;
+  }
+
+  /**
+   * Delete system property
+   * @param listProperty
+   * @param systemKey
+   * @param disciplineKey
+   */
+  public deleteSystemProperty(listProperty: ListProperty, systemKey: string, disciplineKey: string) {
+    const systemProperty = this.systemProperties.find(
+      systemProperty =>
+        systemProperty.disciplineKey === disciplineKey &&
+        systemProperty.systemKey === systemKey &&
+        systemProperty.systemName === listProperty.name &&
+        systemProperty.systemCode === listProperty.code
+    );
+    this.systemProperties = this.systemProperties.filter(property => property !== systemProperty);
+  }
 }

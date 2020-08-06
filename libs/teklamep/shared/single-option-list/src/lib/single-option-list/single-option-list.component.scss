@@ -27,6 +27,10 @@
       outline: 0;
       border: 1px solid $col_trimble_blue_mid;
     }
+    .disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
     .selected {
       background: $col_trimble_blue_mid !important;
       color: $col_white;

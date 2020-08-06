@@ -20,6 +20,7 @@
     </div>
     <div class="system-name-code-list-area">
       <hcworkspace-single-option-list
+        [isDisabled]="systemNameCodeListDisabled"
         [label]="t('systemNameCode')"
         [objects]="systemNameCodeList"
         [properties]="['name', 'code']"
@@ -28,23 +29,53 @@
       ></hcworkspace-single-option-list>
     </div>
     <div class="input-area">
-      <hcworkspace-user-defined-sys-props></hcworkspace-user-defined-sys-props>
+      <hcworkspace-user-defined-sys-props
+        [buttonsRemoved]="userInputButtonsVisible"
+        [inputFieldsDisabled]="userInputFieldsDisabled"
+        [titleText]="t(userInputTitleText)"
+        [(systemName)]="userInputSystemName"
+        [(systemCode)]="userInputSystemCode"
+        [(deleteButtonDisabled)]="deleteButtonOnEditDisabled"
+        (saveChanges)="saveUserChanges($event)"
+        (cancelChanges)="cancelUserChanges($event)"
+      ></hcworkspace-user-defined-sys-props>
     </div>
     <div class="action-buttons-area">
-      <hcworkspace-button [label]="t('new')" [isPrimary]="false" class="new-button"></hcworkspace-button>
-      <hcworkspace-button [label]="t('delete')" [isPrimary]="false"></hcworkspace-button>
+      <hcworkspace-button
+        [label]="t('new')"
+        [isPrimary]="false"
+        class="new-button"
+        (click)="newButtonClicked()"
+        [isDisabled]="newButtonDisabled"
+      ></hcworkspace-button>
+      <hcworkspace-button
+        [label]="t('delete')"
+        [isPrimary]="false"
+        [isDisabled]="deleteButtonDisabled || deleteButtonOnEditDisabled"
+        (click)="deleteButtonClicked()"
+      ></hcworkspace-button>
     </div>
     <div class="app-buttons-area">
-      <hcworkspace-button [label]="t('cancel')" [isPrimary]="false"></hcworkspace-button>
+      <hcworkspace-button [label]="t('close')" [isPrimary]="false"></hcworkspace-button>
     </div>
   </div>
+
   <hcworkspace-warning-message-box
-    *ngIf="isWarningVisible"
+    *ngIf="isDeleteWarningVisible"
     [title]="t('deleteWarning.title')"
     [warningText]="t('deleteWarning.message', { item: itemToDelete })"
     [confirmationButtonText]="t('delete')"
     isCancelVisible="true"
     (confirmationClick)="deleteWarningConfirmation($event)"
+  ></hcworkspace-warning-message-box>
+
+  <hcworkspace-warning-message-box
+    *ngIf="isCancelWarningVisible"
+    [title]="t('discardChanges.title')"
+    [warningText]="t('discardChanges.message')"
+    [confirmationButtonText]="t('discard')"
+    isCancelVisible="true"
+    (confirmationClick)="cancelWarningConfirmation($event)"
   ></hcworkspace-warning-message-box>
 </ng-container>
 <hcworkspace-message-alert></hcworkspace-message-alert>

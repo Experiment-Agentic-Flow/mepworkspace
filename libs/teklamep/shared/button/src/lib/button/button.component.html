@@ -1,8 +1,9 @@
-<button 
-    type="submit"
-    class="btn" 
-    [ngClass]="{ 'btn-blue': isPrimary, 'btn-gray': !isPrimary }" 
-    (click)="onClick()"
+<button
+  [type]="isPrimary ? 'submit' : 'button'"
+  class="btn"
+  [ngClass]="{ 'btn-blue': isPrimary, 'btn-gray': !isPrimary }"
+  (click)="onClick()"
+  [disabled]="isDisabled"
 >
-    {{ label }}
+  {{ label }}
 </button>

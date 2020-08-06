@@ -20,11 +20,19 @@ export class SingleOptionListComponent implements OnInit {
   @Input() label: string;
   @Input() objects: [];
   @Input() properties: string[];
-  @Input() selectedIndex = -1;
+  @Input() isDisabled = false;
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
+  @Input() set selectedIndex(value: number) {
+    this._selectedIndex = value;
+    this.preselectedIndex = value;
+  }
 
+  get selectedIndex(): number {
+    return this._selectedIndex;
+  }
   selectedProperty: string[];
 
+  private _selectedIndex: number;
   preselectedIndex = -1;
 
   constructor() {}
@@ -42,6 +50,7 @@ export class SingleOptionListComponent implements OnInit {
   onSelect(index): void {
     if (this.selectedIndex === index) {
       this.selectedIndex = -1;
+      this.preselectedIndex = -1;
       this.selectedIndexChange.emit(this.selectedIndex);
     } else {
       this.selectedIndex = index;
