@@ -14,7 +14,6 @@ import '@hcworkspace/teklamep/shared/set-extend';
 export class DataManagerService {
   private systemProperties: Array<SystemProperties>;
   private disciplineList: Set<ListProperty> = new Set<ListProperty>();
-  //private systemTypeList: Set<ListProperty> = new Set<ListProperty>();
 
   constructor() {}
 
@@ -36,7 +35,6 @@ export class DataManagerService {
         { key: element.disciplineKey, name: element.discipline },
         (item1, item2) => item1.name === item2.name
       );
-      //this.systemTypeList.addUnique({ key: element.systemKey, name: element.systemType });
     });
   }
 
@@ -85,13 +83,6 @@ export class DataManagerService {
   get disciplines() {
     return [...this.disciplineList];
   }
-
-  // /**
-  //  * Gets system types
-  //  */
-  // get systemTypes() {
-  //   return [...this.systemTypeList];
-  // }
 
   /**
    * Sends data
