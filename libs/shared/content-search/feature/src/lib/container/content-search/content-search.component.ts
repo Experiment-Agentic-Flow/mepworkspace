@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { take } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
-import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 
@@ -11,18 +12,23 @@ import { ContentSearchConfigurationService } from '../../services/content-search
 })
 export class ContentSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions: ContentSearchOptions;
+  providerSupportsFiltering = false;
   showFilterPanel = false;
 
   constructor(
     private contentSearchFacade: ContentSearchFacade,
     private eventPublisherService: EventPublisherService,
-    private configurationService: ContentSearchConfigurationService
+    private configurationService: ContentSearchConfigurationService,
+    contentProviderFacade: ContentProviderFacade
   ) {
     this.contentSearchOptions = this.configurationService.options;
+
+    contentProviderFacade.selectedContentProvider$.pipe(take(1))
+      .subscribe(p => this.providerSupportsFiltering = p.searchProvider.isFilteringSupported);
   }
 
   ngOnInit() {
-    this.showFilterPanel = this.contentSearchOptions.showFilterPanel;
+    this.showFilterPanel = this.contentSearchOptions.showFilterPanel && this.providerSupportsFiltering;
 
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);

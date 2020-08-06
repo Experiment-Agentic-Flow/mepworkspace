@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { ISearchPanelComponent, ISearchFilterPanelComponent, ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { FilterComponentConfig, ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
+import { ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-access';
 
 /**
