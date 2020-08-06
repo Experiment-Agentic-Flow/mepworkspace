@@ -55,6 +55,13 @@ export class SystemManagerShellComponent implements OnInit {
    */
   onSelectDiscipline(index: number) {
     this.selectedDisciplineIndex = index;
+    this.deleteButtonDisabled = true;
+    this.userInputSystemName = undefined;
+    this.userInputSystemCode = undefined;
+    this.userInputFieldsDisabled = true;
+    this.userInputButtonsVisible = false;
+    this.systemNameCodeListDisabled = false;
+    this.userInputTitleText = 'systemNameCode';
     if (index === this.unselectIndex) {
       this.systemTypeList = [];
       this.onSelectSystemType(this.unselectIndex);
@@ -73,6 +80,13 @@ export class SystemManagerShellComponent implements OnInit {
    */
   onSelectSystemType(index: number) {
     this.selectedSystemTypeIndex = index;
+    this.deleteButtonDisabled = true;
+    this.userInputSystemName = undefined;
+    this.userInputSystemCode = undefined;
+    this.userInputFieldsDisabled = true;
+    this.userInputButtonsVisible = false;
+    this.systemNameCodeListDisabled = false;
+    this.userInputTitleText = 'systemNameCode';
     if (index === this.unselectIndex) {
       this.systemNameCodeList = [];
       this.onSelectSystemNameCode(this.unselectIndex);
@@ -152,10 +166,12 @@ export class SystemManagerShellComponent implements OnInit {
     this.isCancelWarningVisible = false;
     if (confirmation) {
       this.deleteButtonDisabled = true;
-      this.userInputSystemName = '';
-      this.userInputSystemCode = '';
+      this.userInputSystemName = undefined;
+      this.userInputSystemCode = undefined;
       this.userInputFieldsDisabled = true;
       this.userInputButtonsVisible = false;
+      this.systemNameCodeListDisabled = false;
+      this.userInputTitleText = 'systemNameCode';
       this.selectedSystemNameCodeIndex = this.unselectIndex;
     }
   }
