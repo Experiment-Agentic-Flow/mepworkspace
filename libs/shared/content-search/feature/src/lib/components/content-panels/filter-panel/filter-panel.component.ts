@@ -26,7 +26,7 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   }
 
   get contentComponentKey(): ContentPanelComponentKey {
-    return ContentPanelComponentKey.filter;
+    return ContentPanelComponentKey.searchFilter;
   }
 
   ngOnInit() {

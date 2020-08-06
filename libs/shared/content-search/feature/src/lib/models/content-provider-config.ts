@@ -1,5 +1,6 @@
 import { Type } from '@angular/core';
-import { ResultsComponentConfig, ISearchPanelComponent, ISearchFilterPanelComponent, ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { ISearchPanelComponent, ISearchFilterPanelComponent, ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { FilterComponentConfig, ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-access';
 
 /**
@@ -24,6 +25,7 @@ export abstract class ContentProviderConfig {
     }
   } = {
       searchComponent: {},
+      filterComponent: {},
       resultsComponent: {
         componentConfig: undefined
       }

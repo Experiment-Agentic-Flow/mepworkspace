@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentRegistrationService } from './component-registration.service';
-import { SearchBarComponent, ResultsGridComponent } from '@hcworkspace/shared/content-search/ui';
+import { SearchBarComponent, SearchFilterComponent, ResultsGridComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentProviderConfig } from '../models/content-provider-config';
-import { ContentSearchOptions } from '../models/content-search-options';
 import { EventPublisherService } from './event-publisher.service';
 import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
@@ -16,8 +15,7 @@ import { ContentSearchConfigurationService } from './content-search-configuratio
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
   private defaultSelected = false;
-  
-  
+
   /**
    * Options to customize the look and functionality of content search.
    * 
@@ -43,7 +41,7 @@ export class ContentSearchService {
       }
     }
   }
- 
+
   constructor(
     private eventPublisherService: EventPublisherService,
     private contentProviderFacade: ContentProviderFacade,
@@ -55,7 +53,6 @@ export class ContentSearchService {
    * Register search providers that should be available to content search to perform searches against.
    **/
   addContentProvider(providerConfig: ContentProviderConfig): void {
-
     this.configurationService.validateProviderConfig(providerConfig);
 
     const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.searchProvider);
@@ -68,8 +65,8 @@ export class ContentSearchService {
 
     this.componentRegistrationService.registerComponent(
       providerId,
-      ContentPanelComponentKey.filter,
-      providerConfig.components.searchComponent.componentOverride || SearchBarComponent
+      ContentPanelComponentKey.searchFilter,
+      providerConfig.components.filterComponent.componentOverride || SearchFilterComponent
     );
 
     this.componentRegistrationService.registerComponent(

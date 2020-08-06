@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
@@ -12,17 +11,19 @@ import { ContentSearchConfigurationService } from '../../services/content-search
 })
 export class ContentSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions: ContentSearchOptions;
+  showFilterPanel = false;
 
   constructor(
-    private contentSearchService: ContentSearchService,
     private contentSearchFacade: ContentSearchFacade,
     private eventPublisherService: EventPublisherService,
     private configurationService: ContentSearchConfigurationService
   ) {
-    this.contentSearchOptions = this.contentSearchService.options;
+    this.contentSearchOptions = this.configurationService.options;
   }
 
   ngOnInit() {
+    this.showFilterPanel = this.contentSearchOptions.showFilterPanel;
+
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }

@@ -13,7 +13,7 @@
   </div>
 
   <div id="main-container">
-    <div id="search-filter-panel">
+    <div id="search-filter-panel" *ngIf="showFilterPanel">
       <mep-content-search-filter-panel></mep-content-search-filter-panel>
     </div>
     <div id="search-results-panel">
