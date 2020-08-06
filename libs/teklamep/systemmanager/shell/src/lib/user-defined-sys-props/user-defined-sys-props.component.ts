@@ -29,6 +29,7 @@ export class UserDefinedSysPropsComponent implements OnInit {
   @Input() set systemName(value: string) {
     this._systemName = value;
     this.currentSystemName = value;
+    this.areValuesChanged = false;
   }
   get systemName(): string {
     return this._systemName;
