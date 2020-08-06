@@ -781,7 +781,7 @@ describe('PicklistsEffects', () => {
 
       actions$.next(new PicklistsActions.ItemCustomSize(customSizeData));
 
-      expect(emits[0]).toEqual(new PicklistsActions.CustomSizeAdded(['1/4'], '2'));
+      expect(emits[0]).toEqual(new PicklistsActions.CustomSizeAdded(['1/4'], '2', '1/4'));
     });
 
     it('should dispatch a failure action when there is an error while create custom size for selected takeoff', () => {

@@ -68,7 +68,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       component.pageSize = provider.searchProvider.pageSize;
       component.paginationMode = provider.searchProvider.paginationMode;
     });
-  };
+  }
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
     component.pageChanged

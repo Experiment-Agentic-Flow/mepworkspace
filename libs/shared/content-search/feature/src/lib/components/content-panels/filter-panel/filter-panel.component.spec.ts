@@ -48,7 +48,7 @@ describe('FilterPanelComponent', () => {
     const contentProviderService = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
     contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' });
     const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(EMPTY);
+    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(<any>{}));
 
     component.ngOnInit();
 
