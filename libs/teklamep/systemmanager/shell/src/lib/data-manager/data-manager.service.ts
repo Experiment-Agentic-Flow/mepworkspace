@@ -7,37 +7,59 @@ import * as List from './list.json';
 import { SystemProperties, ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { __core_private_testing_placeholder__ } from '@angular/core/testing';
 import '@hcworkspace/teklamep/shared/set-extend';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DataManagerService {
+  private readonly emptyString = '';
   private systemProperties: Array<SystemProperties>;
   private disciplineList: Set<ListProperty> = new Set<ListProperty>();
   private systemTypeList: Set<ListProperty> = new Set<ListProperty>();
 
-  constructor() {}
+  constructor(private errorHandlerService: ErrorHandlerService) {}
 
   /**
    * Retrives data from an outside source
    */
   public getData() {
-    const dataString = JSON.stringify(List);
-    this.systemProperties = JSON.parse(dataString);
-    this.mapData();
+    try {
+      const dataString = JSON.stringify(List);
+      this.systemProperties = JSON.parse(dataString);
+      this.mapData();
+    } catch (ex) {
+      this.errorHandlerService.handleError(ex);
+    }
   }
 
   /**
    * Initializes data and populates the lists
    */
   private mapData() {
-    this.systemProperties.forEach((element: SystemProperties) => {
-      this.disciplineList.addUnique<ListProperty>(
-        { key: element.disciplineKey, name: element.discipline },
-        (item1, item2) => item1.name === item2.name
-      );
-      this.systemTypeList.addUnique({ key: element.systemKey, name: element.systemType });
-    });
+    try {
+      if (!this.systemProperties || this.systemProperties.length === 0) {
+        throw new Error(this.emptyString);
+      }
+
+      // systemPropertiesArray will be used for validate properteis
+      const systemPropertiesArray = Object.keys(new SystemProperties());
+      this.systemProperties.forEach((element: SystemProperties) => {
+        systemPropertiesArray.forEach(prop => {
+          if (!element[prop]) {
+            throw new Error(this.emptyString);
+          }
+        });
+
+        this.disciplineList.addUnique<ListProperty>(
+          { key: element.disciplineKey, name: element.discipline },
+          (item1, item2) => item1.name === item2.name
+        );
+        this.systemTypeList.addUnique({ key: element.systemKey, name: element.systemType });
+      });
+    } catch (ex) {
+      this.errorHandlerService.handleError(ex);
+    }
   }
 
   /**

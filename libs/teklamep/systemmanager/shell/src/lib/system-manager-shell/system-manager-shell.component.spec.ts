@@ -10,6 +10,7 @@ import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shar
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
+import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 
 describe('SystemManagerShellComponent', () => {
   let component: SystemManagerShellComponent;
@@ -21,7 +22,8 @@ describe('SystemManagerShellComponent', () => {
         TeklamepSharedButtonModule,
         TeklamepSharedSingleOptionListModule,
         FormsModule,
-        TeklamepSharedWarningMessageBoxModule
+        TeklamepSharedWarningMessageBoxModule,
+        TeklamepSharedErrorModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent]
     }).compileComponents();
