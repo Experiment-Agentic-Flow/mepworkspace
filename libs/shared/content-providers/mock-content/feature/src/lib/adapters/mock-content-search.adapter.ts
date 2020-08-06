@@ -9,6 +9,9 @@ import { ContentSearchProvider, SearchParams } from '@hcworkspace/shared/content
 export class MockContentSearchAdapter implements ContentSearchProvider {
   paginationMode: 'client'| 'server' = 'client';
   pageSize = 10;
+
+  isFilteringSupported = false;
+
   constructor(private mockContentService: MockContentService) { }
   
   runSearchQuery(searchParams: SearchParams): Observable<any[]> {

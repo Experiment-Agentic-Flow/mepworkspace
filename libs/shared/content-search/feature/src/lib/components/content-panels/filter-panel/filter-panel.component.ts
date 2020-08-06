@@ -4,7 +4,7 @@ import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
@@ -19,7 +19,6 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
-    private contentSearchFacade: ContentSearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
