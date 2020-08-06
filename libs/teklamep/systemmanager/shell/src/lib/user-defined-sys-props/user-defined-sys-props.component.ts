@@ -14,9 +14,9 @@ export class UserDefinedSysPropsComponent implements OnInit {
   @Input() titleText: string;
   @Input() buttonsRemoved = true;
   @Input() inputFieldsDisabled = false;
+  @Input() deleteButtonDisabled = true;
 
-  @Output() systemNameChange = new EventEmitter<string>();
-  @Output() systemCodeChange = new EventEmitter<string>();
+  @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
   @Output() cancelChanges: EventEmitter<any> = new EventEmitter();
 
@@ -60,8 +60,10 @@ export class UserDefinedSysPropsComponent implements OnInit {
     this.currentSystemName = name;
     this.currentSystemCode = code;
     this.areValuesChanged = true;
+    this.deleteButtonDisabledChange.emit(true);
     if (this.systemName === this.currentSystemName && this.systemCode === this.currentSystemCode) {
       this.areValuesChanged = false;
+      this.deleteButtonDisabledChange.emit(false);
     }
   }
 }

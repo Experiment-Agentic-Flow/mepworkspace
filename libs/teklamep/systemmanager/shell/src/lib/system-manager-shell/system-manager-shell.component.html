@@ -35,6 +35,7 @@
         [titleText]="t(userInputTitleText)"
         [(systemName)]="userInputSystemName"
         [(systemCode)]="userInputSystemCode"
+        [(deleteButtonDisabled)]="deleteButtonOnEditDisabled"
         (saveChanges)="saveUserChanges($event)"
         (cancelChanges)="cancelUserChanges()"
       ></hcworkspace-user-defined-sys-props>
@@ -50,7 +51,7 @@
       <hcworkspace-button
         [label]="t('delete')"
         [isPrimary]="false"
-        [isDisabled]="deleteButtonDisabled"
+        [isDisabled]="deleteButtonDisabled || deleteButtonOnEditDisabled"
         (click)="deleteButtonClicked()"
       ></hcworkspace-button>
     </div>

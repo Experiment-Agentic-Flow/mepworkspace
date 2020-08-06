@@ -25,6 +25,7 @@ export class SystemManagerShellComponent implements OnInit {
   selectedSystemNameCodeIndex = this.unselectIndex;
   newButtonDisabled = true;
   deleteButtonDisabled = true;
+  deleteButtonOnEditDisabled = false;
   userInputButtonsVisible = false;
   userInputFieldsDisabled = true;
   userInputTitleText = 'systemNameCode';
@@ -150,8 +151,12 @@ export class SystemManagerShellComponent implements OnInit {
   cancelWarningConfirmation(confirmation: boolean) {
     this.isCancelWarningVisible = false;
     if (confirmation) {
-      this.userInputSystemName = this.systemNameCodeList[this.selectedSystemNameCodeIndex].name;
-      this.userInputSystemCode = this.systemNameCodeList[this.selectedSystemNameCodeIndex].code;
+      this.deleteButtonDisabled = true;
+      this.userInputSystemName = '';
+      this.userInputSystemCode = '';
+      this.userInputFieldsDisabled = true;
+      this.userInputButtonsVisible = false;
+      this.selectedSystemNameCodeIndex = this.unselectIndex;
     }
   }
 
