@@ -18,7 +18,7 @@ export class UserDefinedSysPropsComponent implements OnInit {
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
-  @Output() cancelChanges: EventEmitter<any> = new EventEmitter();
+  @Output() cancelChanges = new EventEmitter<boolean>();
 
   areValuesChanged = false;
   currentSystemCode = this.systemCode;
@@ -54,7 +54,7 @@ export class UserDefinedSysPropsComponent implements OnInit {
   }
 
   cancel() {
-    this.cancelChanges.emit();
+    this.cancelChanges.emit(this.areValuesChanged);
   }
 
   inputChanged(name: any, code: any) {

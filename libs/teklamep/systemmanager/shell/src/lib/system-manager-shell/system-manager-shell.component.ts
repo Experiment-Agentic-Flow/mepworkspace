@@ -227,7 +227,17 @@ export class SystemManagerShellComponent implements OnInit {
     }
   }
 
-  cancelUserChanges() {
-    this.isCancelWarningVisible = true;
+  cancelUserChanges(areChanges: boolean) {
+    if (areChanges) {
+      this.isCancelWarningVisible = true;
+    } else {
+      this.userInputSystemName = undefined;
+      this.userInputSystemCode = undefined;
+      this.userInputFieldsDisabled = true;
+      this.userInputButtonsVisible = false;
+      this.systemNameCodeListDisabled = false;
+      this.userInputTitleText = 'systemNameCode';
+      this.selectedSystemNameCodeIndex = this.unselectIndex;
+    }
   }
 }

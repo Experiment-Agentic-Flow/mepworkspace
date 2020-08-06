@@ -37,12 +37,7 @@
         class="save-button"
         [isDisabled]="!userForm.form.valid || !areValuesChanged"
       ></hcworkspace-button>
-      <hcworkspace-button
-        [label]="t('cancel')"
-        [isPrimary]="false"
-        [isDisabled]="!userForm.form.valid || !areValuesChanged"
-        (click)="cancel()"
-      ></hcworkspace-button>
+      <hcworkspace-button [label]="t('cancel')" [isPrimary]="false" (click)="cancel()"></hcworkspace-button>
     </div>
   </form>
 </ng-container>
