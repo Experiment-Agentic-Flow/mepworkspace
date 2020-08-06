@@ -10,6 +10,7 @@ import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchOptions } from '../../models/content-search-options';
+import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -30,6 +31,11 @@ describe('ContentSearchComponent', () => {
       completeEventStreams() {}
     }
 
+    const configurationServiceStub = {
+      resetContentSearchOptions() {}, 
+      validateProviderConfig() { } 
+    }
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [
@@ -41,7 +47,8 @@ describe('ContentSearchComponent', () => {
       providers: [
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }, 
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-        { provide: EventPublisherService, useFactory: () => eventPublisherServiceStub }
+        { provide: EventPublisherService, useFactory: () => eventPublisherServiceStub },
+        { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
       ]
     }).compileComponents();
   }));
@@ -143,6 +150,18 @@ describe('ContentSearchComponent', () => {
     // Assert
     expect(contentSearchFacade.updateSearchTerm).not.toHaveBeenCalled();
   });
+
+  it('should ensure that the search options are reset to default when the component is destroyed', () => {
+    const configService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    configService.resetContentSearchOptions = jasmine.createSpy('resetContentSearchOptions');
+    fixture = TestBed.createComponent(ContentSearchComponent);
+    
+    // Act
+    fixture.destroy();
+    
+    // Assert
+    expect(configService.resetContentSearchOptions).toHaveBeenCalled();
+  })
 
   describe('Event Publishing', () => {
     it('should publish an event reporting the search result item that was selected to be added', () => {
