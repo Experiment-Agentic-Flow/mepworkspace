@@ -9,7 +9,7 @@ export class ContentSearchConfigurationService {
   public get options() {
     return this.contentSearchOptions;
   }
-  
+
   constructor() {
     this.contentSearchOptions = new ContentSearchOptions();
   }
@@ -24,12 +24,15 @@ export class ContentSearchConfigurationService {
     if (providerConfig.searchProvider.paginationMode === 'server' && !providerConfig.searchProvider.runPagedSearchQuery) {
       throw new Error('Invalid provider configuration. A paged provider must be specified');
     }
+    if (this.contentSearchOptions.showFilterPanel && !providerConfig.components.filterComponent) {
+      throw new Error('Filter option is true, but filtering is not supported by provider');
+    }
   }
 
   /**
    * Resets content search options to their defaults. 
    * 
-   * This will happen automatically when the component is detsroyed.
+   * This will happen automatically when the component is destroyed.
   */
   resetContentSearchOptions() {
     this.contentSearchOptions = new ContentSearchOptions();

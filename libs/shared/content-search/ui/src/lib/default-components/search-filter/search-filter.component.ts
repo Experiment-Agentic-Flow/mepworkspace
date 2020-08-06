@@ -7,7 +7,6 @@ import { ISearchFilterPanelComponent } from '../../interfaces/filter-panel-compo
   styleUrls: ['./search-filter.component.scss']
 })
 export class SearchFilterComponent implements ISearchFilterPanelComponent {
-
   clearFilter: EventEmitter<void> = new EventEmitter();
 
   constructor() { }
