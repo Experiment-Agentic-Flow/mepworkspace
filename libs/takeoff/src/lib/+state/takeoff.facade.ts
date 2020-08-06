@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeoffQuery } from './takeoff.selectors';
 import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff,
-   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem } from './takeoff.actions';
+   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, UpdateNewRunSize } from './takeoff.actions';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
@@ -30,7 +30,7 @@ export class TakeoffFacade {
   newRun$ = this.store.select(takeoffQuery.getNewRun);
   runValid$ = this.store.select(takeoffQuery.getRunValid);
   uniqueLuckinsTakeoffItems$ = this.store.select(takeoffQuery.getLuckinsTakeoffItems);
-
+  customSizeCreated$=this.store.select(takeoffQuery.getCustomSizeCreated);
 
   constructor(private store: Store<{ takeoff: TakeoffState }>, private dateUtilsService: DateutilsService) { }
 
@@ -80,6 +80,9 @@ export class TakeoffFacade {
     this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
   }
 
+  updateNewRunSize(newCustomSize: string) {
+    this.store.dispatch(new UpdateNewRunSize(newCustomSize));
+  }
 
   roundTo(n, digits) {
     let negative = false;
