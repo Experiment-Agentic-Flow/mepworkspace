@@ -83,7 +83,8 @@ export class CloseoutRentalEquipmentPage {
   equipmentInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
-
+  addRentalEquipmentButton = browser.element(by.id('btnAddEquipment'));
+  generalExpensesButton = browser.element(by.id('btnNext'));
 
   async getEquipmentInitialCost(): Promise<string> {
     return await this.equipmentInitialCost.getText();
@@ -101,4 +102,21 @@ export class CloseoutRentalEquipmentPage {
     const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
     return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
   }
+
+  async isAddRentalEquipmentButtonDisplayed(): Promise<boolean> {
+    return this.addRentalEquipmentButton.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    });
+  }
+
+  async isGeneralExpensesButtonDisplayed(): Promise<boolean> {
+    return this.generalExpensesButton.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    });
+  }
+
 }; 

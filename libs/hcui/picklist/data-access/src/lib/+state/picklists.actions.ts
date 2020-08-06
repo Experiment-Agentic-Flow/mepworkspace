@@ -76,7 +76,7 @@ export class PicklistsLoadedForTenant implements Action {
 
 export class PicklistsLoadErrorForTenant implements Action {
   readonly type = PicklistsActionTypes.PicklistsLoadErrorForTenant;
-  constructor(public payload: PickListSetupViewModel[]) { }
+  constructor(public payload: any) { }
 }
 //End Load Picklists for Tenant
 
