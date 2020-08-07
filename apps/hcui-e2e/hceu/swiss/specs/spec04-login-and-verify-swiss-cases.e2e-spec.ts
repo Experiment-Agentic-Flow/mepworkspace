@@ -1,5 +1,5 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
-import { createNewEstimate, deleteEstimate, openDuplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
@@ -17,6 +17,7 @@ import { openSwissSearchWindow, addSystemAndNavigateToTakeOff } from "../../../s
 import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
+import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
@@ -31,6 +32,7 @@ describe('Verify Swiss Login', () => {
   const groupingDropDownList = new GroupingDropDownList();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
+  const estimatesPage = new EstimatesPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
   
@@ -137,7 +139,7 @@ describe('Verify Swiss Login', () => {
   });
 
   it('Test 011 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
-    await openDuplicateEstimate(estimateName);
+    await estimatesPage.openDuplicateEstimatePopUp(estimateName);
     expect(await duplicateEstimatePopUpPage.isScheduleItemsBoxDisplayed()).toBe(false);
     expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isCloseoutBoxDisplayed()).toBe(true);
