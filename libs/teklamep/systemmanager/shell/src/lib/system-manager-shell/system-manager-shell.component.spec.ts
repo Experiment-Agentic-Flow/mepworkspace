@@ -15,8 +15,15 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
 describe('SystemManagerShellComponent', () => {
-  const disciplineListMock = [{ name: 'testDiscipline1' }, { name: 'testDiscipline2' }];
-  const systemTypeListMock = [{ name: 'testSystemType1' }, { name: 'testSystemType2' }];
+  const unselectIndex = -1;
+  const disciplineListMock = [
+    { name: 'testDiscipline1', key: 'testDisciplineKey1' },
+    { name: 'testDiscipline2', key: 'testDisciplineKey2' }
+  ];
+  const systemTypeListMock = [
+    { name: 'testSystemType1', key: 'testSystemTypeKey1' },
+    { name: 'testSystemType2', key: 'testSystemTypeKey2' }
+  ];
   const systemNameCodeMock = [
     { name: 'testSystemName1', code: 'testSystemCode1' },
     { name: 'testSystemName2', code: 'testSystemCode2' }
@@ -69,118 +76,315 @@ describe('SystemManagerShellComponent', () => {
     expect((component as any).populateLists).toHaveBeenCalledTimes(1);
   });
 
-  it('test populate lists', () => {
+  it('Populate lists', () => {
     spyOn((component as any).dataManager, 'getData');
     spyOnProperty((component as any).dataManager, 'disciplines', 'get').and.returnValue(disciplineListMock);
-    spyOnProperty((component as any).dataManager, 'systemTypes', 'get').and.returnValue(systemTypeListMock);
     (component as any).populateLists();
 
     expect((component as any).dataManager.getData).toHaveBeenCalledTimes(1);
     expect(component.disciplineList).toEqual(disciplineListMock);
-    expect(component.systemTypeList).toEqual(systemTypeListMock);
   });
 
-  it('should change the isWarningVisible to false', () => {
-    (component as any).isWarningVisible = true;
-
-    component.deleteWarningConfirmation(true);
-
-    expect((component as any).isWarningVisible).toBeFalsy();
-  });
-
-  it('should filter the system types and deselect if they are any left', () => {
-    const testIndex = 1;
-    spyOn((component as any).dataManager, 'filterSystemTypes').and.returnValue(systemTypeListMock);
-
-    component.onSelectDiscipline(testIndex);
-
-    expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(1);
-    expect(component.selectedDisciplineIndex).toEqual(testIndex);
-    expect(component.selectedSystemTypeIndex).toEqual((component as any).unselectIndex);
-    expect(component.systemTypeList).toEqual(systemTypeListMock);
-    expect(component.systemNameCodeList).toEqual([]);
-  });
-
-  it('should deselect the discipline and repopulate the system types list', () => {
-    const testIndex = (component as any).unselectIndex;
-
-    spyOn(component, 'onSelectSystemType');
-
-    spyOnProperty((component as any).dataManager, 'systemTypes', 'get').and.returnValue(systemTypeListMock);
-    component.onSelectDiscipline(testIndex);
-
-    expect(component.systemTypeList).toEqual(systemTypeListMock);
-    expect(component.onSelectSystemType).toHaveBeenCalledWith(testIndex);
-    expect(component.selectedDisciplineIndex).toEqual(testIndex);
-    expect(component.selectedSystemTypeIndex).toEqual(testIndex);
-  });
-
-  it('should populate the system nameCode list and deselect if they are any left', () => {
-    const testIndex = 1;
-    spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(systemNameCodeMock);
-    spyOn(component as any, 'preselectDiscipline');
-
-    component.onSelectSystemType(testIndex);
-
-    expect((component as any).preselectDiscipline).toHaveBeenCalledTimes(1);
-    expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
-    expect(component.selectedSystemTypeIndex).toEqual(testIndex);
-    expect(component.selectedSystemNameCodeIndex).toEqual((component as any).unselectIndex);
-    expect(component.systemNameCodeList).toEqual(systemNameCodeMock);
-  });
-
-  it('should deselect the system type and empty the system nameCode list', () => {
-    const testIndex = (component as any).unselectIndex;
-
-    spyOn(component, 'onSelectSystemNameCode');
-
-    component.onSelectSystemType(testIndex);
-
-    expect(component.onSelectSystemNameCode).toHaveBeenCalledWith(testIndex);
-    expect(component.selectedSystemTypeIndex).toEqual(testIndex);
-    expect(component.selectedSystemNameCodeIndex).toEqual(testIndex);
-    expect(component.systemNameCodeList).toEqual([]);
-  });
-
-  it('should select the system nameCode', () => {
-    const testIndex = 1;
-
-    component.onSelectSystemNameCode(testIndex);
-
-    expect(component.selectedSystemNameCodeIndex).toEqual(testIndex);
-  });
-
-  it('should not preselect a discipline', () => {
-    const testSystemKey = 'test';
-    const testDisciplineKey = 'test2';
-    component.selectedDisciplineIndex = 0;
-    component.disciplineList = [{ name: 'testDiscipline', key: testDisciplineKey }];
-    spyOn((component as any).dataManager, 'getDisciplineKeyOfSystemType').and.returnValue(testDisciplineKey);
+  it('onSelectDiscipline - select a discipline', () => {
+    const testIndex = 0;
+    spyOn(component as any, 'setUserInputs');
+    spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
     spyOn((component as any).dataManager, 'filterSystemTypes');
 
-    (component as any).preselectDiscipline(testSystemKey);
+    component.disciplineList = disciplineListMock;
+    component.onSelectDiscipline(testIndex);
 
-    expect((component as any).dataManager.getDisciplineKeyOfSystemType).toHaveBeenCalledWith(testSystemKey);
-    expect(component.selectedDisciplineIndex).toEqual(0);
-    expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(0);
+    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
+    expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledWith(true, false);
+    expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledWith(disciplineListMock[0].key);
+    expect(component.selectedDisciplineIndex).toEqual(testIndex);
+    expect(component.newButtonDisabled).toEqual(true);
+    expect(component.userInputTitleText).toEqual('systemNameCode');
+    expect(component.selectedSystemTypeIndex).toEqual(unselectIndex);
+    expect(component.systemNameCodeList).toEqual([]);
   });
 
-  it('should preselect a discipline', () => {
-    const testSystemKey = 'test22';
-    const testDisciplines = [{ key: 'test1', name: 'testDiscipline' }, { key: 'test2', name: 'testDiscipline2' }];
-    const testSystemTypes = [{ key: 'test22', name: 'testSystemType' }, { key: 'test22', name: 'testSystemType2' }];
-    component.disciplineList = testDisciplines;
-    component.selectedDisciplineIndex = 1;
-    spyOn((component as any).dataManager, 'getDisciplineKeyOfSystemType').and.returnValue(testDisciplines[0].key);
-    spyOn((component as any).dataManager, 'filterSystemTypes').and.returnValue(testSystemTypes);
+  it('onSelectDiscipline - deselect a discipline', () => {
+    const testIndex = unselectIndex;
+    spyOn(component as any, 'setUserInputs');
+    spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
+    spyOn((component as any).dataManager, 'filterSystemTypes');
+    spyOn(component as any, 'onSelectSystemType').and.callFake(() => {});
 
-    (component as any).preselectDiscipline(testSystemKey);
+    component.disciplineList = disciplineListMock;
+    component.onSelectDiscipline(testIndex);
 
-    expect((component as any).dataManager.getDisciplineKeyOfSystemType).toHaveBeenCalledWith(testSystemKey);
-    expect(component.selectedDisciplineIndex).toEqual(0);
-    expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(1);
-    expect(component.systemTypeList).toEqual(testSystemTypes);
-    expect(component.selectedSystemTypeIndex).toEqual(0);
+    expect((component as any).onSelectSystemType).toHaveBeenCalledWith(unselectIndex);
+    expect((component as any).setUserInputs).toHaveBeenCalledTimes(0);
+    expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledTimes(0);
+    expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(0);
+    expect(component.selectedDisciplineIndex).toEqual(testIndex);
+  });
+
+  using
+    .cases([[], false], [systemNameCodeMock, false], [[{ name: 'testSystemName1', code: 'testSystemCode1' }], true])
+    .it('onSelectSystemType - select a system type', (expectedSystemNameCodeList, expectedDeleteButonOnEdit) => {
+      const testIndex = 0;
+      spyOn(component as any, 'setUserInputs');
+      spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
+      spyOn(component as any, 'resetInputsTitleAndNameCodeIndex');
+      spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
+
+      component.systemTypeList = systemTypeListMock;
+      component.onSelectSystemType(testIndex);
+
+      expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
+      expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledWith(true, false);
+      expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('systemNameCode');
+      expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledWith(systemTypeListMock[0].key);
+      expect(component.newButtonDisabled).toEqual(false);
+      expect(component.selectedSystemTypeIndex).toEqual(testIndex);
+      expect(component.userInputTitleText).toEqual('systemNameCode');
+      expect(component.systemNameCodeList).toEqual(expectedSystemNameCodeList);
+      expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButonOnEdit);
+    });
+
+  it('onSelectSystemType - deselect a system type', () => {
+    const testIndex = unselectIndex;
+    spyOn(component as any, 'setUserInputs');
+    spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
+    spyOn(component as any, 'resetInputsTitleAndNameCodeIndex');
+    spyOn((component as any).dataManager, 'filterSystemNameCodes');
+
+    component.systemTypeList = systemTypeListMock;
+    component.onSelectSystemType(testIndex);
+
+    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
+    expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledWith(true, false);
+    expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('systemNameCode');
+    expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(0);
+    expect(component.newButtonDisabled).toEqual(true);
+    expect(component.systemNameCodeList).toEqual([]);
+    expect(component.userInputTitleText).toEqual('systemNameCode');
+    expect(component.selectedSystemTypeIndex).toEqual(testIndex);
+    expect(component.selectedSystemNameCodeIndex).toEqual(unselectIndex);
+  });
+
+  using
+    .cases([systemNameCodeMock, false], [[{ name: 'testSystemName1', code: 'testSystemCode1' }], true])
+    .it(
+      'onSelectSystemNameCode - select a system nameCode',
+      (expectedSystemNameCodeList, expectedDeleteButtonValue) => {
+        const testIndex = 0;
+        spyOn(component as any, 'setUserInputs');
+        spyOn(component as any, 'setDisabledStateOnDeleteButtons');
+
+        component.systemNameCodeList = expectedSystemNameCodeList;
+        component.onSelectSystemNameCode(testIndex);
+
+        expect((component as any).setUserInputs).toHaveBeenCalledWith(
+          systemNameCodeMock[testIndex].name,
+          systemNameCodeMock[testIndex].code,
+          false,
+          true
+        );
+        expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(
+          false,
+          expectedDeleteButtonValue
+        );
+        expect(component.userInputTitleText).toEqual('editSystemNameCode');
+        expect(component.selectedSystemNameCodeIndex).toEqual(testIndex);
+      }
+    );
+
+  it('onSelectSystemNameCode - deselect a system nameCode', () => {
+    const testIndex = unselectIndex;
+    spyOn(component as any, 'setUserInputs');
+    spyOn(component as any, 'setDisabledStateOnDeleteButtons');
+
+    component.systemNameCodeList = systemNameCodeMock;
+    component.onSelectSystemNameCode(testIndex);
+
+    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
+    expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledTimes(0);
+    expect(component.deleteButtonDisabled).toEqual(true);
+    expect(component.userInputTitleText).toEqual('systemNameCode');
+    expect(component.selectedSystemNameCodeIndex).toEqual(testIndex);
+  });
+
+  it('deleteWarningConfirmation - confirmation is false', () => {
+    spyOn((component as any).dataManager, 'deleteSystemProperty');
+
+    component.isDeleteWarningVisible = true;
+    component.deleteWarningConfirmation(false);
+
+    expect(component.isDeleteWarningVisible).toEqual(false);
+    expect((component as any).dataManager.deleteSystemProperty).toHaveBeenCalledTimes(0);
+  });
+
+  using
+    .cases([[], false], [systemNameCodeMock, false], [[{ name: 'testSystemName1', code: 'testSystemCode1' }], true])
+    .it('deleteWarningConfirmation - confirmation is true', (expectedSystemNameCodeList, expectedDeleteButonOnEdit) => {
+      spyOn((component as any).dataManager, 'deleteSystemProperty');
+      spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
+      spyOn(component as any, 'onSelectSystemNameCode');
+
+      component.systemNameCodeList = systemNameCodeMock;
+      component.systemTypeList = systemTypeListMock;
+      component.disciplineList = disciplineListMock;
+      component.selectedSystemTypeIndex = 0;
+      component.selectedSystemNameCodeIndex = 0;
+      component.selectedDisciplineIndex = 0;
+      component.isDeleteWarningVisible = true;
+
+      component.deleteWarningConfirmation(true);
+
+      expect(component.isDeleteWarningVisible).toEqual(false);
+      expect((component as any).dataManager.deleteSystemProperty).toHaveBeenCalledTimes(1);
+      expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
+      expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
+      expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButonOnEdit);
+    });
+
+  using
+    .cases([false, 0, true], [true, 1, false])
+    .it('cancelWarningConfirmation', (confirmation, expectedCallTimes, expectedSystemNameCodeListDisabled) => {
+      spyOn(component as any, 'setUserInputs');
+      spyOn(component as any, 'setDisabledStateOnDeleteButtons');
+      spyOn(component as any, 'resetInputsTitleAndNameCodeIndex');
+
+      component.systemNameCodeListDisabled = true;
+
+      component.cancelWarningConfirmation(confirmation);
+
+      expect((component as any).setUserInputs).toHaveBeenCalledTimes(expectedCallTimes);
+      expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledTimes(expectedCallTimes);
+      expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledTimes(expectedCallTimes);
+      expect(component.systemNameCodeListDisabled).toEqual(expectedSystemNameCodeListDisabled);
+    });
+
+  it('newButtonClicked', () => {
+    spyOn(component as any, 'setUserInputs');
+    spyOn(component as any, 'disableDeleteButtonAndNameCodeList');
+    spyOn(component as any, 'resetInputsTitleAndNameCodeIndex').and.callThrough();
+
+    component.newButtonClicked();
+
+    expect((component as any).setUserInputs).toHaveBeenCalledWith('', '', false, true);
+    expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledTimes(1);
+    expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('newSystemNameCode');
+    expect(component.userInputTitleText).toEqual('newSystemNameCode');
+  });
+
+  it('deleteButtonClicked', () => {
+    component.systemNameCodeList = systemNameCodeMock;
+    component.selectedSystemNameCodeIndex = 0;
+    component.isDeleteWarningVisible = false;
+
+    component.deleteButtonClicked();
+
+    expect(component.itemToDelete).toEqual(systemNameCodeMock[0].name);
+    expect(component.isDeleteWarningVisible).toEqual(true);
+  });
+
+  it('saveUserChanges - in New mode', () => {
+    const mockListProperty = {
+      name: 'testListPropertyName',
+      code: 'testListPropertyCode'
+    };
+
+    spyOn(component as any, 'setUserInputs');
+    spyOn(component as any, 'onSelectSystemNameCode');
+    spyOn(component as any, 'setDisabledStateOnDeleteButtons');
+    spyOn((component as any).dataManager, 'createSystemProperty');
+    spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(systemNameCodeMock);
+
+    component.systemNameCodeList = systemNameCodeMock;
+    component.systemTypeList = systemTypeListMock;
+    component.disciplineList = disciplineListMock;
+    component.selectedSystemTypeIndex = 0;
+    component.selectedSystemNameCodeIndex = 0;
+    component.selectedDisciplineIndex = 0;
+    component.systemNameCodeListDisabled = true;
+    component.selectedSystemNameCodeIndex = unselectIndex;
+
+    component.saveUserChanges(mockListProperty);
+
+    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
+    expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(false, false);
+    expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(component.systemNameCodeList.length - 1);
+    expect((component as any).dataManager.createSystemProperty).toHaveBeenCalledWith(
+      mockListProperty,
+      systemTypeListMock[0].key,
+      disciplineListMock[0].key
+    );
+    expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
+    expect(component.systemNameCodeListDisabled).toEqual(false);
+  });
+
+  using
+    .cases([systemNameCodeMock, false], [[{ name: 'testSystemName1', code: 'testSystemCode1' }], true])
+    .it('saveUserChanges - in Edit mode', (expectedSystemNameCodeList, expectedDeleteButtonOnEditValue) => {
+      const mockListProperty = {
+        name: 'testListPropertyName',
+        code: 'testListPropertyCode'
+      };
+
+      spyOn(component as any, 'setDisabledStateOnDeleteButtons');
+      spyOn((component as any).dataManager, 'updateSystemProperty');
+      spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
+
+      component.systemNameCodeList = expectedSystemNameCodeList;
+      component.systemTypeList = systemTypeListMock;
+      component.disciplineList = disciplineListMock;
+      component.selectedSystemTypeIndex = 0;
+      component.selectedSystemNameCodeIndex = 0;
+      component.selectedDisciplineIndex = 0;
+      component.systemNameCodeListDisabled = true;
+      component.selectedSystemNameCodeIndex = 0;
+
+      component.saveUserChanges(mockListProperty);
+
+      expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(false, false);
+      expect((component as any).dataManager.updateSystemProperty).toHaveBeenCalledWith(
+        expectedSystemNameCodeList[0],
+        mockListProperty,
+        systemTypeListMock[0].key,
+        disciplineListMock[0].key
+      );
+      expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
+      expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButtonOnEditValue);
+    });
+
+  it('saveUserChanges - undefined listProperty', () => {
+    const mockListProperty = undefined;
+
+    spyOn(component as any, 'setDisabledStateOnDeleteButtons');
+
+    component.saveUserChanges(mockListProperty);
+
+    expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledTimes(0);
+  });
+
+  it('cancelUserChanges - areChanges is true', () => {
+    const areChanges = true;
+
+    component.isCancelWarningVisible = false;
+    component.cancelUserChanges(areChanges);
+
+    expect(component.isCancelWarningVisible).toEqual(true);
+  });
+
+  it('cancelUserChanges - areChanges is false', () => {
+    const areChanges = false;
+
+    spyOn(component as any, 'setUserInputs');
+    spyOn(component as any, 'setDisabledStateOnDeleteButtons');
+    spyOn(component as any, 'resetInputsTitleAndNameCodeIndex').and.callThrough();
+
+    component.systemNameCodeListDisabled = true;
+    component.cancelUserChanges(areChanges);
+
+    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
+    expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(true, true);
+    expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('systemNameCode');
+    expect(component.userInputTitleText).toEqual('systemNameCode');
+    expect(component.systemNameCodeListDisabled).toEqual(false);
   });
 
   using
@@ -196,6 +400,17 @@ describe('SystemManagerShellComponent', () => {
       expect(component.userInputFieldsDisabled).toEqual(fieldsDisabled);
       expect(component.userInputButtonsVisible).toEqual(buttonsVisible);
     });
+
+  it('test set user inputs default values', () => {
+    const testSystemName = 'testSystemName';
+    const testSystemCode = 'testSystemCode';
+
+    (component as any).setUserInputs(testSystemName, testSystemCode);
+    expect(component.userInputSystemName).toEqual(testSystemName);
+    expect(component.userInputSystemCode).toEqual(testSystemCode);
+    expect(component.userInputFieldsDisabled).toEqual(true);
+    expect(component.userInputButtonsVisible).toEqual(false);
+  });
 
   using
     .cases([false, false], [false, true], [true, false], [true, true])
@@ -214,6 +429,13 @@ describe('SystemManagerShellComponent', () => {
       expect(component.deleteButtonDisabled).toEqual(disableDelete);
       expect(component.systemNameCodeListDisabled).toEqual(disableList);
     });
+
+  it('test disable delete button and Name-Code list default values', () => {
+    (component as any).disableDeleteButtonAndNameCodeList();
+
+    expect(component.deleteButtonDisabled).toEqual(true);
+    expect(component.systemNameCodeListDisabled).toEqual(true);
+  });
 
   it('test inputs title and index reset', () => {
     const testTitle = 'Title for test';
