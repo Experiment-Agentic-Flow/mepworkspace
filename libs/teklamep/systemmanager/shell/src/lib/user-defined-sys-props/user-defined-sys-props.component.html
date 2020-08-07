@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <p class="input-title">{{ titleText }}</p>
 
-  <form class="input-form" #userForm="ngForm" (ngSubmit)="userDefinedSystemNameCode()">
+  <form class="input-form" #userForm="ngForm">
     <div class="form-group">
       <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
       <input
@@ -36,8 +36,14 @@
         [isPrimary]="true"
         class="save-button"
         [isDisabled]="!userForm.form.valid || !areValuesChanged"
+        (click)="userDefinedSystemNameCode()"
       ></hcworkspace-button>
-      <hcworkspace-button [label]="t('cancel')" [isPrimary]="false" (click)="cancel()"></hcworkspace-button>
+      <hcworkspace-button
+        class="cancel-button"
+        [label]="t('cancel')"
+        [isPrimary]="false"
+        (click)="cancel()"
+      ></hcworkspace-button>
     </div>
   </form>
 </ng-container>
