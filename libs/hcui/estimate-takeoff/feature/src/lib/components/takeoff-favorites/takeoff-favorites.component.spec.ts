@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffFavoritesComponent } from './takeoff-favorites.component';
+import {RouterTestingModule} from '@angular/router/testing'
 
 describe('TakeoffFavoritesComponent', () => {
   let component: TakeoffFavoritesComponent;
@@ -8,7 +9,8 @@ describe('TakeoffFavoritesComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TakeoffFavoritesComponent ]
+      declarations: [ TakeoffFavoritesComponent ],
+      imports: [ RouterTestingModule ]
     })
     .compileComponents();
   }));
