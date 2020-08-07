@@ -44,8 +44,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Populates disciplines and system types lists
    */
   private populateLists() {
-    this.dataManager.getData();
-    this.disciplineList = this.dataManager.disciplines;
+    this.disciplineList = this.dataManager.getData();
   }
 
   /**

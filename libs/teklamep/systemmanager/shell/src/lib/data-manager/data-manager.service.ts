@@ -22,11 +22,13 @@ export class DataManagerService {
   /**
    * Retrives data from an outside source
    */
-  public getData() {
+  public getData(): Array<ListProperty> {
     try {
       const dataString = JSON.stringify(List);
       this.systemProperties = JSON.parse(dataString);
       this.mapData();
+
+      return [...this.disciplineList];
     } catch (ex) {
       this.errorHandlerService.handleError(ex);
     }
@@ -91,22 +93,6 @@ export class DataManagerService {
   }
 
   /**
-   * Gets discipline key of a system type based on system key
-   * @param systemTypeKey
-   * @returns discipline key of system type
-   */
-  public getDisciplineKeyOfSystemType(systemTypeKey: string): string {
-    return this.systemProperties.find(systemProperty => systemProperty.systemKey === systemTypeKey).disciplineKey;
-  }
-
-  /**
-   * Gets disciplines
-   */
-  get disciplines() {
-    return [...this.disciplineList];
-  }
-
-  /**
    * Sends data
    */
   public sendData() {
@@ -157,6 +143,11 @@ export class DataManagerService {
         systemProperty.systemName === oldListProperty.name &&
         systemProperty.systemCode === oldListProperty.code
     );
+
+    if (systemProperty === undefined) {
+      return;
+    }
+
     systemProperty.systemName = listProperty.name;
     systemProperty.systemCode = listProperty.code;
   }
@@ -175,6 +166,7 @@ export class DataManagerService {
         systemProperty.systemName === listProperty.name &&
         systemProperty.systemCode === listProperty.code
     );
+
     this.systemProperties = this.systemProperties.filter(property => property !== systemProperty);
   }
 }

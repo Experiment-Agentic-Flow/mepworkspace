@@ -154,12 +154,10 @@ describe('SystemManagerShellComponent', () => {
     const testDisciplineKey = 'test2';
     component.selectedDisciplineIndex = 0;
     component.disciplineList = [{ name: 'testDiscipline', key: testDisciplineKey }];
-    spyOn((component as any).dataManager, 'getDisciplineKeyOfSystemType').and.returnValue(testDisciplineKey);
     spyOn((component as any).dataManager, 'filterSystemTypes');
 
     (component as any).preselectDiscipline(testSystemKey);
 
-    expect((component as any).dataManager.getDisciplineKeyOfSystemType).toHaveBeenCalledWith(testSystemKey);
     expect(component.selectedDisciplineIndex).toEqual(0);
     expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(0);
   });
@@ -170,12 +168,10 @@ describe('SystemManagerShellComponent', () => {
     const testSystemTypes = [{ key: 'test22', name: 'testSystemType' }, { key: 'test22', name: 'testSystemType2' }];
     component.disciplineList = testDisciplines;
     component.selectedDisciplineIndex = 1;
-    spyOn((component as any).dataManager, 'getDisciplineKeyOfSystemType').and.returnValue(testDisciplines[0].key);
     spyOn((component as any).dataManager, 'filterSystemTypes').and.returnValue(testSystemTypes);
 
     (component as any).preselectDiscipline(testSystemKey);
 
-    expect((component as any).dataManager.getDisciplineKeyOfSystemType).toHaveBeenCalledWith(testSystemKey);
     expect(component.selectedDisciplineIndex).toEqual(0);
     expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(1);
     expect(component.systemTypeList).toEqual(testSystemTypes);
