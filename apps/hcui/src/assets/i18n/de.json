@@ -732,5 +732,13 @@
     "finish": "Ausführung",
     "price": "Preis",
     "pricePer": "Preis Pro"
+  },
+  "luckinsIghProvider": {
+    "catalogueNumber": "Katalognummer",
+    "description": "Bezeichnung",
+    "finish": "Ausführung",
+    "manufacturer": "Hersteller",
+    "price": "Preis (CHF)",
+    "pricePer": "Preis Pro"
   }
 }

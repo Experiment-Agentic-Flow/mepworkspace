@@ -1,0 +1,115 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
+import { LuckinsIghProviderConfig } from './luckins-igh-provider.config';
+
+describe('LuckinsIghProviderConfig', () => {
+
+  beforeEach(() => {
+    const mockLuckinsSearchProvider = {};
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate(item) { return item; }
+    };
+
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        LuckinsIghProviderConfig,
+        { provide: LuckinsSearchProvider, useFactory: () => mockLuckinsSearchProvider }
+      ]
+    });
+  });
+
+  it('should create', () => {
+    const subject = TestBed.get(LuckinsIghProviderConfig);
+
+    expect(subject).toBeDefined();
+  });
+
+  it('should configure the content name', () => {
+    const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+    expect(subject.providerName).toBeDefined();
+  });
+
+  it('should configure the content search provider', () => {
+    const mockAdapter = TestBed.get(LuckinsSearchProvider);
+    const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+    expect(subject.searchProvider).toBe(mockAdapter);
+  });
+
+  describe('Results Component Configuration', () => {
+    it('should display the Catalogue Number column', () => {
+      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'catalogueNumber',
+          caption: 'luckinsIghProvider.catalogueNumber'
+        }]
+      ));
+    });
+
+    it('should display the Description column', () => {
+      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'description',
+          caption: 'luckinsIghProvider.description'
+        }]
+      ));
+    });
+
+    it('should display the Finish column', () => {
+      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'finish',
+          caption: 'luckinsIghProvider.finish'
+        }]
+      ));
+    });
+
+    it('should display the Manufacturer column', () => {
+      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'manufacturer',
+          caption: 'luckinsIghProvider.manufacturer'
+        }]
+      ));
+    });
+
+    it('should display the Price column', () => {
+      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'price',
+          caption: 'luckinsIghProvider.price',
+          cellTextAlign: 'right'
+        }]
+      ));
+    });
+
+    it('should display the Price Per column', () => {
+      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'per',
+          caption: 'luckinsIghProvider.pricePer'
+        }]
+      ));
+    });
+  });
+});
