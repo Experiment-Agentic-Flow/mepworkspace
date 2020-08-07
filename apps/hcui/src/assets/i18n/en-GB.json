@@ -620,7 +620,9 @@
     "continue": "Continue",
     "validationMessage": "You need to select a region before starting!",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "industryResetSuccessfully": "Industry successfully reset",
+    "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",

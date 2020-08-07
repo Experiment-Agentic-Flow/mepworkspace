@@ -3,6 +3,7 @@ export class CompanySettings {
   industry: Industry;
   tenant: string;
   regionSettings: RegionalSettings;
+  isEditMode: boolean = false;
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';

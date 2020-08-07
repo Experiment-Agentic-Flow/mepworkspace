@@ -620,7 +620,9 @@
     "continue": "Continuer",
     "validationMessage": "Vous devez sélectionner une zone avant de commencer !",
     "cancel": "[Cancel]",
-    "save": "[Save]"
+    "save": "[Save]",
+    "industryResetSuccessfully": "Secteur réinitialisée avec succès",
+    "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
     "addTakeofflistError": "Un erreur est survenue lors de l'enregistrement de la liste de lancement. Veuillez réessayer.",
