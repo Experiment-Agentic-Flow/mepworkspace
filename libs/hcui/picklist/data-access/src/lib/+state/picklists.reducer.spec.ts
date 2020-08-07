@@ -290,7 +290,7 @@ describe('Picklists Reducer', () => {
         ],
         selectedTakeoffItemId: '1'
       };
-      const action = new PicklistsActions.CustomSizeAdded(['2/3', '2/5'], '1');
+      const action = new PicklistsActions.CustomSizeAdded(['2/3', '2/5'], '1', '1');
       const result: PicklistsState = picklistsReducer(state, action);
 
       expect(result.selectedItemSizes).toEqual(['2/3', '2/5']);
