@@ -14,25 +14,25 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
 
+  itemToDelete: string;
   isDeleteWarningVisible = false;
   isCancelWarningVisible = false;
-  itemToDelete: string;
   disciplineList: Array<ListProperty>;
   systemTypeList: Array<ListProperty>;
   systemNameCodeList: Array<ListProperty>;
   selectedDisciplineIndex = this.unselectIndex;
   selectedSystemTypeIndex = this.unselectIndex;
   selectedSystemNameCodeIndex = this.unselectIndex;
+  systemNameCodeListDisabled = false;
   newButtonDisabled = true;
   deleteButtonDisabled = true;
-  deleteButtonOnEditDisabled = false;
-  userInputButtonsVisible = false;
-  userInputFieldsDisabled = true;
+  deleteButtonOnEditDisabled = false; //Used in communication with user-defined-sys-props component
   userInputTitleText = 'systemNameCode';
   userInputSystemName: string;
   userInputSystemCode: string;
+  userInputFieldsDisabled = true;
   userInputButtonsDisabled = true;
-  systemNameCodeListDisabled = false;
+  userInputButtonsVisible = false;
 
   constructor(private dataManager: DataManagerService) {}
 
@@ -140,17 +140,28 @@ export class SystemManagerShellComponent implements OnInit {
     }
   }
 
+  /**
+   * Method called when New button is pressed.
+   */
   newButtonClicked() {
     this.setUserInputs('', '', false, true);
     this.disableDeleteButtonAndNameCodeList();
     this.resetInputsTitleAndNameCodeIndex('newSystemNameCode');
   }
 
+  /**
+   * Method called when Delete button is pressed.
+   */
   deleteButtonClicked() {
     this.itemToDelete = this.systemNameCodeList[this.selectedSystemNameCodeIndex].name;
     this.isDeleteWarningVisible = true;
   }
 
+  /**
+   * Method called when the Save button is clicked.
+   * Handles both new and edit events.
+   * @param listProperty
+   */
   saveUserChanges(listProperty: ListProperty) {
     if (listProperty === undefined) {
       return;
@@ -185,6 +196,10 @@ export class SystemManagerShellComponent implements OnInit {
     }
   }
 
+  /**
+   * Method called when the cancel button is pressed
+   * @param areChanges Specifies if there are any changes to the input fields
+   */
   cancelUserChanges(areChanges: boolean) {
     if (areChanges) {
       this.isCancelWarningVisible = true;
@@ -196,6 +211,13 @@ export class SystemManagerShellComponent implements OnInit {
     }
   }
 
+  /**
+   * Sets the user input fields content, the disabled status and user input buttons bisibility
+   * @param systemName String shown in the system name input field
+   * @param systemCode String shown in the system code input field
+   * @param [fieldsDisabled] Specifies if the fields should be disabled. Default true
+   * @param [buttonsVisible] Specifies if the user input buttons should be visible. Default false
+   */
   private setUserInputs(systemName: string, systemCode: string, fieldsDisabled = true, buttonsVisible = false) {
     this.userInputSystemName = systemName;
     this.userInputSystemCode = systemCode;
@@ -203,16 +225,30 @@ export class SystemManagerShellComponent implements OnInit {
     this.userInputButtonsVisible = buttonsVisible;
   }
 
-  private setDisabledStateOnDeleteButtons(disabled: boolean, disabledOnEditMode: boolean) {
-    this.deleteButtonDisabled = disabled;
-    this.deleteButtonOnEditDisabled = disabledOnEditMode;
+  /**
+   * Sets the delete buttons disabled status
+   * @param deleteDisabled Specifies if the Delete button should be disabled
+   * @param deleteOnEditModeDisabled Specifies if the Delete button should be disabled on edit mode
+   */
+  private setDisabledStateOnDeleteButtons(deleteDisabled: boolean, deleteOnEditModeDisabled: boolean) {
+    this.deleteButtonDisabled = deleteDisabled;
+    this.deleteButtonOnEditDisabled = deleteOnEditModeDisabled;
   }
 
+  /**
+   * Disables delete button and the system nameCode list
+   * @param [disableDelete] Specifies if the Delete button should be disabled. Default true.
+   * @param [disableList] Specifies if the system nameCode list should be disabled. Default true.
+   */
   private disableDeleteButtonAndNameCodeList(disableDelete = true, disableList = true) {
     this.deleteButtonDisabled = disableDelete;
     this.systemNameCodeListDisabled = disableList;
   }
 
+  /**
+   * Resets the selected nameCode index to the default unselected index and sets the title of the user input form.
+   * @param title The title text
+   */
   private resetInputsTitleAndNameCodeIndex(title: string) {
     this.userInputTitleText = title;
     this.selectedSystemNameCodeIndex = this.unselectIndex;
