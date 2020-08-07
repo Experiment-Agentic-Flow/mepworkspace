@@ -1805,31 +1805,6 @@
                 }
               ]
             },
-            "stb": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/elementselector/src/environments/environment.ts",
-                  "with": "apps/elementselector/src/environments/environment.stb.ts"
-                }
-              ],
-              "index": "apps/elementselector/src/index/prod/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
-                }
-              ]
-            },
             "production-e2e": {
               "fileReplacements": [
                 {
@@ -1904,31 +1879,6 @@
                   "maximumError": "6mb"
                 }
               ]
-            },
-            "stb-e2e": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/elementselector/src/environments/environment.ts",
-                  "with": "apps/elementselector/src/environments/environment.stb.ts"
-                }
-              ],
-              "index": "apps/elementselector/src/index/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
-                }
-              ]
             }
           }
         },
@@ -1947,9 +1897,6 @@
             "stg": {
               "browserTarget": "elementselector:build:stg"
             },
-            "stb": {
-              "browserTarget": "elementselector:build:stb"
-            },
             "production-e2e": {
               "browserTarget": "elementselector:build:production-e2e"
             },
@@ -1958,9 +1905,6 @@
             },
             "stg-e2e": {
               "browserTarget": "elementselector:build:stg-e2e"
-            },
-            "stb-e2e": {
-              "browserTarget": "elementselector:build:stb-e2e"
             }
           }
         },
@@ -2015,10 +1959,6 @@
             "stg": {
               "protractorConfig": "apps/elementselector-e2e/protractor-stg.conf.js",
               "devServerTarget": "elementselector:serve:stg-e2e"
-            },
-            "stb": {
-              "protractorConfig": "apps/elementselector-e2e/protractor-prod.conf.js",
-              "devServerTarget": "elementselector:serve:stb-e2e"
             }
           }
         },
@@ -2167,31 +2107,6 @@
                 }
               ]
             },
-            "stb": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/productselector/src/environments/environment.ts",
-                  "with": "apps/productselector/src/environments/environment.stb.ts"
-                }
-              ],
-              "index": "apps/productselector/src/index/prod/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
-                }
-              ]
-            },
             "production-e2e": {
               "fileReplacements": [
                 {
@@ -2266,31 +2181,6 @@
                   "maximumError": "6mb"
                 }
               ]
-            },
-            "stb-e2e": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/productselector/src/environments/environment.ts",
-                  "with": "apps/productselector/src/environments/environment.stb.ts"
-                }
-              ],
-              "index": "apps/productselector/src/index/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
-                }
-              ]
             }
           }
         },
@@ -2309,9 +2199,6 @@
             "stg": {
               "browserTarget": "productselector:build:stg"
             },
-            "stb": {
-              "browserTarget": "productselector:build:stb"
-            },
             "production-e2e": {
               "browserTarget": "productselector:build:dev-e2e"
             },
@@ -2319,9 +2206,6 @@
               "browserTarget": "productselector:build:dev-e2e"
             },
             "stg-e2e": {
-              "browserTarget": "productselector:build:dev-e2e"
-            },
-            "stb-e2e": {
               "browserTarget": "productselector:build:dev-e2e"
             }
           }
@@ -2377,10 +2261,6 @@
             "stg": {
               "protractorConfig": "apps/productselector-e2e/protractor-stg.conf.js",
               "devServerTarget": "productselector:serve:stg-e2e"
-            },
-            "stb": {
-              "protractorConfig": "apps/productselector-e2e/protractor-prod.conf.js",
-              "devServerTarget": "productselector:serve:stb-e2e"
             }
           }
         },
@@ -3317,31 +3197,6 @@
                 }
               ],
               "index": "apps/quickconnector/src/index/stg/index.html",
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "7mb",
-                  "maximumError": "7mb"
-                }
-              ]
-            },
-            "stb": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/quickconnector/src/environments/environment.ts",
-                  "with": "apps/quickconnector/src/environments/environment.stb.ts"
-                }
-              ],
-              "index": "apps/quickconnector/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
