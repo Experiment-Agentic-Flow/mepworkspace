@@ -1,5 +1,4 @@
-import { browser, by, ElementFinder } from 'protractor/built';
-import { protractor } from 'protractor/built/ptor';
+import { browser, by, ElementFinder, protractor } from 'protractor/built';
 
 export enum Sections {
     Material = "mep-finalmaterial",
