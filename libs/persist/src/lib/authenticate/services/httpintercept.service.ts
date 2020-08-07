@@ -1,12 +1,14 @@
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 import { TranslocoService } from '@ngneat/transloco';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
+import { PersistConfigService } from '../../config/services/persist-config.service';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +17,12 @@ export class HttpinterceptService implements HttpInterceptor {
   private token: string;
   private license: TrimbleLicense;
 
-  constructor(private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade, private translocoService: TranslocoService) {
+  constructor(
+    @Inject(PersistConfigService) private env: PersistConfig,
+    private licenseFacade: LicenseFacade, 
+    private authFacade: AuthFacade, 
+    private logsFacade: LogsFacade, 
+    private translocoService: TranslocoService) {
     this.authFacade.token$.pipe(
     ).subscribe(data => {
       this.token = data;
@@ -38,7 +45,7 @@ export class HttpinterceptService implements HttpInterceptor {
     const currentLang = this.translocoService.getActiveLang();
 
     let authToken;
-    if (request && request.url && request.url.startsWith('https://topaz')){
+    if (this.env.topazURI.length > 0 && request && request.url && request.url.startsWith(this.env.topazURI)){
       authToken = `Bearer ${this.token}`;
     }
     else{
