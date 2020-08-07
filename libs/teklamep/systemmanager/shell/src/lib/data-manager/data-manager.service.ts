@@ -21,6 +21,7 @@ export class DataManagerService {
 
   /**
    * Retrives data from an outside source
+   * @returns List of disciplines
    */
   public getData(): Array<ListProperty> {
     try {
