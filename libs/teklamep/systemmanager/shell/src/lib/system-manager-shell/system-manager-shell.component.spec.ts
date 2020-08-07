@@ -77,8 +77,7 @@ describe('SystemManagerShellComponent', () => {
   });
 
   it('Populate lists', () => {
-    spyOn((component as any).dataManager, 'getData');
-    spyOnProperty((component as any).dataManager, 'disciplines', 'get').and.returnValue(disciplineListMock);
+    spyOn((component as any).dataManager, 'getData').and.returnValue(disciplineListMock);
     (component as any).populateLists();
 
     expect((component as any).dataManager.getData).toHaveBeenCalledTimes(1);
@@ -442,14 +441,7 @@ describe('SystemManagerShellComponent', () => {
 
     (component as any).resetInputsTitleAndNameCodeIndex(testTitle);
 
-<<<<<<< HEAD
-    expect(component.selectedDisciplineIndex).toEqual(0);
-    expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(1);
-    expect(component.systemTypeList).toEqual(testSystemTypes);
-    expect(component.selectedSystemTypeIndex).toEqual(0);
-=======
     expect(component.userInputTitleText).toEqual(testTitle);
     expect(component.selectedSystemNameCodeIndex).toEqual(-1);
->>>>>>> 8cd45a8e9471a9e1f7acfb8576a7155b3d969203
   });
 });
