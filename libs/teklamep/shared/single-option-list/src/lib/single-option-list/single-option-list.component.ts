@@ -30,8 +30,8 @@ export class SingleOptionListComponent implements OnInit {
   get selectedIndex(): number {
     return this._selectedIndex;
   }
-  selectedProperty: string[];
 
+  selectedProperty: string[];
   private _selectedIndex: number;
   preselectedIndex = -1;
 
