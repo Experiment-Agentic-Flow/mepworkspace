@@ -4,7 +4,7 @@ if(![System.IO.File]::Exists('.npmrc')){
     $Email = Read-Host -Prompt 'Trimble email'
 
     $ApiKey = Read-Host -Prompt 'Artifactory api key'
-    $Bytes = [System.Text.Encoding]::Unicode.GetBytes($ApiKey)
+    $Bytes = [System.Text.Encoding]::UTF8.GetBytes($ApiKey)
     $ApiKeyBase64 =[Convert]::ToBase64String($Bytes)
 
     Copy-Item ".\\scripts\auth\template_npmrc.txt" .npmrc
