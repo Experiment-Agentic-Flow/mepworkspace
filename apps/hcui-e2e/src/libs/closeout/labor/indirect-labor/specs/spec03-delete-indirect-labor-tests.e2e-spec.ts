@@ -103,25 +103,25 @@ describe('Spec03 - delete indirect labor tests - region ' + browser.params.login
         }
     });
 
-    it('Test04 ensure that Total Indirect Labor Hours is correct when indirect labors are deleted', async () => {
+    it('Test02 ensure that Total Indirect Labor Hours is correct when indirect labors are deleted', async () => {
         expect(await closeoutIndirectLaborPage.getTotalIndirectLaborHours()).toEqual(await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborHours());
     });
 
-    it('Test05 ensure that Total Indirect Labor Cost is correct when indirect labors are deleted', async () => {
+    it('Test03 ensure that Total Indirect Labor Cost is correct when indirect labors are deleted', async () => {
         expect(await closeoutIndirectLaborPage.getTotalIndirectLaborCost()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborCost(GridColumns.Total));
     });
 
-    it('Test06 ensure that Project Total is correct when indirect labors are deleted', async () => {
+    it('Test04 ensure that Project Total is correct when indirect labors are deleted', async () => {
         const totalCost = await closeoutIndirectLaborPage.getTotalIndirectLaborCost();
         expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.calculateProjectTotal(totalCost, projectTotal));
     });
 
-    it('Test07 ensure that Total Labor Hours is correct when indirect labors are deleted', async () => {
+    it('Test05 ensure that Total Labor Hours is correct when indirect labors are deleted', async () => {
         const totalLabor = await closeoutIndirectLaborPage.getTotalIndirectLaborHours();
         expect(await closeoutIndirectLaborPage.getTotalIndirectLaborHours()).toEqual(await closeoutIndirectLaborPage.grid.calculateTotalLaborHours(totalLabor, laborHoursTotal));
     });
 
-    it('Test05 ensure that new grid with deleted items is saved ', async () => {
+    it('Test06 ensure that new grid with deleted items is saved ', async () => {
         await navigateToSummaryPage();
         await navigateToCloseoutPage();
         await closeoutPage.clickIndirectLaborStartButton();

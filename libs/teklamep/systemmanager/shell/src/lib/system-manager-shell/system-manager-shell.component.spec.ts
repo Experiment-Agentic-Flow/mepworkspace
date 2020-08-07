@@ -9,10 +9,13 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
+import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { SystemManagerRequestController } from './system-manager-request.controller';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
+import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -50,7 +53,9 @@ describe('SystemManagerShellComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        }
+        },
+        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
+        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
       ]
     }).compileComponents();
 

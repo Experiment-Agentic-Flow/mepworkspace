@@ -1,7 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { hot, readFirst, cold } from '@nrwl/nx/testing';
 import { Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { Observable, of, ReplaySubject } from 'rxjs';
 import { UnassignedScheduleItemsGuard } from './unassigned-schedule-items.guard';
 import { ScheduleItemsFacade } from '../+state/schedule-items/schedule-items.facade';
 
@@ -9,22 +8,22 @@ describe('UnassignedScheduleItemsGuard', () => {
   let gguard: UnassignedScheduleItemsGuard;
 
   class RouterStub {
-    parseUrl(url: string) : Observable<UrlTree> {
+    parseUrl(url: string): Observable<UrlTree> {
       return of(new UrlTree());
     }
   }
 
-  const scheduleItemsFacade = <any> {
+  const scheduleItemsFacade = <any>{
     loadUnassignedScheduleItems() { },
-    get unassignedScheduleItems$() {return;},
-    get unassignedScheduleItemsLoaded$() {return;}
+    unassignedScheduleItems$() { },
+    unassignedScheduleItemsLoaded$() { }
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [UnassignedScheduleItemsGuard,
-        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade},
-        {provide: Router, useClass: RouterStub }
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
+        { provide: Router, useClass: RouterStub }
       ]
     });
     gguard = TestBed.get(UnassignedScheduleItemsGuard);
@@ -34,48 +33,61 @@ describe('UnassignedScheduleItemsGuard', () => {
     expect(guard).toBeTruthy();
   }));
 
-  it('should build a tree', async () => {
-    const tree = await readFirst( gguard.buildTree());
-    expect(tree).toBeTruthy();
-  });
-
-  it('should wait for unassigned schedule items to load', async() => {
-    const testFacade = TestBed.get(ScheduleItemsFacade);
-    spyOnProperty(testFacade, 'unassignedScheduleItemsLoaded$').and.returnValue( cold('ab', {a: false, b: true} ) );
-    spyOnProperty(testFacade, 'unassignedScheduleItems$').and.returnValue( cold('ab', {a: null, b: [{},{},{}]} ) );
-    spyOn(testFacade, 'loadUnassignedScheduleItems').and.callFake( () => {} );
-    spyOn(gguard, 'waitForUnassignedScheduleItems').and.returnValue( cold('-d|', { d: true } ));
-    const expected$ = cold('-d|', { d: true });
-    expect(gguard.waitForUnassignedScheduleItems()).toBeObservable(expected$);
-  });
-
-  // the guard can activate (route can proceed normally)
-  it('should activate', async () => {
+  it('should activate when items are already loaded and there are no unassigned schedule items', () => {
     const testFacade = TestBed.get(ScheduleItemsFacade);
 
-    // the unassigned items are loaded, but nothing present
-    spyOnProperty(testFacade, 'unassignedScheduleItemsLoaded$').and.returnValue( cold('a|', { a: true } ) );
-    spyOnProperty(testFacade, 'unassignedScheduleItems$').and.returnValue( cold('a|', { a: [] } ) );
+    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(1);
+    testFacade.unassignedScheduleItemsLoaded$.next(true);
 
-    // can activate should output true (can proceed)
-    const expected$ = cold('d|', { d: true });
-    expect(gguard.canActivate()).toBeObservable(expected$);
+    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
+    testFacade.unassignedScheduleItems$.next([]);
+
+    const emits = [];
+    gguard.canActivate().subscribe(s => emits.push(s));
+    expect(emits[0]).toEqual(true);
   });
 
-  // the route cannot proceed normally
-  it('should not activate', async () => {
+  it('should activate when items are loaded on demand, and then there are no unassigned schedule items', () => {
     const testFacade = TestBed.get(ScheduleItemsFacade);
 
-    // the items are loaded and items are present
-    spyOnProperty(testFacade, 'unassignedScheduleItemsLoaded$').and.returnValue( cold('a|', { a: true } ) );
-    spyOnProperty(testFacade, 'unassignedScheduleItems$').and.returnValue( cold('a|', { a: [{},{},{}] } ) );
+    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(2);
+    testFacade.unassignedScheduleItemsLoaded$.next(false);
+    testFacade.unassignedScheduleItemsLoaded$.next(true);
 
-    // buildTree should be called and output URLTree
-    spyOn(gguard, 'buildTree').and.callThrough();
-    expect(gguard.buildTree()).toBeTruthy();
+    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
+    testFacade.unassignedScheduleItems$.next([]);
 
-    // can activate should output URLTree (must redirect)
-    expect(gguard.canActivate()).toBeTruthy();
+    const emits = [];
+    gguard.canActivate().subscribe(s => emits.push(s));
+    expect(emits[0]).toEqual(true);
   });
 
+  it('should fail to activate when items are already loaded and there are unassigned schedule items', () => {
+    const testFacade = TestBed.get(ScheduleItemsFacade);
+
+    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(1);
+    testFacade.unassignedScheduleItemsLoaded$.next(true);
+
+    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
+    testFacade.unassignedScheduleItems$.next([{}]);
+
+    const emits = [];
+    gguard.canActivate().subscribe(s => emits.push(s));
+    expect(emits[0]).not.toEqual(true);
+  });
+
+  it('should fail to activate when items are loaded on demand, and there are unassigned schedule items', () => {
+    const testFacade = TestBed.get(ScheduleItemsFacade);
+
+    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(2);
+    testFacade.unassignedScheduleItemsLoaded$.next(false);
+    testFacade.unassignedScheduleItemsLoaded$.next(true);
+
+    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
+    testFacade.unassignedScheduleItems$.next([{}]);
+
+    const emits = [];
+    gguard.canActivate().subscribe(s => emits.push(s));
+    expect(emits[0]).not.toEqual(true);
+  });
 });

@@ -1,3 +1,4 @@
+import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
@@ -24,6 +25,7 @@ import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/item-manager';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
+import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -99,6 +101,11 @@ const appRoutes: Routes = [
         children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
         canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService }
+    },
+    {
+      path: 'estimate-takeoff',
+      children: [...estimateTakeoffRoutes],
+      canActivate: [FullscreenTakeoffGuard]
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, ScheduleItemsSavingGuard] },
     {
