@@ -10,8 +10,9 @@ import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shar
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-fdescribe('SystemManagerShellComponent', () => {
+describe('SystemManagerShellComponent', () => {
   const disciplineListMock = [{ name: 'testDiscipline1' }, { name: 'testDiscipline2' }];
   const systemTypeListMock = [{ name: 'testSystemType1' }, { name: 'testSystemType2' }];
   const systemNameCodeMock = [
@@ -28,9 +29,19 @@ fdescribe('SystemManagerShellComponent', () => {
         TeklamepSharedButtonModule,
         TeklamepSharedSingleOptionListModule,
         FormsModule,
-        TeklamepSharedWarningMessageBoxModule
+        TeklamepSharedWarningMessageBoxModule,
+        TranslocoTestingModule
       ],
-      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent]
+      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SystemManagerShellComponent);
