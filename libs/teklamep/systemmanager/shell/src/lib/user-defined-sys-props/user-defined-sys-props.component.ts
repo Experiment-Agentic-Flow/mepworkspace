@@ -26,6 +26,7 @@ export class UserDefinedSysPropsComponent implements OnInit {
 
   private _systemName: string;
   private _systemCode: string;
+
   @Input() set systemName(value: string) {
     this._systemName = value;
     this.currentSystemName = value;
@@ -47,21 +48,35 @@ export class UserDefinedSysPropsComponent implements OnInit {
 
   ngOnInit() {}
 
+  /**
+   * Users defined system name code
+   */
   userDefinedSystemNameCode() {
     this.systemCode = this.currentSystemCode;
     this.systemName = this.currentSystemName;
+
     this.saveChanges.emit({ name: this.currentSystemName, code: this.currentSystemCode });
   }
 
+  /**
+   * Cancels user defined sys props component
+   */
   cancel() {
     this.cancelChanges.emit(this.areValuesChanged);
   }
 
+  /**
+   * Inputs changed
+   * @param name
+   * @param code
+   */
   inputChanged(name: any, code: any) {
     this.currentSystemName = name;
     this.currentSystemCode = code;
     this.areValuesChanged = true;
+
     this.deleteButtonDisabledChange.emit(true);
+
     if (this.systemName === this.currentSystemName && this.systemCode === this.currentSystemCode) {
       this.areValuesChanged = false;
       this.deleteButtonDisabledChange.emit(false);
