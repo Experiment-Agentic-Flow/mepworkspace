@@ -35,4 +35,7 @@ export interface GainsightConfig {
   // Drawing Upload
   DU_FileType: string;
   DU_InvalidFileType: string;
+
+  // Bot IDs
+  ID_KnowledgeBot: string;
 }
