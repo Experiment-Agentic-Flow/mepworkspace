@@ -52,6 +52,13 @@ const getTakeoffSaving = createSelector(
   }
 );
 
+const getCustomSizeCreated = createSelector(
+  getTakeoffState,
+  (state: TakeoffState) => {
+    return state.customSize;
+  }
+);
+
 const getTakeoffDeleting = createSelector(
   getTakeoffState,
   (state: TakeoffState) => {
@@ -147,6 +154,7 @@ export const takeoffQuery = {
   getAuditTrail,
   getTakeoffSaving,
   getTakeoffDeleting,
+  getCustomSizeCreated,
   getRunActive,
   getRunValid,
   getNewRun,
