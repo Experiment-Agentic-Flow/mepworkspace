@@ -20,7 +20,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
-import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }];
 

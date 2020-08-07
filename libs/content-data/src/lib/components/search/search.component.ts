@@ -5,7 +5,6 @@ import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
 import { takeWhile, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FiqlComparison, TopazFiqlQueryService} from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 @Component({
   selector: 'mep-search',
@@ -24,8 +23,7 @@ export class SearchComponent implements OnInit {
   constructor(
     private contentDataService: ContentDataService,
     private facade: ContentDataFacade,
-    private contentDataStateService: StateService,
-    private topazFiqlQueryService: TopazFiqlQueryService
+    private contentDataStateService: StateService
   ) {}
 
   ngOnInit() {

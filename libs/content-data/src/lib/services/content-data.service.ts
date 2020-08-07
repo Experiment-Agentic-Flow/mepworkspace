@@ -122,7 +122,7 @@ export class ContentDataService {
     this.isPageResetOnSearch.next(status);
   }
 
-  getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
+  getItemDetails(itemId: string): Observable<any> {
     return combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
       take(1),
       switchMap(([isEUContent, estimate]) => {
