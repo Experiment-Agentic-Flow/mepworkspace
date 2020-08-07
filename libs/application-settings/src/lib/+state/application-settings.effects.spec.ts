@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, throwError } from 'rxjs';
 
@@ -49,6 +51,15 @@ describe('ApplicationSettings Effects', () => {
     buildSettings(): any {}
   };
 
+  const toastServiceStub: ToastService = <any> {
+    info(): any {},
+    error(): any {}
+  };
+
+  const transLocoServiceStub: TranslocoService = <any> {
+    translate(): any {}
+  };
+
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any {}
   };
@@ -66,6 +77,8 @@ describe('ApplicationSettings Effects', () => {
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: TranslocoService, useFactory: () => transLocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$)
@@ -132,7 +145,8 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: ukSettings
+        regionSettings: ukSettings,
+        isEditMode: false
       };
 
       actions$ = of(new AddCompanySettings(settings));
@@ -149,6 +163,32 @@ describe('ApplicationSettings Effects', () => {
       expect(resultActions[2]).toEqual(new ReadyForGainsightCall());
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call toast service when Industry is updated successfully', () => {
+      const ukSettings: UKSettings = {
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      };
+      const settings: CompanySettings = {
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: ukSettings,
+        isEditMode: true
+      };
+
+      actions$ = of(new AddCompanySettings(settings));
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
+
+      const toastService = TestBed.get(ToastService);
+      const toastServiceSpy = spyOn(toastService, 'info');
+
+      const resultActions = [];
+      subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
+
+      expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit a ApplicationSettingsError when an error happens', () => {
@@ -171,7 +211,8 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: ukSettings
+        regionSettings: ukSettings,
+        isEditMode: false
       };
 
       const regionalSettingsService = TestBed.get(RegionalSettingsService);

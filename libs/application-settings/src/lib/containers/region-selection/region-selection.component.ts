@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import {ToastService} from '@hcworkspace/utils-common';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -16,7 +17,8 @@ export class RegionSelectionComponent implements OnInit {
     region: null,
     industry: null,
     tenant: null,
-    regionSettings: null
+    regionSettings: null,
+    isEditMode: false
   };
 
   mousedownEvent = new Event("mousedown");
@@ -57,7 +59,7 @@ export class RegionSelectionComponent implements OnInit {
     private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
   }
@@ -117,16 +119,8 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionSelectionFormSubmit(e) {
-    /* This is done intentionally. The below condition SHOULD be removed as a part of the HON-4790 (because that issue deals with Edit and Save functionality
-    When this is triggered normally, i.e. when the asked to select for the very first time, this should work as expected.*/
-    /*************************************/
-    if (this.isEditOrReset){
-      console.log('Update triggered..');
-      //Perhaps implement and call an updateCompanySettings() method ?
-      return;
-    }
-    /************************************/
     e.preventDefault();
+    this.companySettingsModel.isEditMode = this.isEditOrReset;
     this.showBusy = true;
     this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
   }
