@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "outDir": "../../dist/out-tsc/apps/twineui",
-    "types": ["node"]
-  },
-  "exclude": ["test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts"]
-}
