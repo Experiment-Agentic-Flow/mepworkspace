@@ -133,12 +133,19 @@ describe('DataManagerService', () => {
   });
 
   using
-    .cases(
-      [undefined, undefined, undefined, mockListProperties.length],
-      [{ key: 'key', name: 'name', code: 'code' }, '11', '1', 3]
-    )
+    .cases([undefined, undefined, undefined, 1], [{ key: 'key', name: 'name', code: 'code' }, '11', '1', 2])
     .it('createSystemProperty', (listProperty, systemKey, disciplineKey, noOfSystemProperties) => {
-      (service as any).systemProperties = mockListProperties;
+      (service as any).systemProperties = [
+        {
+          localization: 'string',
+          discipline: 'Heating',
+          disciplineKey: '1',
+          systemKey: '11',
+          systemType: 'Condensation pressure',
+          systemName: 'Condensation pressure 1',
+          systemCode: '64244675632499'
+        }
+      ];
 
       service.createSystemProperty(listProperty, systemKey, disciplineKey);
 
@@ -186,7 +193,26 @@ describe('DataManagerService', () => {
   });
 
   it('deleteSystemProperty with valid input', () => {
-    (service as any).systemProperties = mockListProperties;
+    (service as any).systemProperties = [
+      {
+        localization: 'string',
+        discipline: 'Heating',
+        disciplineKey: '1',
+        systemKey: '11',
+        systemType: 'Condensation pressure',
+        systemName: 'Condensation pressure 1',
+        systemCode: '64244675632499'
+      },
+      {
+        localization: 'string',
+        discipline: 'Heating',
+        disciplineKey: '1',
+        systemKey: '11',
+        systemType: 'Condensation pressure',
+        systemName: 'Condensation pressure 1',
+        systemCode: '642446756324'
+      }
+    ];
 
     service.deleteSystemProperty({ key: '11', name: 'Condensation pressure 1', code: '642446756324' }, '11', '1');
 
