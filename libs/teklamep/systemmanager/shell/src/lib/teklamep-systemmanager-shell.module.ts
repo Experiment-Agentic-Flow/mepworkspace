@@ -11,6 +11,7 @@ import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shar
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { ErrorHandlerService, TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { FormsModule } from '@angular/forms';
+import { WebBrowserBridgeModule } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
@@ -19,6 +20,7 @@ import { TranslocoModule } from '@ngneat/transloco';
     TeklamepSharedButtonModule,
     TeklamepSharedSingleOptionListModule,
     FormsModule,
+    WebBrowserBridgeModule,
     TranslocoModule,
     TeklamepSharedWarningMessageBoxModule,
     TeklamepSharedErrorModule

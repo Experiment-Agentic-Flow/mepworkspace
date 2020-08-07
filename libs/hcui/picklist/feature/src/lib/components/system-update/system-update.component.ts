@@ -150,14 +150,14 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
       buttons: [
         {
           text: this.translation.translate('cancel'),
-          onClick: e => {
+          onClick: () => {
             return false;
           }
         },
         {
           text: this.translation.translate('remove'),
           elementAttr: { class: 'modal-delete-button' },
-          onClick: e => {
+          onClick: () => {
             return true;
           }
         }

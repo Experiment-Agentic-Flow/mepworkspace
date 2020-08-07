@@ -11,10 +11,9 @@ describe('PicklisteditComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
-      declarations: [ PicklisteditComponent ]
-    })
-    .compileComponents();
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      declarations: [PicklisteditComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -35,7 +34,7 @@ describe('PicklisteditComponent', () => {
   });
 
   it('it should fire changed', () => {
-    const foo : PickListSetupViewModel = {
+    const foo: PickListSetupViewModel = {
       id: 'a',
       context: null,
       name: '',
@@ -47,25 +46,31 @@ describe('PicklisteditComponent', () => {
       modifiedDate: null,
       jobItem: false,
       discriminator: null
-    }
+    };
     component.tenantPicklistsForEstimate = [foo];
 
     const spy = spyOn(component.picklistSelectedChanged, 'emit');
-    component.onPicklistChanged({'id': 'a'});
+    component.onPicklistChanged({ id: 'a' });
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });
 
+  describe('validateCallBackPicklistNotTaken', () => {
+    it('should validate picklist by before saving picklist', () => {
+      const func = (picklistId: string): boolean => true;
+      component.beforeSavingPicklist = jasmine
+        .createSpy('beforeSavingPicklist', func)
+        .withArgs('a')
+        .and.returnValue(true);
 
+      const result = component.validateCallBackPicklistNotTaken({ isValid: false, value: 'a' });
 
-  it('should valdiate not taken', () => {
-    const func =  (picklistId: string) : boolean => true;
+      expect(result).toBeTruthy();
+      expect(component.beforeSavingPicklist).toHaveBeenCalledWith('a');
+    });
 
-    component.beforeSavingPicklist =  func;
-    const result = component.validateCallBackPicklistNotTaken({'isValid': false, 'value': 'a'  });
-    fixture.detectChanges();
-    expect(result).toBe(true);
+    it('should validate picklist not calling before saving picklist', () => {
+      expect(component.validateCallBackPicklistNotTaken({ isValid: false })).toBeTruthy();
+    });
   });
-
-
 });

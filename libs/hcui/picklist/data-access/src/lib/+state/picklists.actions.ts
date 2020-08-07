@@ -74,7 +74,7 @@ export class PicklistsLoadedForTenant implements Action {
 
 export class PicklistsLoadErrorForTenant implements Action {
   readonly type = PicklistsActionTypes.PicklistsLoadErrorForTenant;
-  constructor(public payload: PickListSetupViewModel[]) { }
+  constructor(public payload: any) { }
 }
 //End Load Picklists for Tenant
 
@@ -210,7 +210,7 @@ export class ItemCustomSize implements Action {
 
 export class CustomSizeAdded implements Action {
   readonly type = PicklistsActionTypes.CustomSizeAdded;
-  constructor(public sizes: string[], public itemId: string) {}
+  constructor(public sizes: string[], public itemId: string, public sizeId :string) {}
 }
 
 export class CustomSizeError implements Action {

@@ -5,6 +5,9 @@
 import { Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
+import { SystemManagerReceiveController } from './system-manager-receive.controller';
+import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { SystemManagerRequestController } from './system-manager-request.controller';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -34,7 +37,14 @@ export class SystemManagerShellComponent implements OnInit {
   userInputButtonsDisabled = true;
   userInputButtonsVisible = false;
 
-  constructor(private dataManager: DataManagerService) {}
+  constructor(
+    private dataManager: DataManagerService,
+    private controller: SystemManagerRequestController,
+    receiveMessageService: ReceiveMessageHandler
+  ) {
+    const recieveController = new SystemManagerReceiveController();
+    receiveMessageService.registerController(recieveController);
+  }
 
   ngOnInit() {
     this.populateLists();
