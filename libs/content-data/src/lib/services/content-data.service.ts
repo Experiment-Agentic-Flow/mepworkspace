@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, of, EMPTY, throwError, Subject } from 'rxjs';
-import { switchMap, catchError, take } from 'rxjs/operators';
+import { switchMap, catchError, take, filter, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
@@ -31,7 +31,7 @@ export class ContentDataService {
   searchItemStatus$ = this.searchItemSource.asObservable();
 
   private fittingIdSource: Subject<string> = new Subject();
-  fittingId$ = this.fittingIdSource.asObservable();
+  fittingId$ = this.fittingIdSource.asObservable().pipe(filter(id => !!id));
 
   private showItemDetailsSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showItemDetails$ = this.showItemDetailsSource.asObservable();
@@ -49,7 +49,7 @@ export class ContentDataService {
   noDataGridText$ = this.noDataGridTextSource.asObservable();
 
   private tsiItemCodeSource: Subject<string> = new Subject();
-  tsiItemCode$ = this.tsiItemCodeSource.asObservable();
+  tsiItemCode$ = this.tsiItemCodeSource.asObservable().pipe(filter(id => !!id));
 
   private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);
   error$ = this.errorSource.asObservable();
@@ -81,7 +81,9 @@ export class ContentDataService {
   }
 
   setItemEntryId(id: string) {
-    this.contentDataStateService.isEUContent$.pipe(take(1)).subscribe(isEUContent => {
+    this.contentDataStateService.isEUContent$.pipe(
+      take(1)
+    ).subscribe(isEUContent => {
       if (isEUContent) {
         this.tsiItemCodeSource.next(id);
       } else {

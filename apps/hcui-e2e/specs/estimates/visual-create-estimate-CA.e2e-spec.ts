@@ -7,7 +7,7 @@ import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
-describe('Default Value', () => {
+xdescribe('Default Value', () => {
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await new NavigationHelper().EstimatesViaRegion(
