@@ -3,9 +3,12 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 
 import { ContactsService } from './contacts.service';
 import { Contact } from './models/contact';
+import { ContactsConfig } from './config/contactsConfig';
 
 describe('ContactsService', () => {
   let injector: TestBed;
+  const config: ContactsConfig = <any>{};
+
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -13,9 +16,11 @@ describe('ContactsService', () => {
         HttpClientTestingModule
       ],
       providers: [
-        ContactsService
+        ContactsService,
+        { provide: ContactsConfig, useFactory: () => config },
       ]
     });
+    config.contactsURI = 'http://localhost:49791/contacts'
     injector = getTestBed();
   });
 
