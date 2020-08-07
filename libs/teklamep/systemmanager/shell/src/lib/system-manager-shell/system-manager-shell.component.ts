@@ -55,13 +55,13 @@ export class SystemManagerShellComponent implements OnInit {
    */
   onSelectDiscipline(index: number) {
     this.selectedDisciplineIndex = index;
-    this.setUserInputs(undefined, undefined);
-    this.disableDeleteButtonAndNameCodeList(true, false);
     if (index === this.unselectIndex) {
       this.systemTypeList = [];
       this.onSelectSystemType(this.unselectIndex);
       return;
     }
+    this.setUserInputs(undefined, undefined);
+    this.disableDeleteButtonAndNameCodeList(true, false);
     this.newButtonDisabled = true;
     this.userInputTitleText = 'systemNameCode';
     this.systemTypeList = this.dataManager.filterSystemTypes(this.disciplineList[index].key);
@@ -81,7 +81,7 @@ export class SystemManagerShellComponent implements OnInit {
     this.resetInputsTitleAndNameCodeIndex('systemNameCode');
     if (index === this.unselectIndex) {
       this.systemNameCodeList = [];
-      this.onSelectSystemNameCode(this.unselectIndex);
+      this.selectedSystemNameCodeIndex = index;
       this.newButtonDisabled = true;
       return;
     }
@@ -153,6 +153,9 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   saveUserChanges(listProperty: ListProperty) {
+    if (listProperty === undefined) {
+      return;
+    }
     this.setDisabledStateOnDeleteButtons(false, false);
     if (this.selectedSystemNameCodeIndex === this.unselectIndex) {
       //New mode
