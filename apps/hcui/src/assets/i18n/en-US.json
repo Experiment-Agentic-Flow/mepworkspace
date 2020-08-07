@@ -732,5 +732,13 @@
     "finish": "Finish",
     "price": "Price",
     "pricePer": "Price per"
+  },
+  "luckinsIghProvider": {
+    "catalogueNumber": "Catalogue Number",
+    "description": "Description",
+    "finish": "Finish",
+    "manufacturer": "Manufacturer",
+    "price": "Price (CHF)",
+    "pricePer": "Price per"
   }
 }
