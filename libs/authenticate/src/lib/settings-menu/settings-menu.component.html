@@ -46,6 +46,9 @@
   </ng-container>
 
     <ng-template #oldMenu>
+    <div id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()">
+      <i class="ticons ticons-help_outline"></i>
+    </div>
     <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : userSettingsPopupVisible}"
            (click)="openPopover()">
         <i class="ticons ticons-account_circle"></i>
