@@ -12,6 +12,7 @@ import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-def
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { using } from 'jasmine-test-cases';
 
 describe('SystemManagerShellComponent', () => {
   const disciplineListMock = [{ name: 'testDiscipline1' }, { name: 'testDiscipline2' }];
@@ -180,5 +181,46 @@ describe('SystemManagerShellComponent', () => {
     expect((component as any).dataManager.filterSystemTypes).toHaveBeenCalledTimes(1);
     expect(component.systemTypeList).toEqual(testSystemTypes);
     expect(component.selectedSystemTypeIndex).toEqual(0);
+  });
+
+  using
+    .cases([false, false], [false, true], [true, false], [true, true])
+    .it('test set user inputs', (fieldsDisabled, buttonsVisible) => {
+      const testSystemName = 'testSystemName';
+      const testSystemCode = 'testSystemCode';
+
+      (component as any).setUserInputs(testSystemName, testSystemCode, fieldsDisabled, buttonsVisible);
+
+      expect(component.userInputSystemName).toEqual(testSystemName);
+      expect(component.userInputSystemCode).toEqual(testSystemCode);
+      expect(component.userInputFieldsDisabled).toEqual(fieldsDisabled);
+      expect(component.userInputButtonsVisible).toEqual(buttonsVisible);
+    });
+
+  using
+    .cases([false, false], [false, true], [true, false], [true, true])
+    .it('test disable delete button on edit mode', (disable, disabledOnEditMode) => {
+      (component as any).setDisabledStateOnDeleteButtons(disable, disabledOnEditMode);
+
+      expect(component.deleteButtonDisabled).toEqual(disable);
+      expect(component.deleteButtonOnEditDisabled).toEqual(disabledOnEditMode);
+    });
+
+  using
+    .cases([false, false], [false, true], [true, false], [true, true])
+    .it('test disable delete button and Name-Code list', (disableDelete, disableList) => {
+      (component as any).disableDeleteButtonAndNameCodeList(disableDelete, disableList);
+
+      expect(component.deleteButtonDisabled).toEqual(disableDelete);
+      expect(component.systemNameCodeListDisabled).toEqual(disableList);
+    });
+
+  it('test inputs title and index reset', () => {
+    const testTitle = 'Title for test';
+
+    (component as any).resetInputsTitleAndNameCodeIndex(testTitle);
+
+    expect(component.userInputTitleText).toEqual(testTitle);
+    expect(component.selectedSystemNameCodeIndex).toEqual(-1);
   });
 });
