@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
+import {RouterTestingModule} from '@angular/router/testing'
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -8,7 +9,8 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ EstimateTakeoffComponent ]
+      declarations: [ EstimateTakeoffComponent ],
+      imports: [ RouterTestingModule ]
     })
     .compileComponents();
   }));
