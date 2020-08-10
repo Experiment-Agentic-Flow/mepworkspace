@@ -20,7 +20,7 @@ export class SingleOptionListComponent implements OnInit {
   @Input() label: string;
   @Input() objects: [];
   @Input() properties: string[];
-  @Input() isDisabled = false;
+  @Input() allItemsDisabled = false;
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
   @Input() set selectedIndex(value: number) {
     this._selectedIndex = value;

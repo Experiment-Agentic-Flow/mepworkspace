@@ -5,7 +5,7 @@
       class="list-item"
       *ngFor="let object of objects; let i = index"
       (click)="onSelect(i)"
-      [ngClass]="{ selected: isSelected(i), preselected: isPreselected(i), disabled: isDisabled }"
+      [ngClass]="{ selected: isSelected(i), preselected: isPreselected(i), disabled: allItemsDisabled }"
     >
       <div class="item-property" *ngFor="let property of properties">
         {{ object[property] }}
