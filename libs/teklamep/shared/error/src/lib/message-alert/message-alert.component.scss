@@ -41,12 +41,13 @@
     justify-content: space-between;
     align-items: center;
     max-width: 700px;
-    min-width: 309px;
     min-height: 60px;
     height: auto;
-    font-family: 'Segoe UI', 'Open Sans', sans-serif;
-    font-size: 14px;
     width: inherit;
+    .span-message {
+      font-family: 'Segoe UI', 'Open Sans', sans-serif;
+      font-size: 14px;
+    }
     .alert-link {
       display: inline-block;
       color: $col_trimble_gray;

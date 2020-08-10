@@ -2869,7 +2869,10 @@
               "apps/systemmanager/src/assets",
               "apps/systemmanager/src/index"
             ],
-            "styles": ["apps/systemmanager/src/styles.scss"],
+            "styles": [
+              "apps/systemmanager/src/styles.scss",
+              "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+            ],
             "scripts": []
           },
           "configurations": {
@@ -3150,7 +3153,8 @@
           "options": {
             "main": "libs/teklamep/systemmanager/shell/src/test.ts",
             "tsConfig": "libs/teklamep/systemmanager/shell/tsconfig.spec.json",
-            "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js"
+            "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js",
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
