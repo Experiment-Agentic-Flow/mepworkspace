@@ -8,3 +8,4 @@ export * from './lib/components/send-quote/send-quote.component';
 export * from './lib/models/send-quote.model';
 export * from './lib/application-services/state.service';
 export * from './lib/components/grid-view/grid-view.component';
+export * from './lib/services/colorselector.service';

@@ -1,3 +1,5 @@
+import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { favoriteTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
@@ -5,17 +7,15 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
-import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
+import { TheronGuard, EulaComponent, EulaGuardService, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
-import { picklistRoutes } from '@hcworkspace/picklist';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { scheduleItemsRoutes, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard } from '@hcworkspace/schedule-items'
@@ -26,6 +26,8 @@ import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/item-manager';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { contactsFeatureRoutes} from '@hcworkspace/contacts/feature';
+import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
+import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -68,6 +70,7 @@ const appRoutes: Routes = [
     { path: 'login', component: LoginComponent },
     { path: 'eula', component: EulaComponent },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
+    { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'apiError', component: ApierrorComponent },
@@ -100,6 +103,17 @@ const appRoutes: Routes = [
         children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
         canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService }
+    },
+    {
+      path: 'estimate-takeoff',
+      children: [...estimateTakeoffRoutes],
+      canActivate: [FullscreenTakeoffGuard]
+    },
+    {
+      path: 'favorites-takeoff',
+      children: [...favoriteTakeoffRoutes],
+      // redirectTo: 'estimate-takeoff/takeoff-favorites',
+      canActivate: [FullscreenTakeoffGuard]
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, ScheduleItemsSavingGuard] },
     {

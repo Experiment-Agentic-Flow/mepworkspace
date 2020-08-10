@@ -1,10 +1,10 @@
-import { Component, Renderer2, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { NavigationService } from '../services/navigation.service';
 import { Router } from '@angular/router';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { PickListViewModel } from 'libs/schedule-items/src/lib/models/picklist.model';
+import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-estimate-setup',
@@ -12,20 +12,22 @@ import { PickListViewModel } from 'libs/schedule-items/src/lib/models/picklist.m
   styleUrls: ['./estimate-setup.component.scss']
 })
 export class EstimateSetupComponent implements OnInit {
-  menuEstimateSetupDataItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
-  unassignedScheduleItems$: Observable<PickListViewModel[]>;
+  menuEstimateSetupDataItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
+  unassignedScheduleItems$: Observable<PickList[]>;
 
-  constructor(public navigationService: NavigationService, public router: Router, private licenseFacade: LicenseFacade, 
-    private scheduleItemsFacde: ScheduleItemsFacade) {
-      this.menuEstimateSetupDataItems$ = navigationService.menuEstimateSetupItems$;
-      this.unassignedScheduleItems$ = scheduleItemsFacde.unassignedScheduleItems$;
-    }
+  constructor(
+    public navigationService: NavigationService,
+    public router: Router,
+    private licenseFacade: LicenseFacade,
+    private scheduleItemsFacde: ScheduleItemsFacade
+  ) {
+    this.menuEstimateSetupDataItems$ = this.navigationService.menuEstimateSetupItems$;
+    this.unassignedScheduleItems$ = this.scheduleItemsFacde.unassignedScheduleItems$;
+  }
 
+  scheduleItemsFeatureFlag$: Observable<boolean>;
 
-    scheduleItemsFeatureFlag$: Observable<boolean>;
-
-    ngOnInit() {
-      this.scheduleItemsFeatureFlag$ = this.licenseFacade.featureScheduleItems$;
-    }
-
+  ngOnInit() {
+    this.scheduleItemsFeatureFlag$ = this.licenseFacade.featureScheduleItems$;
+  }
 }

@@ -172,6 +172,10 @@ describe('SearchButtonsComponent', () => {
     spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(FITTING_ID));
     spyOn(service, 'setItemEntryId');
 
+    //create component in order to test ngOnInit
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     component.onSelectItem();
 
     expect(service.setItemEntryId).toHaveBeenCalledWith(FITTING_ID);

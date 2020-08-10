@@ -8,25 +8,38 @@ import { ContentSearchOptions } from '../models/content-search-options';
 import { EventPublisherService } from './event-publisher.service';
 import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
+import { ContentSearchConfigurationService } from './content-search-configuration.service';
 
 /**
- * API service to provide interaction with Content Search
+ * Service that provides all interactions with Content Search
  * */
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
   private defaultSelected = false;
-  private contentSearchOptions;
   
+  
+  /**
+   * Options to customize the look and functionality of content search.
+   * 
+   * All options will be defaulted when the component is destroyed.
+   **/
   get options() {
-    if (!this.contentSearchOptions) { throw new Error('Content Search Options are missing. Provide via setContentSearchOptions.'); }
-    return this.contentSearchOptions;
+    return this.configurationService.options;
   }
 
+  /**
+   * Events that are published by content search. 
+   * 
+   * All streams will be completed when the component is destroyed resulting in any subscribers being automatically unsubscribed.
+   **/
   get events() {
     const eventService = this.eventPublisherService;
     return {
       get searchItemAdded$(): Observable<any> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.addSearchItem);
+      },
+      get createNewItem$(): Observable<any> {
+        return eventService.getEventObservable(ContentSearchEventKeys.actions.createNewItem);
       }
     }
   }
@@ -34,22 +47,16 @@ export class ContentSearchService {
   constructor(
     private eventPublisherService: EventPublisherService,
     private contentProviderFacade: ContentProviderFacade,
-    private componentRegistrationService: ComponentRegistrationService) {
+    private componentRegistrationService: ComponentRegistrationService,
+    private configurationService: ContentSearchConfigurationService) {
   }
 
   /**
-   * Add search providers that are available within content search to perform searches.
+   * Register search providers that should be available to content search to perform searches against.
    **/
   addContentProvider(providerConfig: ContentProviderConfig): void {
-    if (!providerConfig) { throw new Error('Invalid provider configuration'); }
-    if (!providerConfig.providerName) { throw new Error('Invalid provider configuration. A name for the provider must be specified'); }
-    if (!providerConfig.searchProvider) { throw new Error('Invalid provider configuration. No search provider'); }
-    if (providerConfig.searchProvider.paginationMode === 'client' && !providerConfig.searchProvider.runSearchQuery) { 
-      throw new Error('Invalid provider configuration. A client provider must be specified'); 
-    }
-    if (providerConfig.searchProvider.paginationMode === 'server' && !providerConfig.searchProvider.runPagedSearchQuery) { 
-      throw new Error('Invalid provider configuration. A paged provider must be specified'); 
-    }
+
+    this.configurationService.validateProviderConfig(providerConfig);
 
     const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.searchProvider);
 
@@ -71,12 +78,5 @@ export class ContentSearchService {
       this.contentProviderFacade.selectContentProvider(providerId);
       this.defaultSelected = true;
     }
-  }
-
-  /**
-   * Provide options to customize the look and feel of Content Search.
-   */
-  setContentSearchOptions(options: ContentSearchOptions) {
-    this.contentSearchOptions = options;
   }
 }

@@ -6,14 +6,16 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
 import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError,
-  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade } from "@hcworkspace/persist";
+  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo } from "@hcworkspace/persist";
 import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { Customer } from "@hcworkspace/data-models/estimate-models";
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff } from "@hcworkspace/takeoff";
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/takeoff";
+import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
+import { CustomSizeAdded } from "@hcworkspace/hcui/picklist/data-access";
 
 
 describe('Orchestration effects', () => {
@@ -281,6 +283,23 @@ describe('Orchestration effects', () => {
       );
     });
 
+  });
+
+  it('should disptach an action to send gainsight info after the Company and Industry Settings are loaded', () => {
+    actions$ = hot('a', { a: new ReadyForGainsightCall()  });
+    const subject = TestBed.get(OrchestrationEffects);
+    expect(subject.sendGainsightInfo$).toBeObservable(
+      hot('a', { a: new SendGainsightInfo() })
+    );
+  });
+
+  it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
+    const  sizes = ["1", "2", "3"];
+    actions$ = hot('a', { a: new CustomSizeAdded(sizes, "1","7")  });
+    const subject = TestBed.get(OrchestrationEffects);
+    expect(subject.customSizeAdded$).toBeObservable(
+      hot('a', { a: new TakeoffSetCustomSize("7") })
+    );
   });
 
   describe('api errors', () => {

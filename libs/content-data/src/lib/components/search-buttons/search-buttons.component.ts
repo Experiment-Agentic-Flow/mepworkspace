@@ -1,54 +1,54 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { take } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search-buttons',
   templateUrl: './search-buttons.component.html',
   styleUrls: ['./search-buttons.component.scss']
 })
-export class SearchButtonsComponent implements OnInit {
+export class SearchButtonsComponent implements OnInit, OnDestroy {
   @ViewChild('btnSelectItem', { static: true }) btnSelectItem: DxButtonComponent;
   isSearchItemVisible: boolean;
   isJobItemVisible: boolean;
   isItemDetailsVisible: boolean;
+  selectedId: string;
+  alive = true;
 
   constructor(private facade: ContentDataFacade, private contentDataService: ContentDataService) {}
 
   ngOnInit() {
-    this.facade.selectedContentId$.subscribe(selectedId => {
-      if (!(selectedId == null)) {
-        this.btnSelectItem.disabled = false;
-      } else {
-        this.btnSelectItem.disabled = true;
-      }
-    });
+    this.facade.selectedContentId$.pipe(takeWhile(() => this.alive))
+      .subscribe(selectedId => {
+        if (!(selectedId == null)) {
+          this.btnSelectItem.disabled = false;
+          this.selectedId = selectedId.toString();
+        } else {
+          this.btnSelectItem.disabled = true;
+        }
+      });
+
+    this.contentDataService.searchItemStatus$.pipe(takeWhile(() => this.alive)).subscribe(data => (this.isSearchItemVisible = data));
+    this.contentDataService.jobItemStatus$.pipe(takeWhile(() => this.alive)).subscribe(data => (this.isJobItemVisible = data));
   }
 
   onCancel() {
     this.facade.cancelLoadPaging();
     this.resetData();
-    this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
     this.facade.clearSelectedId();
   }
 
   onSelectItem() {
     this.resetData();
-    this.facade.selectedContentId$.pipe(take(1)).subscribe((selectedId: string) => {
-      this.contentDataService.setItemEntryId(selectedId);
-    });
+    this.contentDataService.setItemEntryId(this.selectedId);
   }
 
   onCreateJobItem() {
     this.resetData();
     this.facade.clearSelectedId();
-
     this.contentDataService.setJobItemStatus(true);
-
-    this.contentDataService.searchItemStatus$.pipe(take(1)).subscribe(data => (this.isSearchItemVisible = data));
-    this.contentDataService.jobItemStatus$.pipe(take(1)).subscribe(data => (this.isJobItemVisible = data));
   }
 
   resetData() {
@@ -65,5 +65,9 @@ export class SearchButtonsComponent implements OnInit {
     this.contentDataService.resetPageOnSearch(true);
 
     this.btnSelectItem.disabled = true;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
