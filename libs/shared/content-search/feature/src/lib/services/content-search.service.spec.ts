@@ -30,7 +30,7 @@ class MockContentSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
 
-  isFilteringSupported = true;
+  filterCategoriesSupported = true;
 
   runSearchQuery(searchparams: SearchParams) {
     return new Observable<any[]>();

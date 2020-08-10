@@ -15,7 +15,6 @@ import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/
 })
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
-  isSearching$: Observable<boolean>;
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,

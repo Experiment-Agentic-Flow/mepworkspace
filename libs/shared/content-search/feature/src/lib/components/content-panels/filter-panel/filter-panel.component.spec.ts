@@ -4,15 +4,8 @@ import { ContentHostDirective } from '../../../directives/content-host.directive
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { FilterPanelComponent } from './filter-panel.component';
-import { Directive, Input } from '@angular/core';
 
 describe('FilterPanelComponent', () => {
-  @Directive({ selector: '[mepBusy]' })
-  class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
-  }
-
   let component: FilterPanelComponent;
   let fixture: ComponentFixture<FilterPanelComponent>;
 
@@ -28,7 +21,7 @@ describe('FilterPanelComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [FilterPanelComponent, ContentHostDirective, BusyStubDirective],
+      declarations: [FilterPanelComponent, ContentHostDirective],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub }

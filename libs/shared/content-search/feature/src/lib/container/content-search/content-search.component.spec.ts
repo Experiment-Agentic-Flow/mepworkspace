@@ -34,7 +34,7 @@ describe('ContentSearchComponent', () => {
     }
 
     const contentProviderFacadeStub = {
-      selectedContentProvider$: of({ searchProvider: { isFilteringSupported: true } })
+      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } })
     }
 
     TestBed.configureTestingModule({
@@ -78,7 +78,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { isFilteringSupported: true } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -95,7 +95,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { isFilteringSupported: false } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -112,7 +112,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { isFilteringSupported: true } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -129,7 +129,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { isFilteringSupported: false } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;

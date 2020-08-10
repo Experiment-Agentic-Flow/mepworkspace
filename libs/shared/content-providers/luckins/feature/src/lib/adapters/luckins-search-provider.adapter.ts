@@ -9,7 +9,7 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   paginationMode: 'client'|'server' = 'server';
   pageSize = 7;
 
-  isFilteringSupported = true;
+  filterCategoriesSupported = true;
 
   private searchResults = [];
 
