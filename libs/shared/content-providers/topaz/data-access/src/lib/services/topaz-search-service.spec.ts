@@ -258,7 +258,7 @@ describe('TopazSearchService', () => {
             let searchData;
 
             const manaufacturerSpy = spyOn(subject, 'getManufacturerDetails').and.returnValue(of({
-                
+
                 id: 'MAN_123456',
                 attributeSets: [{
                     data: { name: "Test Manufacturer" }
@@ -292,7 +292,7 @@ describe('TopazSearchService', () => {
                 size: 'No Size',
                 catalogueNumber: undefined
             });
-           
+
             expect(testRequest.request.method).toEqual('GET');
             expect(testRequest.request.url).toEqual(config.topazURI + '/Entities/ITEM_123456?backend=testDB');
 
@@ -301,9 +301,186 @@ describe('TopazSearchService', () => {
 
     });
 
+    describe('mapTopazToSearchResultViewModel', () => {
+        it('should return an empty TopazSearchResultsViewModel object if topazItem is null, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(null)
 
+            expect(mappedData).toEqual(<any>{});
+        });
 
+        it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSets is null, ', () => {
 
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567' })
 
+            expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
+        });
+
+        it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSets is a blank array, ', () => {
+
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [] })
+
+            expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
+        });
+
+        it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSet.data is null, ', () => {
+
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [{ data: null }] })
+
+            expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
+        });
+
+        it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSet.data.typeName is null, ', () => {
+
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [{ data: { typeName: null } }] })
+
+            expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
+        });
+
+        it('should return a TopazSearchResultsViewModel object setting, manufacturer longDescription size usaArticleNumber if the typeName is Common.Product, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'Common.Product',
+                                manufacturer: "test man id",
+                                description: "Test description",
+                                nominalSize: "test size",
+                                usaArticleNumber: "123446556"
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData).toEqual(<any>{ 
+                fittingEntryID: '12344567',
+                manufacturerId: "test man id",
+                longDescription: "Test description",
+                size: "test size",
+                catalogueNumber: "123446556"
+            });
+        });
+
+        it('should set size to "No Size" if nominalSize is falsy', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'Common.Product',
+                                manufacturer: "test man id",
+                                description: "Test description",
+                                nominalSize: "",
+                                usaArticleNumber: "123446556"
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData).toEqual(<any>{ 
+                fittingEntryID: '12344567',
+                manufacturerId: "test man id",
+                longDescription: "Test description",
+                size: "No Size",
+                catalogueNumber: "123446556"
+            });
+        });
+
+        it('should return a TopazSearchResultsViewModel object setting, trimbleLabor if the typeName is MEP.Labor.Accubid, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'MEP.Labor.Accubid',
+                                accubidLabor: "test labor"
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData).toEqual(<any>{ 
+                fittingEntryID: '12344567',
+                trimbleLabor: "test labor"
+            });
+        });
+
+        it('should return a TopazSearchResultsViewModel object setting, price and priceUnit if the typeName is MEP.Pricing.TradeService, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'MEP.Pricing.TradeService',
+                                column3Price: "123.89",
+                                unitOfMeasure: "each"
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData).toEqual(<any>{ 
+                fittingEntryID: '12344567',
+                price: "123.89",
+                priceUnit: "each"
+            });
+        });
+
+        it('should return a TopazSearchResultsViewModel object with all values set if a topazitem with multipl attribute sets is passed in, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'MEP.Pricing.TradeService',
+                                column3Price: "123.89",
+                                unitOfMeasure: "each"
+                            }
+                        },
+                        {
+                            data: {
+                                typeName: 'MEP.Labor.Accubid',
+                                accubidLabor: "test labor"
+                            }
+                        },
+                        {
+                            data: {
+                                typeName: 'Common.Product',
+                                manufacturer: "test man id",
+                                description: "Test description",
+                                nominalSize: "",
+                                usaArticleNumber: "123446556"
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData).toEqual(<any>{ 
+                fittingEntryID: '12344567',
+                manufacturerId: "test man id",
+                longDescription: "Test description",
+                size: "No Size",
+                catalogueNumber: "123446556",
+                price: "123.89",
+                priceUnit: "each",
+                trimbleLabor: "test labor"                
+            });
+        });
+    });
 });
 
