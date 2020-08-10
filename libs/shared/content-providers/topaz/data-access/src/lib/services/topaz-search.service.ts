@@ -22,8 +22,12 @@ export class TopazSearchService {
       map(([manufacturersResults,searchResults]) => {
         let x = 0
         const mappedDataList = [];
-        const manufacturerList = (<any>manufacturersResults).data;
+        let manufacturerList = [];
 
+        if (manufacturersResults && manufacturersResults.data){
+          manufacturerList = manufacturersResults.data;
+        }
+       
         searchResults.data.forEach(item => {
           const mappedData = this.mapTopazToSearchResultViewModel(item);
           const manufacturer = manufacturerList.find(element => element.id === mappedData.manufacturerId)

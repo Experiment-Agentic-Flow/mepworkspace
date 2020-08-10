@@ -162,7 +162,7 @@ export class ContentDataService {
 
           if (searchTerm.industry === "Electrical"){
             if (fittingDataFilter.searchWords.trim().length > 0){
-              fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString("",FiqlComparison.textSearchAnd, fittingDataFilter.searchWords);
+              fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString(FiqlComparison.textSearchAnd, fittingDataFilter.searchWords);
               const returnedData =  this.topazSearchService.search(fittingDataFilter);
               return returnedData;
             }
