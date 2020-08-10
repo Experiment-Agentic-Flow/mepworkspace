@@ -93,7 +93,6 @@ describe('Priced Item View Model', () => {
   });
 
   it('should calculate the labor total using the quantity of items rolled up', () => {
-
     const vqViewModel = new Array<VendorQuoteViewModel>();
     const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel };
     const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20, vendorQuotes: vqViewModel };
@@ -165,6 +164,32 @@ describe('Priced Item View Model', () => {
     it('should calculate return value of calculateTotalPrice() correctly', () => {
       const result = calculateTotalPrice(555, 9.435);
       expect(result).toEqual(5236.43);
+    });
+  });
+
+  describe('quantity', () => {
+    it('should calculate the correct quantity when vendor quotes exist', () => {
+      const vqViewModel = new Array<VendorQuoteViewModel>();
+      vqViewModel.length = 1;
+      const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel };
+      const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20, vendorQuotes: vqViewModel };
+
+      const subject = new PricedItemViewModel();
+      subject.addItem(<any>pricedItemA);
+      subject.addItem(<any>pricedItemB);
+      expect(subject.quantity).toEqual(10);
+    });
+
+    it('should calculate the correct quantity when no vendor quotes exist', () => {
+      const vqViewModel = new Array<VendorQuoteViewModel>();
+      vqViewModel.length = 0;
+      const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10 };
+      const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20 };
+
+      const subject = new PricedItemViewModel();
+      subject.addItem(<any>pricedItemA);
+      subject.addItem(<any>pricedItemB);
+      expect(subject.quantity).toEqual(30);
     });
   });
 });

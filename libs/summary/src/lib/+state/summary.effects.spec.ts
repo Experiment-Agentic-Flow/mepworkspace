@@ -197,7 +197,7 @@ describe('SummaryEffects', () => {
 
       actions$ = hot('-a-|', { a: new SaveSummary() });
 
-      let result: any[] = [];
+      const result: any[] = [];
       subject.saveSummary$.subscribe(res => result.push(res));
       getTestScheduler().flush();
        expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
@@ -211,7 +211,7 @@ describe('SummaryEffects', () => {
 
       actions$ = hot('-a-|', { a: new SaveSummary() });
 
-      let result: any[] = [];
+      const result: any[] = [];
       subject.saveSummary$.subscribe(res => result.push(res));
       getTestScheduler().flush();
 
@@ -326,7 +326,7 @@ describe('SummaryEffects', () => {
 
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(<any>{}));
 
-      let result: any[] = [];
+      const result: any[] = [];
       subject.vendorQuoteRequest$.subscribe(res => result.push(res));
       getTestScheduler().flush();
 
@@ -343,7 +343,7 @@ describe('SummaryEffects', () => {
 
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(undefined));
 
-      let result: any[] = [];
+      const result: any[] = [];
       subject.vendorQuoteRequest$.subscribe(res => result.push(res));
       getTestScheduler().flush();
 
