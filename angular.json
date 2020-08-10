@@ -3230,9 +3230,6 @@
             },
             "stg": {
               "browserTarget": "quickconnector:build:stg"
-            },
-            "stb": {
-              "browserTarget": "quickconnector:build:stb"
             }
           }
         },
@@ -3283,9 +3280,6 @@
             },
             "stg": {
               "devServerTarget": "quickconnector:serve:stg"
-            },
-            "stb": {
-              "devServerTarget": "quickconnector:serve:stb"
             }
           }
         },
