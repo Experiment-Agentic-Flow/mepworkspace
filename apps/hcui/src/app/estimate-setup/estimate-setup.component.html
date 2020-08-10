@@ -7,7 +7,8 @@
     class="assign-schedule-counteract">
   </div>
 
-  <div class="card" [ngClass]="{'card-xlarge': (router.url.includes('scheduleitems') || router.url.includes('drawings')),
+  <div class="card" [ngClass]="{'card-xlarge': router.url.includes('scheduleitems'),
+    'card-xlarge-no-background': router.url.includes('drawings'),
     'card-large': router.url.includes('systems')}">
     <div id="estimateSetupNavigation">
       <div id="innerNavDiv" class="col-12 text-center">
