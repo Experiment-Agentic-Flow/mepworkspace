@@ -134,7 +134,7 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
         expect(pricedItemsPage.getProjectTotal()).toEqual('$' + expectedProjectTotal);
     })
 
-    it('Test03ensure that displayed project total is correct when net price is changed for row 3', async () => {
+    it('Test03 ensure that displayed project total is correct when net price is changed for row 3', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '99.99');
 
         const displayedProjectTotal = await calculateProjectTotal();

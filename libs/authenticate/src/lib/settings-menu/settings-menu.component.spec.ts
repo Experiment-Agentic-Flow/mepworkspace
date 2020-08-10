@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { SettingsMenuComponent } from './settings-menu.component';
-import { of, BehaviorSubject } from 'rxjs';
+import { of, BehaviorSubject, Observable } from 'rxjs';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -14,7 +15,8 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AuthConfig } from '../config/auth.config';
-import { AuthState, SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { AuthState, FeatureToggleData, SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({ template: '' })
@@ -30,6 +32,7 @@ class MCAAAuthenticationStubComponent {
 
 describe('SettingsMenuComponent', () => {
   let component: SettingsMenuComponent;
+  let mockAptrinsic: AptrinsicService;
   let fixture: ComponentFixture<SettingsMenuComponent>;
   let storeState: {
     auth: AuthState
@@ -53,7 +56,7 @@ describe('SettingsMenuComponent', () => {
       featureFlagData$: of({
         TruEst_MCAA_Labor: true
       })
-    }
+    };
 
     const authFacadeStub = {
       mcaaAuthDetails$: of({}),
@@ -64,6 +67,10 @@ describe('SettingsMenuComponent', () => {
 
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
+    };
+
+    mockAptrinsic = <any>{
+      aptrinsicBot(event, params) { }
     };
 
     storeState = {
@@ -88,6 +95,7 @@ describe('SettingsMenuComponent', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: AuthConfig, useValue: {} },
+        { provide: AptrinsicService, useFactory: () => mockAptrinsic },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
       ]
@@ -122,13 +130,29 @@ describe('SettingsMenuComponent', () => {
     component.closePopover();
 
     fixture.detectChanges();
-    expect(component.popupVisible).toBeFalsy();
+    expect(component.userSettingsPopupVisible).toBeFalsy();
 
     component.openPopover();
     fixture.detectChanges();
 
     fixture.detectChanges();
-    expect(component.popupVisible).toBeTruthy();
+    expect(component.userSettingsPopupVisible).toBeTruthy();
+  });
+
+  it('should invert settingsPopupVisible', () => {
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.closeSettingsPopover();
+
+    fixture.detectChanges();
+    expect(component.settingsPopupVisible).toBeFalsy();
+
+    component.openSettingsPopover();
+    fixture.detectChanges();
+
+    expect(component.settingsPopupVisible).toBeTruthy();
   });
 
   it('clickItemManagerLink() should trigger a router navigation to /itemmanager ', fakeAsync(async () => {
@@ -146,7 +170,7 @@ describe('SettingsMenuComponent', () => {
 
     // Assert
     expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
-    expect(component.popupVisible).toBeFalsy();
+    expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
   it('should set industry', () => {
@@ -158,7 +182,186 @@ describe('SettingsMenuComponent', () => {
     fixture.detectChanges();
 
     expect(component.industry).toEqual('Electrical');
-  });  
+  });
+
+  it('should render settings cog and the user settings menu when company setting feature flag is switched on', () => {
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+      TruEst_MCAA_Labor: true,
+      TruEst_CompanySetting: true,
+      TRUEST_ITEMMANAGER: true
+    });
+
+    fixture.detectChanges();
+
+    const settingsCog: HTMLElement = fixture.debugElement.query(By.css('#settings-cog')).nativeElement;
+    const userSettings: HTMLElement = fixture.debugElement.query(By.css('#userSettings')).nativeElement;
+
+    const menuItemsUnderSettingsCog = fixture.debugElement.queryAll(By.css('#settings-cog-popover > div > a'));
+
+    expect(settingsCog).toBeTruthy();
+    expect(userSettings).toBeTruthy();
+    expect(menuItemsUnderSettingsCog.length).toBe(3);
+    expect(menuItemsUnderSettingsCog[0].nativeElement.id).toBe('companySettingsMenuLink');
+    expect(menuItemsUnderSettingsCog[1].nativeElement.id).toBe('itemManagerMenuLink');
+    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('ampMenuLink');
+  });
+
+  it('should render old settings menu when company settings feature flag is switched off', () => {
+
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+
+    component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+      TruEst_MCAA_Labor: true,
+    });
+
+    fixture.detectChanges();
+
+    const settingsCog = fixture.debugElement.query(By.css('#settings-cog'));
+    const userSettings: HTMLElement = fixture.debugElement.query(By.css('#userSettings')).nativeElement;
+
+    expect(settingsCog).toBeFalsy();
+    expect(userSettings).toBeTruthy();
+  });
+
+  describe('Aptrinsic Bot', () => {
+    beforeEach(()=> {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+
+      component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+        TruEst_MCAA_Labor: true,
+        TruEst_CompanySetting: true,
+        TRUEST_ITEMMANAGER: true
+      });
+    });
+
+    it('should call aptrinsicBot with parameter start', () => {
+      let aptrinsicSpy = spyOn(mockAptrinsic, 'aptrinsicBot');
+      
+      component.startGainsightBot();
+
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(aptrinsicSpy.calls.argsFor(0)[0]).toEqual('start');
+    });
+
+    it('should call aptrinsicBot with parameter get', () => {
+      let aptrinsicSpy = spyOn(mockAptrinsic, 'aptrinsicBot');
+      
+      component.getGainsightBot();
+
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(aptrinsicSpy.calls.argsFor(0)[0]).toEqual('get');
+    });
+
+    it('should call aptrinsicBot with parameter hide', () => {
+      let aptrinsicSpy = spyOn(mockAptrinsic, 'aptrinsicBot');
+      
+      component.hideGainsightBot();
+
+      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(aptrinsicSpy.calls.argsFor(0)[0]).toEqual('hide');
+    });
+  });
+
+  describe('Gainsight Menu Booleans', () => {
+    let startSpy: jasmine.Spy;
+    let getSpy: jasmine.Spy;
+    let hideSpy: jasmine.Spy;
+
+    beforeEach(()=> {
+      fixture = TestBed.createComponent(SettingsMenuComponent);
+      component = fixture.componentInstance;
+
+      component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+        TruEst_MCAA_Labor: true,
+        TruEst_CompanySetting: true,
+        TRUEST_ITEMMANAGER: true
+      });
+
+      startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {
+        component.isGainsightBotStarted = true;
+        component.isGainsightBotShown = true;
+      });
+      getSpy = spyOn(component, 'getGainsightBot').and.callFake(() => {
+        component.isGainsightBotShown = true;
+      });
+      hideSpy = spyOn(component, 'hideGainsightBot').and.callFake(() => {
+        component.isGainsightBotShown = false;
+      });
+    });
+    it('should start the gainsight bot if it has not already started and should not call getGainsightBot', () => {
+      component.isGainsightBotStarted = false;
+      component.isGainsightBotShown = false;
+      
+      fixture.detectChanges();
+  
+      const gainsightIcon = fixture.debugElement.query(By.css('#gainsight-menu-bot'));
+      gainsightIcon.triggerEventHandler('click', null);
+
+      fixture.detectChanges();
+  
+      expect(component.isGainsightBotStarted).toBeTruthy();
+      expect(component.isGainsightBotShown).toBeTruthy();
+      expect(startSpy).toHaveBeenCalled();
+      expect(getSpy).not.toHaveBeenCalled();
+    });
+
+    it('should get the gainsight bot if it has already started but not shown and should not call startGainsightBot', () => {
+      component.isGainsightBotStarted = true;
+      component.isGainsightBotShown = false;
+  
+      fixture.detectChanges();
+  
+      const gainsightIcon = fixture.debugElement.query(By.css('#gainsight-menu-bot'));
+      gainsightIcon.triggerEventHandler('click', null);
+  
+      expect(component.isGainsightBotStarted).toBeTruthy();
+      expect(component.isGainsightBotShown).toBeTruthy();
+      expect(startSpy).not.toHaveBeenCalled();
+      expect(getSpy).toHaveBeenCalled();
+    });
+
+    it('should hide the gainsight bot if it is started and shown', () => {
+      component.isGainsightBotStarted = true;
+      component.isGainsightBotShown = true;
+  
+      fixture.detectChanges();
+  
+      const gainsightIcon = fixture.debugElement.query(By.css('#gainsight-menu-bot'));
+      gainsightIcon.triggerEventHandler('click', null);
+  
+      expect(component.isGainsightBotStarted).toBeTruthy();
+      expect(component.isGainsightBotShown).toBeFalsy();
+      expect(startSpy).not.toHaveBeenCalled();
+      expect(getSpy).not.toHaveBeenCalled();
+      expect(hideSpy).toHaveBeenCalled();
+    });
+
+    it('StartGainsightBotDone should set isGainsightBotStarted and isGainsightBotShown to true', () => {
+      component.isGainsightBotStarted = false;
+      component.isGainsightBotShown = false;
+
+      component.startGainsightBotDone();
+
+      expect(component.isGainsightBotStarted).toBeTruthy();
+      expect(component.isGainsightBotShown).toBeTruthy();
+    });
+
+    it('GetGainsightBotDone should set isGainsightBotShown to true', () => {
+      component.isGainsightBotStarted = false;
+      component.isGainsightBotShown = false;
+
+      component.getGainsightBotDone();
+
+      expect(component.isGainsightBotStarted).toBeFalsy();
+      expect(component.isGainsightBotShown).toBeTruthy();
+    });
+  });
 
   describe('MCAA Settings', () => {
     it('should call router.navigate when  "addMcaaToken()" is called', () => {
@@ -179,12 +382,12 @@ describe('SettingsMenuComponent', () => {
       spyOn(routerStub, 'navigate');
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
-      component.popupVisible = true;
+      component.userSettingsPopupVisible = true;
 
       fixture.detectChanges();
       component.addMcaaToken();
 
-      expect(component.popupVisible).toEqual(false);
+      expect(component.userSettingsPopupVisible).toEqual(false);
     });
 
     it('should display "Add MCAA Token" when no MCAA token is set', () => {
@@ -272,7 +475,7 @@ describe('SettingsMenuComponent', () => {
       component.clickout({event: "e"});
 
       expect(component.clickedInside).toBeFalsy();
-      expect(component.popupVisible).toBeFalsy();
+      expect(component.userSettingsPopupVisible).toBeFalsy();
     });
   });
 });

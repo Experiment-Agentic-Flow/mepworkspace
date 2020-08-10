@@ -90,8 +90,7 @@ export class SummaryEffects {
       action.payload.dueDate = selectedEstimate.dueDate;
       action.payload.estimate = selectedEstimate;
       action.payload.drawings = drawingsList;
-      const region = selectedEstimate.region;
-      return this.summaryService.postVendorQuote(action.payload, region).pipe(
+      return this.summaryService.postVendorQuote(action.payload).pipe(
         map(data => {
           if (data) {
             this.toastService.success(this.translocoService.translate('summary.requestVendorQuote'), "summary-toast-success");

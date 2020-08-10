@@ -8,13 +8,8 @@ import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
 import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeout-direct-labor.page";
 import { CloseoutIndirectLaborPage } from "../../../src/libs/closeout/pages/closeout-indirect-labor.page";
-import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/closeout-rental-equipment.page";
-import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/closeout-general-expenses.page";
-import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/closeout-subcontractors.page";
-import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
 import { systemsData } from "../../../test-data/systems/systems-data";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
-import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
@@ -22,7 +17,6 @@ import { openSwissSearchWindow, addSystemAndNavigateToTakeOff } from "../../../s
 import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
@@ -32,12 +26,7 @@ describe('Verify Swiss Login', () => {
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
   const closeoutIndirectLabourPage = new CloseoutIndirectLaborPage();
-  const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
-  const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
-  const closeoutSubcontractorsPage = new CloseoutSubcontractorsPage();
-  const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
   const tickSheetPage = new TicksheetPage();
-  const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
   const groupingDropDownList = new GroupingDropDownList();
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
@@ -88,7 +77,7 @@ describe('Verify Swiss Login', () => {
 
   it('Test06 Ensure Item Type and Size columns are not displayed in Summary page', async () => {
     await summaryPage.hasPageLoaded();
-    expect(await summaryPage.getAllColumnHeaders().count()).toEqual(11);
+    expect(await summaryPage.getAllColumnHeaders().count()).toEqual(13);
     expect(await summaryPage.isItemTypeColumnDisplayed()).toBe(false);
     expect(await summaryPage.isSizeColumnDisplayed()).toBe(false);
   });
@@ -96,7 +85,7 @@ describe('Verify Swiss Login', () => {
   it('Test07 Ensure only specific Groupings are displayed for Swiss user in Summary screen', async () => {
     await groupingDropDownList.clickGroupSelectBox(0);
     expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(5);
-    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Manufacturer', 'Vendor','Quote']);
+    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Manufacturer', 'Supplier','Quote']);
   });
 
   it('Test08 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {

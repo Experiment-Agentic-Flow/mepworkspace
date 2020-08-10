@@ -9,6 +9,7 @@ export enum USGridColumns {
     Burden = "burden",
     Fringe = "fringe",
     Total = "total",
+    Quantity = "quantity",
 }
 export class AverageCrewRateGrid extends CommonGridsPage {
     constructor(gridId: string, columns: {}, addButtonId: string, deleteButtonId: string) {

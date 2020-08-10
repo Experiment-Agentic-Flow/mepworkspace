@@ -20,7 +20,8 @@ import {
   UserAppSettingsLoadError,
   SaveUserAppSettings,
   UserAppSettingsSaved,
-  UserAppSettingsSaveError
+  UserAppSettingsSaveError,
+  ReadyForGainsightCall
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/nx';
@@ -32,11 +33,12 @@ export class ApplicationSettingsEffects {
   loadCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadCompanySettings, {
     run: (action: LoadCompanySettings, state: ApplicationSettingsState) => {
       return this.companySettingsService.getCompanySettings(action.payload).pipe(
-        map((settings: CompanySettings) => {
+        mergeMap((settings: CompanySettings) => {
           if (!settings.region) {
             settings.region = '' as Region;
-          }
-          return new CompanySettingsLoaded(settings);
+            return [new CompanySettingsLoaded(settings)];
+          } 
+          return [new CompanySettingsLoaded(settings), new ReadyForGainsightCall()];          
         })
       );
     },
@@ -54,7 +56,8 @@ export class ApplicationSettingsEffects {
         .pipe(
           mergeMap((companySettings: CompanySettings) => [
             new CompanySettingsLoaded(companySettings),
-            new CompanySettingsLoadedSuccess(companySettings)
+            new CompanySettingsLoadedSuccess(companySettings),
+            new ReadyForGainsightCall()
           ])
         );
     },
