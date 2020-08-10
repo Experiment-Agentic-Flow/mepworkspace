@@ -44,18 +44,6 @@
     "share": {
       "tags": []
     },
-    "twineui": {
-      "tags": []
-    },
-    "twineui-e2e": {
-      "tags": []
-    },
-    "twine-persist": {
-      "tags": []
-    },
-    "twine-libraries": {
-      "tags": []
-    },
     "ui-common": {
       "tags": []
     },
@@ -92,18 +80,6 @@
     "schedule-items": {
       "tags": []
     },
-    "twine-estimate": {
-      "tags": []
-    },
-    "prodesign": {
-      "tags": []
-    },
-    "prodesign-e2e": {
-      "tags": []
-    },
-    "designsuite-libraries": {
-      "tags": []
-    },
     "estimate-models": {
       "tags": ["scope:shared", "type:data-access"]
     },
@@ -115,15 +91,6 @@
     },
     "livecountcustomelements": {
       "tags": ["custom-elements"]
-    },
-    "work-breakdown-structures": {
-      "tags": []
-    },
-    "teklalicense": {
-      "tags": []
-    },
-    "units": {
-      "tags": []
     },
     "teklamep-shared-utils-nameof": {
       "tags": []
