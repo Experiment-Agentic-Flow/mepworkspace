@@ -167,7 +167,7 @@ describe('EstimateSetupComponent', () => {
     tick();
   }));
 
-  it('Should have the css class "card-xlarge" applied if the route contains "drawings"', fakeAsync(async () => {
+  it('Should have the css class "card-xlarge-no-background" applied if the route contains "drawings"', fakeAsync(async () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
@@ -176,7 +176,7 @@ describe('EstimateSetupComponent', () => {
     fixture.detectChanges();
 
     expect(location.path()).toBe('/drawings');
-    expect(flexContainer.classList.contains('card-xlarge')).toBeTruthy();
+    expect(flexContainer.classList.contains('card-xlarge-no-background')).toBeTruthy();
     tick();
   }));
 });

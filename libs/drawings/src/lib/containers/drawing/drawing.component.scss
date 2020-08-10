@@ -1,6 +1,11 @@
 #select-drawings-row {
-    max-width: 998px; 
+    max-width: 1200px; 
     margin: auto;
+    padding-top: 15px;
+}
+
+.card-body {
+    background: transparent;    
 }
 
 .upload-card {
