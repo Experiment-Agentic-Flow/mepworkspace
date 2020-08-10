@@ -37,6 +37,7 @@ export class EstimatesPage {
     getImageElementDisplayedOnEstimateCard(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('img')) }
     getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.fa-caret-down')) }
     getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.status-value')).getText() }
+    getEstimateStatusValueTransferred(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.status-value-transferred')).getText() }
 
     private async hasPageLoaded() {
         const ec = browser.ExpectedConditions;

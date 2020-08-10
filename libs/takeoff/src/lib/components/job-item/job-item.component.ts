@@ -1,10 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { PicklistsFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { NewJobItemViewModel, NewJobItemViewModelCopy } from '@hcworkspace/data-models/estimate-models';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { CreateJobItemViewModel, CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
 
 @Component({
   selector: 'mep-job-item',
@@ -15,12 +15,12 @@ export class JobItemComponent implements OnInit {
   allJobItemPicklists$ = this.picklistFacade.allJobItemPicklists$;
   //takeoffPicklistId$ = this.picklistFacade.takeoffPicklistId$;
 
-  @Input() jobItem: NewJobItemViewModel;
+  @Input() jobItem: CreateJobItemMultiSizeViewModel;
   @Input() sizeLov: [];
   @Input() currencySymbol$: Observable<string>;
-  @Output() createItem: EventEmitter<NewJobItemViewModelCopy> = new EventEmitter();
+  @Output() createItem: EventEmitter<CreateJobItemViewModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
-  jobItemCopy: NewJobItemViewModelCopy;
+  jobItemCopy: CreateJobItemViewModel;
   @ViewChild(DxFormComponent, { static: true }) jobItemForm: DxFormComponent;
   @ViewChild('sizeOneDDL', { static: true }) sizeOneCb: DxSelectBoxComponent;
   @ViewChild('sizeTwoDDL', { static: true }) sizeTwoCb: DxSelectBoxComponent;
@@ -57,7 +57,7 @@ export class JobItemComponent implements OnInit {
   }
 
   onFormSubmit() {
-    this.jobItemCopy = new NewJobItemViewModelCopy();
+    this.jobItemCopy = new CreateJobItemViewModel();
     this.jobItemCopy.shortDescription = this.jobItem.itemType ? 'pipe' : 'other';
     this.jobItemCopy.estimateId = this.jobItem.estimateId;
     this.jobItemCopy.itemName = this.jobItem.itemName;

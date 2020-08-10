@@ -231,6 +231,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('0.333')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        await pricedItemsPage.clearTextInSearchBox();
     })
 
     it('Test14 ensure that no data is displayed when searched on "Total Price" column', async () => {

@@ -1,0 +1,29 @@
+<dx-popup *ngIf="visible"
+    id="contentSearchNewModal"
+    [width]="1050"
+    [height]="590"
+    [showTitle]="true"
+    titleTemplate="searchTitle"
+    [resizeEnabled]="false"
+    [shading]="true"
+    [dragEnabled]="true"
+    [visible]="true"
+    (onInitialized)="dialogInitialized($event)"
+  >
+    <div *dxTemplate="let data of 'searchTitle'">
+      <div id="contentSearchTitle" class="popup-center-title">{{ 'ticksheet.contentSearch.title' | transloco }}</div>
+    </div>
+    <div *dxTemplate="let data of 'content'">
+      <div class="content-search-dialog-container">
+        <div class="content-main">
+          <mep-content-search data-test="new-content-search">
+          </mep-content-search>
+        </div>
+        <div class="content-footer">
+          <button class="t-button secondary-color --small cancel-button" id="btnCancel" (click)="closeDialog()">
+            {{ 'ticksheet.contentSearch.cancelSearch' | transloco }}
+          </button>
+        </div>
+      </div>
+    </div>
+</dx-popup>

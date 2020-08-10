@@ -1,8 +1,0 @@
-<button class="secondary-button centerVertical" [ngClass]="(isButtonMedium) ? 'text-button-medium' : 'text-button'" id="{{id}}Button" [disabled]="disabled" [style.width]="width" [style.height]="height"
-        (click)="buttonClicked()" (keyup)="onKeyUp($event)">
-    <span>{{text}}</span>
-</button>
-<!-- For TypeScript strings -->
-<ng-container>
-    <span hidden id="Generic_Cancel" i18n="@@Generic_Cancel">Cancel</span>
-</ng-container>

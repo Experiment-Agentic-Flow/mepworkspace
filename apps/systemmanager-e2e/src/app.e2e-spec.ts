@@ -1,28 +1,36 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { AppPage } from './app.po';
-import { browser, logging } from 'protractor';
+import { browser } from 'protractor';
+import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-describe('workspace-project App', () => {
+describe('System Manager Basic', async () => {
   let page: AppPage;
+  const defaultTime = 1000;
+  const localhost = 'http://localhost:4200/';
+  const browserWaitHelper = new BrowserWaitHelper();
 
-  beforeEach(() => {
+  beforeAll(() => {
     page = new AppPage();
   });
 
-  it('should display welcome message', () => {
-    page.navigateTo();
-    expect(page.getTitleText()).toEqual('Welcome to systemmanager!');
+  beforeEach(async () => {
+    await page.navigateTo();
+    await browser.waitForAngular();
+    await browser.driver.sleep(defaultTime);
   });
 
-  afterEach(async () => {
-    // Assert that there are no errors emitted from the browser
-    const logs = await browser
-      .manage()
-      .logs()
-      .get(logging.Type.BROWSER);
-    expect(logs).not.toContain(
-      jasmine.objectContaining({
-        level: logging.Level.SEVERE
-      } as logging.Entry)
-    );
+  it('Test if page is running', () => {
+    expect(browser.baseUrl).toEqual(localhost);
+  });
+
+  it('Test if the components are on page', () => {
+    expect(page.getSingleOptionListComponent().count()).toEqual(3);
+    expect(page.getButtons().count()).toEqual(5);
+
+    const userDefineSystemPropertiesComponent = page.getUserDefineSystemPropertiesComponent();
+    browserWaitHelper.verifyElementPresence(userDefineSystemPropertiesComponent);
   });
 });

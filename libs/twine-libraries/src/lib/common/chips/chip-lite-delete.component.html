@@ -1,6 +1,0 @@
-<div class="chip-lite" [ngStyle]= "{'background-color' : applyBgBlue? '#009ad9' : ''}" [id]="id">
-    <div id="{{id}}-label" class="chip-lite-label" [ngStyle]= "{'color' : applyLabelWhite? 'white' : ''}" [title]="label" [style.cursor]="isReadOnly? 'default' : 'pointer'">{{label}}</div>
-    <i class="ticons ticons-content_close chip-close-button"  [ngStyle]= "{'color' : applyLabelWhite? 'white' : ''}"  (click)="executeDelete()" (keyup)="onKeyUp($event)" tabindex="0"></i>
-</div>
-
-
