@@ -80,10 +80,10 @@ export class CreateCustomItemService {
       map(topazFitting => {
         const item: CreateJobItemModel = <any>{
           itemName: topazFitting.longDescription,
-          size: "No Size",
+          size: topazFitting.size,
           shortDescription: topazFitting.priceUnit || undefined,
-          laborHours: undefined,
-          unitPrice: undefined,
+          laborHours: topazFitting.trimbleLabor,
+          unitPrice: topazFitting.price,
           fittingEntryId: id,
           luckinsManufacturerName: topazFitting.manufacturerName,
           catalogueNumber: topazFitting.catalogueNumber
