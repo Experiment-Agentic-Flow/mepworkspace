@@ -1,18 +1,39 @@
-<div *ngIf=" (customers$ | async)?.length > 1">
-  <ng-container *transloco="let t; read:'customer'">
-    <h2> {{ t('customerSelected') }}: {{(selectedCustomer$ | async)?.accountName}} </h2>
-    <div class="dx-fieldset">
-      <div class="dx-field">
-        <div class="dx-field-label">{{ t('changeSelectedCustomer') }}</div>
-        <div class="dx-field-value">
-          <dx-select-box #selectBox [items]="customers" displayExpr="accountName" [value]="customers[0]"
-            (onValueChanged)="onValueChanged($event)">
-            <dx-validator>
-              <dxi-validation-rule type="required" message="{{ t('customerRequired') }}"></dxi-validation-rule>
-            </dx-validator>
-          </dx-select-box>
-        </div>
+<div id="company-select" class="container" [mepBusy]="showBusy" mepBusySize="large">
+  <div class="row py-2">
+    <div class="card text-center">
+      <div class="card-body company-form" *transloco="let t; read: 'customer'">
+        <h1 id="company-title">{{ t('chooseYourCompany') }}</h1>
+        <form id="company-form" (submit)="onCompanySelectionFormSubmit($event)">
+          <label id="company-select-label" class="selectLabel companyLabel" for="company-select-input">
+            {{ t('company') }}
+          </label>
+
+          <ng-select
+            *ngIf="customers"
+            (change)="onValueChanged($event)"
+            (click)="onSelectClicked($event)"
+            [clearable]="false"
+            bindLabel="accountName"
+            bindValue="accountId"
+            name="company-select-input"
+            id="company-select-input"
+            [(ngModel)]="selectedCustomer.accountId">
+            <!-- The below is a workaround to allow for test automation -->
+            <ng-option [value]="customer.accountId" *ngFor="let customer of customers">
+              <span  id="{{customer.accountId}}">
+                {{customer.accountName}}
+              </span>
+            </ng-option>
+          </ng-select>
+
+          <div class="button-container">
+            <button id="company-submit" type="submit" class="btn btn-primary submitButton">
+              {{ t('continue') }}
+            </button>
+          </div>
+
+        </form>
       </div>
     </div>
-  </ng-container>
+  </div>
 </div>

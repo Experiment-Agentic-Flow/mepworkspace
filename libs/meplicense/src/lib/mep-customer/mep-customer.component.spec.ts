@@ -1,10 +1,15 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { MepCustomerComponent } from './mep-customer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { of, BehaviorSubject, EMPTY } from 'rxjs';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { CommonModule } from '@angular/common';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { By } from '@angular/platform-browser';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
@@ -12,7 +17,7 @@ describe('MepCustomerComponent', () => {
   const customer: Customer = <any>{};
   let newCustomer = (accountId: string) => ({
     accountId: accountId,
-    accountName: undefined,
+    accountName: "test",
     expiration: undefined,
     licenseState: 0,
     sku: undefined,
@@ -29,7 +34,7 @@ describe('MepCustomerComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [MepCustomerComponent],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, CommonModule, NgSelectModule, FormsModule, UtilsCommonModule],
       providers: [
         { provide: MepLicenseApi, useFactory: () => mepLicenseApiStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -50,7 +55,9 @@ describe('MepCustomerComponent', () => {
   it('should report that a customer was selected', () => {
     const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
     spyOn(mepLicenseApiMock, 'selectCustomer');
-    component.onValueChanged({ value: 'abc' });
+    component.onValueChanged({ accountId: '1', accountName: 'test' });
+    component.onCompanySelectionFormSubmit(null);
+    fixture.detectChanges();
     expect(mepLicenseApiMock.selectCustomer).toHaveBeenCalled();
   });
 
