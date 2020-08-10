@@ -101,27 +101,21 @@ describe('ContactsService', () => {
       let receivedContact;
       contactsService.createContact(contact).subscribe(data => (receivedContact = data));
 
-      const request = httpTestingController.expectOne(uri + '/create');
+      const request = httpTestingController.expectOne(uri);
       request.flush(contact);
       expect(receivedContact).toEqual(contact);
       httpTestingController.verify();
     });
 
-    it('should be a POST call to contacts create uri', () => {
-      const contact: Contact = {
-        id: '2000',
-        firstName: 'Errata',
-        lastName: 'Impex',
-        email: 'errataImpex@ei.ro',
-        company: null
-      };
+    it('should be a PUT call to contacts create uri', () => {
+      const contact: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       contactsService.createContact(contact).subscribe();
 
-      const createContactRequest = httpTestingController.expectOne(uri + '/create');
-      expect(createContactRequest.request.method).toEqual('POST');
+      const createContactRequest = httpTestingController.expectOne(uri);
+      expect(createContactRequest.request.method).toEqual('PUT');
       httpTestingController.verify();
     });
 
@@ -135,7 +129,6 @@ describe('ContactsService', () => {
       };
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const contactCreateUrl = uri + '/create';
 
       const errors = [];
       contactsService.createContact(contact).subscribe({
@@ -144,13 +137,13 @@ describe('ContactsService', () => {
         }
       });
 
-      const contactCreateRequest = httpTestingController.expectOne(contactCreateUrl);
+      const contactCreateRequest = httpTestingController.expectOne(uri);
       const message = 'Server Error';
       const code = 401;
       contactCreateRequest.flush(null, { status: code, statusText: message });
 
-      expect(contactCreateRequest.request.method).toEqual('POST');
-      expect(contactCreateRequest.request.url).toEqual(contactCreateUrl);
+      expect(contactCreateRequest.request.method).toEqual('PUT');
+      expect(contactCreateRequest.request.url).toEqual(uri);
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
