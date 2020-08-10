@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 export enum KEY {
   DOWN_ARROW = 'ArrowDown',
@@ -20,9 +20,19 @@ export class SingleOptionListComponent implements OnInit {
   @Input() label: string;
   @Input() objects: [];
   @Input() properties: string[];
-  selectedProperty: string[];
+  @Input() allItemsDisabled = false;
+  @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
+  @Input() set selectedIndex(value: number) {
+    this._selectedIndex = value;
+    this.preselectedIndex = value;
+  }
 
-  selectedIndex = -1;
+  get selectedIndex(): number {
+    return this._selectedIndex;
+  }
+
+  selectedProperty: string[];
+  private _selectedIndex: number;
   preselectedIndex = -1;
 
   constructor() {}
@@ -40,9 +50,12 @@ export class SingleOptionListComponent implements OnInit {
   onSelect(index): void {
     if (this.selectedIndex === index) {
       this.selectedIndex = -1;
+      this.preselectedIndex = -1;
+      this.selectedIndexChange.emit(this.selectedIndex);
     } else {
       this.selectedIndex = index;
       this.preselectedIndex = index;
+      this.selectedIndexChange.emit(this.selectedIndex);
     }
   }
 
@@ -60,6 +73,7 @@ export class SingleOptionListComponent implements OnInit {
         break;
       case KEY.ENTER:
         this.selectedIndex = this.preselectedIndex;
+        this.selectedIndexChange.emit(this.selectedIndex);
         break;
       case KEY.TAB:
         {

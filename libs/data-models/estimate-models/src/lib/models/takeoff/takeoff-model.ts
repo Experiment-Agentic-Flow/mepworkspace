@@ -35,4 +35,7 @@ export interface UniqueTakeoffs
   unitPrice: number;
   unitLabor: number;
 }
+export interface CustomSize{
+  customSize: string
+}
 

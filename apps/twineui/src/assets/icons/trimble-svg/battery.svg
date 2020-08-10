@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <!-- Generator: Sketch 53 (72520) - https://sketchapp.com -->
-    <title>battery</title>
-    <desc>Created with Sketch.</desc>
-    <g id="battery" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <path d="M8.11072985,4.43949139 L8.99607976,4 L8.99607976,2 L15.0031496,2 L15.0031496,4 L15.8889948,4.43956754 C16.5695466,4.77726592 17,5.47139698 17,6.23112784 L17,20 C17,21.1045695 16.1045695,22 15,22 L9,22 C7.8954305,22 7,21.1045695 7,20 L7,6.23091501 C7,5.47129495 7.43032918,4.77724512 8.11072985,4.43949139 Z M10,5 C8.8954305,5 8,5.8954305 8,7 L8,10 L16,10 L16,7 C16,5.8954305 15.1045695,5 14,5 L14,3 L10,3 L10,5 Z" id="Shape" fill="#000000"></path>
-    </g>
-</svg>

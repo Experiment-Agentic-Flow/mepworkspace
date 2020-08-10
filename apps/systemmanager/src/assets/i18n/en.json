@@ -13,8 +13,20 @@
     "message": "Are you sure you want to delete '{{ item }}'?"
   },
 
+  "generalError": {
+    "title": "General error",
+    "message": "There seems to be a problem.",
+    "linkMessage": " "
+  },
+  "discardChanges": {
+    "title": "Discard changes?",
+    "message": "Are you sure you want to discard your changes?"
+  },
+
   "new": "New",
   "save": "Save",
   "delete": "Delete",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "close": "Close",
+  "discard": "Discard"
 }
