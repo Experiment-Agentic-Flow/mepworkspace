@@ -194,6 +194,12 @@
     "shared-content-providers-mock-content-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
+    "contacts-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "contacts-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
     "hcui-estimates-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
