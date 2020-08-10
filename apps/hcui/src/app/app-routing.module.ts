@@ -25,12 +25,9 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/item-manager';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-<<<<<<< HEAD
 import { contactsFeatureRoutes} from '@hcworkspace/contacts/feature';
-=======
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
->>>>>>> develop
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
