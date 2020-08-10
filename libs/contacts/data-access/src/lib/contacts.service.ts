@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Contact } from './models/contact';
+import { ContactsConfig } from './config/contactsConfig';
 
 
 @Injectable({
@@ -9,15 +10,14 @@ import { Contact } from './models/contact';
 })
 export class ContactsService {
 
-  constructor(private httpClient: HttpClient) { }
+  constructor(@Inject(ContactsConfig) private env: ContactsConfig, private httpClient: HttpClient) { } 
 
   getContacts(): Observable<Contact[]> {
-    return this.httpClient.get<Contact[]>('http://localhost:49791/contacts');
-    //TODO: Make the uri configurable
-    //TODO: Error handling (check how it is done on other services)
+    return this.httpClient.get<Contact[]>(this.env.contactsURI);
+  
   }
 
   createContact(contact: Contact): Observable<Contact> {
-    return this.httpClient.post<Contact>('http://localhost:49791/contacts/create', contact);
+    return this.httpClient.post<Contact>(this.env.contactsURI + '/create', contact);
   }
 }

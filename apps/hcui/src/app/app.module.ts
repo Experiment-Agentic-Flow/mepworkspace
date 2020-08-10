@@ -100,6 +100,8 @@ import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
+import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { contactsConfig } from './module-configs/contactsConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -191,6 +193,7 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     TranslocoLocaleModule.init(),
     DragDropModule,
     ContactsFeatureModule,
+    ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
   ],
   bootstrap: [AppComponent]
