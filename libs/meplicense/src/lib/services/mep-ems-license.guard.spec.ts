@@ -10,13 +10,12 @@ describe('MepEmsLicenseGuard', () => {
   let emsLicenseGuard: MepEmsLicenseGuard;
 
   class RouterStub {
-    parseUrl(url: string) : Observable<UrlTree> {
+    parseUrl(url: string): Observable<UrlTree> {
       return of(new UrlTree());
     }
   }
 
-
-  const customer : Customer = {
+  const customer: Customer = {
     accountId: '123',
     accountName: 'foo',
     expiration: null,
@@ -25,34 +24,57 @@ describe('MepEmsLicenseGuard', () => {
     uuid: 'uuid'
   };
 
-
-  const appApi: MepLicenseApi = <any> {
+  const appApi: MepLicenseApi = <any>{
     loadAll() {},
-    selectCustomer(id: string ){},
-    get loaded$() { return;},
-    get customerCount$() {return; },
-    get selectedCustomer$() {return; },
-    get allCustomer$() {return;},
-    get customer$() {return;},
+    selectCustomer(id: string) {},
+    get loaded$() {
+      return;
+    },
+    get customerCount$() {
+      return;
+    },
+    get selectedCustomer$() {
+      return;
+    },
+    get allCustomer$() {
+      return;
+    },
+    get customer$() {
+      return;
+    },
     checkout(sku: string) {},
     validate() {},
-    get licenseCheckedOut$() {return;},
-    get validationComplete$() {return;},
-    get licenseValid$() {return;},
-    get customerClaimAcquired$() {return;},
-    get licenseLoaded$() {return;},
+    get licenseCheckedOut$() {
+      return;
+    },
+    get validationComplete$() {
+      return;
+    },
+    get licenseValid$() {
+      return;
+    },
+    get customerClaimAcquired$() {
+      return;
+    },
+    get licenseLoaded$() {
+      return;
+    },
     fetchFeatureFlags() {},
-    get featureFlagsAcquired$() {return;},
+    get featureFlagsAcquired$() {
+      return;
+    },
     getSession() {},
-    get sessionAcquired$() {return;},
+    get sessionAcquired$() {
+      return;
+    },
     clearSession() {},
     fetchInitialFeatureFlags() {}
-  }
-
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [MepEmsLicenseGuard,
+      providers: [
+        MepEmsLicenseGuard,
         { provide: MepLicenseApi, useFactory: () => appApi },
         { provide: Router, useClass: RouterStub }
       ]
@@ -60,91 +82,131 @@ describe('MepEmsLicenseGuard', () => {
     emsLicenseGuard = TestBed.get(MepEmsLicenseGuard);
   });
 
-  it('should ...', inject([MepEmsLicenseGuard], (guard: MepEmsLicenseGuard) => {
+  it('should create', inject([MepEmsLicenseGuard], (guard: MepEmsLicenseGuard) => {
     expect(guard).toBeTruthy();
   }));
 
+  describe('waitForSession', () => {
+    it('should fetch initial feature flags', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
+      const mepLicenseApiSpy = spyOn(mepLicenseApi, 'fetchInitialFeatureFlags');
 
-  it('should wait for session', async () => {
-    const mepLicenseApi = TestBed.get(MepLicenseApi);
-    const mepLicenseApiSpy = spyOn(mepLicenseApi, "fetchInitialFeatureFlags");
+      spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
 
-    spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(hot('ek', {e: false, k: true}) );
+      const expected$ = hot('-d', { d: true });
 
-    const expected$ = hot('-d', { d: true });
-
-    expect(emsLicenseGuard.waitForSession()).toBeObservable(expected$);
-    expect(mepLicenseApiSpy).toHaveBeenCalledTimes(1);
-  } );
-
-  it('should wait for checkout', async() => {
-    const testFacade = TestBed.get(MepLicenseApi);
-
-    spyOnProperty(testFacade, 'licenseCheckedOut$').and.returnValue( hot('k', {e: false, k: true}) );
-    spyOn(testFacade, 'getSession').and.callFake( () => {});
-
-    const expected$ = hot('d', { d: true });
-    spyOn(emsLicenseGuard, 'waitForSession').and.returnValue( expected$)
-    expect(emsLicenseGuard.waitForCheckout()).toBeObservable(expected$);
+      expect(emsLicenseGuard.waitForSession()).toBeObservable(expected$);
+      expect(mepLicenseApiSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it('should build a tree', async () => {
-    const tree = await readFirst( emsLicenseGuard.buildTree());
-    expect(tree).toBeTruthy();
+  describe('waitForCheckout', () => {
+    it('should get sesssion and wait for session', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
+
+      spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(hot('k', { e: false, k: true }));
+      spyOn(mepLicenseApi, 'getSession');
+
+      const expected$ = hot('d', { d: true });
+      spyOn(emsLicenseGuard, 'waitForSession').and.returnValue(expected$);
+
+      expect(emsLicenseGuard.waitForCheckout()).toBeObservable(expected$);
+      expect(mepLicenseApi.getSession).toHaveBeenCalled();
+    });
   });
 
-  it('should wait for validation', async() => {
-    const testFacade = TestBed.get(MepLicenseApi);
-
-    spyOnProperty(testFacade, 'validationComplete$').and.returnValue( hot('ek', {e: false, k: true})  );
-    spyOnProperty(testFacade, 'licenseValid$').and.returnValue( hot('kk', {e: false, k: true})  );
-    spyOnProperty(testFacade, 'customer$').and.returnValue( hot('kk', {e: null, k: customer})  );
-    spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue( hot('kk', {k: true})  );
-    spyOn(testFacade, 'getSession').and.callFake( () => {});
-    spyOn(emsLicenseGuard, 'waitForSession').and.returnValue( hot('dd', { d: true } ))
-
-    const expected$ = hot('-d', { d: true });
-    expect(emsLicenseGuard.waitForValidation()).toBeObservable(expected$);
+  describe('buildTree', () => {
+    it('should build a tree', async () => {
+      const tree = await readFirst(emsLicenseGuard.buildTree());
+      expect(tree).toBeTruthy();
+    });
   });
 
-  it('should wait for customer claim', async() => {
-    const testFacadeLicense = TestBed.get(MepLicenseApi);
-    const testFacadeCustomer = TestBed.get(MepLicenseApi);
+  describe('waitForValidation', () => {
+    it('should return validation true when valid license and session acquired', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
 
-    spyOnProperty(testFacadeLicense, 'customerClaimAcquired$').and.returnValue( hot('ek', {e: false, k: true})   );
-    spyOnProperty(testFacadeLicense, 'licenseLoaded$').and.returnValue( hot('pp', {p: true}) );
-    spyOnProperty(testFacadeCustomer, 'customer$').and.returnValue( hot('mm', {m: customer})  );
-    spyOnProperty(testFacadeLicense, 'licenseValid$').and.returnValue( hot('pp', {p: true}));
-    spyOn(testFacadeLicense, 'validate').and.callFake( () => {})
-    spyOn(emsLicenseGuard, 'waitForValidation').and.returnValue( hot('dd', { d: true }) );
+      spyOnProperty(mepLicenseApi, 'validationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'licenseValid$').and.returnValue(hot('kk', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'customer$').and.returnValue(hot('cc', { c: customer }));
+      spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(hot('kk', { k: true }));
 
-    const expected$ = hot('-d', { d: true });
-    expect(emsLicenseGuard.waitForCustomerClaim()).toBeObservable(expected$);
+      const expected$ = hot('-d', { d: true });
+      expect(emsLicenseGuard.waitForValidation()).toBeObservable(expected$);
+    });
+
+    it('should wait for session when valid license and session not acquired', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
+
+      spyOnProperty(mepLicenseApi, 'validationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'licenseValid$').and.returnValue(hot('kk', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'customer$').and.returnValue(hot('cc', { c: customer }));
+      spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(hot('kk', { k: false }));
+
+      spyOn(mepLicenseApi, 'getSession');
+      spyOn(emsLicenseGuard, 'waitForSession').and.returnValue(hot('dd', { d: true }));
+
+      const expected$ = hot('-d', { d: true });
+      expect(emsLicenseGuard.waitForValidation()).toBeObservable(expected$);
+      expect(mepLicenseApi.getSession).toHaveBeenCalled();
+      expect(emsLicenseGuard.waitForSession).toHaveBeenCalled();
+    });
+
+    it('should go to the license error page when license not valid', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
+      spyOnProperty(mepLicenseApi, 'validationComplete$').and.returnValue(hot('ek', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'licenseValid$').and.returnValue(hot('ek', { e: false, k: false }));
+      spyOnProperty(mepLicenseApi, 'customer$').and.returnValue(hot('kk', { e: null, k: customer }));
+      spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(hot('kk', { k: false }));
+      const tree = new UrlTree();
+      spyOn(emsLicenseGuard, 'buildTree').and.returnValue(hot('bb', { b: tree }));
+
+      expect(emsLicenseGuard.waitForValidation()).toBeObservable(hot('-b', { b: tree }));
+    });
   });
 
-  it('should wait for customer claim and check out a license', async() => {
-    const testFacade = TestBed.get(MepLicenseApi);
+  describe('canActivate', () => {
+    it('should wait for customer claim when license is valid', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
 
-    spyOnProperty(testFacade, 'customerClaimAcquired$').and.returnValue( hot('ek', {e: false, k: true})   );
-    spyOnProperty(testFacade, 'licenseLoaded$').and.returnValue( hot('pp', {p: false}) );
-    spyOnProperty(testFacade, 'customer$').and.returnValue( hot('mm', {m: customer})  );
-    spyOnProperty(testFacade, 'licenseValid$').and.returnValue( hot('pp', {p: false}));
-    spyOn(testFacade, 'checkout').and.callFake( (a) => {})
-    spyOn(emsLicenseGuard, 'waitForCheckout').and.returnValue( hot('dd', { d: true }) );
+      spyOnProperty(mepLicenseApi, 'customerClaimAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'licenseLoaded$').and.returnValue(hot('pp', { p: true }));
+      spyOnProperty(mepLicenseApi, 'customer$').and.returnValue(hot('mm', { m: customer }));
+      spyOnProperty(mepLicenseApi, 'licenseValid$').and.returnValue(hot('pp', { p: true }));
 
-    const expected$ = hot('-d', { d: true });
-    expect(emsLicenseGuard.waitForCustomerClaim()).toBeObservable(expected$);
+      spyOn(emsLicenseGuard, 'waitForValidation').and.returnValue(hot('dd', { d: true }));
+
+      const expected$ = hot('-d', { d: true });
+      expect(emsLicenseGuard.canActivate()).toBeObservable(expected$);
+    });
+
+    it('should wait for customer claim and check out a license', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
+
+      spyOnProperty(mepLicenseApi, 'customerClaimAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'licenseLoaded$').and.returnValue(hot('pp', { p: false }));
+      spyOnProperty(mepLicenseApi, 'customer$').and.returnValue(hot('mm', { m: customer }));
+      spyOnProperty(mepLicenseApi, 'licenseValid$').and.returnValue(hot('pp', { p: false }));
+      spyOn(mepLicenseApi, 'checkout');
+      spyOn(emsLicenseGuard, 'waitForCheckout').and.returnValue(hot('dd', { d: true }));
+
+      const expected$ = hot('-d', { d: true });
+      expect(emsLicenseGuard.canActivate()).toBeObservable(expected$);
+      expect(mepLicenseApi.checkout).toHaveBeenCalled();
+    });
+
+    it('should wait for customer claim till validate the license', async () => {
+      const mepLicenseApi = TestBed.get(MepLicenseApi);
+
+      spyOnProperty(mepLicenseApi, 'customerClaimAcquired$').and.returnValue(hot('ek', { e: false, k: true }));
+      spyOnProperty(mepLicenseApi, 'licenseLoaded$').and.returnValue(hot('pp', { p: true }));
+      spyOnProperty(mepLicenseApi, 'customer$').and.returnValue(hot('mm', { m: customer }));
+      spyOnProperty(mepLicenseApi, 'licenseValid$').and.returnValue(hot('pp', { p: false }));
+      spyOn(mepLicenseApi, 'validate');
+      spyOn(emsLicenseGuard, 'waitForValidation').and.returnValue(hot('ww', { w: false }));
+
+      expect(emsLicenseGuard.canActivate()).toBeObservable(hot('-w', { w: false }));
+      expect(mepLicenseApi.validate).toHaveBeenCalled();
+    });
   });
-
-
-  it('should wait for can activate', async() => {
-    const testFacade = TestBed.get(MepLicenseApi);
-    spyOn(testFacade, 'clearSession').and.callFake( () => {});
-
-    const expected$ = hot('d', { d: true });
-    spyOn(emsLicenseGuard, 'waitForCustomerClaim').and.returnValue(expected$);
-
-    expect(emsLicenseGuard.canActivate() ).toBeObservable(expected$);
-  })
-
 });
