@@ -10,7 +10,7 @@ export class MockContentSearchAdapter implements ContentSearchProvider {
   paginationMode: 'client'| 'server' = 'client';
   pageSize = 10;
 
-  isFilteringSupported = false;
+  filterCategoriesSupported = false;
 
   constructor(private mockContentService: MockContentService) { }
   
