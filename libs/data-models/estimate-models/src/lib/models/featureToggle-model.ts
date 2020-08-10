@@ -13,11 +13,8 @@ export interface IFeatureToggle {
   TruEst_Dev_ShowSwissRegion: boolean;
   TruEst_ContentSearch: boolean;
   TruEst_IndustrySetting: boolean;
-<<<<<<< HEAD
   TruEst_Contacts:boolean;
-=======
   TruEst_NewTakeoff: boolean;
->>>>>>> develop
 }
 
 export class FeatureToggleData implements IFeatureToggle {
