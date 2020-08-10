@@ -85,7 +85,7 @@ describe('Verify Swiss Login', () => {
   it('Test07 Ensure only specific Groupings are displayed for Swiss user in Summary screen', async () => {
     await groupingDropDownList.clickGroupSelectBox(0);
     expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(5);
-    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Manufacturer', 'Vendor','Quote']);
+    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Manufacturer', 'Supplier','Quote']);
   });
 
   it('Test08 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
