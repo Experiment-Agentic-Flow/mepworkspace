@@ -27,10 +27,14 @@
       outline: 0;
       border: 1px solid $col_trimble_blue_mid;
     }
+    .disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
     .selected {
       background: $col_trimble_blue_mid !important;
       color: $col_white;
-      font-weight: 580;
+      font-weight: 600;
     }
     .preselected {
       background: $col_trimble_blue_light;
@@ -54,8 +58,8 @@
       }
       .item-property {
         justify-items: start;
-        padding-left: 9px;
-        padding-right: 9px;
+        padding-left: 8px;
+        padding-right: 8px;
         line-height: 18px;
         font-size: 12px;
         font-family: 'Segoe UI Regular', 'Open Sans', sans-serif;

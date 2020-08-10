@@ -1,7 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "types": ["jasmine", "node"]
-  },
-  "include": ["**/*.ts", "../twine-estimate/src/lib/containers/estimate/estimates/estimates.component.ts"]
-}

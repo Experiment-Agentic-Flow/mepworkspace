@@ -65,7 +65,7 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
     await takeoffPage.navigateToSummaryPage();
     await groupingDropDownList.clickGroupSelectBox(0);
     expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(6);
-    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Item Type', 'Manufacturer', 'Vendor','Quote']);
+    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Item Type', 'Manufacturer', 'Supplier','Quote']);
   }); 
 
   it('Test 06 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for UK user in Duplicate Estimate UI', async () => {
