@@ -2,62 +2,59 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { PersistConfigService, ItemService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
-import { of, EMPTY } from 'rxjs';
+import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { PickListViewModel, SystemOrder, Hardware } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { PickList, SystemOrder, Hardware } from '@hcworkspace/hcui/picklist/data-access';
+import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
+
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
   @Input() allpicklists;
-  @Input() selectedPicklist
+  @Input() selectedPicklist;
   @Input() manufacturers;
-
 }
 describe('ManagePartsComponent', () => {
   let fixture: ComponentFixture<ManagePartsComponent>;
   let subject: ManagePartsComponent;
   beforeEach(async(() => {
-
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() {
+        return;
+      },
       loadUserLogs() {},
       saveLog(op, msg) {}
-    }
+    };
 
-    const pickListItemServiceStub= <any> {
-      onPicklistNameUnique: of(true),
-      onPicklistToUpdate: of({id: '1'}),
-      onPicklistToDelete: of({})
-    }
-      
+    const adminPickListItemServiceStub = <AdminPicklistService>{
+      picklistNameUnique$: of(true),
+      picklistToUpdate$: of({ id: '1' }),
+      picklistToDelete$: of({})
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
-      declarations: [
-        ManagePartsComponent, MepSearchItemDoubleComponent,
-
-      ],
+      declarations: [ManagePartsComponent, MepSearchItemDoubleComponent],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
-        { provide: LogsFacade, useFactory: () => logsFacade},
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
-        { provide: ItemService, useFactory: () => pickListItemServiceStub }
+        { provide: AdminPicklistService, useFactory: () => adminPickListItemServiceStub }
       ]
     }).compileComponents();
   }));
 
-
   beforeEach(() => {
     fixture = TestBed.createComponent(ManagePartsComponent);
     subject = fixture.componentInstance;
-    subject.allpicklists = new Array<PickListViewModel>();
+    subject.allpicklists = new Array<PickList>();
 
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {
@@ -84,7 +81,7 @@ describe('ManagePartsComponent', () => {
       industry: null
     };
 
-    subject.systempicklists = new Array<PickListViewModel>();
+    subject.systempicklists = new Array<PickList>();
     subject.system = {
       id: '123',
       context: null,
@@ -101,8 +98,7 @@ describe('ManagePartsComponent', () => {
       industry: null
     };
 
-
-    let allpicklistsSingle: PickListViewModel;
+    let allpicklistsSingle: PickList;
     allpicklistsSingle = {
       id: '123',
       tid: '111',
@@ -125,7 +121,6 @@ describe('ManagePartsComponent', () => {
     fixture.detectChanges();
   });
 
-
   it('should create', () => {
     expect(subject).toBeTruthy();
   });
@@ -133,7 +128,7 @@ describe('ManagePartsComponent', () => {
   it('should emit on delete', () => {
     spyOn(subject.deleteSelectedPicklist, 'emit');
     this.system = { id: 1 };
-    subject.selectedPicklist =<any> {
+    subject.selectedPicklist = <any>{
       systemOrder: [{ id: 1 }]
     };
     subject.deletePicklist();
@@ -156,7 +151,7 @@ describe('ManagePartsComponent', () => {
 
   it('should emit on validate picklist not taken', () => {
     spyOn(subject.picklistNameUniqueEmit, 'emit');
-    subject.selectedPicklist =<any> {
+    subject.selectedPicklist = <any>{
       parts: [<any>{}]
     };
     subject.validateCallBackPicklistNotTaken({ value: 'foo' });
@@ -165,7 +160,14 @@ describe('ManagePartsComponent', () => {
   });
 
   it('should turn false on cancel', () => {
-    subject.editPicklistForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    subject.editPicklistForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
     subject.cancelEditPicklistName(null);
     fixture.detectChanges();
     expect(subject.editPicklistPopupVisible).toBeFalsy();
@@ -183,43 +185,36 @@ describe('ManagePartsComponent', () => {
 
   it('should clear button id', () => {
     subject.hideButtons();
-    expect(subject.showButtonsId).toBeFalsy;
-
+    expect(subject.showButtonsId).toBeFalsy();
   });
 
   it('should emit on add new item', () => {
     const spy = spyOn(subject.addNewBDItem, 'emit');
-    subject.onAddNewBDItem({name: 'pizza'});
+    subject.onAddNewBDItem({ name: 'pizza' });
 
     expect(spy).toHaveBeenCalled();
   });
 
   it('should emit on onBDPartUniqueEmit', () => {
     const spy = spyOn(subject.BDPartUniqueEmit, 'emit');
-    subject.onBDPartUniqueEmit({name: 'pizza'});
+    subject.onBDPartUniqueEmit({ name: 'pizza' });
     expect(spy).toHaveBeenCalled();
   });
 
   it('should cancel new item with search visible false', () => {
     subject.searchVisible = true;
-    subject.onCancelNewItem({name: 'pizza'});
+    subject.onCancelNewItem({ name: 'pizza' });
     expect(subject.searchVisible).toBe(false);
   });
 
-
   it('should call data source on item reorder', () => {
-    const parts: Hardware[] = [
-      { id: 'a', fittingDetail: null, fittingMetaData: null, createdDate: null}
-    ];
-    subject.selectedPicklist =<any> {
+    const parts: Hardware[] = [{ id: 'a', fittingDetail: null, fittingMetaData: null, createdDate: null }];
+    subject.selectedPicklist = <any>{
       parts: [<any>{}]
     };
-    spyOn(subject, 'reorderPartsArray').and.callFake( ( {}, parts) => { return parts;} )
-    const spy = spyOn(subject, 'setDataSource').and.callFake( () => {});
-    subject.itemReordered( {fromIndex: 0, toIndex: 0});
+    spyOn(subject, 'reorderPartsArray').and.callFake(() => parts);
+    const spy = spyOn(subject, 'setDataSource').and.callFake(() => {});
+    subject.itemReordered({ fromIndex: 0, toIndex: 0 });
     expect(spy).toHaveBeenCalled();
   });
-
-
-
 });

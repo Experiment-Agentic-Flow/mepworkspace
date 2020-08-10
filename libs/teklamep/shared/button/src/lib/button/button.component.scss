@@ -1,0 +1,41 @@
+@import '../../../../../shared/styles/colors.scss';
+
+.btn {
+  width: 72px;
+  height: 24px;
+  border: 0px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 50%;
+}
+
+.btn-blue {
+  background-color: $col_trimble_blue_mid;
+  color: $col_white;
+}
+
+.btn-blue:hover:enabled {
+  background-color: $col_trimble_blue_light;
+}
+
+.btn-blue:active:enabled {
+  background-color: $col_trimble_blue;
+}
+
+.btn-gray {
+  background-color: $col_gray_2;
+  color: $col_trimble_gray;
+}
+
+.btn-gray:hover:enabled {
+  background-color: $col_gray_1;
+}
+
+.btn-gray:active:enabled {
+  background-color: $col_gray_4;
+}

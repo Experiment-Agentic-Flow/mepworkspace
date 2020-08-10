@@ -30262,7 +30262,6 @@ var MEPCanvas = (function(self) {
 
     if (options.viewport) {
       self.viewport = options.viewport;
-      // setViewport(self.viewport);
     }
 
     self.drawingId = options.drawingId;
@@ -30412,33 +30411,107 @@ var MEPCanvas = (function(self) {
     self.canvas.clear();
   }
 
-  function setViewport(viewport) {
+  function setViewport(viewport, isListExpanded, centerDrawing) {
     let zoom = 1;
 
-    if (self.canvas.backgroundImage) {
-      if (self.canvas.backgroundImage.width < viewport.width) {
-        zoom = viewport.height / self.canvas.backgroundImage.height;
-
-        if (zoom * self.canvas.backgroundImage.width > viewport.width) {
-          zoom = viewport.width / self.canvas.backgroundImage.width;
-        }
-      } else {
-        zoom = viewport.width / self.canvas.backgroundImage.width;
-
-        if (zoom * self.canvas.backgroundImage.height > viewport.height) {
-          zoom = viewport.height / self.canvas.backgroundImage.height;
-        }
-      }
-    }
-    self.canvas.setDimensions({ width: viewport.width, height: viewport.height });
-
+    // important: each time we setViewport ensure we start out with zoom (re)set to 1
+    // otherwise the self.canvas.calcViewportBoundaries() will use the zoom value that was previously set
     self.canvas.setZoom(zoom);
+
+    let derivedImgWidth = 0;
+    let derivedImgHeight = 0;
+    let imgRotation = 0;
+    let imgAbsRotation = 0;
+
+    if (self.canvas.backgroundImage) {
+      imgRotation = self.canvas.backgroundImage.angle;
+      imgAbsRotation = Math.abs(self.canvas.backgroundImage.angle);
+
+      // use derived values for img width and height in case image has rotation value
+      derivedImgWidth = self.canvas.backgroundImage.width;
+      derivedImgHeight = self.canvas.backgroundImage.height;
+      // looking for values like 90, 270, 450, 630, etc
+      if ( imgAbsRotation % 360 !== 0 && imgAbsRotation % 180 !== 0 && imgAbsRotation % 90 === 0 ) {
+        // transpose width and height
+        derivedImgWidth = self.canvas.backgroundImage.height;
+        derivedImgHeight = self.canvas.backgroundImage.width;
+      }
+      const isPortraitOrientation = derivedImgHeight > derivedImgWidth;
+      zoom = determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom);
+    }
+
+    self.canvas.setDimensions({ width: viewport.width, height: viewport.height });
     self.canvas.calcOffset();
+
     self.canvas.forEachObject(function(o) {
       o.setCoords();
       o.isDirty = true;
     });
+
+    if ( centerDrawing ) {
+      // get coordinates of top-left corner of background image (drawing) on the canvas then pan the viewport to there
+      // https://stackoverflow.com/questions/32207966/how-to-zoom-in-and-center-on-an-object-with-fabricjs
+
+      // passing true argument returns absolute coordinates (aCoords)
+      const imgCoordinates = self.canvas.backgroundImage.calcCoords(true);
+
+      // top-left of the drawing is actually found in different location names depending on rotation
+      const imgTopLeftPosition = determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation);
+
+      // for X value, might need to calculate an offset to account for the takeoff list (approx 448px wide)
+      const zoomedViewPortWidth = viewport.width / zoom;
+      const zoomedTakeoffListWidth = isListExpanded ? 448 / zoom : 0;
+      const offsetX = ( ( zoomedViewPortWidth - zoomedTakeoffListWidth - derivedImgWidth ) / 2 ) + zoomedTakeoffListWidth;
+      let panToLocationX = imgTopLeftPosition.x - offsetX;
+      let panToLocationY = imgTopLeftPosition.y;
+
+      const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
+
+      // move the viewport so that top-left of viewport matches the given canvas coordinates
+      self.canvas.absolutePan(panToLocation);
+    }
+
+    self.canvas.setZoom(zoom);
     self.canvas.requestRenderAll();
+  }
+
+  function determineZoom(isPortraitOrientation, derivedImgHeight, derivedImgWidth, viewport, zoom) {
+    if ( isPortraitOrientation ) {
+      // portrait image, using height comparison should result in safe reduction/enlargement to display on monitor
+      zoom = viewport.height / derivedImgHeight;
+    }
+    else { 
+      // landscape image, compare width first
+      zoom = viewport.width / derivedImgWidth;
+      let newHeight = derivedImgHeight * zoom;
+      if ( newHeight > viewport.height ) {
+        zoom = viewport.height / derivedImgHeight;
+      }
+    }
+    return zoom;
+  }
+
+  function determineTopLeft(imgCoordinates, imgRotation, imgAbsRotation) {
+    // if rotated 0 or 360, top left is top left
+    if ( imgRotation === 0 || imgAbsRotation % 360 === 0 ) {
+      return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
+    }
+    // if rotated 180, top left value found in bottom right
+    if ( imgAbsRotation % 180 === 0 ) {
+      return { x: imgCoordinates.br.x, y: imgCoordinates.br.y };
+    }
+    // if rotated 90 or -270, top left value found in bottom left
+    let rotatedValues = [90, 450, 810, 1170, -270, -630, -990, -1350];
+    if ( rotatedValues.includes(imgRotation) ) {
+      return { x: imgCoordinates.bl.x, y: imgCoordinates.bl.y };
+    }
+    // if rotated -90 or 270, top left value found in top right
+    let negatedValues = rotatedValues.map(val => -val);
+    if ( negatedValues.includes(imgRotation) ) {
+      return { x: imgCoordinates.tr.x, y: imgCoordinates.tr.y };
+    }
+    // default
+    return { x: imgCoordinates.tl.x, y: imgCoordinates.tl.y };
   }
 
   function loadDrawing(drawing) {
@@ -30522,7 +30595,7 @@ var MEPCanvas = (function(self) {
     }
 
     if(self.runInProgress && self.tool && self.tool.name !== tool.name) {
-      self.cancelRun(true);
+      self.cancelRun(true); 
     }
 
     self.keys.manager.removeWatchHandler();
@@ -31447,8 +31520,8 @@ var MEPCanvas = (function(self) {
 
 var MEPCanvas = (function (self) {
 
-    // Default canvas config
-
+    // Default canvas config 
+ 
     self.SCREEN_DPI = 96;
     self.DRAWING_DPI = 150;
     self.DPCM = 37.795276;
@@ -31464,7 +31537,7 @@ var MEPCanvas = (function (self) {
             abbreviation: 'In',
             IsMetric: false
         },
-        drawingLength: 10,
+        drawingLength: 10, 
         drawingUoM: {
             name: 'Feet',
             abbreviation: 'ft',
@@ -31485,7 +31558,7 @@ var MEPCanvas = (function (self) {
     self.SELECT_STYLE = {
         apprentice: {
             border: '#a94442',
-            borderDashArray: [4, 2],
+            borderDashArray: [4, 2], 
             corner: '#a94442',
             cornerSize: 6,
             borderScaleFactor: 2,
@@ -31493,7 +31566,7 @@ var MEPCanvas = (function (self) {
         },
         unlinked: {
             border: 'rgba(255, 190, 0, 0.8)',
-            borderDashArray: [4, 2],
+            borderDashArray: [4, 2], 
             corner: '#31708f',
             cornerSize: 6,
             borderScaleFactor: 3,
@@ -31516,12 +31589,12 @@ var MEPCanvas = (function (self) {
     };
 
     self.SELECT_SHADOW = {
-        color: 'rgba(0, 67, 123, 0.9)',
+        color: 'rgba(0, 67, 123, 0.9)', 
         blur: 10,
         offsetX: 0,
         offsetY: 0,
         affectStroke: true
-    };
+    }; 
 
     self.UNLINKED_SHADOW = {
         color: 'rgba(0, 83, 239, 0.9)',
@@ -31532,7 +31605,7 @@ var MEPCanvas = (function (self) {
     };
 
     self.GROUP_TYPE = {
-        arrow: 'arrow',
+        arrow: 'arrow',        
         calibrationLine: 'calibrationLine',
         circle: 'circle',
         connectedLine: 'connectedLine',
@@ -31540,7 +31613,7 @@ var MEPCanvas = (function (self) {
         dimensionLine: 'dimensionLine',
         highlighter: 'highlighter',
         linkedView: 'linkedView',
-        pointGroup: 'pointGroup',
+        pointGroup: 'pointGroup', 
         rectangle: 'rectangle',
         rectangleWorkspace: 'rectangleWorkspace',
         searchBox: 'searchBox',
@@ -31552,8 +31625,8 @@ var MEPCanvas = (function (self) {
         notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
         startLoadScreenCallBack: 'startLoadScreenCallBack',
         completeLoadScreenCallBack: 'completeLoadScreenCallBack',
-        annotationsLoadedCallback: 'annotationsLoadedCallback',
-        drawingLoadedCallback: 'drawingLoadedCallback',
+        annotationsLoadedCallback: 'annotationsLoadedCallback',   
+        drawingLoadedCallback: 'drawingLoadedCallback',     
         unloadAnnotationsCallback: 'unloadAnnotationsCallback',
         objectsSelectedCallBack: 'objectsSelectedCallBack',
         deleteAnnotationCallBack: 'deleteAnnotationCallBack',
@@ -32971,11 +33044,11 @@ var MEPCanvas = (function(self) {
   return self;
 })(MEPCanvas || {});
 
-var MEPCanvas = (function (self) {
+var MEPCanvas = (function (self) { 
     // annotation object selectors
     // utilities for locating different objects or groups of objects within the canvas objects collection
     self.selectors = {
-
+  
         /**
         * returns the active object
         */
@@ -33001,7 +33074,7 @@ var MEPCanvas = (function (self) {
             group = _.sortBy(group, 'ordinal'); //always return groups in an ordinal order
             return group;
         },
-
+  
         /**
         * Returns group of objects by takeoffId
         * @param {takeoffId} id.
@@ -33022,7 +33095,7 @@ var MEPCanvas = (function (self) {
         /**
         * Returns groupId of object by id
         * @param {id} id.
-        */
+        */   
         getObjectGroupIdById: function (id) {
             var objects = self.canvas.getObjects();
 
@@ -33072,7 +33145,7 @@ var MEPCanvas = (function (self) {
 
             return null; // if not found instead of returning an empty array
         },
-
+      
     };
 
     return self;
@@ -33802,7 +33875,7 @@ var MEPCanvas = (function(self) {
     //functions to handle mouse events
 
   self.bindCursorEvents = function() {
-
+    
     // Right click context menu
     fabric.util.addListener(document.getElementsByClassName("upper-canvas")[0], "contextmenu", function(event) {
       if (self.mode.name === self.MODES.pan || self.mode.name === "Auto Count" || self.mode.name.toLowerCase() === "reviewondrawing" || self.canvasLock) {
@@ -33893,7 +33966,7 @@ var MEPCanvas = (function(self) {
       self.contextOpen = true;
     });
 
-    //left click of object in review on drawing search results
+    //left click of object in review on drawing search results 
     self.canvas.on("mouse:down", function(event) {
       if (self.mode.name.toLowerCase() === "select" && event.e.which === 2) {
         self.canvas.selection = false;
@@ -33910,7 +33983,7 @@ var MEPCanvas = (function(self) {
           color = "rgba(0,255,0,0.4)"; //green
           event.target.selected = true;
         }
-
+        
         self.callback({ name: self.CALLBACK.updateAnnotationReviewCallback, type: "notify", data: {target: event.target, color: color } });
       }
     });
@@ -34412,10 +34485,10 @@ var MEPCanvas = (function(self) {
       if (mouseDown) {
         if(self.mode.name === self.MODES.pan){
           self.utils.setCursors(self.CURSORS.default, self.CURSORS.default);
-        }
+        }    
         else if(self.runInProgress){
           self.utils.setCursors(self.CURSORS.activeTool,self.CURSORS.activeTool);
-        }
+        }   
         else {
           self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
         }
@@ -34481,7 +34554,7 @@ var MEPCanvas = (function (self) {
                    rectangle = self.objects.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
                    self.utils.setObjectSpecialStyle(rectangle);
                    rectangle.setCoords();
-                   self.canvas.add(rectangle);
+                   self.canvas.add(rectangle);               
                }
            });
 
@@ -34494,13 +34567,13 @@ var MEPCanvas = (function (self) {
 
                     var width = coords.x - mouseStartCoord.x;
                     var height = coords.y - mouseStartCoord.y;
-
+                   
 
                     var centerX, centerY;
                     if (event.e.altKey) {
                         centerX = mouseStartCoord.x;
                         centerY = mouseStartCoord.y;
-                        width *= 2;
+                        width *= 2; 
                         height *= 2;
                     } else {
                         centerX = mouseStartCoord.x + 0.5 * width;
@@ -34517,7 +34590,7 @@ var MEPCanvas = (function (self) {
             function (event) {
                 if (isPatternSearch() && event.button !== 2) {
                     self.clearSelection();
-
+                    
                     var objectFound = false;
                     var object = {};
                     var clickPoint = new fabric.Point(event.e.offsetX, event.e.offsetY);
@@ -34533,11 +34606,11 @@ var MEPCanvas = (function (self) {
                             object.clickPoint = clickPoint;
                         }
                     });
-
+                    
                     if (object.type === 'rectangleWorkspace') {
                         object.width = object.width * object.scaleX;
                         object.height = object.height * object.scaleY;
-                        self.calculate.rectangleDimensions(object, Math.abs(object.width), Math.abs(object.height));
+                        self.calculate.rectangleDimensions(object, Math.abs(object.width), Math.abs(object.height)); 
                     }
 
                     self.callback({ name: self.CALLBACK.patternSearchAreaCallBack, type: "notify", data: { object: object } });
@@ -34584,7 +34657,7 @@ var MEPCanvas = (function (self) {
             return fabric.util.object.extend(this.callSuper('toObject'), {});
         },
         _render: function (ctx) {
-
+      
             ctx.fillStyle = this.stroke;
             ctx.stokeStyle = this.stroke;
             ctx.lineWidth = 2;
@@ -34612,7 +34685,7 @@ var MEPCanvas = (function (self) {
                 ctx.moveTo(-7, 7);
                 ctx.lineTo(7, -7);
                 ctx.stroke();
-                ctx.closePath();
+                ctx.closePath(); 
             } else if (this.lineEnding === 'circle') {
                 ctx.beginPath();
                 ctx.arc(0, 0, 4, 0, 2 * Math.PI, false);
@@ -34655,7 +34728,7 @@ var MEPCanvas = (function (self) {
             else {
                 ctx.fillRect(-5, -5, 10, 10); //square
             }
-
+     
 
             ctx.restore();
 
@@ -34669,9 +34742,9 @@ var MEPCanvas = (function (self) {
 })(typeof exports !== 'undefined' ? exports : this);
 (function (global) {
     // Adds new properties to the fabric object and includes them in serilialization
-    // TODO trim the amount of properties, canvas objects should only have propeties required to render them on the screen
+    // TODO trim the amount of properties, canvas objects should only have propeties required to render them on the screen 
     // business logic should be handled outside of the canvas.
-    // removed
+    // removed 
     // 'takeoffItem'
     // 'jobId',
     // 'apprentice',
@@ -34930,14 +35003,14 @@ var MEPCanvas = (function (self) {
             options.textBackgroundColor = options.backgroundColor;
             options.fill = options.stroke; //text box uses fill for the text color we use stroke in the color picker ui, yay for confusion
             options.padding = 5;
-            this.callSuper('initialize', options.text, options);
+            this.callSuper('initialize', options.text, options);         
         },
         toObject: function () {
             return fabric.util.object.extend(this.callSuper('toObject'));
         },
         _render: function (ctx) {
             this.textBackgroundColor = this.backgroundColor;
-
+            
             this.fill = this.stroke;
             this.padding = 5;
             this.callSuper('_render', ctx);
@@ -35042,7 +35115,7 @@ var MEPCanvas = (function (self) {
                         circle = self.objects.buildCircle(options, line.x2, line.y2, null, line);
 
                         var connectionStart = [{ attach: "start", line: line, mirror:true, mirrorObj: arrow }];
-                        var connectionEnd = [{ attach: "end", line: line, mirror:true, mirrorObj: circle }];
+                        var connectionEnd = [{ attach: "end", line: line, mirror:true, mirrorObj: circle }];  
 
                         self.connections.connect(
                             circle,
@@ -35137,7 +35210,7 @@ var MEPCanvas = (function (self) {
                    rectangle = self.objects.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
                    self.utils.setObjectSpecialStyle(rectangle);
                    rectangle.setCoords();
-                   self.canvas.add(rectangle);
+                   self.canvas.add(rectangle);               
                }
            });
 
@@ -35150,13 +35223,13 @@ var MEPCanvas = (function (self) {
 
                     var width = coords.x - mouseStartCoord.x;
                     var height = coords.y - mouseStartCoord.y;
-
+                   
 
                     var centerX, centerY;
                     if (event.e.altKey) {
                         centerX = mouseStartCoord.x;
                         centerY = mouseStartCoord.y;
-                        width *= 2;
+                        width *= 2; 
                         height *= 2;
                     } else {
                         centerX = mouseStartCoord.x + 0.5 * width;
@@ -35172,7 +35245,7 @@ var MEPCanvas = (function (self) {
         self.canvas.on('mouse:up',
             function (event) {
                 if (isAutoCount() && event.e.button === 0) {
-
+                    
                     var objectFound = false;
                     var object = {};
                     var clickPoint = new fabric.Point(event.e.offsetX, event.e.offsetY);
@@ -35188,11 +35261,11 @@ var MEPCanvas = (function (self) {
                             object.clickPoint = clickPoint;
                         }
                     });
-
+                    
                     if (object.type === 'rectangleWorkspace') {
                         object.width = object.width * object.scaleX;
                         object.height = object.height * object.scaleY;
-                        self.calculate.rectangleDimensions(object, Math.abs(object.width), Math.abs(object.height));
+                        self.calculate.rectangleDimensions(object, Math.abs(object.width), Math.abs(object.height)); 
                     }
 
                     self.callback({ name: self.CALLBACK.AutoCountAreaCallBack, type: "notify", data: { object: object } });
@@ -35343,7 +35416,7 @@ var MEPCanvas = (function (self) {
                     var points = [pointer.x, pointer.y, pointer.x, pointer.y];
                     //  startx[temp] = pointer.x;
 
-
+                    
                     if (line === null || line === undefined) {
                         runStarted = true;
 
@@ -35373,7 +35446,7 @@ var MEPCanvas = (function (self) {
                         line.set({ x2: x2, y2: y2 })
                             .set('scaleX', self.scale)
                             .set('scaleY', self.scale);
-
+                        
                             var connections2 = [{ attach: "end", line: line }];
 
                         circle2 = self.objects.buildCircle(options, line.x2, line.y2, line, null);
@@ -35453,7 +35526,7 @@ var MEPCanvas = (function (self) {
                     self.callback({ name: self.CALLBACK.calibrationCompleteCallBack, type: "notify", data: { } });
                 }
             });
-
+         
         self.canvas.on('object:modified',
             function(o) {
                 if (self.calibratingScale) {
@@ -35487,7 +35560,7 @@ var MEPCanvas = (function (self) {
             lineLength = Math.sqrt(lineLength).toFixed(2);
 
             lineLength = (lineLength / self.DRAWING_DPI);
-
+ 
             if (self.knownLength.uom.isMetric) {
                 lineLength = lineLength * self.CMMULTIPLIER; //comverts to dpcm
                 if(self.uomList)
@@ -35947,7 +36020,7 @@ var MEPCanvas = (function(self) {
         if (line.decorations) line.showDecorations(false);
 
 
-
+        
         redrawLine();
 
         if (self.keys && self.keys.active && self.keys.active.toUpperCase() === self.keybindings["disconnect"].toUpperCase()) {
@@ -36232,7 +36305,7 @@ var MEPCanvas = (function(self) {
         objectsToSave[objectsToSave.length - 1].line2Id = -1;
         self.utils.setObjectsSelectionBehavior(objectsToSave);
         if(runEndedFromCanvas) {
-                 self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null, runEnded: runEndedFromCanvas});
+                 self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null, runEnded: runEndedFromCanvas}); 
         }
 
         self.callback({ name: self.CALLBACK.endRunCallBack, type: "notify", data: {} });
@@ -36268,7 +36341,7 @@ var MEPCanvas = (function(self) {
       } else if (objectsToSave.length === 1) {
         line = objectsToSave[objectsToSave.length - 1].connections[0].line;
       }
-      options.ordinal = options.ordinal - 2;
+      options.ordinal = options.ordinal - 2; 
       self.canvas.add(line);
       line.showDecorations(false);
       self.canvas.requestRenderAll();
@@ -36703,15 +36776,15 @@ var MEPCanvas = (function (self) {
                         options.lineEnding = 'doubleLine';
                         options.ordinal = 0;
                         startVertex = self.objects.buildAmorphousVertex(options, line.x2, line.y2, 4, null, line);
-
-
+                        
+                      
 
 
                         options.ordinal = 1;
                         endVertex = self.objects.buildAmorphousVertex(options, line.x1, line.y1, 4, line, null);
 
-                        var connectionStart = [{ attach: "start", line: line, mirror:true, mirrorObj: endVertex }];
-                        var connectionEnd = [{ attach: "end", line: line, mirror:true, mirrorObj: startVertex }];
+                        var connectionStart = [{ attach: "start", line: line, mirror:true, mirrorObj: endVertex }];                          
+                        var connectionEnd = [{ attach: "end", line: line, mirror:true, mirrorObj: startVertex }];                       
                         // startVertex.relatedVertex = endVertex;
                         // startVertex.relatedVertexId = endVertex.id;
                         // endVertex.relatedVertex = startVertex;
@@ -37715,8 +37788,7 @@ var MEPCanvas = (function (self) {
 
         var options = {
             groupId: '',
-            groupType: 'stickyNote',
-
+            groupType: 'stickyNote'
         };
 
         var isStickyNote = function() {
