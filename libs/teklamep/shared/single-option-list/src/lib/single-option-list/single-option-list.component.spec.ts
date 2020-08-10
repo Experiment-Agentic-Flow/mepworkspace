@@ -53,33 +53,42 @@ describe('SingleOptionListComponent', () => {
   using
     .cases([0, 1, 0, 0], [1, 1, -1, -1])
     .it('test selection indexes', (index, selectedIndex, resultedSelectedIndex, resultedPreselectedIndex) => {
+      spyOn(component.selectedIndexChange, 'emit');
       component.selectedIndex = selectedIndex;
 
       component.onSelect(index);
 
       expect(component.selectedIndex).toEqual(resultedSelectedIndex);
       expect(component.preselectedIndex).toEqual(resultedPreselectedIndex);
+      expect(component.selectedIndexChange.emit).toHaveBeenCalledWith(resultedSelectedIndex);
+      expect(component.selectedIndexChange.emit).toHaveBeenCalledTimes(1);
     });
 
   using
     .cases(
-      [SingleOptionListComponentMocks.keyDownEventArrowDown, 1, 2, -1],
-      [SingleOptionListComponentMocks.keyDownEventArrowDown, 2, 2, -1],
-      [SingleOptionListComponentMocks.keyDownEventArrowUp, 0, -1, -1],
-      [SingleOptionListComponentMocks.keyDownEventArrowUp, -1, -1, -1],
-      [SingleOptionListComponentMocks.keyDownEventEnter, 1, 1, 1],
-      [SingleOptionListComponentMocks.keyDownEventTab, 2, -1, -1],
-      [SingleOptionListComponentMocks.defaultEvent, -1, -1, -1]
+      [SingleOptionListComponentMocks.keyDownEventArrowDown, 1, 2, undefined, 0],
+      [SingleOptionListComponentMocks.keyDownEventArrowDown, 2, 2, undefined, 0],
+      [SingleOptionListComponentMocks.keyDownEventArrowUp, 0, -1, undefined, 0],
+      [SingleOptionListComponentMocks.keyDownEventArrowUp, -1, -1, undefined, 0],
+      [SingleOptionListComponentMocks.keyDownEventEnter, 1, 1, 1, 1],
+      [SingleOptionListComponentMocks.keyDownEventTab, 2, -1, undefined, 0],
+      [SingleOptionListComponentMocks.defaultEvent, -1, -1, undefined, 0]
     )
-    .it('test onKeyDown events', (onKeyDownEvent, preselectedIndex, resultedPreselectedIndex, selectedIndex) => {
-      component.preselectedIndex = preselectedIndex;
-      (component as any).objects = SingleOptionListComponentMocks.testObject;
+    .it(
+      'test onKeyDown events',
+      (onKeyDownEvent, preselectedIndex, resultedPreselectedIndex, selectedIndex, numberOfCalls) => {
+        spyOn(component.selectedIndexChange, 'emit');
 
-      component.onKeyDown(onKeyDownEvent);
+        component.preselectedIndex = preselectedIndex;
+        (component as any).objects = SingleOptionListComponentMocks.testObject;
 
-      expect(component.preselectedIndex).toEqual(resultedPreselectedIndex);
-      expect(component.selectedIndex).toEqual(selectedIndex);
-    });
+        component.onKeyDown(onKeyDownEvent);
+
+        expect(component.preselectedIndex).toEqual(resultedPreselectedIndex);
+        expect(component.selectedIndex).toEqual(selectedIndex);
+        expect(component.selectedIndexChange.emit).toHaveBeenCalledTimes(numberOfCalls);
+      }
+    );
 
   using.cases([-1, -1], [1, 1]).it('test focus', (selectedIndex, preselectedIndex) => {
     component.selectedIndex = selectedIndex;
@@ -88,5 +97,12 @@ describe('SingleOptionListComponent', () => {
 
     expect(component.selectedIndex).toEqual(selectedIndex);
     expect(component.preselectedIndex).toEqual(preselectedIndex);
+  });
+
+  it('test input should set indexes', () => {
+    component.selectedIndex = 1;
+
+    expect((component as any)._selectedIndex).toEqual(1);
+    expect(component.preselectedIndex).toEqual(1);
   });
 });

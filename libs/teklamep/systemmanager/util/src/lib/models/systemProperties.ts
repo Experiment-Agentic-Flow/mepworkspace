@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export interface SystemProperties {
+export class SystemProperties {
   localization: string;
   discipline: string;
   disciplineKey: string;
@@ -10,4 +10,14 @@ export interface SystemProperties {
   systemType: string;
   systemName: string;
   systemCode: string;
+
+  constructor() {
+    this.localization = undefined;
+    this.discipline = undefined;
+    this.disciplineKey = undefined;
+    this.systemKey = undefined;
+    this.systemType = undefined;
+    this.systemName = undefined;
+    this.systemCode = undefined;
+  }
 }
