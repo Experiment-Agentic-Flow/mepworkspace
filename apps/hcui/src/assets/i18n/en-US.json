@@ -712,6 +712,22 @@
       }
     }
   },
+  "contacts": {
+    "title":"Contacts",
+    "createNew" :"Create New",
+    "person":"Person",
+    "company":"Company",
+    "name":"Name",
+    "email":"Email",
+    "category":"Category",
+    "details":"Details",
+    "createNewContact":"Create New Contact",
+    "firstName":"First Name",
+    "lastName":"Last Name",
+    "create":"Create",
+    "cancel":"Cancel",
+    "discardChanges":"Are you sure you want to discard the changes?"
+  },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
     "description": "Description",
