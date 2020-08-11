@@ -12,7 +12,7 @@ export class ContactsService {
   constructor(private httpClient: HttpClient) { }
 
   getContacts(): Observable<Contact[]> {
-    return this.httpClient.get<Contact[]>('http://localhost:49791/contacts');
+    return this.httpClient.get<Contact[]>('https://dev-services.trimbleplatform.ninja/contacts/contacts');
     //TODO: Make the uri configurable
     //TODO: Error handling (check how it is done on other services)
   }
