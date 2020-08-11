@@ -14,6 +14,8 @@ export class MockContentProviderConfig extends ContentProviderConfig {
     this.components = {
       searchComponent: {},
 
+      filterComponent: {},
+
       resultsComponent: {
         componentConfig: {
           columnDefinitions: this.getGridColumns(),

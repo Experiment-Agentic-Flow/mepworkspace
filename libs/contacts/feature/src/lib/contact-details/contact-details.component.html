@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'contacts'">
+<div [mepBusy]="isSubmitted"  mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'contacts'">
   <div class="row">
     <div class="d-flex justify-content-left col">
       <a id="backToContacts" class="btn btn-link" (click)="onCancel()">
