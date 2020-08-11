@@ -8,6 +8,9 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 export class LuckinsSearchProvider implements ContentSearchProvider {
   paginationMode: 'client'|'server' = 'server';
   pageSize = 7;
+
+  filterCategoriesSupported = true;
+
   private searchResults = [];
 
   constructor(
