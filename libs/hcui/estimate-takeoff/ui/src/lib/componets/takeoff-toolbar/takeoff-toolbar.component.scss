@@ -1,0 +1,123 @@
+@import '../../../../../../../../apps/hcui/src/styles/colors';
+.takeoff-toolbar-container {
+  height: 40px;
+  margin-bottom: 10px;
+
+  i.ticons {
+    font-size: 22px;
+  }
+  .ticons-history {
+    &:before {
+      color: $col_blue_light;
+    }
+  }
+
+  .dx-toolbar-item-content {
+    a {
+      vertical-align: middle;
+    }
+  }
+  a.btn.btn-light {
+    padding: 0;
+    height: 32px;
+    width: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  a.btn.btn-light.audit-trail {
+    width: auto;
+    color: $col_blue;
+  }
+  .dx-toolbar-after,
+  .dx-toolbar-before {
+    left: none !important;
+  }
+  .dx-toolbar-after {
+    right: none !important;
+  }
+  .audit-trial-icon-text {
+    margin-bottom: 3px;
+    margin-left: 2px;
+    margin-right: 2px;
+    font-size: 12px;
+  }
+  .btn-light:not(:disabled):not(.disabled):active {
+    background-color: $col_blue_pale;
+    color: $col_blue !important;
+    svg {
+      path {
+        fill: $col_blue;
+      }
+    }
+  }
+  .btn.active {
+    background-color: $col_blue_pale !important;
+    color: $col_blue !important;
+    border-color: none;
+    svg {
+      path {
+        fill: $col_blue;
+      }
+    }
+  }
+
+  .ticons {
+    &:active:before {
+      color: $col_blue !important;
+      background-color: $col_blue_pale;
+      border-color: none;
+    }
+  }
+
+  .ticons {
+    &:active {
+      color: $col_blue !important;
+      background-color: $col_blue !important;
+      border-color: none;
+    }
+  }
+
+  .btn-light {
+    color: $col_gray_8;
+
+    &:hover {
+      background-color: $col_gray_1;
+      color: $col_gray_dark_3;
+    }
+    svg:hover path {
+      fill: $col_gray_dark_3;
+    }
+  }
+  .btn-light.audit-trail {
+    &:hover {
+      background-color: $col_gray_1 !important;
+      color: $col_blue_dark !important;
+    }
+  }
+
+  .icon-favorites {
+    &:after {
+      width: 32px;
+      height: 32px;
+      display: inline-block;
+      font-family: trimble-icons !important;
+      font-style: normal;
+      font-weight: normal !important;
+      content: url('/assets/images/icon-favorite.svg');
+    }
+  }
+  .icon-add-custom-item {
+    &:before {
+      content: '';
+      display: block;
+      height: 30px;
+      width: 30px;
+      background-image: url(/assets/images/icon-add-custom-item.svg);
+      background-repeat: no-repeat;
+      font-family: trimble-icons !important;
+      font-style: normal;
+      font-weight: normal !important;
+    }
+  }
+}
