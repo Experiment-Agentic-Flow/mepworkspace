@@ -7,10 +7,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
+import { TopazDataAccessConfig } from 'libs/shared/content-providers/topaz/data-access/src/lib/config/topaz-data-access.config';
 
 describe('HttpinterceptService', () => {
   
-  const config: PersistConfig = <any>{topazURI: "testTopaz"};
+  const config: TopazDataAccessConfig = <any>{topazURI: "testTopaz"};
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any> {
@@ -29,7 +30,7 @@ describe('HttpinterceptService', () => {
         TranslocoLocaleModule.init()],
       providers: [
         HttpinterceptService, 
-        { provide: PersistConfigService, useFactory: () => config },
+        { provide: TopazDataAccessConfig, useFactory: () => config },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: AuthFacade, useFactory: () => authFacade},
