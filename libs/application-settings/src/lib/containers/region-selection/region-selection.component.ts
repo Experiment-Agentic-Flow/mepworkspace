@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -91,16 +92,8 @@ export class RegionSelectionComponent implements OnInit {
       this.isIndustrySaved = !!companySettings.industry;
     });
 
-    this.appSettingsStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
-      if (!showSwissRegion) {
-        const chRegionIndex = this.regions.findIndex(option => option.region === 'CH');
-        if (chRegionIndex !== -1) {
-          this.regions.splice(chRegionIndex, 1);
-        }
-      }
-    });
-
-    this.licenseFacade.license$.pipe(take(1)).subscribe((license) => {
+    // Filter region options by SKU and Swiss region feature flag
+    combineLatest([this.licenseFacade.license$, this.appSettingsStateService.showSwissRegion$]).pipe(take(1)).subscribe(([license, showSwiss]) => {
       this.productSKU = license.productSku;
       // Restrict region options by product SKU
       let regionsMatched = this.skuRegionMappings[this.productSKU];
@@ -123,6 +116,14 @@ export class RegionSelectionComponent implements OnInit {
         .map(([regionKey, regionValue]) => {
           return { region: regionKey, localisedRegion: regionValue };
         });
+      }
+
+      // Filter out swiss if the feature flag is not enabled
+      if (!showSwiss) {
+        const chRegionIndex = this.regions.findIndex(option => option.region === 'CH');
+        if (chRegionIndex !== -1) {
+          this.regions.splice(chRegionIndex, 1);
+        }
       }
     });
   }
