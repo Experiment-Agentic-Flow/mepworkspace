@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, mergeMap, toArray, tap } from 'rxjs/operators';
-import { ContentSearchProvider, PagedSearchParams, PagedSearchResults } from '@hcworkspace/shared/content-search/data-access';
+import { ContentSearchProvider, PagedSearchParams, PagedSearchResults, FilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class LuckinsSearchProvider implements ContentSearchProvider {
-  paginationMode: 'client'|'server' = 'server';
+  paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
 
   filterCategoriesSupported = true;
@@ -18,7 +18,6 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   }
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-
     if (pagedSearchParams.pageNumber === 1) {
       return this.luckinsSearchService.search({ searchWords: pagedSearchParams.searchTerm, pageSize: pagedSearchParams.pageSize }).pipe(
         tap(results => this.searchResults = [...results]),
@@ -38,4 +37,22 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
       map(results => ({ data: results, totalCount: this.searchResults.length }))
     );
   };
+
+  loadFilterCategories(): Observable<FilterCategory[]> {
+    const drilldownFilters = [
+      {
+        id: 'manufacturers',
+        filterHeading: 'Manufacturers'
+      },
+      {
+        id: 'ranges',
+        filterHeading: 'Ranges'
+      },
+      {
+        id: 'commodities',
+        filterHeading: 'Commodities'
+      }
+    ];
+    return of(<any>drilldownFilters);
+  }
 }
