@@ -3,6 +3,7 @@
  */
 
 export class ListProperty {
+  key?: string;
   name: string;
   code?: string;
 }

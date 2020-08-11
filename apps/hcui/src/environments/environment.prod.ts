@@ -29,8 +29,9 @@ export const environment = {
     mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
 
     scheduleItemsURI : "https://services.trimbleplatform.com/estimates/scheduleitem",
+    contactsURI: "https://services.trimbleplatform.ninja/contacts/contacts",
 
-    socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
+    socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",	
     loggerURI : "",
 
     licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",

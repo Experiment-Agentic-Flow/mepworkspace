@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="14" height="2" viewBox="0 0 14 2">
-  <defs>
-    <polygon id="expand-control-a" points="23 18 9 18 9 16 23 16"/>
-  </defs>
-  <g fill="none" fill-rule="evenodd" transform="translate(-9 -16)">
-    <rect width="32" height="32"/>
-    <use fill="#000" fill-rule="nonzero" xlink:href="#expand-control-a"/>
-  </g>
-</svg>
