@@ -90,6 +90,9 @@ import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
+import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
+import { StateService as ContactsStateServiceInterface} from  '@hcworkspace/contacts/feature';
+import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from "@hcworkspace/hcui/estimate-takeoff/data-access";
@@ -108,6 +111,8 @@ import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shar
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -126,9 +131,11 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService },
-    { provide: MepLicenseApi, useExisting: MepLicenseApiService },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
+    { provide: MepAuthApi, useExisting: MepAuthApiService},
+    { provide: MepLicenseApi, useExisting: MepLicenseApiService},
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
@@ -200,6 +207,8 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DragDropModule,
+    ContactsFeatureModule,
+    ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule
