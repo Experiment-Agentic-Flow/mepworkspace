@@ -1,4 +1,4 @@
-<div *transloco="let t; read:'contacts'">
+<div [mepBusy]="isSubmitted"  mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read:'contacts'">
   <div class="d-flex justify-content-center">
       <h1 id="contactsPageTitle">{{ t('createNewContact') }}</h1>
   </div>
