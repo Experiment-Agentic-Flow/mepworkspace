@@ -6,8 +6,11 @@ import { Component } from "@angular/core";
   styleUrls: ['./category-selector.component.scss']
 })
 export class CategorySelectorComponent {
+  showChildren = false;
+
   constructor() {}
 
   toggleDropdown() {
+    this.showChildren = !this.showChildren;
   }
 }
