@@ -6,9 +6,12 @@
   border: 1px solid #ddd;
 }
 
+.category-filter {
+  margin-bottom: 0;
+}
+
 .cat-selector-divider {
   width: 85%;
   text-align: center;
-  margin-top: 5px;
-  margin-bottom: 5px;
+  margin-top: -5px;
 }

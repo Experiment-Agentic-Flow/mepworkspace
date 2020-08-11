@@ -1,8 +1,6 @@
 <div id="categoryFilters">
-  <mep-category-selector id="categorySelector1">
-  </mep-category-selector>
-  <hr class="cat-selector-divider">
-  <mep-category-selector id="categorySelector2">
-  </mep-category-selector>
-  <hr class="cat-selector-divider">
+  <div class="category-filter" *ngFor="let cat of filterCategories">
+    <mep-category-selector id="{{cat.id}Cat" [heading]=cat.filterHeading></mep-category-selector>
+    <hr class="cat-selector-divider">
+  </div>
 </div>

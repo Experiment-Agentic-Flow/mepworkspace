@@ -48,6 +48,13 @@ const getSelectedSearchResults = createSelector(
   }
 );
 
+const getFilterCategories = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => {
+    return state.filterCategories;
+  }
+);
+
 export const contentSearchQuery = {
   getSearchTerm,
   getIsSearching,
@@ -56,5 +63,6 @@ export const contentSearchQuery = {
   getSelectedProvider,
   getSelectedSearchResults,
   getTotalCount,
-  getPageNumber
+  getPageNumber,
+  getFilterCategories
 };
