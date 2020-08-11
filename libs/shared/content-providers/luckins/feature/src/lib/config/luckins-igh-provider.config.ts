@@ -3,17 +3,19 @@ import { Injectable } from '@angular/core';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
-import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
+import { LuckinsIghSearchProvider } from '../adapters/luckins-igh-search-provider.adapter';
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsIghProviderConfig extends ContentProviderConfig {
-  constructor(searchProvider: LuckinsSearchProvider, private translocoService: TranslocoService) {
+  constructor(searchProvider: LuckinsIghSearchProvider, private translocoService: TranslocoService) {
     super();
     this.providerName = 'LuckinsIgh';
     this.searchProvider = searchProvider;
 
     this.components = {
       searchComponent: {},
+
+      filterComponent: {},
 
       resultsComponent: {
         componentConfig: {

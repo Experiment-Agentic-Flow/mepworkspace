@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
+import { LuckinsIghSearchProvider } from '../adapters/luckins-igh-search-provider.adapter';
 import { LuckinsIghProviderConfig } from './luckins-igh-provider.config';
 
 describe('LuckinsIghProviderConfig', () => {
 
   beforeEach(() => {
-    const mockLuckinsSearchProvider = {};
+    const mockLuckinsIghSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
       translate(item) { return item; }
@@ -20,7 +20,7 @@ describe('LuckinsIghProviderConfig', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         LuckinsIghProviderConfig,
-        { provide: LuckinsSearchProvider, useFactory: () => mockLuckinsSearchProvider }
+        { provide: LuckinsIghSearchProvider, useFactory: () => mockLuckinsIghSearchProvider }
       ]
     });
   });
@@ -38,7 +38,7 @@ describe('LuckinsIghProviderConfig', () => {
   });
 
   it('should configure the content search provider', () => {
-    const mockAdapter = TestBed.get(LuckinsSearchProvider);
+    const mockAdapter = TestBed.get(LuckinsIghSearchProvider);
     const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
     expect(subject.searchProvider).toBe(mockAdapter);
