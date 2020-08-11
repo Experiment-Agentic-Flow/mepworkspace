@@ -30,14 +30,8 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
         first()
       )
       .subscribe(data => {
-        if(data) {
-          this.customers = data;
-        }
+        this.customers = data;
       });
-
-    if(this.customers && this.customers.every(x => x.accountName)) {
-      this.customers = this.customers.sort((a, b) => (a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1));
-    }
   }
 
 
@@ -58,9 +52,13 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
           }
         });
     }
-    
-    if(!this.selectedCustomer && this.customers) {
-      this.selectedCustomer = this.customers[0];
+
+    if(this.customers) {
+      this.customers = this.customers.sort((a, b) => (a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1));
+      
+      if(!this.selectedCustomer) {
+        this.selectedCustomer = this.customers[0];
+      }
     }
   }
 

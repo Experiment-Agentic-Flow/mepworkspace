@@ -61,6 +61,42 @@ describe('MepCustomerComponent', () => {
     expect(mepLicenseApiMock.selectCustomer).toHaveBeenCalled();
   });
 
+  it('should sort companies by accountName', () => {
+    let customer0 = newCustomer('0');
+    customer0.accountName = 'bTest';
+    let customer1 = newCustomer('1');
+    customer1.accountName = 'aTest';
+    let customer2 = newCustomer('2');
+    customer2.accountName = 'cTest';
+    let customerArray = new Array<Customer>(customer0, customer1, customer2);
+    component.customers = customerArray;
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(component.customers[0].accountName).toEqual('aTest');
+    expect(component.customers[1].accountName).toEqual('bTest');
+    expect(component.customers[2].accountName).toEqual('cTest');
+  });
+
+  it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
+    let dispatchEventFunction = (event) => {};
+    let event = {target: {localName: "ng-select", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
+    let eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+
+    component.onSelectClicked(event);
+
+    expect(eventSpy).toHaveBeenCalled();
+  });
+
+  it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
+    let dispatchEventFunction = (event) => {};
+    let event = {target: {localName: "test", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
+    let eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+
+    component.onSelectClicked(event);
+
+    expect(eventSpy).not.toHaveBeenCalled();
+  });
+
   describe('requestTrial', () => {
     it('should request trial license when new user or no customer mapped', () => {
       fixture = TestBed.createComponent(MepCustomerComponent);
@@ -86,6 +122,19 @@ describe('MepCustomerComponent', () => {
       expect(mepLicenseApiMock.requestTrial).not.toHaveBeenCalled();
       expect(component.customers).toEqual([customer]);
     });
+
+    it('should not request trial license when customerCount is falsy', () => {
+      fixture = TestBed.createComponent(MepCustomerComponent);
+      component = fixture.componentInstance;
+      const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
+      spyOn(mepLicenseApiMock, 'requestTrial');
+      mepLicenseApiMock.customerCount$ = null;
+
+      fixture.detectChanges();
+
+      expect(mepLicenseApiMock.requestTrial).not.toHaveBeenCalled();
+      expect(component.customers).toEqual([customer]);
+    });
   });
 
   it('should stop subscriptions after the component is destroyed', () => {
@@ -103,4 +152,5 @@ describe('MepCustomerComponent', () => {
 
     expect(component.customers[0].accountId).toEqual('1')
   });
+
 });
