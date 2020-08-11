@@ -723,7 +723,8 @@
     "lastName":"Nachname",
     "create":"Erstellen",
     "cancel":"Abbrechen",
-    "discardChanges":"[Wollen Sie die Änderungen wirklich verwerfen?]"
+    "discardChanges":"[Wollen Sie die Änderungen wirklich verwerfen?]",
+    "noContact":"Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche 'Neu erstellen‘ einen Kontakt an."
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",
