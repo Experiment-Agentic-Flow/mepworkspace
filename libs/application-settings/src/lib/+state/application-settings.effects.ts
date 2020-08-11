@@ -56,8 +56,10 @@ export class ApplicationSettingsEffects {
       return this.companySettingsService
         .addCompanySettings(action.payload)
         .pipe(
-          tap(x => {
-            this.toastService.info(this.translocoService.translate('region.industryResetSuccessfully'))
+          tap(_ => {
+            if(action.payload.isEditMode) {
+              this.toastService.info(this.translocoService.translate('region.industryResetSuccessfully'))
+            }
           }),
           mergeMap((companySettings: CompanySettings) => [
             new CompanySettingsLoaded(companySettings),
