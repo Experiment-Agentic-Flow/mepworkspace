@@ -77,6 +77,8 @@ export class CloseoutGeneralExpensesPage {
   generalExpensesInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
   totalGeneralExpensesCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
+  addGeneralExpensesButton = browser.element(by.id('btnAddGeneralExpense'));
+  subcontractorButton = browser.element(by.id('btnNext'));
  
 
   async getGeneralExpensesInitialCost(): Promise<string> {
@@ -95,4 +97,25 @@ export class CloseoutGeneralExpensesPage {
     const expectedProjectTotal = parseFloat(projectTotal.replace(',', '').replace(browser.params.login.currency, '')) + parseFloat(totalCost.replace(',', '').replace(browser.params.login.currency, ''));
     return formatNumber(expectedProjectTotal, '' + browser.params.login.browserLocale, '1.2-2');
   }
+
+  async isAddGeneralExpensesButtonDisplayed(): Promise<boolean> {
+    return this.addGeneralExpensesButton.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async isSubcontractorsButtonDisplayed(): Promise<boolean> {
+    return this.subcontractorButton.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
+
+  async getSubcontractorButtonText(): Promise<string> {
+    return await this.subcontractorButton.getText();
+  }
+
 }; 

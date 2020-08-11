@@ -18,8 +18,6 @@
     "duplicateEstimate": "Offerte duplizieren",
     "delete": "Löschen",
     "edit": "Bearbeiten",
-    "jobName": "Offerte Name",
-    "jobNameIsRequired": "Offerte Name ist erforderlich",
     "nameUsed": "Dieser Name wird bereits verwendet. Geben Sie einen eindeutigen Namen für die Offerte ein.",
     "estimateID": "Offerte ID",
     "idNumberJob": "ID-Nummer für den Offerte",
@@ -144,7 +142,7 @@
       "labor": "Arbeit",
       "total": "Total",
       "loading": "Laden...",
-      "noData":"Keine Daten",
+      "noData": "Keine Daten",
       "catalogueNumber": "Artikelnummer",
       "pricePer": "Preis pro"
     },
@@ -241,7 +239,8 @@
     "signOutCancel": "Abbrechen",
     "amp": "Kontoverwaltung",
     "contractManagement": "Vertragsmanagement",
-    "itemManager": "Elementemanager"
+    "itemManager": "Elementemanager",
+    "companySettings": "Unternehmenseinstellungen"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -432,8 +431,8 @@
       "expenses": "Kosten",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern"
     },
-    "grid":{
-      "noData":"Keine Daten"
+    "grid": {
+      "noData": "Keine Daten"
     }
   },
   "ticksheet": {
@@ -491,10 +490,14 @@
       "createNewSize": "Neue Größe erstellen",
       "createSize": "Größe erstellen",
       "sizeRequired": "Größe ist erforderlich"
+    },
+    "contentSearch": {
+      "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
+      "cancelSearch": "Abbrechen"
     }
   },
   "takeoff": {
-    "takeoffItem":"Start-Artikel",
+    "takeoffItem": "Start-Artikel",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
@@ -615,7 +618,9 @@
     "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
     "title": "Unternehmenseinstellungen",
     "continue": "Fortsetzen",
-    "validationMessage": "Sie müssen vor dem Start eine Region auswählen!"
+    "validationMessage": "Sie müssen vor dem Start eine Region auswählen!",
+    "cancel": "[Cancel]",
+    "save": "[Save]"
   },
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Abnahmeliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
@@ -650,7 +655,7 @@
     "installType": "Installationstyp",
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller",
-	"startTypingToFilter": "Zum Filtern Eingabe starten",
+    "startTypingToFilter": "Zum Filtern Eingabe starten",
     "createTakeoffList": "Abnahmeliste erstellen",
     "takeoffListName": "Name der Abnahmeliste",
     "loadItemListError": "Fehler beim Laden der Elementeliste",
@@ -689,17 +694,18 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "[Artikel hinzufügen]"
+      "addSearchItem": "[Artikel hinzufügen]",
+      "createNewItem": "Neuen Artikel anlegen"
     },
-    "cancelSearch": "Abbrechen",
     "defaultComponents": {
       "searchBar": {
-        "searchTextPlaceHolder": "[Schreibe hier um zu suchen]",
+        "searchTextPlaceHolder": "Suchbegriff hier eingeben",
         "search": "Suchen",
-        "clear": "Löschen"
+        "clear": "Löschen",
+        "searchTermRequired": "[Suchbegriff ist erforderlich]"
       },
       "searchResults": {
-        "noResultsText": "[Keine ergebnisse gefunden]"
+        "noResultsText": "Keine Ergebnisse gefunden"
       }
     }
   },
@@ -718,5 +724,13 @@
     "create":"Erstellen",
     "cancel":"Abbrechen",
     "discardChanges":"[Wollen Sie die Änderungen wirklich verwerfen?]"
+  },
+  "luckinsProvider": {
+    "catalogueNumber": "Katalognummer",
+    "description": "Bezeichnung",
+    "size": "Größe",
+    "finish": "Ausführung",
+    "price": "Preis",
+    "pricePer": "Preis Pro"
   }
 }

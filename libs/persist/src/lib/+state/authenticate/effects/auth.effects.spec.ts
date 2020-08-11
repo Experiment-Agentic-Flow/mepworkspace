@@ -7,7 +7,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/nx';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Logout, GetSession, SessionAcquired, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken, FailedMcaaAuthentication } from '../actions/actions';
+import { Logout, GetSession, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken, FailedMcaaAuthentication, SendGainsightInfo } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
@@ -49,10 +49,12 @@ describe('Auth Effects', () => {
             accountId: '123',
             accountName: 'accname',
             sku: 'sku',
-          },
+          }
+        },
+        applicationSettings: {
             companySettings: {
-              region: 'UK',
-              industry: 'Mechanical'
+                region: 'UK',
+                industry: 'Mechanical'
             }
         }
     }
@@ -119,9 +121,9 @@ describe('Auth Effects', () => {
         });
     });
 
-    describe('gainSight$ (AuthActionTypes.SessionAcquired action)', () => {
+    describe('gainSight$ (AuthActionTypes.SendGainsightInfo action)', () => {
         it('should call gainsight', () => {
-            actions$ = of(new SessionAcquired());
+            actions$ = of(new SendGainsightInfo());
             spyOn(aptrinsicStub, 'aptrinsicIdentify').and.callFake( (u, a) => {});
 
             const userFields = new GainsightUser();
@@ -130,7 +132,7 @@ describe('Auth Effects', () => {
             userFields.lastName ='name';
             userFields.subscriptionId = 'sku';
             userFields.RegionNameCustom ='UK';
-            userFields.IndustryNameCustom ='Mechanical';
+            userFields.IndustrySettingCustom ='Mechanical';
             userFields.BrowserLanguage = 'en-GB';
 
             const accountFields = new GainsightAccount();
