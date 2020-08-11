@@ -494,7 +494,8 @@
     "contentSearch": {
     "title": "Voyons si cet élément existe déjà",
     "cancelSearch": "Annuler"
-    }
+    },
+    "auditTrail":"Liste d'articles"
   },
   "takeoff": {
     "takeoffItem": "Éléments de lancement",
