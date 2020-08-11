@@ -19,7 +19,6 @@
     trimbleLabor: string;
     price: string;
     priceUnit: string;
-    topazData: any;
 }
 
 
