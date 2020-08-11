@@ -84,6 +84,7 @@ export class CloseoutIndirectLaborPage {
     totalIndirectLabourHours = element.all(by.css('.closeout-footer-value')).first();
     totalIndirectLabourCost = element.all(by.css('.closeout-footer-value')).last();
     laborButton = element(by.id('btnNext'));
+    addIndirectLaborButton = browser.element(by.id('btnAddLabor'));
 
     async getProjectTotal(): Promise<string> {
         return await this.projectTotal.getText();

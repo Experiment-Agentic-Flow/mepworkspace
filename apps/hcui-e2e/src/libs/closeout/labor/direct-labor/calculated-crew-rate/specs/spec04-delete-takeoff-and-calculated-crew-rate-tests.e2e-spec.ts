@@ -84,7 +84,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
     done();
   })
 
-  it('Test01 ensure that total labor cost and project total are correct when labor value for a takeoff item is edited in summary ', async () => {
+  it('Test01 ensure that total labor cost and project total are correct when a takeof item is deleted', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.deleteTakeoffItem(0);
     await navigateToCloseoutPage();
@@ -103,7 +103,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
     }
   })
 
-  it('Test02 ensure that total labor cost and project total are correct when foreman is edited', async () => {
+  it('Test02 ensure that total labor cost and project total are correct when foreman is edited after deletion of takeoff item', async () => {
     switch (browser.params.login.region) {
       case 'US':
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
