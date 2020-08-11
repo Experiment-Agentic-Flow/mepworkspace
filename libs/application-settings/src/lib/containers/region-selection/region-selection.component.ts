@@ -117,6 +117,15 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionSelectionFormSubmit(e) {
+    /* This is done intentionally. The below condition SHOULD be removed as a part of the HON-4790 (because that issue deals with Edit and Save functionality
+    When this is triggered normally, i.e. when the asked to select for the very first time, this should work as expected.*/
+    /*************************************/
+    if (this.isEditOrReset){
+      console.log('Update triggered..');
+      //Perhaps implement and call an updateCompanySettings() method ?
+      return;
+    }
+    /************************************/
     e.preventDefault();
     this.showBusy = true;
     this.appSettingsFacade.buildCompanySettingsByRegion(this.companySettingsModel);

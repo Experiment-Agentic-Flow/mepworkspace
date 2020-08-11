@@ -27,9 +27,11 @@ import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { TakeoffActionTypes, CollapseTicksheetPanel } from '@hcworkspace/takeoff';
+import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/takeoff';
 import { of } from 'rxjs';
 import { AppSettingsActionTypes, LoadCompanySettings, CompanySettingsLoaded } from '@hcworkspace/application-settings';
+import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
+
 
 @Injectable()
 export class OrchestrationEffects {
@@ -67,6 +69,15 @@ export class OrchestrationEffects {
       }
     })
   );
+
+  @Effect()
+  customSizeAdded$ = this.actions$.pipe(
+    ofType(PicklistsActionTypes.CustomSizeAdded),
+    map((action:CustomSizeAdded) =>{
+      return new TakeoffSetCustomSize(action.sizeId)}
+    )
+  );
+
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
