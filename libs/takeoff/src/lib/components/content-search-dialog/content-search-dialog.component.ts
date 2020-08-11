@@ -20,7 +20,6 @@ export class ContentSearchDialogComponent {
     private translocoService: TranslocoService,
   ) { }
 
-
   dialogInitialized = () => {
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
