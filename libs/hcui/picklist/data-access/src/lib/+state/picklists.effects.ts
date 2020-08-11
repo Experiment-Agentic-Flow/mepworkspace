@@ -206,7 +206,7 @@ export class PicklistsEffects {
       action.payload.itemId = state.picklists.selectedTakeoffItemId;
       return this.picklistService.addCustomsize(action.payload).pipe(
         map(data => {
-          return new PicklistsActions.CustomSizeAdded(data, action.payload.itemId);
+          return new PicklistsActions.CustomSizeAdded(data, action.payload.itemId, action.payload.size);
         })
       );
     },

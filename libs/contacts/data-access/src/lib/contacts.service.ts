@@ -1,0 +1,23 @@
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Contact } from './models/contact';
+import { ContactsConfig } from './config/contactsConfig';
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ContactsService {
+
+  constructor(@Inject(ContactsConfig) private env: ContactsConfig, private httpClient: HttpClient) { } 
+
+  getContacts(): Observable<Contact[]> {
+    return this.httpClient.get<Contact[]>(this.env.contactsURI);
+  
+  }
+
+  createContact(contact: Contact): Observable<Contact> {
+    return this.httpClient.put<Contact>(this.env.contactsURI, contact);
+  }
+}
