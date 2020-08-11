@@ -6,6 +6,8 @@ export interface ContentSearchProvider {
   paginationMode: 'client' | 'server';
   pageSize?: number;
 
+  filterCategoriesSupported: boolean;
+
   runSearchQuery?: (searchParams: SearchParams) => Observable<any[]>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;
 }
