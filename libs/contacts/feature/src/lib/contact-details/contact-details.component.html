@@ -1,39 +1,69 @@
-<div *transloco="let t; read:'contacts'">
-  <div class="d-flex justify-content-center">
+<div *transloco="let t; read: 'contacts'">
+  <div class="row">
+    <div class="d-flex justify-content-left col">
+      <a id="backToContacts" class="btn btn-link" (click)="onCancel()">
+        <i class="fas fa-chevron-left"></i> {{ t('backToContacts') }}
+      </a>
+    </div>
+    <div class="d-flex justify-content-center col">
       <h1 id="contactsPageTitle">{{ t('createNewContact') }}</h1>
+    </div>
+    <div class="col"></div>
   </div>
   <div id="contactContainer" class="container p-0">
-      <div class="container-fluid p-0 d-flex justify-content-center">
-          <div id="contactDetailsWrapper">
-              <h4 id="contactDetailsGroupTitle">{{ t('details') }}</h4>
-              <form [formGroup]="contactForm" id="contactForm" (ngSubmit)="onSubmit()">
-                  <div class="d-flex">
-                      <div class="form-group">
-                          <label>{{ t('firstName') }}</label>
-                          <input class="contact-form-input contact-form-input-half form-control" name="firstName" formControlName="firstName">
-                      </div>
-                      <div class="form-group" style="margin-left: 16px;">
-                          <label>{{ t('lastName') }} *</label>
-                          <input class="contact-form-input contact-form-input-half form-control" name="lastName" formControlName="lastName">
-                      </div>
-                  </div>
-
-                  <div class="form-group">
-                      <label>{{ t('email') }}</label>
-                      <input class="contact-form-input form-control" name="email" formControlName="email">
-                  </div>
-
-                  <div class="form-group">
-                      <label>{{ t('company') }}</label>
-                      <input class="contact-form-input form-control" name="company" formControlName="company">
-                  </div>
-
-                  <div id="contactFormButtons" class="d-flex justify-content-end">
-                      <button class="btn btn-secondary  contact-form-button" type="button" id="cancelContactButton" (click)="onCancel()">{{ t('cancel') }}</button>
-                      <button class="btn btn-primary contact-form-button" type="submit" id="okContactButton" [disabled]="!contactForm.valid">{{ t('create') }}</button>
-                  </div>
-              </form>
+    <div class="container-fluid p-0 d-flex justify-content-center">
+      <div id="contactDetailsWrapper">
+        <h4 id="contactDetailsGroupTitle">{{ t('details') }}</h4>
+        <form [formGroup]="contactForm" id="contactForm" (ngSubmit)="onSubmit()">
+          <div class="d-flex">
+            <div class="form-group">
+              <label>{{ t('firstName') }}</label>
+              <input
+                class="contact-form-input contact-form-input-half form-control"
+                name="firstName"
+                formControlName="firstName"
+              />
+            </div>
+            <div class="form-group" style="margin-left: 16px;">
+              <label>{{ t('lastName') }} *</label>
+              <input
+                class="contact-form-input contact-form-input-half form-control"
+                name="lastName"
+                formControlName="lastName"
+              />
+            </div>
           </div>
+
+          <div class="form-group">
+            <label>{{ t('email') }}</label>
+            <input class="contact-form-input form-control" name="email" formControlName="email" />
+          </div>
+
+          <div class="form-group">
+            <label>{{ t('company') }}</label>
+            <input class="contact-form-input form-control" name="company" formControlName="company" />
+          </div>
+
+          <div id="contactFormButtons" class="d-flex justify-content-end">
+            <button
+              class="btn btn-secondary  contact-form-button"
+              type="button"
+              id="cancelContactButton"
+              (click)="onCancel()"
+            >
+              {{ t('cancel') }}
+            </button>
+            <button
+              class="btn btn-primary contact-form-button"
+              type="submit"
+              id="okContactButton"
+              [disabled]="!contactForm.valid"
+            >
+              {{ t('create') }}
+            </button>
+          </div>
+        </form>
       </div>
+    </div>
   </div>
 </div>
