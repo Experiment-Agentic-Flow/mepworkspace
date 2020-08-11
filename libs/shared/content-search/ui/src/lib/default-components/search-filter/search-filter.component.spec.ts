@@ -32,14 +32,4 @@ describe('SearchFilterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  describe('clear search', () => {
-    it('should emit the clearFilter event when cleared', () => {
-      const clearSearchSpy = spyOn(component.clearFilter, 'emit');
-
-      component.onClear();
-
-      expect(clearSearchSpy).toHaveBeenCalled();
-    });
-  });
 });
