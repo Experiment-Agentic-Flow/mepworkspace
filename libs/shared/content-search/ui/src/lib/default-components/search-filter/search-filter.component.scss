@@ -1,5 +1,14 @@
 #categoryFilters {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  width: 260px;
+  width: 250px;
   border: 1px solid #ddd;
+}
+
+.cat-selector-divider {
+  width: 85%;
+  text-align: center;
+  margin-top: 5px;
+  margin-bottom: 5px;
 }

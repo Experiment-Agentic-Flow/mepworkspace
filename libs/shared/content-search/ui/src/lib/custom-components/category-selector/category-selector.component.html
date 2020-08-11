@@ -1,10 +1,11 @@
-<div class="dropdown">
-  <button class="dropbtn" (click)="toggleDropdown()">My Dropdown
-    <i class="fa fa-caret-down"></i>
+<div id="cat-search-view">
+  <button class="dropdown-btn" (click)="toggleDropdown()">My Dropdown
+    <!-- <i class="fa fa-caret-down dropdown-arrow"></i> -->
+    <i class="fa dropdown-arrow" [ngClass]="showChildren ? 'fa-caret-down' : 'fa-caret-right'"></i>
   </button>
-  <div class="dropdown-content" id="dropdownList">
-    <div>Link 1</div>
-    <div>Link 2</div>
-    <div>Link 3</div>
+  <div class="dropdown-content" id="dropdownList" *ngIf="showChildren">
+    <div class="dropdown-child">Dummy item 1</div>
+    <div class="dropdown-child">Dummy item 2</div>
+    <div class="dropdown-child">Dummy item 3</div>
   </div>
 </div>
