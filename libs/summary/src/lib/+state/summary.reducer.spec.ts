@@ -1,19 +1,20 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary, UpdatePricedItemVendor, SummarySaved, SaveAndRefreshPage } from './summary.actions';
+import {
+  SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems,
+  BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary,
+  UpdatePricedItemVendor, SummarySaved, SaveAndRefreshPage, RequestVendorQuoteSent
+} from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
-
 describe('Summary Reducer', () => {
-
-
   beforeEach(() => {
   });
 
   describe('valid summary actions', () => {
 
-    describe('LoadSummary', ()=> {
+    describe('LoadSummary', () => {
       it('should set the summary state loaded to false', () => {
         const action = new LoadSummary();
 
@@ -24,9 +25,9 @@ describe('Summary Reducer', () => {
       });
     });
 
-    describe('SummaryLoaded', ()=> {
+    describe('SummaryLoaded', () => {
       it('should set the summary when passed SummaryLoaded', () => {
-        const summary: TakeoffSummary = <any>{  };
+        const summary: TakeoffSummary = <any>{};
         const action = new SummaryLoaded(summary);
         const result: SummaryState = summaryReducer(initialState, action);
 
@@ -34,11 +35,11 @@ describe('Summary Reducer', () => {
         expect(result.summary).toEqual(summary);
       });
     });
-
   });
 
   describe('valid priced item actions', () => {
-    it('should update priced item discount multiplier field when processing UpdatePricedItemDiscountMultiplier action ', () => {
+
+    it('should update priced item discount multiplier field when processing UpdatePricedItemDiscountMultiplier action', () => {
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -50,8 +51,7 @@ describe('Summary Reducer', () => {
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(0.5);
     });
 
-    it('should NOT update priced item discount multiplier field for an item that has a price of 0 when processing UpdatePricedItemDiscountMultiplier action ', () => {
-
+    it('should NOT update priced item discount multiplier field for an item that has a price of 0 when processing UpdatePricedItemDiscountMultiplier action', () => {
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 0.0, price: 0 }] },
         summaryLoaded: true
@@ -64,7 +64,6 @@ describe('Summary Reducer', () => {
     });
 
     it('should update priced item discount multiplier field for selected items when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
-
       const selectedItemIds = ['id-1', 'id-3'];
 
       const state: SummaryState = <any>{
@@ -83,11 +82,9 @@ describe('Summary Reducer', () => {
       const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => selectedItemIds.indexOf(item.id) >= 0).some(item => item.discountMultiplier !== 0.5)).toBe(false);
-
     });
 
     it('should update priced item discount multiplier field for selected items that have been rolled up when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
-
       const selectedItemIds = ['id-1,id-2'];
 
       const state: SummaryState = <any>{
@@ -105,11 +102,9 @@ describe('Summary Reducer', () => {
       const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => selectedItemIds.indexOf(item.id) >= 0).some(item => item.discountMultiplier !== 0.5)).toBe(false);
-
     });
 
     it('should NOT update priced item discount multiplier field for selected items where the item price is 0 when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
-
       const selectedItemIds = ['id-1', 'id-2'];
 
       const state: SummaryState = <any>{
@@ -127,7 +122,6 @@ describe('Summary Reducer', () => {
       const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems[1].discountMultiplier).toBe(0.0);
-
     });
 
     it('should clear the list of selected items when processing BulkUpdatePricedItemDiscountMultiplier action', () => {
@@ -151,8 +145,7 @@ describe('Summary Reducer', () => {
       expect(currentState.selectedPricedItemIds.length).toEqual(0);
     });
 
-    it('should recalculate net price field when processing UpdatePricedItemDiscountMultiplier action ', () => {
-
+    it('should recalculate net price field when processing UpdatePricedItemDiscountMultiplier action', () => {
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -165,7 +158,6 @@ describe('Summary Reducer', () => {
     });
 
     it('should NOT recalculate the net price when updating the discount multiplier when the item price is 0', () => {
-
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 0 }] },
         summaryLoaded: true
@@ -178,7 +170,6 @@ describe('Summary Reducer', () => {
     });
 
     it('should update priced item net price field when processing UpdatePricedItemNetPrice action', () => {
-
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -191,7 +182,6 @@ describe('Summary Reducer', () => {
     });
 
     it('should recalculate discount multiplier field when processing UpdatePricedItemNetPrice action', () => {
-
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -204,7 +194,6 @@ describe('Summary Reducer', () => {
     });
 
     it('should set the discount multiplier to 0 when updating the net price and the item price is 0', () => {
-
       const state = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 0 }] }
       };
@@ -216,11 +205,9 @@ describe('Summary Reducer', () => {
     });
 
     it('should update labor hours field when processing UpdatePricedItemLaborHours action', () => {
-
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', labourHours: 5 }] },
         summaryLoaded: true
-
       };
 
       const action = new UpdatePricedItemLaborHours({ ids: ['id'], laborHours: 10 });
@@ -245,7 +232,7 @@ describe('Summary Reducer', () => {
       summaryReducer(state, <any>{});
 
       const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
-      const currentState=summaryReducer(state, action);
+      const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id-1', discountMultiplierManuallyChanged: true }),
         jasmine.objectContaining({ id: 'id-2' }),
@@ -278,7 +265,7 @@ describe('Summary Reducer', () => {
       ]);
     });
 
-    it('should set discountMultiplierManuallyChanged to true when processing UpdatePricedItemDiscountMultiplier action ', () => {
+    it('should set discountMultiplierManuallyChanged to true when processing UpdatePricedItemDiscountMultiplier action', () => {
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -286,13 +273,13 @@ describe('Summary Reducer', () => {
       summaryReducer(state, <any>{});
 
       const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
-      const currentState=summaryReducer(state, action);
+      const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
-        jasmine.objectContaining({id: 'id', discountMultiplierManuallyChanged: true})
+        jasmine.objectContaining({ id: 'id', discountMultiplierManuallyChanged: true })
       ]);
     });
 
-    it('should set netPriceManuallyChanged to false when processing UpdatePricedItemDiscountMultiplier action ', () => {
+    it('should set netPriceManuallyChanged to false when processing UpdatePricedItemDiscountMultiplier action', () => {
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -300,14 +287,13 @@ describe('Summary Reducer', () => {
       summaryReducer(state, <any>{});
 
       const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
-      const currentState=summaryReducer(state, action);
+      const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
-        jasmine.objectContaining({id: 'id', netPriceManuallyChanged: false})
+        jasmine.objectContaining({ id: 'id', netPriceManuallyChanged: false })
       ]);
     });
 
     it('should set netPriceManuallyChanged to true when processing UpdatePricedItemNetPrice action', () => {
-
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -315,14 +301,13 @@ describe('Summary Reducer', () => {
       summaryReducer(state, <any>{});
 
       const action = new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 5 });
-      const currentState=summaryReducer(state, action);
+      const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id', netPriceManuallyChanged: true })
       ]);
     });
 
     it('should set discountMultiplierManuallyChanged to false when processing UpdatePricedItemNetPrice action', () => {
-
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', netPrice: 10, discountMultiplier: 1.0, price: 10 }] },
         summaryLoaded: true
@@ -330,7 +315,7 @@ describe('Summary Reducer', () => {
       summaryReducer(state, <any>{});
 
       const action = new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 5 });
-      const currentState=summaryReducer(state, action);
+      const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id', discountMultiplierManuallyChanged: false })
       ]);
@@ -338,12 +323,12 @@ describe('Summary Reducer', () => {
 
     it('should set laborHoursManuallyChanged to true when processing UpdatePricedItemLaborHours action', () => {
       const state: SummaryState = <any>{
-        summary: { pricedItems: [<any>{ id: 'id', labourHours: 5}] },
+        summary: { pricedItems: [<any>{ id: 'id', labourHours: 5 }] },
         summaryLoaded: true
       };
 
       const action = new UpdatePricedItemLaborHours({ ids: ['id'], laborHours: 10 });
-      const currentState=summaryReducer(state, action);
+      const currentState = summaryReducer(state, action);
 
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id', laborHoursManuallyChanged: true })
@@ -352,11 +337,9 @@ describe('Summary Reducer', () => {
   });
 
   it('should update the selected priced items when processing UpdatedSelectedPricedItems action', () => {
-
     const state: SummaryState = <any>{
       selectedPricedItems: ['item-1', 'item-3'],
       summaryLoaded: true
-
     };
 
     const action = new UpdateSelectedPricedItems({ ids: ['item-2', 'item-4'] });
@@ -364,18 +347,27 @@ describe('Summary Reducer', () => {
     expect(currentState.selectedPricedItemIds).toEqual(['item-2', 'item-4']);
   });
 
- it('should update vendor field when processing UpdatePricedItemLaborHours action', () => {
+  it('should update vendor field when processing UpdatePricedItemVendor action', () => {
+    const state: SummaryState = <any>{
+      summary: { pricedItems: [<any>{ id: 'id', vendor: 'vendor0' }] },
+      summaryLoaded: true
+    };
 
-      const state: SummaryState = <any>{
-        summary: { pricedItems: [<any>{ id: 'id', vendor: 'vendor0' }] },
-        summaryLoaded: true
+    const action = new UpdatePricedItemVendor({ ids: ['id'], vendor: 'vendor1' });
+    const currentState = summaryReducer(state, action);
+    expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].vendor).toBe('vendor1');
+  });
 
-      };
+  it('should not update vendor field when processing UpdatePricedItemVendor action and priced item is not found', () => {
+    const state: SummaryState = <any>{
+      summary: { pricedItems: [<any>{ id: 'id', vendor: 'vendor0' }] },
+      summaryLoaded: true
+    };
 
-      const action = new UpdatePricedItemVendor({ ids: ['id'], vendor: 'vendor1' });
-      const currentState = summaryReducer(state, action);
-      expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].vendor).toBe('vendor1');
-    });
+    const action = new UpdatePricedItemVendor({ ids: ['invalid-id'], vendor: 'vendor1' });
+    const currentState = summaryReducer(state, action);
+    expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].vendor).not.toBe('vendor1');
+  });
 
   it('should return the orginal state when an unknown action is received', () => {
     const originalState = { summary: {}, summaryLoaded: true }
@@ -432,28 +424,39 @@ describe('Summary Reducer', () => {
 
     const currentState = summaryReducer(state, { type: ROUTER_NAVIGATED, payload: undefined });
     expect(currentState).toBe(state);
-
   });
 
   it('should set summary and summaryLoaded on true on SummarySaved', () => {
-    const previousState = <any> {
+    const previousState = <any>{
       summary: undefined,
       summaryLoaded: false
     };
-    const action = new SummarySaved(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5}] });
+    const action = new SummarySaved(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5 }] });
     const result = summaryReducer(previousState, action);
 
-    expect(result.summary).toEqual(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5}] });
+    expect(result.summary).toEqual(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5 }] });
     expect(result.summaryLoaded).toEqual(true);
   })
 
-   it('should set summaryLoaded on false on SaveAndRefreshPage', () => {
-    const previousState = <any> {
+  it('should set summaryLoaded on false on SaveAndRefreshPage', () => {
+    const previousState = <any>{
       summaryLoaded: true
     };
     const action = new SaveAndRefreshPage();
     const result = summaryReducer(previousState, action);
 
     expect(result.summaryLoaded).toEqual(false);
+  })
+
+  it('should set summary and summaryLoaded on true on RequestVendorQuoteSent', () => {
+    const previousState = <any>{
+      summary: undefined,
+      summaryLoaded: false
+    };
+    const action = new RequestVendorQuoteSent(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5 }] });
+    const result = summaryReducer(previousState, action);
+
+    expect(result.summary).toEqual(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5 }] });
+    expect(result.summaryLoaded).toEqual(true);
   })
 });

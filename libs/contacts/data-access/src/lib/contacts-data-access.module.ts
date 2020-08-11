@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ContactsService } from './contacts.service';
 import { StoreModule } from '@ngrx/store';
@@ -6,6 +6,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { CONTACTS_FEATURE_KEY, contactsReducer, initialContactsState } from './+state/contacts.reducer';
 import { ContactsEffects } from './+state/contacts.effects';
 import { RouterModule } from '@angular/router';
+import { ContactsConfig } from './config/contactsConfig';
 
 
 @NgModule({
@@ -19,4 +20,11 @@ import { RouterModule } from '@angular/router';
     ContactsService
   ]
 })
-export class ContactsDataAccessModule {}
+export class ContactsDataAccessModule {
+  static forRoot(config: ContactsConfig): ModuleWithProviders {
+    return {
+      ngModule: ContactsDataAccessModule,
+      providers: [{ provide: ContactsConfig, useValue: config }]
+    };
+  }
+}

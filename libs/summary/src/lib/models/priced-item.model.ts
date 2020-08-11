@@ -13,6 +13,7 @@ export class PricedItem {
   isPriceChanged: boolean;
   price: number;
   priceUnit: string;
+  pricePerUnit: string;
   discountMultiplier: number;
   discountMultiplierManuallyChanged: boolean;
   netPrice: number;
