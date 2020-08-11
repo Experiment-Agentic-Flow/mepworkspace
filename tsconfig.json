@@ -85,6 +85,8 @@
         "libs/shared/content-providers/mock-content/feature/src/index.ts"
       ],
       "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
+      "@hcworkspace/contacts/data-access": ["libs/contacts/data-access/src/index.ts"],
+      "@hcworkspace/contacts/feature": ["libs/contacts/feature/src/index.ts"],
       "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
