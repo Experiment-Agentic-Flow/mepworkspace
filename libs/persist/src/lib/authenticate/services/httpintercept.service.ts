@@ -7,8 +7,7 @@ import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 import { TranslocoService } from '@ngneat/transloco';
-import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
-import { PersistConfigService } from '../../config/services/persist-config.service';
+import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +17,7 @@ export class HttpinterceptService implements HttpInterceptor {
   private license: TrimbleLicense;
 
   constructor(
-    @Inject(PersistConfigService) private env: PersistConfig,
+    @Inject(TopazDataAccessConfig) private env: TopazDataAccessConfig,
     private licenseFacade: LicenseFacade, 
     private authFacade: AuthFacade, 
     private logsFacade: LogsFacade, 
