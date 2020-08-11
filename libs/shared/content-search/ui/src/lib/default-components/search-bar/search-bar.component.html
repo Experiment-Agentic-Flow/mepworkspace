@@ -1,32 +1,26 @@
 <div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
   <div class="search-container">
-    <div class="search-input">
-      <button id="btnSearch" class="t-input-icon ticons ticons-search" (click)="onSearch()"></button>
-      <input
-        name="searchText"
-        type="text"
-        id="contentSearchInput"
-        [class.invalid]="!isValidOrPristine"
-        class="t-input input-with-icon"
-        [ngModel]="searchText"
-        (ngModelChange)="onSearchTextChange($event)"
-        autocomplete="off"
-        required
-        placeholder="{{ t('searchTextPlaceHolder') }}"
-        aria-describedby="contentSearchIcon"
-        (keyup.enter)="onSearch()"
-      />
-    </div>
-    <div class="search-buttons">
-      <button
-        type="button"
-        id="btnClear"
-        class="t-button secondary-color --small search-bar-button"
-        (click)="onClear()"
-      >
-        {{ t('clear') }}
-      </button>
-    </div>
+    <button id="btnSearch" class="t-input-icon ticons ticons-search" (click)="onSearch()"></button>
+    <input
+      name="searchText"
+      type="text"
+      id="contentSearchInput"
+      [class.invalid]="!isValidOrPristine"
+      class="t-input input-with-icon input-with-clear"
+      [ngModel]="searchText"
+      (ngModelChange)="onSearchTextChange($event)"
+      autocomplete="off"
+      required
+      placeholder="{{ t('searchTextPlaceHolder') }}"
+      aria-describedby="contentSearchIcon"
+      (keyup.enter)="onSearch()"
+    />
+    <button
+      id="btnClear"
+      *ngIf="!!searchText"
+      class="t-input-icon clear ticons ticons-clear"
+      (click)="onClear()"
+    ></button>
   </div>
   <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">
     {{ t('searchTermRequired') }}

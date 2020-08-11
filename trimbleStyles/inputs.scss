@@ -12,6 +12,9 @@
 .t-input.input-with-icon {
   padding-left: 34px;
 }
+.t-input.input-with-clear {
+  padding-right: 34px;
+}
 .t-input:focus {
   border-bottom: 2px solid $col_blue;
   padding-top: 2px;
@@ -56,5 +59,9 @@ button.t-input-icon {
   &:hover {
     color: $col_gray_dark_3;
     background-color: $col_gray_1;
+  }
+  &.clear { 
+    left: unset;
+    right: 5px;
   }
 }

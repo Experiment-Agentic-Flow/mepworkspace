@@ -36,5 +36,8 @@ export const gainsightConfig: GainsightConfig = {
 
   // Drawing Upload
   DU_FileType: "DrawingFileType",
-  DU_InvalidFileType: "Non-PDF Drawing Uploaded"
+  DU_InvalidFileType: "Non-PDF Drawing Uploaded",
+
+  // Bot IDs
+  ID_KnowledgeBot: null, // not currently being used, resolves to default knowledge bot
 }
