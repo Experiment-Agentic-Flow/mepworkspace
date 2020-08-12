@@ -20,7 +20,7 @@ export class BrowserWaitHelper {
     await browser.wait(this.EC.visibilityOf(element), this.timeout, `${tagName} with id:${id} is not visible`);
   }
 
-  async verifyElementToBeClickable(element: ElementFinder) {
+  async verifyElementClickability(element: ElementFinder) {
     const id = await element.getId();
     const tagName = await element.getTagName();
     await browser.wait(

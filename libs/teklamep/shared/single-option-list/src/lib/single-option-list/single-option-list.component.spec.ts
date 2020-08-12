@@ -105,16 +105,6 @@ describe('SingleOptionListComponent', () => {
     expect((component as any)._selectedIndex).toEqual(1);
     expect(component.preselectedIndex).toEqual(1);
   });
-
-  using
-    .cases([[], true], [undefined, true], [SingleOptionListComponentMocks.testObject, false])
-    .it('test isEmpty', (testObjects, expectedResult) => {
-      component.objects = testObjects;
-
-      const result = component.isEmpty();
-
-      expect(result).toEqual(expectedResult);
-    });
 });
 
 describe('SingleOptionListComponent - IT', () => {

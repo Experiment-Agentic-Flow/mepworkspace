@@ -5,7 +5,7 @@
     tabindex="0"
     (keydown)="onKeyDown($event)"
     (focusout)="onFocusLost($event)"
-    [ngClass]="{ empty: isEmpty() }"
+    [ngClass]="{ empty: !objects || objects.length === 0 }"
   >
     <div
       class="list-item"
@@ -17,6 +17,6 @@
         {{ object[property] }}
       </div>
     </div>
-    <div *ngIf="isEmpty()" class="empty-list-placeholder">{{ emptyListPlaceholder }}</div>
+    <div *ngIf="!objects || objects.length === 0" class="empty-list-placeholder">{{ emptyListPlaceholder }}</div>
   </div>
 </div>

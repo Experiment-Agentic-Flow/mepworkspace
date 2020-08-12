@@ -45,11 +45,11 @@ describe('System Manager Basic', async () => {
     //Select a SystemType
     await page.getSystemType(0).click();
 
-    await browserWaitHelper.verifyElementToBeClickable(page.getNewButton());
+    await browserWaitHelper.verifyElementClickability(page.getNewButton());
     await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
     await browserWaitHelper.verifyElementToBeDisabled(page.getSystemNameInput());
     await browserWaitHelper.verifyElementToBeDisabled(page.getSystemCodeInput());
-    await browserWaitHelper.verifyElementToBeClickable(page.getCloseButton());
+    await browserWaitHelper.verifyElementClickability(page.getCloseButton());
     await browserWaitHelper.verifyElementToNotBePresent(systemTypePlaceholder);
     await browserWaitHelper.verifyElementToNotBePresent(systemNameCodePlaceholder);
     expect(page.getListsPlaceholders().count()).toBe(0);
@@ -63,7 +63,7 @@ describe('System Manager Basic', async () => {
     await browserWaitHelper.verifyElementToBeDisabled(page.getNewButton());
     await browserWaitHelper.verifyElementToBeDisabled(page.getSystemNameInput());
     await browserWaitHelper.verifyElementToBeDisabled(page.getSystemCodeInput());
-    await browserWaitHelper.verifyElementToBeClickable(page.getCloseButton());
+    await browserWaitHelper.verifyElementClickability(page.getCloseButton());
     await browserWaitHelper.verifyElementPresence(systemNameCodePlaceholder);
     await browserWaitHelper.verifyElementToNotBePresent(systemTypePlaceholder);
     expect(page.getListsPlaceholders().count()).toBe(1);
@@ -77,7 +77,7 @@ describe('System Manager Basic', async () => {
     await browserWaitHelper.verifyElementToBeDisabled(page.getNewButton());
     await browserWaitHelper.verifyElementToBeDisabled(page.getSystemNameInput());
     await browserWaitHelper.verifyElementToBeDisabled(page.getSystemCodeInput());
-    await browserWaitHelper.verifyElementToBeClickable(page.getCloseButton());
+    await browserWaitHelper.verifyElementClickability(page.getCloseButton());
     await browserWaitHelper.verifyElementPresence(systemNameCodePlaceholder);
     await browserWaitHelper.verifyElementPresence(systemTypePlaceholder);
     expect(page.getListsPlaceholders().count()).toBe(2);

@@ -23,13 +23,13 @@ describe('System Manager Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     const selectFirstDiscipline = page.getDiscipline(0);
-    await browserWaitHelper.verifyElementToBeClickable(selectFirstDiscipline);
+    await browserWaitHelper.verifyElementClickability(selectFirstDiscipline);
 
     await selectFirstDiscipline.click();
     await browser.driver.sleep(defaultTime);
 
     const selectFirstSystemType = page.getSystemType(0);
-    await browserWaitHelper.verifyElementToBeClickable(selectFirstSystemType);
+    await browserWaitHelper.verifyElementClickability(selectFirstSystemType);
 
     await selectFirstSystemType.click();
     await browser.driver.sleep(defaultTime);
@@ -38,7 +38,7 @@ describe('System Manager Advanced', async () => {
   describe('System Manager Add', async () => {
     beforeEach(async () => {
       const newButton = page.getNewButton();
-      await browserWaitHelper.verifyElementToBeClickable(newButton);
+      await browserWaitHelper.verifyElementClickability(newButton);
 
       await newButton.click();
       await browser.driver.sleep(defaultTime);
@@ -54,7 +54,7 @@ describe('System Manager Advanced', async () => {
 
     it('Test adding a new system name and code', async () => {
       const saveButton = page.getSaveButton();
-      await browserWaitHelper.verifyElementToBeClickable(saveButton);
+      await browserWaitHelper.verifyElementClickability(saveButton);
 
       await saveButton.click();
       await browser.driver.sleep(defaultTime);
@@ -64,20 +64,20 @@ describe('System Manager Advanced', async () => {
       await browserWaitHelper.verifyElementTextPresence(lastSystemNameCode, newSystemNameTest);
       await browserWaitHelper.verifyElementTextPresence(lastSystemNameCode, newSystemCodeTest);
       await browserWaitHelper.verifyElementToBeDisabled(saveButton);
-      await browserWaitHelper.verifyElementToBeClickable(page.getCancelButton());
-      await browserWaitHelper.verifyElementToBeClickable(page.getNewButton());
-      await browserWaitHelper.verifyElementToBeClickable(page.getDeleteButton());
+      await browserWaitHelper.verifyElementClickability(page.getCancelButton());
+      await browserWaitHelper.verifyElementClickability(page.getNewButton());
+      await browserWaitHelper.verifyElementClickability(page.getDeleteButton());
     });
 
     it('Test discard adding a new system name and code', async () => {
       const cancelButton = page.getCancelButton();
-      await browserWaitHelper.verifyElementToBeClickable(cancelButton);
+      await browserWaitHelper.verifyElementClickability(cancelButton);
 
       await cancelButton.click();
       await browser.driver.sleep(defaultTime);
 
       const discardButton = page.getDiscardButton();
-      await browserWaitHelper.verifyElementToBeClickable(discardButton);
+      await browserWaitHelper.verifyElementClickability(discardButton);
 
       await discardButton.click();
       await browser.driver.sleep(defaultTime);
@@ -86,26 +86,26 @@ describe('System Manager Advanced', async () => {
       await browserWaitHelper.verifyElementToNotBePresent(cancelButton);
       await browserWaitHelper.verifyElementToBeDisabled(page.getSystemNameInput());
       await browserWaitHelper.verifyElementToBeDisabled(page.getSystemCodeInput());
-      await browserWaitHelper.verifyElementToBeClickable(page.getNewButton());
+      await browserWaitHelper.verifyElementClickability(page.getNewButton());
       await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
     });
 
     it('Test canceling the attempt to discard new system name and code', async () => {
       const cancelButton = page.getCancelButton();
-      await browserWaitHelper.verifyElementToBeClickable(cancelButton);
+      await browserWaitHelper.verifyElementClickability(cancelButton);
 
       await cancelButton.click();
       await browser.driver.sleep(defaultTime);
 
       const cancelDiscardButton = page.getCancelButtonFromDiscard();
-      await browserWaitHelper.verifyElementToBeClickable(cancelDiscardButton);
+      await browserWaitHelper.verifyElementClickability(cancelDiscardButton);
 
       await cancelDiscardButton.click();
       await browser.driver.sleep(defaultTime);
 
-      await browserWaitHelper.verifyElementToBeClickable(page.getSaveButton());
-      await browserWaitHelper.verifyElementToBeClickable(cancelButton);
-      await browserWaitHelper.verifyElementToBeClickable(page.getNewButton());
+      await browserWaitHelper.verifyElementClickability(page.getSaveButton());
+      await browserWaitHelper.verifyElementClickability(cancelButton);
+      await browserWaitHelper.verifyElementClickability(page.getNewButton());
       await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
       expect(page.getSystemNameInput().getAttribute('value')).toEqual(newSystemNameTest);
       expect(page.getSystemCodeInput().getAttribute('value')).toEqual(newSystemCodeTest);
