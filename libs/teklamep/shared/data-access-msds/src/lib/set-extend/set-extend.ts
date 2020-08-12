@@ -3,18 +3,23 @@
  */
 
 import { Value } from './value.entity';
+import * as _ from 'lodash';
 
 declare global {
   interface Set<T> {
-    addValue(value: Value): this;
+    addUnique<T>(value: T, comparer?: (item1: T, item2: T) => boolean): this;
   }
 }
 
-// TODO: make this generic
-Set.prototype.addValue = function(this: Set<Value>, value: Value): Set<Value> {
+const defaultComparer = (item1, item2) => _.isEqual(item1, item2);
+
+Set.prototype.addUnique = function<T>(this: Set<T>, value: T, comparer?: (item1: T, item2: T) => boolean): Set<T> {
+  if (comparer === undefined) {
+    comparer = defaultComparer;
+  }
   let validObjectToAdd = true;
   this.forEach(item => {
-    if (item.value === value.value) {
+    if (comparer(item, value)) {
       validObjectToAdd = false;
     }
   });

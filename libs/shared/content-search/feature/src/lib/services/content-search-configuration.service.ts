@@ -9,7 +9,7 @@ export class ContentSearchConfigurationService {
   public get options() {
     return this.contentSearchOptions;
   }
-  
+
   constructor() {
     this.contentSearchOptions = new ContentSearchOptions();
   }
@@ -29,7 +29,7 @@ export class ContentSearchConfigurationService {
   /**
    * Resets content search options to their defaults. 
    * 
-   * This will happen automatically when the component is detsroyed.
+   * This will happen automatically when the component is destroyed.
   */
   resetContentSearchOptions() {
     this.contentSearchOptions = new ContentSearchOptions();

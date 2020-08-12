@@ -44,6 +44,9 @@ export class AptrinsicService {
   DU_FileType: string;
   DU_InvalidFileType: string;
 
+  // Bot IDs
+  ID_KnowledgeBot: string;
+
   constructor(@Inject(GainsightConfigService) private constants: GainsightConfig) {
     this.CL_ChangeDirectLaborType = constants.CL_ChangeDirectLaborType;
     this.NewType = constants.NewType;
@@ -81,6 +84,9 @@ export class AptrinsicService {
     // Drawing Upload
     this.DU_FileType = constants.DU_FileType;
     this.DU_InvalidFileType = constants.DU_InvalidFileType;
+
+    // Bot IDs
+    this.ID_KnowledgeBot = constants.ID_KnowledgeBot;
   }
 
   aptrinsicTrack(event, parameters) {
@@ -89,5 +95,9 @@ export class AptrinsicService {
 
   aptrinsicIdentify(user: GainsightUser, account: GainsightAccount) {
     window['aptrinsic']('identify', user, account);
+  }
+
+  aptrinsicBot(event, parameters?) {
+    window['aptrinsic']('bot', event, parameters);
   }
 }
