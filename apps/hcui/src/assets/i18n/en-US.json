@@ -727,6 +727,7 @@
     "create":"Create",
     "cancel":"Cancel",
     "discardChanges":"Are you sure you want to discard the changes?",
+    "noContact":"There are no contacts to display. Create a contact by pressing the 'Create New' button.",
     "backToContacts":"Back To Contacts"
   },
   "luckinsProvider": {
