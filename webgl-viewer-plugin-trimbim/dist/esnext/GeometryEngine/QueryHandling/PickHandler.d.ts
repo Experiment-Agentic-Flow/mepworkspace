@@ -1,0 +1,31 @@
+import { QuantizedAxisAlignedBox3Tree } from "./QuantizedAxisAlignedBox3Tree";
+import { InstanceManager } from "../InstanceManager";
+import { GeometryManager } from "../GeometryManager";
+import { Frustum, Plane, Ray, Box3 } from "../ThreeMath";
+import { Trimble } from "../../TrimBim_generated";
+import { ModelState } from "../ModelState";
+import { SnapType } from "@technology/webgl-viewer/dist/esnext/Viewer/Picker/IIntersection";
+import Fbs = Trimble.Technology.TrimBim.Fbs;
+import { Hit } from "../HitPoint";
+export declare class PickHandler {
+    private _boundingBoxes;
+    private _instanceManager;
+    private _geometryManager;
+    private _state;
+    _geometry: Fbs.ModelGeometry;
+    searchTree: QuantizedAxisAlignedBox3Tree;
+    private instance;
+    private definition;
+    constructor(model: Fbs.Model, _boundingBoxes: Float64Array, _instanceManager: InstanceManager, _geometryManager: GeometryManager, _state: ModelState);
+    private filterVisibleInstances;
+    frustumPick(frustum: Frustum, clipPlanes: Plane[]): number[];
+    pick(ray: Ray, frustum: Frustum, clipPlanes: Plane[]): Hit;
+    pickSnapped(ray: Ray, frustum: Frustum, snapTypes: SnapType[], clipPlanes: Plane[]): Hit[];
+    private pickSnappedEdges;
+    private pickBoundingBoxes;
+    private findClosestHit;
+    private getEntityId;
+    private pickGeometry;
+    private transformClipPlanes;
+}
+export declare const getBoundingBox: (id: number, box: Box3, boundingBoxes: Float64Array) => void;

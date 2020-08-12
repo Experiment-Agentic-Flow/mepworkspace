@@ -31,7 +31,7 @@ export class UserConfig {
   }
 
   static get AccessToken(): string {
-    return UserConfig.accessToken;
+    return '4cc729f035859238b4fc5b5471cb61d6';
   }
 
   static get InputObjectName(): string {
