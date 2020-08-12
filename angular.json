@@ -1994,11 +1994,6 @@
               "apps/productselector/src/assets",
               "apps/productselector/src/index",
               {
-                "glob": "Full_structural.trb",
-                "input": "../",
-                "output": "/"
-              },
-              {
                 "glob": "**/*",
                 "input": "webgl-viewer/images/",
                 "output": "/images/"
