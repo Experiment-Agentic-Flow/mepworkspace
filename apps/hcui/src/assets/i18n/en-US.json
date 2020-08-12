@@ -212,8 +212,11 @@
   },
   "drawings": {
     "title": "Upload your drawings",
+    "takeOffWithDrawings": "Takeoff with drawings",
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
+    "takeOffWithoutDrawings": "Takeoff without drawings",
+    "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
     "scheduleItems": "Next: Schedule Items",
@@ -708,6 +711,24 @@
         "noResultsText": "No results found"
       }
     }
+  },
+  "contacts": {
+    "title":"Contacts",
+    "createNew" :"Create New",
+    "person":"Person",
+    "company":"Company",
+    "name":"Name",
+    "email":"Email",
+    "category":"Category",
+    "details":"Details",
+    "createNewContact":"Create New Contact",
+    "firstName":"First Name",
+    "lastName":"Last Name",
+    "create":"Create",
+    "cancel":"Cancel",
+    "discardChanges":"Are you sure you want to discard the changes?",
+    "noContact":"There are no contacts to display. Create a contact by pressing the 'Create New' button.",
+    "backToContacts":"Back To Contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
