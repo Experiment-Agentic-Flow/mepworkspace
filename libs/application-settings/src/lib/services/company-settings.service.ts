@@ -33,7 +33,7 @@ export class CompanySettingsService {
       .pipe(catchError(error => this.handleError('get Company Settings', error)));
   }
 
-  addCompanySettings(settings: CompanySettings): Observable<CompanySettings> {
+  saveCompanySettings(settings: CompanySettings): Observable<CompanySettings> {
     this.appSettingsStateService.featureAppSettings$.pipe(take(1)).subscribe(isFlagAvailable => {
       if (isFlagAvailable) {
         this.serviceURI = this.env.applicationSettingsURI + '/companydata/';

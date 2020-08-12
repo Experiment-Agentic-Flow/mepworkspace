@@ -101,13 +101,12 @@ export class RegionSelectionComponent implements OnInit {
     this.isSubmitEnabled = false;
     this.isIndustryEnabled = false;
 
-    let selectedRegion = this.companySettingsModel.region;
-    if(this.isIndustryRequired && this.industryRegions.indexOf(selectedRegion) != -1) {
+    const selectedRegion = this.companySettingsModel.region;
+    if(this.isIndustryRequired && this.industryRegions.indexOf(selectedRegion) !== -1) {
       this.isIndustryEnabled = true;
       this.onIndustryChanged(e);
-    }
-    else {
-      this.companySettingsModel.industry = null;
+    } else {
+      this.companySettingsModel.industry = "Mechanical";
       this.isSubmitEnabled = true;
     }
   }

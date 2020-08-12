@@ -7,87 +7,111 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { CustomerEffects } from './customer.effects';
-import { LoadCustomer, CustomerLoaded, CustomerSelected, SelectCurrentCustomer } from './customer.actions';
+import {
+  LoadCustomer,
+  CustomerLoaded,
+  CustomerSelected,
+  NoCustomerAvailable,
+  CustomerLoadError
+} from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { CustomerClaimAdded } from './license.actions';
 
 describe('CustomerEffects', () => {
-  const customer: Customer = {
-    accountId: '123',
-    accountName: 'foo',
-    expiration: null,
-    licenseState: 123,
-    sku: 'sku',
-    uuid: 'uuid'
-  };
-
   let actions$: Observable<any>;
-  let subject: CustomerEffects;
-
-  const restLicenseService: RestLicenseService = <any>{
-    addUser(): any {},
-    saveCustomer(): any {},
-    getCustomers(): any {
-      return of([customer]);
-    },
-    addCustomerClaim(): any {
-      return of(<any>{ data: 'data' });
-    }
-  };
-
-  const appSettingsServiceStub: AppSettingsStateService = <any>{
-    clearCompanySettings(accountId: string) {}
-  };
+  let customerEffects: CustomerEffects;
 
   beforeEach(() => {
+    const restLicenseService: RestLicenseService = <any>{
+      addUser(): any {},
+      saveCustomer(): any {},
+      getCustomers(): any {
+        return of();
+      },
+      addCustomerClaim(): any {
+        return of(<any>{ data: 'data' });
+      }
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CustomerEffects,
         DataPersistence,
         { provide: RestLicenseService, useFactory: () => restLicenseService },
-        { provide: AppSettingsStateService, useFactory: () => appSettingsServiceStub },
         provideMockActions(() => actions$)
       ]
     });
 
-    subject = TestBed.get(CustomerEffects);
+    customerEffects = TestBed.get(CustomerEffects);
   });
 
-  it('loadCustomer$ should be populated when CustomerLoaded action is dispatched ', () => {
-    actions$ = hot('-a-|', { a: new LoadCustomer() });
-    expect(subject.loadCustomer$).toBeObservable(hot('-a-|', { a: new CustomerLoaded([customer]) }));
+  it('should return CustomerLoaded with a customer list on LoadCustomer when the service returns values', () => {
+    const customer: Customer = <any>{
+      accountId: '123',
+      accountName: 'foo',
+      sku: 'sku',
+      uuid: 'uuid'
+    };
+    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(of([customer]));
+
+    actions$ = hot('a', { a: new LoadCustomer() });
+
+    expect(customerEffects.loadCustomer$).toBeObservable(hot('a', { a: new CustomerLoaded([customer]) }));
   });
 
-  it('should clearCompanySettings when CustomerSelected action is dispatched', () => {
-    const appSettingsServiceStub = TestBed.get(AppSettingsStateService);
-    const clearSettingsSpy = spyOn(appSettingsServiceStub, 'clearCompanySettings');
+  it('should return NoCustomerAvailable on LoadCustomer when the service returns null', () => {
+    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(of(null));
 
-    actions$ = of(new CustomerSelected(<any>{ accountId: '123', sku: 'sku2321' }));
+    actions$ = hot('a', { a: new LoadCustomer() });
 
-    let result: any = null;
-    subject.customerSelected$.subscribe(d => {
-      result = d;
-    });
-    expect(result).toEqual(new CustomerClaimAdded());
-    expect(clearSettingsSpy).toHaveBeenCalledTimes(1);
+    expect(customerEffects.loadCustomer$).toBeObservable(hot('a', { a: new NoCustomerAvailable() }));
   });
 
-  it('should clearCompanySettings when SelectCurrentCustomer action is dispatched', () => {
-    const appSettingsServiceStub = TestBed.get(AppSettingsStateService);
-    const clearSettingsSpy = spyOn(appSettingsServiceStub, 'clearCompanySettings');
+  it('should return NoCustomerAvailable on LoadCustomer when the service returns an empty list', () => {
+    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(of([]));
 
-    actions$ = of(new SelectCurrentCustomer(<any>{ accountId: '123', sku: 'sku2321' }));
+    actions$ = hot('a', { a: new LoadCustomer() });
 
-    let result: any = null;
-    subject.customerClaim$.subscribe(d => {
-      result = d;
-    });
-    expect(result).toEqual(new CustomerClaimAdded());
-    expect(clearSettingsSpy).toHaveBeenCalledTimes(1);
+    expect(customerEffects.loadCustomer$).toBeObservable(hot('a', { a: new NoCustomerAvailable() }));
+  });
+
+  it('should return CustomerLoadError when an error occurs', () => {
+    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    const error = 'error!';
+    spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(cold('#', {}, error));
+
+    actions$ = hot('a', { a: new LoadCustomer() });
+
+    expect(customerEffects.loadCustomer$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
+  });
+
+  it('should return CustomerClaimAdded on CustomerSelected', () => {
+    const customer: Customer = <any>{
+      accountId: '123',
+      accountName: 'foo',
+      sku: 'sku',
+      uuid: 'uuid'
+    };
+
+    actions$ = hot('a', { a: new CustomerSelected(customer) });
+
+    expect(customerEffects.customerSelected$).toBeObservable(hot('a', { a: new CustomerClaimAdded(customer.sku) }));
+  });
+
+  it('should return CustomerLoadError on CustomerSelected when service throws an error', () => {
+    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    const error = 'error!';
+    spyOn(restLicenseServiceStub, 'addCustomerClaim').and.returnValue(cold('#', {}, error));
+
+    actions$ = hot('a', { a: new CustomerSelected(<any>{accountId: '123', sku: 'sku'}) });
+
+    expect(customerEffects.customerSelected$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
   });
 });

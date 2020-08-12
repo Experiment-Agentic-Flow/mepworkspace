@@ -1,9 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  ApplicationSettingsFacade,
-  AppSettingsStateService
-} from '@hcworkspace/application-settings';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
@@ -18,7 +15,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   isIndustryRequired$: Observable<boolean>;
   selectedCustomer$: Observable<Customer>;
   constructor(
-    private appSettingsFacade: ApplicationSettingsFacade,
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
     private luckinsSetupService: LuckinsSetupService
@@ -29,10 +25,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.showSwissRegion$ = this.licenseFacade.showSwissRegion$;
     this.isIndustryRequired$ = this.licenseFacade.featureIndustrySetting$;
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
-  }
-
-  clearCompanySettings(customerId: string) {
-    this.appSettingsFacade.clearCompanySettings(customerId);
   }
 
   createLuckinsCustomer(name: string): Observable<string> {

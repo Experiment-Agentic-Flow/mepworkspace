@@ -83,19 +83,12 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
       appSettingsFacade.companySettings$.pipe(
+        filter(companySettings => companySettings != null && companySettings.region !== null),
         takeWhile(() => this.alive))
         .subscribe(companySettings => {
-          if (companySettings){
-            //Sets the industry to mechanical if one hasnt been set on an existing customer.
-            if(companySettings.region && !companySettings.industry){
-              companySettings.industry = 'Mechanical';
-              this.appSettingsFacade.updateCompanySettings(companySettings);
-            }
-
             const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
             locale(language);
             this.translocoLocaleService.setLocale(language);
-          }
       });
 
     /* Added this handler because appropriate lang .json file will be lazy loading.

@@ -90,7 +90,6 @@ export class MepLicenseApiService extends MepLicenseApi {
   }
 
   newCustomerSelection(customer: Customer) {
-    this.appSettingsFacade.clearCompanySettings(customer.accountId);
     this.licenseFacade.newCustomerSelection(customer);
   }
 }

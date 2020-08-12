@@ -26,6 +26,7 @@ export function applicationSettingsReducer(
   action: ApplicationSettingsAction
 ): ApplicationSettingsState {
   switch (action.type) {
+    case AppSettingsActionTypes.CompanySettingsSaved:
     case AppSettingsActionTypes.CompanySettingsLoaded: {
       state = {
         ...state,

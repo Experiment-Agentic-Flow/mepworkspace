@@ -9,8 +9,7 @@ import {
   BuildCompanySettings,
   ClearCompanySettings,
   SaveUserAppSettings,
-  LoadUserAppSettings,
-  AddCompanySettings
+  LoadUserAppSettings
 } from './application-settings.actions';
 
 @Injectable({
@@ -30,16 +29,8 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(new LoadCompanySettings());
   }
 
-  updateCompanySettings(companySettings: CompanySettings) {
-    this.store.dispatch(new AddCompanySettings(companySettings));
-  }
-
   buildCompanySettingsByRegion(companySettings: CompanySettings) {
     this.store.dispatch(new BuildCompanySettings(companySettings));
-  }
-
-  clearCompanySettings(customerId: string) {
-    this.store.dispatch(new ClearCompanySettings(customerId));
   }
 
   loadUserAppSettings() {
