@@ -120,6 +120,23 @@
               "vendorChunk": false,
               "buildOptimizer": true
             },
+            "qa-bizet": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.qa-bizet.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
             "qa-beethoven": {
               "fileReplacements": [
                 {
