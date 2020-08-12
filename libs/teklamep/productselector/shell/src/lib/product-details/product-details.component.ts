@@ -15,12 +15,12 @@ import { Observable } from 'rxjs';
 import { take, map } from 'rxjs/operators';
 
 // this is the short-term solution to use the 3D viewer
-// after the new version is integrated (when the usage of npmrc is posible for developers)
+// after the new version is integrated (when the usage of npmrc is possible for developers)
 // delete the following:
 // the two packages that are imported locally
-// from package(.lock): "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
+// from package(.lock).json: "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
 // from tsconfig.json: "skipLibCheck": true
-// webgl assets from angular json
+// webgl assets from angular.json
 import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
 import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
 
