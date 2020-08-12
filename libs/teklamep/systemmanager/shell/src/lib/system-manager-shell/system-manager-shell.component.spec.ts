@@ -16,6 +16,7 @@ import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
+import { By } from '@angular/platform-browser';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -448,5 +449,74 @@ describe('SystemManagerShellComponent', () => {
 
     expect(component.userInputTitleText).toEqual(testTitle);
     expect(component.selectedSystemNameCodeIndex).toEqual(-1);
+  });
+});
+
+describe('SystemManagerShellComponent - IT', () => {
+  let component: SystemManagerShellComponent;
+  let fixture: ComponentFixture<SystemManagerShellComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TeklamepSharedButtonModule,
+        TeklamepSharedSingleOptionListModule,
+        FormsModule,
+        TeklamepSharedWarningMessageBoxModule,
+        TeklamepSharedErrorModule,
+        TranslocoTestingModule
+      ],
+      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        },
+        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
+        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SystemManagerShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('Should check the initial state of components in page', async () => {
+    await fixture.whenRenderingDone();
+
+    const getButton = (buttonText: string) =>
+      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
+    component.userInputFieldsDisabled = true;
+    const nameInput = fixture.debugElement.query(By.css('#system-name-input'));
+    const codeInput = fixture.debugElement.query(By.css('#system-code-input'));
+    const closeButton = getButton('en.close');
+    const newButton = getButton('en.new');
+    const deleteButton = getButton('en.delete');
+    const saveButton = getButton('en.save');
+    const cancelButton = getButton('en.cancel');
+
+    expect(closeButton.nativeElement.disabled).toBe(false);
+    expect(deleteButton.nativeElement.disabled).toBe(true);
+    expect(newButton.nativeElement.disabled).toBe(true);
+    expect(nameInput.nativeElement.disabled).toBe(true);
+    expect(codeInput.nativeElement.disabled).toBe(true);
+    expect(saveButton).toBe(undefined);
+    expect(cancelButton).toBe(undefined);
+  });
+
+  it('Should check the existence of components in page', async () => {
+    const listsComponents = fixture.debugElement.queryAll(By.css('.single-option-list'));
+    const inputComponent = fixture.debugElement.queryAll(By.css('.input-form'));
+
+    expect(listsComponents.length).toBe(3);
+    expect(inputComponent.length).toBe(1);
   });
 });
