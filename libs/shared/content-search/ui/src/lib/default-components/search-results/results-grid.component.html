@@ -2,6 +2,7 @@
   <dx-data-grid
     #resultsGrid
     id="contentSearchResultsGrid"
+    [ngClass]="isFilterPanelShowing ? 'grid-with-filter-panel' : 'grid-without-filter-panel'"
     height="100%"
     keyExpr="id"
     [dataSource]="searchResults"
@@ -16,7 +17,7 @@
     (onOptionChanged)="gridOptionChanged($event)"
     (onSelectionChanged)="selectedItemsChanged($event)"
   >
-    <dxo-scrolling showScrollbar="never"></dxo-scrolling>
+    <dxo-scrolling showScrollbar="always" mode="standard" useNative="false"></dxo-scrolling>
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
     <dxo-header-filter [visible]="false" [allowSearch]="false"></dxo-header-filter>

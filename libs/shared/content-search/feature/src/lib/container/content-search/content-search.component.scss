@@ -20,10 +20,14 @@
 #main-container {
   display: flex;
   flex-direction: row;
-  height: 98%;
+  height: 380px;
+  max-height: 380px;
+
+  #search-filter-panel {
+    width: 200px;
+  }
 
   #search-results-panel {
     height: 100%;
-    flex: 2;
   }
 }
