@@ -3,7 +3,6 @@ import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-mod
 
 export enum AppSettingsActionTypes {
   CompanySettingsLoaded = '[ApplicationSettings] Company Settings Loaded',
-  CompanySettingsLoadedSuccess = '[ApplicationSettings] Company Settings Loaded Success',
   LoadCompanySettings = '[ApplicationSettings] Load Company Settings',
   SaveCompanySettings = '[ApplicationSettings] Save Company Settings',
   BuildCompanySettings = '[ApplicationSettings] Build Company Settings',
@@ -20,17 +19,10 @@ export enum AppSettingsActionTypes {
   SaveUserAppSettings = '[ApplicationSettings] Save User App Settings',
   UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
   UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error',
-
-  ReadyForGainsightCall = '[ApplicationSettings] Ready For Gainsight Call'
 }
 
 export class CompanySettingsLoaded implements Action {
   readonly type = AppSettingsActionTypes.CompanySettingsLoaded;
-  constructor(public payload: CompanySettings) {}
-}
-
-export class CompanySettingsLoadedSuccess implements Action {
-  readonly type = AppSettingsActionTypes.CompanySettingsLoadedSuccess;
   constructor(public payload: CompanySettings) {}
 }
 
@@ -86,10 +78,6 @@ export class UserAppSettingsSaveError implements Action {
   constructor(public payload: any) {}
 }
 
-export class ReadyForGainsightCall implements Action {
-  readonly type = AppSettingsActionTypes.ReadyForGainsightCall;
-}
-
 export class SelectRegionForCompanySetting implements Action {
   readonly type = AppSettingsActionTypes.SelectRegionForCompanySetting;
 }
@@ -109,7 +97,6 @@ export type ApplicationSettingsAction =
   | SaveCompanySettings
   | BuildCompanySettings
   | CompanySettingsLoaded
-  | CompanySettingsLoadedSuccess
   | ApplicationSettingsError
   | ClearCompanySettings
   | LoadUserAppSettings
@@ -118,7 +105,6 @@ export type ApplicationSettingsAction =
   | SaveUserAppSettings
   | UserAppSettingsSaved
   | UserAppSettingsSaveError
-  | ReadyForGainsightCall
   | SelectRegionForCompanySetting
   | SetDefaultIndustrySetting
   | CompanySettingsSaved;

@@ -8,10 +8,8 @@ import { of, EMPTY } from 'rxjs';
 import {
   LoadCompanySettings,
   BuildCompanySettings,
-  ClearCompanySettings,
   LoadUserAppSettings,
-  SaveUserAppSettings,
-  AddCompanySettings
+  SaveUserAppSettings
 } from './application-settings.actions';
 import { applicationSettingsQuery } from './application-settings.selector';
 
@@ -19,7 +17,6 @@ describe('ApplicationSettings Facade', () => {
   const initialState: ApplicationSettingsState = {
     companySettings: <CompanySettings>{ region: null },
     isCompanySettingsPending: false,
-    selectedCustomerId: null,
     userAppDataLoaded: false,
     userAppSettings: <UserData>{ value: null }
   };
@@ -61,9 +58,6 @@ describe('ApplicationSettings Facade', () => {
 
     facade = new ApplicationSettingsFacade(store);
 
-    expect(facade.companySettings$).toBeDefined;
-    expect(facade.companySettings$).toBeObservable;
-
     const emits = [];
     facade.companySettings$.subscribe(companySettings => {
       emits.push(companySettings);
@@ -76,7 +70,7 @@ describe('ApplicationSettings Facade', () => {
   });
 
   it('isCompanySettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
-    const isWaitingForSettings: boolean = false;
+    const isWaitingForSettings = false;
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === applicationSettingsQuery.getCompanySettingsPending) {
         return of(isWaitingForSettings);
@@ -86,9 +80,6 @@ describe('ApplicationSettings Facade', () => {
 
     facade = new ApplicationSettingsFacade(store);
 
-    expect(facade.isCompanySettingsPending$).toBeDefined;
-    expect(facade.isCompanySettingsPending$).toBeObservable;
-
     const emits = [];
     facade.isCompanySettingsPending$.subscribe(flag => {
       emits.push(flag);
@@ -97,7 +88,7 @@ describe('ApplicationSettings Facade', () => {
     expect(emits[0]).toEqual(isWaitingForSettings);
   });
 
-  it('addCompanySettings() should dispatch a BuildCompanySettings action', () => {
+  it('buildCompanySettingsByRegion() should dispatch a BuildCompanySettings action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     facade = new ApplicationSettingsFacade(store);
@@ -107,45 +98,14 @@ describe('ApplicationSettings Facade', () => {
     expect(action).toEqual(jasmine.any(BuildCompanySettings));
   });
 
-  it('saveCompanySettings() should dispatch a the Add action', () => {
+  it('loadCompanySettings() should dispatch a LoadCompanySettings action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     facade = new ApplicationSettingsFacade(store);
-    facade.updateCompanySettings(<any>{});
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(AddCompanySettings));
-  });
-
-  it('loadCompanySettings() should dispatch a AddCompanySettings action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    spyOn(store, 'select').and.callFake(selector => {
-      if (selector === applicationSettingsQuery.getCompanySettings) {
-        return of(<any>{ region: null });
-      }
-      return EMPTY;
-    });
-
-    facade = new ApplicationSettingsFacade(store);
-    facade.loadCompanySettings(<any>{});
+    facade.loadCompanySettings();
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(LoadCompanySettings));
-  });
-
-  it('loadCompanySettings() should not dispatch a LoadCompanySettings action when region is defined', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    spyOn(store, 'select').and.callFake(selector => {
-      if (selector === applicationSettingsQuery.getCompanySettings) {
-        return of(<any>{ region: settings.region });
-      }
-      return EMPTY;
-    });
-
-    facade = new ApplicationSettingsFacade(store);
-    facade.loadCompanySettings(<any>{});
-
-    expect(dispatchSpy).not.toHaveBeenCalled();
   });
 
   it('region$ should return the region provided by selector from store', () => {
@@ -167,16 +127,6 @@ describe('ApplicationSettings Facade', () => {
     expect(emits[0]).toEqual(settings.region);
   });
 
-  it('clearCompanySettings() should dispatch a ClearCompanySettings action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    facade = new ApplicationSettingsFacade(store);
-    facade.clearCompanySettings('accountId');
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(ClearCompanySettings));
-  });
-
   it('loadUserAppSettings should dispatch a LoadUserAppSettings action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
@@ -195,5 +145,49 @@ describe('ApplicationSettings Facade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(SaveUserAppSettings));
+  });
+
+  it('validRegion$ should return true if the region is not null or undefined', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === applicationSettingsQuery.getRegion) {
+        return of(settings.region);
+      }
+      if (selector === applicationSettingsQuery.getIsValidRegion) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.validRegion$.subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('validRegion$ should return false if the region is null or undefined', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === applicationSettingsQuery.getRegion) {
+        return of(undefined);
+      }
+      if (selector === applicationSettingsQuery.getIsValidRegion) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.validRegion$.subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(false);
   });
 });

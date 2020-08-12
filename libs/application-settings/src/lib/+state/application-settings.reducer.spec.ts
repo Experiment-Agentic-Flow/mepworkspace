@@ -9,7 +9,8 @@ import {
   CompanySettingsLoaded,
   ApplicationSettingsError,
   ClearCompanySettings,
-  UserAppSettingsLoaded
+  UserAppSettingsLoaded,
+  CompanySettingsSaved
 } from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
@@ -48,8 +49,7 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should set isCompanySettingsPending to true on LoadCompanySettings', () => {
-      const accountId: string = 'customerId';
-      const action = new LoadCompanySettings(accountId);
+      const action = new LoadCompanySettings();
       const state = <any>{
         companySettings: <any>{ region: null },
         isCompanySettingsPending: false
@@ -59,7 +59,6 @@ describe('ApplicationSettings Reducer', () => {
 
       //state values should be the same, only isCompanySettingsPending should change to true
       expect(result.isCompanySettingsPending).toEqual(true);
-      expect(result.selectedCustomerId).toEqual(accountId);
       expect(result.companySettings).not.toBeNull();
       expect(result.companySettings.region).toEqual(state.companySettings.region);
       expect(result.companySettings.tenant).toEqual(state.companySettings.tenant);
@@ -78,40 +77,14 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.isCompanySettingsPending).toEqual(false);
     });
 
-    it('should reset companySettings object when a ClearCompanySettings action is dispatched and settings.tenant is different than previous', () => {
-      const action = new ClearCompanySettings('1000');
+    it('should reset companySettings object when a ClearCompanySettings action is dispatched', () => {
+      const action = new ClearCompanySettings();
       const state = <any>{ companySettings: <any>{ tenant: '2000' }, isCompanySettingsPending: false };
 
       const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
 
-      expect(result.selectedCustomerId).toBeNull();
       expect(result.isCompanySettingsPending).toBeFalsy();
       expect(result.companySettings).toEqual(<any>{ region: null });
-    });
-
-    it('should NOT reset companySettings object when a ClearCompanySettings action is dispatched and settings.tenant is the same as previous', () => {
-      const currentId = '2000';
-      const ukSettings: UKSettings = {
-        luckinsIdentifier: '1111111111111111111',
-        contractManagementEnabled: true
-      };
-      const settings: CompanySettings = <any>{
-        region: 'UK',
-        regionSettings: ukSettings,
-        tenant: currentId
-      };
-      const state = <any>{
-        selectedCustomerId: currentId,
-        isCompanySettingsPending: false,
-        companySettings: settings
-      };
-
-      const action = new ClearCompanySettings(currentId);
-      const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
-
-      expect(result.selectedCustomerId).toEqual(action.payload);
-      expect(result.isCompanySettingsPending).toEqual(state.isCompanySettingsPending);
-      expect(result.companySettings).toEqual(state.companySettings);
     });
 
     it('should return the userAppSettings and set userAppDataLoaded to true on UserAppSettingsLoaded', () => {
@@ -130,6 +103,29 @@ describe('ApplicationSettings Reducer', () => {
 
       expect(result.userAppSettings).not.toBeNull();
       expect(result.userAppDataLoaded).toEqual(true);
+    });
+
+    it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsSaved', () => {
+      const settings: CompanySettings = <any>{
+        region: 'US',
+        industry: 'Mechanical',
+        regionSettings: <any>{},
+        tenant: '123'
+      };
+      const action = new CompanySettingsSaved(settings);
+      const initialState = <any>{
+        companySettings: <any>{ region: null },
+        isCompanySettingsPending: true
+      };
+
+      const result: ApplicationSettingsState = applicationSettingsReducer(initialState, action);
+
+      expect(result.companySettings).not.toBeNull();
+      expect(result.companySettings.region).toEqual(settings.region);
+      expect(result.companySettings.regionSettings).toEqual(settings.regionSettings);
+      expect(result.companySettings.tenant).toEqual(settings.tenant);
+      expect(result.companySettings.industry).toEqual(settings.industry);
+      expect(result.isCompanySettingsPending).toEqual(false);
     });
   });
 });
