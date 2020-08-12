@@ -1,25 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { LuckinsSearchProvider } from './luckins-search-provider.adapter';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('LuckinsSearchProvider', () => {
-  const luckinsSearchServiceStub = <any>{
-    getContentData() { }
+  const luckinsSearchServiceStub = <LuckinsSearchService>{
+    search(searchTerm: LuckinsDataFilter) {}
   };
   beforeEach(() => {
-    const contentSearchFacadeStub = <any>{
-      searchResults$: of([])
-    };
-
     TestBed.configureTestingModule({
       imports: [],
-      providers: [
-        LuckinsSearchProvider,
-        { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
-        { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
-      ],
+      providers: [LuckinsSearchProvider, { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }]
     });
   });
 
@@ -39,7 +30,9 @@ describe('LuckinsSearchProvider', () => {
 
       // Act
       const emits = [];
-      subject.runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 }).subscribe(results => emits.push(results));
+      subject
+        .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 })
+        .subscribe(results => emits.push(results));
 
       // Assert
       expect(emits[0]).toEqual({ data: [{ id: '1', tsiItemCode: '1' }], totalCount: 1 });
@@ -51,39 +44,36 @@ describe('LuckinsSearchProvider', () => {
       mockLuckinsSearchService.search = jasmine
         .createSpy('search')
         .withArgs({ searchWords: 'search-term', pageSize: 1 })
-        .and.returnValue(of([
-          { tsiItemCode: '1', catalogueNumber: 'cat-1' }, 
-          { tsiItemCode: '2' }, 
-          { tsiItemCode: '3' }
-        ]));
-        
+        .and.returnValue(
+          of([{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }])
+        );
+
       // Act
       const emits = [];
-      subject.runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 }).subscribe(results => emits.push(results));
-        
+      subject
+        .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 })
+        .subscribe(results => emits.push(results));
+
       // Assert
-      expect(emits[0]).toEqual({ 
-        data: [{ id: '1', tsiItemCode: '1', catalogueNumber: 'cat-1' }], 
-        totalCount: 3 
+      expect(emits[0]).toEqual({
+        data: [{ id: '1', tsiItemCode: '1', catalogueNumber: 'cat-1' }],
+        totalCount: 3
       });
     });
   });
-  
+
   describe('Subsequent paged search', () => {
     it('should perform a lookup for the correct number of items based on the specified page size', () => {
       const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
       const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-      mockLuckinsSearchService.search = ()=> of(<any>[
-          { tsiItemCode: '1', catalogueNumber: 'cat-1' }, 
-          { tsiItemCode: '2' }, 
-          { tsiItemCode: '3' }
-        ]);
+      mockLuckinsSearchService.search = () =>
+        of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
       subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
       mockLuckinsSearchService.lookupItems = jasmine.createSpy('lookupItems').and.returnValue(of());
 
       // Act
       subject.runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 }).subscribe();
-        
+
       // Assert
       expect(mockLuckinsSearchService.lookupItems).toHaveBeenCalledWith([{ tsiItemCode: '2' }]);
     });
@@ -91,22 +81,21 @@ describe('LuckinsSearchProvider', () => {
     it('should transform the lookup results into the expected paged results format', () => {
       const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
       const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-      mockLuckinsSearchService.search = ()=> of(<any>[
-          { tsiItemCode: '1', catalogueNumber: 'cat-1' }, 
-          { tsiItemCode: '2' }, 
-          { tsiItemCode: '3' }
-        ]);
+      mockLuckinsSearchService.search = () =>
+        of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
       subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
-      mockLuckinsSearchService.lookupItems = jasmine.createSpy('lookupItems').and.returnValue(of([
-        { tsiItemCode: '2', catalogueNumber: 'cat-2' }
-      ]));
+      mockLuckinsSearchService.lookupItems = jasmine
+        .createSpy('lookupItems')
+        .and.returnValue(of([{ tsiItemCode: '2', catalogueNumber: 'cat-2' }]));
 
       // Act
       const emits = [];
-      subject.runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 }).subscribe(results => emits.push(results));
-      
+      subject
+        .runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 })
+        .subscribe(results => emits.push(results));
+
       // Assert
-      expect(emits[0]).toEqual({ data: [{ id: '2', tsiItemCode: '2', catalogueNumber: 'cat-2'  }], totalCount: 3 })
+      expect(emits[0]).toEqual({ data: [{ id: '2', tsiItemCode: '2', catalogueNumber: 'cat-2' }], totalCount: 3 });
     });
   });
 });
