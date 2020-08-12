@@ -91,4 +91,16 @@ export class AppPage {
   getSystemCodeInput() {
     return element(by.id('system-code-input'));
   }
+
+  getListsPlaceholders() {
+    return element.all(by.className('empty-list-placeholder'));
+  }
+
+  getSystemTypeListPlaceholder() {
+    return element(by.className('system-type-list-area')).element(by.className('empty-list-placeholder'));
+  }
+
+  getSystemNameCodeListPlaceholder() {
+    return element(by.className('system-name-code-list-area')).element(by.className('empty-list-placeholder'));
+  }
 }

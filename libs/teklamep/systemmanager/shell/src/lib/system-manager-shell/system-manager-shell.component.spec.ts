@@ -494,7 +494,12 @@ describe('SystemManagerShellComponent - IT', () => {
 
     const getButton = (buttonText: string) =>
       fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
-    component.userInputFieldsDisabled = true;
+    const systemTypePlaceholder = fixture.debugElement
+      .queryAll(By.css('.empty-list-placeholder'))
+      .find(element => element.nativeElement.innerText === 'en.noSystemType');
+    const systemNameCodePlaceholder = fixture.debugElement
+      .queryAll(By.css('.empty-list-placeholder'))
+      .find(element => element.nativeElement.innerText === 'en.noSystemNameCode');
     const nameInput = fixture.debugElement.query(By.css('#system-name-input'));
     const codeInput = fixture.debugElement.query(By.css('#system-code-input'));
     const closeButton = getButton('en.close');
@@ -508,6 +513,8 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(newButton.nativeElement.disabled).toBe(true);
     expect(nameInput.nativeElement.disabled).toBe(true);
     expect(codeInput.nativeElement.disabled).toBe(true);
+    expect(systemTypePlaceholder).not.toBe(undefined);
+    expect(systemNameCodePlaceholder).not.toBe(undefined);
     expect(saveButton).toBe(undefined);
     expect(cancelButton).toBe(undefined);
   });
