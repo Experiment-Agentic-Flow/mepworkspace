@@ -2,8 +2,9 @@
   <div class="row nav fixed-top p-2" *ngIf="!itemManager">
     <div class="col-5">
       <a *ngIf="isMenuHidden && !isLogoHidden" routerLink="/"><img id="logo" class="header-logo" [src]="headerIcon$ | async"></a>
-      <a *ngIf="!isMenuHidden" routerLink="/"><img id="logo" class="header-logo" [src]="headerIcon$ | async"></a>
-
+      <a *ngIf="!isMenuHidden" routerLink="/">
+        <img id="logo" class="header-logo" [src]="headerIcon$ | async"/>
+      </a>
       <div class="vertical-menu" *ngIf="!isMenuHidden" (click)="clickedInside = true">
         <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
           {{ t('menu') }}
@@ -29,28 +30,16 @@
         </div>
       </div>
     </div>
-
-    <div class="col-4">
-      <!-- <router-outlet name="nav-center"></router-outlet> -->
-    </div>
-    <div class="col-2"></div>
-    <!-- Leaving these commented in case logs/socket info would help development
-          <div class="col-1 text-right">
-            <mep-socket></mep-socket>
-        </div>
-        <div class="col-1 text-right">
-          <mep-logs></mep-logs>
-        </div> -->
-    <div class="col-1 text-right">
+    <div class="col-4"></div>
+    <div class="col-3 text-right">
       <mep-settings-menu></mep-settings-menu>
-      <!-- <mep-eula></mep-eula> -->
     </div>
   </div>
 
   <div *ngIf="itemManager" class="item-manager-navigation-bar fixed-top">
     <a class="return-container" href="/estimates">
       <div class="return-button">
-        <i  class="ticons ticons-home"></i>
+        <i class="ticons ticons-home"></i>
       </div>
       <div class="transition-shadow"></div>
     </a>
