@@ -11,6 +11,7 @@ import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService, TopazFiqlQueryService, FiqlComparison} from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -89,7 +90,7 @@ export class ContentDataService {
     combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
       take(1))
       .subscribe(([isEUContent, estimate]) => {
-      if (isEUContent || estimate.industry === "Electrical") {
+      if (isEUContent || estimate.industry === DiscriminatorIndustry.Electrical) {
         this.tsiItemCodeSource.next(id);
       } 
       else {
@@ -129,7 +130,7 @@ export class ContentDataService {
         if (isEUContent) {
           return this.luckinsSearchService.getItemDetails(itemId);
         } 
-        else if (estimate.industry === "Electrical"){
+        else if (estimate.industry === DiscriminatorIndustry.Electrical){
           return this.topazSearchService.getItemDetails(itemId);
         }
         else {
