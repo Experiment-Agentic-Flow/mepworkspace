@@ -121,7 +121,7 @@ export class SettingsMenuComponent {
   }
 
   openPopover() {
-    this.userSettingsPopupVisible = true;
+    this.userSettingsPopupVisible = !this.userSettingsPopupVisible;
     this.settingsPopupVisible = false;
   }
 
@@ -130,7 +130,7 @@ export class SettingsMenuComponent {
   }
 
   openSettingsPopover() {
-    this.settingsPopupVisible = true;
+    this.settingsPopupVisible = !this.settingsPopupVisible;
     this.userSettingsPopupVisible = false;
   }
 
@@ -151,20 +151,20 @@ export class SettingsMenuComponent {
   }
 
   startGainsightBot() {
-    this.aptrinsicService.aptrinsicBot('start', { 
+    this.aptrinsicService.aptrinsicBot('start', {
       id: this.aptrinsicService.ID_KnowledgeBot,
       fetchDefault: true,
-      onDone: this.startGainsightBotDone, // will be called after bot is shown 
+      onDone: this.startGainsightBotDone, // will be called after bot is shown
       onError: console.error // will be called on any error
     });
   }
 
   getGainsightBot() {
-    this.aptrinsicService.aptrinsicBot('get', { 
+    this.aptrinsicService.aptrinsicBot('get', {
       fetchDefault: true,
       id: this.aptrinsicService.ID_KnowledgeBot,
       onDone: this.getGainsightBotDone,
-      onError: console.error 
+      onError: console.error
     });
   }
 
