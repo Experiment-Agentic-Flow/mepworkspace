@@ -170,10 +170,16 @@ describe('UserDefinedSysPropsComponent IT', () => {
     expect(buttons.length).toBe(0);
   });
 
-  it('the user fills the form and submits', () => {
+  it('the user fills the form and submits', async () => {
     spyOn(component, 'userDefinedSystemNameCode').and.callThrough();
     spyOn(component.saveChanges, 'emit').and.callThrough();
     component.buttonsRemoved = true;
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const getButton = (buttonText: string) =>
+      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
 
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName;
@@ -187,6 +193,12 @@ describe('UserDefinedSysPropsComponent IT', () => {
     const button = fixture.debugElement.query(By.css('.save-button'));
     button.nativeElement.dispatchEvent(new Event('click'));
 
+    const cancelButton = getButton('en.cancel');
+    expect(cancelButton.nativeElement.disabled).toBe(false);
+
+    const saveButton = getButton('en.save');
+    expect(saveButton.nativeElement.disabled).toBe(true);
+
     expect(component.userDefinedSystemNameCode).toHaveBeenCalled();
     expect(component.saveChanges.emit).toHaveBeenCalled();
   });
@@ -198,7 +210,6 @@ describe('UserDefinedSysPropsComponent IT', () => {
     component.buttonsRemoved = true;
 
     fixture.detectChanges();
-
     await fixture.whenStable();
 
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
@@ -226,7 +237,10 @@ describe('UserDefinedSysPropsComponent IT', () => {
     component.systemName = testName;
     component.systemCode = testCode;
     fixture.detectChanges();
-    await fixture.whenStable();
+    await fixture.autoDetectChanges();
+
+    const getButton = (buttonText: string) =>
+      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
 
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName1;
@@ -235,6 +249,12 @@ describe('UserDefinedSysPropsComponent IT', () => {
     const systemCode = fixture.debugElement.query(By.css('#system-code-input'));
     systemCode.nativeElement.value = testCode1;
     systemCode.nativeElement.dispatchEvent(new Event('input'));
+
+    const cancelButton = getButton('en.cancel');
+    expect(cancelButton.nativeElement.disabled).toBe(false);
+
+    const saveButton = getButton('en.save');
+    expect(saveButton.nativeElement.disabled).toBe(false);
 
     expect(component.inputChanged).toHaveBeenCalled();
     expect(component.deleteButtonDisabledChange.emit).toHaveBeenCalled();
@@ -250,12 +270,21 @@ describe('UserDefinedSysPropsComponent IT', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    const getButton = (buttonText: string) =>
+      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
+
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName1;
     systemName.nativeElement.dispatchEvent(new Event('input'));
 
     systemName.nativeElement.value = testName;
     systemName.nativeElement.dispatchEvent(new Event('input'));
+
+    const cancelButton = getButton('en.cancel');
+    expect(cancelButton.nativeElement.disabled).toBe(false);
+
+    const saveButton = getButton('en.save');
+    expect(saveButton.nativeElement.disabled).toBe(true);
 
     expect(component.inputChanged).toHaveBeenCalled();
     expect(component.deleteButtonDisabledChange.emit).toHaveBeenCalled();
