@@ -1,0 +1,35 @@
+import { Api } from "../Api";
+import * as interfaces from "../../interfaces";
+export declare class Zoom implements interfaces.Tool {
+    private _api;
+    private _cameraExpectedPosition;
+    private _camera;
+    private _pinchHandle;
+    private _scrollHandle;
+    private _zoom$;
+    private _pinch$;
+    private _zoomTarget;
+    private _isGeometryPick;
+    private _rayTracePoint;
+    private readonly _scrollSpeed;
+    private readonly _pinchSpeed;
+    private previousEvent;
+    private zoomPosition;
+    private zoomOffset;
+    private cameraDirection;
+    private right;
+    private up;
+    private forward;
+    useWorldCenter: boolean;
+    get name(): interfaces.ToolName;
+    constructor(_api: Api);
+    private _scrollStart;
+    set enabled(enabled: boolean);
+    get enabled(): boolean;
+    private setZoomTarget;
+    private perspectiveZoom;
+    private orthographicZoom;
+    private applyZoom;
+    private onPinchStart;
+    private onPinchMove;
+}

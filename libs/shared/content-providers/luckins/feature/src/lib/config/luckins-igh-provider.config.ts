@@ -1,0 +1,57 @@
+import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { Injectable } from '@angular/core';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { TranslocoService } from '@ngneat/transloco';
+import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
+import { LuckinsIghSearchProvider } from '../adapters/luckins-igh-search-provider.adapter';
+
+@Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
+export class LuckinsIghProviderConfig extends ContentProviderConfig {
+  constructor(searchProvider: LuckinsIghSearchProvider, private translocoService: TranslocoService) {
+    super();
+    this.providerName = 'LuckinsIgh';
+    this.searchProvider = searchProvider;
+
+    this.components = {
+      searchComponent: {},
+
+      filterComponent: {},
+
+      resultsComponent: {
+        componentConfig: {
+          columnDefinitions: this.getGridColumns()
+        }
+      }
+    };
+  }
+
+  private getGridColumns(): GridColumn[] {
+    return [
+      {
+        dataField: 'catalogueNumber',
+        caption: this.translocoService.translate('luckinsIghProvider.catalogueNumber')
+      },
+      {
+        dataField: 'description',
+        caption: this.translocoService.translate('luckinsIghProvider.description')
+      },
+      {
+        dataField: 'finish',
+        caption: this.translocoService.translate('luckinsIghProvider.finish')
+      },
+      {
+        dataField: 'manufacturer',
+        caption: this.translocoService.translate('luckinsIghProvider.manufacturer')
+      },
+      {
+        dataField: 'price',
+        caption: this.translocoService.translate('luckinsIghProvider.price'),
+        cellTextAlign: 'right'
+      },
+      {
+        dataField: 'per',
+        caption: this.translocoService.translate('luckinsIghProvider.pricePer')
+      }
+    ];
+  }
+}
