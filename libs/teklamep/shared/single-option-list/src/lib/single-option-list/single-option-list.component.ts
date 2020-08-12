@@ -21,6 +21,7 @@ export class SingleOptionListComponent implements OnInit {
   @Input() objects: [];
   @Input() properties: string[];
   @Input() allItemsDisabled = false;
+  @Input() emptyListPlaceholder: string;
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
   @Input() set selectedIndex(value: number) {
     this._selectedIndex = value;
@@ -45,6 +46,10 @@ export class SingleOptionListComponent implements OnInit {
 
   isPreselected(index): boolean {
     return this.preselectedIndex !== -1 && this.preselectedIndex === index ? true : false;
+  }
+
+  isEmpty(): boolean {
+    return this.objects === undefined || this.objects.length === 0;
   }
 
   onSelect(index): void {
