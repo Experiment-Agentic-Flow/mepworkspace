@@ -128,7 +128,7 @@ describe('EstimateSetupComponent', () => {
     tick();
   }));
 
-  it('Should have the css class "estimate-setup-container-small" applied if the route contains "drawings"', fakeAsync(async () => {
+  it('Should have the css class "estimate-setup-container-large" applied if the route contains "drawings"', fakeAsync(async () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
 
@@ -137,7 +137,7 @@ describe('EstimateSetupComponent', () => {
     fixture.detectChanges();
 
     expect(location.path()).toBe('/drawings');
-    expect(flexContainer.classList.contains('estimate-setup-container-small')).toBeTruthy();
+    expect(flexContainer.classList.contains('estimate-setup-container-large')).toBeTruthy();
     tick();
   }));
 
@@ -167,7 +167,7 @@ describe('EstimateSetupComponent', () => {
     tick();
   }));
 
-  it('Should have the css class "card-small" applied if the route contains "drawings"', fakeAsync(async () => {
+  it('Should have the css class "card-xlarge-no-background" applied if the route contains "drawings"', fakeAsync(async () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
@@ -176,7 +176,7 @@ describe('EstimateSetupComponent', () => {
     fixture.detectChanges();
 
     expect(location.path()).toBe('/drawings');
-    expect(flexContainer.classList.contains('card-small')).toBeTruthy();
+    expect(flexContainer.classList.contains('card-xlarge-no-background')).toBeTruthy();
     tick();
   }));
 });
