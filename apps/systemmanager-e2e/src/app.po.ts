@@ -80,7 +80,7 @@ export class AppPage {
     return element(by.className('confirmation-button'));
   }
 
-  getCancelButtonFormDiscard() {
+  getCancelButtonFromDiscard() {
     return element(by.css('hcworkspace-button[label=Cancel]'));
   }
 
