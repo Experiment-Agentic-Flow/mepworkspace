@@ -248,7 +248,7 @@ describe('DrawingComponent', () => {
       expect(uploadComponentStub.uploadUrl).toEqual('www.convert.com/convert');
     });
 
-    it('should show a busy indicator when drawings are being loading', () => {
+    it('should show a busy indicator when drawings are loading', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{}]);
       drawingsFacade.loaded$ = of(false);
@@ -286,7 +286,7 @@ describe('DrawingComponent', () => {
       fixture.detectChanges();
       fixture.componentInstance.showContinueWithoutDrawings$ = of(true);
       fixture.detectChanges();
-      const nodrawings = fixture.debugElement.query(By.css('#no-drawings-systems-link'));
+      const nodrawings = fixture.debugElement.query(By.css('#no-drawings-card'));
       expect(nodrawings).not.toBeNull();
 
     });
@@ -298,7 +298,7 @@ describe('DrawingComponent', () => {
       fixture.componentInstance.showContinueWithoutDrawings$ = of(false);
       fixture.detectChanges();
 
-      const nodrawings = fixture.debugElement.query(By.css('#no-drawings-systems-link'));
+      const nodrawings = fixture.debugElement.query(By.css('#no-drawings-card'));
       expect(nodrawings).toBeNull();
     });
   });
