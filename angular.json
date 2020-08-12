@@ -2060,23 +2060,18 @@
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer/images/",
+                "input": "webgl-viewer/images/",
                 "output": "/images/"
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer/fonts/",
+                "input": "webgl-viewer/fonts/",
                 "output": "/fonts/"
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer-plugin-trimbim/dist/workers/",
+                "input": "webgl-viewer-plugin-trimbim/dist/workers/",
                 "output": "/dist/workers/"
-              },
-              {
-                "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer-plugin-potree/dist/build/",
-                "output": "/dist/build/"
               }
             ],
             "styles": [
@@ -2088,7 +2083,7 @@
             ],
             "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
             "stylePreprocessorOptions": {
-              "includePaths": ["apps/elementselector/src/styles"]
+              "includePaths": ["apps/productselector/src/styles"]
             }
           },
           "configurations": {
