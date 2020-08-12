@@ -489,7 +489,7 @@ describe('SystemManagerShellComponent - IT', () => {
     TestBed.resetTestingModule();
   });
 
-  fit('Should check the initial state of components in page', async () => {
+  it('Should check the initial state of components in page', async () => {
     await fixture.whenRenderingDone();
 
     const getButton = (buttonText: string) =>
@@ -512,7 +512,7 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(cancelButton).toBe(undefined);
   });
 
-  fit('Should check the existence of components in page', async () => {
+  it('Should check the existence of components in page', async () => {
     const listsComponents = fixture.debugElement.queryAll(By.css('.single-option-list'));
     const inputComponent = fixture.debugElement.queryAll(By.css('.input-form'));
 
