@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, combineLatest, switchMap, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import {
   AuthActionTypes,
   AuthFacade,
@@ -9,7 +9,6 @@ import {
   LicenseActionTypes,
   LicenseFacade,
   SendGainsightInfo,
-  CustomerFacade,
   CustomerSelected,
   NewCustomerSelection,
   CustomerClaimAdded,
@@ -20,7 +19,7 @@ import {
   RequestInitialFeatureFlags,
   InitialFeatureFlagSuccess,
   LoadFeatureFlagsByGroup,
-  LicenseState
+  RequestTrial
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -29,9 +28,14 @@ import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/takeoff';
 import { of } from 'rxjs';
-import { AppSettingsActionTypes, LoadCompanySettings, CompanySettingsLoaded } from '@hcworkspace/application-settings';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-
+import {
+  AppSettingsActionTypes,
+  LoadCompanySettings,
+  CompanySettingsLoaded,
+  ClearCompanySettings,
+  CompanySettingsSaved
+} from '@hcworkspace/application-settings';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -73,11 +77,10 @@ export class OrchestrationEffects {
   @Effect()
   customSizeAdded$ = this.actions$.pipe(
     ofType(PicklistsActionTypes.CustomSizeAdded),
-    map((action:CustomSizeAdded) =>{
-      return new TakeoffSetCustomSize(action.sizeId)}
-    )
+    map((action: CustomSizeAdded) => {
+      return new TakeoffSetCustomSize(action.sizeId);
+    })
   );
-
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
@@ -128,8 +131,8 @@ export class OrchestrationEffects {
       EstimatesActionTypes.ApiErrorEstimates,
       TakeoffActionTypes.ApiErrorTakeoff
     ),
-    combineLatest(this.authFacade.isAuthenticated$),
-    filter(([action, authed]) => authed == true),
+    withLatestFrom(this.authFacade.isAuthenticated$),
+    filter(([action, authed]) => authed === true),
     tap(([errorString, auth]: [any, boolean]) => {
       this.navigateApiError(errorString);
     })
@@ -156,9 +159,13 @@ export class OrchestrationEffects {
   @Effect()
   customerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.NewCustomerSelection),
-    map((action: NewCustomerSelection) => {
-      return new CustomerSelected(action.payload);
-    })
+    map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
+  );
+
+  @Effect()
+  requestTrial$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.NoCustomerAvailable),
+    map(() => new RequestTrial())
   );
 
   @Effect({ dispatch: false })
@@ -170,14 +177,18 @@ export class OrchestrationEffects {
   @Effect()
   checkoutLicense$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
-    map((action: CustomerClaimAdded) => {
-      return new CheckoutLicense(action.payload);
-    })
+    map((action: CustomerClaimAdded) => new CheckoutLicense(action.payload))
+  );
+
+  @Effect()
+  clear$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.LicenseCheckedOut),
+    map((action: LicenseCheckedOut) => new ClearCompanySettings())
   );
 
   @Effect()
   checkSessionAcquired$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.LicenseCheckedOut),
+    ofType(AppSettingsActionTypes.ClearCompanySettings),
     map((action: LicenseCheckedOut) => new GetSession())
   );
 
@@ -195,29 +206,17 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   selectRegion$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.SelectRegionForAppSetting),
+    ofType(AppSettingsActionTypes.SelectRegionForCompanySetting),
     tap(() => this.router.navigate(['region']))
   );
 
   @Effect()
   fetchFlagsByRegion$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.CompanySettingsLoaded),
-    map((action: CompanySettingsLoaded) => action),
-    withLatestFrom(this.licenseFacade.flagsByGroupLoaded$),
-    mergeMap(([action, flagsByGroupLoaded]) => {
-
-      //is really needed an extra check?
-      if (action.payload.region == null) {
-        return this.router.navigate(['region']);
-      }
-      // is really needed an extra check? - that is the case when industry is updated from app.component
-      // and CompanySettingsLoaded action is dispatched again
-      if (flagsByGroupLoaded) {
-        return [new SendGainsightInfo()];
-      }
-
-      return [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)];
-    })
+    ofType<CompanySettingsLoaded | CompanySettingsSaved>(
+      AppSettingsActionTypes.CompanySettingsLoaded,
+      AppSettingsActionTypes.CompanySettingsSaved
+    ),
+    map(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)])
   );
 
   @Effect({ dispatch: false })

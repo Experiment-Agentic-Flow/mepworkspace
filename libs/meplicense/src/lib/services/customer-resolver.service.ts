@@ -17,10 +17,6 @@ export class CustomerResolverService implements Resolve<boolean> {
       withLatestFrom(this.mepLicenseApi.customerCount$, this.mepLicenseApi.allCustomer$),
       take(1),
       switchMap(([isCustomerListLoaded, customerListLength, customerList]) => {
-        if (customerListLength === 0) {
-          //after a trial success we have to load customer list again
-          this.mepLicenseApi.requestTrial(); //check that with debug
-        }
         if (customerListLength === 1) {
           this.mepLicenseApi.selectCustomer(customerList[0]);
         }

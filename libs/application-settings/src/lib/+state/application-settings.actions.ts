@@ -5,11 +5,13 @@ export enum AppSettingsActionTypes {
   CompanySettingsLoaded = '[ApplicationSettings] Company Settings Loaded',
   CompanySettingsLoadedSuccess = '[ApplicationSettings] Company Settings Loaded Success',
   LoadCompanySettings = '[ApplicationSettings] Load Company Settings',
-  AddCompanySettings = '[ApplicationSettings] Add Company Settings',
+  SaveCompanySettings = '[ApplicationSettings] Save Company Settings',
   BuildCompanySettings = '[ApplicationSettings] Build Company Settings',
   ApplicationSettingsError = '[ApplicationSettings] Application Settings Error',
   ClearCompanySettings = '[ApplicationSettings] Clear Company Settings',
-  SelectRegionForAppSetting = '[ApplicationSettings] Select Region For App Setting',
+  SelectRegionForCompanySetting = '[ApplicationSettings] Select Region For Company Setting',
+  SetDefaultIndustrySetting = '[ApplicationSettings] Set Default Industry Setting',
+  CompanySettingsSaved = '[ApplicationSettings] Company Settings Saved',
 
   LoadUserAppSettings = '[ApplicationSettings] Load User App Settings',
   UserAppSettingsLoaded = '[ApplicationSettings] User App Settings Loaded',
@@ -32,8 +34,8 @@ export class CompanySettingsLoadedSuccess implements Action {
   constructor(public payload: CompanySettings) {}
 }
 
-export class AddCompanySettings implements Action {
-  readonly type = AppSettingsActionTypes.AddCompanySettings;
+export class SaveCompanySettings implements Action {
+  readonly type = AppSettingsActionTypes.SaveCompanySettings;
   constructor(public payload: CompanySettings) {}
 }
 
@@ -48,7 +50,6 @@ export class BuildCompanySettings implements Action {
 
 export class ClearCompanySettings implements Action {
   readonly type = AppSettingsActionTypes.ClearCompanySettings;
-  constructor(public payload: string) {}
 }
 
 export class ApplicationSettingsError implements Action {
@@ -89,13 +90,23 @@ export class ReadyForGainsightCall implements Action {
   readonly type = AppSettingsActionTypes.ReadyForGainsightCall;
 }
 
-export class SelectRegionForAppSetting implements Action {
-  readonly type = AppSettingsActionTypes.SelectRegionForAppSetting;
+export class SelectRegionForCompanySetting implements Action {
+  readonly type = AppSettingsActionTypes.SelectRegionForCompanySetting;
+}
+
+export class SetDefaultIndustrySetting implements Action {
+  readonly type = AppSettingsActionTypes.SetDefaultIndustrySetting;
+  constructor(public payload: any) {}
+}
+
+export class CompanySettingsSaved implements Action {
+  readonly type = AppSettingsActionTypes.CompanySettingsSaved;
+  constructor(public payload: CompanySettings) {}
 }
 
 export type ApplicationSettingsAction =
   | LoadCompanySettings
-  | AddCompanySettings
+  | SaveCompanySettings
   | BuildCompanySettings
   | CompanySettingsLoaded
   | CompanySettingsLoadedSuccess
@@ -108,4 +119,6 @@ export type ApplicationSettingsAction =
   | UserAppSettingsSaved
   | UserAppSettingsSaveError
   | ReadyForGainsightCall
-  | SelectRegionForAppSetting;
+  | SelectRegionForCompanySetting
+  | SetDefaultIndustrySetting
+  | CompanySettingsSaved;

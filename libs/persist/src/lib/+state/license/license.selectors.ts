@@ -77,7 +77,6 @@ const trialExpired = createSelector(
   (state: LicenseState) => state.trialExpired
 );
 
-//we should removbe this
 const featureFlagsAcquired = createSelector(
   getLicenseState,
   (state: LicenseState) => !state.featureData ? false : true

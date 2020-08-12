@@ -149,7 +149,7 @@ describe('CompanySettingsService', () => {
       };
 
       let results = [];
-      service.addCompanySettings(settings).subscribe(result => {
+      service.saveCompanySettings(settings).subscribe(result => {
         results.push(result);
       });
 
@@ -180,7 +180,7 @@ describe('CompanySettingsService', () => {
       };
 
       let results = [];
-      service.addCompanySettings(settings).subscribe(result => {
+      service.saveCompanySettings(settings).subscribe(result => {
         results.push(result);
       });
 
@@ -209,7 +209,7 @@ describe('CompanySettingsService', () => {
       const companySettingsUri = config.companySettingsURI + '/companysettings/';
 
       let errors = [];
-      service.addCompanySettings(<any>CompanySettings).subscribe({
+      service.saveCompanySettings(<any>CompanySettings).subscribe({
         error: result => {
           errors.push(result);
         }

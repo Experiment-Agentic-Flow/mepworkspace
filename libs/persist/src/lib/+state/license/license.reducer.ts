@@ -5,6 +5,10 @@ import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 export const LICENSE_FEATURE_KEY = 'license';
 
+export interface LicensePartialState {
+  readonly [LICENSE_FEATURE_KEY]: LicenseState;
+}
+
 export interface LicenseState {
   single: License;
   selectedId?: string | number; // which License record has been selected

@@ -35,9 +35,11 @@ export class LicenseEffects {
   @Effect()
   loadLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LoadSingleLicense, {
     run: (single: LoadSingleLicense, state: LicenseState) => {
-      return this.restlicenseService.getLicense(single.customerId, single.sku).pipe(map(data => {
-        return new LicenseSingleLoaded(data)
-      }));
+      return this.restlicenseService.getLicense(single.customerId, single.sku).pipe(
+        map(data => {
+          return new LicenseSingleLoaded(data);
+        })
+      );
     },
     onError: (action: LoadSingleLicense, error) => {
       console.error('Error', error);
@@ -48,9 +50,11 @@ export class LicenseEffects {
   @Effect()
   loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
     run: (action: LicenseCheckedOut, state: LicenseState) => {
-      return this.restestimateService.saveConfigureMaterialsandItemsSeed().pipe(map(data => {
-        return new MaterialsAndItemsSeededTenant;
-      }));
+      return this.restestimateService.saveConfigureMaterialsandItemsSeed().pipe(
+        map(data => {
+          return new MaterialsAndItemsSeededTenant();
+        })
+      );
     },
     onError: (action: LicenseCheckedOut, error) => {
       console.error('Error', error);
@@ -62,66 +66,66 @@ export class LicenseEffects {
   checkoutLicense$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CheckoutLicense),
     map((action: CheckoutLicense) => action),
-    switchMap((action) => this.restlicenseService.checkoutLicense(action.payload).pipe(
-      map(data => {
-        return new LicenseCheckedOut(data);
-      }
-      ),
-      catchError(() => of(new LicenseLoadError('')))
-    ))
+    switchMap(action =>
+      this.restlicenseService.checkoutLicense(action.payload).pipe(
+        map(data => {
+          return new LicenseCheckedOut(data);
+        }),
+        catchError(error => of(new LicenseLoadError(error)))
+      )
+    )
   );
 
   @Effect()
   validateLicense$ = this.actions$.pipe(
     ofType(LicenseActionTypes.ValidateLicense),
     map((action: ValidateLicense) => action),
-    switchMap((action) => {
+    switchMap(action => {
       return this.restlicenseService.validateLicense().pipe(
-      map(result => {
-        if (result.name === "ValidationError") {
-          return new ValidationError();
-        }
-        else {
-          return new LicenseValid();
-        }
-      }),
-      catchError(() => {
-        return of(new LicenseLoadError(''))
-      })
-    )
-  })
+        map(result => {
+          if (result.name === 'ValidationError') {
+            return new ValidationError();
+          } else {
+            return new LicenseValid();
+          }
+        }),
+        catchError(() => {
+          return of(new LicenseLoadError(''));
+        })
+      );
+    })
   );
 
   @Effect()
   requestTrial$ = this.actions$.pipe(
     ofType(LicenseActionTypes.RequestTrial),
     map((action: RequestTrial) => action),
-    switchMap((action) => this.restlicenseService.requestTrial().pipe(
-      mergeMap( _ => [
-        new RemoveCustomerClaim(),
-        new TrialRequestSuccess()
-      ]),
-      catchError((error) => of(new TrialRequestError(error)))
-    ))
+    switchMap(action =>
+      this.restlicenseService.requestTrial().pipe(
+        mergeMap(_ => [new RemoveCustomerClaim(), new TrialRequestSuccess()]),
+        catchError(error => of(new TrialRequestError(error)))
+      )
+    )
   );
 
   @Effect()
   requestFlagsWithoutGroup$ = this.actions$.pipe(
     ofType(LicenseActionTypes.RequestInitialFeatureFlags),
     map((action: RequestInitialFeatureFlags) => action),
-    switchMap(() => this.mepFeatureService.requestFeatureFlags().pipe(
-      map(data => {
-        if (data) {
+    switchMap(() =>
+      this.mepFeatureService.requestFeatureFlags().pipe(
+        map(data => {
           const featureData: FeatureToggleData = initialFeatureData;
-          data.forEach(function (item) {
-            featureData[item] = true;
-          });
+          if (data != null) {
+            data.forEach(function(item) {
+              featureData[item] = true;
+            });
+          }
           return new InitialFeatureFlagSuccess(featureData);
-        }
-      }
-      ),
-      catchError(error => of(new LicenseLoadError(error)))
-    ))
+        }),
+        catchError(error => of(new LicenseLoadError(error)))
+      )
+    )
   );
 
   @Effect()
@@ -131,13 +135,13 @@ export class LicenseEffects {
     switchMap(action =>
       this.mepFeatureService.getFeatureFlagsByGroup(action.payload).pipe(
         map(data => {
-          if (data) {
-            const featureData: FeatureToggleData = initialFeatureData;
+          const featureData: FeatureToggleData = initialFeatureData;
+          if (data != null) {
             data.forEach(function(item) {
               featureData[item] = true;
             });
-            return new FeatureFlagSuccess(featureData);
           }
+          return new FeatureFlagSuccess(featureData);
         }),
         catchError(error => of(new LicenseLoadError(error)))
       )
@@ -150,5 +154,5 @@ export class LicenseEffects {
     private restlicenseService: RestLicenseService,
     private restestimateService: RestEstimateService,
     private mepFeatureService: MepFeatureService
-  ) { }
+  ) {}
 }

@@ -6,12 +6,11 @@ import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { switchMap, map, catchError } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Router } from '@angular/router';
 import {
   AppSettingsActionTypes,
   LoadCompanySettings,
   CompanySettingsLoaded,
-  AddCompanySettings,
+  SaveCompanySettings,
   BuildCompanySettings,
   ApplicationSettingsError,
   LoadUserAppSettings,
@@ -20,7 +19,9 @@ import {
   SaveUserAppSettings,
   UserAppSettingsSaved,
   UserAppSettingsSaveError,
-  SelectRegionForAppSetting
+  SelectRegionForCompanySetting,
+  SetDefaultIndustrySetting,
+  CompanySettingsSaved
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/nx';
@@ -30,15 +31,16 @@ import { UserSettingsService } from '../services/user-settings.service';
 export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadCompanySettings, {
-    run: (action: LoadCompanySettings, state: any) => {
+    run: (_action: LoadCompanySettings, state: any) => {
       const customerId = state.customer.customer.accountId; //REMOVE: use claim in service
       return this.companySettingsService.getCompanySettings(customerId).pipe(
-        map((settings: CompanySettings) => {
+        map(settings => {
           if (settings.region == null) {
-            return new SelectRegionForAppSetting();
-          } else {
-            return new CompanySettingsLoaded(settings);
+            return new SelectRegionForCompanySetting();
+          } else if (settings.region && !settings.industry) {
+            return new SetDefaultIndustrySetting(settings);
           }
+          return new CompanySettingsLoaded(settings);
         })
       );
     },
@@ -49,13 +51,13 @@ export class ApplicationSettingsEffects {
   });
 
   @Effect()
-  saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.AddCompanySettings, {
-    run: (action: AddCompanySettings) => {
+  saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
+    run: (action: SaveCompanySettings) => {
       return this.companySettingsService
-        .addCompanySettings(action.payload)
-        .pipe(map((companySettings: CompanySettings) => new CompanySettingsLoaded(companySettings)));
+        .saveCompanySettings(action.payload)
+        .pipe(map((companySettings: CompanySettings) => new CompanySettingsSaved(companySettings)));
     },
-    onError: (action: AddCompanySettings, error) => {
+    onError: (action: SaveCompanySettings, error) => {
       console.error('Error', error);
       return new ApplicationSettingsError(error);
     }
@@ -68,11 +70,20 @@ export class ApplicationSettingsEffects {
       this.regionalSettingsService.buildSettings(action.payload.region).pipe(
         map(settings => {
           action.payload.regionSettings = settings;
-          return new AddCompanySettings(action.payload);
+          return new SaveCompanySettings(action.payload);
         }),
         catchError(error => this.handleError('Building the Company settings', error))
       )
     )
+  );
+
+  @Effect()
+  updateIndustrySettings$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SetDefaultIndustrySetting),
+    map((action: SetDefaultIndustrySetting) => {
+      action.payload.industry = 'Mechanical';
+      return new SaveCompanySettings(action.payload);
+    })
   );
 
   @Effect() loadUserAppSettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadUserAppSettings, {
