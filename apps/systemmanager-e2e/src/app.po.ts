@@ -10,15 +10,15 @@ export class AppPage {
   }
 
   getDisciplineList() {
-    return element(by.css('.discipline-list-area')).all(by.css('.list-item'));
+    return element(by.className('discipline-list-area')).all(by.className('list-item'));
   }
 
   getSystemTypeList() {
-    return element(by.css('.system-type-list-area')).all(by.css('.list-item'));
+    return element(by.className('system-type-list-area')).all(by.className('list-item'));
   }
 
   getSystemNameCodeList() {
-    return element(by.className('system-name-code-list-area')).all(by.css('.list-item'));
+    return element(by.className('system-name-code-list-area')).all(by.className('list-item'));
   }
 
   getInputButtons() {
