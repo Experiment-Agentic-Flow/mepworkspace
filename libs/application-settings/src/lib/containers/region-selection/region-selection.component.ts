@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import {ToastService} from '@hcworkspace/utils-common';
+import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, IndustryRecord, Customer } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
+import { LicenseFacade } from 'libs/persist/src/lib/+state/license/license.facade';
 
 @Component({
   selector: 'mep-region-selection',
@@ -29,6 +30,13 @@ export class RegionSelectionComponent implements OnInit {
     'CA',
     'CH',
   ];
+
+  skuRegionMappings = {
+    "SOF-TRIMMET-BR-TRIAL": [ 'UK', 'CH' ],
+    "SUB-TRIMMET-BR-12M": [ 'UK', 'CH' ],
+    "SOF-TRUEST-TRIAL": [ 'US', 'CA' ],
+    "SUB-TRUEST-12M": [ 'US', 'CA' ]
+  };
 
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),
@@ -54,12 +62,15 @@ export class RegionSelectionComponent implements OnInit {
   isSubmitEnabled: boolean = false;
   isEditOrReset: boolean = false;
   showBusy: boolean = false;
+  productSKU: string;
+  allowedRegions: string[] = null;
 
   constructor(
     private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
   }
@@ -82,8 +93,34 @@ export class RegionSelectionComponent implements OnInit {
       this.isIndustrySaved = !!companySettings.industry;
     });
 
-    this.appSettingsStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
-      if (!showSwissRegion) {
+    // Filter region options by SKU and Swiss region feature flag
+    combineLatest([this.licenseFacade.license$, this.appSettingsStateService.showSwissRegion$]).pipe(take(1)).subscribe(([license, showSwiss]) => {
+      this.productSKU = license.productSku;
+      // Restrict region options by product SKU
+      let regionsMatched = this.skuRegionMappings[this.productSKU];
+      if(regionsMatched) {
+        this.allowedRegions = regionsMatched;
+
+        // If a region is already selected outside of the "allowed" regions, let it appear in the list of options
+        if(this.companySettingsModel && this.companySettingsModel.region && this.allowedRegions.indexOf(this.companySettingsModel.region) < 0){
+          this.allowedRegions.push(this.companySettingsModel.region);
+        }
+
+        this.regions = Object.entries(this.regionsRecord)
+          .filter((key) => { return regionsMatched.indexOf(key[0]) >= 0 })
+          .map(([regionKey, regionValue]) => {
+            return { region: regionKey, localisedRegion: regionValue };
+          });
+      }
+      else {
+        this.regions = Object.entries(this.regionsRecord)
+        .map(([regionKey, regionValue]) => {
+          return { region: regionKey, localisedRegion: regionValue };
+        });
+      }
+
+      // Filter out swiss if the feature flag is not enabled
+      if (!showSwiss) {
         const chRegionIndex = this.regions.findIndex(option => option.region === 'CH');
         if (chRegionIndex !== -1) {
           this.regions.splice(chRegionIndex, 1);

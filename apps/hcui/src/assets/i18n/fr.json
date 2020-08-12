@@ -212,9 +212,12 @@
   },
   "drawings": {
     "title": "Télécharger vos dessins",
+    "takeOffWithDrawings": "Télécharger vos dessins",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
-    "browseFiles": "Parcourir les fichiers",
-    "searchByDrawingName": "Rechercher par nom de dessin",
+    "browseFiles": "Parcourer les fichiers",
+    "takeOffWithoutDrawings": "Continuer sans les dessins",    
+    "continue": "Continue",        
+    "searchByDrawingName": "Chercher par nom de dessin",
     "uploaded": "Téléchargé",
     "scheduleItems": "Suivant : Éléments du schéma",
     "selectSystems": "Suivant : Systèmes",
@@ -492,8 +495,8 @@
       "sizeRequired": "La dimension est requise"
     },
     "contentSearch": {
-    "title": "Voyons si cet élément existe déjà",
-    "cancelSearch": "Annuler"
+      "title": "Voyons si cet élément existe déjà",
+      "cancelSearch": "Annuler"
     }
   },
   "takeoff": {
@@ -713,7 +716,7 @@
   },
   "contacts": {
     "title":"Contacts",
-    "createNew" :"Créer",
+    "createNew":"Créer",
     "person":"Personne",
     "company":"Société",
     "name":"Nom",
@@ -725,7 +728,9 @@
     "lastName":"Nom de Famille",
     "create":"Créer",
     "cancel":"Annuler",
-    "discardChanges":"[Êtes-vous sûr de vouloir rejeter les changements?]"
+    "discardChanges":"[Êtes-vous sûr de vouloir rejeter les changements?]",
+    "noContact":"Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton 'Nouveau contact'.",
+    "backToContacts":"Retour aux Contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence catalogue",
