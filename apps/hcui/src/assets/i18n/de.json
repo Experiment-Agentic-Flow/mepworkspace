@@ -212,8 +212,11 @@
   },
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
+    "takeOffWithDrawings": "Laden sie ihre zeichnungen hoch",    
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien durchsuchen",
+    "takeOffWithoutDrawings": "Ziehen sie ihre dateien heirher",           
+    "continue": "Fortsetzen",    
     "searchByDrawingName": "Suche nach Zeichnungsnamen",
     "uploaded": "Hochgeladen",
     "scheduleItems": "Weiter: Planen von Elementen",

@@ -3,8 +3,6 @@ import { Store } from '@ngrx/store';
 import { ContentSearchPartialState } from '../+state/content-search.reducer';
 import * as ContentSearchActions from '../+state/content-search.actions';
 import { contentSearchQuery } from '../+state/content-search.selectors';
-import { of, EMPTY } from 'rxjs';
-import { withLatestFrom, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchFacade {
