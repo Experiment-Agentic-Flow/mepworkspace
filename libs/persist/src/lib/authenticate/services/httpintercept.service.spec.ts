@@ -1,13 +1,17 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpinterceptService } from './httpintercept.service';
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
+import { TopazDataAccessConfig } from 'libs/shared/content-providers/topaz/data-access/src/lib/config/topaz-data-access.config';
 
 describe('HttpinterceptService', () => {
+  
+  const config: TopazDataAccessConfig = <any>{topazURI: "testTopaz"};
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any> {
@@ -26,6 +30,7 @@ describe('HttpinterceptService', () => {
         TranslocoLocaleModule.init()],
       providers: [
         HttpinterceptService, 
+        { provide: TopazDataAccessConfig, useFactory: () => config },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: AuthFacade, useFactory: () => authFacade},
@@ -68,6 +73,36 @@ describe('HttpinterceptService', () => {
     }));
   });
 
+  it('should include add Bearer in authentication credentials for all http requests that start with the current topaz uri in the PersistConfig', () => {
+    const authFacade = TestBed.get(AuthFacade);
+    authFacade.token$ = of('test-token');   
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.license$ = of(null);
+
+    const nextHandlerStub = { handle: ()=>{} };
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+
+    const fakeRequest = <any>{ 
+      clone(request) { return ({...request}); } 
+    };
+
+    fakeRequest.url = "testTopaz"
+
+    let translation: TranslocoService = TestBed.get(TranslocoService);
+    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('en-us');
+
+    const subject = TestBed.get(HttpinterceptService);
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
+    
+    expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
+      setHeaders: { 
+        Authorization: 'Bearer test-token', 
+        'Accept-Language': 'en-us' }
+    }));
+  });
+
   it('should include license credentials for all http requests when present', () => {
     const authFacade = TestBed.get(AuthFacade);
     authFacade.token$ = of('auth-token');
@@ -96,6 +131,7 @@ describe('HttpinterceptService', () => {
       } 
     }));
   });
+  
 
   it('should NOT log authentication http request failures', () => {
 

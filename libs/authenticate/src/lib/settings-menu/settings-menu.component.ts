@@ -122,7 +122,7 @@ export class SettingsMenuComponent {
 
   openPopover() {
     this.closeAllPopups();
-    this.userSettingsPopupVisible = true;
+    this.userSettingsPopupVisible = !this.userSettingsPopupVisible;
   }
 
   closePopover() {
@@ -131,7 +131,7 @@ export class SettingsMenuComponent {
 
   openSettingsPopover() {
     this.closeAllPopups();
-    this.settingsPopupVisible = true;
+    this.settingsPopupVisible = !this.settingsPopupVisible;
   }
 
   closeSettingsPopover() {
