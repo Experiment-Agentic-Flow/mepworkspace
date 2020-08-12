@@ -1,0 +1,9 @@
+{
+    "extends": "./tsconfig.build.json",
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@technology/webgl-viewer/dist/esnext/*": ["../Viewer/src/*"]
+        }
+    }
+}
