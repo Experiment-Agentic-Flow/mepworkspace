@@ -255,25 +255,21 @@
                   headerCellTemplate="unitPriceHeader">
                 </dxi-column>
 
-                <div *featureToggle="'TruEst_Takeoff_FullPricing'">
+                <dxi-column dataField="discountMultiplier" [visible]="!enableOST"
+                  cellTemplate="discountMultiplierPrecisionThreeCellBold" [allowEditing]="false"
+                  headerCellTemplate="discountMultiplierHeader">
+                </dxi-column>
 
-                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST"
-                    cellTemplate="discountMultiplierPrecisionThreeCellBold" [allowEditing]="false"
-                    headerCellTemplate="discountMultiplierHeader">
-                  </dxi-column>
+                <dxi-column dataField="discountMultiplierManuallyChanged" [visible]="false">
+                </dxi-column>
 
-                  <dxi-column dataField="discountMultiplierManuallyChanged" [visible]="false">
-                  </dxi-column>
+                <dxi-column dataField="netPrice" [visible]="!enableOST" cellTemplate="precisionTwoCellBold" [allowEditing]="false"
+                  headerCellTemplate="netPriceHeader">
+                </dxi-column>
 
-                  <dxi-column dataField="netPrice" [visible]="!enableOST" cellTemplate="precisionTwoCellBold" [allowEditing]="false"
-                    headerCellTemplate="netPriceHeader">
-                  </dxi-column>
-
-                  <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
-                  </dxi-column>
-
-                </div>
-
+                <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
+                </dxi-column>
+               
                 <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit">
                 </dxi-column>
 

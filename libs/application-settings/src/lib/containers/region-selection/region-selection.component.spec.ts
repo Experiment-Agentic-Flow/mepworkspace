@@ -12,6 +12,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Directive, Input } from '@angular/core';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 import { AppSettingsStateService } from '../../application-services/state.service';
+import { LicenseFacade } from 'libs/persist/src/lib/+state/license/license.facade';
 
 describe('RegionSelectionComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -52,6 +53,12 @@ describe('RegionSelectionComponent', () => {
       isIndustryRequired$: of(true)
     };
 
+    let licenseFacadeStub = {
+      license$: of({
+        productSku: '' // Empty productSku should not restrict the region options at all
+      })
+    };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule, FormsModule, CommonModule, NgSelectModule],
       declarations: [RegionSelectionComponent, BusyStubDirective],
@@ -59,6 +66,7 @@ describe('RegionSelectionComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AppSettingsStateService, useValue: appSettingsStateServiceStub },
         { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
         { provide: Router, useValue: routerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
@@ -236,6 +244,94 @@ describe('RegionSelectionComponent', () => {
     it('should set companySettingsModel default values on init when in edit mode', () => {
       expect(component.companySettingsModel.region).toEqual('US');
       expect(component.companySettingsModel.industry).toEqual('Mechanical');
+    });
+  });
+
+  describe('Region options', () => {
+    it('should not be restricted when SKU does not match any property in skuRegionMappings', () => { 
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      for(let i = 0; i < component.industryRegions.length; i++) {
+        expect(component.regions.find(x => x.region == component.industryRegions[i])).toBeTruthy();
+      }
+    });
+
+    it('should restrict options for "SUB-TRUEST-12M" sku', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.license$ = of({
+        productSku: "SUB-TRUEST-12M"
+      });
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let expectedOptions = component.skuRegionMappings["SUB-TRUEST-12M"];
+
+      expect(component.regions.length).toEqual(expectedOptions.length);
+
+      for(let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      }
+    });
+
+    it('should restrict options for "SOF-TRUEST-TRIAL" sku', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.license$ = of({
+        productSku: "SOF-TRUEST-TRIAL"
+      });
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let expectedOptions = component.skuRegionMappings["SOF-TRUEST-TRIAL"];
+
+      expect(component.regions.length).toEqual(expectedOptions.length);
+
+      for(let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      }
+    });
+
+    it('should restrict options for "SUB-TRIMMET-BR-12M" sku', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.license$ = of({
+        productSku: "SUB-TRIMMET-BR-12M"
+      });
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let expectedOptions = component.skuRegionMappings["SUB-TRIMMET-BR-12M"];
+
+      expect(component.regions.length).toEqual(expectedOptions.length);
+
+      for(let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      }
+    });
+
+    it('should restrict options for "SOF-TRIMMET-BR-TRIAL" sku', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.license$ = of({
+        productSku: "SOF-TRIMMET-BR-TRIAL"
+      });
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let expectedOptions = component.skuRegionMappings["SOF-TRIMMET-BR-TRIAL"];
+
+      expect(component.regions.length).toEqual(expectedOptions.length);
+
+      for(let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      }
     });
   });
 });

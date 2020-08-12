@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { By } from '@angular/platform-browser';
 import { SingleOptionListComponent } from './single-option-list.component';
 import { SingleOptionListComponentMocks } from './single-option-list.component.mocks';
 import { using } from 'jasmine-test-cases';
@@ -104,5 +104,82 @@ describe('SingleOptionListComponent', () => {
 
     expect((component as any)._selectedIndex).toEqual(1);
     expect(component.preselectedIndex).toEqual(1);
+  });
+});
+
+describe('SingleOptionListComponent - IT', () => {
+  let component: SingleOptionListComponent;
+  let fixture: ComponentFixture<SingleOptionListComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [SingleOptionListComponent]
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SingleOptionListComponent);
+    component = fixture.componentInstance;
+    (component as any).objects = SingleOptionListComponentMocks.testObject;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('Component initial state', () => {
+    const selectedItems = fixture.debugElement.queryAll(By.css('.selected'));
+    const preselectedItems = fixture.debugElement.queryAll(By.css('.preselected'));
+    const disabledItems = fixture.debugElement.queryAll(By.css('.disabled'));
+
+    expect(selectedItems.length).toBe(0);
+    expect(preselectedItems.length).toBe(0);
+    expect(disabledItems.length).toBe(0);
+  });
+
+  it('The list items should be disabled', async () => {
+    component.allItemsDisabled = true;
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const disabledItems = fixture.debugElement.queryAll(By.css('.disabled'));
+    expect(disabledItems.length).toEqual(SingleOptionListComponentMocks.testObject.length);
+  });
+
+  it('Should call the click event on selection', () => {
+    spyOn(component, 'onSelect');
+
+    fixture.debugElement.queryAll(By.css('.list-item'))[0].nativeElement.dispatchEvent(new Event('click'));
+
+    expect(component.onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('Should switch to selected and preselected class', () => {
+    const selectedItems = fixture.debugElement.queryAll(By.css('.selected'));
+    const preselectedItems = fixture.debugElement.queryAll(By.css('.preselected'));
+    expect(selectedItems.length).toBe(0);
+    expect(preselectedItems.length).toBe(0);
+
+    component.selectedIndex = 0;
+    component.preselectedIndex = 1;
+
+    fixture.detectChanges();
+
+    const selectedItemsAfterChange = fixture.debugElement.queryAll(By.css('.selected'));
+    const preselectedItemsAfterChange = fixture.debugElement.queryAll(By.css('.preselected'));
+    expect(selectedItemsAfterChange.length).toBe(1);
+    expect(preselectedItemsAfterChange.length).toBe(1);
+    expect(selectedItemsAfterChange[0]).not.toBe(preselectedItemsAfterChange[0]);
+  });
+
+  it('Should the display all the properties', () => {
+    (component as any).objects = [{ name: 'test1', code: 'code1' }, { name: 'test2', code: 'code2' }];
+    component.properties = ['name', 'code'];
+    fixture.detectChanges();
+
+    const items = fixture.debugElement.queryAll(By.css('.item-property'));
+    expect(items.length).toBe(4);
   });
 });
