@@ -32,6 +32,9 @@ export const environment = {
     licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
     socketsURI: "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI: "",
+    topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+    topazDB: "pocbd",
+
 
     //local
     //closeoutURI: "http://localhost:49792/closeouts",
