@@ -1,0 +1,86 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { ContactsComponent } from './contacts.component';
+import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ContactsFacade } from '@hcworkspace/contacts/data-access';
+import { of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
+import { DxDataGridModule } from 'devextreme-angular';
+import { Contact } from '@hcworkspace/contacts/data-access';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+
+describe('ContactsComponent', () => {
+  let component: ContactsComponent;
+  let fixture: ComponentFixture<ContactsComponent>;
+  let contactsFacadeStub: ContactsFacade;
+
+  const contacts: Contact[] = [
+    { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+    { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+    { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+  ];
+
+  contactsFacadeStub = <any> {
+    get contacts$() { return of(contacts); }
+  };
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        UiCommonTestDoublesModule,
+        TranslocoTestingModule,
+        RouterTestingModule],
+      declarations: [ContactsComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ContactsFacade, useValue: contactsFacadeStub }
+      ]
+    })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ContactsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should load all contacts', async (() => {
+    fixture.whenStable().then(() => {
+      let emits: Contact[];
+      component.contacts$.subscribe(data => {
+        emits = data;
+      });
+      expect(emits).toEqual(contacts);
+    });
+  }));
+
+  using.
+    cases(
+      ['Tom', 'Ford'],
+      ['', 'Ford'],
+      [null, 'Ford']
+    ).
+    it('should calculate full name of a contact', (firstName, lastName) => {
+      const contact = { firstName: firstName, lastName: lastName };
+      const expectedName = [firstName, lastName].join(' ').trim();
+
+      const name = component.calculateName(contact as any);
+
+      expect(name).toEqual(expectedName);
+    });
+
+    it('should navigate to details page when the create new button is pressed', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+      component.createNew();
+      expect(router.navigate).toHaveBeenCalledWith(['contacts/details']);
+    });
+});
