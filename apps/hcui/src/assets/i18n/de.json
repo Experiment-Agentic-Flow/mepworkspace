@@ -212,8 +212,11 @@
   },
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
+    "takeOffWithDrawings": "Laden sie ihre zeichnungen hoch",    
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien durchsuchen",
+    "takeOffWithoutDrawings": "Ziehen sie ihre dateien heirher",           
+    "continue": "Fortsetzen",    
     "searchByDrawingName": "Suche nach Zeichnungsnamen",
     "uploaded": "Hochgeladen",
     "scheduleItems": "Weiter: Planen von Elementen",
@@ -724,7 +727,8 @@
     "create":"Erstellen",
     "cancel":"Abbrechen",
     "discardChanges":"[Wollen Sie die Änderungen wirklich verwerfen?]",
-    "noContact":"Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche 'Neu erstellen‘ einen Kontakt an."
+    "noContact":"Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche 'Neu erstellen‘ einen Kontakt an.",
+    "backToContacts":"Zurück zu Kontakte"
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",
