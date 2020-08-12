@@ -58,7 +58,7 @@ export class ApplicationSettingsEffects {
         .pipe(
           tap(_ => {
             if(action.payload.isEditMode) {
-              this.toastService.info(this.translocoService.translate('region.industryResetSuccessfully'))
+              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'))
             }
           }),
           mergeMap((companySettings: CompanySettings) => [
@@ -71,7 +71,7 @@ export class ApplicationSettingsEffects {
     onError: (action: AddCompanySettings, error) => {
       console.error('Error', error);
       if (action.payload.isEditMode) {
-        this.toastService.error(this.translocoService.translate('region.industryResetError'))
+          this.toastService.error(this.translocoService.translate('region.industryResetError'));
       }
       return new ApplicationSettingsError(error);
     }
