@@ -20,7 +20,7 @@
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
     <dxo-header-filter [visible]="false" [allowSearch]="false"></dxo-header-filter>
-    <dxo-sorting mode="single"></dxo-sorting>
+    <dxo-sorting [mode]="paginationMode === 'client' ? 'single' : 'none'"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="pageSize" [pageIndex]="pageIndex"></dxo-paging>
     <dxo-pager [visible]="showPager()" [showNavigationButtons]="false" [showInfo]="false"></dxo-pager>
@@ -34,15 +34,24 @@
       >
       </dxi-column>
     </ng-container>
-    
+
     <!-- Templates -->
     <!-- Pseudo classes have been added to the templates to provide a means of targetting externally to component -->
-    <div *dxTemplate="let cell of 'defaultHeaderCell'" class="grid-column-header" [attr.data-test-header]="cell.column.dataField">
-      {{cell.column.caption}}
+    <div
+      *dxTemplate="let cell of 'defaultHeaderCell'"
+      class="grid-column-header"
+      [attr.data-test-header]="cell.column.dataField"
+    >
+      {{ cell.column.caption }}
     </div>
 
-    <div *dxTemplate="let cell of 'defaultCell'" class="grid-cell" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
-      {{cell.text}}
+    <div
+      *dxTemplate="let cell of 'defaultCell'"
+      class="grid-cell"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      {{ cell.text }}
     </div>
 
     <!-- <div *dxTemplate="let cell of 'imageCell'" class="grid-cell image-cell">
