@@ -7,6 +7,7 @@ import { PicklistsFacade, CreateJobItemModel, FittingDetail } from '@hcworkspace
 import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { combineLatest } from 'rxjs';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 
 
@@ -31,7 +32,7 @@ export class CreateCustomItemService {
         if(isEUContent) {
           this.createLuckinsCustomItem(itemId);
         }
-        else if (selectedEstimate.industry === 'Electrical') {
+        else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
           if (itemId){
             this.createTopazCustomItem(itemId);
           }

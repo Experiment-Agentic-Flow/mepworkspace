@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../coverage/libs/shared/content-providers/topaz/data-access')
+      dir: join(__dirname, '../../../../../coverage/libs/shared/content-providers/topaz/data-access'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 97,
+          branches: 93,
+          functions: 94,
+          lines: 97
+        }
+      }
     }
   });
 };
