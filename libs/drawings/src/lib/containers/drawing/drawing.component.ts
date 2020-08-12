@@ -9,6 +9,7 @@ import { FileUploadedEvent, FileUploadErrorEvent, FileUploadInvalidEvent } from 
 import { Drawing } from '../../models/drawing-model';
 import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
+import { UploadDrawingsPage } from 'common_e2e_files/pages/drawings/upload-drawings.page';
 
 @Component({
   selector: 'mep-drawing',
@@ -17,16 +18,16 @@ import { AuthState } from '@hcworkspace/data-models/estimate-models';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
-  
-  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
-    
+
+  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
+
   }
 
   loadDrawingsBusy$: Observable<boolean>;
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
 
-  get headers$(): Observable<{ Authorization: string }> { 
+  get headers$(): Observable<{ Authorization: string }> {
     return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 
@@ -36,17 +37,18 @@ export class DrawingComponent implements OnInit {
   }
 
   public uploadingDrawings$ = new BehaviorSubject<number>(0);
-  
+
   public showContinueWithoutDrawings$: Observable<boolean>;
-  
+
   get showSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => drawings.filter(x=> x.isDigitalDrawing).length > 0), tap((val) => "can select systems is: " + val));
+      map(drawings => drawings.filter(x => x.isDigitalDrawing).length > 0), tap((val) => "can select systems is: " + val));
   }
 
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
     this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
   }
 
@@ -54,21 +56,28 @@ export class DrawingComponent implements OnInit {
     if (event.httpStatus === 401) {
       this.store.dispatch(new ClearToken());
     }
-    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
   }
 
   fileUploadAborted() {
-    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
   }
 
   fileUploadStarted() {
-    this.uploadingDrawings$.next(this.uploadingDrawings$.value +1);
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value + 1);
+    this.hasUploadedFile = true;
   }
 
   fileUploadInvalidType(event: FileUploadInvalidEvent) {
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, {[this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim()});
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, { [this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim() });
   }
-  
+
+  onDeleteDrawing() {
+    this.hasUploadedFile = false;
+  }
+
+  hasUploadedFile: boolean = false;
+
   ngOnInit() {
     this.scheduleItemsFeatureFlag$ = this.licenseFacade.featureScheduleItems$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
@@ -76,11 +85,13 @@ export class DrawingComponent implements OnInit {
       map(([all, converting]) => [...all.filter(d => d.isDigitalDrawing), ...converting])
     );
 
-    this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(map(([drawings, uploading]) => {
-      if (drawings.length > 0 || uploading > 0) {
+    this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(
+      map(([drawings, uploading]) => {
+        if (drawings.length === 0 && uploading === 0 && !this.hasUploadedFile) {
+          return true;
+        }
         return false;
-      }
-      return true;
-    }));
+      })
+    );
   }
 }
