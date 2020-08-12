@@ -1,3 +1,4 @@
+import { HcuiEstimateTakeoffUiModule, TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { RouterModule, Route } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,7 +16,7 @@ export const favoriteTakeoffRoutes: Route[] = [
 
 
 @NgModule({
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule,  HcuiEstimateTakeoffUiModule],
   declarations: [EstimateTakeoffComponent, TakeoffFavoritesComponent]
 })
 export class HcuiEstimateTakeoffFeatureModule {}

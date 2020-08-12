@@ -1,6 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxToolbarModule } from 'devextreme-angular';
+import { TranslocoModule } from '@ngneat/transloco';
 
 describe('TakeoffToolbarComponent', () => {
   let component: TakeoffToolbarComponent;
@@ -8,7 +11,8 @@ describe('TakeoffToolbarComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TakeoffToolbarComponent ]
+      declarations: [ TakeoffToolbarComponent ],
+      imports:[TranslocoLocaleModule.init(), DxToolbarModule, TranslocoModule]
     })
     .compileComponents();
   }));
