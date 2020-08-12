@@ -97,7 +97,7 @@ describe('System Manager Advanced', async () => {
       await cancelButton.click();
       await browser.driver.sleep(defaultTime);
 
-      const cancelDiscardButton = page.getCancelButtonFormDiscard();
+      const cancelDiscardButton = page.getCancelButtonFromDiscard();
       await browserWaitHelper.waitForElementToBeClickable(cancelDiscardButton);
 
       await cancelDiscardButton.click();

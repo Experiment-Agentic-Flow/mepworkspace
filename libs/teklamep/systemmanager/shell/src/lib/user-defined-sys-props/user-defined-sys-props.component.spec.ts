@@ -115,6 +115,9 @@ describe('UserDefinedSysPropsComponent IT', () => {
   let component: UserDefinedSysPropsComponent;
   let fixture: ComponentFixture<UserDefinedSysPropsComponent>;
 
+  const getButton = (buttonText: string) =>
+    fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
+
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [
@@ -178,9 +181,6 @@ describe('UserDefinedSysPropsComponent IT', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    const getButton = (buttonText: string) =>
-      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
-
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName;
     systemName.nativeElement.dispatchEvent(new Event('input'));
@@ -239,9 +239,6 @@ describe('UserDefinedSysPropsComponent IT', () => {
     fixture.detectChanges();
     await fixture.autoDetectChanges();
 
-    const getButton = (buttonText: string) =>
-      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
-
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName1;
     systemName.nativeElement.dispatchEvent(new Event('input'));
@@ -269,9 +266,6 @@ describe('UserDefinedSysPropsComponent IT', () => {
 
     fixture.detectChanges();
     await fixture.whenStable();
-
-    const getButton = (buttonText: string) =>
-      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
 
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName1;
