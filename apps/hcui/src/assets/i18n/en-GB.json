@@ -726,7 +726,8 @@
     "lastName":"Last Name",
     "create":"Create",
     "cancel":"Cancel",
-    "discardChanges":"Are you sure you want to discard the changes?"
+    "discardChanges":"Are you sure you want to discard the changes?",
+    "backToContacts":"Go To Contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",
