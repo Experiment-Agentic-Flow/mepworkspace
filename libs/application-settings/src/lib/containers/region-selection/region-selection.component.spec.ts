@@ -44,7 +44,7 @@ describe('RegionSelectionComponent', () => {
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       companySettings$: of(<any>{ region: null }),
-      addCompanySettings: () => {}
+      buildCompanySettingsByRegion: () => {}
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
@@ -132,14 +132,16 @@ describe('RegionSelectionComponent', () => {
       expect(component.isIndustryEnabled).toEqual(true);
     });
 
-    it('should set isSubmitEnabled to true if the selectedRegion is not in industryRegions', () => {
+    it('should set isSubmitEnabled to true and industry to Mechanical as default if the selectedRegion is not in industryRegions', () => {
       component.companySettingsModel.region = "UK";
+      component.companySettingsModel.industry = null;
       component.industryRegions = ["US"];
       component.isSubmitEnabled = false;
 
       component.onRegionChanged(null);
 
       expect(component.isSubmitEnabled).toEqual(true);
+      expect(component.companySettingsModel.industry).toEqual('Mechanical');
     });
 
     it('should set isSubmitEnabled to true if the industry is already set', () => {
@@ -195,9 +197,9 @@ describe('RegionSelectionComponent', () => {
       expect(chRegionIndex).toEqual(-1);
     });
 
-    it('onRegionSelectionFormSubmit should call facade.addCompanySettings() ', () => {
+    it('onRegionSelectionFormSubmit should call facade.buildCompanySettingsByRegion() ', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      const facadeSpy = spyOn(appSettingsFacade, 'addCompanySettings');
+      const facadeSpy = spyOn(appSettingsFacade, 'buildCompanySettingsByRegion');
 
       component.companySettingsModel.region = 'UK';
       component.companySettingsModel.industry = "Mechanical";
@@ -214,6 +216,24 @@ describe('RegionSelectionComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledTimes(1);
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+    });
+
+    it('should set isSubmitEnabled to true and industry to Mechanical as default if the industry flag is false', () => {
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      appSettingsStateService.isIndustryRequired$ = of(false);
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.companySettingsModel.region = "US";
+      component.industryRegions = ["US"];
+      component.isSubmitEnabled = false;
+
+      component.onRegionChanged(null);
+
+      expect(component.isSubmitEnabled).toEqual(true);
+      expect(component.companySettingsModel.industry).toEqual('Mechanical');
     });
   });
 
@@ -248,7 +268,7 @@ describe('RegionSelectionComponent', () => {
   });
 
   describe('Region options', () => {
-    it('should not be restricted when SKU does not match any property in skuRegionMappings', () => { 
+    it('should not be restricted when SKU does not match any property in skuRegionMappings', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();

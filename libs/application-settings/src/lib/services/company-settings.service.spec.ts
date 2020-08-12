@@ -134,8 +134,8 @@ describe('CompanySettingsService', () => {
     });
   });
 
-  describe('addCompanySettings', () => {
-    it('should call addCompanySettings(settings) and httpClient POST with correct URL.', () => {
+  describe('saveCompanySettings', () => {
+    it('should call saveCompanySettings(settings) and httpClient POST with correct URL.', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -148,7 +148,7 @@ describe('CompanySettingsService', () => {
         luckinsIdentifier: '123456789101121321313131314534208018010'
       };
 
-      let results = [];
+      const results = [];
       service.saveCompanySettings(settings).subscribe(result => {
         results.push(result);
       });
@@ -166,7 +166,7 @@ describe('CompanySettingsService', () => {
       expect(testRequest.request.url).toEqual(config.companySettingsURI + '/companysettings/', settings);
     });
 
-    it('should call addCompanySettings(settings) from applicationsettings when featureAppSettings is true', () => {
+    it('should call saveCompanySettings(settings) from applicationsettings when featureAppSettings is true', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -179,7 +179,7 @@ describe('CompanySettingsService', () => {
         luckinsIdentifier: '123456789101121321313131314534208018010'
       };
 
-      let results = [];
+      const results = [];
       service.saveCompanySettings(settings).subscribe(result => {
         results.push(result);
       });
@@ -208,7 +208,7 @@ describe('CompanySettingsService', () => {
 
       const companySettingsUri = config.companySettingsURI + '/companysettings/';
 
-      let errors = [];
+      const errors = [];
       service.saveCompanySettings(<any>CompanySettings).subscribe({
         error: result => {
           errors.push(result);
