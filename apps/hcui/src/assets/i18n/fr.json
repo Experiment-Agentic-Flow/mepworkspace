@@ -683,7 +683,10 @@
   "customer": {
     "customerSelected": "Client sélectionné",
     "changeSelectedCustomer": "Modifier le client sélectionné",
-    "customerRequired": "Le client est requis"
+    "customerRequired": "Le client est requis",
+    "chooseYourCompany": "Choisir votre société",
+    "company": "Société",
+    "continue": "Continuer"
   },
   "calendar": {
     "today": "Aujourd'hui"
