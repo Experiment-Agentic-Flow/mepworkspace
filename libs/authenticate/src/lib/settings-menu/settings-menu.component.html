@@ -46,7 +46,7 @@
   </ng-container>
 
     <ng-template #oldMenu>
-    <div id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()">
+    <div id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()" [ngClass]="{'menu-active' : isGainsightBotShown}">
       <i class="ticons ticons-help_outline"></i>
     </div>
     <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : userSettingsPopupVisible}"
