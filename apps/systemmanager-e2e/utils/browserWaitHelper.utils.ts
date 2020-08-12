@@ -20,13 +20,23 @@ export class BrowserWaitHelper {
     await browser.wait(this.EC.visibilityOf(element), this.timeout, `${tagName} with id:${id} is not visible`);
   }
 
-  async waitForElementToBeClickable(element: ElementFinder) {
+  async verifyElementToBeClickable(element: ElementFinder) {
     const id = await element.getId();
     const tagName = await element.getTagName();
     await browser.wait(
       this.EC.elementToBeClickable(element),
       this.timeout,
       `${tagName} with id:${id}  is not clickable`
+    );
+  }
+
+  async verifyElementToBeDisabled(element: ElementFinder) {
+    const id = await element.getId();
+    const tagName = await element.getTagName();
+    await browser.wait(
+      this.EC.not(this.EC.elementToBeClickable(element)),
+      this.timeout,
+      `${tagName} with id:${id}  is not disabled`
     );
   }
 
@@ -38,5 +48,9 @@ export class BrowserWaitHelper {
       this.timeout,
       `${tagName} with id:${id} does not contain ${text}`
     );
+  }
+
+  async verifyElementToNotBePresent(element: ElementFinder) {
+    await browser.wait(this.EC.stalenessOf(element), this.timeout, `Element is present`);
   }
 }

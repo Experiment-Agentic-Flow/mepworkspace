@@ -1,6 +1,12 @@
 <div class="single-option-list">
   <div class="property-label">{{ label }}</div>
-  <div class="selectable-list" tabindex="0" (keydown)="onKeyDown($event)" (focusout)="onFocusLost($event)">
+  <div
+    class="selectable-list"
+    tabindex="0"
+    (keydown)="onKeyDown($event)"
+    (focusout)="onFocusLost($event)"
+    [ngClass]="{ empty: isEmpty() }"
+  >
     <div
       class="list-item"
       *ngFor="let object of objects; let i = index"
@@ -11,5 +17,6 @@
         {{ object[property] }}
       </div>
     </div>
+    <div *ngIf="isEmpty()" class="empty-list-placeholder">{{ emptyListPlaceholder }}</div>
   </div>
 </div>
