@@ -28,11 +28,15 @@ describe('System Manager Basic', async () => {
 
   it('Test if the components are shown correctly when a system type is selected', async () => {
     expect(page.getSystemTypeList().count()).toBe(0);
+
     await page.getDiscipline(0).click();
+
     expect(page.getSystemTypeList().count()).toBeGreaterThan(0);
     expect(page.getSystemNameCodeList().count()).toBe(0);
+
     await page.getSystemType(0).click();
     browserWaitHelper.waitForElementToBeClickable(page.getNewButton());
+
     expect(page.getSystemNameCodeList().count()).toBeGreaterThan(0);
     expect(page.getDeleteButton().isEnabled()).toBe(false);
     expect(page.getInputButtons().count()).toBe(0);
