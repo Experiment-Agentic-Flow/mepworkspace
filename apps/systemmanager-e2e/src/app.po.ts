@@ -29,10 +29,6 @@ export class AppPage {
     return element.all(by.className('action-buttons-area')).all(by.className('btn'));
   }
 
-  getCloseButton() {
-    return element(by.className('app-buttons-area'));
-  }
-
   getUserDefineSystemPropertiesComponent() {
     return element(by.tagName('hcworkspace-user-defined-sys-props'));
   }
@@ -55,6 +51,13 @@ export class AppPage {
 
   getSystemNameCode(selectedNumber: number) {
     return this.getSystemNameCodeList().get(selectedNumber);
+  }
+
+  getCloseButton() {
+    return element
+      .all(by.className('app-buttons-area'))
+      .all(by.className('btn'))
+      .get(0);
   }
 
   getNewButton() {

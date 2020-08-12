@@ -212,8 +212,11 @@
   },
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
+    "takeOffWithDrawings": "Laden sie ihre zeichnungen hoch",    
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien durchsuchen",
+    "takeOffWithoutDrawings": "Ziehen sie ihre dateien heirher",           
+    "continue": "Fortsetzen",    
     "searchByDrawingName": "Suche nach Zeichnungsnamen",
     "uploaded": "Hochgeladen",
     "scheduleItems": "Weiter: Planen von Elementen",
@@ -708,6 +711,22 @@
         "noResultsText": "Keine Ergebnisse gefunden"
       }
     }
+  },
+  "contacts": {
+    "title":"Kontakte",
+    "createNew" :"Neu Erstellen",
+    "person":"Person",
+    "company":"Unternehmen",
+    "name":"Name",
+    "email":"Email",
+    "category":"Kategorie",
+    "details":"Details",
+    "createNewContact":"Neuen Kontakt Erstellen",
+    "firstName":"Vorname",
+    "lastName":"Nachname",
+    "create":"Erstellen",
+    "cancel":"Abbrechen",
+    "discardChanges":"[Wollen Sie die Änderungen wirklich verwerfen?]"
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",

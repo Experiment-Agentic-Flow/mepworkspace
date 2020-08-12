@@ -28,6 +28,7 @@ export const environment = {
     pricingUpdateURI: "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI: "https://dev-services.trimbleplatform.ninja/mcaaweblems",
     scheduleItemsURI: "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
+    contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contacts",
     licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
     socketsURI: "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI: "",
@@ -48,9 +49,11 @@ export const environment = {
     //drawingsURI: "http://localhost:49791/drawings",
     //drawingScalesURI: "http://localhost:49795/canvasutilities",
     //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
+    //contactsURI: "http://localhost:49791/contacts",
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
     //itemManagerURI: "http://localhost:5025/inventories/folder",
     //pricingUpdateURI: "http://localhost:49769/priceupdates",
+	
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
