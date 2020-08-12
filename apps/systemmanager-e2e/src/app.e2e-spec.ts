@@ -26,24 +26,6 @@ describe('System Manager Basic', async () => {
     expect(browser.baseUrl).toEqual(localhost);
   });
 
-  it('Test if the components are on page', () => {
-    expect(page.getSingleOptionListComponent().count()).toEqual(3);
-    expect(page.getButtons().count()).toEqual(3);
-
-    const userDefineSystemPropertiesComponent = page.getUserDefineSystemPropertiesComponent();
-    browserWaitHelper.verifyElementPresence(userDefineSystemPropertiesComponent);
-  });
-
-  it('Test if components are shown correctly at startup', async () => {
-    //Todo: Also add the preselection checking if is implemented
-    expect(page.getNewButton().isEnabled()).toBe(false);
-    expect(page.getDeleteButton().isEnabled()).toBe(false);
-    expect(page.getInputButtons().count()).toBe(0);
-    expect(page.getSystemNameInput().isEnabled()).toBe(false);
-    expect(page.getSystemCodeInput().isEnabled()).toBe(false);
-    expect(page.getCloseButton().isEnabled()).toBe(true);
-  });
-
   it('Test if the components are shown correctly when a system type is selected', async () => {
     expect(page.getSystemTypeList().count()).toBe(0);
     await page.getDiscipline(0).click();
