@@ -3,9 +3,15 @@
   height: 40px;
   margin-bottom: 10px;
 
+  .dx-toolbar {
+    background: $col_gray_half;
+    border: 1px solid $col_gray_2;
+  }
+
   i.ticons {
     font-size: 22px;
   }
+
   .ticons-history {
     &:before {
       color: $col_blue_light;
@@ -17,18 +23,8 @@
       vertical-align: middle;
     }
   }
-  a.btn.btn-light {
-    padding: 0;
-    height: 32px;
-    width: 32px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  a.btn.btn-light.audit-trail {
-    width: auto;
-    color: $col_blue;
-  }
+
+
   .dx-toolbar-after,
   .dx-toolbar-before {
     left: none !important;
@@ -38,29 +34,11 @@
   }
   .audit-trial-icon-text {
     margin-bottom: 3px;
-    margin-left: 2px;
+    margin-left: 5px;
     margin-right: 2px;
     font-size: 12px;
   }
-  .btn-light:not(:disabled):not(.disabled):active {
-    background-color: $col_blue_pale;
-    color: $col_blue !important;
-    svg {
-      path {
-        fill: $col_blue;
-      }
-    }
-  }
-  .btn.active {
-    background-color: $col_blue_pale !important;
-    color: $col_blue !important;
-    border-color: none;
-    svg {
-      path {
-        fill: $col_blue;
-      }
-    }
-  }
+
 
   .ticons {
     &:active:before {
@@ -77,10 +55,48 @@
       border-color: none;
     }
   }
+  a.btn.btn-light {
+    padding: 0;
+    height: 32px;
+    width: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  a.btn.btn-light.audit-trail {
+    width: auto;
+    color: $col_blue;
+    margin-right: 5px;
+  }
+
+  .btn-light:not(:disabled):not(.disabled):active {
+    background-color: $col_blue_pale;
+    color: $col_blue !important;
+    svg {
+      path {
+        fill: $col_blue;
+      }
+    }
+  }
+
+  .btn.active {
+    background-color: $col_blue_pale !important;
+    color: $col_blue !important;
+    border-color: none;
+    svg {
+      path {
+        fill: $col_blue;
+      }
+    }
+  }
+
+  .btn-light.favorites {
+    margin-left: 5px;
+  }
 
   .btn-light {
     color: $col_gray_8;
-
+    background: $col_gray_half;
     &:hover {
       background-color: $col_gray_1;
       color: $col_gray_dark_3;

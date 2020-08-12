@@ -74,8 +74,7 @@ export const ticksheetRoutes: Route[] = [
     FeatureToggleModule,
     TranslocoLocaleModule.init(),
     SharedContentProvidersMockContentFeatureModule,
-    SharedContentProvidersLuckinsFeatureModule,
-    HcuiEstimateTakeoffUiModule
+    SharedContentProvidersLuckinsFeatureModule
   ],
   declarations: [
     ContentSearchDialogComponent,
