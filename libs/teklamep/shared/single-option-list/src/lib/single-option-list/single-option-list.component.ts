@@ -48,10 +48,6 @@ export class SingleOptionListComponent implements OnInit {
     return this.preselectedIndex !== -1 && this.preselectedIndex === index ? true : false;
   }
 
-  isEmpty(): boolean {
-    return this.objects === undefined || this.objects.length === 0;
-  }
-
   onSelect(index): void {
     if (this.selectedIndex === index) {
       this.selectedIndex = -1;
