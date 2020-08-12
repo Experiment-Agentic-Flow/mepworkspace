@@ -10,15 +10,15 @@ export class AppPage {
   }
 
   getDisciplineList() {
-    return element(by.className('discipline-list-area'));
+    return element(by.className('discipline-list-area')).all(by.className('list-item'));
   }
 
   getSystemTypeList() {
-    return element(by.className('system-type-list-area'));
+    return element(by.className('system-type-list-area')).all(by.className('list-item'));
   }
 
   getSystemNameCodeList() {
-    return element(by.className('system-name-code-list-area'));
+    return element(by.className('system-name-code-list-area')).all(by.className('list-item'));
   }
 
   getInputButtons() {
@@ -29,8 +29,11 @@ export class AppPage {
     return element.all(by.className('action-buttons-area')).all(by.className('btn'));
   }
 
-  getCancelButton() {
-    return element(by.className('app-buttons-area'));
+  getCloseButton() {
+    return element
+      .all(by.className('app-buttons-area'))
+      .all(by.className('btn'))
+      .get(0);
   }
 
   getUserDefineSystemPropertiesComponent() {
@@ -43,5 +46,29 @@ export class AppPage {
 
   getButtons() {
     return element.all(by.tagName('hcworkspace-button'));
+  }
+
+  getDiscipline(selectedNumber: number) {
+    return this.getDisciplineList().get(selectedNumber);
+  }
+
+  getSystemType(selectedNumber: number) {
+    return this.getSystemTypeList().get(selectedNumber);
+  }
+
+  getSystemNameInput() {
+    return element(by.id('system-name-input'));
+  }
+
+  getSystemCodeInput() {
+    return element(by.id('system-code-input'));
+  }
+
+  getNewButton() {
+    return this.getActionButtons().get(0);
+  }
+
+  getDeleteButton() {
+    return this.getActionButtons().get(1);
   }
 }
