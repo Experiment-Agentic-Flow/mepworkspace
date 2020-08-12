@@ -25,4 +25,14 @@ describe('CategorySelectorComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should toggle dropdown child visibility', () => {
+    component.showChildren = true;
+
+    component.toggleDropdown();
+    expect(component.showChildren).toBeFalsy();
+
+    component.toggleDropdown();
+    expect(component.showChildren).toBeTruthy();
+  });
 });
