@@ -37,6 +37,8 @@ exports.config = {
   // PLEASE DO NOT DELETE
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
+    CloseoutFinalPricingMaterial: './src/**/material-specs/*.e2e-spec.ts',
+    CloseoutFinalPricingSubContractor: './src/**/sub-contractors-specs/*.e2e-spec.ts',
     CloseoutGeneralExpenses: './src/**/closeout/general-expenses/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborAverageCrewRate: './src/**/closeout/**/average-crew-rate/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborCalculatedCrewRate: './src/**/closeout/**/calculated-crew-rate/specs/*.e2e-spec.ts',
