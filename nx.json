@@ -1,5 +1,5 @@
 {
-  "npmScope": "mep",
+  "npmScope": "hcworkspace",
   "implicitDependencies": {
     "angular.json": "*",
     "package.json": "*",
@@ -238,6 +238,9 @@
     },
     "hcui-estimate-takeoff-ui": {
       "tags": ["scope:hcui", "type:ui"]
+    },
+    "shared-content-providers-topaz-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     },
     "teklamep-systemmanager-util": {
       "tags": []
