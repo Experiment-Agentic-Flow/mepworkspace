@@ -623,7 +623,9 @@
     "continue": "Fortsetzen",
     "validationMessage": "Sie müssen vor dem Start eine Region auswählen!",
     "cancel": "[Cancel]",
-    "save": "[Save]"
+    "save": "[Save]",
+    "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
+    "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Abnahmeliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
