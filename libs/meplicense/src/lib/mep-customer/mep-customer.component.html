@@ -14,12 +14,11 @@
             (click)="onSelectClicked($event)"
             [clearable]="false"
             bindLabel="accountName"
-            bindValue="accountId"
             name="company-select-input"
             id="company-select-input"
-            [(ngModel)]="selectedCustomer.accountId">
+            [(ngModel)]="selectedCustomer">
             <!-- The below is a workaround to allow for test automation -->
-            <ng-option [value]="customer.accountId" *ngFor="let customer of customers">
+            <ng-option [value]="customer" *ngFor="let customer of customers">
               <span  id="{{customer.accountId}}">
                 {{customer.accountName}}
               </span>
