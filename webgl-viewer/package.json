@@ -1,0 +1,73 @@
+{
+  "_from": "@technology/webgl-viewer@1.1.881",
+  "_id": "@technology/webgl-viewer@1.1.881",
+  "_inBundle": false,
+  "_integrity": "sha1-v4yceYRB1gW4KEr8zulmdkquhDA=",
+  "_location": "/@technology/webgl-viewer",
+  "_phantomChildren": {},
+  "_requested": {
+    "type": "version",
+    "registry": true,
+    "raw": "@technology/webgl-viewer@1.1.881",
+    "name": "@technology/webgl-viewer",
+    "escapedName": "@technology%2fwebgl-viewer",
+    "scope": "@technology",
+    "rawSpec": "1.1.881",
+    "saveSpec": null,
+    "fetchSpec": "1.1.881"
+  },
+  "_requiredBy": [
+    "#USER",
+    "/"
+  ],
+  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/@technology/webgl-viewer/-/@technology/webgl-viewer-1.1.881.tgz",
+  "_shasum": "bf8c9c798441d605b8284afccee966764aae8430",
+  "_spec": "@technology/webgl-viewer@1.1.881",
+  "_where": "D:\\MEP Platform\\mepworkspace",
+  "author": {
+    "name": "Jonathan Aschan",
+    "email": "jonathan.aschan@trimble.com"
+  },
+  "bundleDependencies": false,
+  "contributors": [
+    {
+      "name": "Jonathan Aschan",
+      "email": "jonathan.aschan@trimble.com"
+    },
+    {
+      "name": "Fredrik Breitenstein",
+      "email": "fredrik.breitenstein@trimble.com"
+    },
+    {
+      "name": "Jaume Faus",
+      "email": "jaume_faus@trimble.com"
+    },
+    {
+      "name": "Filipp Keks",
+      "email": "filipp.keks@trimble.com"
+    }
+  ],
+  "dependencies": {
+    "@types/webgl2": "^0.0.5",
+    "@webcomponents/webcomponentsjs": "^2.1.3",
+    "ismobilejs": "^1.0.2",
+    "lit-element": "^2.1.0",
+    "rxjs": "^6.3.3",
+    "three": "0.112.0"
+  },
+  "deprecated": false,
+  "description": "High performance WebGL viewer for BIM, pointcloud and civil models",
+  "gitHead": "217ec8a52a3baee95dc757afe15aed4318b01c69",
+  "name": "@technology/webgl-viewer",
+  "scripts": {
+    "build": "run-s serial:*",
+    "compile": "tsc",
+    "serial:0": "rimraf dist",
+    "serial:1": "tsc",
+    "serial:5": "rollup -c rollup.config.build.js",
+    "watch": "run-p watch-p:*",
+    "watch-p:1": "tsc --watch --preserveWatchOutput",
+    "watch-p:2": "sleepms 40000 && rollup -c rollup.config.watch.js --watch"
+  },
+  "version": "1.1.881"
+}

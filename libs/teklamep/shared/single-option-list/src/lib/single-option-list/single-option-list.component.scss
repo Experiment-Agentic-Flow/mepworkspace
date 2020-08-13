@@ -68,5 +68,18 @@
         text-overflow: ellipsis;
       }
     }
+    .empty-list-placeholder {
+      text-align: center;
+      font-style: italic;
+      padding: 0px 30px;
+      color: $col_gray_3;
+      cursor: default;
+    }
+  }
+
+  .empty {
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 }

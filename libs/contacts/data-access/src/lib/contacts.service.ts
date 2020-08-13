@@ -18,6 +18,6 @@ export class ContactsService {
   }
 
   createContact(contact: Contact): Observable<Contact> {
-    return this.httpClient.post<Contact>(this.env.contactsURI + '/create', contact);
+    return this.httpClient.put<Contact>(this.env.contactsURI, contact);
   }
 }

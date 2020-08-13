@@ -9,6 +9,7 @@ import { DxDataGridModule, DxButtonModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -42,7 +43,8 @@ export const contactsFeatureRoutes: Route[] = [
     UiCommonModule,
     DxDataGridModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    UtilsCommonModule
   ],
   declarations: [
     ContactsComponent,

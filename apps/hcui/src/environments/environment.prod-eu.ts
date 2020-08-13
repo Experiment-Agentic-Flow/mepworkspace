@@ -50,6 +50,8 @@ export const environment = {
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   loggerURI: '',
+  topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+  topazDB: "pocbd",
   honeycombProductSKU: 'HON-LCC-PROD-D',
 
   productSKUs: [
