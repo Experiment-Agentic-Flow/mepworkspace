@@ -32,8 +32,6 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { SharedContentProvidersMockContentFeatureModule } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { SharedContentProvidersLuckinsFeatureModule } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { ContentSearchDialogComponent } from './components/content-search-dialog/content-search-dialog.component';
-import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { TakeoffToolbarComponent } from 'libs/hcui/estimate-takeoff/ui/src/lib/componets/takeoff-toolbar/takeoff-toolbar.component';
 
 export const takeoffRoutes: Route[] = [
   { path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }
