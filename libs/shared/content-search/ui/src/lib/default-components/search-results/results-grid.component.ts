@@ -18,8 +18,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();
 
-  isFilterPanelShowing = true; // Need to somehow set this automatically!!!
-
   get pageIndex(){
     return this._pageIndex;
   }
