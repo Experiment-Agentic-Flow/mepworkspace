@@ -26,7 +26,7 @@ describe('ColorselectorComponent', () => {
   }));
 
   beforeEach(() => {
-   
+
   });
 
   it('should create', () => {
@@ -45,7 +45,7 @@ describe('ColorselectorComponent', () => {
       expect(component.colors).toEqual([ '#6E0707','#C97800','#144707','#000B69','#45005F','#DE1919','#E9C700','#5CCF3D','#1264DB']);
     });
   });
- 
+
   it('should return the color when selected', () => {
     fixture = TestBed.createComponent(ColorselectorComponent);
     component = fixture.componentInstance;
@@ -55,7 +55,7 @@ describe('ColorselectorComponent', () => {
     component.selectedColor.subscribe( (color: string) => selectedColor = color );
     component.setColor('red');
     expect(selectedColor).toBe('red');
-  }); 
+  });
 
   it('should not set the cursor to a pointer on the red square if red is the system colour', () => {
     const fixture = TestBed.createComponent(ColorselectorComponent);
@@ -64,9 +64,9 @@ describe('ColorselectorComponent', () => {
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
-   
-    expect(colorSquare.classes.pointer).toEqual(false);
-  }); 
+
+    expect(colorSquare.classes.pointer).toBeFalsy();
+  });
 
   it('should set the cursor to a pointer on the red square if red is not the system colour', () => {
     const fixture = TestBed.createComponent(ColorselectorComponent);
@@ -75,7 +75,7 @@ describe('ColorselectorComponent', () => {
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
-       
+
     expect(colorSquare.classes.pointer).toEqual(true);
   });
 
@@ -86,9 +86,9 @@ describe('ColorselectorComponent', () => {
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
-  
+
     expect(colorSquare.children.length).toBeGreaterThan(0);
-  }); 
+  });
 
   it('should not add the tick to the red square if red is not the system colour', () => {
     const fixture = TestBed.createComponent(ColorselectorComponent);
@@ -97,9 +97,9 @@ describe('ColorselectorComponent', () => {
     component.showPalette();
     fixture.detectChanges();
     const colorSquare = fixture.debugElement.query(By.css('[id$=DE1919]'));
-  
+
     expect(colorSquare.children.length).toBeLessThan(1);
   });
- 
-  
+
+
 });

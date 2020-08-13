@@ -1,5 +1,5 @@
 import { async, TestBed } from '@angular/core/testing';
-import { EMPTY, of, BehaviorSubject, ReplaySubject } from 'rxjs';
+import { EMPTY, of, BehaviorSubject } from 'rxjs';
 import { ResultsPanelComponent } from './results-panel.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';

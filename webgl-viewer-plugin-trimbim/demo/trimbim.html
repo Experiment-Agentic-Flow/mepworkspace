@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>webgl-viewer demo</title>
+        <meta charset="utf-8">
+        <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+        <link rel="stylesheet" type="text/css" href="../../../demo/styles.css">
+    </head>
+    <body>
+        <div class="controls">
+            <button type="button" onclick="selectTool('selection')">Selection</button>
+            <button type="button" onclick="selectTool('areaSelection')">AreaSelection</button>
+            <button type="button" onclick="toggleHierarchySelection()">HierarchySelection</button>
+            <button type="button" onclick="setVisibility(true)">Show selected</button>
+            <button type="button" onclick="setVisibility(false)">Hide selected</button>
+            <button type="button" onclick="showOnlySelected()">Show only selected</button>
+            <button type="button" onclick="resetVisibility()">Reset visibility</button>
+            <button type="button" onclick="setMaterial()">Set selected material</button>
+            <button type="button" onclick="resetMaterial()">Reset material</button>
+            <button type="button" onclick="makeGhost()">Make ghost</button>
+            <button type="button" onclick="resetGhost()">Reset ghost</button>
+        </div>
+        <script type="module">
+            import { WebglViewer } from "../../Viewer/dist/es/WebglViewer.js";
+            import { TrimbimPlugin } from "../dist/es/TrimbimPlugin.js";
+            import { HierarchySelection } from "../dist/es/HierarchySelection.js";
+            import { Matrix4, Vector3 } from "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r112/build/three.module.js";
+
+            const viewer = new WebglViewer()
+                .addPlugin(new TrimbimPlugin());
+            document.body.appendChild(viewer);
+
+            // area selection should work correctly on large positions
+            const pos = new Vector3(1000000000, 1000000000, 1000000000);
+            viewer.load("../../../demo/Full_structural.trb", {transform: new Matrix4().setPosition(pos)});
+
+            window.selectTool = (tool) => {
+                viewer.activeTool = tool;
+            };
+
+            window.hierarchySelection = new HierarchySelection(viewer.selection, viewer.plugins.trimbim, [viewer.tools.selection, viewer.tools.areaSelection]);
+            window.toggleHierarchySelection = () => {
+                window.hierarchySelection.enabled = !window.hierarchySelection.enabled;
+            };
+
+            window.setVisibility = async (visible) => {
+                for (var modelId of viewer.selection.keys()) {
+                    await viewer.plugins.trimbim.getModel(modelId).setVisibility(
+                        visible,
+                        viewer.selection.get(modelId)
+                    );
+                }
+            };
+
+            window.showOnlySelected = async () => {
+                for (var modelId of viewer.plugins.trimbim.getModelIds())
+                    await viewer.plugins.trimbim.getModel(modelId).setVisibility(false);
+                await setVisibility(true);
+            };
+
+            window.resetVisibility = () => {
+                for (var modelId of viewer.plugins.trimbim.getModelIds())
+                    viewer.plugins.trimbim.getModel(modelId).resetVisibility();
+            };
+
+            window.setMaterial = () => {
+                for (var modelId of viewer.selection.keys()) {
+                    viewer.plugins.trimbim.getModel(modelId).setMaterial(
+                        {color: "#ff0000"},
+                        viewer.selection.get(modelId)
+                    );
+                }
+            };
+
+            window.resetMaterial = () => {
+                for (var modelId of viewer.plugins.trimbim.getModelIds())
+                    viewer.plugins.trimbim.getModel(modelId).resetMaterial();
+            };
+
+            window.makeGhost = async () => {
+                for (var modelId of viewer.selection.keys()) {
+                    await viewer.plugins.trimbim.getModel(modelId).setPickPriority(
+                        2, // PickPriority.NO_PICK
+                        viewer.selection.get(modelId)
+                    );
+                    viewer.plugins.trimbim.getModel(modelId).setMaterial(
+                        {opacity: 0.2},
+                        viewer.selection.get(modelId)
+                    );
+                }
+            };
+
+            window.resetGhost = () => {
+                for (var modelId of viewer.plugins.trimbim.getModelIds()) {
+                    viewer.plugins.trimbim.getModel(modelId).resetPickPriority();
+                    viewer.plugins.trimbim.getModel(modelId).resetMaterial();
+                }
+            };
+        </script>
+    </body>
+</html>

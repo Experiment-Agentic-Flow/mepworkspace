@@ -33,6 +33,8 @@ export const environment = {
 
     socketsURI : "wss://stg-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
+    topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+    topazDB: "pocbd",
 
     licenseURIv2 : "https://stg-services.trimbleplatform.ninja/licenses/v2",
     authenticationURIv2 : "https://stg-services.trimbleplatform.ninja/authentications/v2",
