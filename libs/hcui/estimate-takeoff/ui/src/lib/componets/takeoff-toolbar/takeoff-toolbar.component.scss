@@ -24,21 +24,19 @@
     }
   }
 
-
   .dx-toolbar-after,
   .dx-toolbar-before {
     left: none !important;
   }
+
   .dx-toolbar-after {
     right: none !important;
   }
   .audit-trial-icon-text {
-    margin-bottom: 3px;
     margin-left: 5px;
     margin-right: 2px;
     font-size: 12px;
   }
-
 
   .ticons {
     &:active:before {
@@ -62,6 +60,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+
   }
   a.btn.btn-light.audit-trail {
     width: auto;
@@ -72,7 +71,7 @@
   .btn-light:not(:disabled):not(.disabled):active {
     background-color: $col_blue_pale;
     color: $col_blue !important;
-    svg {
+    .svg-icon-toolbar ::ng-deep svg {
       path {
         fill: $col_blue;
       }
@@ -83,9 +82,9 @@
     background-color: $col_blue_pale !important;
     color: $col_blue !important;
     border-color: none;
-    svg {
+    .svg-icon-toolbar ::ng-deep svg {
       path {
-        fill: $col_blue;
+        fill: $col_blue !important;
       }
     }
   }
@@ -97,43 +96,27 @@
   .btn-light {
     color: $col_gray_8;
     background: $col_gray_half;
+    .svg-icon-toolbar ::ng-deep svg {
+      width: 25px;
+      height: 25px;
+      path {
+        fill: $col_gray_8;
+      }
+    }
     &:hover {
       background-color: $col_gray_1;
       color: $col_gray_dark_3;
     }
-    svg:hover path {
-      fill: $col_gray_dark_3;
+    .svg-icon-toolbar:hover ::ng-deep svg {
+      path {
+        fill: $col_gray_dark_3;
+      }
     }
   }
   .btn-light.audit-trail {
     &:hover {
       background-color: $col_gray_1 !important;
       color: $col_blue_dark !important;
-    }
-  }
-
-  .icon-favorites {
-    &:after {
-      width: 32px;
-      height: 32px;
-      display: inline-block;
-      font-family: trimble-icons !important;
-      font-style: normal;
-      font-weight: normal !important;
-      content: url('/assets/images/icon-favorite.svg');
-    }
-  }
-  .icon-add-custom-item {
-    &:before {
-      content: '';
-      display: block;
-      height: 30px;
-      width: 30px;
-      background-image: url(/assets/images/icon-add-custom-item.svg);
-      background-repeat: no-repeat;
-      font-family: trimble-icons !important;
-      font-style: normal;
-      font-weight: normal !important;
     }
   }
 }

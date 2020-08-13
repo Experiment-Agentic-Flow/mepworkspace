@@ -5,9 +5,10 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffToolbarComponent } from './componets/takeoff-toolbar/takeoff-toolbar.component';
 import { DxToolbarModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @NgModule({
-  imports: [CommonModule, DxToolbarModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init()],
+  imports: [CommonModule, DxToolbarModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(),AngularSvgIconModule],
   declarations: [TakeoffToolbarComponent],
   exports: [TakeoffToolbarComponent]
 })
