@@ -144,12 +144,6 @@ export class OrchestrationEffects {
     map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload))
   );
 
-  @Effect()
-  sendGainsightInfo$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.ReadyForGainsightCall),
-    map(() => new SendGainsightInfo())
-  );
-
   @Effect({ dispatch: false })
   sameCustomerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),

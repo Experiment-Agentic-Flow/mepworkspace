@@ -27,7 +27,7 @@ describe('MepcustomerGuard', () => {
     get validAuthentication$() {
       return of(null);
     },
-    loadAll() {},
+    loadCustomerList() {},
     selectCustomer() {},
     selectCurrentCustomer() {},
     get loaded$() {
@@ -189,11 +189,11 @@ describe('MepcustomerGuard', () => {
       spyOn(gguard, 'validateCustomer').and.returnValue(hot('-x', { x: false }));
       spyOn(gguard, 'waitforCustomersToLoad').and.returnValue(hot('w', { w: true }));
       spyOn(gguard, 'buildTree').withArgs('customers').and.returnValue(hot('-b', { b: 'customers' }));
-      spyOn(testFacade, 'loadAll');
+      spyOn(testFacade, 'loadCustomerList');
 
       const expected$ = hot('-d', { d: 'customers' });
       expect(gguard.canActivate()).toBeObservable(expected$);
-      expect(testFacade.loadAll).toHaveBeenCalled();
+      expect(testFacade.loadCustomerList).toHaveBeenCalled();
     });
   });
 });

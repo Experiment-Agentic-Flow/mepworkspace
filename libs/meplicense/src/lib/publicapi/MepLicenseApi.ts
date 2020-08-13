@@ -21,7 +21,7 @@ export abstract class  MepLicenseApi {
   abstract selectCustomer(customer: Customer);
   abstract selectCurrentCustomer(customer: Customer);
   abstract requestTrial();
-  abstract loadAll();
+  abstract loadCustomerList();
   abstract fetchInitialFeatureFlags();
   abstract getSession();
   abstract validate();

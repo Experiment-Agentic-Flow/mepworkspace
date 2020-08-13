@@ -1,7 +1,6 @@
-import { Router } from '@angular/router';
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { takeWhile, filter, first, take } from 'rxjs/operators';
+import { takeWhile, filter, first } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 
@@ -17,7 +16,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   selectedCustomer$ = this.mepLicenseApi.selectedCustomer$;
   selectedCustomer: Customer;
 
-  constructor(private mepLicenseApi: MepLicenseApi, private router: Router) {
+  constructor(private mepLicenseApi: MepLicenseApi) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
     this.mepLicenseApi.allCustomer$

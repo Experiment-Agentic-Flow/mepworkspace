@@ -14,7 +14,6 @@ import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { Customer } from "@hcworkspace/data-models/estimate-models";
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/takeoff";
-import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
 import { CustomSizeAdded } from "@hcworkspace/hcui/picklist/data-access";
 
 
@@ -283,14 +282,6 @@ describe('Orchestration effects', () => {
       );
     });
 
-  });
-
-  it('should disptach an action to send gainsight info after the Company and Industry Settings are loaded', () => {
-    actions$ = hot('a', { a: new ReadyForGainsightCall()  });
-    const subject = TestBed.get(OrchestrationEffects);
-    expect(subject.sendGainsightInfo$).toBeObservable(
-      hot('a', { a: new SendGainsightInfo() })
-    );
   });
 
   it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {

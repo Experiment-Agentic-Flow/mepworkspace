@@ -9,22 +9,26 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
-  const customer: Customer = <any>{};
-  let newCustomer = (accountId: string) => ({
-    accountId: accountId,
-    accountName: undefined,
-    expiration: undefined,
-    licenseState: 0,
-    sku: undefined,
-    uuid: undefined
-  } as Customer);
+
+  const newCustomer = (accountId: string) =>
+    ({
+      accountId: accountId,
+      accountName: undefined,
+      expiration: undefined,
+      licenseState: 0,
+      sku: undefined,
+      uuid: undefined
+    } as Customer);
 
   beforeEach(async(() => {
     const mepLicenseApiStub: MepLicenseApi = <any>{
-      allCustomer$: of([customer]),
+      allCustomer$: of([<any>{}]),
       selectCustomer(id: string) {},
       customerCount$: EMPTY,
-      requestTrial() {}
+      requestTrial() {},
+      selectedCustomer$: EMPTY,
+      sameCustomerSelection() {},
+      newCustomerSelection() {}
     };
 
     TestBed.configureTestingModule({
@@ -37,63 +41,72 @@ describe('MepCustomerComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {
+  it('should create', () => {
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should report that a customer was selected', () => {
-    const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
-    spyOn(mepLicenseApiMock, 'selectCustomer');
-    component.onValueChanged({ value: 'abc' });
-    expect(mepLicenseApiMock.selectCustomer).toHaveBeenCalled();
+  it('should call sameCustomerSelection when the same customer was selected', () => {
+    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const customer = <any>{ accountId: '1234' };
+    mepLicenseApi.selectedCustomer$ = of(customer);
+    const sameCustomerSelectionSpy = spyOn(mepLicenseApi, 'sameCustomerSelection');
+
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onValueChanged({ value: customer });
+
+    expect(sameCustomerSelectionSpy).toHaveBeenCalled();
   });
 
-  describe('requestTrial', () => {
-    it('should request trial license when new user or no customer mapped', () => {
-      fixture = TestBed.createComponent(MepCustomerComponent);
-      component = fixture.componentInstance;
-      const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
-      spyOn(mepLicenseApiMock, 'requestTrial');
-      mepLicenseApiMock.customerCount$ = of(0);
+  it('should call newCustomerSelection when the customer selected is different from the current one', () => {
+    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const currentCustomer = <any>{ accountId: '1234' };
+    mepLicenseApi.selectedCustomer$ = of(currentCustomer);
+    const newCustomerSelectionSpy = spyOn(mepLicenseApi, 'newCustomerSelection');
 
-      fixture.detectChanges();
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-      expect(mepLicenseApiMock.requestTrial).toHaveBeenCalled();
-    });
+    const selectedCustomer = <any>{ accountId: '4321' };
+    component.onValueChanged({ value: selectedCustomer });
 
-    it('should not request trial license when customer is mapped to user', () => {
-      fixture = TestBed.createComponent(MepCustomerComponent);
-      component = fixture.componentInstance;
-      const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
-      spyOn(mepLicenseApiMock, 'requestTrial');
-      mepLicenseApiMock.customerCount$ = of(1);
+    expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
+  });
 
-      fixture.detectChanges();
+  it('should call newCustomerSelection when there is no current selected customer', () => {
+    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    mepLicenseApi.selectedCustomer$ = of(null);
+    const newCustomerSelectionSpy = spyOn(mepLicenseApi, 'newCustomerSelection');
 
-      expect(mepLicenseApiMock.requestTrial).not.toHaveBeenCalled();
-      expect(component.customers).toEqual([customer]);
-    });
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectedCustomer = <any>{ accountId: '4321' };
+    component.onValueChanged({ value: selectedCustomer });
+
+    expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
   });
 
   it('should stop subscriptions after the component is destroyed', () => {
     const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
     const customersSource = new BehaviorSubject([]);
     mepLicenseApiMock.allCustomer$ = customersSource.asObservable();
-    
+
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
-  
     fixture.detectChanges();
+
     customersSource.next([newCustomer('1')]);
     fixture.destroy();
     customersSource.next([newCustomer('2')]);
 
-    expect(component.customers[0].accountId).toEqual('1')
+    expect(component.customers[0].accountId).toEqual('1');
   });
 });
