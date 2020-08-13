@@ -3,15 +3,6 @@
   height: 100%;
 }
 
-.grid-with-filter-panel {
-  width: 780px;
-  max-width: 780px;
-}
-.grid-without-filter-panel {
-  width: 980px;
-  max-width: 980px;
-}
-
 :host ::ng-deep #resultsView .dx-datagrid .dx-column-lines > td {
   border-left: none;
   border-right: none;
