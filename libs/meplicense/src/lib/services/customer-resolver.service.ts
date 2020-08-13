@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { Resolve } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { filter, take, switchMap, withLatestFrom } from 'rxjs/operators';
 import { MepLicenseApi } from '../publicapi/MepLicenseApi';
@@ -10,7 +10,7 @@ import { MepLicenseApi } from '../publicapi/MepLicenseApi';
 export class CustomerResolverService implements Resolve<boolean> {
   constructor(private mepLicenseApi: MepLicenseApi) {}
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
+  resolve(): boolean | Observable<boolean> | Promise<boolean> {
     this.mepLicenseApi.loadCustomerList();
     return this.mepLicenseApi.loaded$.pipe(
       filter(isCustomerListLoaded => isCustomerListLoaded === true),
