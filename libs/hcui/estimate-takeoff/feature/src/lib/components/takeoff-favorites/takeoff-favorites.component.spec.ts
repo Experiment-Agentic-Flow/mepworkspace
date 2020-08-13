@@ -2,6 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffFavoritesComponent } from './takeoff-favorites.component';
 import {RouterTestingModule} from '@angular/router/testing'
+import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('TakeoffFavoritesComponent', () => {
   let component: TakeoffFavoritesComponent;
@@ -10,7 +12,7 @@ describe('TakeoffFavoritesComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ TakeoffFavoritesComponent ],
-      imports: [ RouterTestingModule ]
+      imports: [ RouterTestingModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule ]
     })
     .compileComponents();
   }));
