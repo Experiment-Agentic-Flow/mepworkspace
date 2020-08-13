@@ -7,7 +7,8 @@ import {
   DxDataGridTestDoubleComponent,
   DxiColumnTestDoubleComponent,
   DxoPagingTestDoubleComponent,
-  DxoPagerTestDoubleComponent
+  DxoPagerTestDoubleComponent,
+  DxoSortingTestDoubleComponent
 } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
 
@@ -283,6 +284,26 @@ describe('ResultsGridComponent', () => {
       expect(component.searchResults[3].id).toBe('4');
       expect(component.searchResults[4].id).toBeNull();
       expect(component.searchResults.length).toEqual(5);
+    });
+  });
+
+  describe('Sorting', () => {
+    it('should enable the sorting opiton', () => {
+      component.paginationMode = 'client';
+      
+      fixture.detectChanges();
+
+      const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
+      expect(sorting.mode).toEqual('single');
+    });
+
+    it('should disable the sorting opiton', () => {
+      component.paginationMode = 'server';
+      
+      fixture.detectChanges();
+
+      const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
+      expect(sorting.mode).toEqual('none');
     });
   });
 });

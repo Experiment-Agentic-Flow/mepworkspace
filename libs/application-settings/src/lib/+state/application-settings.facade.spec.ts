@@ -28,6 +28,7 @@ describe('ApplicationSettings Facade', () => {
     region: 'US',
     industry: 'Mechanical',
     tenant: 'accountID',
+    isEditMode: false,
     regionSettings: <UKSettings>{
       luckinsIdentifier: '1234',
       contractManagementEnabled: true

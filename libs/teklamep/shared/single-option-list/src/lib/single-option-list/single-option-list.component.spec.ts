@@ -132,10 +132,31 @@ describe('SingleOptionListComponent - IT', () => {
     const selectedItems = fixture.debugElement.queryAll(By.css('.selected'));
     const preselectedItems = fixture.debugElement.queryAll(By.css('.preselected'));
     const disabledItems = fixture.debugElement.queryAll(By.css('.disabled'));
+    const placeholder = fixture.debugElement.queryAll(By.css('.empty-list-placeholder'));
+    const emptyList = fixture.debugElement.queryAll(By.css('.empty'));
 
     expect(selectedItems.length).toBe(0);
     expect(preselectedItems.length).toBe(0);
     expect(disabledItems.length).toBe(0);
+    expect(placeholder.length).toBe(0);
+    expect(emptyList.length).toBe(0);
+  });
+
+  using.cases([[]], [undefined]).it('Should show the empty list placeholder when lists are empty', testObject => {
+    const placeholder = fixture.debugElement.queryAll(By.css('.empty-list-placeholder'));
+    const emptyList = fixture.debugElement.queryAll(By.css('.empty'));
+
+    expect(placeholder.length).toBe(0);
+    expect(emptyList.length).toBe(0);
+
+    (component as any).objects = testObject;
+    fixture.detectChanges();
+
+    const placeholderAfter = fixture.debugElement.queryAll(By.css('.empty-list-placeholder'));
+    const emptyListAfter = fixture.debugElement.queryAll(By.css('.empty'));
+
+    expect(placeholderAfter.length).toBe(1);
+    expect(emptyListAfter.length).toBe(1);
   });
 
   it('The list items should be disabled', async () => {
