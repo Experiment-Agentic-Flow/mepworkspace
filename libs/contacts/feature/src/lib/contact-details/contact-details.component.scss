@@ -54,3 +54,10 @@
 #okContactButton {  
   min-width: 77px;
 }
+
+#backToContacts { 
+  margin-top: 6px;
+  &:hover{
+    color: $col_blue;
+  }
+}

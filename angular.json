@@ -2245,29 +2245,19 @@
               "apps/productselector/src/assets",
               "apps/productselector/src/index",
               {
-                "glob": "Full_structural.trb",
-                "input": "../",
-                "output": "/"
-              },
-              {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer/images/",
+                "input": "webgl-viewer/images/",
                 "output": "/images/"
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer/fonts/",
+                "input": "webgl-viewer/fonts/",
                 "output": "/fonts/"
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer-plugin-trimbim/dist/workers/",
+                "input": "webgl-viewer-plugin-trimbim/dist/workers/",
                 "output": "/dist/workers/"
-              },
-              {
-                "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer-plugin-potree/dist/build/",
-                "output": "/dist/build/"
               }
             ],
             "styles": [
@@ -2282,9 +2272,7 @@
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/elementselector/src/styles"
-              ]
+              "includePaths": ["apps/productselector/src/styles"]
             }
           },
           "configurations": {
@@ -2308,8 +2296,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2333,8 +2321,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2358,8 +2346,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2383,8 +2371,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2408,8 +2396,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2433,8 +2421,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             }
@@ -3796,6 +3784,37 @@
             "main": "libs/hcui/estimate-takeoff/ui/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/ui/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-takeoff/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "shared-content-providers-topaz-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/topaz/data-access",
+      "sourceRoot": "libs/shared/content-providers/topaz/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/topaz/data-access/tsconfig.lib.json",
+              "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/topaz/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/topaz/data-access/karma.conf.js"
           }
         }
       },

@@ -1,0 +1,55 @@
+{
+  "_from": "@technology/webgl-viewer-plugin-trimbim@1.1.881",
+  "_id": "@technology/webgl-viewer-plugin-trimbim@1.1.881",
+  "_inBundle": false,
+  "_integrity": "sha1-Dcqeh2lrrSCl54PBvWUuMTEQ4Go=",
+  "_location": "/@technology/webgl-viewer-plugin-trimbim",
+  "_phantomChildren": {},
+  "_requested": {
+    "type": "version",
+    "registry": true,
+    "raw": "@technology/webgl-viewer-plugin-trimbim@1.1.881",
+    "name": "@technology/webgl-viewer-plugin-trimbim",
+    "escapedName": "@technology%2fwebgl-viewer-plugin-trimbim",
+    "scope": "@technology",
+    "rawSpec": "1.1.881",
+    "saveSpec": null,
+    "fetchSpec": "1.1.881"
+  },
+  "_requiredBy": [
+    "#USER",
+    "/"
+  ],
+  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/@technology/webgl-viewer-plugin-trimbim/-/@technology/webgl-viewer-plugin-trimbim-1.1.881.tgz",
+  "_shasum": "0dca9e87696bad20a5e783c1bd652e313110e06a",
+  "_spec": "@technology/webgl-viewer-plugin-trimbim@1.1.881",
+  "_where": "D:\\MEP Platform\\mepworkspace",
+  "bundleDependencies": false,
+  "dependencies": {
+    "@technology/webgl-viewer": "^1.1.881",
+    "@types/flatbuffers": "^1.9.1",
+    "flatbuffers": "^1.11.0",
+    "ismobilejs": "^1.0.2",
+    "rxjs": "^6.3.3",
+    "three": "0.112.0"
+  },
+  "deprecated": false,
+  "description": "Trimbim plugin for the webgl-viewer",
+  "gitHead": "217ec8a52a3baee95dc757afe15aed4318b01c69",
+  "name": "@technology/webgl-viewer-plugin-trimbim",
+  "scripts": {
+    "build": "run-s serial:*",
+    "compile": "tsc -p tsconfig.build.json",
+    "parallel:0": "rollup -c rollup.config.build.js",
+    "parallel:1": "rollup -c rollup.config.worker.build.js",
+    "serial:0": "rimraf dist",
+    "serial:1": "run-s compile",
+    "serial:5": "run-p parallel:*",
+    "test": "mocha -w --require esm dist/esnext/**/*.spec.js",
+    "watch": "run-p watch-p:*",
+    "watch-p:1": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "watch-p:2": "sleepms 40000 && rollup -c rollup.config.watch.js --watch",
+    "watch-p:3": "sleepms 60000 && rollup -c rollup.config.worker.watch.js --watch"
+  },
+  "version": "1.1.881"
+}

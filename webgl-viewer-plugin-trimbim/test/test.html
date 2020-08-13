@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Trimbim test</title>
+    <meta charset="utf-8">
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="stylesheet" type="text/css" href="/demo/styles.css">
+</head>
+<body>
+<script type="module">
+    import { WebglViewer } from "../../Viewer/dist/es/WebglViewer.js";
+    import { TrimbimPlugin } from "../dist/es/TrimbimPlugin.js";
+
+    const viewer = new WebglViewer()
+        .addPlugin(new TrimbimPlugin());
+    document.body.appendChild(viewer);
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@
         [properties]="['name']"
         [selectedIndex]="selectedSystemTypeIndex"
         (selectedIndexChange)="onSelectSystemType($event)"
+        [emptyListPlaceholder]="t('noSystemType')"
       ></hcworkspace-single-option-list>
     </div>
     <div class="system-name-code-list-area">
@@ -26,6 +27,7 @@
         [properties]="['name', 'code']"
         [selectedIndex]="selectedSystemNameCodeIndex"
         (selectedIndexChange)="onSelectSystemNameCode($event)"
+        [emptyListPlaceholder]="t('noSystemNameCode')"
       ></hcworkspace-single-option-list>
     </div>
     <div class="input-area">
