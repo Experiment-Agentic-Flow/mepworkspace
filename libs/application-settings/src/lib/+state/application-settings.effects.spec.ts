@@ -52,8 +52,8 @@ describe('ApplicationSettings Effects', () => {
   };
 
   const toastServiceStub: ToastService = <any> {
-    info(): any {},
-    error(): any {}
+    error(): any {},
+    success(): any {}
   };
 
   const transLocoServiceStub: TranslocoService = <any> {
@@ -183,7 +183,7 @@ describe('ApplicationSettings Effects', () => {
       const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
 
       const toastService = TestBed.get(ToastService);
-      const toastServiceSpy = spyOn(toastService, 'info');
+      const toastServiceSpy = spyOn(toastService, 'success');
 
       const resultActions = [];
       subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
