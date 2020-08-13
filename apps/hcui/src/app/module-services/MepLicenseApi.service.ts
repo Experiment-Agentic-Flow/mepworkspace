@@ -61,7 +61,7 @@ export class MepLicenseApiService extends MepLicenseApi {
     this.licenseFacade.requestTrial();
   }
 
-  loadAll() {
+  loadCustomerList() {
     this.customerFacade.loadAll();
   }
 

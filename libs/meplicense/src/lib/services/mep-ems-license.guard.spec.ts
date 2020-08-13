@@ -25,7 +25,7 @@ describe('MepEmsLicenseGuard', () => {
   };
 
   const appApi: MepLicenseApi = <any>{
-    loadAll() {},
+    loadCustomerList() {},
     selectCustomer(id: string) {},
     get loaded$() {
       return;

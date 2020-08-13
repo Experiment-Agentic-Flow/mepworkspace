@@ -82,7 +82,7 @@ export class MepcustomerGuard implements CanActivate {
                 return this.isValid();
               }
               else {
-                this.appApi.loadAll();
+                this.appApi.loadCustomerList();
                 return this.waitforCustomersToLoad().pipe(
                   switchMap(() => this.isValid())
                 )
