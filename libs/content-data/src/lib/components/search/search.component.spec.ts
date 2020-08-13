@@ -36,11 +36,11 @@ describe('SearchComponent', () => {
     showDetailsSpinner() {
       return;
     },
-    setIsSearchingStatus() {},
+    setIsSearchingStatus() { },
     showNoItemDetails() {
       return of();
     },
-    resetPageOnSearch() {}
+    resetPageOnSearch() { }
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
@@ -59,14 +59,14 @@ describe('SearchComponent', () => {
     get isSearchingStatus() {
       return of(false);
     },
-    loadAll(contentData) {},
-    selectRowItem(item) {},
-    onAddNewBDItem(item) {},
-    clearContentData() {},
-    clearSelectedId() {},
-    loadDataSourceItems() {},
-    cancelLoadPaging() {},
-    cancelLoadItemDetails() {}
+    loadAll(contentData) { },
+    selectRowItem(item) { },
+    onAddNewBDItem(item) { },
+    clearContentData() { },
+    clearSelectedId() { },
+    loadDataSourceItems() { },
+    cancelLoadPaging() { },
+    cancelLoadItemDetails() { }
   };
 
   const contentDataStateServiceStub = <any>{
@@ -75,7 +75,9 @@ describe('SearchComponent', () => {
     },
     get isEUContent$() {
       return of(true);
-    }
+    },
+    selectedEstimates$: of({ industry: "" })
+
   };
 
   beforeEach(async(() => {
@@ -100,19 +102,12 @@ describe('SearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call contentDataFacade loadAll action', () => {
-    const facade = TestBed.get(ContentDataFacade);
-    const loadAllSpy = spyOn(facade, 'loadAll');
 
-    component.onSearch();
-
-    expect(loadAllSpy).toHaveBeenCalled();
-  });
 
   it('should reset form', () => {
     component.searchForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -181,61 +176,79 @@ describe('SearchComponent', () => {
     expect(noDataGridTextSpy).toHaveBeenCalledWith('');
   });
 
-  it('should call showGridSpinner, setIsSearchingStatus and resetPageOnSearchSpy with true when onSearch is called', () => {
-    const service = TestBed.get(ContentDataService);
-    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
-    const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
-    const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
+  describe('onSearch', () => {
+    it('should call contentDataFacade loadAll action and set catalogBody.industry to the selected Estimates industry', () => {
+      const facade = TestBed.get(ContentDataFacade);
+      const stateService = TestBed.get(StateService);
+      const loadAllSpy = spyOn(facade, 'loadAll');
 
-    component.onSearch();
+      component.searchItem = {
+        manufacturerID: "123445",
+        searchTerm: "test",
+        unitsOriginID: true
+      }
+      stateService.selectedEstimates$ = of({ industry: "estimates industry" })
+      component.onSearch();
 
-    expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
-    expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(true);
-    expect(resetPageOnSearchSpy).toHaveBeenCalledWith(true);
-  });
+      expect(loadAllSpy).toHaveBeenCalledWith({ searchWords: "test", unitsOriginID: 1, manufacturerID: "123445", industry: 'estimates industry' });
+    });
 
-  it('should call showItemDetails, showDetailsSpinner and showNoItemDetails with false when onSearch is called', () => {
-    const service = TestBed.get(ContentDataService);
-    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
-    const showNoItemDetailsSpy = spyOn(service, 'showNoItemDetails');
+    it('should call showGridSpinner, setIsSearchingStatus and resetPageOnSearchSpy with true when onSearch is called', () => {
+      const service = TestBed.get(ContentDataService);
+      const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+      const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+      const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
 
-    component.onSearch();
+      component.onSearch();
 
-    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
-    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
-    expect(showNoItemDetailsSpy).toHaveBeenCalledWith(false);
-  });
+      expect(showGridSpinnerSpy).toHaveBeenCalledWith(true);
+      expect(setIsSearchingStatusSpy).toHaveBeenCalledWith(true);
+      expect(resetPageOnSearchSpy).toHaveBeenCalledWith(true);
+    });
 
-  it('should set the selectedId to null when onSearch() is called', () => {
-    const facade = TestBed.get(ContentDataFacade);
-    const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
+    it('should call showItemDetails, showDetailsSpinner and showNoItemDetails with false when onSearch is called', () => {
+      const service = TestBed.get(ContentDataService);
+      const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+      const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+      const showNoItemDetailsSpy = spyOn(service, 'showNoItemDetails');
 
-    component.onSearch();
+      component.onSearch();
 
-    expect(clearSelectedIdSpy).toHaveBeenCalled();
-  });
+      expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+      expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+      expect(showNoItemDetailsSpy).toHaveBeenCalledWith(false);
+    });
 
-  it('should call cancelLoadPaging, clearContentData, clearSelectedId and cancelLoadItemDetails when onSearch is called', () => {
-    const facade = TestBed.get(ContentDataFacade);
+    it('should set the selectedId to null when onSearch() is called', () => {
+      const facade = TestBed.get(ContentDataFacade);
+      const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
 
-    const clearContentDataSpy = spyOn(facade, 'clearContentData');
-    const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
-    const cancelLoadPagingSpy = spyOn(facade, 'cancelLoadPaging');
-    const cancelLoadItemDetailsSpy = spyOn(facade, 'cancelLoadItemDetails');
+      component.onSearch();
 
-    component.onSearch();
+      expect(clearSelectedIdSpy).toHaveBeenCalled();
+    });
 
-    expect(clearSelectedIdSpy).toHaveBeenCalled();
-    expect(clearContentDataSpy).toHaveBeenCalled();
-    expect(cancelLoadPagingSpy).toHaveBeenCalled();
-    expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
+    it('should call cancelLoadPaging, clearContentData, clearSelectedId and cancelLoadItemDetails when onSearch is called', () => {
+      const facade = TestBed.get(ContentDataFacade);
+
+      const clearContentDataSpy = spyOn(facade, 'clearContentData');
+      const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
+      const cancelLoadPagingSpy = spyOn(facade, 'cancelLoadPaging');
+      const cancelLoadItemDetailsSpy = spyOn(facade, 'cancelLoadItemDetails');
+
+      component.onSearch();
+
+      expect(clearSelectedIdSpy).toHaveBeenCalled();
+      expect(clearContentDataSpy).toHaveBeenCalled();
+      expect(cancelLoadPagingSpy).toHaveBeenCalled();
+      expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
+    });
   });
 
   it('should trigger click on the call btnSearchItemDB', () => {
     let divElement = document.createElement('div');
     document.getElementById = jasmine.createSpy().and.returnValue(divElement);
-    const searcBtnClickSpy = spyOn(document.getElementById("btnSearchItemDB"),'click');
+    const searcBtnClickSpy = spyOn(document.getElementById("btnSearchItemDB"), 'click');
 
     component.triggerClickOnSearchBtn();
 
@@ -260,7 +273,7 @@ describe('SearchComponent', () => {
 
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
-    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() { } } };
     const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
     fixture.detectChanges();
 
@@ -276,7 +289,7 @@ describe('SearchComponent', () => {
 
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
-    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() { } } };
     const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
     fixture.detectChanges();
 
