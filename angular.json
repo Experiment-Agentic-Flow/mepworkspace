@@ -18,7 +18,7 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/hcui",
-            "index": "apps/hcui/src/index.html",
+            "index": "apps/hcui/src/index/index.default.html",
             "main": "apps/hcui/src/main.ts",
             "polyfills": "apps/hcui/src/polyfills.ts",
             "tsConfig": "apps/hcui/tsconfig.app.json",
@@ -51,6 +51,7 @@
                   "with": "apps/hcui/src/environments/environment.dev.ts"
                 }
               ],
+              "index": "apps/hcui/src/index/dev/index.dev.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -68,6 +69,7 @@
                   "with": "apps/hcui/src/environments/environment.stg.ts"
                 }
               ],
+              "index": "apps/hcui/src/index/stg/index.stg.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -81,14 +83,11 @@
             "prod": {
               "fileReplacements": [
                 {
-                  "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.prod.html"
-                },
-                {
                   "replace": "apps/hcui/src/environments/environment.ts",
                   "with": "apps/hcui/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/hcui/src/index/prod/index.prod.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -102,14 +101,11 @@
             "prod-eu": {
               "fileReplacements": [
                 {
-                  "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.prod-eu.html"
-                },
-                {
                   "replace": "apps/hcui/src/environments/environment.ts",
                   "with": "apps/hcui/src/environments/environment.prod-eu.ts"
                 }
               ],
+              "index": "apps/hcui/src/index/prod-eu/index.prod-eu.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
