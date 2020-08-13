@@ -212,8 +212,11 @@
   },
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
+    "takeOffWithDrawings": "Laden sie ihre zeichnungen hoch",    
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien durchsuchen",
+    "takeOffWithoutDrawings": "Ziehen sie ihre dateien heirher",           
+    "continue": "Fortsetzen",    
     "searchByDrawingName": "Suche nach Zeichnungsnamen",
     "uploaded": "Hochgeladen",
     "scheduleItems": "Weiter: Planen von Elementen",
@@ -621,7 +624,9 @@
     "continue": "Fortsetzen",
     "validationMessage": "Sie müssen vor dem Start eine Region auswählen!",
     "cancel": "[Cancel]",
-    "save": "[Save]"
+    "save": "[Save]",
+    "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
+    "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Abnahmeliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
@@ -681,7 +686,10 @@
   "customer": {
     "customerSelected": "Ausgewählter Kunde",
     "changeSelectedCustomer": "Ausgewählten Kunden ändern",
-    "customerRequired": "Kunde ist erforderlich"
+    "customerRequired": "Kunde ist erforderlich",
+    "chooseYourCompany": "Wählen Sie Ihr Unternehmen",
+    "company": "Unternehmen",
+    "continue": "Fortsetzen"
   },
   "calendar": {
     "today": "Heute"
@@ -724,7 +732,9 @@
     "lastName":"Nachname",
     "create":"Erstellen",
     "cancel":"Abbrechen",
-    "discardChanges":"[Wollen Sie die Änderungen wirklich verwerfen?]"
+    "discardChanges":"[Wollen Sie die Änderungen wirklich verwerfen?]",
+    "noContact":"Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche 'Neu erstellen‘ einen Kontakt an.",
+    "backToContacts":"Zurück zu Kontakte"
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",
@@ -732,6 +742,14 @@
     "size": "Größe",
     "finish": "Ausführung",
     "price": "Preis",
+    "pricePer": "Preis Pro"
+  },
+  "luckinsIghProvider": {
+    "catalogueNumber": "Katalognummer",
+    "description": "Bezeichnung",
+    "finish": "Ausführung",
+    "manufacturer": "Hersteller",
+    "price": "Preis (CHF)",
     "pricePer": "Preis Pro"
   }
 }
