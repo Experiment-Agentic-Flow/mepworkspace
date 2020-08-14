@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import {
   AuthActionTypes,
   AuthFacade,
@@ -14,10 +14,7 @@ import {
   CustomerClaimAdded,
   CheckoutLicense,
   GetSession,
-  LicenseCheckedOut,
-  SessionAcquired,
   RequestInitialFeatureFlags,
-  InitialFeatureFlagSuccess,
   LoadFeatureFlagsByGroup,
   RequestTrial
 } from '@hcworkspace/persist';
@@ -111,12 +108,6 @@ export class OrchestrationEffects {
   );
 
   @Effect({ dispatch: false })
-  trialRequestSucess$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.TrialRequestSuccess),
-    tap(() => this.router.navigate(['estimates']))
-  );
-
-  @Effect({ dispatch: false })
   createTrialError$ = this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestError),
     tap(() => {
@@ -163,7 +154,7 @@ export class OrchestrationEffects {
   );
 
   @Effect({ dispatch: false })
-  newTrial$ = this.actions$.pipe(
+  trialRequestSuccess$ = this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestSuccess),
     tap(() => this.router.navigate(['customers']))
   );
@@ -175,27 +166,27 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  clear$ = this.actions$.pipe(
+  clearCompanySettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseCheckedOut),
-    map((action: LicenseCheckedOut) => new ClearCompanySettings())
+    map(() => new ClearCompanySettings())
   );
 
   @Effect()
   checkSessionAcquired$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.ClearCompanySettings),
-    map((action: LicenseCheckedOut) => new GetSession())
+    map(() => new GetSession())
   );
 
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(AuthActionTypes.SessionAcquired),
-    map((action: SessionAcquired) => new RequestInitialFeatureFlags())
+    map(() => new RequestInitialFeatureFlags())
   );
 
   @Effect()
   loadAppSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    map((action: InitialFeatureFlagSuccess) => new LoadCompanySettings())
+    map(() => new LoadCompanySettings())
   );
 
   @Effect({ dispatch: false })
@@ -210,7 +201,7 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
     ),
-    map(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)])
+    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)])
   );
 
   @Effect({ dispatch: false })

@@ -30,7 +30,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { RegionGuardService } from '@hcworkspace/application-settings';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, AccessGuard], //, RegionGuardService?????
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, AccessGuard],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService

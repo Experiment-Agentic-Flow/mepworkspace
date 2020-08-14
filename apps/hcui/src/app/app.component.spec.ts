@@ -88,9 +88,7 @@ describe('AppComponent', () => {
       region$: EMPTY,
       get companySettings$() {
         return of(<any>{ region: null });
-      },
-      saveCompanySettings(companySettings: any){}
-
+      }
     };
     const productSetupStub: ProductSetupService = <any>{
       setFavicon() { },
@@ -147,64 +145,34 @@ describe('AppComponent', () => {
   });
 
   describe('Constructor', () => {
-
-    it('should call saveCompanySettings and set the industry to "Mechanical" if one is not set and the region is already set', () => {
-      // tslint:disable-next-line: no-shadowed-variable
-      const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK', industry: '' }));
-      const saveCompanySettingsSpy = spyOn(applicationSettingsFacade, 'saveCompanySettings');
-      
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-  
-
-      expect(saveCompanySettingsSpy).toHaveBeenCalledWith(<any>{ region: 'UK', industry: 'Mechanical' });
-          
-    });
-
-    it('should not call saveCompanySettings and not set the industry to "Mechanical" if the industry and region have already been set', () => {
-      // tslint:disable-next-line: no-shadowed-variable
-      const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK', industry: 'Electrical' }));
-      const saveCompanySettingsSpy = spyOn(applicationSettingsFacade, 'saveCompanySettings');
-      
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-  
-      expect(saveCompanySettingsSpy).not.toHaveBeenCalled();
-          
-    });
-
     it('should set locale according to the current region', () => {
       const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.region$ = of('US');
-  
+      spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
+
       const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
-  
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
-  
-      expect(localeSpy).toHaveBeenCalledWith('en-US');
+
+      expect(localeSpy).toHaveBeenCalledWith('en-GB');
     });
-  
+
     it('should set locale to en-US when region is undefined', () => {
       const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
       spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: undefined, industry: '' }));
-     
+
       const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
-  
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       expect(localeSpy).toHaveBeenCalledWith('en-US');
     });
-});
+  });
 
 
   it('should set isMenuHidden false when route url is /takeoff', async done => {
@@ -320,17 +288,17 @@ describe('AppComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    let loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
-    let translation: TranslocoService = TestBed.get(TranslocoService);
-    let todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
+    const loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
     todaySpyOn.and.returnValue('today');
 
     subject.loadDxMessages();
-    let result = {};
+    const result = {};
     result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
     expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
 
-    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de');
     subject.loadDxMessages();
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'de': { 'dxCalendar-todayButtonText': 'today' } });
@@ -339,7 +307,4 @@ describe('AppComponent', () => {
     subject.loadDxMessages();
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   })
-
- 
-  
 });
