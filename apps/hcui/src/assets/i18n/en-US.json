@@ -623,7 +623,9 @@
     "continue": "Continue",
     "validationMessage": "You need to select a region before starting!",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "industryResetSuccessfully": "Industry successfully reset",
+    "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
@@ -683,7 +685,10 @@
   "customer": {
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
-    "customerRequired": "Customer is required"
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
   },
   "calendar": {
     "today": "Today"
@@ -713,22 +718,22 @@
     }
   },
   "contacts": {
-    "title":"Contacts",
-    "createNew" :"Create New",
-    "person":"Person",
-    "company":"Company",
-    "name":"Name",
-    "email":"Email",
-    "category":"Category",
-    "details":"Details",
-    "createNewContact":"Create New Contact",
-    "firstName":"First Name",
-    "lastName":"Last Name",
-    "create":"Create",
-    "cancel":"Cancel",
-    "discardChanges":"Are you sure you want to discard the changes?",
-    "noContact":"There are no contacts to display. Create a contact by pressing the 'Create New' button.",
-    "backToContacts":"Back To Contacts"
+    "title": "Contacts",
+    "createNew": "Create New",
+    "person": "Person",
+    "company": "Company",
+    "name": "Name",
+    "email": "Email",
+    "category": "Category",
+    "details": "Details",
+    "createNewContact": "Create New Contact",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "create": "Create",
+    "cancel": "Cancel",
+    "discardChanges": "Are you sure you want to discard the changes?",
+    "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
+    "backToContacts": "Back To Contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
