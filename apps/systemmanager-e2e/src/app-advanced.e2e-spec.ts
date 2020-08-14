@@ -263,7 +263,7 @@ describe('System Manager Advanced', async () => {
     });
   });
 
-  //This test should be checked when date are not longer hard-coded
+  //This test should be checked when data are not longer hard-coded
   it('Test delete when is just one system name and code', async () => {
     const selectSecondSystemType = page.getSystemType(1);
     await browserWaitHelper.verifyElementClickability(selectSecondSystemType);
