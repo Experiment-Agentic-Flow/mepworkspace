@@ -50,6 +50,16 @@ export class BrowserWaitHelper {
     );
   }
 
+  async verifyElementTextToNotBePresent(element: ElementFinder, text: string) {
+    const id = await element.getId();
+    const tagName = await element.getTagName();
+    await browser.wait(
+      this.EC.not(this.EC.textToBePresentInElement(element, text)),
+      this.timeout,
+      `${tagName} with id:${id} contains ${text}`
+    );
+  }
+
   async verifyElementToNotBePresent(element: ElementFinder) {
     await browser.wait(this.EC.stalenessOf(element), this.timeout, `Element is present`);
   }
