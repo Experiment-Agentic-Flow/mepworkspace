@@ -212,11 +212,11 @@
   },
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
-    "takeOffWithDrawings": "Laden sie ihre zeichnungen hoch",    
+    "takeOffWithDrawings": "Laden sie ihre zeichnungen hoch",
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien durchsuchen",
-    "takeOffWithoutDrawings": "Ziehen sie ihre dateien heirher",           
-    "continue": "Fortsetzen",    
+    "takeOffWithoutDrawings": "Ziehen sie ihre dateien heirher",
+    "continue": "Fortsetzen",
     "searchByDrawingName": "Suche nach Zeichnungsnamen",
     "uploaded": "Hochgeladen",
     "scheduleItems": "Weiter: Planen von Elementen",
@@ -467,7 +467,8 @@
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "sizeRequired": "Bitte geben Sie eine Größe ein",
-      "pricePer": "Preis pro"
+      "pricePer": "Preis pro",
+      "hrs": "Std"
     },
     "footer": {
       "takeoffLabor": "Arbeitszeiten",
