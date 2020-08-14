@@ -110,7 +110,7 @@ describe('DataManagerService', () => {
       [mockListPropertiesWithSpacesInProp, 1, emptySet],
       [mockListProperties, 0, expectedDiscipline]
     )
-    .fit('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList) => {
+    .it('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList) => {
       (service as any).systemProperties = systemProperties;
 
       spyOn((service as any).errorHandlerService, 'handleError');
