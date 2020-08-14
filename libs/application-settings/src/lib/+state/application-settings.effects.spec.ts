@@ -52,12 +52,12 @@ describe('ApplicationSettings Effects', () => {
     buildSettings(): any {}
   };
 
-  const toastServiceStub: ToastService = <any> {
+  const toastServiceStub: ToastService = <any>{
     error(): any {},
     success(): any {}
   };
 
-  const transLocoServiceStub: TranslocoService = <any> {
+  const transLocoServiceStub: TranslocoService = <any>{
     translate(): any {}
   };
 
@@ -188,9 +188,9 @@ describe('ApplicationSettings Effects', () => {
         isEditMode: true
       };
 
-      actions$ = of(new AddCompanySettings(settings));
+      actions$ = of(new SaveCompanySettings(settings));
       const companySettingsService = TestBed.get(CompanySettingsService);
-      const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
+      spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
 
       const toastService = TestBed.get(ToastService);
       const toastServiceSpy = spyOn(toastService, 'success');
@@ -201,13 +201,27 @@ describe('ApplicationSettings Effects', () => {
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit a ApplicationSettingsError when an error happens', () => {
+    it('should emit ApplicationSettingsError when an error happens', () => {
       actions$ = hot('a', { a: new SaveCompanySettings(<any>{}) });
 
       const companySettingsService = TestBed.get(CompanySettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
+    });
+
+    it('should emit ApplicationSettingsError and call toast service when setting is in edit mode and an error happens', () => {
+      actions$ = hot('a', { a: new SaveCompanySettings(<any>{ isEditMode: true }) });
+
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const error = 'error!';
+      spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
+
+      const toastService = TestBed.get(ToastService);
+      const toastServiceSpy = spyOn(toastService, 'error');
+
+      expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
+      expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -317,7 +331,7 @@ describe('ApplicationSettings Effects', () => {
 
   describe('updateIndustrySettings$', () => {
     it('should return SaveCompanySettings action with industry default to Mechanical', () => {
-      const settings: CompanySettings = {
+      const settings: CompanySettings = <any>{
         region: 'UK',
         industry: undefined,
         tenant: 'customer accountId',
@@ -329,7 +343,7 @@ describe('ApplicationSettings Effects', () => {
       const resultActions = [];
       subject.updateIndustrySettings$.subscribe(d => resultActions.push(d));
 
-      const expectedSettings: CompanySettings = {
+      const expectedSettings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',

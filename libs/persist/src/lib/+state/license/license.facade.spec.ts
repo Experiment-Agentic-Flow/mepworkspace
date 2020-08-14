@@ -13,7 +13,7 @@ import { licenseQuery } from './license.selectors';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 
-fdescribe('LicenseFacade', () => {
+describe('LicenseFacade', () => {
   let createLicense;
   let store: MockStore<LicensePartialState>;
   const initialState: LicenseState = {
