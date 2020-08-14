@@ -18,7 +18,8 @@ export class RegionSelectionComponent implements OnInit {
     region: null,
     industry: null,
     tenant: null,
-    regionSettings: null
+    regionSettings: null,
+    isEditMode: false
   };
 
   mousedownEvent = new Event("mousedown");
@@ -35,7 +36,7 @@ export class RegionSelectionComponent implements OnInit {
     "SUB-TRIMMET-BR-12M": [ 'UK', 'CH' ],
     "SOF-TRUEST-TRIAL": [ 'US', 'CA' ],
     "SUB-TRUEST-12M": [ 'US', 'CA' ]
-  }
+  };
 
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),
@@ -104,11 +105,11 @@ export class RegionSelectionComponent implements OnInit {
         if(this.companySettingsModel && this.companySettingsModel.region && this.allowedRegions.indexOf(this.companySettingsModel.region) < 0){
           this.allowedRegions.push(this.companySettingsModel.region);
         }
-        
+
         this.regions = Object.entries(this.regionsRecord)
           .filter((key) => { return regionsMatched.indexOf(key[0]) >= 0 })
-          .map(([regionKey, regionValue]) => { 
-            return { region: regionKey, localisedRegion: regionValue }; 
+          .map(([regionKey, regionValue]) => {
+            return { region: regionKey, localisedRegion: regionValue };
           });
       }
       else {
@@ -154,16 +155,8 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionSelectionFormSubmit(e) {
-    /* This is done intentionally. The below condition SHOULD be removed as a part of the HON-4790 (because that issue deals with Edit and Save functionality
-    When this is triggered normally, i.e. when the asked to select for the very first time, this should work as expected.*/
-    /*************************************/
-    if (this.isEditOrReset){
-      console.log('Update triggered..');
-      //Perhaps implement and call an updateCompanySettings() method ?
-      return;
-    }
-    /************************************/
     e.preventDefault();
+    this.companySettingsModel.isEditMode = this.isEditOrReset;
     this.showBusy = true;
     this.appSettingsFacade.buildCompanySettingsByRegion(this.companySettingsModel);
   }

@@ -74,7 +74,7 @@ export class BusyDirective implements OnChanges {
         positionY = '50%';
         break;
       case 'top':
-        positionY = '0';
+        positionY = '0px';
         break;
     }
 

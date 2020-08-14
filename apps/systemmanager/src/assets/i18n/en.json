@@ -8,6 +8,9 @@
   "newSystemNameCode": "New system name & code",
   "editSystemNameCode": "Edit system name & code",
 
+  "noSystemType": "No system type",
+  "noSystemNameCode": "No system name & code",
+
   "deleteWarning": {
     "title": "Delete system name & code?",
     "message": "Are you sure you want to delete '{{ item }}'?"
