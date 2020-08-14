@@ -215,8 +215,8 @@
     "takeOffWithDrawings": "Télécharger vos dessins",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
     "browseFiles": "Parcourer les fichiers",
-    "takeOffWithoutDrawings": "Continuer sans les dessins",    
-    "continue": "Continue",        
+    "takeOffWithoutDrawings": "Continuer sans les dessins",
+    "continue": "Continue",
     "searchByDrawingName": "Chercher par nom de dessin",
     "uploaded": "Téléchargé",
     "scheduleItems": "Suivant : Éléments du schéma",
@@ -467,7 +467,8 @@
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "sizeRequired": "Veuillez entrer une dimension",
-      "pricePer": "Prix par"
+      "pricePer": "Prix par",
+      "hrs": "hrs"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
