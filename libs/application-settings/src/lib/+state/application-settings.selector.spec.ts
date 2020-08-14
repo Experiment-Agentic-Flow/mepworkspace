@@ -12,7 +12,8 @@ describe('ApplicationSettings Selectors', () => {
     regionSettings: <UKSettings>{
       luckinsIdentifier: '1222312313',
       contractManagementEnabled: true
-    }
+    },
+    isEditMode: false
   };
 
   beforeEach(() => {

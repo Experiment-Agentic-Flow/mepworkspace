@@ -3435,6 +3435,37 @@
         }
       }
     },
+    "shared-content-providers-topaz-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/topaz/data-access",
+      "sourceRoot": "libs/shared/content-providers/topaz/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/topaz/data-access/tsconfig.lib.json",
+              "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/topaz/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/topaz/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "teklamep-systemmanager-util": {
       "projectType": "library",
       "root": "libs/teklamep/systemmanager/util",

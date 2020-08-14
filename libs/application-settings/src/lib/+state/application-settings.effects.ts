@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { Observable, throwError } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError } from 'rxjs/operators';
+import { switchMap, map, catchError, tap } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -53,12 +55,20 @@ export class ApplicationSettingsEffects {
   @Effect()
   saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
     run: (action: SaveCompanySettings) => {
-      return this.companySettingsService
-        .saveCompanySettings(action.payload)
-        .pipe(map((companySettings: CompanySettings) => new CompanySettingsSaved(companySettings)));
+      return this.companySettingsService.saveCompanySettings(action.payload).pipe(
+        map((companySettings: CompanySettings) => {
+          if (action.payload.isEditMode) {
+            this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+          }
+          return new CompanySettingsSaved(companySettings);
+        })
+      );
     },
     onError: (action: SaveCompanySettings, error) => {
       console.error('Error', error);
+      if (action.payload.isEditMode) {
+        this.toastService.error(this.translocoService.translate('region.industryResetError'));
+      }
       return new ApplicationSettingsError(error);
     }
   });
@@ -127,6 +137,8 @@ export class ApplicationSettingsEffects {
     private companySettingsService: CompanySettingsService,
     private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
   ) {}
 }

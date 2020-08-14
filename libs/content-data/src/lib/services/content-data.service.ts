@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of, EMPTY, throwError, Subject } from 'rxjs';
+import { Observable, BehaviorSubject, of, EMPTY, throwError, Subject, combineLatest } from 'rxjs';
 import { switchMap, catchError, take, filter, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
@@ -9,6 +9,9 @@ import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { TopazSearchService, TopazFiqlQueryService, FiqlComparison} from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +21,10 @@ export class ContentDataService {
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
     private contentDataStateService: StateService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private topazSearchService: TopazSearchService,
+    private topazFiqlQueryService: TopazFiqlQueryService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -81,12 +87,13 @@ export class ContentDataService {
   }
 
   setItemEntryId(id: string) {
-    this.contentDataStateService.isEUContent$.pipe(
-      take(1)
-    ).subscribe(isEUContent => {
-      if (isEUContent) {
+    combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
+      take(1))
+      .subscribe(([isEUContent, estimate]) => {
+      if (isEUContent || estimate.industry === DiscriminatorIndustry.Electrical) {
         this.tsiItemCodeSource.next(id);
-      } else {
+      } 
+      else {
         this.fittingIdSource.next(id);
       }
     }, catchError(error => this.handleError('setItemEntryId', error)));
@@ -116,13 +123,17 @@ export class ContentDataService {
     this.isPageResetOnSearch.next(status);
   }
 
-  getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
-    return this.contentDataStateService.isEUContent$.pipe(
+  getItemDetails(itemId: string): Observable<any> {
+    return combineLatest([this.contentDataStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
       take(1),
-      switchMap(isEUContent => {
+      switchMap(([isEUContent, estimate]) => {
         if (isEUContent) {
           return this.luckinsSearchService.getItemDetails(itemId);
-        } else {
+        } 
+        else if (estimate.industry === DiscriminatorIndustry.Electrical){
+          return this.topazSearchService.getItemDetails(itemId);
+        }
+        else {
           return EMPTY;
         }
       }),
@@ -149,7 +160,20 @@ export class ContentDataService {
             manufacturerID: searchTerm.manufacturerID,
             productDisciplineID: 2
           };
-          return this.ticksheetService.getContentData(fittingDataFilter);
+
+          if (searchTerm.industry === DiscriminatorIndustry.Electrical){
+            if (fittingDataFilter.searchWords.trim().length > 0){
+              fittingDataFilter.searchWords = this.topazFiqlQueryService.getTopazSearchString(FiqlComparison.textSearchAnd, fittingDataFilter.searchWords);
+              const returnedData =  this.topazSearchService.search(fittingDataFilter);
+              return returnedData;
+            }
+            else{
+              return of([]);
+            }
+          }
+          else{
+            return  this.ticksheetService.getContentData(fittingDataFilter);
+          }
         }
       }),
       catchError(error => this.handleError('get ContentData', error))

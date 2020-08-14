@@ -335,4 +335,22 @@ fdescribe('LicenseFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(NewCustomerSelection));
   });
+
+  it('featureTerms$ should return whether the current user has the TruEst_Terms feature flag', () => {
+    const mockStore = TestBed.get(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === licenseQuery.featureFlagsAcquired) {
+        return of(true);
+      };
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_Terms: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+    const emits = [];
+    facade.featureTerms$.subscribe(data => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
 });
