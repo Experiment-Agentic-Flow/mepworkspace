@@ -237,4 +237,13 @@ export class EstimatesPage {
     async clickFinalPricingLink(): Promise<void> {
         await this.linkFinalPricing.click();
     }
+
+    async openDuplicateEstimatePopUp(estimateName) {
+        const estimatesPage = new EstimatesPage();
+        const createEstimatePage = new CreateEstimatePopUpPage();
+    
+        await estimatesPage.clickEstimateMenuLink(estimateName);
+        await estimatesPage.getDuplicateEstimateButtonElement(estimateName).click();
+        await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
+    }
 }
