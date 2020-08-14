@@ -1,6 +1,6 @@
 import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing, LaborStarted, LaborStartedError, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved, CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, GeneralExpenseLoaded, GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError, CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
-import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel } from  '../models';
 
 describe('Closeout Reducer', () => {
   let createLabor;
