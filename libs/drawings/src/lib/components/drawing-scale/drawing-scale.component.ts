@@ -25,7 +25,18 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./drawing-scale.component.scss']
 })
 export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() activeDrawing: any;
+  private _activeDrawing: any;
+    
+  @Input() set activeDrawing(value: any) {
+      this._activeDrawing = value;
+      this.drawingsFacade.loadAllScales();
+  }
+    
+  get activeDrawing(): any {
+      return this._activeDrawing;
+  }
+
+
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
   scales$: Observable<Scale[]>;
@@ -70,7 +81,6 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnInit() {
     this.streamSelectedEstimateMeasurementSystem();
-    this.drawingsFacade.loadAllScales();
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(selectedScale => {
       if (selectedScale) {
