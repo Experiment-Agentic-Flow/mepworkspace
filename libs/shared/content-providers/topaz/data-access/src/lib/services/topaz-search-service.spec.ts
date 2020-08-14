@@ -94,10 +94,8 @@ describe('TopazSearchService', () => {
             expect(searchData).toEqual(<any>[{
                 fittingEntryID: 'TEST_12345',
                 manufacturerName: "Test Manufacturer",
-                manufacturerId: 'MAN_123456',
-                longDescription: undefined,
-                size: 'No Size',
-                catalogueNumber: undefined
+                manufacturerId: 'MAN_123456',                
+                size: 'No Size',                
             }]);
         });
 
@@ -137,10 +135,8 @@ describe('TopazSearchService', () => {
             expect(searchData.length).toBe(1);
             expect(searchData).toEqual(<any>[{
                 fittingEntryID: 'TEST_12345',
-                manufacturerId: 'MAN_000123456',
-                longDescription: undefined,
-                size: 'No Size',
-                catalogueNumber: undefined
+                manufacturerId: 'MAN_000123456',               
+                size: 'No Size'                
             }]);
         });
     });
@@ -287,10 +283,8 @@ describe('TopazSearchService', () => {
             expect(searchData).toEqual(<any>{
                 fittingEntryID: 'ITEM_123456',
                 manufacturerId: 'MAN_123456',
-                longDescription: undefined,
                 manufacturerName: 'Test Manufacturer',
                 size: 'No Size',
-                catalogueNumber: undefined
             });
 
             expect(testRequest.request.method).toEqual('GET');
@@ -367,6 +361,134 @@ describe('TopazSearchService', () => {
                 catalogueNumber: "123446556"
             });
         });
+
+
+        it('should set longDescription if attributeSet.data.description is a string, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {   
+                                typeName: 'Common.Product',                             
+                                description: "Test description"                                
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData.longDescription).toEqual("Test description");              
+            
+        });
+
+        it('should set longDescription to the master value if attributeSet.data.description is an object, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {   
+                                typeName: 'Common.Product',                             
+                                description: {
+                                    master: "master description",
+                                    en: "en description"
+                                }                                
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData.longDescription).toEqual("master description");              
+            
+        });
+
+        it('should set longDescription to the en value if attributeSet.data.description is an object and master is blank, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {   
+                                typeName: 'Common.Product',                             
+                                description: {
+                                    master: "",
+                                    en: "en description"
+                                }                                
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData.longDescription).toEqual("en description");              
+            
+        });
+
+        it('should set catalogueNumber if attributeSet.data.usaArticleNumber is a string, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {   
+                                typeName: 'Common.Product',                             
+                                usaArticleNumber: "ArticleNumber"                                
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData.catalogueNumber).toEqual("ArticleNumber");              
+            
+        });
+
+        it('should set catalogueNumber to the master value if attributeSet.data.usaArticleNumber is an object, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {   
+                                typeName: 'Common.Product',                             
+                                usaArticleNumber: {
+                                    master: "master ArticleNumber",
+                                    en: "en ArticleNumber"
+                                }                                
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData.catalogueNumber).toEqual("master ArticleNumber");              
+            
+        });
+
+        it('should set catalogueNumber to the en value if attributeSet.data.usaArticleNumber is an object and master is blank, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567', 
+                    attributeSets: [
+                        {
+                            data: {   
+                                typeName: 'Common.Product',                             
+                                usaArticleNumber: {
+                                    master: "",
+                                    en: "en usaArticleNumber"
+                                }                                
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData.catalogueNumber).toEqual("en usaArticleNumber");              
+            
+        });
+
 
         it('should set size to "No Size" if nominalSize is falsy', () => {
             const subject = TestBed.get(TopazSearchService);
