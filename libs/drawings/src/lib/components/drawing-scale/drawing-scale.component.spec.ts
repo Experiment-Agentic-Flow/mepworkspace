@@ -137,6 +137,15 @@ describe('DrawingScaleComponent', () => {
     expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
   })
 
+  it('should call loadAllScales when the activeDrawing property is set', ()=>{
+       
+    const loadAllScalesSpy = spyOn(drawingFacade, 'loadAllScales');      
+
+    component.activeDrawing = {id: "test"}
+   
+    expect(loadAllScalesSpy).toHaveBeenCalled();      
+  })
+
   describe('onUomChanged()', () => {
     it('should set knownLength.uom and call calibrationValuesChanged()', () => {
       component.calibrationStarted = true;
