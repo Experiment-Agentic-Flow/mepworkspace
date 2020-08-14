@@ -146,5 +146,16 @@ describe('ContentSearchFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.searchResultsSelected(['key-1', 'key-2']))
     });
   });
-  
+
+  describe('loadFilterCategories', () => {
+    it('should dispatch an action to load filter categories', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+
+      subject.loadFilterCategories();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.loadFilterCategories());
+    });
+  });
 });
