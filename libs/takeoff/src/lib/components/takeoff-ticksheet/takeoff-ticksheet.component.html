@@ -269,7 +269,7 @@
 
                 <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
                 </dxi-column>
-               
+
                 <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit">
                 </dxi-column>
 
@@ -342,11 +342,11 @@
                 </div>
 
                 <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{ t('grid.labor') }} (Hrs)
+                  {{ t('grid.labor') }} ({{t('grid.hrs')}})
                 </div>
 
                 <div *dxTemplate="let cell of 'laborTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{ t('grid.totalLabor') }} (Hrs)
+                  {{ t('grid.totalLabor') }} ({{t('grid.hrs')}})
                 </div>
 
                 <!-- Cell Templates-->
