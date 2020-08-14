@@ -54,7 +54,7 @@ describe('LuckinsSetupService', () => {
     it('should return the id of the created customer', () => {
       const subject: LuckinsSetupService = TestBed.get(LuckinsSetupService);
       const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
-      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      config.luckinsURIv2 = 'https://dev-luckinsserviceTest';
 
       const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
       luckinsHttpMock.post = jasmine.createSpy('post')

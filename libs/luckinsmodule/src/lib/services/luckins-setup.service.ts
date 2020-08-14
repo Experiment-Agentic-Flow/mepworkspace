@@ -16,7 +16,7 @@ export class LuckinsSetupService {
 
   createCustomer(customerName: string, customerRegion: Region): Observable<string> {
     return this.luckinsHttpClient
-      .post<string>(this.config.luckinsURI + '/luckins/customer', JSON.stringify({ customerName, customerRegion }), { responseType: 'text' as 'json' })
+      .post<string>(this.config.luckinsURIv2 + '/luckins/customer', JSON.stringify({ customerName, customerRegion }), { responseType: 'text' as 'json' })
   }
 
   createContractManagementDb(): Observable<any> {

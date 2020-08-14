@@ -1,5 +1,6 @@
 export abstract class LuckinsConfig {
-  luckinsURI: string
+  luckinsURI: string;
+  luckinsURIv2: string;
   pricingUpdateURI: string;
   contractManagementURI: string;
 }
