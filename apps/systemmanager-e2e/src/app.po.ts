@@ -53,6 +53,12 @@ export class AppPage {
     return this.getSystemNameCodeList().get(selectedNumber);
   }
 
+  getUserEditableProperty(selectedNumber: number, index: number) {
+    return this.getSystemNameCode(selectedNumber)
+      .all(by.className('item-property'))
+      .get(index);
+  }
+
   getCloseButton() {
     return element
       .all(by.className('app-buttons-area'))
@@ -76,11 +82,11 @@ export class AppPage {
     return element(by.className('cancel-button')).element(by.className('btn btn-gray'));
   }
 
-  getDiscardButton() {
+  getConfirmationButtonFromWarning() {
     return element(by.className('confirmation-button'));
   }
 
-  getCancelButtonFromDiscard() {
+  getCancelButtonFromWarning() {
     return element(by.css('hcworkspace-button[label=Cancel]'));
   }
 
