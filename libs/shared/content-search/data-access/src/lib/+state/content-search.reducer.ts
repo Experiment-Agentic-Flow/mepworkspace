@@ -1,4 +1,5 @@
 import * as ContentSearchActions from './content-search.actions';
+import { FilterCategory } from '../models/filter-category';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
@@ -11,6 +12,7 @@ export interface ContentSearchState {
   selectedSearchResultsKeys: string[];
   totalCount: number;
   pageNumber: number;
+  filterCategories: FilterCategory[];
 }
 
 export interface ContentSearchPartialState {
@@ -25,7 +27,8 @@ export const initialState: ContentSearchState = {
   isSearching: false,
   selectedSearchResultsKeys: [],
   totalCount: 0,
-  pageNumber: 1
+  pageNumber: 1,
+  filterCategories: []
 };
 
 export function contentSearchReducer(
@@ -111,6 +114,27 @@ export function contentSearchReducer(
       state = {
         ...state,
         selectedSearchResultsKeys: [...action.payload],
+      };
+      break;
+    }
+
+    case ContentSearchActions.loadFilterCategories.type: {
+      state = {
+        ...state,
+        filterCategories: []
+      };
+      break;
+    }
+    case ContentSearchActions.loadFilterCategoriesSuccess.type: {
+      state = {
+        ...state,
+        filterCategories: [...action.payload]
+      };
+      break;
+    }
+    case ContentSearchActions.loadFilterCategoriesFailed.type: {
+      state = {
+        ...state,
       };
       break;
     }

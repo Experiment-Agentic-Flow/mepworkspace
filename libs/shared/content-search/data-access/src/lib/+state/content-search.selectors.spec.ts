@@ -6,7 +6,7 @@ describe('content search selectors', () => {
     it('should return the search in progress flag ', () => {
       const storeState = {
         contentSearch: {
-         isSearching: true
+          isSearching: true
         }
       };
       const result = contentSearchQuery.getIsSearching(storeState);
@@ -18,7 +18,7 @@ describe('content search selectors', () => {
     it('should return the current search term', () => {
       const storeState = {
         contentSearch: {
-         searchTerm: 'search-term'
+          searchTerm: 'search-term'
         }
       };
       const result = contentSearchQuery.getSearchTerm(storeState);
@@ -30,11 +30,11 @@ describe('content search selectors', () => {
     it('should return a list of search results', () => {
       const storeState = {
         contentSearch: {
-         searchResults: [{ id: 'search-result-1'}, { id: 'search-result-2' }]
+          searchResults: [{ id: 'search-result-1' }, { id: 'search-result-2' }]
         }
       };
       const result = contentSearchQuery.getSearchResults(storeState);
-      expect(result).toEqual([{ id: 'search-result-1'}, { id: 'search-result-2'}]);
+      expect(result).toEqual([{ id: 'search-result-1' }, { id: 'search-result-2' }]);
     })
   });
 
@@ -42,19 +42,19 @@ describe('content search selectors', () => {
     it('should return a list of the selected search results', () => {
       const storeState = {
         contentSearch: {
-         searchResults: [{ id: 'search-result-1'}, { id: 'search-result-2' }, { id: 'search-result-3' }],
-         selectedSearchResultsKeys: ['search-result-2', 'search-result-3']
+          searchResults: [{ id: 'search-result-1' }, { id: 'search-result-2' }, { id: 'search-result-3' }],
+          selectedSearchResultsKeys: ['search-result-2', 'search-result-3']
         }
       };
       const result = contentSearchQuery.getSelectedSearchResults(storeState);
-      expect(result).toEqual([{ id: 'search-result-2'}, { id: 'search-result-3'}]);
+      expect(result).toEqual([{ id: 'search-result-2' }, { id: 'search-result-3' }]);
     })
 
     it('should return an empty list of when there are no selected search results', () => {
       const storeState = {
         contentSearch: {
-         searchResults: [{ id: 'search-result-1'}, { id: 'search-result-2' }, { id: 'search-result-3' }],
-         selectedSearchResultsKeys: []
+          searchResults: [{ id: 'search-result-1' }, { id: 'search-result-2' }, { id: 'search-result-3' }],
+          selectedSearchResultsKeys: []
         }
       };
       const result = contentSearchQuery.getSelectedSearchResults(storeState);
@@ -66,11 +66,11 @@ describe('content search selectors', () => {
     it('should return a list of available content providers', () => {
       const storeState = {
         contentSearch: {
-         contentProviders: [ { id: '1', name: 'provider-1' }, { id: '2', name: 'provider-2'}]
+          contentProviders: [{ id: '1', name: 'provider-1' }, { id: '2', name: 'provider-2' }]
         }
       };
       const result = contentSearchQuery.getContentProviders(storeState);
-      expect(result).toEqual([{ id: '1', name: 'provider-1' }, { id: '2', name: 'provider-2'}]);
+      expect(result).toEqual([{ id: '1', name: 'provider-1' }, { id: '2', name: 'provider-2' }]);
     })
   });
 
@@ -109,4 +109,16 @@ describe('content search selectors', () => {
       expect(result).toEqual(1);
     })
   })
+
+  describe('getFilterCategories', () => {
+    it('should return the list of filter categories', () => {
+      const storeState = {
+        contentSearch: {
+          filterCategories: [{ id: 'cat-1', filterHeading: 'cat-one' }, { id: 'cat-2', filterHeading: 'cat-two' }]
+        }
+      };
+      const result = contentSearchQuery.getFilterCategories(storeState);
+      expect(result).toEqual([{ id: 'cat-1', filterHeading: 'cat-one' }, { id: 'cat-2', filterHeading: 'cat-two' }]);
+    })
+  });
 });

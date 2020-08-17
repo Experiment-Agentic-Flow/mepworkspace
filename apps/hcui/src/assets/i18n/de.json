@@ -467,7 +467,8 @@
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "sizeRequired": "Bitte geben Sie eine Größe ein",
-      "pricePer": "Preis pro"
+      "pricePer": "Preis pro",
+      "hrs": "Std"
     },
     "footer": {
       "takeoffLabor": "Arbeitszeiten",
