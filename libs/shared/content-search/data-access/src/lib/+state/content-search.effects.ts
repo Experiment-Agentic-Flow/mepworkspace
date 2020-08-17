@@ -58,4 +58,24 @@ export class ContentSearchEffects {
       }
     })
   ));
+
+  loadFilterCategories$ = createEffect(() => this.actions$.pipe(
+    ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch),
+    withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
+    switchMap(([action, selectedContent]) => {
+      if (action.type === ContentSearchActions.cancelSearch.type) {
+        return EMPTY;
+      }
+      else {
+        return selectedContent.searchProvider.loadFilterCategories().pipe(
+          map(results => {
+            return ContentSearchActions.loadFilterCategoriesSuccess(<any>results);
+          }),
+          catchError(() => {
+            return of(ContentSearchActions.loadFilterCategoriesFailed());
+          })
+        )
+      }
+    })
+  ));
 }

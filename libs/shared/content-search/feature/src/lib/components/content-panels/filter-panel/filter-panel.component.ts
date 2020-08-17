@@ -1,10 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { Observable } from 'rxjs';
 import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 
 @Component({
@@ -18,9 +17,12 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
+    private contentSearchFacade: ContentSearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
+
+    contentSearchFacade.loadFilterCategories();
   }
 
   get contentComponentKey(): ContentPanelComponentKey {
@@ -42,7 +44,11 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
     this.isAlive = false;
   }
 
-  bindComponentInputs(component: any) { }
+  bindComponentInputs = (component: ISearchFilterPanelComponent) => {
+    this.contentSearchFacade.filterCategories$.pipe(takeWhile(() => this.isAlive)).subscribe(filterCategories => {
+      component.filterCategories = filterCategories;
+    });
+  }
 
   bindComponentOutputs(component: any) { }
 }
