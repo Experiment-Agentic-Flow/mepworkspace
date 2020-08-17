@@ -3,8 +3,6 @@ export * from './lib/publicapi/MepLicenseApi';
 export * from './lib/config/MepLicenseConfig';
 export * from './lib/mep-customer/mep-customer.component';
 export * from './lib/license-errors/license-errors.component';
-export * from './lib/services/mep-ems-license.guard';
-export * from './lib/services/mepcustomer.guard';
 export * from './lib/models/entitlement-model';
 export * from './lib/models/license-model';
 export * from './lib/models/requestTrial-model';
