@@ -1,7 +1,6 @@
 import { browser, ElementFinder, element, by, protractor } from 'protractor'
-import { HomePage } from "../pageObjects/homepage"
+import { Alert } from 'selenium-webdriver';
 
-const homePage = new HomePage();
 
 export class CommonModules {
 
@@ -13,7 +12,7 @@ export class CommonModules {
     //Method to wait for alert message
     waitForAlert(): any {
         const EC = protractor.ExpectedConditions;
-        browser.wait(EC.alertIsPresent(), 2000);
+        browser.wait(EC.alertIsPresent(), 10000);
     }
     //Method to scroll down
     pageScrollBottom(): any {
@@ -45,6 +44,7 @@ export class CommonModules {
                 });
             }
         });
+ 
     }
 
 }
