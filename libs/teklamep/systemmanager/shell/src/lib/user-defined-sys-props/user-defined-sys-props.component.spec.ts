@@ -14,6 +14,7 @@ import { UserDefinedSysPropsComponent } from './user-defined-sys-props.component
 import { SystemManagerShellComponent } from '../system-manager-shell/system-manager-shell.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
+import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 
 const testName = 'test-name';
 const testCode = 'test-code';
@@ -32,7 +33,8 @@ describe('UserDefinedSysPropsComponent UT', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -126,7 +128,8 @@ describe('UserDefinedSysPropsComponent IT', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [

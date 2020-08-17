@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, mergeMap, toArray, tap } from 'rxjs/operators';
 import {
   ContentSearchProvider,
   PagedSearchParams,
-  PagedSearchResults
+  PagedSearchResults,
+  FilterCategory
 } from '@hcworkspace/shared/content-search/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
@@ -40,5 +41,23 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
       toArray(),
       map(results => ({ data: results, totalCount: this.searchResults.length }))
     );
+  };
+
+  loadFilterCategories(): Observable<FilterCategory[]> {
+    const drilldownFilters = [
+      {
+        id: 'manufacturers',
+        filterHeading: 'Manufacturers'
+      },
+      {
+        id: 'ranges',
+        filterHeading: 'Ranges'
+      },
+      {
+        id: 'commodities',
+        filterHeading: 'Commodities'
+      }
+    ];
+    return of(<any>drilldownFilters);
   }
 }

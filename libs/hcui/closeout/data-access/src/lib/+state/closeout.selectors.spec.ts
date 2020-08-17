@@ -1,5 +1,5 @@
 import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel } from  '../models';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -86,7 +86,7 @@ describe('Closeout Selectors', () => {
     expect(result).toEqual(ERROR_MSG);
   });
 
-  // Labor  
+  // Labor
   it("getLoadedLabor() should return the current 'loaded' status", () => {
     const result = closeoutQuery.getLoadedLabor(storeState);
     expect(result).toEqual(true);

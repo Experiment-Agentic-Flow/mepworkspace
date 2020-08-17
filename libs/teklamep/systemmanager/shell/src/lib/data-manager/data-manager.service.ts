@@ -48,7 +48,7 @@ export class DataManagerService {
       const systemPropertiesArray = Object.keys(new SystemProperties());
       this.systemProperties.forEach((element: SystemProperties) => {
         systemPropertiesArray.forEach(prop => {
-          if (!element[prop]) {
+          if (!element[prop] || !element[prop].trim()) {
             throw new Error(this.emptyString);
           }
         });
