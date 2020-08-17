@@ -8,12 +8,11 @@
         class="input-textbox form-control"
         name="systemName"
         [ngModel]="systemName"
-        [ngClass]="{ 'empty-input': !currentSystemName && !inputFieldsDisabled }"
+        [ngClass]="{ 'empty-input': !currentSystemName && !inputFieldsDisabled && inputsBorderEnabeled }"
         type="text"
         id="system-name-input"
         [disabled]="inputFieldsDisabled"
         (ngModelChange)="inputChanged($event, currentSystemCode)"
-        required
         maxlength="100"
       />
     </div>
@@ -23,12 +22,11 @@
         class="input-textbox form-control"
         name="systemCode"
         [ngModel]="systemCode"
-        [ngClass]="{ 'empty-input': !currentSystemCode && !inputFieldsDisabled }"
+        [ngClass]="{ 'empty-input': !currentSystemCode && !inputFieldsDisabled && inputsBorderEnabeled }"
         type="text"
         id="system-code-input"
         [disabled]="inputFieldsDisabled"
         (ngModelChange)="inputChanged(currentSystemName, $event)"
-        required
         maxlength="100"
       />
     </div>

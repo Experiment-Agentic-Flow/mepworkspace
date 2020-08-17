@@ -36,6 +36,7 @@ export class SystemManagerShellComponent implements OnInit {
   userInputFieldsDisabled = true;
   userInputButtonsDisabled = true;
   userInputButtonsVisible = false;
+  userInputBorderEnabeld = true;
   showLoadingScreenOnDisciplineList = false;
 
   constructor(
@@ -113,7 +114,7 @@ export class SystemManagerShellComponent implements OnInit {
       this.setUserInputs(undefined, undefined);
       return;
     }
-    this.setUserInputs(this.systemNameCodeList[index].name, this.systemNameCodeList[index].code, false, true);
+    this.setUserInputs(this.systemNameCodeList[index].name, this.systemNameCodeList[index].code, false, true, true);
     this.setDisabledStateOnDeleteButtons(false, this.systemNameCodeList.length === 1);
     this.userInputTitleText = 'editSystemNameCode';
   }
@@ -156,7 +157,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Method called when New button is pressed.
    */
   newButtonClicked() {
-    this.setUserInputs('', '', false, true);
+    this.setUserInputs('', '', false, true, false);
     this.disableDeleteButtonAndNameCodeList();
     this.resetInputsTitleAndNameCodeIndex('newSystemNameCode');
   }
@@ -230,11 +231,18 @@ export class SystemManagerShellComponent implements OnInit {
    * @param [fieldsDisabled] Specifies if the fields should be disabled. Default true
    * @param [buttonsVisible] Specifies if the user input buttons should be visible. Default false
    */
-  private setUserInputs(systemName: string, systemCode: string, fieldsDisabled = true, buttonsVisible = false) {
+  private setUserInputs(
+    systemName: string,
+    systemCode: string,
+    fieldsDisabled = true,
+    buttonsVisible = false,
+    enabelBorder = true
+  ) {
     this.userInputSystemName = systemName;
     this.userInputSystemCode = systemCode;
     this.userInputFieldsDisabled = fieldsDisabled;
     this.userInputButtonsVisible = buttonsVisible;
+    this.userInputBorderEnabeld = enabelBorder;
   }
 
   /**
