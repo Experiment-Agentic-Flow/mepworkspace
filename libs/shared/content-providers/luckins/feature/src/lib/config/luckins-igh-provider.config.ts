@@ -9,7 +9,7 @@ import { LuckinsIghSearchProvider } from '../adapters/luckins-igh-search-provide
 export class LuckinsIghProviderConfig extends ContentProviderConfig {
   constructor(searchProvider: LuckinsIghSearchProvider, private translocoService: TranslocoService) {
     super();
-    this.providerName = 'LuckinsIgh';
+    this.providerName = 'Luckins Igh';
     this.searchProvider = searchProvider;
 
     this.components = {
