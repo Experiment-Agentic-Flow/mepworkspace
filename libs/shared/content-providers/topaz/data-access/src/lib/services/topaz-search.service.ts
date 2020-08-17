@@ -16,24 +16,24 @@ export class TopazSearchService {
   ) { }
 
   search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
-    return combineLatest([this.getAllManufacturersForElectricalContent(), this.searchHttpRequest(searchTerm)])
+    return combineLatest([this.getAllEntitiesByType("Common.ProductLine"), this.searchHttpRequest(searchTerm)])
       .pipe(
         take(1),
-        map(([manufacturersResults, searchResults]) => {
+        map(([productLines, searchResults]) => {
           let x = 0
           const mappedDataList = [];
-          let manufacturerList = [];
+          let productLinesList = [];
 
-          if (manufacturersResults && manufacturersResults.data) {
-            manufacturerList = manufacturersResults.data;
+          if (productLines && productLines.data) {
+            productLinesList = productLines.data;
           }
 
           searchResults.data.forEach(item => {
             const mappedData = this.mapTopazToSearchResultViewModel(item);
-            const manufacturer = manufacturerList.find(element => element.id === mappedData.manufacturerId)
+            const productLine = productLinesList.find(element => element.id === mappedData.productLineId)
 
-            if (manufacturer && manufacturer.attributeSets && manufacturer.attributeSets[0]) {
-              mappedData.manufacturerName = manufacturer.attributeSets[0].data.name;
+            if (productLine && productLine.attributeSets && productLine.attributeSets[0]) {
+              mappedData.productLine = productLine.attributeSets[0].data.name;
             }
             mappedDataList[x] = mappedData;
             x++;
@@ -56,11 +56,23 @@ export class TopazSearchService {
     return this.httpClient
       .get<any[]>(url)
   }
+
+  getAllEntitiesByType(typeName): Observable<any> {
+    const url = `${this.config.topazURI}/Entities?&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
+
+    return this.httpClient
+      .get<any[]>(url)
+  }
+
   getManufacturerDetails(manufacturerId: string): Observable<any> {
     return this.httpClient
       .get<any>(`${this.config.topazURI}/Entities/${manufacturerId}?backend=${this.config.topazDB}`);
   }
 
+  getEntityDetails(entityId: string): Observable<any> {
+    return this.httpClient
+      .get<any>(`${this.config.topazURI}/Entities/${entityId}?backend=${this.config.topazDB}`);
+  }
 
   getItemDetails(itemId: string): Observable<TopazSearchResultsViewModel> {
 
@@ -70,9 +82,9 @@ export class TopazSearchService {
 
         const mappedData = this.mapTopazToSearchResultViewModel(itemDetails);
 
-        return this.getManufacturerDetails(mappedData.manufacturerId).pipe(
-          map(manufacturerDetails => {
-            mappedData.manufacturerName = manufacturerDetails.attributeSets[0].data.name;
+        return this.getEntityDetails(mappedData.productLineId).pipe(
+          map(productLineDetails => {
+            mappedData.productLine = this.getValueAsTranslatedString(productLineDetails.attributeSets[0].data.name);
             return mappedData;
           }));
       }));
@@ -89,39 +101,28 @@ export class TopazSearchService {
         topazItem.attributeSets.forEach(attributeSet => {
           if (attributeSet.data) {
             if (attributeSet.data.typeName === "Common.Product") {
-              mappedData.manufacturerId = attributeSet.data.manufacturer;
-            
-              //Mappings changed
-              if (attributeSet.data.description){
-                if (typeof attributeSet.data.description === 'string' ){
-                  mappedData.longDescription = attributeSet.data.description
-                }
-                else{
-                  mappedData.longDescription = attributeSet.data.description.master || attributeSet.data.description.en || "";
-                }
-              }
-
-              mappedData.size = attributeSet.data.nominalSize || "No Size";
-
-              //Mappings changed
-              if (attributeSet.data.usaArticleNumber){
-                if (typeof attributeSet.data.usaArticleNumber === 'string' ){
-                  mappedData.catalogueNumber = attributeSet.data.usaArticleNumber;
-                }
-                else{
-                  mappedData.catalogueNumber = attributeSet.data.usaArticleNumber.master || attributeSet.data.usaArticleNumber.en || "";
-                }
-              }
-             
+              mappedData.manufacturerName = this.getValueAsTranslatedString(attributeSet.data.manufacturerName);
+              mappedData.longDescription = this.getValueAsTranslatedString(attributeSet.data.description);
+              mappedData.size = attributeSet.data.name || "No Size";
+              mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
+              mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
+              mappedData.manufacturerName = this.getValueAsTranslatedString(attributeSet.data.manufacturerName);
+              mappedData.itemType = this.getValueAsTranslatedString(attributeSet.data.productClass);
+              mappedData.productLineId = attributeSet.data.productLine;
+              mappedData.measureType = this.getValueAsTranslatedString(attributeSet.data.measureType);   
             }
             
             if (attributeSet.data.typeName === "MEP.Labor.Accubid") {
               mappedData.trimbleLabor = attributeSet.data.accubidLabor;
+              mappedData.laborUnit = attributeSet.data.uom;
+
             }
             
             if (attributeSet.data.typeName === "MEP.Pricing.TradeService") {
-              mappedData.price = attributeSet.data.column3Price;
+              mappedData.usPrice = attributeSet.data.usaColumn3Price;
+              mappedData.canPrice = attributeSet.data.canColumn3Price;
               mappedData.priceUnit = attributeSet.data.unitOfMeasure;
+              mappedData.netPrice = attributeSet.data.usaColumn3Price;
             }
           }
 
@@ -132,6 +133,19 @@ export class TopazSearchService {
     return mappedData;
 
   }
-}
 
+  private getValueAsTranslatedString(value: any): string{
+    if (value){
+      if (typeof value === 'string' ){
+        return value;
+      }
+      else{
+      return value.master || value.en || "";
+      }
+    }
+    return undefined;
+  }
+  
+
+}
 

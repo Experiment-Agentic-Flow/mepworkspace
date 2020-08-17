@@ -21,6 +21,7 @@ export class TakeoffService {
   }
 
   saveTakeoffRecords(takeoff): Observable<TakeoffView> {
+    takeoff.secondaryPayload = encodeURIComponent(takeoff.secondaryPayload);
       return this.httpClient.put<TakeoffView>(this.env.takeoffV2_URI + '/takeoff/records', takeoff);
   }
 
