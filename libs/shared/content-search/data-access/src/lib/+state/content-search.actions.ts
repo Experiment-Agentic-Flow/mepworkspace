@@ -40,6 +40,17 @@ export const searchResultsSelected = createAction(
   (payload: string[]) => ({ payload }),
 );
 
+export const loadFilterCategories = createAction(
+  '[Content Search] LOAD_FILTER_CATEGORIES'
+);
+export const loadFilterCategoriesSuccess = createAction(
+  '[Content Search] LOAD_FILTER_CATEGORIES_SUCCESS',
+  (payload: any[]) => ({ payload }),
+);
+export const loadFilterCategoriesFailed = createAction(
+  '[Content Search] LOAD_FILTER_CATEGORIES_FAILED'
+);
+
 const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
@@ -53,7 +64,11 @@ const contentSearchActions = union({
   selectContentProvider,
   cancelSearch,
 
-  searchResultsSelected
+  searchResultsSelected,
+
+  loadFilterCategories,
+  loadFilterCategoriesSuccess,
+  loadFilterCategoriesFailed
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;

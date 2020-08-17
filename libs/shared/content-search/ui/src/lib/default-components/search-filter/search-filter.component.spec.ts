@@ -1,3 +1,4 @@
+import { Directive, Input } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -8,9 +9,17 @@ describe('SearchFilterComponent', () => {
   let component: SearchFilterComponent;
   let fixture: ComponentFixture<SearchFilterComponent>;
 
+  @Directive({
+    // tslint:disable-next-line:directive-selector
+    selector: 'mep-category-selector'
+  })
+  class CategorySelectorComponentStubDirective {
+    @Input() heading: string
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [SearchFilterComponent],
+      declarations: [SearchFilterComponent, CategorySelectorComponentStubDirective],
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),

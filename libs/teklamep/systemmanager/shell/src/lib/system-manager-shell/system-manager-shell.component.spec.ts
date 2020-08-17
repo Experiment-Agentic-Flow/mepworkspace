@@ -17,6 +17,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
 import { By } from '@angular/platform-browser';
+import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -44,7 +45,8 @@ describe('SystemManagerShellComponent', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -82,13 +84,16 @@ describe('SystemManagerShellComponent', () => {
     expect((component as any).populateLists).toHaveBeenCalledTimes(1);
   });
 
-  it('Populate lists', () => {
-    spyOn((component as any).dataManager, 'getData').and.returnValue(disciplineListMock);
-    (component as any).populateLists();
+  using
+    .cases([disciplineListMock, false], [[], true], [null, true])
+    .it('Populate lists', (disciplineList, showLoadingScreen) => {
+      spyOn((component as any).dataManager, 'getData').and.returnValue(disciplineList);
+      (component as any).populateLists();
 
-    expect((component as any).dataManager.getData).toHaveBeenCalledTimes(1);
-    expect(component.disciplineList).toEqual(disciplineListMock);
-  });
+      expect((component as any).dataManager.getData).toHaveBeenCalledTimes(1);
+      expect(component.disciplineList).toEqual(disciplineList);
+      expect(component.showLoadingScreenOnDisciplineList).toEqual(showLoadingScreen);
+    });
 
   it('onSelectDiscipline - select a discipline', () => {
     const testIndex = 0;
@@ -464,7 +469,8 @@ describe('SystemManagerShellComponent - IT', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
