@@ -1,14 +1,10 @@
-import { browser, ElementFinder, element, by, protractor, ExpectedConditions } from 'apps/hcui-e2e/src/libs/contacts/specs/node_modules/protractor'
+import { browser} from 'protractor'
 import { CommonModules } from "../utils/commonModules"
 import { ContactsPage } from "../pages/contactsPage"
-import {enableProdMode} from 'apps/hcui-e2e/src/libs/contacts/specs/node_modules/@angular/core';
 import { login } from "../../authenticate/utils/login-helper.util";
-import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util'
-import { async } from 'apps/hcui-e2e/src/libs/contacts/specs/node_modules/rxjs/internal/scheduler/async'
 
 const commonModules = new CommonModules();
 const contactsPage = new ContactsPage();
-const params = browser.params;
 
 
 describe('Verify contacts overview page', () => {
