@@ -22,7 +22,7 @@ import {
   CompanySettingsSaved
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, UKSettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, UKSettings, UserData, Customer } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -31,45 +31,59 @@ import { DataPersistence, NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { UserSettingsService } from '../services/user-settings.service';
+import { provideMockStore } from '@ngrx/store/testing';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
   let subject: ApplicationSettingsEffects;
 
-  const companySettingsServiceStub: CompanySettingsService = <any>{
-    getCompanySettings(): any {},
-    saveCompanySettings(): any {},
-    getUserAppData(): any {},
-    saveUserAppData: function() {}
-  };
-
-  const userSettingsServiceStub: UserSettingsService = <any>{
-    getUserAppData(): any {},
-    saveUserAppData: function() {}
-  };
-
-  const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {}
-  };
-
-  const toastServiceStub: ToastService = <any>{
-    error(): any {},
-    success(): any {}
-  };
-
-  const transLocoServiceStub: TranslocoService = <any>{
-    translate(): any {}
-  };
-
-  const logsFacadeStub: LogsFacade = <any>{
-    saveLog(): any {}
-  };
-
-  const router: Router = <any>{
-    navigate() {}
-  };
-
   beforeEach(() => {
+    const companySettingsServiceStub: CompanySettingsService = <any>{
+      getCompanySettings(): any {},
+      saveCompanySettings(): any {},
+      getUserAppData(): any {},
+      saveUserAppData: function() {}
+    };
+
+    const userSettingsServiceStub: UserSettingsService = <any>{
+      getUserAppData(): any {},
+      saveUserAppData: function() {}
+    };
+
+    const regionalSettingsServiceStub: RegionalSettingsService = <any>{
+      buildSettings(): any {}
+    };
+
+    const toastServiceStub: ToastService = <any>{
+      error(): any {},
+      success(): any {}
+    };
+
+    const transLocoServiceStub: TranslocoService = <any>{
+      translate(): any {}
+    };
+
+    const logsFacadeStub: LogsFacade = <any>{
+      saveLog(): any {}
+    };
+
+    const router: Router = <any>{
+      navigate() {}
+    };
+
+    const initialState = <any>{
+      customer: <any>{
+        customer: <Customer>{
+          accountId: '1234',
+          accountName: 'customerName',
+          expiration: undefined,
+          licenseState: 1,
+          sku: 'sku',
+          uuid: '1234uuid'
+        }
+      }
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
@@ -82,7 +96,8 @@ describe('ApplicationSettings Effects', () => {
         { provide: TranslocoService, useFactory: () => transLocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
+        provideMockStore({ initialState })
       ]
     });
 
