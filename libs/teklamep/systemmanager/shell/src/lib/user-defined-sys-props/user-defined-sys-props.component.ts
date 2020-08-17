@@ -15,6 +15,7 @@ export class UserDefinedSysPropsComponent implements OnInit {
   @Input() buttonsRemoved = true;
   @Input() inputFieldsDisabled = false;
   @Input() deleteButtonDisabled = true;
+  @Input() inputsBorderEnabeled = true;
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
@@ -73,6 +74,7 @@ export class UserDefinedSysPropsComponent implements OnInit {
   inputChanged(name: any, code: any) {
     this.currentSystemName = name;
     this.currentSystemCode = code;
+    this.inputsBorderEnabeled = true;
 
     if (
       this.currentSystemName &&
