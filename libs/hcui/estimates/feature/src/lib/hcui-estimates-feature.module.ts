@@ -27,7 +27,6 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { RegionGuardService } from '@hcworkspace/application-settings';
 
 export const estimatesRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, AccessGuard],
