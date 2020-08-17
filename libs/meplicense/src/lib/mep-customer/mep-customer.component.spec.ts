@@ -134,7 +134,7 @@ describe('MepCustomerComponent', () => {
     expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
   });
 
-  it('should call newCustomerSelection when there is no current selected customer', () => {
+  it('should call newCustomerSelection and start busy indicator when there is no current selected customer', () => {
     const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
     mepLicenseApi.selectedCustomer$ = of(null);
     const newCustomerSelectionSpy = spyOn(mepLicenseApi, 'newCustomerSelection');
@@ -148,6 +148,7 @@ describe('MepCustomerComponent', () => {
     component.onCompanySelectionFormSubmit(<any>{});
 
     expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
+    expect(component.showBusy).toEqual(true);
   });
 
   it('should stop subscriptions after the component is destroyed', () => {

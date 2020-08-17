@@ -14,7 +14,9 @@ import {
   CustomerLoaded,
   CustomerSelected,
   NoCustomerAvailable,
-  CustomerLoadError
+  CustomerLoadError,
+  AutoSelectCustomer,
+  ShowCustomerSelection
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
@@ -64,24 +66,6 @@ describe('CustomerEffects', () => {
     expect(customerEffects.loadCustomer$).toBeObservable(hot('a', { a: new CustomerLoaded([customer]) }));
   });
 
-  it('should return NoCustomerAvailable on LoadCustomer when the service returns null', () => {
-    const restLicenseServiceStub = TestBed.get(RestLicenseService);
-    spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(of(null));
-
-    actions$ = hot('a', { a: new LoadCustomer() });
-
-    expect(customerEffects.loadCustomer$).toBeObservable(hot('a', { a: new NoCustomerAvailable() }));
-  });
-
-  it('should return NoCustomerAvailable on LoadCustomer when the service returns an empty list', () => {
-    const restLicenseServiceStub = TestBed.get(RestLicenseService);
-    spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(of([]));
-
-    actions$ = hot('a', { a: new LoadCustomer() });
-
-    expect(customerEffects.loadCustomer$).toBeObservable(hot('a', { a: new NoCustomerAvailable() }));
-  });
-
   it('should return CustomerLoadError when an error occurs', () => {
     const restLicenseServiceStub = TestBed.get(RestLicenseService);
     const error = 'error!';
@@ -110,8 +94,50 @@ describe('CustomerEffects', () => {
     const error = 'error!';
     spyOn(restLicenseServiceStub, 'addCustomerClaim').and.returnValue(cold('#', {}, error));
 
-    actions$ = hot('a', { a: new CustomerSelected(<any>{accountId: '123', sku: 'sku'}) });
+    actions$ = hot('a', { a: new CustomerSelected(<any>{ accountId: '123', sku: 'sku' }) });
 
     expect(customerEffects.customerSelected$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
+  });
+
+  it('should return NoCustomerAvailable on CustomerLoaded when the payload is null', () => {
+    actions$ = hot('a', { a: new CustomerLoaded(null) });
+
+    expect(customerEffects.selectCustomer$).toBeObservable(hot('a', { a: new NoCustomerAvailable() }));
+  });
+
+  it('should return NoCustomerAvailable on CustomerLoaded when the payload is an empty list', () => {
+    actions$ = hot('a', { a: new CustomerLoaded([]) });
+
+    expect(customerEffects.selectCustomer$).toBeObservable(hot('a', { a: new NoCustomerAvailable() }));
+  });
+
+  it('should return AutoSelectCustomer on CustomerLoaded when the payload is a list with one customer', () => {
+    const customer: Customer = <any>{
+      accountId: '123',
+      accountName: 'foo',
+      sku: 'sku',
+      uuid: 'uuid'
+    };
+    actions$ = hot('a', { a: new CustomerLoaded([customer]) });
+
+    expect(customerEffects.selectCustomer$).toBeObservable(hot('a', { a: new AutoSelectCustomer(customer) }));
+  });
+
+  it('should return ShowCustomerSelection on CustomerLoaded when the payload is a list with multiple customers', () => {
+    actions$ = hot('a', { a: new CustomerLoaded([<any>{ accountId: '123' }, <any>{ accountId: '321' }]) });
+
+    expect(customerEffects.selectCustomer$).toBeObservable(hot('a', { a: new ShowCustomerSelection() }));
+  });
+
+  it('should return CustomerSelected on AutoSelectCustomer', () => {
+    const customer: Customer = <any>{
+      accountId: '123',
+      accountName: 'foo',
+      sku: 'sku',
+      uuid: 'uuid'
+    };
+    actions$ = hot('a', { a: new AutoSelectCustomer(customer) });
+
+    expect(customerEffects.autoSelectCustomer$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
   });
 });

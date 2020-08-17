@@ -3,7 +3,13 @@ import { of, EMPTY } from 'rxjs';
 
 import { CustomerFacade } from './customer.facade';
 
-import { LoadCustomer, SaveCustomer, CustomerSelected, SelectCurrentCustomer, CustomerSelectedError } from './customer.actions';
+import {
+  LoadCustomer,
+  SaveCustomer,
+  CustomerSelected,
+  SelectCurrentCustomer,
+  CustomerSelectedError
+} from './customer.actions';
 import { CustomerPartialState } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
 import { CustomerState, Customer } from '@hcworkspace/data-models/estimate-models';
@@ -25,7 +31,8 @@ describe('CustomerFacade', () => {
     loaded: false,
     deletedUserIndex: -1,
     selectedId: null,
-    customer: null
+    customer: null,
+    showCustomerSelection: false
   };
 
   let store: MockStore<CustomerPartialState>;
@@ -110,7 +117,7 @@ describe('CustomerFacade', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     facade = new CustomerFacade(store);
-    facade.saveCustomer(createCustomer, "12")
+    facade.saveCustomer(createCustomer, '12');
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(jasmine.any(SaveCustomer));
@@ -146,4 +153,23 @@ describe('CustomerFacade', () => {
     expect(action).toEqual(jasmine.any(CustomerSelectedError));
   });
 
+  it('showCustomerSelection$ should return the value for showCustomerSelection provided by selector from store', () => {
+    const showCustomerSelection = true;
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === customerQuery.getShowCustomerSelection) {
+        return of(showCustomerSelection);
+      }
+      return EMPTY;
+    });
+
+    facade = new CustomerFacade(store);
+
+    const emits = [];
+    facade.showCustomerSelection$.subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(showCustomerSelection);
+  });
 });

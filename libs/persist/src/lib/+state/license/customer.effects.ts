@@ -8,11 +8,13 @@ import {
   CustomerLoadError,
   CustomerActionTypes,
   CustomerSelected,
-  NoCustomerAvailable
+  NoCustomerAvailable,
+  AutoSelectCustomer,
+  ShowCustomerSelection
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
-import { CustomerState } from '@hcworkspace/data-models/estimate-models';
+import { CustomerState, Customer } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -22,9 +24,6 @@ export class CustomerEffects {
     run: (action: LoadCustomer) => {
       return this.restlicenseService.getCustomers().pipe(
         map(data => {
-          if (data == null || data.length === 0) {
-            return new NoCustomerAvailable();
-          }
           return new CustomerLoaded(data);
         })
       );
@@ -44,9 +43,31 @@ export class CustomerEffects {
         map(() => {
           return new CustomerClaimAdded(payload.sku);
         }),
-        catchError(error => of(new CustomerLoadError(error)) )
+        catchError(error => of(new CustomerLoadError(error)))
       )
     )
+  );
+
+  @Effect()
+  selectCustomer$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.CustomerLoaded),
+    map((action: CustomerLoaded) => {
+      const customerList: Customer[] = action.payload;
+      if (customerList == null || customerList.length === 0) {
+        return new NoCustomerAvailable();
+      } else if (customerList.length === 1) {
+        return new AutoSelectCustomer(customerList[0]);
+      }
+      return new ShowCustomerSelection();
+    })
+  );
+
+  @Effect()
+  autoSelectCustomer$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.AutoSelectCustomer),
+    map((action: AutoSelectCustomer) => {
+      return new CustomerSelected(action.payload);
+    })
   );
 
   constructor(

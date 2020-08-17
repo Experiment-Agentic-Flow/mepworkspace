@@ -100,9 +100,9 @@ export class LicenseEffects {
   requestTrial$ = this.actions$.pipe(
     ofType(LicenseActionTypes.RequestTrial),
     map((action: RequestTrial) => action),
-    switchMap(action =>
+    switchMap(() =>
       this.restlicenseService.requestTrial().pipe(
-        mergeMap(_ => [new RemoveCustomerClaim(), new TrialRequestSuccess()]),
+        map(() => new TrialRequestSuccess()),
         catchError(error => of(new TrialRequestError(error)))
       )
     )

@@ -23,6 +23,7 @@ export class MepLicenseApiService extends MepLicenseApi {
   trialExpired$: Observable<boolean>;
   licenseLoaded$: Observable<boolean>;
   validRegion$: Observable<boolean>;
+  showCustomerSelection$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -47,6 +48,7 @@ export class MepLicenseApiService extends MepLicenseApi {
     this.trialExpired$ = licenseFacade.trialExpired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
     this.validRegion$ = appSettingsFacade.validRegion$;
+    this.showCustomerSelection$ = customerFacade.showCustomerSelection$;
   }
 
   selectCustomer(customer: Customer) {

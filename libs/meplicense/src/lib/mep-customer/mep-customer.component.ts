@@ -66,6 +66,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
     if (this.previousCustomer != null && this.previousCustomer.accountId === this.selectedCustomer.accountId) {
       this.mepLicenseApi.sameCustomerSelection();
     } else {
+      this.showBusy = true;
       this.mepLicenseApi.newCustomerSelection(this.selectedCustomer);
     }
   }
