@@ -4,8 +4,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { Observable, throwError } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, tap } from 'rxjs/operators';
+import { CompanySettings, CustomerState } from '@hcworkspace/data-models/estimate-models';
+import { switchMap, map, catchError } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -34,7 +34,9 @@ export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadCompanySettings, {
     run: (_action: LoadCompanySettings, state: any) => {
-      const customerId = state.customer.customer.accountId; //REMOVE: use claim in service
+      //the account Id should be get directly in service using customer claim
+      const customerState: CustomerState = state.customer;
+      const customerId = customerState.customer.accountId;
       return this.companySettingsService.getCompanySettings(customerId).pipe(
         map(settings => {
           if (settings.region == null) {
