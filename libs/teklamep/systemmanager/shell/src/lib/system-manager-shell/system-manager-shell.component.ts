@@ -36,6 +36,7 @@ export class SystemManagerShellComponent implements OnInit {
   userInputFieldsDisabled = true;
   userInputButtonsDisabled = true;
   userInputButtonsVisible = false;
+  showLoadingScreenOnDisciplineList = false;
 
   constructor(
     private dataManager: DataManagerService,
@@ -55,6 +56,7 @@ export class SystemManagerShellComponent implements OnInit {
    */
   private populateLists() {
     this.disciplineList = this.dataManager.getData();
+    this.showLoadingScreenOnDisciplineList = !this.disciplineList || this.disciplineList.length === 0 ? true : false;
   }
 
   /**
