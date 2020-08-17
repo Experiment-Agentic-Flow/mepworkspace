@@ -16,5 +16,5 @@ export interface CustomerState {
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
   customer: Customer;
-
+  showCustomerSelection: boolean;
 }

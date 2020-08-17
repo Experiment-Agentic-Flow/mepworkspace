@@ -18,6 +18,7 @@ export abstract class  MepLicenseApi {
   abstract customerClaimAcquired$: Observable<boolean>;
   abstract trialExpired$: Observable<boolean>;
   abstract validRegion$: Observable<boolean>;
+  abstract showCustomerSelection$: Observable<boolean>;
   abstract selectCustomer(customer: Customer);
   abstract selectCurrentCustomer(customer: Customer);
   abstract requestTrial();

@@ -1,4 +1,4 @@
-import { CustomerLoaded } from './customer.actions';
+import { CustomerLoaded, LoadCustomer, ShowCustomerSelection } from './customer.actions';
 import { initialStateCust, customerReducer } from './customer.reducer';
 import { Customer, CustomerState } from '@hcworkspace/data-models/estimate-models';
 
@@ -37,5 +37,27 @@ describe('Customer Reducer', () => {
 
       expect(result).toBe(initialStateCust);
     });
+  });
+
+  it('should set showCustomerSelection to false on LoadCustomer action', () => {
+    const action = new LoadCustomer();
+    const currentState = <any>{
+      showCustomerSelectio: true
+    };
+
+    const result: CustomerState = customerReducer(currentState, action);
+
+    expect(result.showCustomerSelection).toEqual(false);
+  });
+
+  it('should set showCustomerSelection to true on ShowCustomerSelection action', () => {
+    const action = new ShowCustomerSelection();
+    const currentState = <any>{
+      showCustomerSelectio: false
+    };
+
+    const result: CustomerState = customerReducer(currentState, action);
+
+    expect(result.showCustomerSelection).toEqual(true);
   });
 });

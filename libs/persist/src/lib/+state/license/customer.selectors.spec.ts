@@ -1,4 +1,4 @@
-import { Customer , UKSettings} from '@hcworkspace/data-models/estimate-models';
+import { Customer, UKSettings } from '@hcworkspace/data-models/estimate-models';
 import { customerQuery } from './customer.selectors';
 
 describe('Customer Selectors', () => {
@@ -9,7 +9,6 @@ describe('Customer Selectors', () => {
   let storeStateNotLoaded;
 
   beforeEach(() => {
-
     const createCustomer = (accountId: string, accountName = ''): Customer => ({
       accountId,
       accountName: accountName || `name-${accountId}`,
@@ -21,24 +20,17 @@ describe('Customer Selectors', () => {
 
     storeState = {
       customer: {
-        list: [
-          createCustomer('123', 'foo'),
-          createCustomer('456', 'bar'),
-          createCustomer('879', 'foobar')
-        ],
+        list: [createCustomer('123', 'foo'), createCustomer('456', 'bar'), createCustomer('879', 'foobar')],
         selectedId: '456',
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        showCustomerSelection: false
       }
     };
 
     storeStateNotLoaded = {
       customer: {
-        list: [
-          createCustomer('123', 'foo'),
-          createCustomer('456', 'bar'),
-          createCustomer('879', 'foobar')
-        ],
+        list: [createCustomer('123', 'foo'), createCustomer('456', 'bar'), createCustomer('879', 'foobar')],
         selectedId: false,
         error: ERROR_MSG,
         loaded: false
@@ -79,6 +71,13 @@ describe('Customer Selectors', () => {
 
       expect(result).not.toBeNull();
       expect(result).toBe('SUB-TRUEST-12M');
+    });
+
+    it('getShowCustomerSelection() should return the showCustomerSelection value from the customer state', () => {
+      const result = customerQuery.getShowCustomerSelection(storeState);
+
+      expect(result).not.toBeNull();
+      expect(result).toBe(storeState.customer.showCustomerSelection);
     });
   });
 });

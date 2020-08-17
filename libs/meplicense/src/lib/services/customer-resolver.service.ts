@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { filter, take, switchMap, withLatestFrom } from 'rxjs/operators';
+import { filter, take, switchMap } from 'rxjs/operators';
 import { MepLicenseApi } from '../publicapi/MepLicenseApi';
 
 @Injectable({
@@ -12,16 +12,10 @@ export class CustomerResolverService implements Resolve<boolean> {
 
   resolve(): boolean | Observable<boolean> | Promise<boolean> {
     this.mepLicenseApi.loadCustomerList();
-    return this.mepLicenseApi.loaded$.pipe(
-      filter(isCustomerListLoaded => isCustomerListLoaded === true),
-      withLatestFrom(this.mepLicenseApi.customerCount$, this.mepLicenseApi.allCustomer$),
+    return this.mepLicenseApi.showCustomerSelection$.pipe(
+      filter(showCustomerSelection$ => showCustomerSelection$ === true),
       take(1),
-      switchMap(([isCustomerListLoaded, customerListLength, customerList]) => {
-        if (customerListLength === 1) {
-          this.mepLicenseApi.selectCustomer(customerList[0]);
-        }
-        return of(isCustomerListLoaded);
-      })
+      switchMap(showCustomerSelection$ => of(showCustomerSelection$))
     );
   }
 }

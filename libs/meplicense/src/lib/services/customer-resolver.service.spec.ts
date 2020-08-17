@@ -8,14 +8,7 @@ describe('CustomerResolverService', () => {
   beforeEach(() => {
     const mepLicenseApiStub: MepLicenseApi = <any>{
       loadCustomerList() {},
-      selectCustomer() {},
-      get loaded$() {
-        return EMPTY;
-      },
-      get customerCount$() {
-        return EMPTY;
-      },
-      get allCustomer$() {
+      get showCustomerSelection$() {
         return EMPTY;
       }
     };
@@ -40,46 +33,14 @@ describe('CustomerResolverService', () => {
     expect(spyOnLoadCustomerList).toHaveBeenCalledTimes(1);
   });
 
-  it('should call selectCustomer and emit true when there is only one customer in the customer list', () => {
+  it('should emit true when the customer list is loaded and has more than one customer', () => {
     const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
-    spyOnProperty(mepLicenseApi, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(mepLicenseApi, 'customerCount$').and.returnValue(of(1));
-    const customer = <any>{
-      accountId: '1234'
-    };
-    spyOnProperty(mepLicenseApi, 'allCustomer$').and.returnValue(of([customer]));
-    const spyOnSelectCustomer = spyOn(mepLicenseApi, 'selectCustomer');
+    spyOnProperty(mepLicenseApi, 'showCustomerSelection$').and.returnValue(of(true));
 
     const service: CustomerResolverService = TestBed.get(CustomerResolverService);
     const emits = [];
     (service.resolve() as Observable<boolean>).subscribe(result => emits.push(result));
 
-    expect(spyOnSelectCustomer).toHaveBeenCalledWith(customer);
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should emit true and not call selectCustomer when the customer list is loaded and has more than one customer', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
-    spyOnProperty(mepLicenseApi, 'loaded$').and.returnValue(of(true));
-    spyOnProperty(mepLicenseApi, 'customerCount$').and.returnValue(of(2));
-    spyOnProperty(mepLicenseApi, 'allCustomer$').and.returnValue(
-      of([
-        <any>{
-          accountId: '1234'
-        },
-        <any>{
-          accountId: '4321'
-        }
-      ])
-    );
-    const spyOnSelectCustomer = spyOn(mepLicenseApi, 'selectCustomer');
-
-    const service: CustomerResolverService = TestBed.get(CustomerResolverService);
-    const emits = [];
-    (service.resolve() as Observable<boolean>).subscribe(result => emits.push(result));
-
-    expect(spyOnSelectCustomer).not.toHaveBeenCalled();
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(true);
   });

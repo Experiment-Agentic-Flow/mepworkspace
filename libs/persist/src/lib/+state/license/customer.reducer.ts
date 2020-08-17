@@ -7,13 +7,13 @@ export const initialStateCust: CustomerState = {
   loaded: false,
   deletedUserIndex: -1,
   selectedId: null,
-  customer: null
+  customer: null,
+  showCustomerSelection: false
 };
 
 export interface CustomerPartialState {
   readonly [CUSTOMER_FEATURE_KEY]: CustomerState;
 }
-
 
 export function customerReducer(
   state: CustomerState = initialStateCust,
@@ -66,6 +66,22 @@ export function customerReducer(
 
     case AuthActionTypes.SetToken: {
       state = initialStateCust;
+      break;
+    }
+
+    case CustomerActionTypes.LoadCustomer: {
+      state = {
+        ...state,
+        showCustomerSelection: false
+      };
+      break;
+    }
+
+    case CustomerActionTypes.ShowCustomerSelection: {
+      state = {
+        ...state,
+        showCustomerSelection: true
+      };
       break;
     }
   }
