@@ -14,6 +14,7 @@
         [disabled]="inputFieldsDisabled"
         (ngModelChange)="inputChanged($event, currentSystemCode)"
         required
+        maxlength="100"
       />
     </div>
     <div class="form-group">
@@ -28,6 +29,7 @@
         [disabled]="inputFieldsDisabled"
         (ngModelChange)="inputChanged(currentSystemName, $event)"
         required
+        maxlength="100"
       />
     </div>
     <div *ngIf="buttonsRemoved">
