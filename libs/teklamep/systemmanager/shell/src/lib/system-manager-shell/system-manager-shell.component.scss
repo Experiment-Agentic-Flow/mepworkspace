@@ -19,6 +19,15 @@
     'app-buttons . . .';
   .discipline-list-area {
     grid-area: discipline-list;
+
+    .show-loading-tree {
+      position: absolute;
+      z-index: 1;
+      width: 110px;
+      padding: 0%;
+      top: 37px;
+      left: 25px;
+    }
   }
   .system-type-list-area {
     grid-area: system-type-list;

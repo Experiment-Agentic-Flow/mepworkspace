@@ -8,6 +8,8 @@
         [selectedIndex]="selectedDisciplineIndex"
         (selectedIndexChange)="onSelectDiscipline($event)"
       ></hcworkspace-single-option-list>
+      <hcworkspace-list-loading-screen *ngIf="showLoadingScreenOnDisciplineList" class="show-loading-tree">
+      </hcworkspace-list-loading-screen>
     </div>
     <div class="system-type-list-area">
       <hcworkspace-single-option-list
