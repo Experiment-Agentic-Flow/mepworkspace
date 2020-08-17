@@ -16,12 +16,12 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 })
 export class CreateCustomItemService {
 
-  constructor(private takeoffStateService: StateService, 
-    public picklistFacade: PicklistsFacade, 
+  constructor(private takeoffStateService: StateService,
+    public picklistFacade: PicklistsFacade,
     private luckinsSearchService: LuckinsSearchService,
     private estimatesFacade: EstimatesFacade,
     private topazSearchService: TopazSearchService
-    ) {
+  ) {
 
   }
 
@@ -29,15 +29,15 @@ export class CreateCustomItemService {
     combineLatest([this.takeoffStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
       take(1))
       .subscribe(([isEUContent, selectedEstimate]) => {
-        if(isEUContent) {
+        if (isEUContent) {
           this.createLuckinsCustomItem(itemId);
         }
         else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-          if (itemId){
+          if (itemId) {
             this.createTopazCustomItem(itemId);
           }
         }
-        else{
+        else {
           this.createBuildingDataCustomItem(itemId);
         }
       });
@@ -84,17 +84,23 @@ export class CreateCustomItemService {
           size: topazFitting.size,
           shortDescription: topazFitting.priceUnit || undefined,
           laborHours: topazFitting.trimbleLabor,
-          unitPrice: topazFitting.price,
+          unitPrice: topazFitting.usPrice,
           fittingEntryId: id,
           luckinsManufacturerName: topazFitting.manufacturerName,
-          catalogueNumber: topazFitting.catalogueNumber
+          catalogueNumber: topazFitting.usCatalogueNumber
         };
         return item;
 
       })
     )
-    .subscribe(item => {
-      this.picklistFacade.createNewJobItem(item);
-    });
+      .subscribe(item => {
+        //uriEncode size
+        item.size = encodeURIComponent(item.size);
+        this.picklistFacade.createNewJobItem(item);
+      });
+  }
+
+  regExpEscape(literal_string) {
+    return literal_string.replace(/[-[\]{}()*+!<=:?.\/\\^$|#\s,]/g, '\\$&');
   }
 }
