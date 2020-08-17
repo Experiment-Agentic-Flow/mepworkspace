@@ -1,107 +1,80 @@
-import { browser, ElementFinder, element, by, protractor } from 'protractor'
-import { LoginPage } from "../pageObjects/loginpage"
-import { HomePage } from "../pageObjects/homepage"
-import { SignoutPage } from "../pageObjects/signoutPage"
-import { CommonModules } from "../pageModules/commonModules"
-import { ContactsPage } from "../pageObjects/contactsPage"
-import { ContactsData } from "../testData/contactsData.json"
-import { async } from '@angular/core/testing'
+import { browser, ElementFinder, element, by, protractor, ExpectedConditions } from 'protractor'
+import { CommonModules } from "../utils/commonModules"
+import { ContactsPage } from "../pages/contactsPage"
+import {enableProdMode} from '@angular/core';
 import { login } from "../../authenticate/utils/login-helper.util";
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util'
+import { async } from 'rxjs/internal/scheduler/async'
 
-const loginPage = new LoginPage();
-const signoutPage = new SignoutPage();
-const homePage = new HomePage();
 const commonModules = new CommonModules();
 const contactsPage = new ContactsPage();
-const contactsData = ContactsData;
 const params = browser.params;
 
-describe('Verify add contacts screen UI and functionality', () => {
+
+describe('Verify contacts overview page', () => {
     fit('Login in to Contract Management', async() => {
         await login();
-    //    commonModules.waitForElement(homePage.icSettings);
-    //    expect(homePage.icSettings.isDisplayed()).toBeTruthy();
-    return await this.element(homePage.optCreateEstimate.getText()).toEqual('Create Estimate');
-    //    commonModules.waitForElement(homePage.optCreateEstimate);
-    //    expect(homePage.optCreateEstimate.getText()).toEqual('Create Estimate');
     });
-    it('Verify navigation to contacts screen', async() => {
-    //    expect(homePage.tosTitle.isDisplayed()).toBeTruthy();
-        homePage.clickAccept();
-        browser.sleep(2000);
-        expect(homePage.icSettings.isDisplayed()).toBeTruthy();
-       // await browser.get(browser.baseUrl + '/estimates');
-       // browser.get('http://localhost:4200/estimates');
-        commonModules.waitForElement(homePage.optCreateEstimate);
-       // browser.get('http://localhost:4200/contacts');
-       await browser.get(browser.baseUrl + '/contacts');
-        expect(contactsPage.waitForTitleEnglish.isDisplayed()).toBeTruthy();
+    fit('Verify navigation to contacts screen', async() => {
+        await browser.get(browser.baseUrl + '/contacts');
+        await contactsPage.isContactsTitleDisplayed();
      });
-    it('Verify create new contact button in contacts screen', () => {
-        expect(contactsPage.btCreateNew.isDisplayed()).toBeTruthy();
+    it('Verify Contacts title in contacts screen', async() => {
+        expect(await contactsPage.getContactsTitleText()).toEqual('Contacts');
     });
-    fit('Verify navigation to create new contact screen', async() => {
-    //    contactsPage.clickCreateNew();
-    await browser.get(browser.baseUrl + '/contacts/details');
-        expect(contactsPage.lsHeaderCreateNew.isDisplayed()).toBeTruthy();
+    it('Verify Create new contact button in contacts screen', async() => {
+        await contactsPage.isButtonCreateNewDisplayed();
+        expect(await contactsPage.getButtonCreateNewText()).toEqual('Create New');
     });
-    fit('Verify the title in add contact screen', async() => {
-    await expect(contactsPage.lsHeaderCreateNew.getText()).toEqual('Create New Contact');
+    it('Verify navigation to create new contact screen', async() => {
+        contactsPage.clickCreateNew();
+        await contactsPage.isCreateNewContactTitleDisplayed();
+    //    expect(await contactsPage.getCreateNewContactTitleText()).toEqual('Create New Contact');
     });
-    fit('Verify wireframes in add contact screen', async() => {
-    await expect(contactsPage.wfDetails.isDisplayed()).toBeTruthy();
+    it('Verify Details title in add contact screen', async() => {
+        await contactsPage.isDetailsTitleDisplayed();
+        expect(await contactsPage.getDetailsTitleText()).toEqual('Details');
     });
-    fit('Verify labels in add contact screen', async() => {
-    await expect(contactsPage.lbFirstName.getText()).toContain(contactsData.generalWireframeLabels.english.fname);
-    await expect(contactsPage.lbLastName.getText()).toContain(contactsData.generalWireframeLabels.english.lname);
-    await expect(contactsPage.lbEmail.getText()).toContain(contactsData.generalWireframeLabels.english.email);
-    await expect(contactsPage.lbCompany.getText()).toContain(contactsData.generalWireframeLabels.english.cmpname);
+    it('Verify labels in add contact screen', async() => {
+        expect(await contactsPage.getLableFirstNameText()).toEqual('First Name');
+        expect(await contactsPage.getLableLastNameText()).toEqual('Last Name *');
+        expect(await contactsPage.getLableEmailText()).toEqual('Email');
+        expect(await contactsPage.getLableCompanyText()).toEqual('Company');
     });
     fit('Verify form fields in add contact screen', async () => {
-        expect(contactsPage.formFirstName.isDisplayed()).toBeTruthy();
-        expect(contactsPage.formLastName.isDisplayed()).toBeTruthy();
-        expect(contactsPage.formEmail.isDisplayed()).toBeTruthy();
-        expect(contactsPage.formCompany.isDisplayed()).toBeTruthy();
+        await contactsPage.isFormFirstNameDisplayed();
+        await contactsPage.isFormLastNameDisplayed();
+        await contactsPage.isFormEmailDisplayed();
+        await contactsPage.isFormCompanyDisplayed();
     });
-    fit('Verify Save button in add contact screen', async() => {
-        expect(contactsPage.btSave.isDisplayed()).toBeTruthy();
-        expect(contactsPage.btSave.isEnabled()).toBeFalsy();
-        expect(contactsPage.btSave.getText()).toContain(contactsData.labelText.english.save);
+    it('Verify Save button in add contact screen', async() => {
+        await contactsPage.isSaveButtonDisplayed();
+        await contactsPage.isSaveButtonDisabled();
+        expect(await contactsPage.getSaveButtonText()).toEqual('Create');    
     });
-    fit('Verify Cancel button in add contact screen', async() => {
-        expect(contactsPage.btCancel.isDisplayed()).toBeTruthy();
-        expect(contactsPage.btCancel.isEnabled()).toBeTruthy();
-        expect(contactsPage.btCancel.getText()).toContain(contactsData.labelText.english.cancel);
-        contactsPage.clickCancel();
-    await expect(contactsPage.waitForTitleEnglish.isDisplayed()).toBeTruthy();
+    it('Verify Cancel button in add contact screen', async() => {
+        await contactsPage.isCancelButtonDisplayed();
+        await contactsPage.isCancelButtonEnabled();
+        expect(await contactsPage.getCancelButtonText()).toEqual('Cancel'); 
     });
-    fit('Verify Cancel button message - Popup message in add contact screen', async() => {
-        contactsPage.clickCreateNew()
-        expect(contactsPage.formFirstName.sendKeys('aaa'));
-        contactsPage.clickCancel();
-        commonModules.waitForAlert();
+    fit('Verify Back To Contacts button in add contact screen', async() => {
+        await contactsPage.isBackToContactsButtonDisplayed();
+        expect(await contactsPage.getBackToContactsButtonText()).toEqual('Back To Contacts');
+    });
+    fit('Verify Back To Contacts button message - Popup message in add contact screen', async() => {
+        contactsPage.clickCreateNew();
+        await contactsPage.isFormFirstNameDisplayed();
+        expect(await contactsPage.formFirstName.click());
+        expect(await contactsPage.formFirstName.sendKeys('aaa'));
+        contactsPage.clickBackToContacts();
+        expect(commonModules.waitForAlert());
         const alert = browser.switchTo().alert();
         alert.getText().then(function (txt) {
-            expect(txt).toContain(contactsData.alertCancelChanges);
+            expect(txt).toContain("Are you sure?");
             alert.accept();
-        expect(contactsPage.waitForTitleEnglish.isDisplayed()).toBeTruthy();
         });
-    });
-    it('Verify mandatory field - lastname in add contacts screen', () => {
-        contactsPage.clickCreateNew();
-        expect(contactsPage.formFirstName.sendKeys('aaa'));
-        expect(contactsPage.btSave.isEnabled()).toBeFalsy();
-        expect(contactsPage.formLastName.sendKeys('aaa'));
-        expect(contactsPage.btSave.isEnabled()).toBeTruthy();
-    //    contactsPage.clickSave();
-    });
-    it('Logout the application', () => {
-        homePage.clickSettings();
-        homePage.clickLogout();
-        commonModules.waitForElement(signoutPage.txtConfirmationMessage);
-        browser.sleep(3000);
-        signoutPage.btnSignout.click();
-        expect(loginPage.txtUserName.isDisplayed()).toBeTruthy();
-        });
+    //    browser.wait(ExpectedConditions.alertIsPresent(),10000);
+    //    let alert = browser.switchTo().alert();
+    //    (await alert).accept();
+    });    
 });
