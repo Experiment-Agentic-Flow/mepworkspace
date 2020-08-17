@@ -41,6 +41,7 @@ export const environment = {
   itemManagerURI: 'https://euservices.trimbleplatform.com/inventories/folder',
 
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
+  luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
   applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",

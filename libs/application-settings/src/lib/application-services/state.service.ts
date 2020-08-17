@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { Customer, Region } from '@hcworkspace/data-models/estimate-models';
 
 export abstract class AppSettingsStateService {
   abstract selectedCustomer$: Observable<Customer>;
@@ -8,6 +8,6 @@ export abstract class AppSettingsStateService {
   abstract showSwissRegion$: Observable<boolean>;
   abstract isIndustryRequired$: Observable<boolean>;
 
-  abstract createLuckinsCustomer(name: string): Observable<string>;
+  abstract createLuckinsCustomer(name: string, region: Region): Observable<string>;
   abstract createContractManagementDb(): Observable<boolean>;
 }
