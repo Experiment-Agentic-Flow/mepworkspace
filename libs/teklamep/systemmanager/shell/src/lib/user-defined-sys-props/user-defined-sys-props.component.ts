@@ -73,9 +73,13 @@ export class UserDefinedSysPropsComponent implements OnInit {
   inputChanged(name: any, code: any) {
     this.currentSystemName = name;
     this.currentSystemCode = code;
-    this.areValuesChanged = true;
 
-    this.deleteButtonDisabledChange.emit(true);
+    if (this.currentSystemName.trim().length !== 0 && this.currentSystemCode.trim().length !== 0) {
+      this.areValuesChanged = true;
+      this.deleteButtonDisabledChange.emit(true);
+    } else {
+      this.areValuesChanged = false;
+    }
 
     if (this.systemName === this.currentSystemName && this.systemCode === this.currentSystemCode) {
       this.areValuesChanged = false;
