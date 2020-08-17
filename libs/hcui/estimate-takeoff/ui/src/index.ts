@@ -1,2 +1,2 @@
 export * from './lib/hcui-estimate-takeoff-ui.module';
-export * from  './lib/componets/takeoff-toolbar/takeoff-toolbar.component'
+export * from  './lib/components/takeoff-toolbar/takeoff-toolbar.component'
