@@ -8,7 +8,14 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @NgModule({
-  imports: [CommonModule, DxToolbarModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(),AngularSvgIconModule],
+  imports: [
+    CommonModule,
+    DxToolbarModule,
+    RouterModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    AngularSvgIconModule
+  ],
   declarations: [TakeoffToolbarComponent],
   exports: [TakeoffToolbarComponent]
 })
