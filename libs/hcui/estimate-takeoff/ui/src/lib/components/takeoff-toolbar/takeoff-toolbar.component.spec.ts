@@ -5,8 +5,7 @@ import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxToolbarModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
-import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { HttpClientModule } from '@angular/common/http';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 
 describe('TakeoffToolbarComponent', () => {
   let component: TakeoffToolbarComponent;
