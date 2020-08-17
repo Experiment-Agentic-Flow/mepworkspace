@@ -1,5 +1,4 @@
-import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { favoriteTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
+
 import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
@@ -28,6 +27,7 @@ import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { contactsFeatureRoutes} from '@hcworkspace/contacts/feature';
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -107,12 +107,6 @@ const appRoutes: Routes = [
     {
       path: 'estimate-takeoff',
       children: [...estimateTakeoffRoutes],
-      canActivate: [FullscreenTakeoffGuard]
-    },
-    {
-      path: 'favorites-takeoff',
-      children: [...favoriteTakeoffRoutes],
-      // redirectTo: 'estimate-takeoff/takeoff-favorites',
       canActivate: [FullscreenTakeoffGuard]
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, ScheduleItemsSavingGuard] },
