@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { Observable, of } from 'rxjs';
 import { AuthEffects } from './auth.effects';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { NxModule } from '@nrwl/nx';
+import { NxModule } from '@nrwl/angular';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Logout, GetSession, AuthenticateMcaaToken, SaveMcaaDetails, ExpireMcaaToken, FailedMcaaAuthentication, SendGainsightInfo } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
