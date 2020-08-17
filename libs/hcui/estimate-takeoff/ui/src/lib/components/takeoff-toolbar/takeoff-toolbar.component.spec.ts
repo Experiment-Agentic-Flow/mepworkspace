@@ -13,10 +13,15 @@ describe('TakeoffToolbarComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TakeoffToolbarComponent ],
-      imports:[TranslocoLocaleModule.init(), DxToolbarModule, TranslocoModule,   AngularSvgIconModule, HttpClientTestingModule]
-    })
-    .compileComponents();
+      declarations: [TakeoffToolbarComponent],
+      imports: [
+        TranslocoLocaleModule.init(),
+        DxToolbarModule,
+        TranslocoModule,
+        AngularSvgIconModule,
+        HttpClientTestingModule
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

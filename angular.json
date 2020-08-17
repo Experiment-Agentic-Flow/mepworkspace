@@ -3695,7 +3695,7 @@
       "projectType": "library",
       "root": "libs/hcui/estimate-takeoff/data-access",
       "sourceRoot": "libs/hcui/estimate-takeoff/data-access/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -3729,7 +3729,7 @@
       "projectType": "library",
       "root": "libs/hcui/estimate-takeoff/feature",
       "sourceRoot": "libs/hcui/estimate-takeoff/feature/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -3763,7 +3763,7 @@
       "projectType": "library",
       "root": "libs/hcui/estimate-takeoff/ui",
       "sourceRoot": "libs/hcui/estimate-takeoff/ui/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
