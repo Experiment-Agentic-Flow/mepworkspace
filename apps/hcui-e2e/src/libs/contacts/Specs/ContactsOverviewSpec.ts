@@ -1,10 +1,10 @@
-import { browser, ElementFinder, element, by, protractor } from 'protractor'
+import { browser, ElementFinder, element, by, protractor } from 'apps/hcui-e2e/src/libs/contacts/specs/node_modules/protractor'
 import { CommonModules } from "../utils/commonModules"
 import { ContactsPage } from "../pages/contactsPage"
-import {enableProdMode} from '@angular/core';
+import {enableProdMode} from 'apps/hcui-e2e/src/libs/contacts/specs/node_modules/@angular/core';
 import { login } from "../../authenticate/utils/login-helper.util";
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util'
-import { async } from 'rxjs/internal/scheduler/async'
+import { async } from 'apps/hcui-e2e/src/libs/contacts/specs/node_modules/rxjs/internal/scheduler/async'
 
 const commonModules = new CommonModules();
 const contactsPage = new ContactsPage();
@@ -36,8 +36,5 @@ describe('Verify contacts overview page', () => {
         expect(await contactsPage.getHeaderEmailText()).toEqual('Email');
         await contactsPage.isHeaderCompanyDisplayed();
         expect(await contactsPage.getHeaderCompanyText()).toEqual('Company');    
-    });
-    it('Verify contacts table has data', async() => {
-        expect(await contactsPage.getNumberOfContactsInTable()).not.toEqual(0);
     });
 });
