@@ -25,8 +25,8 @@ import { CompanySettings, UKSettings, UserData } from '@hcworkspace/data-models/
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { hot, cold } from '@nrwl/nx/testing';
-import { DataPersistence, NxModule } from '@nrwl/nx';
+import { hot, cold } from '@nrwl/angular/testing';
+import { DataPersistence, NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { UserSettingsService } from '../services/user-settings.service';
@@ -52,8 +52,8 @@ describe('ApplicationSettings Effects', () => {
   };
 
   const toastServiceStub: ToastService = <any> {
-    info(): any {},
-    error(): any {}
+    error(): any {},
+    success(): any {}
   };
 
   const transLocoServiceStub: TranslocoService = <any> {
@@ -183,7 +183,7 @@ describe('ApplicationSettings Effects', () => {
       const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
 
       const toastService = TestBed.get(ToastService);
-      const toastServiceSpy = spyOn(toastService, 'info');
+      const toastServiceSpy = spyOn(toastService, 'success');
 
       const resultActions = [];
       subject.saveCompanySettings$.subscribe(d => resultActions.push(d));

@@ -3,9 +3,9 @@ import { Observable, throwError, of, EMPTY, ReplaySubject } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/nx';
-import { DataPersistence } from '@nrwl/nx';
-import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
+import { NxModule } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/angular';
+import { hot, cold, getTestScheduler } from '@nrwl/angular/testing';
 import { DrawingsEffects } from './drawings.effects';
 import {
   LoadDrawings, DrawingsLoaded, ConvertDrawing, ConvertDrawingError, DrawingsLoadError, EditDrawingName, EditDrawingNameError,
