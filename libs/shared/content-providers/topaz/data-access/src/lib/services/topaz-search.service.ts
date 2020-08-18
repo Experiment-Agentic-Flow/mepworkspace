@@ -103,7 +103,7 @@ export class TopazSearchService {
             if (attributeSet.data.typeName === "Common.Product") {
               mappedData.manufacturerName = this.getValueAsTranslatedString(attributeSet.data.manufacturerName);
               mappedData.longDescription = this.getValueAsTranslatedString(attributeSet.data.description);
-              mappedData.size = attributeSet.data.name || "No Size";
+              mappedData.size = attributeSet.data.name ? attributeSet.data.name.replace(/"/g, "") : "No Size";
               mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
               mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
               mappedData.manufacturerName = this.getValueAsTranslatedString(attributeSet.data.manufacturerName);
@@ -123,6 +123,7 @@ export class TopazSearchService {
               mappedData.canPrice = attributeSet.data.canColumn3Price;
               mappedData.priceUnit = attributeSet.data.unitOfMeasure;
               mappedData.netPrice = attributeSet.data.usaColumn3Price;
+              mappedData.unitPrice = attributeSet.data.unitPrice;
             }
           }
 

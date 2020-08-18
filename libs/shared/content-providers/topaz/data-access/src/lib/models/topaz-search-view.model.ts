@@ -3,7 +3,7 @@ export interface TopazSearchResultsViewModel {
   size: string;
   measureType: string;
   trimbleLabor: string;
-  usPrice: string;
+  usPrice: number;
   priceUnit: string;
   manufacturerId: string;
   manufacturerName: string;
@@ -23,6 +23,7 @@ export interface TopazSearchResultsViewModel {
   usCatalogueNumber: string;
   canCatalogueNumber: string;
   laborUnit: string;
-  canPrice: string;
-  netPrice: string;
+  canPrice: number;
+  netPrice: number;
+  unitPrice: number;
 }
