@@ -52,6 +52,7 @@ export const environment = {
     regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
+    luckinsURIv2 : "https://dev-services.trimbleplatform.ninja/luckinsservice/v2",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
