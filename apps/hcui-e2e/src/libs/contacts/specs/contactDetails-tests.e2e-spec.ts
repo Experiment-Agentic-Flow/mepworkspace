@@ -42,34 +42,5 @@ describe('Verify contacts overview page', () => {
     await contactsDetailsPage.isBackToContactsButtonDisplayed();
     expect(await contactsDetailsPage.getBackToContactsButtonText()).toEqual('Back To Contacts');
   });
-
-  it('Verify Cancel button message when something changed on contact details', async () => {
-    contactsDetailsPage.formFirstName.sendKeys('Tamara');
-    contactsDetailsPage.btCancel.click();
-    expect(
-      browser
-        .switchTo()
-        .alert()
-        .getText()
-    ).toEqual('Are you sure you want to discard the changes?');
-    browser
-      .switchTo()
-      .alert()
-      .dismiss();
-  });
-
-  it('Verify Back to Contacts button message when something changed on contact details', async () => {
-    contactsDetailsPage.formFirstName.sendKeys('Tamara');
-    contactsDetailsPage.btBackToContacts.click();
-    expect(
-      browser
-        .switchTo()
-        .alert()
-        .getText()
-    ).toEqual('Are you sure you want to discard the changes?');
-    browser
-      .switchTo()
-      .alert()
-      .dismiss();
-  });
+  
 });
