@@ -55,6 +55,18 @@ describe('DataManagerService', () => {
     }
   ];
 
+  const mockListPropertiesWithSpacesInProp = [
+    {
+      localization: 'string',
+      discipline: '  ',
+      disciplineKey: '1',
+      systemKey: '11',
+      systemType: 'Condensation pressure',
+      systemName: 'Condensation pressure 1',
+      systemCode: ''
+    }
+  ];
+
   const expectedDiscipline = new Set();
   expectedDiscipline.addUnique({ key: '1', name: 'Heating' });
 
@@ -95,6 +107,7 @@ describe('DataManagerService', () => {
       [['test'], 1, emptySet],
       [mockListPropertiesWithoutAProp, 1, emptySet],
       [mockListPropertiesWithEmptyProp, 1, emptySet],
+      [mockListPropertiesWithSpacesInProp, 1, emptySet],
       [mockListProperties, 0, expectedDiscipline]
     )
     .it('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList) => {

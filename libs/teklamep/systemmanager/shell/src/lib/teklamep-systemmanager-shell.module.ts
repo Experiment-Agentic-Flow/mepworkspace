@@ -13,6 +13,7 @@ import { ErrorHandlerService, TeklamepSharedErrorModule } from '@hcworkspace/tek
 import { FormsModule } from '@angular/forms';
 import { WebBrowserBridgeModule } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { TranslocoModule } from '@ngneat/transloco';
+import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 
 @NgModule({
   imports: [
@@ -23,7 +24,8 @@ import { TranslocoModule } from '@ngneat/transloco';
     WebBrowserBridgeModule,
     TranslocoModule,
     TeklamepSharedWarningMessageBoxModule,
-    TeklamepSharedErrorModule
+    TeklamepSharedErrorModule,
+    TeklamepSharedLoadingScreenModule
   ],
   declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
 
