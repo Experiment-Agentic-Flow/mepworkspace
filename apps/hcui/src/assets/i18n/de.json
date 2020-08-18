@@ -498,7 +498,8 @@
     "contentSearch": {
       "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
       "cancelSearch": "Abbrechen"
-    }
+    },
+    "auditTrail":"Stückliste"
   },
   "takeoff": {
     "takeoffItem": "Start-Artikel",
