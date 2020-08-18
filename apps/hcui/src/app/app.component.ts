@@ -131,6 +131,7 @@ export class AppComponent implements OnInit, OnDestroy {
       filter(token => token !== null),
       withLatestFrom(this.authFacade.isLogRocketEnabled$)
     ).subscribe(([x, lr]) => {
+      this.aptrinsicService.initializeGainsight();
       if (lr) {
         this.aptrinsicService.initializeGainsight();
         this.userName = x.name;

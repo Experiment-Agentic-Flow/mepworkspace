@@ -97,7 +97,6 @@ export class AptrinsicService {
     node.type = 'text/javascript';
     node.async = true;
     document.getElementsByTagName('head')[0].appendChild(node);
-    console.log("initialized gainsight with key", this.config.productKey);
   }
 
   aptrinsicTrack(event, parameters) {
