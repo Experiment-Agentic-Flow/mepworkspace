@@ -16,12 +16,12 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 })
 export class CreateCustomItemService {
 
-  constructor(private takeoffStateService: StateService,
-    public picklistFacade: PicklistsFacade,
+  constructor(private takeoffStateService: StateService, 
+    public picklistFacade: PicklistsFacade, 
     private luckinsSearchService: LuckinsSearchService,
     private estimatesFacade: EstimatesFacade,
     private topazSearchService: TopazSearchService
-  ) {
+    ) {
 
   }
 
@@ -93,14 +93,8 @@ export class CreateCustomItemService {
 
       })
     )
-      .subscribe(item => {
-        //uriEncode size
-        item.size = encodeURIComponent(item.size);
-        this.picklistFacade.createNewJobItem(item);
-      });
-  }
-
-  regExpEscape(literal_string) {
-    return literal_string.replace(/[-[\]{}()*+!<=:?.\/\\^$|#\s,]/g, '\\$&');
+    .subscribe(item => {
+      this.picklistFacade.createNewJobItem(item);
+    });
   }
 }
