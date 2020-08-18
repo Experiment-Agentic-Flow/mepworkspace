@@ -191,6 +191,7 @@ describe('SystemManagerShellComponent', () => {
           systemNameCodeMock[testIndex].name,
           systemNameCodeMock[testIndex].code,
           false,
+          true,
           true
         );
         expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(
@@ -275,7 +276,7 @@ describe('SystemManagerShellComponent', () => {
 
     component.newButtonClicked();
 
-    expect((component as any).setUserInputs).toHaveBeenCalledWith('', '', false, true);
+    expect((component as any).setUserInputs).toHaveBeenCalledWith('', '', false, true, false);
     expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledTimes(1);
     expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('newSystemNameCode');
     expect(component.userInputTitleText).toEqual('newSystemNameCode');
