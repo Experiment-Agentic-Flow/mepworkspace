@@ -117,12 +117,13 @@ describe('RegionalSettingsService', () => {
     expect(settings[0]).toEqual(jasmine.any(USSettings));
   });
 
-  it('should return CHSettings typeof object for "CH" region', () => {
+  it('should return EUSettings typeof object for "CH" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
+    const contractManagementEnabled = true;
 
     spyOn(appSettingsstateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    const cmTenantSpy = spyOn(appSettingsstateServiceStub, 'createContractManagementDb');
+    spyOn(appSettingsstateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe(value => {
@@ -131,8 +132,7 @@ describe('RegionalSettingsService', () => {
 
     expect(chSettings).not.toBeNull();
     expect(chSettings[0].luckinsIdentifier).toEqual(identifier);
-    expect(chSettings[0].contractManagementEnabled).toBeFalsy();
-    expect(cmTenantSpy).not.toHaveBeenCalled();
+    expect(chSettings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
   });
 
   it('should throw an error if Luckins identifier is undefined for "CH" region', () => {
