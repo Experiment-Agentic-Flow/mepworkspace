@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { DataPersistence } from '@nrwl/angular';
+import { map, switchMap } from 'rxjs/operators';
+
 import {
   LoadCustomer,
   CustomerLoaded,

@@ -25,6 +25,8 @@ export class AppComponent implements OnInit, OnDestroy {
   isMenuHidden = false;
   isLogoHidden = true;
   itemManager = false;
+  isGainsightIconHidden = true;
+  isSettingsCogHidden = true;
   showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
@@ -58,8 +60,12 @@ export class AppComponent implements OnInit, OnDestroy {
         this.showVerticalMenu = false;
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.isLogoHidden = true;
+          this.isGainsightIconHidden = true;
+          this.isSettingsCogHidden = true;
         } else {
           this.isLogoHidden = false;
+          this.isGainsightIconHidden = false;
+          this.isSettingsCogHidden = false;
         }
       });
 
