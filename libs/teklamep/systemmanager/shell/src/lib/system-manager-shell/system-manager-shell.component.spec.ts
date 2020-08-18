@@ -73,14 +73,19 @@ describe('SystemManagerShellComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit method', () => {
-    spyOn(JSON, 'parse');
-    spyOn(component as any, 'populateLists');
+  using
+    .cases([disciplineListMock, 1], [undefined, 0], [null, 0])
+    .it('ngOnInit method', (disciplineList, getDisciplineListCalledTime) => {
+      component.disciplineList = disciplineList;
+      spyOn(JSON, 'parse');
+      spyOn(component as any, 'populateLists');
+      spyOn(component as any, 'getSelectedDiscipline');
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect((component as any).populateLists).toHaveBeenCalledTimes(1);
-  });
+      expect((component as any).populateLists).toHaveBeenCalledTimes(1);
+      expect((component as any).getSelectedDiscipline).toHaveBeenCalledTimes(getDisciplineListCalledTime);
+    });
 
   it('Populate lists', () => {
     spyOn((component as any).dataManager, 'getData').and.returnValue(disciplineListMock);
@@ -89,6 +94,41 @@ describe('SystemManagerShellComponent', () => {
     expect((component as any).dataManager.getData).toHaveBeenCalledTimes(1);
     expect(component.disciplineList).toEqual(disciplineListMock);
   });
+
+  using
+    .cases(['Heating', 1], [undefined, 0])
+    .it('Get Selected Discipline', (preselectedDiscipline, preselectedDisciplineCalledTimes) => {
+      (component as any).preselectedDiscipline = undefined;
+      spyOn((component as any).dataManager, 'getSelectedDiscipline').and.returnValue(preselectedDiscipline);
+      const preselectedDisciplineSpy = spyOn(component as any, 'preselectDiscipline');
+
+      (component as any).getSelectedDiscipline();
+
+      expect(preselectedDisciplineSpy).toHaveBeenCalledTimes(preselectedDisciplineCalledTimes);
+    });
+
+  using
+    .cases([undefined, 0], ['OtherValue', 0])
+    .it('Preselect Discipline - no valid selection', preselectedDiscipline => {
+      component.disciplineList = disciplineListMock;
+      const onSelectDisciplineSpy = spyOn(component as any, 'onSelectDiscipline');
+
+      (component as any).preselectDiscipline(preselectedDiscipline);
+
+      expect(onSelectDisciplineSpy).toHaveBeenCalledTimes(0);
+    });
+
+  using
+    .cases(['testDiscipline1', 0], ['testDiscipline2', 1])
+    .it('Preselect Discipline - valid selection', (preselectedDiscipline, onSelectDisciplineIndex) => {
+      component.disciplineList = disciplineListMock;
+      const onSelectDisciplineSpy = spyOn(component as any, 'onSelectDiscipline');
+
+      (component as any).preselectDiscipline(preselectedDiscipline);
+
+      expect(onSelectDisciplineSpy).toHaveBeenCalledTimes(1);
+      expect(onSelectDisciplineSpy).toHaveBeenCalledWith(onSelectDisciplineIndex);
+    });
 
   it('onSelectDiscipline - select a discipline', () => {
     const testIndex = 0;
@@ -500,6 +540,10 @@ describe('SystemManagerShellComponent - IT', () => {
     const systemNameCodePlaceholder = fixture.debugElement
       .queryAll(By.css('.empty-list-placeholder'))
       .find(element => element.nativeElement.innerText === 'en.noSystemNameCode');
+    const disciplineArea = fixture.debugElement.queryAll(By.css('.discipline-list-area'))
+      ? fixture.debugElement.queryAll(By.css('.discipline-list-area'))[0]
+      : undefined;
+    const preselectedDicipline = disciplineArea ? disciplineArea.queryAll(By.css('.selected')) : undefined;
     const nameInput = fixture.debugElement.query(By.css('#system-name-input'));
     const codeInput = fixture.debugElement.query(By.css('#system-code-input'));
     const closeButton = getButton('en.close');
@@ -513,7 +557,8 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(newButton.nativeElement.disabled).toBe(true);
     expect(nameInput.nativeElement.disabled).toBe(true);
     expect(codeInput.nativeElement.disabled).toBe(true);
-    expect(systemTypePlaceholder).not.toBe(undefined);
+    expect(preselectedDicipline).not.toBe(undefined);
+    expect(systemTypePlaceholder).toBe(undefined);
     expect(systemNameCodePlaceholder).not.toBe(undefined);
     expect(saveButton).toBe(undefined);
     expect(cancelButton).toBe(undefined);
