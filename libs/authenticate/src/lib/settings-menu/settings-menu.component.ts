@@ -34,6 +34,7 @@ export class SettingsMenuComponent {
   isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
   ampURI = this.authConfig.ampURI;
   contractManagementAppURI = this.authConfig.contractManagementAppURI;
+  isEULicense$ = this.licenseFacade.isEUContent$;
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
