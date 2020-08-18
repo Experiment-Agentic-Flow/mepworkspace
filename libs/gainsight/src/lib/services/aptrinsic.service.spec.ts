@@ -25,6 +25,16 @@ describe('Aptrinsic Service', () => {
     expect(aptrinsicSpy).toHaveBeenCalledWith('track', <any>{}, <any>{});
   });
 
+  it('should call window bot', () => {
+    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    window['aptrinsic'] = () => {};
+    const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+
+    aptrinsicService.aptrinsicBot(<any>{}, <any>{});
+
+    expect(aptrinsicSpy).toHaveBeenCalledWith('bot', <any>{}, <any>{});
+  });
+
   it('should call window identify', () => {
     const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
     window['aptrinsic'] = () => {};
@@ -39,24 +49,40 @@ describe('Aptrinsic Service', () => {
 
   describe('initialize gainsight', () => {
     it('should provide an aptrinsic initialization function when the function does not already exist', () => {
+      window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      //window['aptrinsic'] = () => {};
-      //const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
 
+      // Act
       aptrinsicService.initializeGainsight();
 
+      // Assert
       expect(window['aptrinsic']).toBeDefined();
     });
 
-    it('should set the product key', () => {
+
+    it('should set the an array of params when the aptrinsic initialization function is executed', () => {
+      window['aptrinsic'] = undefined;
+      const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
+
+      // Act
+      aptrinsicService.initializeGainsight();
+      window['aptrinsic']();
+
+      expect(window['aptrinsic'].q).toEqual([jasmine.any(Object)]);
+    });
+
+    it('should set the product key on the aptrinsic', () => {
       const config = TestBed.get(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      //window['aptrinsic'] = () => {};
-      //const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
-
+      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
+      
+      // Act
       aptrinsicService.initializeGainsight();
 
+      // Assert
       expect(window['aptrinsic'].p).toEqual('product-key');
     });
 
@@ -64,15 +90,19 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.get(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
 
       // tslint:disable-next-line: deprecation
       spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });
       const pageElement = { appendChild: jasmine.createSpy('appendChild') };
       spyOn(document, 'getElementsByTagName').and.returnValue(<any>[pageElement]);
+
+      // Act
       aptrinsicService.initializeGainsight();
 
+      // Assert
       expect(pageElement.appendChild).toHaveBeenCalledWith({
-        src: 'https://web-sdk.aptrinsic.com/api/aptrinsic.js?a=product-key',
+        src: 'http://aptrinsic-uri/aptrinsic.js?a=product-key',
         type: 'text/javascript',
         async: true
       });
