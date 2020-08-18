@@ -13,14 +13,14 @@ describe('InstructionsService', () => {
   beforeEach(() => {
 
     takeoffFacadeStub = <any> {
-      get loaded$() {return;},
-      get allTakeoff$() {return;},
-      get isTicksheetCollapsed$() {return;}
+      loaded$() {return;},
+      allTakeoff$() {return;},
+      isTicksheetCollapsed$() {return;}
     };
 
     drawingsFacadeStub = <any> {
-      get activeDrawingScale$() {return;},
-      get isDigitalDrawing$() {return;}
+      activeDrawingScale$() {return;},
+      isDigitalDrawing$() {return;}
     };
 
 
