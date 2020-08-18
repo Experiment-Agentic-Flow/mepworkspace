@@ -9,25 +9,25 @@ describe('Verify contacts overview page', () => {
         done();
     });
     it('Verify navigation to contacts screen', async() => {
-        await browser.get(browser.baseUrl + '/contacts');
-        await contactsPage.isContactsTitleDisplayed();
+        expect(await browser.get(browser.baseUrl + '/contacts'));
+        expect(await contactsPage.isContactsTitleDisplayed());
      });
     it('Verify Contacts title in contacts screen', async() => {
         expect(await contactsPage.getContactsTitleText()).toEqual('Contacts');
     });
     it('Verify create new contact button in contacts screen', async() => {
-        await contactsPage.isButtonCreateNewDisplayed();
+        expect(await contactsPage.isButtonCreateNewDisplayed());
         expect(await contactsPage.getButtonCreateNewText()).toEqual('Create New');
     });
     it('Verify contacts table is present', async() => {
-        await contactsPage.isTableContactsDisplayed();
+        expect(await contactsPage.isTableContactsDisplayed());
     });
     it('Verify contacts list headers', async() => {
-        await contactsPage.isHeaderNameDisplayed();
+        expect(await contactsPage.isHeaderNameDisplayed());
         expect(await contactsPage.getHeaderNameText()).toEqual('Name');
-        await contactsPage.isHeaderEmailDisplayed();
+        expect(await contactsPage.isHeaderEmailDisplayed());
         expect(await contactsPage.getHeaderEmailText()).toEqual('Email');
-        await contactsPage.isHeaderCompanyDisplayed();
+        expect(await contactsPage.isHeaderCompanyDisplayed());
         expect(await contactsPage.getHeaderCompanyText()).toEqual('Company');    
     });
 });
