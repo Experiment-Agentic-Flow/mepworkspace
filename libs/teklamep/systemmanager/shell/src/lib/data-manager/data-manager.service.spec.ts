@@ -231,4 +231,14 @@ describe('DataManagerService', () => {
 
     expect((service as any).systemProperties.find(s => s.systemCode === '642446756324')).toBeUndefined();
   });
+
+  using
+    .cases([0, 'Heating'], [1, 'Electrical'])
+    .it('Get selected discipline test', (disciplineIndex: number, expectedSelectedDiscipline: string) => {
+      spyOn(Math, 'floor').and.returnValue(disciplineIndex);
+
+      const resultSelectedDiscipline = service.getSelectedDiscipline();
+
+      expect(resultSelectedDiscipline).toBe(expectedSelectedDiscipline);
+    });
 });

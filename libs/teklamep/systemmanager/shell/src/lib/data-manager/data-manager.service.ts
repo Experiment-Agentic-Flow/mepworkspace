@@ -36,6 +36,21 @@ export class DataManagerService {
   }
 
   /**
+   * Retrives selected discipline from WPF bridge
+   * @returns List of disciplines
+   */
+  public getSelectedDiscipline(): string {
+    try {
+      // TODO: implement proper set up for this method
+      // Made the method to return randomly one of the discipline values found in list json
+      const disciplines = ['Heating', 'Electrical'];
+      return disciplines[Math.floor(Math.random())];
+    } catch (ex) {
+      return undefined;
+    }
+  }
+
+  /**
    * Maps the data
    */
   private mapData() {
