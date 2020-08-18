@@ -21,6 +21,7 @@ export class SystemManagerShellComponent implements OnInit {
   isDeleteWarningVisible = false;
   isCancelWarningVisible = false;
   disciplineList: Array<ListProperty>;
+  preselectedDiscipline: string;
   systemTypeList: Array<ListProperty>;
   systemNameCodeList: Array<ListProperty>;
   selectedDisciplineIndex = this.unselectIndex;
@@ -36,6 +37,7 @@ export class SystemManagerShellComponent implements OnInit {
   userInputFieldsDisabled = true;
   userInputButtonsDisabled = true;
   userInputButtonsVisible = false;
+  userInputBorderEnabled = true;
   showLoadingScreenOnDisciplineList = false;
 
   constructor(
@@ -49,14 +51,9 @@ export class SystemManagerShellComponent implements OnInit {
 
   ngOnInit() {
     this.populateLists();
-  }
-
-  /**
-   * Populates disciplines and system types lists
-   */
-  private populateLists() {
-    this.disciplineList = this.dataManager.getData();
-    this.showLoadingScreenOnDisciplineList = !this.disciplineList || this.disciplineList.length === 0 ? true : false;
+    if (this.disciplineList) {
+      this.getSelectedDiscipline();
+    }
   }
 
   /**
@@ -113,7 +110,7 @@ export class SystemManagerShellComponent implements OnInit {
       this.setUserInputs(undefined, undefined);
       return;
     }
-    this.setUserInputs(this.systemNameCodeList[index].name, this.systemNameCodeList[index].code, false, true);
+    this.setUserInputs(this.systemNameCodeList[index].name, this.systemNameCodeList[index].code, false, true, true);
     this.setDisabledStateOnDeleteButtons(false, this.systemNameCodeList.length === 1);
     this.userInputTitleText = 'editSystemNameCode';
   }
@@ -156,7 +153,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Method called when New button is pressed.
    */
   newButtonClicked() {
-    this.setUserInputs('', '', false, true);
+    this.setUserInputs('', '', false, true, false);
     this.disableDeleteButtonAndNameCodeList();
     this.resetInputsTitleAndNameCodeIndex('newSystemNameCode');
   }
@@ -224,17 +221,55 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   /**
+   * Populates disciplines and system types lists
+   */
+  private populateLists() {
+    this.disciplineList = this.dataManager.getData();
+    this.showLoadingScreenOnDisciplineList = !this.disciplineList || this.disciplineList.length === 0 ? true : false;
+  }
+
+  /**
+   * Gets selected discipline
+   */
+  private getSelectedDiscipline() {
+    this.preselectedDiscipline = this.dataManager.getSelectedDiscipline();
+    if (this.preselectedDiscipline) {
+      this.preselectDiscipline(this.preselectedDiscipline);
+    }
+  }
+
+  /**
+   * Preselects discipline
+   * @param preselectedDiscipline
+   */
+  private preselectDiscipline(preselectedDiscipline: string) {
+    const preslectedDisciplineIndex = this.disciplineList.findIndex(
+      discipline => discipline.name === preselectedDiscipline
+    );
+    if (preslectedDisciplineIndex !== -1) {
+      this.onSelectDiscipline(preslectedDisciplineIndex);
+    }
+  }
+
+  /**
    * Sets the user input fields content, the disabled status and user input buttons bisibility
    * @param systemName String shown in the system name input field
    * @param systemCode String shown in the system code input field
    * @param [fieldsDisabled] Specifies if the fields should be disabled. Default true
    * @param [buttonsVisible] Specifies if the user input buttons should be visible. Default false
    */
-  private setUserInputs(systemName: string, systemCode: string, fieldsDisabled = true, buttonsVisible = false) {
+  private setUserInputs(
+    systemName: string,
+    systemCode: string,
+    fieldsDisabled = true,
+    buttonsVisible = false,
+    enableBorder = true
+  ) {
     this.userInputSystemName = systemName;
     this.userInputSystemCode = systemCode;
     this.userInputFieldsDisabled = fieldsDisabled;
     this.userInputButtonsVisible = buttonsVisible;
+    this.userInputBorderEnabled = enableBorder;
   }
 
   /**
