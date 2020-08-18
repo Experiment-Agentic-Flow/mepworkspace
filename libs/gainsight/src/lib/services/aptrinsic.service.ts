@@ -47,46 +47,57 @@ export class AptrinsicService {
   // Bot IDs
   ID_KnowledgeBot: string;
 
-  constructor(@Inject(GainsightConfigService) private constants: GainsightConfig) {
-    this.CL_ChangeDirectLaborType = constants.CL_ChangeDirectLaborType;
-    this.NewType = constants.NewType;
-    this.WasOldFilledIn = constants.WasOldFilledIn;
-    this.IsNewFilledIn = constants.IsNewFilledIn;
+  constructor(@Inject(GainsightConfigService) private config: GainsightConfig) {
+    this.CL_ChangeDirectLaborType = config.CL_ChangeDirectLaborType;
+    this.NewType = config.NewType;
+    this.WasOldFilledIn = config.WasOldFilledIn;
+    this.IsNewFilledIn = config.IsNewFilledIn;
 
-    this.CL_ChangeTax = constants.CL_ChangeTax;
-    this.CL_ChangeOverhead = constants.CL_ChangeOverhead;
-    this.CL_ChangeMarkup = constants.CL_ChangeMarkup;
-    this.CL_ChangeAdjustment = constants.CL_ChangeAdjustment;
+    this.CL_ChangeTax = config.CL_ChangeTax;
+    this.CL_ChangeOverhead = config.CL_ChangeOverhead;
+    this.CL_ChangeMarkup = config.CL_ChangeMarkup;
+    this.CL_ChangeAdjustment = config.CL_ChangeAdjustment;
 
-    this.Activity = constants.Activity;
-    this.Level = constants.Level;
-    this.IsChange = constants.IsChange;
-    this.Value = constants.Value;
+    this.Activity = config.Activity;
+    this.Level = config.Level;
+    this.IsChange = config.IsChange;
+    this.Value = config.Value;
 
-    this.CL_ChangeBurden = constants.CL_ChangeBurden;
-    this.CL_ChangeFringe = constants.CL_ChangeFringe;
-    this.TableType = constants.TableType;
-    this.AreBothPopulated = constants.AreBothPopulated;
+    this.CL_ChangeBurden = config.CL_ChangeBurden;
+    this.CL_ChangeFringe = config.CL_ChangeFringe;
+    this.TableType = config.TableType;
+    this.AreBothPopulated = config.AreBothPopulated;
 
-    this.CL_ChangeCalcLaborName = constants.CL_ChangeCalcLaborName;
-    this.RowNum = constants.RowNum;
-    this.NewName = constants.NewName;
+    this.CL_ChangeCalcLaborName = config.CL_ChangeCalcLaborName;
+    this.RowNum = config.RowNum;
+    this.NewName = config.NewName;
 
     // Grid row service variables
-    this.GridSuffix_Added = constants.GridSuffix_Added;
-    this.GridSuffix_Changed = constants.GridSuffix_Changed;
-    this.Trigger = constants.Trigger;
+    this.GridSuffix_Added = config.GridSuffix_Added;
+    this.GridSuffix_Changed = config.GridSuffix_Changed;
+    this.Trigger = config.Trigger;
 
-    this.SI_MoveScheduleItems = constants.SI_MoveScheduleItems;
-    this.Action = constants.Action;
-    this.ListNum = constants.ListNum;
+    this.SI_MoveScheduleItems = config.SI_MoveScheduleItems;
+    this.Action = config.Action;
+    this.ListNum = config.ListNum;
 
     // Drawing Upload
-    this.DU_FileType = constants.DU_FileType;
-    this.DU_InvalidFileType = constants.DU_InvalidFileType;
+    this.DU_FileType = config.DU_FileType;
+    this.DU_InvalidFileType = config.DU_InvalidFileType;
 
     // Bot IDs
-    this.ID_KnowledgeBot = constants.ID_KnowledgeBot;
+    this.ID_KnowledgeBot = config.ID_KnowledgeBot;
+  }
+
+  initializeGainsight() {
+    window['aptrinsic'] = window['aptrinsic'] ||  function() { (window['aptrinsic'].q = window['aptrinsic'].q || []).push(arguments); };
+    window['aptrinsic'].p = this.config.productKey;
+    const node = document.createElement('script');
+    node.src = 'https://web-sdk.aptrinsic.com/api/aptrinsic.js?a=' + this.config.productKey;
+    node.type = 'text/javascript';
+    node.async = true;
+    document.getElementsByTagName('head')[0].appendChild(node);
+    console.log("initialized gainsight with key", this.config.productKey);
   }
 
   aptrinsicTrack(event, parameters) {
