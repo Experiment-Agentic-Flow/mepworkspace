@@ -9,11 +9,11 @@ describe('Verify contacts overview page', () => {
     done();
   });
   it('Verify navigation to contacts details page', async () => {
-    await browser.get(browser.baseUrl + '/contacts/details');
-    await contactsDetailsPage.isCreateNewContactTitleDisplayed();
+    expect(await browser.get(browser.baseUrl + '/contacts/details'));
+    expect(await contactsDetailsPage.isCreateNewContactTitleDisplayed());
   });
   it('Verify Details title in add contact screen', async () => {
-    await contactsDetailsPage.isDetailsTitleDisplayed();
+    expect(await contactsDetailsPage.isDetailsTitleDisplayed());
     expect(await contactsDetailsPage.getDetailsTitleText()).toEqual('Details');
   });
   it('Verify labels in add contact screen', async () => {
@@ -29,17 +29,17 @@ describe('Verify contacts overview page', () => {
     expect(await contactsDetailsPage.isFormCompanyDisplayed());
   });
   it('Verify Save button in add contact screen', async () => {
-    await contactsDetailsPage.isSaveButtonDisplayed();
-    await contactsDetailsPage.isSaveButtonDisabled();
+    expect(await contactsDetailsPage.isSaveButtonDisplayed());
+    expect(await contactsDetailsPage.isSaveButtonDisabled());
     expect(await contactsDetailsPage.getSaveButtonText()).toEqual('Create');
   });
   it('Verify Cancel button in add contact screen', async () => {
-    await contactsDetailsPage.isCancelButtonDisplayed();
-    await contactsDetailsPage.isCancelButtonEnabled();
+    expect(await contactsDetailsPage.isCancelButtonDisplayed());
+    expect(await contactsDetailsPage.isCancelButtonEnabled());
     expect(await contactsDetailsPage.getCancelButtonText()).toEqual('Cancel');
   });
   it('Verify Back To Contacts button in add contact screen', async () => {
-    await contactsDetailsPage.isBackToContactsButtonDisplayed();
+    expect(await contactsDetailsPage.isBackToContactsButtonDisplayed());
     expect(await contactsDetailsPage.getBackToContactsButtonText()).toEqual('Back To Contacts');
   });
 
