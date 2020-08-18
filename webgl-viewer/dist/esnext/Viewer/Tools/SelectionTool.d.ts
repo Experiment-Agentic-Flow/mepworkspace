@@ -1,0 +1,30 @@
+import { InputHandler } from "../InputHandler";
+import * as interfaces from "../../interfaces";
+import { SelectionMode, SelectionTool as ISelectionTool } from "../../interfaces";
+import { Selection } from "../Selection";
+import { EventDispatcher } from "../EventDispatcher";
+import { SinglePointerTool } from "./SinglePointerTool";
+import { IIntersection } from "../Picker/IIntersection";
+import { Settings } from "../Settings";
+import { Model, SelectableModel } from "../Model";
+export declare class SelectionTool extends SinglePointerTool implements ISelectionTool {
+    private _inputs;
+    protected _selection: Selection;
+    private _eventDispatcher;
+    private _settings;
+    get name(): interfaces.ToolName;
+    mode: SelectionMode;
+    onChange: (modelId: string, ids: number[], mode: SelectionMode) => Promise<number[]>;
+    private _moveSubscription;
+    private _tapsSubscription;
+    private _tapsObservable;
+    private lastHoverIntersection;
+    constructor(_inputs: InputHandler, _selection: Selection, _eventDispatcher: EventDispatcher, _settings: Settings);
+    private _onSelectionTap;
+    protected applySelection(model: Model & SelectableModel, intersection: IIntersection, selectionHit: boolean, mode: SelectionMode): Promise<void>;
+    private _onPickTap;
+    private clearHover;
+    private _onHover;
+    set enabled(enabled: boolean);
+    get enabled(): boolean;
+}

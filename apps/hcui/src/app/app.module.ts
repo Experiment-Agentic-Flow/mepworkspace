@@ -2,7 +2,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
-import { NxModule } from '@nrwl/nx';
+import { NxModule } from '@nrwl/angular';
 import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
@@ -108,7 +108,9 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
+import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
@@ -166,6 +168,7 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
+    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),

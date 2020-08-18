@@ -1,0 +1,10 @@
+<div id="cat-search-view">
+  <button class="dropdown-btn" (click)="toggleDropdown()">{{heading}}
+    <i class="fa dropdown-arrow" [ngClass]="showChildren ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+  </button>
+  <div class="dropdown-content" id="dropdownList" *ngIf="showChildren">
+    <div class="dropdown-child">Dummy item 1</div>
+    <div class="dropdown-child">Dummy item 2</div>
+    <div class="dropdown-child">Dummy item 3</div>
+  </div>
+</div>
