@@ -467,7 +467,8 @@
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
-      "pricePer": "Price per"
+      "pricePer": "Price per",
+      "hrs": "Hrs"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor Hours",
@@ -497,7 +498,8 @@
     "contentSearch": {
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
-    }
+    },
+    "auditTrail":"Audit Trail"
   },
   "takeoff": {
     "takeoffItem": "Takeoff Item",
@@ -718,22 +720,22 @@
     }
   },
   "contacts": {
-    "title":"Contacts",
-    "createNew" :"Create New",
-    "person":"Person",
-    "company":"Company",
-    "name":"Name",
-    "email":"Email",
-    "category":"Category",
-    "details":"Details",
-    "createNewContact":"Create New Contact",
-    "firstName":"First Name",
-    "lastName":"Last Name",
-    "create":"Create",
-    "cancel":"Cancel",
-    "discardChanges":"Are you sure you want to discard the changes?",
-    "noContact":"There are no contacts to display. Create a contact by pressing the 'Create New' button.",
-    "backToContacts":"Back To Contacts"
+    "title": "Contacts",
+    "createNew": "Create New",
+    "person": "Person",
+    "company": "Company",
+    "name": "Name",
+    "email": "Email",
+    "category": "Category",
+    "details": "Details",
+    "createNewContact": "Create New Contact",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "create": "Create",
+    "cancel": "Cancel",
+    "discardChanges": "Are you sure you want to discard the changes?",
+    "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
+    "backToContacts": "Back To Contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
