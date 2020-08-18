@@ -8,12 +8,12 @@
         class="input-textbox form-control"
         name="systemName"
         [ngModel]="systemName"
-        [ngClass]="{ 'empty-input': !currentSystemName && !inputFieldsDisabled && inputsBorderEnabeled }"
+        [ngClass]="{ 'empty-input': !currentSystemName && !inputFieldsDisabled && inputsBorderEnabled }"
         type="text"
         id="system-name-input"
         [disabled]="inputFieldsDisabled"
         (ngModelChange)="inputChanged($event, currentSystemCode)"
-        maxlength="100"
+        [maxlength]="inputsMaxLength"
       />
     </div>
     <div class="form-group">
@@ -22,12 +22,12 @@
         class="input-textbox form-control"
         name="systemCode"
         [ngModel]="systemCode"
-        [ngClass]="{ 'empty-input': !currentSystemCode && !inputFieldsDisabled && inputsBorderEnabeled }"
+        [ngClass]="{ 'empty-input': !currentSystemCode && !inputFieldsDisabled && inputsBorderEnabled }"
         type="text"
         id="system-code-input"
         [disabled]="inputFieldsDisabled"
         (ngModelChange)="inputChanged(currentSystemName, $event)"
-        maxlength="100"
+        [maxlength]="inputsMaxLength"
       />
     </div>
     <div *ngIf="buttonsRemoved">
