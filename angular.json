@@ -51,7 +51,10 @@
                   "with": "apps/hcui/src/environments/environment.dev.ts"
                 }
               ],
-              "index": "apps/hcui/src/index/dev/index.dev.html",
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "apps/hcui/src/index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -69,7 +72,10 @@
                   "with": "apps/hcui/src/environments/environment.stg.ts"
                 }
               ],
-              "index": "apps/hcui/src/index/stg/index.stg.html",
+              "index": {
+                "input": "apps/hcui/src/index/stg/index.stg.html",
+                "output": "apps/hcui/src/index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -87,7 +93,10 @@
                   "with": "apps/hcui/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/hcui/src/index/prod/index.prod.html",
+              "index": {
+                "input": "apps/hcui/src/index/prod/index.prod.html",
+                "output": "apps/hcui/src/index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -105,7 +114,10 @@
                   "with": "apps/hcui/src/environments/environment.prod-eu.ts"
                 }
               ],
-              "index": "apps/hcui/src/index/prod-eu/index.prod-eu.html",
+              "index": {
+                "input": "apps/hcui/src/index/prod-eu/index.prod-eu.html",
+                "output": "apps/hcui/src/index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
