@@ -498,7 +498,8 @@
     "contentSearch": {
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
-    }
+    },
+    "auditTrail":"Audit Trail"
   },
   "takeoff": {
     "takeoffItem": "Takeoff Item",

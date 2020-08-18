@@ -496,9 +496,10 @@
       "sizeRequired": "La dimension est requise"
     },
     "contentSearch": {
-      "title": "Voyons si cet élément existe déjà",
-      "cancelSearch": "Annuler"
-    }
+    "title": "Voyons si cet élément existe déjà",
+    "cancelSearch": "Annuler"
+    },
+    "auditTrail":"Liste d'articles"
   },
   "takeoff": {
     "takeoffItem": "Articles",
