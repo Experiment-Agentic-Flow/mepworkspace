@@ -1,6 +1,6 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
-import { createNewEstimate, deleteEstimate, openDuplicateEstimate, clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate,clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
@@ -70,7 +70,7 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
 
   it('Test 06 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for UK user in Duplicate Estimate UI', async () => {
     await secondaryNavigationPage.clickEstimateLink(estimateName);
-    await openDuplicateEstimate(estimateName);
+    await estimatesPage.openDuplicateEstimatePopUp(estimateName);
     expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isCloseoutBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isLaborUnitsBoxDisplayed()).toBe(false);

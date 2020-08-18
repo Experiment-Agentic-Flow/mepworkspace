@@ -3,8 +3,6 @@ import { Store } from '@ngrx/store';
 import { ContentSearchPartialState } from '../+state/content-search.reducer';
 import * as ContentSearchActions from '../+state/content-search.actions';
 import { contentSearchQuery } from '../+state/content-search.selectors';
-import { of, EMPTY } from 'rxjs';
-import { withLatestFrom, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchFacade {
@@ -14,6 +12,7 @@ export class ContentSearchFacade {
   selectedSearchResults$ = this.store.select(contentSearchQuery.getSelectedSearchResults);
   totalCount$ = this.store.select(contentSearchQuery.getTotalCount);
   pageNumber$ = this.store.select(contentSearchQuery.getPageNumber);
+  filterCategories$ = this.store.select(contentSearchQuery.getFilterCategories);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
@@ -31,5 +30,9 @@ export class ContentSearchFacade {
 
   searchResultsSelected(itemKeys: any[]) {
     this.store.dispatch(ContentSearchActions.searchResultsSelected(itemKeys));
+  }
+
+  loadFilterCategories() {
+    this.store.dispatch(ContentSearchActions.loadFilterCategories());
   }
 }

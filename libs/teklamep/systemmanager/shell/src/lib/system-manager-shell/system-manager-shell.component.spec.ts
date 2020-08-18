@@ -16,6 +16,8 @@ import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
+import { By } from '@angular/platform-browser';
+import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -43,7 +45,8 @@ describe('SystemManagerShellComponent', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -81,13 +84,16 @@ describe('SystemManagerShellComponent', () => {
     expect((component as any).populateLists).toHaveBeenCalledTimes(1);
   });
 
-  it('Populate lists', () => {
-    spyOn((component as any).dataManager, 'getData').and.returnValue(disciplineListMock);
-    (component as any).populateLists();
+  using
+    .cases([disciplineListMock, false], [[], true], [null, true])
+    .it('Populate lists', (disciplineList, showLoadingScreen) => {
+      spyOn((component as any).dataManager, 'getData').and.returnValue(disciplineList);
+      (component as any).populateLists();
 
-    expect((component as any).dataManager.getData).toHaveBeenCalledTimes(1);
-    expect(component.disciplineList).toEqual(disciplineListMock);
-  });
+      expect((component as any).dataManager.getData).toHaveBeenCalledTimes(1);
+      expect(component.disciplineList).toEqual(disciplineList);
+      expect(component.showLoadingScreenOnDisciplineList).toEqual(showLoadingScreen);
+    });
 
   it('onSelectDiscipline - select a discipline', () => {
     const testIndex = 0;
@@ -185,6 +191,7 @@ describe('SystemManagerShellComponent', () => {
           systemNameCodeMock[testIndex].name,
           systemNameCodeMock[testIndex].code,
           false,
+          true,
           true
         );
         expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(
@@ -269,7 +276,7 @@ describe('SystemManagerShellComponent', () => {
 
     component.newButtonClicked();
 
-    expect((component as any).setUserInputs).toHaveBeenCalledWith('', '', false, true);
+    expect((component as any).setUserInputs).toHaveBeenCalledWith('', '', false, true, false);
     expect((component as any).disableDeleteButtonAndNameCodeList).toHaveBeenCalledTimes(1);
     expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('newSystemNameCode');
     expect(component.userInputTitleText).toEqual('newSystemNameCode');
@@ -448,5 +455,82 @@ describe('SystemManagerShellComponent', () => {
 
     expect(component.userInputTitleText).toEqual(testTitle);
     expect(component.selectedSystemNameCodeIndex).toEqual(-1);
+  });
+});
+
+describe('SystemManagerShellComponent - IT', () => {
+  let component: SystemManagerShellComponent;
+  let fixture: ComponentFixture<SystemManagerShellComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TeklamepSharedButtonModule,
+        TeklamepSharedSingleOptionListModule,
+        FormsModule,
+        TeklamepSharedWarningMessageBoxModule,
+        TeklamepSharedErrorModule,
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
+      ],
+      declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        },
+        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
+        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SystemManagerShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('Should check the initial state of components in page', async () => {
+    await fixture.whenRenderingDone();
+
+    const getButton = (buttonText: string) =>
+      fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
+    const systemTypePlaceholder = fixture.debugElement
+      .queryAll(By.css('.empty-list-placeholder'))
+      .find(element => element.nativeElement.innerText === 'en.noSystemType');
+    const systemNameCodePlaceholder = fixture.debugElement
+      .queryAll(By.css('.empty-list-placeholder'))
+      .find(element => element.nativeElement.innerText === 'en.noSystemNameCode');
+    const nameInput = fixture.debugElement.query(By.css('#system-name-input'));
+    const codeInput = fixture.debugElement.query(By.css('#system-code-input'));
+    const closeButton = getButton('en.close');
+    const newButton = getButton('en.new');
+    const deleteButton = getButton('en.delete');
+    const saveButton = getButton('en.save');
+    const cancelButton = getButton('en.cancel');
+
+    expect(closeButton.nativeElement.disabled).toBe(false);
+    expect(deleteButton.nativeElement.disabled).toBe(true);
+    expect(newButton.nativeElement.disabled).toBe(true);
+    expect(nameInput.nativeElement.disabled).toBe(true);
+    expect(codeInput.nativeElement.disabled).toBe(true);
+    expect(systemTypePlaceholder).not.toBe(undefined);
+    expect(systemNameCodePlaceholder).not.toBe(undefined);
+    expect(saveButton).toBe(undefined);
+    expect(cancelButton).toBe(undefined);
+  });
+
+  it('Should check the existence of components in page', async () => {
+    const listsComponents = fixture.debugElement.queryAll(By.css('.single-option-list'));
+    const inputComponent = fixture.debugElement.queryAll(By.css('.input-form'));
+
+    expect(listsComponents.length).toBe(3);
+    expect(inputComponent.length).toBe(1);
   });
 });

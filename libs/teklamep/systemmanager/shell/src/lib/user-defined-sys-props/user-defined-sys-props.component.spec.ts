@@ -14,6 +14,7 @@ import { UserDefinedSysPropsComponent } from './user-defined-sys-props.component
 import { SystemManagerShellComponent } from '../system-manager-shell/system-manager-shell.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
+import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 
 const testName = 'test-name';
 const testCode = 'test-code';
@@ -32,7 +33,8 @@ describe('UserDefinedSysPropsComponent UT', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -115,6 +117,9 @@ describe('UserDefinedSysPropsComponent IT', () => {
   let component: UserDefinedSysPropsComponent;
   let fixture: ComponentFixture<UserDefinedSysPropsComponent>;
 
+  const getButton = (buttonText: string) =>
+    fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
+
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [
@@ -123,7 +128,8 @@ describe('UserDefinedSysPropsComponent IT', () => {
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
-        TranslocoTestingModule
+        TranslocoTestingModule,
+        TeklamepSharedLoadingScreenModule
       ],
       declarations: [SystemManagerShellComponent, UserDefinedSysPropsComponent],
       providers: [
@@ -170,10 +176,13 @@ describe('UserDefinedSysPropsComponent IT', () => {
     expect(buttons.length).toBe(0);
   });
 
-  it('the user fills the form and submits', () => {
+  it('the user fills the form and submits', async () => {
     spyOn(component, 'userDefinedSystemNameCode').and.callThrough();
     spyOn(component.saveChanges, 'emit').and.callThrough();
     component.buttonsRemoved = true;
+
+    fixture.detectChanges();
+    await fixture.whenStable();
 
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName;
@@ -187,6 +196,12 @@ describe('UserDefinedSysPropsComponent IT', () => {
     const button = fixture.debugElement.query(By.css('.save-button'));
     button.nativeElement.dispatchEvent(new Event('click'));
 
+    const cancelButton = getButton('en.cancel');
+    expect(cancelButton.nativeElement.disabled).toBe(false);
+
+    const saveButton = getButton('en.save');
+    expect(saveButton.nativeElement.disabled).toBe(true);
+
     expect(component.userDefinedSystemNameCode).toHaveBeenCalled();
     expect(component.saveChanges.emit).toHaveBeenCalled();
   });
@@ -198,7 +213,6 @@ describe('UserDefinedSysPropsComponent IT', () => {
     component.buttonsRemoved = true;
 
     fixture.detectChanges();
-
     await fixture.whenStable();
 
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
@@ -226,7 +240,7 @@ describe('UserDefinedSysPropsComponent IT', () => {
     component.systemName = testName;
     component.systemCode = testCode;
     fixture.detectChanges();
-    await fixture.whenStable();
+    await fixture.autoDetectChanges();
 
     const systemName = fixture.debugElement.query(By.css('#system-name-input'));
     systemName.nativeElement.value = testName1;
@@ -235,6 +249,12 @@ describe('UserDefinedSysPropsComponent IT', () => {
     const systemCode = fixture.debugElement.query(By.css('#system-code-input'));
     systemCode.nativeElement.value = testCode1;
     systemCode.nativeElement.dispatchEvent(new Event('input'));
+
+    const cancelButton = getButton('en.cancel');
+    expect(cancelButton.nativeElement.disabled).toBe(false);
+
+    const saveButton = getButton('en.save');
+    expect(saveButton.nativeElement.disabled).toBe(false);
 
     expect(component.inputChanged).toHaveBeenCalled();
     expect(component.deleteButtonDisabledChange.emit).toHaveBeenCalled();
@@ -256,6 +276,12 @@ describe('UserDefinedSysPropsComponent IT', () => {
 
     systemName.nativeElement.value = testName;
     systemName.nativeElement.dispatchEvent(new Event('input'));
+
+    const cancelButton = getButton('en.cancel');
+    expect(cancelButton.nativeElement.disabled).toBe(false);
+
+    const saveButton = getButton('en.save');
+    expect(saveButton.nativeElement.disabled).toBe(true);
 
     expect(component.inputChanged).toHaveBeenCalled();
     expect(component.deleteButtonDisabledChange.emit).toHaveBeenCalled();
