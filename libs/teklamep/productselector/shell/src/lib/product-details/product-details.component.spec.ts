@@ -13,10 +13,11 @@ import { ErrorState, ProductsState, FiltersState, TrimbleIdState } from '../+sta
 import { Store } from '@ngrx/store';
 import { stringEmpty, Product } from '@hcworkspace/teklamep/productselector/util';
 import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
-//import { LoadOptions } from '@technology/webgl-viewer/dist/esnext/interfaces';
 import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';
 import { cold, hot } from 'jasmine-marbles';
+
+import { LoadOptions } from '@technology/webgl-viewer/dist/esnext/interfaces';
 
 const mockedState = {
   Error: {
@@ -37,7 +38,8 @@ const mockedState = {
     showCategoriesLoadingScreen: false,
     showManufacturersLoadingScreen: false,
     showDiametersLoadingScreen: false,
-    error: undefined
+    error: undefined,
+    areFiltersDisabled: false
   },
   Products: {
     lastLoadedProducts: [],
@@ -203,89 +205,89 @@ describe('ProductDetailsComponent', () => {
     expect((component as any).geoViewerBlob).toHaveBeenCalledWith('url');
   });
 
-  // it('unloadWebGlViewer - valid viewerParent', () => {
-  //   component.viewer = { unload() {} } as any;
-  //   spyOn(component.viewer, 'unload').and.returnValue(
-  //     new Promise((resolve, reject) => {
-  //       resolve();
-  //       reject();
-  //     })
-  //   );
-  //   const element = document.createElement('div');
-  //   element.appendChild(document.createElement('div'));
-  //   component.viewerParent = new ElementRef(element);
-  //   (component as any).unloadWebGlViewer();
-  //   expect(component.viewer.unload).toHaveBeenCalledTimes(1);
-  // });
+  it('unloadWebGlViewer - valid viewerParent', () => {
+    component.viewer = { unload() {} } as any;
+    spyOn(component.viewer, 'unload').and.returnValue(
+      new Promise((resolve, reject) => {
+        resolve();
+        reject();
+      })
+    );
+    const element = document.createElement('div');
+    element.appendChild(document.createElement('div'));
+    component.viewerParent = new ElementRef(element);
+    (component as any).unloadWebGlViewer();
+    expect(component.viewer.unload).toHaveBeenCalledTimes(1);
+  });
 
-  // using.cases(['unknown', 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
-  //   component.viewerParent = new ElementRef(document.createElement('div'));
-  //   spyOn(component.viewerParent.nativeElement, 'appendChild');
-  //   spyOn(component as any, 'getGeometryAsFile').and.returnValue(hot('a', { a: new File([], 'filename') }));
-  //   component.viewer = {
-  //     // tslint:disable-next-line: variable-name
-  //     load(_file: File, _settings: LoadOptions): Promise<never> {
-  //       return null;
-  //     }
-  //   } as any;
-  //   component.entity = product;
-  //   component.entity.trimbimUrl = trimbimUrl;
-  //   spyOn(component.viewer, 'load').and.returnValue(
-  //     new Promise((resolve, reject) => {
-  //       resolve();
-  //       reject();
-  //     })
-  //   );
+  using.cases(['unknown', 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
+    component.viewerParent = new ElementRef(document.createElement('div'));
+    spyOn(component.viewerParent.nativeElement, 'appendChild');
+    spyOn(component as any, 'getGeometryAsFile').and.returnValue(hot('a', { a: new File([], 'filename') }));
+    component.viewer = {
+      // tslint:disable-next-line: variable-name
+      load(_file: File, _settings: LoadOptions): Promise<never> {
+        return null;
+      }
+    } as any;
+    component.entity = product;
+    component.entity.trimbimUrl = trimbimUrl;
+    spyOn(component.viewer, 'load').and.returnValue(
+      new Promise((resolve, reject) => {
+        resolve();
+        reject();
+      })
+    );
 
-  //   (component as any).loadWebGlViewer();
-  //   expect((component as any).getGeometryAsFile).toHaveBeenCalledTimes(loadHaveBeenCalledTimes);
-  //   // TODO: altough in coverage we see that method is called, the spy doesn't work
-  //   // expect(component.viewer.load).toHaveBeenCalledTimes(
-  //   //   loadHaveBeenCalledTimes
-  //   // );
-  // });
-  // using
-  //   .cases(
-  //     [null, 0, 0, false, 1, 0, 0, 1, false, 0],
-  //     [null, 1, 1, false, 0, 1, 0, 1, false, 1],
-  //     [{ ...product, trimbimUrl: 'unknown' }, 0, 0, false, 1, 0, 0, 0, true, 0],
-  //     [{ ...product, trimbimUrl: 'validUrl' }, 0, 0, true, 1, 0, 1, 1, false, 0],
-  //     [{ ...product, trimbimUrl: 'validUrl' }, 1, 0, true, 0, 1, 1, 1, false, 1]
-  //   )
-  //   .it(
-  //     'setEntityAnSelectTab',
-  //     (
-  //       entity,
-  //       selectedIndex,
-  //       defaultIndex,
-  //       tab3DStatus,
-  //       viewImageCalledTimes,
-  //       view3DCalledTimes,
-  //       loadWebGlCalledTimes,
-  //       unloadWebGlCalledTimes,
-  //       tab3DExpectedStatus,
-  //       expectedSelectedindex
-  //     ) => {
-  //       component.selectedIndex = selectedIndex;
-  //       component.defaultIndex = defaultIndex;
-  //       store.setState({
-  //         ...mockedState,
-  //         Products: { ...mockedState.Products, selectedProduct: entity }
-  //       });
-  //       spyOn(component as any, 'loadWebGlViewer');
-  //       spyOn(component as any, 'unloadWebGlViewer');
-  //       spyOn(component, 'viewImage');
-  //       spyOn(component, 'view3D');
-  //       component.tabs[(component as any).index3D].disabled = tab3DStatus;
+    (component as any).loadWebGlViewer();
+    expect((component as any).getGeometryAsFile).toHaveBeenCalledTimes(loadHaveBeenCalledTimes);
+    // TODO: altough in coverage we see that method is called, the spy doesn't work
+    // expect(component.viewer.load).toHaveBeenCalledTimes(
+    //   loadHaveBeenCalledTimes
+    // );
+  });
+  using
+    .cases(
+      [null, 0, 0, false, 1, 0, 0, 1, false, 0],
+      [null, 1, 1, false, 0, 1, 0, 1, false, 1],
+      [{ ...product, trimbimUrl: 'unknown' }, 0, 0, false, 1, 0, 0, 0, true, 0],
+      [{ ...product, trimbimUrl: 'validUrl' }, 0, 0, true, 1, 0, 1, 1, false, 0],
+      [{ ...product, trimbimUrl: 'validUrl' }, 1, 0, true, 0, 1, 1, 1, false, 1]
+    )
+    .it(
+      'setEntityAnSelectTab',
+      (
+        entity,
+        selectedIndex,
+        defaultIndex,
+        tab3DStatus,
+        viewImageCalledTimes,
+        view3DCalledTimes,
+        loadWebGlCalledTimes,
+        unloadWebGlCalledTimes,
+        tab3DExpectedStatus,
+        expectedSelectedindex
+      ) => {
+        component.selectedIndex = selectedIndex;
+        component.defaultIndex = defaultIndex;
+        store.setState({
+          ...mockedState,
+          Products: { ...mockedState.Products, selectedProduct: entity }
+        });
+        spyOn(component as any, 'loadWebGlViewer');
+        spyOn(component as any, 'unloadWebGlViewer');
+        spyOn(component, 'viewImage');
+        spyOn(component, 'view3D');
+        component.tabs[(component as any).index3D].disabled = tab3DStatus;
 
-  //       (component as any).setEntityAndSelectTab();
+        (component as any).setEntityAndSelectTab();
 
-  //       expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
-  //       expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
-  //       expect((component as any).loadWebGlViewer).toHaveBeenCalledTimes(loadWebGlCalledTimes);
-  //       expect((component as any).unloadWebGlViewer).toHaveBeenCalledTimes(unloadWebGlCalledTimes);
-  //       expect(component.tabs[(component as any).index3D].disabled).toBe(tab3DExpectedStatus);
-  //       expect(component.selectedIndex).toBe(expectedSelectedindex);
-  //     }
-  //   );
+        expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
+        expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
+        expect((component as any).loadWebGlViewer).toHaveBeenCalledTimes(loadWebGlCalledTimes);
+        expect((component as any).unloadWebGlViewer).toHaveBeenCalledTimes(unloadWebGlCalledTimes);
+        expect(component.tabs[(component as any).index3D].disabled).toBe(tab3DExpectedStatus);
+        expect(component.selectedIndex).toBe(expectedSelectedindex);
+      }
+    );
 });

@@ -11,6 +11,7 @@
       <dx-data-grid
         #gridContainerContacts
         id="gridContacts"
+        noDataText="{{ t('noContact') }}"
         [dataSource]="contacts$ | async"
         [showColumnLines]="false"
         [showRowLines]="true"

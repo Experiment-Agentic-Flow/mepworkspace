@@ -33,6 +33,8 @@ export const environment = {
 
     socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",	
     loggerURI : "",
+    topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+    topazDB: "pocbd",
 
     licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
@@ -49,6 +51,7 @@ export const environment = {
     regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
+    luckinsURIv2 : "https://services.trimbleplatform.com/luckinsservice/v2",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-prd.trimblepaas.com/account",

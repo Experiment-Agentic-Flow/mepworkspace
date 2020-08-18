@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { of, EMPTY } from 'rxjs';
-import { map, catchError, switchMap, withLatestFrom, tap } from 'rxjs/operators';
+import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as ContentSearchActions from './content-search.actions';
 import { ContentProviderFacade } from './content-provider.facade';
@@ -53,6 +53,26 @@ export class ContentSearchEffects {
           }),
           catchError(() => {
             return of(ContentSearchActions.loadPagedSearchResultsFailed());
+          })
+        )
+      }
+    })
+  ));
+
+  loadFilterCategories$ = createEffect(() => this.actions$.pipe(
+    ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch),
+    withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
+    switchMap(([action, selectedContent]) => {
+      if (action.type === ContentSearchActions.cancelSearch.type) {
+        return EMPTY;
+      }
+      else {
+        return selectedContent.searchProvider.loadFilterCategories().pipe(
+          map(results => {
+            return ContentSearchActions.loadFilterCategoriesSuccess(<any>results);
+          }),
+          catchError(() => {
+            return of(ContentSearchActions.loadFilterCategoriesFailed());
           })
         )
       }

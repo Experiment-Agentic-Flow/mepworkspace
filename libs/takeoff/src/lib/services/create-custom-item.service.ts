@@ -2,26 +2,45 @@ import { StateService } from '../application-services/state.service';
 import { take, map, filter } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Injectable } from '@angular/core';
-import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/data-access';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { PicklistsFacade, CreateJobItemModel, FittingDetail } from '@hcworkspace/hcui/picklist/data-access';
+import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
+import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
+import { combineLatest } from 'rxjs';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class CreateCustomItemService {
-  constructor(
-    private takeoffStateService: StateService,
-    public picklistFacade: PicklistsFacade,
-    private luckinsSearchService: LuckinsSearchService
-  ) {}
+
+  constructor(private takeoffStateService: StateService, 
+    public picklistFacade: PicklistsFacade, 
+    private luckinsSearchService: LuckinsSearchService,
+    private estimatesFacade: EstimatesFacade,
+    private topazSearchService: TopazSearchService
+    ) {
+
+  }
 
   createCustomItemFromCatalog(itemId: string) {
-    this.takeoffStateService.isEUContent$.pipe(take(1)).subscribe(isEUContent => {
-      if (isEUContent) {
-        this.createLuckinsCustomItem(itemId);
-      } else {
-        this.createBuildingDataCustomItem(itemId);
-      }
-    });
+    combineLatest([this.takeoffStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
+      take(1))
+      .subscribe(([isEUContent, selectedEstimate]) => {
+        if(isEUContent) {
+          this.createLuckinsCustomItem(itemId);
+        }
+        else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
+          if (itemId){
+            this.createTopazCustomItem(itemId);
+          }
+        }
+        else{
+          this.createBuildingDataCustomItem(itemId);
+        }
+      });
   }
 
   createNewCustomItem(item: CreateJobItemModel) {
@@ -54,5 +73,28 @@ export class CreateCustomItemService {
       .subscribe(item => {
         this.picklistFacade.createNewJobItem(item);
       });
+  }
+
+  private createTopazCustomItem(id: string) {
+    this.topazSearchService.getItemDetails(id).pipe(
+      filter(details => !!details),
+      map(topazFitting => {
+        const item: CreateJobItemModel = <any>{
+          itemName: topazFitting.longDescription,
+          size: topazFitting.size,
+          shortDescription: topazFitting.priceUnit || undefined,
+          laborHours: topazFitting.trimbleLabor,
+          unitPrice: topazFitting.price,
+          fittingEntryId: id,
+          luckinsManufacturerName: topazFitting.manufacturerName,
+          catalogueNumber: topazFitting.catalogueNumber
+        };
+        return item;
+
+      })
+    )
+    .subscribe(item => {
+      this.picklistFacade.createNewJobItem(item);
+    });
   }
 }

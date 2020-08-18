@@ -1,7 +1,7 @@
 import { TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LogsFacade } from '@hcworkspace/logger';
-import { NxModule } from '@nrwl/nx';
+import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';

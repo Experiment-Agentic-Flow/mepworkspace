@@ -1,12 +1,13 @@
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Injectable } from '@angular/core';
+import { Injectable, Inject } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 import { TranslocoService } from '@ngneat/transloco';
+import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,12 @@ export class HttpinterceptService implements HttpInterceptor {
   private token: string;
   private license: TrimbleLicense;
 
-  constructor(private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade, private translocoService: TranslocoService) {
+  constructor(
+    @Inject(TopazDataAccessConfig) private env: TopazDataAccessConfig,
+    private licenseFacade: LicenseFacade, 
+    private authFacade: AuthFacade, 
+    private logsFacade: LogsFacade, 
+    private translocoService: TranslocoService) {
     this.authFacade.token$.pipe(
     ).subscribe(data => {
       this.token = data;
@@ -37,10 +43,18 @@ export class HttpinterceptService implements HttpInterceptor {
 
     const currentLang = this.translocoService.getActiveLang();
 
+    let authToken;
+    if (this.env.topazURI.length > 0 && request && request.url && request.url.startsWith(this.env.topazURI)){
+      authToken = `Bearer ${this.token}`;
+    }
+    else{
+      authToken = this.token;
+    }
+
     if (this.license && this.token && !skipLicense) {
       finalRequest = request.clone({
         setHeaders: {
-          'Authorization': this.token,
+          'Authorization': authToken,
           'x-licenseid': this.license.id,
           'Accept-Language': currentLang
         },
@@ -49,7 +63,7 @@ export class HttpinterceptService implements HttpInterceptor {
     else if (this.token) {
       finalRequest = request.clone({
         setHeaders: {
-          'Authorization': this.token,
+          'Authorization': authToken,
           'Accept-Language': currentLang
         },
       });

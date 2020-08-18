@@ -41,6 +41,7 @@ export const environment = {
   itemManagerURI: 'https://euservices.trimbleplatform.com/inventories/folder',
 
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
+  luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
   applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",
@@ -50,6 +51,8 @@ export const environment = {
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   loggerURI: '',
+  topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+  topazDB: "pocbd",
   honeycombProductSKU: 'HON-LCC-PROD-D',
 
   productSKUs: [

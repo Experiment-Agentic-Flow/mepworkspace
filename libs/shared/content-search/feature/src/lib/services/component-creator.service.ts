@@ -1,7 +1,6 @@
 import { ComponentFactoryResolver, Injectable } from '@angular/core';
 import { ComponentRegistrationService } from './component-registration.service';
 import { of, Observable } from 'rxjs';
-import { SharedContentSearchFeatureModule } from '../shared-content-search-feature.module';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentCreatorService {
