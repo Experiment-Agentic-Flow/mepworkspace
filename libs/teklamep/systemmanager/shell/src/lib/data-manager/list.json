@@ -58,7 +58,7 @@
     "discipline": "Electrical",
     "disciplineKey": "2",
     "systemKey": "22",
-    "systemType": "Condensation pressure",
+    "systemType": "Electrical Type",
     "systemName": "Electrical Condensation pressure 1",
     "systemCode": "64244675632499"
   },
@@ -67,7 +67,7 @@
     "discipline": "Electrical",
     "disciplineKey": "2",
     "systemKey": "22",
-    "systemType": "Condensation pressure",
+    "systemType": "Electrical Type",
     "systemName": "Electrical Condensation pressure 2",
     "systemCode": "MS610"
   },
@@ -76,7 +76,7 @@
     "discipline": "Electrical",
     "disciplineKey": "2",
     "systemKey": "22",
-    "systemType": "Condensation pressure",
+    "systemType": "Electrical Type",
     "systemName": "Electrical Awesome system",
     "systemCode": "MS610"
   },
@@ -85,7 +85,7 @@
     "discipline": "Electrical",
     "disciplineKey": "2",
     "systemKey": "22",
-    "systemType": "Condensation pressure",
+    "systemType": "Electrical Type",
     "systemName": "Electrical Cool water",
     "systemCode": "MS610"
   },
@@ -94,7 +94,7 @@
     "discipline": "Electrical",
     "disciplineKey": "2",
     "systemKey": "44",
-    "systemType": "Condensation pressure2",
+    "systemType": "Electrical Type2",
     "systemName": "Electrical Condensation pressure 1",
     "systemCode": "64244675632499"
   }
