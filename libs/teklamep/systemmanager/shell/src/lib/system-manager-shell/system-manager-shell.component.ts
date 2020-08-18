@@ -36,7 +36,7 @@ export class SystemManagerShellComponent implements OnInit {
   userInputFieldsDisabled = true;
   userInputButtonsDisabled = true;
   userInputButtonsVisible = false;
-  userInputBorderEnabeld = true;
+  userInputBorderEnabled = true;
   showLoadingScreenOnDisciplineList = false;
 
   constructor(
@@ -236,13 +236,13 @@ export class SystemManagerShellComponent implements OnInit {
     systemCode: string,
     fieldsDisabled = true,
     buttonsVisible = false,
-    enabelBorder = true
+    enableBorder = true
   ) {
     this.userInputSystemName = systemName;
     this.userInputSystemCode = systemCode;
     this.userInputFieldsDisabled = fieldsDisabled;
     this.userInputButtonsVisible = buttonsVisible;
-    this.userInputBorderEnabeld = enabelBorder;
+    this.userInputBorderEnabled = enableBorder;
   }
 
   /**
