@@ -1,11 +1,9 @@
-import { browser} from 'protractor'
-import { CommonModules } from "../utils/commonModules"
 import { ContactsPage } from "../pages/contactsPage"
 import { login } from "../../authenticate/utils/login-helper.util";
-
-const contactsPage = new ContactsPage();
+import { browser } from "protractor";
 
 describe('Verify contacts overview page', () => {
+    const contactsPage = new ContactsPage();
     beforeAll(async done => {
         await login();
         done();
