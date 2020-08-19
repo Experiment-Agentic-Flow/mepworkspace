@@ -46,6 +46,15 @@ describe('ApplicationSettings Selectors', () => {
     });
   });
 
+  it('getRegionSettings should return the region settings object', () => {
+    const result = applicationSettingsQuery.getRegionSettings(storeState);
+    expect(result).toEqual(<UKSettings>{
+      luckinsIdentifier: '1222312313',
+      contractManagementEnabled: true
+    });
+  });
+
+
   it('getCompanySettingsPending should return the "isCompanySettingsPending" status', () => {
     const result = applicationSettingsQuery.getCompanySettingsPending(storeState);
     expect(result).toBeFalsy();
