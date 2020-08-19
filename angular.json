@@ -135,6 +135,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-beethoven.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -152,6 +156,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-phoenix.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -169,6 +177,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-quantum.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -186,6 +198,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-willow.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
