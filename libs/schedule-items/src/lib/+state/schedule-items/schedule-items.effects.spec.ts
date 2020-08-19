@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ScheduleItemsService } from '../../services/schedule-items.service';
-import { DataPersistence } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/nx';
 import { StateService } from '../../application-services/state.service';
 import { ScheduleItemsFacade } from './schedule-items.facade';
 import { TranslocoService } from '@ngneat/transloco';

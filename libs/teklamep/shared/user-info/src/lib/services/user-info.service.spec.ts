@@ -10,7 +10,7 @@ import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientModule } from '@angular/common/http';
 import { TeklamepSharedUserInfoModule } from '../teklamep-shared-user-info.module';
-import { hot } from '@nrwl/angular/testing';
+import { hot } from '@nrwl/nx/testing';
 
 describe('UserInfoService', () => {
   let service: UserInfoService;

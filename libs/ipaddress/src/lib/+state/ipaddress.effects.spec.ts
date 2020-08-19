@@ -4,7 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { IpaddressEffects } from './ipaddress.effects';
 import { IpAddressConfigService } from '../config/services/ipaddress-config.service';
-import { NxModule } from '@nrwl/angular';
+import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { IpAddressLoad, IpAddressLoadSuccess } from './ipaddress.actions';
