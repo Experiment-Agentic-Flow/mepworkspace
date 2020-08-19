@@ -19,39 +19,72 @@ describe('Aptrinsic Service', () => {
     const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
     window['aptrinsic'] = () => {};
     const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+    aptrinsicService.initializeGainsight();
 
     aptrinsicService.aptrinsicTrack(<any>{}, <any>{});
 
     expect(aptrinsicSpy).toHaveBeenCalledWith('track', <any>{}, <any>{});
   });
 
+  it('should NOT track when gainsight has not been initialised', () => {
+    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    window['aptrinsic'] = undefined;
+
+    aptrinsicService.aptrinsicTrack(<any>{}, <any>{});
+
+    expect(window['aptrinsic']).toBeUndefined();
+  });
+
   it('should call window bot', () => {
     const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
     window['aptrinsic'] = () => {};
     const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+    aptrinsicService.initializeGainsight();
 
     aptrinsicService.aptrinsicBot(<any>{}, <any>{});
 
     expect(aptrinsicSpy).toHaveBeenCalledWith('bot', <any>{}, <any>{});
   });
 
+  it('should NOT call window bot when gainsight has not been initialised', () => {
+    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    window['aptrinsic'] = undefined;
+
+    aptrinsicService.aptrinsicBot(<any>{}, <any>{});
+
+    expect(window['aptrinsic']).toBeUndefined();
+  });
+
   it('should call window identify', () => {
     const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
     window['aptrinsic'] = () => {};
     const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+    aptrinsicService.initializeGainsight();
+
+    const userFields = new GainsightUser();
+    const accountFields = new GainsightAccount();
+    aptrinsicService.aptrinsicIdentify(userFields, accountFields);
+
+    expect(aptrinsicSpy).toHaveBeenCalledWith('identify', userFields, accountFields);
+  });
+
+  it('should NOT call window identify when gainsight has not been initialised', () => {
+    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    window['aptrinsic'] = undefined;
+    
     const userFields = new GainsightUser();
     const accountFields = new GainsightAccount();
 
     aptrinsicService.aptrinsicIdentify(userFields, accountFields);
 
-    expect(aptrinsicSpy).toHaveBeenCalledWith('identify', userFields, accountFields);
+    expect(window['aptrinsic']).toBeUndefined();
   });
 
   describe('initialize gainsight', () => {
     it('should provide an aptrinsic initialization function when not initialized', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri'
+      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -63,7 +96,7 @@ describe('Aptrinsic Service', () => {
     it('should set the an array of params when the aptrinsic initialization function is executed', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri'
+      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -76,8 +109,8 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.get(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri'
-      
+      aptrinsicService.apiUri = 'http://aptrinsic-uri';
+
       // Act
       aptrinsicService.initializeGainsight();
 
@@ -89,7 +122,7 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.get(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri'
+      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // tslint:disable-next-line: deprecation
       spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });
