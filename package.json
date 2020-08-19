@@ -29,8 +29,7 @@
     "workspace-schematic": "./node_modules/.bin/nx workspace-schematic",
     "dep-graph": "./node_modules/.bin/nx dep-graph",
     "help": "./node_modules/.bin/nx help",
-    "web-driver-update": "webdriver-manager update",
-    "preinstall": "npx npm-force-resolutions"
+    "web-driver-update": "webdriver-manager update"
   },
   "private": true,
   "dependencies": {
@@ -61,6 +60,7 @@
     "@ngrx/entity": "8.2.0",
     "@ngrx/router-store": "8.2.0",
     "@ngrx/store": "8.2.0",
+    "@nrwl/nx": "7.8.7",
     "@swimlane/ngx-datatable": "^15.0.2",
     "@technology/webgl-viewer": "file:./webgl-viewer",
     "@technology/webgl-viewer-plugin-trimbim": "file:./webgl-viewer-plugin-trimbim",
@@ -162,8 +162,5 @@
     "tsickle": ">=0.33.1",
     "tslint": "~5.18.0",
     "typescript": "3.5.3"
-  },
-  "resolutions": {
-    "rxjs": "6.5.2" 
   }
 }

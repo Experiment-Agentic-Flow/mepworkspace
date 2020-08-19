@@ -2,7 +2,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ContactsFeatureGuard } from './contacts-feature.guard';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { readFirst, cold } from '@nrwl/angular/testing';
+import { readFirst, cold } from '@nrwl/nx/testing';
 import { StateService } from '../application-services/state.service';
 
 describe('ContactsFeatureGuard', () => {
