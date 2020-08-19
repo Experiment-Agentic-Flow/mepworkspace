@@ -8,17 +8,22 @@ import * as SystemsResources from '../../../../common/resources/estimates/estima
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
 import { BreakdownFactoringValidation } from '../../../../common/validation/estimates/closeout/breakdown-factoring.validation';
 import { HeaderPage } from '../../../../page-models/common/header.page';
+import { CustomerHelper } from '../../../../common/helpers/common/customer.helper';
 
 describe('Breakdown Factoring', () => {
   const _breakdownFactoringHelper = new BreakdownFactoringHelper();
   const _breakdownFactoringValidation = new BreakdownFactoringValidation();
+  const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _navigationHelper = new NavigationHelper();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.CompanySettings(browser.params.regionLogin.email, browser.params.regionLogin.password);
+      await _navigationHelper.LogonAndSetEulaCookie(browser.params.regionLogin.email, browser.params.regionLogin.password);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     } else {
+      await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
   });
