@@ -48,10 +48,10 @@ describe('Aptrinsic Service', () => {
   });
 
   describe('initialize gainsight', () => {
-    it('should provide an aptrinsic initialization function when the function does not already exist', () => {
+    it('should provide an aptrinsic initialization function when not initialized', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
+      aptrinsicService.apiUri = 'http://aptrinsic-uri'
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -60,11 +60,10 @@ describe('Aptrinsic Service', () => {
       expect(window['aptrinsic']).toBeDefined();
     });
 
-
     it('should set the an array of params when the aptrinsic initialization function is executed', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
+      aptrinsicService.apiUri = 'http://aptrinsic-uri'
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -77,7 +76,7 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.get(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
+      aptrinsicService.apiUri = 'http://aptrinsic-uri'
       
       // Act
       aptrinsicService.initializeGainsight();
@@ -90,7 +89,7 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.get(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
-      aptrinsicService.apiScriptUri = 'http://aptrinsic-uri'
+      aptrinsicService.apiUri = 'http://aptrinsic-uri'
 
       // tslint:disable-next-line: deprecation
       spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });

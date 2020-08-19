@@ -7,7 +7,7 @@ import { GainsightConfig } from '../config/GainsightConfig';
   providedIn: 'root'
 })
 export class AptrinsicService {
-  apiScriptUri = 'https://web-sdk.aptrinsic.com/api';
+  apiUri = 'https://web-sdk.aptrinsic.com/api';
 
   CL_ChangeDirectLaborType: string;
   NewType: string;
@@ -95,7 +95,7 @@ export class AptrinsicService {
     window['aptrinsic'] = window['aptrinsic'] ||  function() { (window['aptrinsic'].q = window['aptrinsic'].q || []).push(arguments); };
     window['aptrinsic'].p = this.config.productKey;
     const node = document.createElement('script');
-    node.src = this.apiScriptUri + '/aptrinsic.js?a=' + this.config.productKey;
+    node.src = this.apiUri + '/aptrinsic.js?a=' + this.config.productKey;
     node.type = 'text/javascript';
     node.async = true;
     document.getElementsByTagName('head')[0].appendChild(node);
