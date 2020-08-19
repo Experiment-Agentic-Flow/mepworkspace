@@ -53,6 +53,8 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
     await browserWaitUntilInvisibilityOf(createEstimatePage.createEstimatePopup, 120000);
 
     await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+    
+    await browser.sleep(2000);
 }
 
 export async function editEstimate(estimateName) {

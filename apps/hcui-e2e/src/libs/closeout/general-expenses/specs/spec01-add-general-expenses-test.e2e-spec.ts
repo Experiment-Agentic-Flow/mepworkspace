@@ -26,6 +26,7 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
     }
     await navigateToCloseoutPage();
     await closeoutPage.clickGeneralExpensesTab();
+    await browser.sleep(1000);
     projectTotal = await closeoutGeneralExpensesPage.getProjectTotal();
     done();
   })
@@ -50,7 +51,6 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
           generalExpensesData.UKData3.Quantity,
           generalExpensesData.UKData3.Cost,
           generalExpensesData.UKData3.Markup);
-        await browser.sleep(1000);
         expect(await closeoutGeneralExpensesPage.grid.getAllCellValuesForRow(3)).toEqual([
           generalExpensesData.UKData3.Description,
           generalExpensesData.UKData3.Quantity,

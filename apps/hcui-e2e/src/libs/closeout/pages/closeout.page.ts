@@ -29,10 +29,12 @@ export class CloseoutPage {
 
     async clickRentalEquipmentTab(){
         await this.rentalEquipmentTab.click();
+        await browser.sleep(1000);
     }
 
     async clickGeneralExpensesTab(){
         await this.generalExpensesTab.click();
+        await browser.sleep(1000);
     }
 
     async clickSubContractorsTab(){
@@ -41,6 +43,8 @@ export class CloseoutPage {
 
     async clickFinalPricingTab(){
         await this.finalPricingTab.click();
+        await browser.sleep(2000);
+
     }
 
     async getDirectLabourTitle(): Promise<string> {
