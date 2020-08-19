@@ -1,8 +1,7 @@
-import { USSettings, CASettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
+import { USSettings, CASettings, EUSettings, Region } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
-import { Region } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable({
@@ -16,7 +15,7 @@ export class RegionalSettingsService {
     switch (region) {
       case 'CH':
       case 'UK': {
-        const commonSettings$ = this.buildEUCommonSettings();
+        const commonSettings$ = this.buildEUCommonSettings(region);
         return commonSettings$.pipe(
           map(([identifier, isLinked]) => {
             this.validateSettings(identifier, isLinked);
@@ -49,12 +48,12 @@ export class RegionalSettingsService {
     }
   }
 
-  private buildEUCommonSettings() {
+  private buildEUCommonSettings(region: Region) {
     return this.appSettingsStateService.selectedCustomer$.pipe(
       filter(customer => customer != null),
       switchMap(customer => {
         return combineLatest([
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName),
+          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, region),
           this.appSettingsStateService.createContractManagementDb()
         ]);
       })

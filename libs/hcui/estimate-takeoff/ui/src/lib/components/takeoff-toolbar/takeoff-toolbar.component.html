@@ -1,0 +1,35 @@
+<div class="takeoff-toolbar-container" *transloco="let t; read: 'ticksheet'">
+  <dx-toolbar>
+    <dxi-item [template]="'historyTemplate'" location="before"> </dxi-item>
+
+    <dxi-item [template]="'searchTemplate'" location="before"> </dxi-item>
+
+    <dxi-item [template]="'customItemTemplate'" location="before"> </dxi-item>
+
+    <dxi-item [template]="'auditTrialTemplate'" location="after"> </dxi-item>
+
+    <div *dxTemplate="let data of 'historyTemplate'">
+      <a routerLink="/" class="btn btn-light favorites">
+        <i class="ticons ticons-star_border"></i>
+      </a>
+    </div>
+
+    <div *dxTemplate="let data of 'searchTemplate'">
+      <a routerLink="/" class="btn btn-light">
+        <i class="ticons ticons-search"></i>
+      </a>
+    </div>
+
+    <div *dxTemplate="let data of 'customItemTemplate'">
+      <a routerLink="/" class="btn btn-light">
+        <svg-icon class="svg-icon-toolbar" src="/assets/images/icon-add-custom-item.svg"></svg-icon>
+      </a>
+    </div>
+
+    <div *dxTemplate="let data of 'auditTrialTemplate'">
+      <a routerLink="/" class="btn btn-light audit-trail">
+        <i class="ticons ticons-history"></i> <span class="audit-trial-icon-text"> {{ t('auditTrail') }}</span></a
+      >
+    </div>
+  </dx-toolbar>
+</div>

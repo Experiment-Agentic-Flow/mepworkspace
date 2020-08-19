@@ -1,6 +1,9 @@
+import { environment } from "../../environments/environment";
 import { GainsightConfig } from "@hcworkspace/gainsight";
 
 export const gainsightConfig: GainsightConfig = {
+  productKey: environment.aptrinsicKey,
+
   CL_ChangeDirectLaborType: "Closeout - Change Direct Labor Type",
   NewType: "NewType",
   WasOldFilledIn: "Was Old Filled In",
