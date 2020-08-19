@@ -26,6 +26,7 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
           generalExpensesData.UKData3.Quantity,
           generalExpensesData.UKData3.Cost,
           generalExpensesData.UKData3.Markup);
+        await browser.sleep(1000);
         await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData4.Description,
           generalExpensesData.UKData4.Quantity,
           generalExpensesData.UKData4.Cost,
@@ -42,6 +43,7 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
           generalExpensesData.USData3.Tax,
           generalExpensesData.USData3.Overhead,
           generalExpensesData.USData3.Markup);
+        await browser.sleep(1000);
         await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData4.Description,
           generalExpensesData.USData4.Quantity,
           generalExpensesData.USData4.Cost,
