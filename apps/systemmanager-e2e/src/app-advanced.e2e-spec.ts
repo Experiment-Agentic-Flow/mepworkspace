@@ -12,6 +12,7 @@ describe('System Manager Advanced', async () => {
   const browserWaitHelper = new BrowserWaitHelper();
   const newSystemNameTest = 'TestSystemName';
   const newSystemCodeTest = 'TestSystemCode';
+  const whiteSpacesValue = '   ';
   const value = 'value';
 
   beforeAll(() => {
@@ -21,11 +22,6 @@ describe('System Manager Advanced', async () => {
   beforeEach(async () => {
     await page.navigateTo();
     await browser.waitForAngular();
-    await browser.driver.sleep(defaultTime);
-
-    const selectFirstDiscipline = page.getDiscipline(0);
-    await browserWaitHelper.verifyElementClickability(selectFirstDiscipline);
-    await selectFirstDiscipline.click();
     await browser.driver.sleep(defaultTime);
 
     const selectFirstSystemType = page.getSystemType(0);
@@ -184,6 +180,26 @@ describe('System Manager Advanced', async () => {
 
       expect(page.getSystemNameInput().getAttribute(value)).toEqual(newSystemNameTest);
       expect(page.getSystemCodeInput().getAttribute(value)).toEqual(newSystemCodeTest);
+    });
+
+    it('Test if the user can edit then save system name & code (white spaces only)', async () => {
+      const systemNameInput = page.getSystemNameInput();
+      const systemCodeInput = page.getSystemCodeInput();
+      await systemNameInput.clear();
+      await systemCodeInput.clear();
+      await systemNameInput.sendKeys(whiteSpacesValue);
+      await systemCodeInput.sendKeys(whiteSpacesValue);      
+      const saveButton = page.getSaveButton();
+      await browserWaitHelper.verifyElementToBeDisabled(saveButton);
+
+      await systemNameInput.sendKeys(newSystemNameTest);
+      await browserWaitHelper.verifyElementToBeDisabled(saveButton);
+
+      await systemCodeInput.sendKeys(newSystemCodeTest);
+      await browserWaitHelper.verifyElementClickability(page.getCancelButton());
+      await browserWaitHelper.verifyElementClickability(page.getNewButton());
+      await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
+      await browserWaitHelper.verifyElementClickability(saveButton);
     });
   });
 

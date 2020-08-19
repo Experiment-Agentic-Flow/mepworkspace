@@ -23,18 +23,50 @@ describe('LuckinsSetupService', () => {
   });
 
   describe('createCustomer', () => {
-    it('should create a new Luckins company returning the id of the created customer', () => {
+    it('should create a new Luckins company with the specified name', () => {
+      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
+      luckinsHttpMock.post = jasmine.createSpy('post');
+
+      const subject: LuckinsSetupService = TestBed.get(LuckinsSetupService);
+      subject.createCustomer('customer-name', <any>'');
+
+      expect(luckinsHttpMock.post).toHaveBeenCalledWith(
+        jasmine.any(String), 
+        JSON.stringify({ customerName: 'customer-name', customerRegion: "" }),
+        jasmine.any(Object)
+      );
+    });
+
+    it('should create a new Luckins company for the specified region', () => {
+      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
+      luckinsHttpMock.post = jasmine.createSpy('post');
+
+      const subject: LuckinsSetupService = TestBed.get(LuckinsSetupService);
+      subject.createCustomer('', 'UK');
+
+      expect(luckinsHttpMock.post).toHaveBeenCalledWith(
+        jasmine.any(String), 
+        JSON.stringify({ customerName: '', customerRegion: "UK" }),
+        jasmine.any(Object)
+      );
+    });
+
+    it('should return the id of the created customer', () => {
       const subject: LuckinsSetupService = TestBed.get(LuckinsSetupService);
       const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
-      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      config.luckinsURIv2 = 'https://dev-luckinsserviceTest';
 
       const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
       luckinsHttpMock.post = jasmine.createSpy('post')
-        .withArgs('https://dev-luckinsserviceTest' + '/luckins/customer',  '"customer-name"', { responseType: 'text' }).and
-        .returnValue(of('new-customer-id'))
+        .withArgs(
+          'https://dev-luckinsserviceTest' + '/luckins/customer',  
+          JSON.stringify({ customerName: 'customer-name', customerRegion: 'UK' }), 
+          { responseType: 'text' }
+        )
+        .and.returnValue(of('new-customer-id'))
 
       let createdCustomerId;
-      subject.createCustomer('customer-name').subscribe(id => createdCustomerId = id);
+      subject.createCustomer('customer-name', 'UK').subscribe(id => createdCustomerId = id);
       expect(createdCustomerId).toEqual('new-customer-id');
     });
   });

@@ -90,9 +90,29 @@ export class TopazSearchService {
           if (attributeSet.data) {
             if (attributeSet.data.typeName === "Common.Product") {
               mappedData.manufacturerId = attributeSet.data.manufacturer;
-              mappedData.longDescription = attributeSet.data.description;
+            
+              //Mappings changed
+              if (attributeSet.data.description){
+                if (typeof attributeSet.data.description === 'string' ){
+                  mappedData.longDescription = attributeSet.data.description
+                }
+                else{
+                  mappedData.longDescription = attributeSet.data.description.master || attributeSet.data.description.en || "";
+                }
+              }
+
               mappedData.size = attributeSet.data.nominalSize || "No Size";
-              mappedData.catalogueNumber = attributeSet.data.usaArticleNumber;
+
+              //Mappings changed
+              if (attributeSet.data.usaArticleNumber){
+                if (typeof attributeSet.data.usaArticleNumber === 'string' ){
+                  mappedData.catalogueNumber = attributeSet.data.usaArticleNumber;
+                }
+                else{
+                  mappedData.catalogueNumber = attributeSet.data.usaArticleNumber.master || attributeSet.data.usaArticleNumber.en || "";
+                }
+              }
+             
             }
             
             if (attributeSet.data.typeName === "MEP.Labor.Accubid") {
