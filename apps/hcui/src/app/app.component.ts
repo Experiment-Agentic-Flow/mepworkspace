@@ -12,9 +12,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
 import { DxLoadMessages } from '@hcworkspace/utils-common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
-import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Component({
   selector: 'mep-root',
@@ -49,8 +49,10 @@ export class AppComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade,
-    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig
+    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
+    private aptrinsicService: AptrinsicService,
   ) {
+
     this.router.events
       .pipe(
         takeWhile(() => this.alive),
@@ -129,6 +131,7 @@ export class AppComponent implements OnInit, OnDestroy {
       withLatestFrom(this.authFacade.isLogRocketEnabled$)
     ).subscribe(([x, lr]) => {
       if (lr) {
+        this.aptrinsicService.initializeGainsight();
         this.userName = x.name;
         this.userEmail = x.email;
 
