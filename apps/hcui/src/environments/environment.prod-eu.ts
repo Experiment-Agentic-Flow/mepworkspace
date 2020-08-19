@@ -9,6 +9,8 @@ export const environment = {
   clientIdQ: '&client_id=',
   consumerKey: 'usiJoNbIc8_CnT7S98KyIvd5Fska',
   productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
+  aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
+  
   logoutUrl:
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',
 
