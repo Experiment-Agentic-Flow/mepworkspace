@@ -9,7 +9,7 @@ import {
   CompanySettingsLoaded,
   ApplicationSettingsError,
   ClearCompanySettings,
-  UserAppSettingsLoaded
+  UserAppSettingsLoaded, AddCompanySettings
 } from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
@@ -65,6 +65,20 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.companySettings.tenant).toEqual(state.companySettings.tenant);
       expect(result.companySettings.regionSettings).toEqual(state.companySettings.regionSettings);
     });
+
+    it('should set isCompanySettingsPending to true on AddCompanySettings', () => {
+      const action = new AddCompanySettings(<CompanySettings>{});
+      const state = <any>{
+        companySettings: <any>{ region: null },
+        isCompanySettingsPending: false
+      };
+
+      const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
+
+      //state values should be the same, only isCompanySettingsPending should change to true
+      expect(result.isCompanySettingsPending).toEqual(true);
+    });
+
 
     it('should set isCompanySettingsPending to false on ApplicationSettingsError', () => {
       const action = new ApplicationSettingsError(<any>{});
