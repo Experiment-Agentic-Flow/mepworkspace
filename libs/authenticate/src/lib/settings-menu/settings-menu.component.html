@@ -1,16 +1,100 @@
 <feature-toggle-provider [features]="featureToggleData$ | async" *transloco="let t; read:'settingsMenu'">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
-    <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}"
-      (click)="openPopover()">
-      <i class="ticons ticons-account_circle"></i>
+    <ng-container *ngIf="(featureToggleData$ | async).TruEst_CompanySetting; else oldMenu">
+
+      <div *ngIf="!isGainsightIconHidden" id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()" [ngClass]="{'menu-active' : isGainsightBotShown}">
+        <i class="ticons ticons-help_outline"></i>
+      </div>
+
+      <div *ngIf="!isSettingsCogHidden" id="settings-cog" class="settings-icon-holder" [ngClass]="{'menu-active' : settingsPopupVisible}"
+           (click)="openSettingsPopover()">
+        <i class="ticons ticons-settings"></i>
+      </div>
+
+      <div id='settings-cog-popover' class="settings-popover" [hidden]="!settingsPopupVisible">
+        <div class="settings-menu">
+          <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()" >{{ t('companySettings') }}</a>
+          <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
+            <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
+          </ng-container>
+          <a id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
+        </div>
+      </div>
+
+      <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : userSettingsPopupVisible}"
+           (click)="openPopover()">
+        <i class="ticons ticons-account_circle"></i>
+      </div>
+
+      <div id="user-settings-popover" class="settings-popover" [hidden]="!userSettingsPopupVisible">
+        <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
+
+        <div class="settings-menu">
+          <div *ngIf="isTrimbleAdmin$ | async">
+            <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
+          </div>
+          <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
+          <div *featureToggle="'TruEst_UKLicense'">
+            <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
+          </div>
+        </div>
+
+        <div id="settingsLogout" class="settings-logout" (click)="logout()">
+          <i class="ticons ticons-power"></i>{{ t('signOut') }}
+        </div>
+      </div>
+  </ng-container>
+
+    <ng-template #oldMenu>
+    <div *ngIf="!isGainsightIconHidden" id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()" [ngClass]="{'menu-active' : isGainsightBotShown}">
+      <i class="ticons ticons-help_outline"></i>
+    </div>
+    <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : userSettingsPopupVisible}"
+           (click)="openPopover()">
+        <i class="ticons ticons-account_circle"></i>
+      </div>
+    <div class="settings-popover" [hidden]="!userSettingsPopupVisible">
+        <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
+         <div class="settings-menu">
+          <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
+            <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
+          </ng-container>
+          <ng-container *ngIf="isTrimbleAdmin$ | async">
+            <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
+          </ng-container>
+          <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
+          <a id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
+          <ng-container *featureToggle="'TruEst_UKLicense'">
+            <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
+          </ng-container>
+        </div>
+
+        <div id="settingsLogout" class="settings-logout" (click)="logout()">
+          <i class="ticons ticons-power"></i>{{ t('signOut') }}
+        </div>
+      </div>
+
+  </ng-template>
+
+  <ng-template #mcaaToken>
+    <!-- Hide MCAA if no feature flag or if industry is Electrical -->
+    <div *ngIf="!(featureToggleData$ | async).TruEst_MCAA_Labor || industry === 'Electrical'" class="settings-user">
+      <i class="ticons ticons-account_circle user-photo-no-mcaa"></i>
+      <div class="settings-user-info-no-mcaa">
+        <div class="company-name">
+          {{(selectedCustomer$ | async)?.accountName}}
+        </div>
+        <div class="user-name">
+          {{(userName$ | async)}}
+        </div>
+      </div>
     </div>
 
-    <div class="settings-popover" [hidden]="!popupVisible">
-
-      <!-- Hide MCAA if no feature flag or if industry is Electrical -->
-      <div *ngIf="!(featureToggleData$ | async).TruEst_MCAA_Labor || industry === 'Electrical'" class="settings-user">
-        <i class="ticons ticons-account_circle user-photo-no-mcaa"></i>
-        <div class="settings-user-info-no-mcaa">
+    <!-- Show MCAA if has feature flag and if industry is not Electrical -->
+    <div *ngIf="(featureToggleData$ | async).TruEst_MCAA_Labor && industry !== 'Electrical'"  class="settings-user">
+      <i class="ticons ticons-account_circle user-photo"></i>
+      <div>
+        <div class="settings-user-info">
           <div class="company-name">
             {{(selectedCustomer$ | async)?.accountName}}
           </div>
@@ -18,50 +102,19 @@
             {{(userName$ | async)}}
           </div>
         </div>
-      </div>
 
-      <!-- Show MCAA if has feature flag and if industry is not Electrical -->
-      <div *ngIf="(featureToggleData$ | async).TruEst_MCAA_Labor && industry !== 'Electrical'"  class="settings-user">
-        <i class="ticons ticons-account_circle user-photo"></i>
-        <div>
-          <div class="settings-user-info">
-            <div class="company-name">
-              {{(selectedCustomer$ | async)?.accountName}}
-            </div>
-            <div class="user-name">
-              {{(userName$ | async)}}
-            </div>
-          </div>
-
-          <button data-test="mcaa-token-button" id="mcaaTokenButton" type="button" (click)="addMcaaToken()" class="btn"
-            [ngClass]="(mcaaToken$ | async) === undefined ? 'btn-special' : 'update-mcaa-token-button'">
-            <div *ngIf="(mcaaToken$ | async) === undefined">Add MCAA Token</div>
-            <div *ngIf="(mcaaToken$ | async) !== undefined">Update MCAA Token</div>
-          </button>
-          <div data-test="mcaa-link-date" id="mcaaLinkDate" class="mcaa-link-date" *ngIf="(mcaaToken$ | async) !== undefined">
-            <div *ngIf="!(mcaaExpired$ | async)">Linked {{mcaaLinkDate$ | async | date:'shortDate'}}</div>
-            <div *ngIf="(mcaaExpired$ | async)" class="key-expired">Key expired</div>
-          </div>
+        <button data-test="mcaa-token-button" id="mcaaTokenButton" type="button" (click)="addMcaaToken()" class="btn"
+                [ngClass]="(mcaaToken$ | async) === undefined ? 'btn-special' : 'update-mcaa-token-button'">
+          <div *ngIf="(mcaaToken$ | async) === undefined">Add MCAA Token</div>
+          <div *ngIf="(mcaaToken$ | async) !== undefined">Update MCAA Token</div>
+        </button>
+        <div data-test="mcaa-link-date" id="mcaaLinkDate" class="mcaa-link-date" *ngIf="(mcaaToken$ | async) !== undefined">
+          <div *ngIf="!(mcaaExpired$ | async)">Linked {{mcaaLinkDate$ | async | date:'shortDate'}}</div>
+          <div *ngIf="(mcaaExpired$ | async)" class="key-expired">Key expired</div>
         </div>
-      </div>
-
-      <div class="settings-menu">
-        <div *featureToggle="'TRUEST_ITEMMANAGER'">
-          <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
-        </div>
-        <div *ngIf="isTrimbleAdmin$ | async">
-          <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
-        </div>
-        <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
-        <a id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
-        <div *featureToggle="'TruEst_UKLicense'">
-          <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
-        </div>
-      </div>
-
-      <div id="settingsLogout" class="settings-logout" (click)="logout()">
-        <i class="ticons ticons-power"></i>{{ t('signOut') }}
       </div>
     </div>
+  </ng-template>
+
   </div>
 </feature-toggle-provider>

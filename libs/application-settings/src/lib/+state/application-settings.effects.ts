@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { Observable, throwError } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
@@ -24,7 +26,7 @@ import {
   ReadyForGainsightCall
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { UserSettingsService } from '../services/user-settings.service';
 
 @Injectable()
@@ -37,8 +39,8 @@ export class ApplicationSettingsEffects {
           if (!settings.region) {
             settings.region = '' as Region;
             return [new CompanySettingsLoaded(settings)];
-          } 
-          return [new CompanySettingsLoaded(settings), new ReadyForGainsightCall()];          
+          }
+          return [new CompanySettingsLoaded(settings), new ReadyForGainsightCall()];
         })
       );
     },
@@ -54,6 +56,11 @@ export class ApplicationSettingsEffects {
       return this.companySettingsService
         .addCompanySettings(action.payload)
         .pipe(
+          tap(_ => {
+            if(action.payload.isEditMode) {
+              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'))
+            }
+          }),
           mergeMap((companySettings: CompanySettings) => [
             new CompanySettingsLoaded(companySettings),
             new CompanySettingsLoadedSuccess(companySettings),
@@ -63,6 +70,9 @@ export class ApplicationSettingsEffects {
     },
     onError: (action: AddCompanySettings, error) => {
       console.error('Error', error);
+      if (action.payload.isEditMode) {
+          this.toastService.error(this.translocoService.translate('region.industryResetError'));
+      }
       return new ApplicationSettingsError(error);
     }
   });
@@ -136,6 +146,8 @@ export class ApplicationSettingsEffects {
     private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
-    private router: Router
+    private router: Router,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
   ) {}
 }

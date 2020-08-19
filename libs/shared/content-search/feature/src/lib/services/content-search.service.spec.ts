@@ -24,10 +24,13 @@ import { ContentProviderConfig } from '../models/content-provider-config';
 import { EventPublisherService } from './event-publisher.service';
 import { ContentSearchOptions } from '../models/content-search-options';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
+import { ContentSearchConfigurationService } from './content-search-configuration.service';
 
 class MockContentSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
+
+  filterCategoriesSupported = true;
 
   runSearchQuery(searchparams: SearchParams) {
     return new Observable<any[]>();
@@ -43,8 +46,6 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchText = '';
 }
 
-class MockProviderConfig extends ContentProviderConfig { }
-
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   pageChanged: EventEmitter<PageChangeParams>;
@@ -56,6 +57,8 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => void;
 }
+
+class MockProviderConfig extends ContentProviderConfig { }
 
 describe('ContentSearchService', () => {
   beforeEach(() => {
@@ -70,7 +73,12 @@ describe('ContentSearchService', () => {
       registerComponent() { }
     };
 
-    const eventPublisherService = { }
+    const eventPublisherServiceStub = { }
+
+    const configurationServiceStub = {
+      get options() { return undefined; },
+      validateProviderConfig() { } 
+    }
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -78,7 +86,8 @@ describe('ContentSearchService', () => {
         ContentSearchService,
         { provide: ContentProviderFacade, useFactory: () => contentProviderFacadeStub },
         { provide: ComponentRegistrationService, useFactory: () => componentRegistrationServiceStub },
-        { provide: EventPublisherService, useFactory: () => eventPublisherService },
+        { provide: EventPublisherService, useFactory: () => eventPublisherServiceStub },
+        { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
       ]
     });
   });
@@ -88,62 +97,20 @@ describe('ContentSearchService', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('Provider Configuration', () => {
-    it('should error when no provider configuration has been specified', () => {
-      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-      expect(() => subject.addContentProvider(undefined)).toThrowError('Invalid provider configuration');
-    });
-
-    it('should error when provider configuration does not specify a name for the provider', () => {
-      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-
-      const providerConfig = new MockProviderConfig();
-      expect(() => subject.addContentProvider(providerConfig)).toThrowError(
-        'Invalid provider configuration. A name for the provider must be specified'
-      );
-    });
-
-    it('should error when provider configuration does not specify a search provider', () => {
-      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-
-      const providerConfig = new MockProviderConfig();
-      providerConfig.providerName = 'MockProvider';
-
-      expect(() => subject.addContentProvider(providerConfig)).toThrowError(
-        'Invalid provider configuration. No search provider'
-      );
-    });
-
-    it('should error when provider specifies client pagination, but does not provide runSearchQuery()', () => {
-      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-
-      const providerConfig = new MockProviderConfig();
-      providerConfig.providerName = 'MockProvider';
-      providerConfig.searchProvider = {
-        paginationMode: 'client'
-      }
-
-      expect(() => subject.addContentProvider(providerConfig)).toThrowError(
-        'Invalid provider configuration. A client provider must be specified'
-      );
-    });
-
-    it('should error when provider specifies server pagination, but does not provide runPagedSearchQuery()', () => {
-      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-
-      const providerConfig = new MockProviderConfig();
-      providerConfig.providerName = 'MockProvider';
-      providerConfig.searchProvider = {
-        paginationMode: 'server'
-      }
-
-      expect(() => subject.addContentProvider(providerConfig)).toThrowError(
-        'Invalid provider configuration. A paged provider must be specified'
-      );
-    });
-  });
-
   describe('AddContentProvider', () => {
+    it('should check that the specified provider configuration is valid', () => {
+      const configService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      configService.validateProviderConfig = jasmine.createSpy('validateProviderConfig');
+      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
+
+      const providerConfig = new MockProviderConfig();
+      providerConfig.providerName = 'mock-provider';
+
+      subject.addContentProvider(providerConfig);
+
+      expect(configService.validateProviderConfig).toHaveBeenCalledWith(providerConfig);
+    });
+
     it('should register a newly added provider', () => {
       const subject = TestBed.get(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
@@ -264,6 +231,7 @@ describe('ContentSearchService', () => {
           searchProvider: mockContentSearchProvider,
           components: {
             searchComponent: {},
+            filterComponent: {},
             resultsComponent: {
               componentOverride: MockSearchResultsComponent
             }
@@ -271,7 +239,7 @@ describe('ContentSearchService', () => {
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
+        expect(registerSpy.calls.all()[2].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           MockSearchResultsComponent,
@@ -296,12 +264,13 @@ describe('ContentSearchService', () => {
           searchProvider: mockContentSearchProvider,
           components: {
             searchComponent: {},
+            filterComponent: {},
             resultsComponent: {}
           }
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
+        expect(registerSpy.calls.all()[2].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           ResultsGridComponent,
@@ -326,6 +295,7 @@ describe('ContentSearchService', () => {
           searchProvider: mockContentSearchProvider,
           components: {
             searchComponent: {},
+            filterComponent: {},
             resultsComponent: {
               componentConfig: { type: 'results-config' }
             }
@@ -333,7 +303,7 @@ describe('ContentSearchService', () => {
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
+        expect(registerSpy.calls.all()[2].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           jasmine.anything(),
@@ -344,20 +314,12 @@ describe('ContentSearchService', () => {
   });
 
   describe('Content Search Options', () => {
-    it('should set the configured content search options', () => {
+    it('should expose the default content search options', () => {
+      const configService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      spyOnProperty(configService, 'options').and.returnValue(new ContentSearchOptions());
       const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-      const options = new ContentSearchOptions();
-      subject.setContentSearchOptions(new ContentSearchOptions())
 
-      expect(subject.options).toEqual(options);
-    });
-
-    it('should throw an error if content search options have not been provided', () => {
-      const subject = TestBed.get(ContentSearchService) as ContentSearchService;
-      
-      expect(() => subject.options).toThrowError(
-        'Content Search Options are missing. Provide via setContentSearchOptions.'
-      );
+      expect(subject.options).toEqual(new ContentSearchOptions());
     });
   });
 

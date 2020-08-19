@@ -37,6 +37,7 @@ export class EstimatesPage {
     getImageElementDisplayedOnEstimateCard(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('img')) }
     getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.fa-caret-down')) }
     getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.status-value')).getText() }
+    getEstimateStatusValueTransferred(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.status-value-transferred')).getText() }
 
     private async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
@@ -235,5 +236,14 @@ export class EstimatesPage {
 
     async clickFinalPricingLink(): Promise<void> {
         await this.linkFinalPricing.click();
+    }
+
+    async openDuplicateEstimatePopUp(estimateName) {
+        const estimatesPage = new EstimatesPage();
+        const createEstimatePage = new CreateEstimatePopUpPage();
+    
+        await estimatesPage.clickEstimateMenuLink(estimateName);
+        await estimatesPage.getDuplicateEstimateButtonElement(estimateName).click();
+        await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
     }
 }

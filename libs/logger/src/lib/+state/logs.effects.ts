@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 
 import { LogsPartialState, Log } from './logs.reducer';
 import { AddLog, LoadLogs, LogsLoaded, LogsLoadError, LogsActionTypes, LogAdded, AddLogError } from './logs.actions';

@@ -1,5 +1,7 @@
 {
   "Closeout": "/closeout",
+  "CompanySettings": "/companysettings",
+  "Customers": "/customers",
   "Estimates": "/estimates",
   "EstimateSetup": "/estimate-setup",
   "ItemManager": "/itemmanager",

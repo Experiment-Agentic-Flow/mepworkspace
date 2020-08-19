@@ -1,4 +1,6 @@
 export interface GainsightConfig {
+  productKey: string;
+  
   CL_ChangeDirectLaborType: string;
   NewType: string;
   WasOldFilledIn: string;
@@ -35,4 +37,7 @@ export interface GainsightConfig {
   // Drawing Upload
   DU_FileType: string;
   DU_InvalidFileType: string;
+
+  // Bot IDs
+  ID_KnowledgeBot: string;
 }

@@ -1,0 +1,1 @@
+{"version":3,"file":"Registry.js","sourceRoot":"","sources":["../../../src/Viewer/Registry.ts"],"names":[],"mappings":"AAMA,MAAM,OAAO,QAAQ;IASjB;QACI,IAAI,CAAC,GAAG,GAAG,IAAI,GAAG,EAAE,CAAC;IACzB,CAAC;IAED,QAAQ,CACJ,UAAuD,EACvD,IAAc,EACd,MAAkB;QAElB,IAAI,CAAC,GAAG,CAAC,GAAG,CAAC,UAAU,EAAE,EAAE,IAAI,EAAE,MAAM,EAAE,CAAC,CAAC;IAC/C,CAAC;CACJ"}

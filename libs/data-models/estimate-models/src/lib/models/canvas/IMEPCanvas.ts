@@ -2,7 +2,7 @@ import { InjectionToken, ValueProvider } from '@angular/core';
 
 interface IMEPCanvas {
   init: (options: any) => boolean;
-  setViewport: (viewport: any) => void;
+  setViewport: (viewport: any, isListExpanded: boolean, centerDrawing: boolean) => void;
   setActiveRevisionId: (id: string) => void;
   setActiveRevisionName: (name: string) => void;
   setDrawingDPI: (dpi: number) => void;
