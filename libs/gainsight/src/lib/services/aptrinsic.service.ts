@@ -92,7 +92,11 @@ export class AptrinsicService {
   }
 
   initializeGainsight() {
-    window['aptrinsic'] = window['aptrinsic'] ||  function() { (window['aptrinsic'].q = window['aptrinsic'].q || []).push(arguments); };
+    window['aptrinsic'] =
+      window['aptrinsic'] ||
+      function() {
+        (window['aptrinsic'].q = window['aptrinsic'].q || []).push(arguments);
+      };
     window['aptrinsic'].p = this.config.productKey;
     const node = document.createElement('script');
     node.src = this.apiUri + '/aptrinsic.js?a=' + this.config.productKey;
@@ -102,14 +106,20 @@ export class AptrinsicService {
   }
 
   aptrinsicTrack(event, parameters) {
-    window['aptrinsic']('track', event, parameters);
+    if (window['aptrinsic']) {
+      window['aptrinsic']('track', event, parameters);
+    }
   }
 
   aptrinsicIdentify(user: GainsightUser, account: GainsightAccount) {
-    window['aptrinsic']('identify', user, account);
+    if (window['aptrinsic']) {
+      window['aptrinsic']('identify', user, account);
+    }
   }
 
   aptrinsicBot(event, parameters?) {
-    window['aptrinsic']('bot', event, parameters);
+    if (window['aptrinsic']) {
+      window['aptrinsic']('bot', event, parameters);
+    }
   }
 }
