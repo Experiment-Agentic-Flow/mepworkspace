@@ -8,9 +8,8 @@ describe('TakeoffAuditTrailComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TakeoffAuditTrailComponent ]
-    })
-    .compileComponents();
+      declarations: [TakeoffAuditTrailComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

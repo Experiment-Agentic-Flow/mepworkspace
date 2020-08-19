@@ -1,15 +1,9 @@
 import { cold } from 'jasmine-marbles';
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { FullscreenTakeoffGuard } from './fullscreen-takeoff.guard';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
 
 describe('The FullscreenTakeoffGuard', () => {
-  const router: Router = <any>{
-    navigate() {}
-  };
-
   let guard: FullscreenTakeoffGuard;
 
   const licenseFacade = <any>{
@@ -20,11 +14,7 @@ describe('The FullscreenTakeoffGuard', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        FullscreenTakeoffGuard,
-        { provide: Router, useFactory: () => router },
-        { provide: LicenseFacade, useFactory: () => licenseFacade }
-      ]
+      providers: [FullscreenTakeoffGuard, { provide: LicenseFacade, useFactory: () => licenseFacade }]
     });
     guard = TestBed.get(FullscreenTakeoffGuard);
   });
