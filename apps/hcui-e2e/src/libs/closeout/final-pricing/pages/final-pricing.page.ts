@@ -58,6 +58,7 @@ export class CloseoutFinalPricingPage {
         await this.getField(section, field).click();
         await this.getFieldInputBox(section, field).sendKeys(value);
         await browser.actions().sendKeys(protractor.Key.ENTER).perform();
+        await browser.sleep(1000);
     }
 
     private async clickViewLink(section: Sections): Promise<void> {
