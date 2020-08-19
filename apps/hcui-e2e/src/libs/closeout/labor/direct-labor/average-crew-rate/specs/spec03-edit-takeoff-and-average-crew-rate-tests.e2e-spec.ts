@@ -33,6 +33,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         await navigateToSystemsPage();
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
@@ -46,6 +47,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
+        await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
@@ -65,6 +67,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
   it('Test01 ensure that total labor cost and project total are correct when labor value for a takeoff item is edited in summary ', async () => {
     await navigateToSummaryPage();
     await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 2.500);
+    await browser.sleep(500);
     await navigateToCloseoutPage();
     await closeoutPage.clickLaborTab();
     await closeoutLaborPage.startOrReviewDirectLabor();
@@ -87,7 +90,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         await closeoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
           [USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
           ['301.99', '1.555', '11.00']);
-        await browser.sleep(500);
+        await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '35,740.13');
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '36,023.18');
         break;
@@ -95,7 +98,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         await closeoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
           [UKGridColumns.Cost],
           ['301.99']);
-        await browser.sleep(500);
+        await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '754.98');
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '766.63');
         break;

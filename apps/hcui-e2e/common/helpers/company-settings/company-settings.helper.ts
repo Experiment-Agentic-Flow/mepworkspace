@@ -6,6 +6,7 @@ import { CompanySettings } from '../../data-setup/company-settings/company-setti
 import { StateHandler } from '../../handlers/state-handler';
 import { NavigationHelper } from '../../helpers/common/navigation.helper';
 import { CompanySettingsValidation } from '../../validation/company-settings/company-settings.validation';
+import { CustomerHelper } from '../common/customer.helper';
 
 export class CompanySettingsHelper {
   constructor() {
@@ -17,6 +18,13 @@ export class CompanySettingsHelper {
   CompanySettingsPage: CompanySettingsPage;
   CompanySettingsValidation: CompanySettingsValidation;
   NavigationHelper: NavigationHelper;
+
+  public async ChangeIndustry(company, industry) {
+    await new CustomerHelper().ChooseYourCompany(company);
+    await this.NavigationHelper.DirectlyTo(PagesResources.CompanySettings);
+    await this.CompanySettingsPage.ClickIndustrySelectInput();
+    await this.CompanySettingsPage.SelectValueFromIndustrySelectInput(industry);
+  }
 
   public async ResetAndSetCompanySettings(companySettings: CompanySettings) {
     await new StateHandler().ResetRegionSettings(browser.params.regionLogin.customerName);

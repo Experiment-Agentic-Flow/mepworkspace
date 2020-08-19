@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 
 import { SocketsPartialState } from './sockets.reducer';
 import { LoadSockets, SocketsLoaded, SocketsLoadError, SocketsActionTypes } from './sockets.actions';

@@ -2,7 +2,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
-import { NxModule } from '@nrwl/nx';
+import { NxModule } from '@nrwl/angular';
 import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
@@ -13,9 +13,17 @@ import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature'
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { PersistModule, customerReducer, licenseReducer, initialStateLicense, initialStateCust, LicenseEffects, CustomerEffects, StateService as PersistStateServiceInterface } from '@hcworkspace/persist';
+import {
+  PersistModule,
+  customerReducer,
+  licenseReducer,
+  initialStateLicense,
+  initialStateCust,
+  LicenseEffects,
+  CustomerEffects,
+  StateService as PersistStateServiceInterface
+} from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
-import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
@@ -35,7 +43,6 @@ import { utilsConfig } from './module-configs/utilsConfig';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
 import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
 import { DrawingsStateService } from './module-services/drawings-state.service';
-import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -58,11 +65,11 @@ import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
-import { MepFeatureAuthService } from "./module-services/MepFeatureAuthService";
+import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
-import { gainsightConfig } from './gainsight/gainsightConfig';
+import { gainsightConfig } from './module-configs/gainsight.config';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
@@ -83,8 +90,13 @@ import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
+import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
+import { StateService as ContactsStateServiceInterface} from  '@hcworkspace/contacts/feature';
+import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateTakeoffDataAccessModule } from "@hcworkspace/hcui/estimate-takeoff/data-access";
+import { HcuiEstimateTakeoffFeatureModule } from "@hcworkspace/hcui/estimate-takeoff/feature";
 
 // WIP for Wijmo
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
@@ -96,7 +108,15 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
 import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
+import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { contactsConfig } from './module-configs/contactsConfig';
+import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
+import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
+import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
+
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -111,9 +131,11 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
+    { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
@@ -146,11 +168,12 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
+    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
-    PicklistModule,
+    HcuiPicklistFeatureModule,
     SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
@@ -158,18 +181,16 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
     IpaddressModule.forRoot(ipAddressConfig),
-    StoreModule.forRoot(
-      reducers,
-      {
-        metaReducers,
-        runtimeChecks: {
-          strictStateImmutability: false,
-          strictActionImmutability: false,
-          strictStateSerializability: false,
-          strictActionSerializability: false
-        }
+    HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
+    StoreModule.forRoot(reducers, {
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false
       }
-    ),
+    }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
     EffectsModule.forFeature([CustomerEffects]),
@@ -186,12 +207,18 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DragDropModule,
+    ContactsFeatureModule,
+    ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
+    HcuiEstimateTakeoffDataAccessModule,
+    HcuiEstimateTakeoffFeatureModule
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
   constructor() {
-    wijmo.setLicenseKey("Trimble,localhost|dev-hcui.trimbleplatform.ninja|stg-hcui.trimbleplatform.ninja|truest.trimble.com,315594328195337#B0xd6Mh56MTBjekdkc9YVR8I7YndlR55kNrcDOt3ydBNjeHhDVjJmZNdFbLV6SxRlRVRXRvwEcQVWQEZFNPNjeNNENnBzTsZnMTN6b9k7KJh5U7F6MFJnRvZFaptSVBRUVPl6SsJTcNZzUvUVQx5UVvYVSzdWQ6dUZ7oUbIp6UTNWR4VVVwZ6LrYnVKJjW7B5TaZVY7d7awAlbat4RZJVSPVjUKRlbnN5c9UTY9EzUYZFSzlVTrNkQOhXUU5kWrN7UBBVW82mYzEHSHJURwQHcnhFMYJ4YttUO8k7UW5kTodkYlJUSS34Krt4aygETEF6ZCdlM4M6QUZVZuVndwVTOwc4aYF5LklFdNlTawx6NyIkSUhmI0IyUiwiI5IkQFVTNzMjI0ICSiwSO7YTOzgzNyAjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICMxATN4ADIzIDNwAjMwIjI0ICdyNkIsISbvNmLlxmYtlmc49CdzVWdyRHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjhWLnR7csEmaulmbu4mcvZGdhxGclxmYtlmc49Sa5NGatYXZkxCdz3GasF6YvxmI0IyctRkIsISZsJWbpJHViojIh94QiwiI7MzM5kTM8IzM4kTN5EzMiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zZFlmWzMXcHFEbzYjYt3kZYJna7YXQXlXO4kkZmJURtRHa4h5Vkh5d7o7ZslkcwgWQ9ITVpZlTHpGdut6bJVEc3dAQ");
+    wijmo.setLicenseKey(
+      'Trimble,localhost|dev-hcui.trimbleplatform.ninja|stg-hcui.trimbleplatform.ninja|truest.trimble.com,315594328195337#B0xd6Mh56MTBjekdkc9YVR8I7YndlR55kNrcDOt3ydBNjeHhDVjJmZNdFbLV6SxRlRVRXRvwEcQVWQEZFNPNjeNNENnBzTsZnMTN6b9k7KJh5U7F6MFJnRvZFaptSVBRUVPl6SsJTcNZzUvUVQx5UVvYVSzdWQ6dUZ7oUbIp6UTNWR4VVVwZ6LrYnVKJjW7B5TaZVY7d7awAlbat4RZJVSPVjUKRlbnN5c9UTY9EzUYZFSzlVTrNkQOhXUU5kWrN7UBBVW82mYzEHSHJURwQHcnhFMYJ4YttUO8k7UW5kTodkYlJUSS34Krt4aygETEF6ZCdlM4M6QUZVZuVndwVTOwc4aYF5LklFdNlTawx6NyIkSUhmI0IyUiwiI5IkQFVTNzMjI0ICSiwSO7YTOzgzNyAjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICMxATN4ADIzIDNwAjMwIjI0ICdyNkIsISbvNmLlxmYtlmc49CdzVWdyRHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjhWLnR7csEmaulmbu4mcvZGdhxGclxmYtlmc49Sa5NGatYXZkxCdz3GasF6YvxmI0IyctRkIsISZsJWbpJHViojIh94QiwiI7MzM5kTM8IzM4kTN5EzMiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zZFlmWzMXcHFEbzYjYt3kZYJna7YXQXlXO4kkZmJURtRHa4h5Vkh5d7o7ZslkcwgWQ9ITVpZlTHpGdut6bJVEc3dAQ'
+    );
   }
 }

@@ -7,16 +7,19 @@ import {
   OnChanges,
   SimpleChange,
   ViewChild,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  OnDestroy
 } from '@angular/core';
 
 import DataSource from 'devextreme/data/data_source';
-import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
+import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
+import { TakeoffFacade } from '../../+state/takeoff.facade';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -24,7 +27,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./add-takeoff.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AddTakeoffComponent implements OnInit, OnChanges {
+export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   @Input() isRunActive = false;
   @Input() isRunValid = false;
   @Input() busy = false;
@@ -108,8 +111,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   isUKLicense$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
-
-  constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService) {
+  private alive = true;
+  constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
@@ -117,7 +120,21 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+
+    this.takeoffFacade.customSizeCreated$ .pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
+      if ( customSizeCreated != null) {
+          if(this.newRun!=null){
+            this.newTakeoff.sizeId = customSizeCreated.customSize;
+            this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
+          }
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.alive =false;
+  }
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
     for (const propName in changes) {
@@ -310,13 +327,10 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   addNewTakeoffQuantityChanged(event) {
-    console.log('quantitychanged');
     this.onAddNewTakeoffQuantityChanged.emit(event ? event.value : 0);
   }
 
   quantityEnter(event) {
-    let temp = this.newRun;
-    console.log('enterhit');
     this.endNewTakeoff();
   }
 

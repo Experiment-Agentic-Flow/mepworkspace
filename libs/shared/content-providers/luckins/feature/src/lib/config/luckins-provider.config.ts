@@ -1,53 +1,56 @@
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { TranslocoService } from '@ngneat/transloco';
 import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
 import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsProviderConfig extends ContentProviderConfig {
-  constructor(searchProvider: LuckinsSearchProvider) {
+  constructor(searchProvider: LuckinsSearchProvider, private translocoService: TranslocoService) {
     super();
     this.providerName = 'Luckins';
     this.searchProvider = searchProvider;
 
     this.components = {
-      searchComponent: { },
+      searchComponent: {},
+
+      filterComponent: {},
 
       resultsComponent: {
-        componentConfig: { 
-          columnDefinitions: this.getGridColumns(),
+        componentConfig: {
+          columnDefinitions: this.getGridColumns()
         }
       }
-    }
+    };
   }
 
   private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'catalogueNumber',
-        caption: 'Catalogue Number'
+        caption: this.translocoService.translate('luckinsProvider.catalogueNumber')
       },
       {
         dataField: 'description',
-        caption: 'Description'
+        caption: this.translocoService.translate('luckinsProvider.description')
       },
       {
         dataField: 'size',
-        caption: 'Size'
+        caption: this.translocoService.translate('luckinsProvider.size')
       },
       {
         dataField: 'finish',
-        caption: 'Finish'
+        caption: this.translocoService.translate('luckinsProvider.finish')
       },
       {
         dataField: 'price',
-        caption: 'Price (£)',
+        caption: this.translocoService.translate('luckinsProvider.price'),
         cellTextAlign: 'right'
       },
       {
         dataField: 'per',
-        caption: 'Per'
+        caption: this.translocoService.translate('luckinsProvider.pricePer')
       }
     ];
   }

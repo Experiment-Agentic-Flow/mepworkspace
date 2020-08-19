@@ -94,8 +94,8 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
         await pricingUpdatePage.clickUpdatePricesButton();
 
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.53']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['19.67']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['241.30']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['21.38']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['262.30']);
     })
 
     it('Test03 ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
@@ -106,7 +106,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     it('Test04 ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['19.67']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['21.38']);
     })
 
     it('Test05 ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {

@@ -1,7 +1,7 @@
 import { TakeoffFacade } from './takeoff.facade';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import {
   LoadTakeoff,
   TakeoffLoadError,
@@ -24,7 +24,7 @@ import {
   LoadUniqueLuckinsTakeoffItems,
   UniqueLuckinsTakeoffItemsLoaded,
   AddNewLuckinsTakeoffItem,
-  NewLuckinsTakeoffItemAdded
+  NewLuckinsTakeoffItemAdded,
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';

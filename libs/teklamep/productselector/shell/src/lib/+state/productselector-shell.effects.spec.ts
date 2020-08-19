@@ -3,7 +3,7 @@
  */
 
 import { Observable, of } from 'rxjs';
-import { hot, cold } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/angular/testing';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -412,20 +412,24 @@ describe('PSEffects', () => {
       );
     });
 
-  it('setDisableMPropertyOnManufacturersSuccess', () => {
-    actions$ = hot('-a', {
-      a: actions.changeCategory({ newCategory: 'VALVE' })
-    });
-    spyOn((psEffects as any).filtersService, 'setDisableManufacturers').and.returnValue(of([StateMocks.manufacturer]));
+  using
+    .cases([actions.changeCategory({ newCategory: 'VALVE' })], [actions.filterManufacturersDisabledStatus()])
+    .it('setDisableMPropertyOnManufacturersSuccess', actionDispatched => {
+      actions$ = hot('-a', {
+        a: actionDispatched
+      });
+      spyOn((psEffects as any).filtersService, 'setDisableManufacturers').and.returnValue(
+        of([StateMocks.manufacturer])
+      );
 
-    expect(psEffects.setDisablePropertyOnManufacturersSuccess$).toBeObservable(
-      hot('-a', {
-        a: actions.setDisablePropertyOnManufacturersSuccess({
-          manufacturers: [StateMocks.manufacturer]
+      expect(psEffects.setDisablePropertyOnManufacturersSuccess$).toBeObservable(
+        hot('-a', {
+          a: actions.setDisablePropertyOnManufacturersSuccess({
+            manufacturers: [StateMocks.manufacturer]
+          })
         })
-      })
-    );
-  });
+      );
+    });
 
   using
     .cases(
@@ -492,21 +496,23 @@ describe('PSEffects', () => {
     );
   });
 
-  it('setDisablePropertyOnManufacturersSuccess - throw error', () => {
-    actions$ = hot('-a', {
-      a: actions.changeCategory({ newCategory: 'VALVE' })
+  using
+    .cases([actions.changeCategory({ newCategory: 'VALVE' })], [actions.filterManufacturersDisabledStatus()])
+    .it('setDisablePropertyOnManufacturersSuccess - throw error', actionDispatched => {
+      actions$ = hot('-a', {
+        a: actionDispatched
+      });
+
+      spyOn((psEffects as any).filtersService, 'setDisableManufacturers').and.returnValue(
+        cold('#', {}, { message: 'Error', stack: {} })
+      );
+
+      expect(psEffects.setDisablePropertyOnManufacturersSuccess$).toBeObservable(
+        hot('-(a|)', {
+          a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+        })
+      );
     });
-
-    spyOn((psEffects as any).filtersService, 'setDisableManufacturers').and.returnValue(
-      cold('#', {}, { message: 'Error', stack: {} })
-    );
-
-    expect(psEffects.setDisablePropertyOnManufacturersSuccess$).toBeObservable(
-      hot('-(a|)', {
-        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
-      })
-    );
-  });
 
   using
     .cases(
@@ -515,7 +521,8 @@ describe('PSEffects', () => {
         actions.changeManufacturers({
           newManufacturers: ['Belimo']
         })
-      ]
+      ],
+      [actions.filterDiametersDisabledStatus()]
     )
     .it('setDisablePropertyOnDiametersSuccess', actionDispatched => {
       actions$ = hot('-a', {
@@ -531,6 +538,7 @@ describe('PSEffects', () => {
         })
       );
     });
+
   using
     .cases(
       [actions.changeCategory({ newCategory: 'VALVE' })],
@@ -538,7 +546,8 @@ describe('PSEffects', () => {
         actions.changeManufacturers({
           newManufacturers: ['Belimo']
         })
-      ]
+      ],
+      [actions.filterDiametersDisabledStatus()]
     )
     .it('setDisablePropertyOnDiametersSuccess - throw error', actionDispatched => {
       actions$ = hot('-a', {
@@ -585,19 +594,37 @@ describe('PSEffects', () => {
     );
   });
 
-  it('manufacturersHideLoadingScreen', () => {
-    actions$ = hot('-a', {
-      a: actions.loadManufacturersSuccess({ manufacturers: [] })
-    });
-
-    expect(psEffects.manufacturersHideLoadingScreen$).toBeObservable(
-      hot('-a', {
-        a: actions.showHideManufacturersLoadingScreen({
+  using
+    .cases(
+      ['testCategory', actions.filterManufacturersDisabledStatus()],
+      [
+        undefined,
+        actions.showHideManufacturersLoadingScreen({
           showManufacturersLoadingScreen: false
         })
-      })
-    );
-  });
+      ],
+      [
+        '',
+        actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoadingScreen: false
+        })
+      ]
+    )
+    .it('manufacturersHideLoadingScreen', (selectedCategory, expectedAction) => {
+      store.setState({
+        ...mockedState,
+        Filters: { ...mockedState.Filters, selectedCategory }
+      });
+      actions$ = hot('-a', {
+        a: actions.loadManufacturersSuccess({ manufacturers: [] })
+      });
+
+      expect(psEffects.manufacturersHideLoadingScreen$).toBeObservable(
+        hot('-a', {
+          a: expectedAction
+        })
+      );
+    });
 
   it('diametersShowLoadingScreen', () => {
     actions$ = hot('-a', {
@@ -613,16 +640,53 @@ describe('PSEffects', () => {
     );
   });
 
-  it('diametersHideLoadingScreen', () => {
-    actions$ = hot('-a', {
-      a: actions.loadDiametersSuccess({ diameters: [] })
+  using
+    .cases(
+      [undefined, 'testManufacturer', actions.filterDiametersDisabledStatus()],
+      ['testCategory', undefined, actions.filterDiametersDisabledStatus()],
+      [undefined, [], actions.showHideDiametersLoadingScreen({ showDiametersLoadingScreen: false })],
+      [undefined, undefined, actions.showHideDiametersLoadingScreen({ showDiametersLoadingScreen: false })]
+    )
+    .it('diametersHideLoadingScreen', (selectedCategory, selectedManufacturers, expectedAction) => {
+      store.setState({
+        ...mockedState,
+        Filters: {
+          ...mockedState.Filters,
+          selectedCategory: selectedCategory,
+          selectedManufacturers: selectedManufacturers
+        }
+      });
+      actions$ = hot('-a', {
+        a: actions.loadDiametersSuccess({ diameters: [] })
+      });
+
+      expect(psEffects.diametersHideLoadingScreen$).toBeObservable(
+        hot('-a', {
+          a: expectedAction
+        })
+      );
     });
 
-    expect(psEffects.diametersHideLoadingScreen$).toBeObservable(
+  it('diametersHideLoadingScreenAfterFilter', () => {
+    actions$ = hot('-a', {
+      a: actions.filterDiametersDisabledStatus()
+    });
+
+    expect(psEffects.diametersHideLoadingScreenAfterFilter$).toBeObservable(
       hot('-a', {
-        a: actions.showHideDiametersLoadingScreen({
-          showDiametersLoadingScreen: false
-        })
+        a: actions.showHideDiametersLoadingScreen({ showDiametersLoadingScreen: false })
+      })
+    );
+  });
+
+  it('manufacturersHideLoadingScreenAfterFilter', () => {
+    actions$ = hot('-a', {
+      a: actions.filterManufacturersDisabledStatus()
+    });
+
+    expect(psEffects.manufacturersHideLoadingScreenAfterFilter$).toBeObservable(
+      hot('-a', {
+        a: actions.showHideManufacturersLoadingScreen({ showManufacturersLoadingScreen: false })
       })
     );
   });

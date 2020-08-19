@@ -1,0 +1,40 @@
+<div class="container-fluid p-0" *transloco="let t; read:'contacts'">
+  <div class="row row-spaced">
+        <h1 id="contacts-title">{{ t('title') }}</h1>
+  </div>
+  
+  <div class="row row-spaced">
+    <trimble-button className="btn-primary" id="createNewContact" (onClick)="createNew()">{{ t('createNew') }}</trimble-button>
+  </div>
+
+  <div class="row">
+      <dx-data-grid
+        #gridContainerContacts
+        id="gridContacts"
+        noDataText="{{ t('noContact') }}"
+        [dataSource]="contacts$ | async"
+        [showColumnLines]="false"
+        [showRowLines]="true"
+        [showBorders]="true">
+
+        <dxi-column
+          id="sorter"
+          [visible]="false"
+          [calculateCellValue]="calculateName"
+          sortOrder="asc">
+        </dxi-column>
+        <dxi-column [width]="64" id="spacer"></dxi-column>
+        <dxi-column 
+          dataField="name"
+          caption="{{t('name')}}"
+          [allowSorting]="false"
+          [calculateCellValue]="calculateName"
+          cssClass="header-column">
+        </dxi-column>
+        <dxi-column dataField="email" caption="{{t('email')}}" [allowSorting]="false" cssClass="header-column">
+        </dxi-column>
+        <dxi-column dataField="company" caption="{{t('company')}}" [allowSorting]="false" cssClass="header-column">
+        </dxi-column>
+      </dx-data-grid>
+  </div> 
+</div>

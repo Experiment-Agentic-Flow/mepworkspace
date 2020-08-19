@@ -41,22 +41,7 @@
     "adminpicklist": {
       "tags": []
     },
-    "picklist": {
-      "tags": []
-    },
     "share": {
-      "tags": []
-    },
-    "twineui": {
-      "tags": []
-    },
-    "twineui-e2e": {
-      "tags": []
-    },
-    "twine-persist": {
-      "tags": []
-    },
-    "twine-libraries": {
       "tags": []
     },
     "ui-common": {
@@ -95,18 +80,6 @@
     "schedule-items": {
       "tags": []
     },
-    "twine-estimate": {
-      "tags": []
-    },
-    "prodesign": {
-      "tags": []
-    },
-    "prodesign-e2e": {
-      "tags": []
-    },
-    "designsuite-libraries": {
-      "tags": []
-    },
     "estimate-models": {
       "tags": ["scope:shared", "type:data-access"]
     },
@@ -118,15 +91,6 @@
     },
     "livecountcustomelements": {
       "tags": ["custom-elements"]
-    },
-    "work-breakdown-structures": {
-      "tags": []
-    },
-    "teklalicense": {
-      "tags": []
-    },
-    "units": {
-      "tags": []
     },
     "teklamep-shared-utils-nameof": {
       "tags": []
@@ -144,6 +108,9 @@
       "tags": []
     },
     "teklamep-shared-loading-screen": {
+      "tags": []
+    },
+    "teklamep-shared-web-browser-bridge": {
       "tags": []
     },
     "teklamep-elementselector-gainsight": {
@@ -227,6 +194,12 @@
     "shared-content-providers-mock-content-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
+    "contacts-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "contacts-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
     "hcui-estimates-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -239,11 +212,44 @@
     "systemmanager-e2e": {
       "tags": []
     },
+    "teklamep-systemmanager-shell": {
+      "tags": []
+    },
+    "teklamep-shared-warning-message-box": {
+      "tags": []
+    },
+    "teklamep-shared-button": {
+      "tags": []
+    },
+    "teklamep-shared-single-option-list": {
+      "tags": []
+    },
     "quickconnector": {
       "tags": []
     },
     "quickconnector-e2e": {
       "tags": []
+    },
+    "hcui-estimate-takeoff-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-estimate-takeoff-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-estimate-takeoff-ui": {
+      "tags": ["scope:hcui", "type:ui"]
+    },
+    "shared-content-providers-topaz-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "teklamep-systemmanager-util": {
+      "tags": []
+    },
+    "hcui-picklist-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-picklist-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

@@ -1,7 +1,6 @@
 <div class="flex-container"
-  [ngClass]="{'estimate-setup-container-large': router.url.includes('scheduleitems'),
+  [ngClass]="{'estimate-setup-container-large': (router.url.includes('scheduleitems') || router.url.includes('drawings')),
     'estimate-setup-container' : router.url.includes('systems'),
-    'estimate-setup-container-small' : router.url.includes('drawings'),
     'show-assign-schedule' : ( (scheduleItemsFeatureFlag$ | async) && router.url.includes('systems') ) }" cdkDropListGroup>
 
   <div *ngIf="router.url.includes('systems') && (scheduleItemsFeatureFlag$ | async) && (unassignedScheduleItems$ | async).length > 0"
@@ -9,8 +8,8 @@
   </div>
 
   <div class="card" [ngClass]="{'card-xlarge': router.url.includes('scheduleitems'),
-    'card-large': router.url.includes('systems'),
-    'card-small': router.url.includes('drawings')}"  >
+    'card-xlarge-no-background': router.url.includes('drawings'),
+    'card-large': router.url.includes('systems')}">
     <div id="estimateSetupNavigation">
       <div id="innerNavDiv" class="col-12 text-center">
         <a routerLink="/{{item.link}}" *ngFor="let item of menuEstimateSetupDataItems$ | async" routerLinkActive="active"  class="btn btn-link menu-item" id={{item.dataTest}}>

@@ -1,0 +1,55 @@
+import { WebGLRenderer, WebGLRendererParameters, Uniform, Mesh, Points, Line, Material } from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer";
+import { Api } from "../Api";
+import { VRManager } from "./VRManager";
+export interface GlobalMaterialUniforms {
+    viewSize: Uniform;
+    pixelRatio: Uniform;
+    globalOpacity: Uniform;
+    globalTransparent?: boolean;
+    depthPeelingEnabled: Uniform;
+    peelingDepthTexture: Uniform;
+    depthPrecisionFix: Uniform;
+}
+export declare class RenderingManager {
+    private _api;
+    composer: EffectComposer;
+    renderer: WebGLRenderer;
+    private needsRedraw;
+    enabled: boolean;
+    private onRenderListeners;
+    private animationFrameListeners;
+    vr: VRManager;
+    private _isMobile;
+    private backgroundManager;
+    uniforms: GlobalMaterialUniforms;
+    private readonly _camera;
+    private _renderPass;
+    private readonly _farPlaneDefault;
+    private _nearPlaneMin;
+    private _boundingBox;
+    constructor(_api: Api);
+    isMobile(): boolean;
+    isWebgl2(): boolean;
+    isFragDepthAvailable(): boolean;
+    isDepthTextureAvailable(): boolean;
+    isHalfFloatTextureTypeAvailable(): boolean;
+    get globalOpacity(): number;
+    set globalOpacity(value: number);
+    redraw(): void;
+    addOnRenderListener(listener: () => void): void;
+    removeOnRenderListener(listener: () => void): void;
+    addAnimationFrameListener(listener: (timestamp: number) => void): void;
+    removeAnimationFrameListener(listener: (timestamp: number) => void): void;
+    start(): void;
+    private _render;
+    screenshot(): Promise<Blob>;
+    private updateCanvasSize;
+    initializeRenderer(params: WebGLRendererParameters): EffectComposer;
+    traverseMaterials(callback: (o: Mesh | Points | Line, m: Material) => void): void;
+    set logarithmicDepthBuffer(value: boolean);
+    get logarithmicDepthBuffer(): boolean;
+    get width(): number;
+    get height(): number;
+    private fitNearAndFarPlanes;
+}

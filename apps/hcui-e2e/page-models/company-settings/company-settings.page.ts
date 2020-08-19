@@ -21,6 +21,7 @@ export class CompanySettingsPage {
   RegionSelectOptionCH = element(by.id('ch'));
   RegionSelectOptionUK = element(by.id('uk'));
   RegionSelectOptionUS = element(by.id('us'));
+  SaveButton = element(by.id('company-settings-save'));
   Title = element(by.id('region-title'));
 
   public async ClickContinueButton() {
@@ -82,6 +83,10 @@ export class CompanySettingsPage {
 
   public async GetTitleText() {
     return await this.EventHandler.GetElementText(this.Title);
+  }
+
+  public async IsSaveButtonEnabled() {
+    return await this.EventHandler.IsElementEnabled(this.SaveButton);
   }
 
   public async SelectValueFromIndustrySelectInput(industry: string) {

@@ -9,7 +9,7 @@ import { HeaderPage } from '../../../page-models/common/header.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { TakeoffListsPage } from '../../../page-models/item-manager/takeoff-lists/takeoff-lists.page';
 
-describe('Add Takeoff List', () => {
+xdescribe('Add Takeoff List', () => {
   const _takeoffListsPage = new TakeoffListsPage();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
