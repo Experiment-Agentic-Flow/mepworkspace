@@ -8,9 +8,8 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TakeoffSearchComponent ]
-    })
-    .compileComponents();
+      declarations: [TakeoffSearchComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

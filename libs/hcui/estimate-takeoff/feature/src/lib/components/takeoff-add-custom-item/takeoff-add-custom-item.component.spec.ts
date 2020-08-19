@@ -8,9 +8,8 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TakeoffAddCustomItemComponent ]
-    })
-    .compileComponents();
+      declarations: [TakeoffAddCustomItemComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

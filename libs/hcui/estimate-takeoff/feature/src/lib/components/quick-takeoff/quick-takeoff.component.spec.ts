@@ -8,9 +8,8 @@ describe('QuickTakeoffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ QuickTakeoffComponent ]
-    })
-    .compileComponents();
+      declarations: [QuickTakeoffComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
