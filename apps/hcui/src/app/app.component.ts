@@ -12,8 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
 import { DxLoadMessages } from '@hcworkspace/utils-common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
-import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 
@@ -131,7 +130,6 @@ export class AppComponent implements OnInit, OnDestroy {
       filter(token => token !== null),
       withLatestFrom(this.authFacade.isLogRocketEnabled$)
     ).subscribe(([x, lr]) => {
-      this.aptrinsicService.initializeGainsight();
       if (lr) {
         this.aptrinsicService.initializeGainsight();
         this.userName = x.name;
