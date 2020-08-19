@@ -1,7 +1,7 @@
 import { EstimatesFacade } from './estimates.facade';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { combineLatest } from 'rxjs'
 import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';

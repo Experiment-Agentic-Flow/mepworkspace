@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject, Subscription } from 'rxjs';
@@ -15,6 +15,8 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
   styleUrls: ['./settings-menu.component.scss']
 })
 export class SettingsMenuComponent {
+  @Input() isGainsightIconHidden: boolean;
+  @Input() isSettingsCogHidden: boolean;
   isGainsightBotStarted = false;
   isGainsightBotShown = false;
   settingsPopupVisible = false;

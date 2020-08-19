@@ -5,7 +5,7 @@ import {
   AppSettingsStateService
 } from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { Customer, Region } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 
 @Injectable({
@@ -35,8 +35,8 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.appSettingsFacade.clearCompanySettings(customerId);
   }
 
-  createLuckinsCustomer(name: string): Observable<string> {
-    return this.luckinsSetupService.createCustomer(name);
+  createLuckinsCustomer(name: string, region: Region): Observable<string> {
+    return this.luckinsSetupService.createCustomer(name, region);
   }
 
   createContractManagementDb(): Observable<boolean> {
