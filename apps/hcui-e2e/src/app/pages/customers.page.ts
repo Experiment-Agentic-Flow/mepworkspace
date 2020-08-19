@@ -12,6 +12,9 @@ export class CustomersPage {
     }
 
     async selectCustomer(customerName: string): Promise<void> {
+        const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+        await browser.waitForAngularEnabled(false);
+        
         await this.selectCustomersBox.click();
         await this.selectCustomerDropDownListItems.filter(async (dropDownListItem) => {
             const customerNameInTheList = await dropDownListItem.getText();
@@ -19,5 +22,6 @@ export class CustomersPage {
         }).first().click();
 
         await this.clickContinueButton();
+        await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     }
 }
