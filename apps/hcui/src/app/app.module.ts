@@ -69,7 +69,7 @@ import { MepFeatureAuthService } from './module-services/MepFeatureAuthService';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
-import { gainsightConfig } from './gainsight/gainsightConfig';
+import { gainsightConfig } from './module-configs/gainsight.config';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
