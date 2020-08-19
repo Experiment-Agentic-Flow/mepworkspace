@@ -161,13 +161,6 @@ export class ContactsDetailsPage {
       }
     );
   }
-  async isSaveButtonDisabled(): Promise<boolean> {
-    return await this.btSave.isEnabled().then(()=>{
-        return false;
-    },()=>{
-        return true;
-    })    
-}
   async isCancelButtonEnabled(): Promise<boolean> {
     return await this.btCancel.isEnabled().then(
       () => {
