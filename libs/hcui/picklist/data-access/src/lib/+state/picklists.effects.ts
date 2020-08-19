@@ -11,6 +11,7 @@ import { PicklistService } from '../services/picklist.service';
 import { SystemSetupPayload } from '../models/system-setup-payload.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
 import { ContextSetting } from '../models/context-setting.model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class PicklistsEffects {
@@ -133,7 +134,8 @@ export class PicklistsEffects {
         shortDescription: action.payload.shortDescription,
         fittingEntryId: action.payload.fittingEntryId,
         luckinsManufacturerName: action.payload.luckinsManufacturerName,
-        catalogueNumber: action.payload.catalogueNumber
+        catalogueNumber: action.payload.catalogueNumber,
+        catalog: action.payload.catalog        
       };
       return this.picklistService.addCustomItem(payload).pipe(
         map(customId => {
