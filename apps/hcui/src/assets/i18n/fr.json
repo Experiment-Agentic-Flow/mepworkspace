@@ -467,7 +467,8 @@
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "sizeRequired": "Veuillez entrer une dimension",
-      "pricePer": "Prix par"
+      "pricePer": "Prix par",
+      "hrs": "hrs"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
@@ -495,9 +496,10 @@
       "sizeRequired": "La dimension est requise"
     },
     "contentSearch": {
-      "title": "Voyons si cet élément existe déjà",
-      "cancelSearch": "Annuler"
-    }
+    "title": "Voyons si cet élément existe déjà",
+    "cancelSearch": "Annuler"
+    },
+    "auditTrail":"Liste d'articles"
   },
   "takeoff": {
     "takeoffItem": "Articles",
