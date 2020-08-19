@@ -7,7 +7,7 @@ import { PicklistsFacade, CreateJobItemModel, FittingDetail } from '@hcworkspace
 import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { combineLatest } from 'rxjs';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 
 
 
@@ -87,7 +87,8 @@ export class CreateCustomItemService {
           unitPrice: topazFitting.usPrice,
           fittingEntryId: id,
           luckinsManufacturerName: topazFitting.manufacturerName,
-          catalogueNumber: topazFitting.usCatalogueNumber
+          catalogueNumber: topazFitting.usCatalogueNumber,
+          catalog: Catalog.Topaz
         };
         return item;
 
