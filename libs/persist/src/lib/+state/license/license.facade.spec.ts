@@ -398,5 +398,22 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
+    it('featureCountLength$ should return whether the current user has the TruEst_Dev_SetCountLength feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        }
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Dev_SetCountLength: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureCountLength$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
   });
 });
