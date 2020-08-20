@@ -11,7 +11,7 @@ import { StoreModule } from '@ngrx/store';
 import { PersistConfigService, LicenseFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfigService } from '@hcworkspace/logger';
-import { DataPersistence } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/nx';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
