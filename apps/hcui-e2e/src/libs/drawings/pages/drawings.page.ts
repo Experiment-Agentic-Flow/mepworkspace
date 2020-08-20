@@ -26,7 +26,8 @@ export class DrawingsPage {
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text', 'Browse files'));
     allDrawingRows = this.drawingList.element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-container"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]')).all(by.css('div[class="dx-item dx-list-item"]'));
     allReorderDrawingHandles = browser.element.all(by.className('dx-list-reorder-handle'));
-    continueWithoutDrawingsLink = browser.element(by.id('btnNavigateSystems'));
+    continueWithoutDrawingsLinkUK = browser.element(by.id('btnNavigateSystems'));
+    continueWithoutDrawingsLink = browser.element(by.id('btnNavigateScheduledItems'));
     drawingEditor = browser.element(by.id('drawingEditor'));
     editDrawingInput = browser.element(by.css('[data-test="drawing-name-input"]'));
     allUploadedDrawings = browser.element.all(by.css('[data-test="drawing-upload-date"]'));
