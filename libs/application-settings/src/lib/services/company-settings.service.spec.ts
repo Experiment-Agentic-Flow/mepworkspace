@@ -4,7 +4,6 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { AppSettingsStateService } from '../application-services/state.service';
@@ -195,38 +194,6 @@ describe('CompanySettingsService', () => {
 
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata/', settings);
-    });
-
-    it('should catchError when the httpClient POST throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
-      appSettingsStateService.featureAppSettings$ = of(false);
-
-      const companySettingsUri = config.companySettingsURI + '/companysettings/';
-
-      let errors = [];
-      service.addCompanySettings(<any>CompanySettings).subscribe({
-        error: result => {
-          errors.push(result);
-        }
-      });
-
-      const testRequest = httpTestingController.expectOne(companySettingsUri);
-
-      const message = 'Server Error';
-      const code: number = 500;
-      testRequest.flush(null, { status: code, statusText: `${message}` });
-
-      expect(errors.length).toEqual(1);
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(companySettingsUri);
-
-      const expectedError = `Http failure response for ${companySettingsUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`save Company Settings failed: ${expectedError}`, 'error');
     });
   });
 });
