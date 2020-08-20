@@ -5,7 +5,7 @@
       <div class="card tos_inner">
         <h1 class="text-center tos-title">{{ t('tosTitle') }}</h1>
         <h2 class="text-center tos-subtitle">{{ t('tosSubtitle') }}</h2>
-        <div class="card-body tos_text">
+        <div class="card-body tos_text" *ngIf="!featureTerms">
 
           <p class="card-text">
             These Terms of Service (this “Agreement”) are entered into as of the Effective Date between Trimble Inc. or
@@ -690,6 +690,19 @@
             TRIMBLE NOR ANY ITS SUPPLIERS OFFER ANY WARRANTY IN CONNECTION WITH ANY THIRD-PARTY MATERIALS AND NEITHER
             TRIMBLE NOR ITS SUPPLIERS WILL BE LIABLE TO YOU FOR SUCH THIRD-PARTY MATERIALS.
           </p>
+        </div>
+        <div *ngIf="featureTerms">
+          <pdf-viewer
+          id="pdf-viewer"
+          [src]="pdfSrc"
+          render-text="true"
+          style="display: block; height: 73vh;"
+          fit-to-page = "true"
+          show-all = "true"
+          [zoom]="1"
+          zoom-scale='page-width'
+          [original-size]="true"
+          ></pdf-viewer>
         </div>
 
         <div id="eulaFooter">
