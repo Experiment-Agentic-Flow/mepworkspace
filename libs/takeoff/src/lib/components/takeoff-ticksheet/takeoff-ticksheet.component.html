@@ -175,7 +175,6 @@
                     style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
                     *dxTemplate="let sys of 'systemsTemplate'"
                   >
-                    <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
                     <div style="display:inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
                       {{ sys.data.picklistName }}
                     </div>

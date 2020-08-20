@@ -53,7 +53,6 @@
             <!-- edit mode primary field -->
             <div style="padding-left: 5px; width:140px;overflow:hidden;" *dxTemplate="let data of 'field'">
               <div *ngIf="data">
-                <i style="display:inline;" [ngStyle]="{ color: data.color }" class="fas fa-circle"></i> &nbsp;
                 <div style="display:inline;" title="{{ data.picklistName + '-' + data.systemName }}">
                   {{ data.picklistName }}
                 </div>
