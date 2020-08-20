@@ -143,7 +143,7 @@ export class TopazSearchService {
       return value.master || value.en || "";
       }
     }
-    return undefined;
+    return value;
   }
   
 

@@ -292,6 +292,7 @@ describe('TopazSearchService', () => {
 
     });
 
+
     describe('mapTopazToSearchResultViewModel', () => {
         it('should return an empty TopazSearchResultsViewModel object if topazItem is null, ', () => {
             const subject = TestBed.get(TopazSearchService);
@@ -332,7 +333,7 @@ describe('TopazSearchService', () => {
             expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
         });
 
-        it('should return a TopazSearchResultsViewModel object setting, manufacturer longDescription size usaArticleNumber if the typeName is Common.Product', () => {
+        it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is Common.Product', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
@@ -351,7 +352,7 @@ describe('TopazSearchService', () => {
                                 measureType: "Count"
 
                             }
-                        }                       
+                        }
                     ]
                 })
 
@@ -369,132 +370,6 @@ describe('TopazSearchService', () => {
         });
 
 
-        it('should set longDescription if attributeSet.data.description is a string, ', () => {
-            const subject = TestBed.get(TopazSearchService);
-            const mappedData = subject.mapTopazToSearchResultViewModel(
-                {
-                    id: '12344567',
-                    attributeSets: [
-                        {
-                            data: {
-                                typeName: 'Common.Product',
-                                description: "Test description"
-                            }
-                        }
-                    ]
-                })
-
-            expect(mappedData.longDescription).toEqual("Test description");
-
-        });
-
-        it('should set longDescription to the master value if attributeSet.data.description is an object, ', () => {
-            const subject = TestBed.get(TopazSearchService);
-            const mappedData = subject.mapTopazToSearchResultViewModel(
-                {
-                    id: '12344567',
-                    attributeSets: [
-                        {
-                            data: {
-                                typeName: 'Common.Product',
-                                description: {
-                                    master: "master description",
-                                    en: "en description"
-                                }
-                            }
-                        }
-                    ]
-                })
-
-            expect(mappedData.longDescription).toEqual("master description");
-
-        });
-
-        it('should set longDescription to the en value if attributeSet.data.description is an object and master is blank, ', () => {
-            const subject = TestBed.get(TopazSearchService);
-            const mappedData = subject.mapTopazToSearchResultViewModel(
-                {
-                    id: '12344567',
-                    attributeSets: [
-                        {
-                            data: {
-                                typeName: 'Common.Product',
-                                description: {
-                                    master: "",
-                                    en: "en description"
-                                }
-                            }
-                        }
-                    ]
-                })
-
-            expect(mappedData.longDescription).toEqual("en description");
-
-        });
-
-        it('should set usCatalogueNumber if attributeSet.data.usaArticleNumber is a string, ', () => {
-            const subject = TestBed.get(TopazSearchService);
-            const mappedData = subject.mapTopazToSearchResultViewModel(
-                {
-                    id: '12344567',
-                    attributeSets: [
-                        {
-                            data: {
-                                typeName: 'Common.Product',
-                                usaArticleNumber: "ArticleNumber"
-                            }
-                        }
-                    ]
-                })
-
-            expect(mappedData.usCatalogueNumber).toEqual("ArticleNumber");
-
-        });
-
-        it('should set uscatalogueNumber to the master value if attributeSet.data.usaArticleNumber is an object, ', () => {
-            const subject = TestBed.get(TopazSearchService);
-            const mappedData = subject.mapTopazToSearchResultViewModel(
-                {
-                    id: '12344567',
-                    attributeSets: [
-                        {
-                            data: {
-                                typeName: 'Common.Product',
-                                usaArticleNumber: {
-                                    master: "master ArticleNumber",
-                                    en: "en ArticleNumber"
-                                }
-                            }
-                        }
-                    ]
-                })
-
-            expect(mappedData.usCatalogueNumber).toEqual("master ArticleNumber");
-
-        });
-
-        it('should set usCatalogueNumber to the en value if attributeSet.data.usaArticleNumber is an object and master is blank, ', () => {
-            const subject = TestBed.get(TopazSearchService);
-            const mappedData = subject.mapTopazToSearchResultViewModel(
-                {
-                    id: '12344567',
-                    attributeSets: [
-                        {
-                            data: {
-                                typeName: 'Common.Product',
-                                usaArticleNumber: {
-                                    master: "",
-                                    en: "en usaArticleNumber"
-                                }
-                            }
-                        }
-                    ]
-                })
-
-            expect(mappedData.usCatalogueNumber).toEqual("en usaArticleNumber");
-
-        });
-
 
         it('should set size to "No Size" if name is falsy', () => {
             const subject = TestBed.get(TopazSearchService);
@@ -504,7 +379,7 @@ describe('TopazSearchService', () => {
                     attributeSets: [
                         {
                             data: {
-                                typeName: 'Common.Product',                                                    
+                                typeName: 'Common.Product',
                                 name: ""
                             }
                         }
@@ -522,8 +397,8 @@ describe('TopazSearchService', () => {
                     attributeSets: [
                         {
                             data: {
-                                typeName: 'Common.Product',                                                    
-                                name: '10" * 20" * 40" * 900"', 
+                                typeName: 'Common.Product',
+                                name: '10" * 20" * 40" * 900"',
                             }
                         }
                     ]
@@ -543,7 +418,7 @@ describe('TopazSearchService', () => {
                             data: {
                                 typeName: 'MEP.Labor.Accubid',
                                 accubidLabor: "1 hr",
-                                uom: "Each"                             
+                                uom: "Each"
                             }
                         }
                     ]
@@ -569,7 +444,7 @@ describe('TopazSearchService', () => {
                                 canColumn3Price: 8964.56,
                                 unitOfMeasure: "test unit",
                                 unitPrice: 12345.96
-                              
+
                             }
                         }
                     ]
@@ -609,7 +484,7 @@ describe('TopazSearchService', () => {
                             data: {
                                 typeName: 'MEP.Labor.Accubid',
                                 accubidLabor: "1 hr",
-                                uom: "Each"                             
+                                uom: "Each"
                             }
                         },
                         {
@@ -619,7 +494,7 @@ describe('TopazSearchService', () => {
                                 canColumn3Price: 8964.56,
                                 unitOfMeasure: "test unit",
                                 unitPrice: 12345.96
-                              
+
                             }
                         }
                     ]
@@ -645,5 +520,60 @@ describe('TopazSearchService', () => {
             });
         });
     });
+
+    describe('getValueAsTranslatedString', () => {
+
+        it('should return undefined if value is undefined  , ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const returnedValue = subject.getValueAsTranslatedString(undefined);
+
+            expect(returnedValue).toEqual(undefined);
+
+        });
+
+        it('should return "" if a blank string ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const returnedValue = subject.getValueAsTranslatedString("");
+
+            expect(returnedValue).toEqual("");
+
+        });
+
+        it('should return a the string passed in if value is a string ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const returnedValue = subject.getValueAsTranslatedString("TEST" );
+
+            expect(returnedValue).toEqual("TEST");
+
+        });
+
+
+        it('should return the master value if value passed in is an object, ', () => {            
+            const subject = TestBed.get(TopazSearchService);
+            const returnedValue = subject.getValueAsTranslatedString(
+
+                {
+                    master: "master description",
+                    en: "en description"
+                } 
+            );
+             
+            expect(returnedValue).toEqual("master description");
+        });
+
+        it('should return the en value if value passed in is an object and master is blank, ', () => {            
+            const subject = TestBed.get(TopazSearchService);
+            const returnedValue = subject.getValueAsTranslatedString(
+                {
+                    master: "",
+                    en: "en description"
+                } 
+            );
+
+            expect(returnedValue).toEqual("en description");
+        });
+       
+    });
+
 });
 
