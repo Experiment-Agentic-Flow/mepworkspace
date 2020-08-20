@@ -26,12 +26,12 @@ export async function createNewEstimates(estimateNames: string[], laborUnit: Est
 }
 
 export async function createNewEstimate(estimateName: string, laborUnit: EstimateLaborUnits, measurmentUnit: EstimateMeasurementUnits) {
-    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(false);
+    // const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    // await browser.waitForAngularEnabled(false);
 
     const estimatesPage = new EstimatesPage();
 
-    await navigateToEstimatesPage();
+    //await navigateToEstimatesPage();
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
         return estimatesPage.clickCreateEstimateButton();
     }, () => {
@@ -52,9 +52,9 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
     await createEstimatePage.saveEstimate();
     await browserWaitUntilInvisibilityOf(createEstimatePage.createEstimatePopup, 120000);
 
-    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+    //await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     
-    await browser.sleep(2000);
+    await browser.sleep(2500);
 }
 
 export async function editEstimate(estimateName) {
