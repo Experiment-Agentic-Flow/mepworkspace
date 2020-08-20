@@ -5,6 +5,7 @@ import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
 import { HttpClient } from '@angular/common/http';
+import { TOPAZ_STRINGS } from '../config/topaz-strings';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +17,7 @@ export class TopazSearchService {
   ) { }
 
   search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
-    return combineLatest([this.getAllEntitiesByType("Common.ProductLine"), this.searchHttpRequest(searchTerm)])
+    return combineLatest([this.getAllEntitiesByType(TOPAZ_STRINGS.PRODUCTLINE), this.searchHttpRequest(searchTerm)])
       .pipe(
         take(1),
         map(([productLines, searchResults]) => {
@@ -32,7 +33,7 @@ export class TopazSearchService {
             const mappedData = this.mapTopazToSearchResultViewModel(item);
             const productLine = productLinesList.find(element => element.id === mappedData.productLineId)
 
-            if (productLine && productLine.attributeSets && productLine.attributeSets[0]) {
+            if (productLine && productLine.attributeSets && productLine.attributeSets.length > 0 && productLine.attributeSets[0]) {
               mappedData.productLine = productLine.attributeSets[0].data.name;
             }
             mappedDataList[x] = mappedData;
@@ -51,7 +52,7 @@ export class TopazSearchService {
   }
 
   getAllManufacturersForElectricalContent(): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?&query=item.metadata.typeName==Common.Manufacturer&backend=${this.config.topazDB}`;
+    const url = `${this.config.topazURI}/Entities?&query=item.metadata.typeName==${TOPAZ_STRINGS.COMMON_MANUFACTURER}&backend=${this.config.topazDB}`;
 
     return this.httpClient
       .get<any[]>(url)
@@ -100,7 +101,7 @@ export class TopazSearchService {
       if (topazItem.attributeSets) {
         topazItem.attributeSets.forEach(attributeSet => {
           if (attributeSet.data) {
-            if (attributeSet.data.typeName === "Common.Product") {
+            if (attributeSet.data.typeName === TOPAZ_STRINGS.COMMON_PRODUCT) {
               mappedData.manufacturerName = this.getValueAsTranslatedString(attributeSet.data.manufacturerName);
               mappedData.longDescription = this.getValueAsTranslatedString(attributeSet.data.description);
               mappedData.size = attributeSet.data.name ? attributeSet.data.name.replace(/"/g, "") : "No Size";
@@ -111,13 +112,13 @@ export class TopazSearchService {
               mappedData.measureType = this.getValueAsTranslatedString(attributeSet.data.measureType);   
             }
             
-            if (attributeSet.data.typeName === "MEP.Labor.Accubid") {
+            if (attributeSet.data.typeName === TOPAZ_STRINGS.LABOR_ACCUBID) {
               mappedData.trimbleLabor = attributeSet.data.accubidLabor;
               mappedData.laborUnit = attributeSet.data.uom;
 
             }
             
-            if (attributeSet.data.typeName === "MEP.Pricing.TradeService") {
+            if (attributeSet.data.typeName === TOPAZ_STRINGS.TRADE_SERVICE) {
               mappedData.usPrice = attributeSet.data.usaColumn3Price;
               mappedData.canPrice = attributeSet.data.canColumn3Price;
               mappedData.priceUnit = attributeSet.data.unitOfMeasure;
@@ -135,15 +136,12 @@ export class TopazSearchService {
   }
 
   private getValueAsTranslatedString(value: any): string{
-    if (value){
-      if (typeof value === 'string' ){
-        return value;
-      }
-      else{
-      return value.master || value.en || "";
-      }
+    if (!value || typeof value === 'string'){
+      return value;
     }
-    return value;
+    else{
+      return value.master || value.en || "";
+    }
   }
   
 

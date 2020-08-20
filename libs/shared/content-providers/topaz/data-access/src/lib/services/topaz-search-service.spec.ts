@@ -199,6 +199,40 @@ describe('TopazSearchService', () => {
         });
     });
 
+    describe('getAllgetAllEntitiesByType', () => {
+        it('should return all entities of a certain type from the Topaz API ', () => {
+            const config = TestBed.get(TopazDataAccessConfig);
+            const httpTestingController = TestBed.get(HttpTestingController);
+            const subject = TestBed.get(TopazSearchService);
+
+            config.topazURI = 'https://dev-topazserviceTest';
+            config.topazDB = "testDB";
+            let searchData: any;
+
+            subject.getAllEntitiesByType("TEST.TYPE").subscribe(result => (searchData = result));
+            const resultToReturnFromTopaz = <any>{
+                data: [
+                    {
+                        id: "MAN_123456",
+                        attributeSets: [{
+                            data: { name: "Test Manufacturer" }
+                        }]
+                    }
+                ]
+            };
+
+            const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
+            testRequest.flush(resultToReturnFromTopaz);
+
+            expect(searchData).toEqual(resultToReturnFromTopaz);
+
+            expect(testRequest.request.method).toEqual('GET');
+            expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
+
+        });
+    });
+
+
     describe('getManufacturerDetails', () => {
         it('should return a specific manufacturer from the Topaz API ', () => {
             const config = TestBed.get(TopazDataAccessConfig);
