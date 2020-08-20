@@ -250,6 +250,15 @@
     },
     "hcui-picklist-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "shared-terms-of-services-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-terms-of-services-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-terms-of-services-ui": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
