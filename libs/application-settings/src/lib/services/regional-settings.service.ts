@@ -1,4 +1,4 @@
-import { USSettings, CASettings, EUSettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { USSettings, CASettings, EUSettings, Region, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
