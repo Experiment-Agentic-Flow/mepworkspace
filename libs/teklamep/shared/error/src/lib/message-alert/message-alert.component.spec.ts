@@ -9,7 +9,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
 import * as util from '@hcworkspace/teklamep/shared/utils/error-config';
 import { using } from 'jasmine-test-cases';
-import { cold } from '@nrwl/angular/testing';
+import { cold } from '@nrwl/nx/testing';
 import { of } from 'rxjs/internal/observable/of';
 
 describe('ErrorHandlerComponent', () => {
