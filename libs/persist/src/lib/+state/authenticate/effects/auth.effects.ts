@@ -3,7 +3,7 @@ import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSess
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
-import { DataPersistence } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/nx';
 import { LICENSE_FEATURE_KEY, LicenseState } from '../../license/license.reducer';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { of } from 'rxjs';
