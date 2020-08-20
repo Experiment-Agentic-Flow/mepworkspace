@@ -9,16 +9,17 @@ import { of, EMPTY } from 'rxjs';
 import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
 import { ProductSetupService } from './services/product-setup.service';
 import * as specLocalization from 'devextreme/localization';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -27,7 +28,10 @@ class MepParentNavStubComponent {
 }
 
 @Component({ selector: 'mep-settings-menu', template: '' })
-class SettingsMenuStubComponent { }
+class SettingsMenuStubComponent { 
+  @Input() isGainsightIconHidden;
+  @Input() isSettingsCogHidden;
+}
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -76,7 +80,7 @@ describe('AppComponent', () => {
         return of('token123');
       },
       get isLogRocketEnabled$() {
-        return of(true);
+        return EMPTY;
       }
     };
     const customerFacadeStub: CustomerFacade = <any>{
@@ -98,6 +102,10 @@ describe('AppComponent', () => {
       setGenericPage() { },
       getProduct() { }
     };
+
+    const aptrinsicServiceStub = {
+      initializeGainsight() {}
+    }
 
     TestBed.configureTestingModule({
       imports: [
@@ -127,6 +135,7 @@ describe('AppComponent', () => {
         { provide: ProductSetupService, useFactory: () => productSetupStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub }
       ]
     }).compileComponents();
   }));
@@ -206,7 +215,6 @@ describe('AppComponent', () => {
     });
 });
 
-
   it('should set isMenuHidden false when route url is /takeoff', async done => {
     const router: Router = TestBed.get(Router);
 
@@ -246,43 +254,49 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should set isLogoHidden true and call setGenericPage when route url is /region', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /region', async done => {
     const router: Router = TestBed.get(Router);
     const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/region']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
+      expect(subject.isSettingsCogHidden).toBe(true);
+      expect(subject.isGainsightIconHidden).toBe(true);
       expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });
 
-  it('should set isLogoHidden true and call setGenericPage when route url is /eula', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /eula', async done => {
     const router: Router = TestBed.get(Router);
     const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/eula']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
+      expect(subject.isSettingsCogHidden).toBe(true);
+      expect(subject.isGainsightIconHidden).toBe(true);
       expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });
 
-  it('should set isLogoHidden true and call setGenericPage when route url is /customers', async done => {
+  it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /customers', async done => {
     const router: Router = TestBed.get(Router);
     const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/customers']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
+      expect(subject.isSettingsCogHidden).toBe(true);
+      expect(subject.isGainsightIconHidden).toBe(true);
       expect(productSetupServiceSpy).toHaveBeenCalledTimes(1);
       done();
     });
   });
 
-  it('should set isLogoHidden false and call setFavicon when route url is not /region, /eula or /customers', async done => {
+  it('should show logo, gainsight, and settings cog and call setFavicon when route url is not /region, /eula or /customers', async done => {
     const router: Router = TestBed.get(Router);
     const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
@@ -295,6 +309,8 @@ describe('AppComponent', () => {
 
     router.navigate(['/takeoff']).then(() => {
       expect(subject.isLogoHidden).toBe(false);
+      expect(subject.isSettingsCogHidden).toBe(false);
+      expect(subject.isGainsightIconHidden).toBe(false);
       expect(productSetupServiceSpy).toHaveBeenCalledWith(product);
       done();
     });
@@ -320,17 +336,17 @@ describe('AppComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    let loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
-    let translation: TranslocoService = TestBed.get(TranslocoService);
-    let todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
+    const loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
     todaySpyOn.and.returnValue('today');
 
     subject.loadDxMessages();
-    let result = {};
+    const result = {};
     result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
     expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
 
-    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de');
     subject.loadDxMessages();
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'de': { 'dxCalendar-todayButtonText': 'today' } });
@@ -340,6 +356,33 @@ describe('AppComponent', () => {
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   })
 
- 
+  it('should enable gainsight tracking when logging is enabled', () => {
+    const authFacade = TestBed.get(AuthFacade) as AuthFacade;
+    spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(true));
+
+    const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
+
+  });
+  
+  it('should disable gainsight tracking when logging is disabled', () => {
+    const authFacade = TestBed.get(AuthFacade) as AuthFacade;
+    spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
+
+    const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
+  });
   
 });

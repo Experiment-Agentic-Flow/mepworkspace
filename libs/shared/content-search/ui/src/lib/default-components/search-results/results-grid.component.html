@@ -16,7 +16,6 @@
     (onOptionChanged)="gridOptionChanged($event)"
     (onSelectionChanged)="selectedItemsChanged($event)"
   >
-    <dxo-scrolling showScrollbar="never"></dxo-scrolling>
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
     <dxo-header-filter [visible]="false" [allowSearch]="false"></dxo-header-filter>
@@ -41,6 +40,7 @@
       *dxTemplate="let cell of 'defaultHeaderCell'"
       class="grid-column-header"
       [attr.data-test-header]="cell.column.dataField"
+      [style.textAlign]="cell.column.alignment"
     >
       {{ cell.column.caption }}
     </div>

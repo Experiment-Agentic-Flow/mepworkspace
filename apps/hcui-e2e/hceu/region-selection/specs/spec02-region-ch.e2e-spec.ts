@@ -1,12 +1,13 @@
 import { browser } from 'protractor'
 import { login, loginWithoutRegion, logout } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { RegionPage, Region } from "../pages/region.page";
-import { createNewEstimate, editEstimate, deleteEstimate, saveEditedEstimate, duplicateEstimate, openDuplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, editEstimate, deleteEstimate, saveEditedEstimate, duplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 import { getEstimateRegion, getEstimateCurrency, getEstimateMesaurementUnit, getEstimateLaborUnit, getEstimateStatus, getContractManagementEnabledFlag } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
+import { DeselectOptions } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 
 describe('Verify Region Selection Screen Functionalities', () => {
   const regionPage = new RegionPage();
@@ -62,8 +63,7 @@ describe('Verify Region Selection Screen Functionalities', () => {
     expect(await getEstimateStatus(estimateName)).toContain('Draft');
   });
   it('Test08 Ensure estimate duplicated with the region specific to the user', async () => {
-    await openDuplicateEstimate(estimateName_Edit);
-    await duplicateEstimate(estimateName_Duplicate);
+    await duplicateEstimate(estimateName, estimateName_Duplicate, [DeselectOptions.All]);
     expect(await getEstimateRegion(estimateName_Duplicate)).toContain('CH');
     expect(await getEstimateCurrency(estimateName)).toContain('CHF');
     expect(await getEstimateMesaurementUnit(estimateName)).toContain('Metric (centimeters, meters)');

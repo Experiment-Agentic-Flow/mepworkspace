@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { MepcustomerGuard } from './mepcustomer.guard';
 import { Router, UrlTree } from '@angular/router';
-import { readFirst, cold, hot } from '@nrwl/nx/testing';
+import { readFirst, cold, hot } from '@nrwl/angular/testing';
 import { Observable, of } from 'rxjs';
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { Customer } from '@hcworkspace/data-models/estimate-models';

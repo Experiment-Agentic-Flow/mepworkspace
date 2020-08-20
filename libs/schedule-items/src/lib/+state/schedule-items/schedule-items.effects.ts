@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, distinctUntilChanged, delay } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ScheduleItemsPartialState, OptimisticUpdateStatus } from './schedule-items.reducer';
 import { ScheduleItemsService } from '../../services/schedule-items.service';

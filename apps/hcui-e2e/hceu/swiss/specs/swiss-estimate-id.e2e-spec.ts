@@ -1,15 +1,17 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
-import { createNewEstimate, editEstimate, deleteEstimate, openDuplicateEstimate, clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, editEstimate, deleteEstimate, clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { stringLocalisationData } from '../../../test-data/localisation/string-localisation-data';
+import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 
 describe('Verify Estimate ID & Duplicate Estimate options for Swiss specific user', () => {
   const estimateName = generateUniqueName('Swiss Estimate ID');
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
+  const estimatesPage = new EstimatesPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
@@ -46,7 +48,7 @@ describe('Verify Estimate ID & Duplicate Estimate options for Swiss specific use
   });
 
   it('Test 005 Ensure Estimate Name, Estimate ID are mandatory fields for Swiss user in Duplicate Estimate UI', async () => {
-    await openDuplicateEstimate(estimateName);
+    await estimatesPage.openDuplicateEstimatePopUp(estimateName);
     expect(await createEstimatePopUpPage.isEstimateNameMandatoryDisplayed()).toBe(true);
     expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);
   });
