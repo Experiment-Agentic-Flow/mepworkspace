@@ -55,5 +55,5 @@ export class CompanySettingsService {
       this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     }
     return throwError(error);
- }
+  }
 }
