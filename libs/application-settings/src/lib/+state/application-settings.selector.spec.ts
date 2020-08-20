@@ -48,7 +48,7 @@ describe('ApplicationSettings Selectors', () => {
 
   it('getRegionSettings should return the region settings object', () => {
     const result = applicationSettingsQuery.getRegionSettings(storeState);
-    expect(result).toEqual(<UKSettings>{
+    expect(result).toEqual(<EUSettings>{
       luckinsIdentifier: '1222312313',
       contractManagementEnabled: true
     });
