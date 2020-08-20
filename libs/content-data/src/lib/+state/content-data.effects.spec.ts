@@ -8,7 +8,7 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/nx';
 
 import { ContentDataEffects } from './content-data.effects';
 import {

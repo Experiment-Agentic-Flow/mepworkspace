@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
+
 import { LicenseFacade } from './license.facade';
 import { License } from '@hcworkspace/meplicense';
 import {
