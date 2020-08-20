@@ -51,7 +51,8 @@ export const estimateTakeoffRoutes: Route[] = [
         ]
       }
     ],
-    canActivate: [FullscreenTakeoffGuard]
+    canActivate: [FullscreenTakeoffGuard],
+    canActivateChild: [FullscreenTakeoffGuard]
   }
 ];
 
