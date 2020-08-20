@@ -105,8 +105,7 @@ export class TopazSearchService {
               mappedData.longDescription = this.getValueAsTranslatedString(attributeSet.data.description);
               mappedData.size = attributeSet.data.name ? attributeSet.data.name.replace(/"/g, "") : "No Size";
               mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
-              mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
-              mappedData.manufacturerName = this.getValueAsTranslatedString(attributeSet.data.manufacturerName);
+              mappedData.canCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.canArticleNumber);
               mappedData.itemType = this.getValueAsTranslatedString(attributeSet.data.productClass);
               mappedData.productLineId = attributeSet.data.productLine;
               mappedData.measureType = this.getValueAsTranslatedString(attributeSet.data.measureType);   

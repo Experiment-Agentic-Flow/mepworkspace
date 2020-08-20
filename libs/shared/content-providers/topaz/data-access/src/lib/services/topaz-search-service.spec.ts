@@ -45,7 +45,7 @@ describe('TopazSearchService', () => {
                 ]
             };
 
-            const manaufacturerSpy = spyOn(subject, 'getAllManufacturersForElectricalContent').and.returnValue(of({ data: [] }));
+            const productLineSpy = spyOn(subject, 'getAllEntitiesByType').and.returnValue(of({ data: [] }));
             const topazSearchHttpSpy = spyOn(subject, 'searchHttpRequest').and.returnValue(of(resultToReturnFromTopaz));
 
             let searchData: TopazSearchResultsViewModel[];
@@ -57,7 +57,7 @@ describe('TopazSearchService', () => {
             }]);
         });
 
-        it('should set the manufacturer name if the manufacturersId on the item matches the manufacturerId in the manufacturersList', () => {
+        it('should set the value productLine if the productLineId on the item matches the productLine Id in the productLineList', () => {
             const config = TestBed.get(TopazDataAccessConfig);
             const subject = TestBed.get(TopazSearchService);
             const resultToReturnFromTopaz = <any>{
@@ -67,19 +67,19 @@ describe('TopazSearchService', () => {
                         attributeSets: [
                             {
                                 metaData: {},
-                                data: { manufacturer: "MAN_123456", typeName: "Common.Product" }
+                                data: { productLine: "PROD_123456", typeName: "Common.Product" }
                             }
                         ]
                     }
                 ]
             };
 
-            const manaufacturerSpy = spyOn(subject, 'getAllManufacturersForElectricalContent').and.returnValue(of({
+            const manaufacturerSpy = spyOn(subject, 'getAllEntitiesByType').and.returnValue(of({
                 data: [
                     {
-                        id: "MAN_123456",
+                        id: "PROD_123456",
                         attributeSets: [{
-                            data: { name: "Test Manufacturer" }
+                            data: { name: "Test Product Line" }
                         }]
                     }
                 ]
@@ -91,15 +91,10 @@ describe('TopazSearchService', () => {
             subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
 
             expect(searchData.length).toBe(1);
-            expect(searchData).toEqual(<any>[{
-                fittingEntryID: 'TEST_12345',
-                manufacturerName: "Test Manufacturer",
-                manufacturerId: 'MAN_123456',                
-                size: 'No Size',                
-            }]);
+            expect(searchData[0].productLine).toEqual("Test Product Line");
         });
 
-        it('should not set the manufacturer name if the manufacturersId on the item matches the manufacturerId in the manufacturersList', () => {
+        it('should not set the productLine value if the productLineId on the item doesnt match a prodcutLineId in the productLineList', () => {
             const config = TestBed.get(TopazDataAccessConfig);
             const subject = TestBed.get(TopazSearchService);
             const resultToReturnFromTopaz = <any>{
@@ -109,19 +104,19 @@ describe('TopazSearchService', () => {
                         attributeSets: [
                             {
                                 metaData: {},
-                                data: { manufacturer: "MAN_000123456", typeName: "Common.Product" }
+                                data: { productLine: "PROD_12345678910", typeName: "Common.Product" }
                             }
                         ]
                     }
                 ]
             };
 
-            const manaufacturerSpy = spyOn(subject, 'getAllManufacturersForElectricalContent').and.returnValue(of({
+            const manaufacturerSpy = spyOn(subject, 'getAllEntitiesByType').and.returnValue(of({
                 data: [
                     {
-                        id: "MAN_123456",
+                        id: "PROD_123456",
                         attributeSets: [{
-                            data: { name: "Test Manufacturer" }
+                            data: { name: "Test Product Line" }
                         }]
                     }
                 ]
@@ -133,11 +128,7 @@ describe('TopazSearchService', () => {
             subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
 
             expect(searchData.length).toBe(1);
-            expect(searchData).toEqual(<any>[{
-                fittingEntryID: 'TEST_12345',
-                manufacturerId: 'MAN_000123456',               
-                size: 'No Size'                
-            }]);
+            expect(searchData[0].productLine).not.toEqual("Test Product Line");
         });
     });
 
@@ -242,7 +233,7 @@ describe('TopazSearchService', () => {
     });
 
     describe('getItemDetails', () => {
-        it('should return a specific item from the Topaz API by its id and call getManufacturerDetails with the manufacturerId to set the manufacturer name', () => {
+        it('should return a specific item from the Topaz API by its id and call getEntityDetails with the productLineId to set the ProductLine value', () => {
 
             const config = TestBed.get(TopazDataAccessConfig);
             const subject = TestBed.get(TopazSearchService);
@@ -253,11 +244,11 @@ describe('TopazSearchService', () => {
 
             let searchData;
 
-            const manaufacturerSpy = spyOn(subject, 'getManufacturerDetails').and.returnValue(of({
+            const entitySpy = spyOn(subject, 'getEntityDetails').and.returnValue(of({
 
-                id: 'MAN_123456',
+                id: 'PROD_123456',
                 attributeSets: [{
-                    data: { name: "Test Manufacturer" }
+                    data: { name: "Test ProductLine" }
                 }]
             }));
 
@@ -268,7 +259,7 @@ describe('TopazSearchService', () => {
                 attributeSets: [
                     {
                         metaData: {},
-                        data: { manufacturer: "MAN_123456", typeName: "Common.Product" }
+                        data: { productLine: "PROD_123456", typeName: "Common.Product" }
                     }
                 ]
             };
@@ -278,13 +269,19 @@ describe('TopazSearchService', () => {
             const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities/ITEM_123456?backend=testDB');
             testRequest.flush(resultToReturnFromTopaz);
 
-            expect(manaufacturerSpy).toHaveBeenCalledWith("MAN_123456")
+            expect(entitySpy).toHaveBeenCalledWith("PROD_123456")
 
             expect(searchData).toEqual(<any>{
                 fittingEntryID: 'ITEM_123456',
-                manufacturerId: 'MAN_123456',
-                manufacturerName: 'Test Manufacturer',
+                productLine: "Test ProductLine",
                 size: 'No Size',
+                productLineId: "PROD_123456",
+                manufacturerName: undefined,
+                longDescription: undefined,
+                usCatalogueNumber: undefined,
+                canCatalogueNumber: undefined,
+                itemType: undefined,
+                measureType: undefined
             });
 
             expect(testRequest.request.method).toEqual('GET');
@@ -335,30 +332,39 @@ describe('TopazSearchService', () => {
             expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
         });
 
-        it('should return a TopazSearchResultsViewModel object setting, manufacturer longDescription size usaArticleNumber if the typeName is Common.Product, ', () => {
+        it('should return a TopazSearchResultsViewModel object setting, manufacturer longDescription size usaArticleNumber if the typeName is Common.Product', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
                             data: {
                                 typeName: 'Common.Product',
-                                manufacturer: "test man id",
+                                manufacturerName: "test man",
                                 description: "Test description",
-                                nominalSize: "test size",
-                                usaArticleNumber: "123446556"
+                                name: "test size",
+                                usaArticleNumber: "123446556",
+                                canArticleNumber: "can_456789378",
+                                productClass: "Test class",
+                                productLine: "Prod_123345",
+                                measureType: "Count"
+
                             }
-                        }
+                        }                       
                     ]
                 })
 
-            expect(mappedData).toEqual(<any>{ 
+            expect(mappedData).toEqual(<any>{
                 fittingEntryID: '12344567',
-                manufacturerId: "test man id",
+                manufacturerName: "test man",
                 longDescription: "Test description",
                 size: "test size",
-                catalogueNumber: "123446556"
+                usCatalogueNumber: "123446556",
+                canCatalogueNumber: "can_456789378",
+                itemType: "Test class",
+                productLineId: "Prod_123345",
+                measureType: "Count"
             });
         });
 
@@ -367,240 +373,275 @@ describe('TopazSearchService', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
-                            data: {   
-                                typeName: 'Common.Product',                             
-                                description: "Test description"                                
+                            data: {
+                                typeName: 'Common.Product',
+                                description: "Test description"
                             }
                         }
                     ]
                 })
 
-            expect(mappedData.longDescription).toEqual("Test description");              
-            
+            expect(mappedData.longDescription).toEqual("Test description");
+
         });
 
         it('should set longDescription to the master value if attributeSet.data.description is an object, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
-                            data: {   
-                                typeName: 'Common.Product',                             
+                            data: {
+                                typeName: 'Common.Product',
                                 description: {
                                     master: "master description",
                                     en: "en description"
-                                }                                
+                                }
                             }
                         }
                     ]
                 })
 
-            expect(mappedData.longDescription).toEqual("master description");              
-            
+            expect(mappedData.longDescription).toEqual("master description");
+
         });
 
         it('should set longDescription to the en value if attributeSet.data.description is an object and master is blank, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
-                            data: {   
-                                typeName: 'Common.Product',                             
+                            data: {
+                                typeName: 'Common.Product',
                                 description: {
                                     master: "",
                                     en: "en description"
-                                }                                
+                                }
                             }
                         }
                     ]
                 })
 
-            expect(mappedData.longDescription).toEqual("en description");              
-            
+            expect(mappedData.longDescription).toEqual("en description");
+
         });
 
-        it('should set catalogueNumber if attributeSet.data.usaArticleNumber is a string, ', () => {
+        it('should set usCatalogueNumber if attributeSet.data.usaArticleNumber is a string, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
-                            data: {   
-                                typeName: 'Common.Product',                             
-                                usaArticleNumber: "ArticleNumber"                                
+                            data: {
+                                typeName: 'Common.Product',
+                                usaArticleNumber: "ArticleNumber"
                             }
                         }
                     ]
                 })
 
-            expect(mappedData.catalogueNumber).toEqual("ArticleNumber");              
-            
+            expect(mappedData.usCatalogueNumber).toEqual("ArticleNumber");
+
         });
 
-        it('should set catalogueNumber to the master value if attributeSet.data.usaArticleNumber is an object, ', () => {
+        it('should set uscatalogueNumber to the master value if attributeSet.data.usaArticleNumber is an object, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
-                            data: {   
-                                typeName: 'Common.Product',                             
+                            data: {
+                                typeName: 'Common.Product',
                                 usaArticleNumber: {
                                     master: "master ArticleNumber",
                                     en: "en ArticleNumber"
-                                }                                
+                                }
                             }
                         }
                     ]
                 })
 
-            expect(mappedData.catalogueNumber).toEqual("master ArticleNumber");              
-            
+            expect(mappedData.usCatalogueNumber).toEqual("master ArticleNumber");
+
         });
 
-        it('should set catalogueNumber to the en value if attributeSet.data.usaArticleNumber is an object and master is blank, ', () => {
+        it('should set usCatalogueNumber to the en value if attributeSet.data.usaArticleNumber is an object and master is blank, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
-                            data: {   
-                                typeName: 'Common.Product',                             
+                            data: {
+                                typeName: 'Common.Product',
                                 usaArticleNumber: {
                                     master: "",
                                     en: "en usaArticleNumber"
-                                }                                
+                                }
                             }
                         }
                     ]
                 })
 
-            expect(mappedData.catalogueNumber).toEqual("en usaArticleNumber");              
-            
+            expect(mappedData.usCatalogueNumber).toEqual("en usaArticleNumber");
+
         });
 
 
-        it('should set size to "No Size" if nominalSize is falsy', () => {
+        it('should set size to "No Size" if name is falsy', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
                             data: {
-                                typeName: 'Common.Product',
-                                manufacturer: "test man id",
-                                description: "Test description",
-                                nominalSize: "",
-                                usaArticleNumber: "123446556"
+                                typeName: 'Common.Product',                                                    
+                                name: ""
                             }
                         }
                     ]
                 })
 
-            expect(mappedData).toEqual(<any>{ 
-                fittingEntryID: '12344567',
-                manufacturerId: "test man id",
-                longDescription: "Test description",
-                size: "No Size",
-                catalogueNumber: "123446556"
-            });
+            expect(mappedData.size).toEqual("No Size");
         });
 
-        it('should return a TopazSearchResultsViewModel object setting, trimbleLabor if the typeName is MEP.Labor.Accubid, ', () => {
+        it('should remove extra speech marks that represent the inch notation from size', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'Common.Product',                                                    
+                                name: '10" * 20" * 40" * 900"', 
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData.size).toEqual('10 * 20 * 40 * 900');
+        });
+
+
+        it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is MEP.Labor.Accubid, ', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567',
                     attributeSets: [
                         {
                             data: {
                                 typeName: 'MEP.Labor.Accubid',
-                                accubidLabor: "test labor"
+                                accubidLabor: "1 hr",
+                                uom: "Each"                             
                             }
                         }
                     ]
                 })
 
-            expect(mappedData).toEqual(<any>{ 
+            expect(mappedData).toEqual(<any>{
                 fittingEntryID: '12344567',
-                trimbleLabor: "test labor"
+                trimbleLabor: "1 hr",
+                laborUnit: "Each"
             });
         });
 
-        it('should return a TopazSearchResultsViewModel object setting, price and priceUnit if the typeName is MEP.Pricing.TradeService, ', () => {
+        it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is MEP.Pricing.TradeService, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
                             data: {
                                 typeName: 'MEP.Pricing.TradeService',
-                                column3Price: "123.89",
-                                unitOfMeasure: "each"
+                                usaColumn3Price: 12345.56,
+                                canColumn3Price: 8964.56,
+                                unitOfMeasure: "test unit",
+                                unitPrice: 12345.96
+                              
                             }
                         }
                     ]
                 })
 
-            expect(mappedData).toEqual(<any>{ 
+            expect(mappedData).toEqual(<any>{
                 fittingEntryID: '12344567',
-                price: "123.89",
-                priceUnit: "each"
+                usPrice: 12345.56,
+                canPrice: 8964.56,
+                priceUnit: "test unit",
+                netPrice: 12345.56,
+                unitPrice: 12345.96
             });
         });
 
-        it('should return a TopazSearchResultsViewModel object with all values set if a topazitem with multipl attribute sets is passed in, ', () => {
+        it('should return a TopazSearchResultsViewModel object with all values set if a topazitem with multiple attribute sets is passed in, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(
                 {
-                    id: '12344567', 
+                    id: '12344567',
                     attributeSets: [
                         {
                             data: {
-                                typeName: 'MEP.Pricing.TradeService',
-                                column3Price: "123.89",
-                                unitOfMeasure: "each"
+                                typeName: 'Common.Product',
+                                manufacturerName: "test man",
+                                description: "Test description",
+                                name: "test size",
+                                usaArticleNumber: "123446556",
+                                canArticleNumber: "can_456789378",
+                                productClass: "Test class",
+                                productLine: "Prod_123345",
+                                measureType: "Count"
+
                             }
                         },
                         {
                             data: {
                                 typeName: 'MEP.Labor.Accubid',
-                                accubidLabor: "test labor"
+                                accubidLabor: "1 hr",
+                                uom: "Each"                             
                             }
                         },
                         {
                             data: {
-                                typeName: 'Common.Product',
-                                manufacturer: "test man id",
-                                description: "Test description",
-                                nominalSize: "",
-                                usaArticleNumber: "123446556"
+                                typeName: 'MEP.Pricing.TradeService',
+                                usaColumn3Price: 12345.56,
+                                canColumn3Price: 8964.56,
+                                unitOfMeasure: "test unit",
+                                unitPrice: 12345.96
+                              
                             }
                         }
                     ]
                 })
 
-            expect(mappedData).toEqual(<any>{ 
+            expect(mappedData).toEqual(<any>{
                 fittingEntryID: '12344567',
-                manufacturerId: "test man id",
+                manufacturerName: "test man",
                 longDescription: "Test description",
-                size: "No Size",
-                catalogueNumber: "123446556",
-                price: "123.89",
-                priceUnit: "each",
-                trimbleLabor: "test labor"                
+                size: "test size",
+                usCatalogueNumber: "123446556",
+                canCatalogueNumber: "can_456789378",
+                itemType: "Test class",
+                productLineId: "Prod_123345",
+                measureType: "Count",
+                trimbleLabor: "1 hr",
+                laborUnit: "Each",
+                usPrice: 12345.56,
+                canPrice: 8964.56,
+                priceUnit: "test unit",
+                netPrice: 12345.56,
+                unitPrice: 12345.96
             });
         });
     });
