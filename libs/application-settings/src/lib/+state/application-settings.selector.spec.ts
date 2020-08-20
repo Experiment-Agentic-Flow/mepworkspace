@@ -1,5 +1,5 @@
 import { applicationSettingsQuery } from './application-settings.selector';
-import { UKSettings, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { EUSettings, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 describe('ApplicationSettings Selectors', () => {
   let storeState;
@@ -9,7 +9,7 @@ describe('ApplicationSettings Selectors', () => {
     region: 'UK',
     industry: 'Mechanical',
     tenant: '9999',
-    regionSettings: <UKSettings>{
+    regionSettings: <EUSettings>{
       luckinsIdentifier: '1222312313',
       contractManagementEnabled: true
     },
@@ -40,7 +40,7 @@ describe('ApplicationSettings Selectors', () => {
     expect(result).not.toBeNull();
     expect(result.region).toBe('UK');
     expect(result.tenant).toBe('9999');
-    expect(result.regionSettings).toEqual(<UKSettings>{
+    expect(result.regionSettings).toEqual(<EUSettings>{
       luckinsIdentifier: '1222312313',
       contractManagementEnabled: true
     });
