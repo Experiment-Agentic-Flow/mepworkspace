@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst, hot } from '@nrwl/angular/testing';
+import { readFirst, hot } from '@nrwl/nx/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
+import { NxModule } from '@nrwl/nx';
 
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';

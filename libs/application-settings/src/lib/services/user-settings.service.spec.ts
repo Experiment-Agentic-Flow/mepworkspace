@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/logger';
-import { NxModule } from '@nrwl/angular';
+import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { UserData } from '@hcworkspace/data-models/estimate-models';

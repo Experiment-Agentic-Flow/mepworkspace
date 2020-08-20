@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { TakeoffListManagementGuard } from './takeoff-list.guard';
-import { readFirst, cold } from '@nrwl/angular/testing';
+import { readFirst, cold } from '@nrwl/nx/testing';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
