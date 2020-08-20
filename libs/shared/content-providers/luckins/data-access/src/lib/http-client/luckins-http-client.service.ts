@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHandler, HttpHeaders } from '@angular/common/http';
 import { combineLatest, Observable } from 'rxjs';
 import { switchMap, take, map } from 'rxjs/operators';
-import { UKSettings } from '@hcworkspace/data-models/estimate-models';
+import { EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
@@ -33,7 +33,7 @@ export class LuckinsHttpClientService extends HttpClient {
       take(1),
       map(([currentIp, companySettings]) => {
         let customerIdentifier = '';
-        const settings = companySettings.regionSettings as UKSettings;
+        const settings = companySettings.regionSettings as EUSettings;
         if (settings && settings.luckinsIdentifier && settings.luckinsIdentifier.length > 0) {
           customerIdentifier = settings.luckinsIdentifier;
         }

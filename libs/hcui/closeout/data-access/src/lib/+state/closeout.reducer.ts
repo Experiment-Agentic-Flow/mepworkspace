@@ -3,7 +3,7 @@ import {
   LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel,
   SubContractorsPricingModel, BreakdownPayloadModel
-} from '@hcworkspace/hcui/closeout/data-access';
+} from '../models';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';

@@ -1,5 +1,5 @@
 {
-  "npmScope": "mep",
+  "npmScope": "hcworkspace",
   "implicitDependencies": {
     "angular.json": "*",
     "package.json": "*",

@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject, Subscription } from 'rxjs';
@@ -15,6 +15,8 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
   styleUrls: ['./settings-menu.component.scss']
 })
 export class SettingsMenuComponent {
+  @Input() isGainsightIconHidden: boolean;
+  @Input() isSettingsCogHidden: boolean;
   isGainsightBotStarted = false;
   isGainsightBotShown = false;
   settingsPopupVisible = false;
@@ -121,8 +123,9 @@ export class SettingsMenuComponent {
   }
 
   openPopover() {
-    this.userSettingsPopupVisible = !this.userSettingsPopupVisible;
-    this.settingsPopupVisible = false;
+    const temp = this.userSettingsPopupVisible;
+    this.closeAllPopups();
+    this.userSettingsPopupVisible = !temp;
   }
 
   closePopover() {
@@ -130,8 +133,9 @@ export class SettingsMenuComponent {
   }
 
   openSettingsPopover() {
-    this.settingsPopupVisible = !this.settingsPopupVisible;
-    this.userSettingsPopupVisible = false;
+    const temp = this.settingsPopupVisible;
+    this.closeAllPopups();
+    this.settingsPopupVisible = !temp;
   }
 
   closeSettingsPopover() {
@@ -151,20 +155,22 @@ export class SettingsMenuComponent {
   }
 
   startGainsightBot() {
-    this.aptrinsicService.aptrinsicBot('start', {
+    this.closeAllPopups();
+    this.aptrinsicService.aptrinsicBot('start', { 
       id: this.aptrinsicService.ID_KnowledgeBot,
       fetchDefault: true,
-      onDone: this.startGainsightBotDone, // will be called after bot is shown
+      onDone: this.startGainsightBotDone(), // will be called after bot is shown 
       onError: console.error // will be called on any error
     });
   }
 
   getGainsightBot() {
-    this.aptrinsicService.aptrinsicBot('get', {
+    this.closeAllPopups();
+    this.aptrinsicService.aptrinsicBot('get', { 
       fetchDefault: true,
       id: this.aptrinsicService.ID_KnowledgeBot,
-      onDone: this.getGainsightBotDone,
-      onError: console.error
+      onDone: this.getGainsightBotDone(),
+      onError: console.error 
     });
   }
 
@@ -191,9 +197,14 @@ export class SettingsMenuComponent {
   @HostListener("document:click", ["$event"])
   clickout(event) {
     if (!this.clickedInside) {
-      this.closePopover();
-      this.closeSettingsPopover();
+      this.closeAllPopups();
     }
     this.clickedInside = false;
+  }
+
+  closeAllPopups(){
+    this.closePopover();
+    this.closeSettingsPopover();
+    this.hideGainsightBot();
   }
 }

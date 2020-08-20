@@ -246,7 +246,7 @@ describe('SettingsMenuComponent', () => {
       component.startGainsightBot();
 
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(aptrinsicSpy.calls.argsFor(0)[0]).toEqual('start');
+      expect(aptrinsicSpy.calls.argsFor(1)[0]).toEqual('start');
     });
 
     it('should call aptrinsicBot with parameter get', () => {
@@ -255,7 +255,7 @@ describe('SettingsMenuComponent', () => {
       component.getGainsightBot();
 
       expect(aptrinsicSpy).toHaveBeenCalled();
-      expect(aptrinsicSpy.calls.argsFor(0)[0]).toEqual('get');
+      expect(aptrinsicSpy.calls.argsFor(2)[0]).toEqual('get');
     });
 
     it('should call aptrinsicBot with parameter hide', () => {

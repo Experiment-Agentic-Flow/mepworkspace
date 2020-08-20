@@ -1,5 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { hot } from '@nrwl/nx/testing';
+import { hot } from '@nrwl/angular/testing';
 import { Router } from '@angular/router';
 import { MepFeatureApi } from './../publicapi/MepFeatureApi';
 import { MepFeatureGuard } from './mep-feature.guard';
