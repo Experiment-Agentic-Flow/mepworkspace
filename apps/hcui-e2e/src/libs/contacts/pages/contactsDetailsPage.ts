@@ -150,17 +150,13 @@ export class ContactsDetailsPage {
   async getBackToContactsButtonText(): Promise<string> {
     return await this.btBackToContacts.getText();
   }
+  
+ 
   //Method to check button is enabled or disabled
-  async isSaveButtonEnabled(): Promise<boolean> {
-    return await this.btSave.isEnabled().then(
-      () => {
-        return true;
-      },
-      () => {
-        return false;
-      }
-    );
+  async isSaveButtonDisabled(): Promise<string> {
+    return await this.btSave.getAttribute('disabled');   
   }
+
   async isCancelButtonEnabled(): Promise<boolean> {
     return await this.btCancel.isEnabled().then(
       () => {

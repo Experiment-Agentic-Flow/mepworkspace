@@ -2,7 +2,7 @@ import { ContactsDetailsPage } from '../pages/contactsDetailsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
 import { browser } from 'protractor';
 
-describe('Verify contacts overview page', () => {
+describe('Verify contacts details page', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
   beforeAll(async done => {
     await login();
@@ -29,16 +29,13 @@ describe('Verify contacts overview page', () => {
     expect(await contactsDetailsPage.isFormEmailDisplayed()).toBe(true);
     expect(await contactsDetailsPage.isFormCompanyDisplayed()).toBe(true);
   });
-  it('Verify Save button in add contact screen and disabled for empty last name', async () => {
+  it('Verify Save button in add contact screen', async () => {
+    expect(await contactsDetailsPage.isSaveButtonDisplayed()).toBe(true);
+    expect(await contactsDetailsPage.getSaveButtonText()).toEqual('Create');
     contactsDetailsPage.formLastName.sendKeys('');
-    browser.sleep(10000);
-    expect(await contactsDetailsPage.isSaveButtonEnabled()).toBe(true);
-    expect(await contactsDetailsPage.getSaveButtonText()).toEqual('Create');
-  });
-  it('Verify Save button in add contact screen and enable for not empty last name', async () => {
+    expect(await contactsDetailsPage.isSaveButtonDisabled()).toEqual('true');
     contactsDetailsPage.formLastName.sendKeys('__test__');
-    expect(await contactsDetailsPage.isSaveButtonEnabled()).toBe(true);
-    expect(await contactsDetailsPage.getSaveButtonText()).toEqual('Create');
+    expect(await contactsDetailsPage.isSaveButtonDisabled()).toBeFalsy();
   });
   it('Verify Cancel button in add contact screen', async () => {
     expect(await contactsDetailsPage.isCancelButtonDisplayed()).toBe(true);
