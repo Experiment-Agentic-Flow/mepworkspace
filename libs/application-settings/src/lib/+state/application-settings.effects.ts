@@ -27,7 +27,7 @@ import {
   ReadyForGainsightCall
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
-import { DataPersistence } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/nx';
 import { UserSettingsService } from '../services/user-settings.service';
 
 @Injectable()

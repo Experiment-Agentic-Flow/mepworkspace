@@ -26,8 +26,8 @@ import { CompanySettings, EUSettings, UserData } from '@hcworkspace/data-models/
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { hot, cold } from '@nrwl/angular/testing';
-import { DataPersistence, NxModule } from '@nrwl/angular';
+import { hot, cold } from '@nrwl/nx/testing';
+import { DataPersistence, NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { UserSettingsService } from '../services/user-settings.service';
