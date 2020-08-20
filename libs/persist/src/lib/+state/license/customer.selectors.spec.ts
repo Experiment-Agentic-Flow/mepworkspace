@@ -1,4 +1,4 @@
-import { Customer, UKSettings } from '@hcworkspace/data-models/estimate-models';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 import { customerQuery } from './customer.selectors';
 
 describe('Customer Selectors', () => {

@@ -34,7 +34,7 @@
             <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
           </div>
           <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
-          <div *featureToggle="'TruEst_UKLicense'">
+          <div *ngIf="(featureToggleData$ | async).TruEst_UKLicense || (featureToggleData$ | async).TruEst_SwissLicense">
             <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
           </div>
         </div>
@@ -64,7 +64,7 @@
           </ng-container>
           <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
           <a id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
-          <ng-container *featureToggle="'TruEst_UKLicense'">
+          <ng-container *ngIf="(featureToggleData$ | async).TruEst_UKLicense || (featureToggleData$ | async).TruEst_SwissLicense">
             <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
           </ng-container>
         </div>

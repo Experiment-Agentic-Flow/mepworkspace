@@ -3,7 +3,7 @@ import { ApplicationSettingsState, ApplicationSettingsPartialState } from './app
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { CompanySettings, UKSettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, EUSettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import {
   LoadCompanySettings,
@@ -26,7 +26,7 @@ describe('ApplicationSettings Facade', () => {
     industry: 'Mechanical',
     tenant: 'accountID',
     isEditMode: false,
-    regionSettings: <UKSettings>{
+    regionSettings: <EUSettings>{
       luckinsIdentifier: '1234',
       contractManagementEnabled: true
     }
