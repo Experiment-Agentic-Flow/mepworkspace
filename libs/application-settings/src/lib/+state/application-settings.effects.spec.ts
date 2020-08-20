@@ -22,7 +22,7 @@ import {
   CompanySettingsSaved
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, UKSettings, UserData, Customer } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, EUSettings, UserData, Customer } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -164,7 +164,7 @@ describe('ApplicationSettings Effects', () => {
 
   describe('saveCompanySettings$', () => {
     it('should return CompanySettingsSaved action', () => {
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
@@ -172,7 +172,7 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: ukSettings,
+        regionSettings: euSettings,
         isEditMode: false
       };
 
@@ -191,7 +191,7 @@ describe('ApplicationSettings Effects', () => {
     });
 
     it('should call toast service when Industry is updated successfully', () => {
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
@@ -199,7 +199,7 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: ukSettings,
+        regionSettings: euSettings,
         isEditMode: true
       };
 
@@ -242,7 +242,7 @@ describe('ApplicationSettings Effects', () => {
 
   describe('buildCompanySettings$', () => {
     it('should return SaveCompanySettings action with a CompanySettings payload', () => {
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
@@ -250,7 +250,7 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: ukSettings,
+        regionSettings: euSettings,
         isEditMode: false
       };
 
