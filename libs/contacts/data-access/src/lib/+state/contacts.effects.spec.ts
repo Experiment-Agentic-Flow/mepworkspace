@@ -5,7 +5,7 @@ import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 

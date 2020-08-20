@@ -7,9 +7,9 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
+import { NxModule } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/nx';
+import { hot } from '@nrwl/nx/testing';
 
 import { LogsEffects } from './logs.effects';
 import { AddLog, LoadLogs, LogAdded, LogsLoaded } from './logs.actions';
