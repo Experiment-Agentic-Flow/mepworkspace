@@ -128,7 +128,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //ref: https://www.w3schools.com/jsref/tryit.asp?filename=tryjsref_date_obj
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   sortOrder = 'desc';
-  @ViewChild('ticksheetGridView', { static: false }) tickSheetDataGrid;
+  @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity', { static: true }) tbQuantity; // Should be static false, wrapped in transloco div.
   @ViewChild('sizesSelectBox', { static: true }) sizesSelectBox;
 

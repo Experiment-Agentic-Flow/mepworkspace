@@ -266,7 +266,7 @@ function getDiscountMultiplierUpdate(items: PricedItem[], discountMultiplier: nu
   return update;
 }
 
-function setProperties<T extends { id: any }>(items: T[], updates: Update[] | Update): T[] {
+function setProperties<T extends { id: any }>(items: T[], updates: Update[]): T[] {
   const updatesList = [...updates];
   updatesList.forEach(update => {
     const index = items.findIndex(item => item.id === update.id);
