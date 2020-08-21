@@ -72,6 +72,10 @@ describe('EulaComponent', () => {
     const licenseFacade = TestBed.get(LicenseFacade);
     licenseFacade.featureTerms$ = of(false);
 
+    fixture = TestBed.createComponent(EulaComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     const eulaTextCard = fixture.debugElement.query(By.css('.card-body'));
     expect(eulaTextCard).toBeTruthy();
 
