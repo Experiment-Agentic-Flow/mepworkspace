@@ -8,7 +8,11 @@ export enum ContactsActionTypes {
 
   CreateContact = '[Contacts] Create Contact',
   CreateContactSuccess = '[Contacts] Create Contact Success',
-  CreateContactFailure = '[Contacts] Create Contact Failure'
+  CreateContactFailure = '[Contacts] Create Contact Failure',
+
+  DeleteContact = '[Contacts] Delete Contact',
+  DeleteContactSuccess = '[Contacts] Delete Contact Success',
+  DeleteContactFailure = '[Contacts] Delete Contacts Failure'
 }
 
 export const loadContacts = createAction(
@@ -18,22 +22,35 @@ export const loadContacts = createAction(
 export const loadContactsSuccess = createAction(
   ContactsActionTypes.LoadContactsSuccess,
   props<{ payload: Contact[] }>()
-)
+);
 
 export const loadContactsFailure = createAction(
   ContactsActionTypes.LoadContactsFailure,
-)
+);
 
 export const createContact = createAction(
   ContactsActionTypes.CreateContact,
   props<{ payload: Contact }>()
-)
+);
 
 export const createContactSuccess = createAction(
   ContactsActionTypes.CreateContactSuccess,
   props<{ payload: Contact }>()
-)
+);
 
 export const createContactFailure = createAction(
   ContactsActionTypes.CreateContactFailure
-)
+);
+
+export const deleteContact = createAction(
+  ContactsActionTypes.DeleteContact,
+  props<{payload: string}>()
+);
+
+export const deleteContactSuccess = createAction(
+  ContactsActionTypes.DeleteContactSuccess
+);
+
+export const deleteContactFailure = createAction(
+  ContactsActionTypes.DeleteContactFailure
+);
