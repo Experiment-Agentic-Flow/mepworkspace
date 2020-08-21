@@ -1,12 +1,13 @@
 import { ContactsPage } from '../pages/contactsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
 import { browser } from 'protractor';
+import { navigateToContactsPage} from '../../common/utils/navigation-helper.util';
 
 describe('Verify contacts overview page', () => {
   const contactsPage = new ContactsPage();
   beforeAll(async done => {
     await login();
-    await browser.get(browser.baseUrl + '/contacts');
+    await navigateToContactsPage();
     done();
   });
   it('Verify Contacts title in contacts screen', async () => {

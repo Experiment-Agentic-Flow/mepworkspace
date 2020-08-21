@@ -1,13 +1,15 @@
 import { ContactsDetailsPage } from '../pages/contactsDetailsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
 import { browser } from 'protractor';
+import { navigateToContactsPage} from '../../common/utils/navigation-helper.util';
 
 describe('Verify contacts details page', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
   beforeAll(async done => {
     await login();
-    await contactsDetailsPage.navigateToContactsDetailsPage();
-    done();
+    await navigateToContactsPage();
+    await contactsDetailsPage.clickCreateNewButton(); 
+    done(); 
   });
   it('Verify Create New Contact page title', async () => {
     expect(await contactsDetailsPage.isCreateNewContactTitleDisplayed()).toBe(true);
