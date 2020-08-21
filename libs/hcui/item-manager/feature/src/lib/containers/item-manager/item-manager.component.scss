@@ -1,8 +1,8 @@
 @import '../../../styles.scss';
 
 ::ng-deep .item-manager-navigation-bar .nav-settings .settings-icon-holder {
-  height: 56px;
-  width: 56px;
+  height: 48px;
+  width: 48px;
   margin-top: 0px;
   margin-right: -8px;
 }
@@ -11,7 +11,7 @@
   height: calc(100% - 56px);
   width: 100%;
   position: fixed;
-  top: 56px;
+  top: 48px;
   left: 0;
   background-color: $col_white;
 }
@@ -92,7 +92,7 @@
 
 .nav-pane {
   width: 100%;
-  flex: 10;  
+  flex: 10;
   overflow-y: auto;
 }
 
