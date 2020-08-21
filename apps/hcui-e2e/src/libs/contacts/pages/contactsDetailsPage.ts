@@ -1,6 +1,4 @@
-import { browser, element, by } from 'protractor';
-import { ContactsPage } from './contactsPage';
-import { DotNetRequestMessageService } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { element, by } from 'protractor';
 
 export class ContactsDetailsPage {
   //Locators for elements in 'Contacts' and 'Create New Contact' Screens
@@ -25,11 +23,6 @@ export class ContactsDetailsPage {
   formEmail = element(by.css("[name='email']"));
   formCompany = element(by.css("[name='company']"));
 
-  
-  //Method to nvigate to contacts details page
-  async navigateToContactsDetailsPage(): Promise<void> {
-    await browser.get(browser.baseUrl + '/contacts/details');
-  }
 
   //Methods to check elements are displayed
   
@@ -175,9 +168,4 @@ export class ContactsDetailsPage {
     await this.formLastName.sendKeys(value);
   }
 
-  //Method to click on Create New button
-  async clickCreateNewButton(): Promise<void> {
-    const contactsPage = new ContactsPage()
-    await contactsPage.createNewButton.click();    
-  }
 }

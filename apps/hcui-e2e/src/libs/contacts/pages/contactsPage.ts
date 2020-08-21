@@ -9,6 +9,11 @@ export class ContactsPage {
   pageTitle = element(by.id('contacts-title'));
   tableContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
 
+  //Method to click on Create New button
+  async clickCreateNewButton(): Promise<void> {
+    await this.createNewButton.click();
+  }
+
   //Methods to check elements are displayed
   async isContactsTitleDisplayed(): Promise<boolean> {
     return await this.pageTitle.isDisplayed().then(
