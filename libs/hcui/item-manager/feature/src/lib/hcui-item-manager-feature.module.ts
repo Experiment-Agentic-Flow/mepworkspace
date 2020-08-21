@@ -6,7 +6,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { FormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
@@ -70,7 +70,11 @@ export const itemManagerRoutes: Routes = [
     DxTreeListModule,
     DxFormModule, 
     DxButtonModule, 
-    DxValidationSummaryModule, 
+    DxTextBoxModule,
+    DxValidatorModule,
+    DxValidationSummaryModule,
+    DxValidationGroupModule,
+    DxButtonModule,
     DxListModule, 
     DxDataGridModule, 
     DxSelectBoxModule,

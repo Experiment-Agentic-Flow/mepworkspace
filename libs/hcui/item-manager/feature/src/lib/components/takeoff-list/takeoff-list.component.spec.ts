@@ -134,9 +134,9 @@ describe('TakeoffListComponent', () => {
       const fixture = TestBed.createComponent(TakeoffListComponent);
       const component = fixture.componentInstance;
       component.populateNavItems = jasmine.createSpy('populateNavItems');
-      tick(10);
+      tick(1000);
       fixture.detectChanges();
-      tick(10);
+      tick(1000);
 
       expect(component.populateNavItems)
         .toHaveBeenCalledWith([{id: "takeoff_1", name: "takeoff list 1" }, { id: "takeoff_2", name: "takeoff list 2"}  ],'takeofflist_123456');

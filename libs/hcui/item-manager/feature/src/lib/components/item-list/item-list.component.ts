@@ -4,11 +4,10 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
-import * as wjcCore from '@grapecity/wijmo';
 import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
+import { DxDataGridComponent } from "devextreme-angular";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
-import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -18,7 +17,6 @@ import { Observable } from 'rxjs';
 })
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
-  @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
   itemSelected: EventEmitter<any> = new EventEmitter();
   data = [];
   
@@ -484,7 +482,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   ];
   alive = true;
   _partList = [];
-  collectionView: wjcCore.CollectionView;
+  collectionView: null;
   region: string;
   _filter: string;
   listId: string;
@@ -492,27 +490,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   currentFolderInfo$: Observable<ItemManagerObject>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
-
-    this.collectionView = new wjcCore.CollectionView(this.mockData);
-    this.collectionView.newItemCreator = function() {
-      return {
-        id: "",
-        itemName: null,
-        detailedMaterial: null,
-        itemType: null,
-        jointType: null,
-        size: "No Size",
-        manufacturer: null,
-        price: 0,
-        multiplier: 1.000,
-        netPrice: 0,
-        trimbleLabor: 0,
-        mcaaLabor: 0,
-        customLabor: 0.000,
-        takeoffList: null,
-        countLength: 0
-      }
-    };
     
     this.regionService.region$
     .pipe(takeWhile( () => this.alive))
@@ -544,16 +521,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
   }
 
-  processFilter(filter) {
-    this._filter = filter;
-    // QUICK AND DIRTY AND NOT MEANT FOR PRODUCTION
+  // processFilter(filter) {
+  //   this._filter = filter;
+  //   // QUICK AND DIRTY AND NOT MEANT FOR PRODUCTION
 
-    let newMockData = this.mockData.filter(item =>
-      item.detailedMaterial.includes(filter)
-    )
-
-    this.collectionView = new wjcCore.CollectionView(newMockData);
-  }
+  //   let newMockData = this.mockData.filter(item =>
+  //     item.detailedMaterial.includes(filter)
+  //   )
+  // }
 
   populateNavItems(breadCrumbData: ItemManagerObject) {
     let crumbs = [];
