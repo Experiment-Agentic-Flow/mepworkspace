@@ -172,7 +172,11 @@
                   [width]="enableOST ? (isUKLicense ? '90' : '140') : null"
                 >
                   <div
-                    style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
+                    [ngStyle]="{'padding-left': !isCountLengthAvailable$ ? '8px' : '0',
+                                'padding-right': '8px',
+                                'overflow': 'hidden',
+                                'position': 'relative'
+                              }"
                     *dxTemplate="let sys of 'systemsTemplate'"
                   >
                     <div *ngIf="!isCountLengthAvailable$">
