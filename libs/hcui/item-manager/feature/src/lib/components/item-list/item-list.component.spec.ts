@@ -3,7 +3,6 @@ import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
@@ -73,7 +72,7 @@ describe('ItemManagerListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [WjGridModule, FormsModule, RouterModule.forRoot([])],
+      imports: [FormsModule, RouterModule.forRoot([])],
       declarations: [ItemManagerListComponent],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
