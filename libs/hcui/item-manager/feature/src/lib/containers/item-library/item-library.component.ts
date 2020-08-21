@@ -18,7 +18,7 @@ import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
   styleUrls: ['./item-library.component.scss']
 })
 export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
-  @ViewChild("ItemLibraryModal", { static: false }) modal: DxPopupComponent;
+  @ViewChild("ItemLibraryModal") modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
   activeElement$ : Observable<string>;

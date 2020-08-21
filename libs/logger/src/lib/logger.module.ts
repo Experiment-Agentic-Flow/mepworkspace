@@ -24,7 +24,7 @@ import { DxListModule, DxPopupModule, DxTemplateModule } from 'devextreme-angula
   exports: [LogsComponent]
 })
 export class LoggerModule {
-  public static forRoot(config: LoggerConfig): ModuleWithProviders {
+  public static forRoot(config: LoggerConfig): ModuleWithProviders<LoggerModule> {
     return {
       ngModule: LoggerModule,
       providers: [

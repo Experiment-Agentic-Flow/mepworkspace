@@ -727,10 +727,9 @@ describe('TakeoffComponent', () => {
       const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       const expectedCurrency = Currency.USD;
       const expectedCurrencySymbol = '$';
-      const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+      jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
       spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-      spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
       fixture = TestBed.createComponent(TakeoffComponent);
       component = fixture.componentInstance;
@@ -754,17 +753,15 @@ describe('TakeoffComponent', () => {
 
       expect(emitsSymbol.length).toBe(1);
       expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
-      expect(helper.getCurrencySymbol).toHaveBeenCalled();
     });
 
     it('should get GBP currency from EstimatesFacade and call getCurrencySymbol', () => {
       const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       const expectedCurrency = Currency.GBP;
       const expectedCurrencySymbol = '£';
-      const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+      jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
       spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-      spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
       fixture = TestBed.createComponent(TakeoffComponent);
       component = fixture.componentInstance;
@@ -788,7 +785,6 @@ describe('TakeoffComponent', () => {
 
       expect(emitsSymbol.length).toBe(1);
       expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
-      expect(helper.getCurrencySymbol).toHaveBeenCalled();
     });
 
     it('should translate drawing notification message', () => {

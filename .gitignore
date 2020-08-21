@@ -68,3 +68,24 @@ apps/hcui-e2e/Retry0/
 
 htmlReport.html
 screenshots
+libs/teklamep/coverage/libs/web-browser-bridge/base.css
+libs/teklamep/coverage/libs/web-browser-bridge/block-navigation.js
+libs/teklamep/coverage/libs/web-browser-bridge/index.html
+libs/teklamep/coverage/libs/web-browser-bridge/lcov.info
+libs/teklamep/coverage/libs/web-browser-bridge/prettify.css
+libs/teklamep/coverage/libs/web-browser-bridge/prettify.js
+libs/teklamep/coverage/libs/web-browser-bridge/sort-arrow-sprite.png
+libs/teklamep/coverage/libs/web-browser-bridge/sorter.js
+libs/teklamep/coverage/libs/web-browser-bridge/src/index.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/test.ts.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/index.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/web-browser-bridge.module.ts.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/CSharp/dot-net-request-message.service.ts.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/CSharp/index.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/JavaScript/index.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/JavaScript/js-message.service.ts.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/JavaScript/js-request-message.service.ts.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/JavaScript/receive-message-handler.ts.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/index.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/request-message.service.ts.html
+libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/window-manager.service.ts.html
