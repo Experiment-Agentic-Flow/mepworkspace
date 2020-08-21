@@ -6,7 +6,7 @@
 
 #header-container {
   display: flex;
-  flex: 0 0 55px;
+  height: 55px;
 
   #search-panel {
     flex: 2;
@@ -20,12 +20,18 @@
 #main-container {
   display: flex;
   flex-direction: row;
-  height: 380px;
-  max-height: 380px;
+  height: 87%;
+
+  #search-filter-panel {
+    border: 1px solid #ddd;
+    border-right: 0px;
+    width: 20%;
+    max-height: 100%;
+  }
 
   #search-results-panel {
-    height: 100%;
-    width: 100%;
+    flex: 1;
     overflow: auto;
+    max-height: 100%;
   }
 }
