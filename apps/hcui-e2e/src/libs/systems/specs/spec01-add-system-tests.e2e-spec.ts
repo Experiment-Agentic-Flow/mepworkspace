@@ -11,7 +11,7 @@ import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.pag
 
 describe('Spec01 - Add new system Tests', () => {
   const estimateName = generateUniqueName('addNewSystemTests');
-  const systemName = generateUniqueName('systemName');
+  const systemName = generateUniqueName('newSystemName');
   const systemsPage = new SystemsPage();
   const drawingsPage = new DrawingsPage();
   const ticksheetPage = new TicksheetPage();
