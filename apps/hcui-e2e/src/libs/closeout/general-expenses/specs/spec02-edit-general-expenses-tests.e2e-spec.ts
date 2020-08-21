@@ -5,7 +5,7 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates
 import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
-import { CloseoutGeneralExpensesPage, GridColumns, UKGridColumns, USGridColumns } from "../pages/closeout-general-expenses.page";
+import { CloseoutGeneralExpensesPage, GridColumns, GEUKGridColumns, GEUSGridColumns } from "../pages/closeout-general-expenses.page";
 import { generalExpensesData } from "../test-data/general-expenses-grid-data";
 
 describe('Spec02 - edit general expenses tests- region ' + browser.params.login.region, () => {
@@ -107,13 +107,13 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
   it('Test07 ensure that total is correct when tax, overhead and markup are changed', async () => {
     switch (browser.params.login.region) {
       case 'UK':
-        await closeoutGeneralExpensesPage.grid.enterNewValueInGridCell(3, UKGridColumns.Markup, '60.00');
-        await closeoutGeneralExpensesPage.grid.acceptNewGridValueUsingEnterKey(3, UKGridColumns.Markup);
+        await closeoutGeneralExpensesPage.grid.enterNewValueInGridCell(3, GEUKGridColumns.Markup, '60.00');
+        await closeoutGeneralExpensesPage.grid.acceptNewGridValueUsingEnterKey(3, GEUKGridColumns.Markup);
         expect(await closeoutGeneralExpensesPage.grid.getValueInGridCell(3, GridColumns.Total)).toEqual('7,840.00');
         break;
       case 'US':
         await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
-          [USGridColumns.Tax, USGridColumns.Overhead, USGridColumns.Markup],
+          [GEUSGridColumns.Tax, GEUSGridColumns.Overhead, GEUSGridColumns.Markup],
           ['20.00', '30.00', '40.00']);
         expect(await closeoutGeneralExpensesPage.grid.getValueInGridCell(3, GridColumns.Total)).toEqual('10,701.60');
         break;
