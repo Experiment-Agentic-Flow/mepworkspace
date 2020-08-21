@@ -39,8 +39,11 @@ export class CompanySettingsService {
         this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
       }
     });
+
+    const headers = settings.isEditMode ? { headers: { "No-Toast-On-Error" : "true" }} : {} ;
+
     return this.httpClient
-      .post<CompanySettings>(this.serviceURI, settings,{ headers: { "No-Toast-On-Error" : "true" }})
+      .post<CompanySettings>(this.serviceURI, settings, headers)
       .pipe(catchError(error => this.handleError('save Company Settings', error, !settings.isEditMode)));
   }
 
