@@ -27,6 +27,7 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
                     generalExpensesData.UKData3.Quantity,
                     generalExpensesData.UKData3.Cost,
                     generalExpensesData.UKData3.Markup);
+                await browser.sleep(1000);
                 break;
             case 'US':
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
@@ -38,6 +39,7 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
                     generalExpensesData.USData3.Tax,
                     generalExpensesData.USData3.Overhead,
                     generalExpensesData.USData3.Markup);
+                await browser.sleep(1000);
                 break;
         }
         totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
@@ -72,10 +74,10 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(totalGeneralExpensesCost);
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'7,007.00');       
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '7,007.00');
                 break;
             case 'US':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'9,249.24');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '9,249.24');
                 break;
         }
         await closeoutFinalPricingPage.enterGeneralExpensesAdjustment(0);
@@ -85,14 +87,14 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         await closeoutPage.clickGeneralExpensesTab();
         await closeoutGeneralExpensesPage.grid.deleteRow(3);
         await closeoutPage.clickFinalPricingTab();
-        expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency +'0.00');
-        expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'0.00');
+        expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency + '0.00');
+        expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '0.00');
     });
 
     it('Test05 Ensure General Expenses Subtotal and Total in Final Pricing after deleting an expense but with some changes in Adjustments', async () => {
         await closeoutFinalPricingPage.enterGeneralExpensesAdjustment(1);
-        expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency +'0.00');
-        expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'0.00');
+        expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency + '0.00');
+        expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '0.00');
         await closeoutFinalPricingPage.enterGeneralExpensesAdjustment(0);
     });
 
@@ -103,7 +105,8 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
                 await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData4.Description,
                     generalExpensesData.UKData4.Quantity,
                     generalExpensesData.UKData4.Cost,
-                    generalExpensesData.UKData4.Markup);   
+                    generalExpensesData.UKData4.Markup);
+                await browser.sleep(1000);
                 break;
             case 'US':
                 await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData4.Description,
@@ -112,6 +115,7 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
                     generalExpensesData.USData4.Tax,
                     generalExpensesData.USData4.Overhead,
                     generalExpensesData.USData4.Markup);
+                await browser.sleep(1000);
                 break;
         }
         totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
@@ -120,10 +124,10 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(totalGeneralExpensesCost);
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'2,420.00');       
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '2,420.00');
                 break;
             case 'US':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'3,775.20');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '3,775.20');
                 break;
         }
     });
@@ -135,22 +139,22 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
                 await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
                     [GridColumns.Markup],
                     ['40']);
-              break;
+                break;
             case 'US':
                 await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
                     [USGridColumns.Tax, USGridColumns.Overhead, USGridColumns.Markup],
                     ['20', '30', '40']);
-              break;
-          }
-          totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
-          await closeoutPage.clickFinalPricingTab();
-          expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(totalGeneralExpensesCost);
-          switch (browser.params.login.region) {
+                break;
+        }
+        totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
+        await closeoutPage.clickFinalPricingTab();
+        expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(totalGeneralExpensesCost);
+        switch (browser.params.login.region) {
             case 'UK':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'3,080.00');       
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '3,080.00');
                 break;
             case 'US':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'4,804.80');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '4,804.80');
                 break;
         }
     });
@@ -159,12 +163,12 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         await closeoutFinalPricingPage.enterGeneralExpensesAdjustment(20);
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency +'2,800.00');
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'3,360.00');       
+                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency + '2,800.00');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '3,360.00');
                 break;
             case 'US':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency +'4,368.00');
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'5,241.60');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency + '4,368.00');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '5,241.60');
                 break;
         }
     });
@@ -175,12 +179,12 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         await closeoutFinalPricingPage.enterGeneralExpensesAdjustment(0);
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency +'2,800.00');
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'2,800.00');       
+                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency + '2,800.00');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '2,800.00');
                 break;
             case 'US':
-                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency +'4,368.00');
-                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency +'4,368.00');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(browser.params.login.currency + '4,368.00');
+                expect(await closeoutFinalPricingPage.getGeneralExpensesTotal()).toEqual(browser.params.login.currency + '4,368.00');
                 break;
         }
     });
