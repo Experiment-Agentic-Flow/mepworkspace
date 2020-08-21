@@ -1,5 +1,5 @@
 import { browser } from "protractor";
-import { CloseoutIndirectLaborPage, GridColumns, UKGridColumns, USGridColumns } from "../pages/closeout-indirect-labor.page";
+import { CloseoutIndirectLaborPage, IndirectLaborGridColumns, IndirectLaborUKGridColumns, IndirectLaborUSGridColumns } from "../pages/closeout-indirect-labor.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { CloseoutPage } from "../../../pages/closeout.page";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
@@ -108,7 +108,7 @@ describe('Spec03 - delete indirect labor tests - region ' + browser.params.login
     });
 
     it('Test03 ensure that Total Indirect Labor Cost is correct when indirect labors are deleted', async () => {
-        expect(await closeoutIndirectLaborPage.getTotalIndirectLaborCost()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborCost(GridColumns.Total));
+        expect(await closeoutIndirectLaborPage.getTotalIndirectLaborCost()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborCost(IndirectLaborGridColumns.Total));
     });
 
     it('Test04 ensure that Project Total is correct when indirect labors are deleted', async () => {
