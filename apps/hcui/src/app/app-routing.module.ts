@@ -69,6 +69,10 @@ const appRoutes: Routes = [
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     { path: 'eula', component: EulaComponent },
+    { 
+        path: 'tos', 
+        loadChildren: () => import('libs/shared/terms-of-services/ui/src/lib/shared-terms-of-services-ui.module').then(m => m.SharedTermsOfServicesUiModule) 
+    },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
