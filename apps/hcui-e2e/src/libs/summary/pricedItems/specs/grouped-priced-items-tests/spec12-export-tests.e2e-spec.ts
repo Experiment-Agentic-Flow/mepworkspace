@@ -27,7 +27,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         "Item Description",
         "Size",
         "Manufacturer",
-        "Vendor",
+        "Supplier",
         "Quantity",
         " Price ($)",
         " Price Unit",
