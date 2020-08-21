@@ -25,8 +25,13 @@ export class ContactsDetailsPage {
 
 
 
-  //Methods to check elements are displayed
+  //Method to nvigate to contacts details page
+  async navigateToContactsDetailsPage(): Promise<void> {
+    await browser.get(browser.baseUrl + '/contacts/details');
+  }
 
+  //Methods to check elements are displayed
+  
   async isCreateNewContactTitleDisplayed(): Promise<boolean> {
     return await this.contactsPageTitle.isDisplayed().then(
       () => {
