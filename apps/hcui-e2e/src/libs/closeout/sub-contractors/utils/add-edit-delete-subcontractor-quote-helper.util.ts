@@ -1,7 +1,9 @@
 import { CloseoutSubcontractorsPage } from "../pages/closeout-sub-contractor.page";
 import { browser } from "protractor";
+import { CloseoutPage } from "../../pages/closeout.page";
 
 const closeoutSubContractorPage = new CloseoutSubcontractorsPage();
+const closeoutPage = new CloseoutPage();
 
 export async function addGroupWithQuote(groupNumber: number, lumpsum: string, useQuote: boolean): Promise<void> {
     await closeoutSubContractorPage.addSubContractorGroup();
@@ -31,4 +33,20 @@ export async function addQuoteWithLumpSum(groupNumber: number, quoteNumber: numb
     if(useQuote === true){
         await closeoutSubContractorPage.clickUseQuoteLink(groupNumber, quoteNumber);
     }
+}
+
+export async function addSubContractorGroupWithQuoteAndTaxes(): Promise<void> {
+    await closeoutPage.clickSubContractorsTab();
+    await addGroupWithQuote(1, '100.00', true);
+
+    switch (browser.params.login.region) {
+        case 'UK':
+            await closeoutSubContractorPage.enterNewMarkup(1, '3');
+            break;
+        case 'US':
+            await enterNewTaxOverheadAndMarkup(1, '1','2','3');
+            break;
+    }
+
+    await browser.sleep(500);
 }

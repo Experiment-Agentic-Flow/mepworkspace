@@ -7,7 +7,7 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../est
 import { navigateToCloseoutPage, navigateToSystemsPage, navigateToSummaryPage, navigateToTicksheetPage } from "../../../../../common/utils/navigation-helper.util";
 import { CloseoutDirectLaborPage, RateTables } from "../../pages/closeout-direct-labor.page";
 import { CloseoutLaborPage } from "../../../pages/closeout-labor.page";
-import { CloseoutDirectLaborAverageCrewRatePage, USGridColumns, UKGridColumns } from "../pages/closeout-direct-labor-average-crew-rate.page";
+import { CloseoutDirectLaborAverageCrewRatePage, AverageCrewRateUSGridColumns, AverageCrewRateUKGridColumns } from "../pages/closeout-direct-labor-average-crew-rate.page";
 import { commonTakeoffTestData } from "../../../../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
 import { addSystem } from "../../../../../systems/utils/add-system-helper.util";
@@ -39,7 +39,7 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
         await CloseoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [UKGridColumns.Cost],
+          [AverageCrewRateUKGridColumns.Cost],
           [averageCrewRateData.UKData1.Cost]);
         await browser.sleep(500);
         break;
@@ -55,7 +55,7 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
         await CloseoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [AverageCrewRateUSGridColumns.Cost, AverageCrewRateUSGridColumns.Burden, AverageCrewRateUSGridColumns.Fringe],
           [averageCrewRateData.USData1.Cost, averageCrewRateData.USData1.Burden, averageCrewRateData.USData1.Fringe]);
         await browser.sleep(500);
         break;
@@ -91,7 +91,7 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
     switch (browser.params.login.region) {
       case 'US':
         await CloseoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [AverageCrewRateUSGridColumns.Cost, AverageCrewRateUSGridColumns.Burden, AverageCrewRateUSGridColumns.Fringe],
           ['301.99', '1.555', '11.00']);
         await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '2,763.90');
@@ -99,7 +99,7 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         break;
       case 'UK':
         await CloseoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [UKGridColumns.Cost],
+          [AverageCrewRateUKGridColumns.Cost],
           ['301.99']);
         await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '90.60');

@@ -1,6 +1,9 @@
 import { browser, by, ExpectedConditions, protractor } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilUrlContains } from '../../../libs/common/utils/browser-wait-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { navigateToCloseoutPage } from '../utils/navigation-helper.util';
+import { CloseoutPage } from '../../closeout/pages/closeout.page';
+import { CloseoutLaborPage } from '../../closeout/labor/pages/closeout-labor.page';
 
 export class SecondaryNavigationPage {
     truestLogo = browser.element(by.id('logo'));
@@ -68,5 +71,14 @@ export class SecondaryNavigationPage {
 
     async getNavigationLinkTexts(): Promise<any> {
         return await this.navigationLinkTexts.getText();
+    }
+
+    async navigateToCloseoutDirectLaborPage(): Promise<void> {
+        const closeoutPage = new CloseoutPage(); 
+        const closeoutLaborPage = new CloseoutLaborPage();
+        
+        await navigateToCloseoutPage();
+        await closeoutPage.clickLaborTab();
+        await closeoutLaborPage.startOrReviewDirectLabor();
     }
 }

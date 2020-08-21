@@ -7,7 +7,7 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../est
 import { navigateToCloseoutPage, navigateToSystemsPage } from "../../../../../common/utils/navigation-helper.util";
 import { CloseoutDirectLaborPage, RateTables } from "../../pages/closeout-direct-labor.page";
 import { CloseoutLaborPage } from "../../../pages/closeout-labor.page";
-import { CloseoutDirectLaborCalculatedCrewRatePage, USGridColumns, UKGridColumns } from "../pages/closeout-direct-labor-calculated-crew-rate.page";
+import { CloseoutDirectLaborCalculatedCrewRatePage, CalculatedCrewRateUSGridColumns, CalculatedCrewRateUKGridColumns } from "../pages/closeout-direct-labor-calculated-crew-rate.page";
 import { commonTakeoffTestData } from "../../../../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
 import { addSystem } from "../../../../../systems/utils/add-system-helper.util";
@@ -59,29 +59,29 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
       })
 
       it('Test02 ensure that total is correct when cost is entered for foreman', async () => {
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, USGridColumns.Cost, calculatedCrewRateData.USData1.Cost);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.acceptNewGridValueUsingEnterKey(1, USGridColumns.Cost);
-        expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, USGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.TotalAfterCost);
+        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, CalculatedCrewRateUSGridColumns.Cost, calculatedCrewRateData.USData1.Cost);
+        await closeoutDirectLaborCalculatedCrewRatePage.grid.acceptNewGridValueUsingEnterKey(1, CalculatedCrewRateUSGridColumns.Cost);
+        expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.TotalAfterCost);
       })
 
       it('Test03 ensure that total is correct when burden is entered for foreman', async () => {
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, USGridColumns.Burden, calculatedCrewRateData.USData1.Burden);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.acceptNewGridValueUsingEnterKey(1, USGridColumns.Burden);
-        expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, USGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.TotalAfterBurden);
+        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, CalculatedCrewRateUSGridColumns.Burden, calculatedCrewRateData.USData1.Burden);
+        await closeoutDirectLaborCalculatedCrewRatePage.grid.acceptNewGridValueUsingEnterKey(1, CalculatedCrewRateUSGridColumns.Burden);
+        expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.TotalAfterBurden);
       })
 
       it('Test04 ensure that total is correct when fringe is entered for foreman', async () => {
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, USGridColumns.Fringe, calculatedCrewRateData.USData1.Fringe);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.acceptNewGridValueUsingEnterKey(1, USGridColumns.Fringe);
-        expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, USGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.Total);
+        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, CalculatedCrewRateUSGridColumns.Fringe, calculatedCrewRateData.USData1.Fringe);
+        await closeoutDirectLaborCalculatedCrewRatePage.grid.acceptNewGridValueUsingEnterKey(1, CalculatedCrewRateUSGridColumns.Fringe);
+        expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.Total);
       })
 
       it('Test05 ensure that average rate per man hour is correct', async () => {
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
           [calculatedCrewRateData.USData2.Quantity, calculatedCrewRateData.USData2.Cost, calculatedCrewRateData.USData2.Burden, calculatedCrewRateData.USData2.Fringe]);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
           [calculatedCrewRateData.USData3.Quantity, calculatedCrewRateData.USData3.Cost, calculatedCrewRateData.USData3.Burden, calculatedCrewRateData.USData3.Fringe]);
         expect(await closeoutDirectLaborPage.getAverageRatePerManHour()).toEqual(browser.params.login.currency + calculatedCrewRateData.USData.AverageRatePerManHour);
       })
@@ -103,13 +103,13 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
 
       it('Test02 ensure that average rate per man hour is correct', async () => {
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [UKGridColumns.Quantity, UKGridColumns.Cost],
+          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
           [calculatedCrewRateData.UKData1.Quantity, calculatedCrewRateData.UKData1.Cost]);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [UKGridColumns.Quantity, UKGridColumns.Cost],
+          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
           [calculatedCrewRateData.UKData2.Quantity, calculatedCrewRateData.UKData2.Cost]);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [UKGridColumns.Quantity, UKGridColumns.Cost],
+          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
           [calculatedCrewRateData.UKData3.Quantity, calculatedCrewRateData.UKData3.Cost]);
         expect(await closeoutDirectLaborPage.getAverageRatePerManHour()).toEqual(browser.params.login.currency + calculatedCrewRateData.UKData.AverageRatePerManHour);
       })

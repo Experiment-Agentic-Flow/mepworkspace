@@ -5,7 +5,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutGeneralExpensesPage, GridColumns, USGridColumns } from "../pages/closeout-general-expenses.page";
+import { CloseoutGeneralExpensesPage, GridColumns, GEUSGridColumns } from "../pages/closeout-general-expenses.page";
 import { generalExpensesData } from "../test-data/general-expenses-grid-data";
 import { CloseoutFinalPricingPage } from "../../final-pricing/pages/final-pricing.page";
 
@@ -142,7 +142,7 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
                 break;
             case 'US':
                 await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
-                    [USGridColumns.Tax, USGridColumns.Overhead, USGridColumns.Markup],
+                    [GEUSGridColumns.Tax, GEUSGridColumns.Overhead, GEUSGridColumns.Markup],
                     ['20', '30', '40']);
                 break;
         }

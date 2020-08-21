@@ -5,7 +5,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutRentalEquipmentPage, GridColumns } from "../pages/closeout-rental-equipment.page";
+import { CloseoutRentalEquipmentPage, RentalEquipmentGridColumns } from "../pages/closeout-rental-equipment.page";
 import { rentalEquipmentData } from "../test-data/rental-rquipment-grid-data";
 
 describe('Spec01 - add rental equipment tests - region ' + browser.params.login.region, () => {
@@ -87,11 +87,11 @@ describe('Spec01 - add rental equipment tests - region ' + browser.params.login.
   })
 
   it('Test04 ensure that initial equipment cost is correct when new row is added', async () => {
-    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateEquipmentInitialCost(GridColumns.SubTotal));
+    expect(await closeoutRentalEquipmentPage.getEquipmentInitialCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateEquipmentInitialCost(RentalEquipmentGridColumns.SubTotal));
   })
 
   it('Test05 ensure that total equipment cost is correct when new row is added', async () => {
-    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalEquipmentCost(GridColumns.Total));
+    expect(await closeoutRentalEquipmentPage.getTotalEquipmentCost()).toEqual(browser.params.login.currency + await closeoutRentalEquipmentPage.grid.calculateTotalEquipmentCost(RentalEquipmentGridColumns.Total));
   })
 
   it('Test06 ensure that project total is correct when new row is added', async () => {
