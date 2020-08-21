@@ -20,6 +20,7 @@ export class ApplicationSettingsFacade {
   constructor(private store: Store<ApplicationSettingsPartialState>) {}
 
   companySettings$ = this.store.select(applicationSettingsQuery.getCompanySettings);
+  regionSettings$ = this.store.select(applicationSettingsQuery.getRegionSettings);
   isCompanySettingsPending$ = this.store.select(applicationSettingsQuery.getCompanySettingsPending);
   region$ = this.store.select(applicationSettingsQuery.getRegion);
   userAppData$ = this.store.pipe(select(applicationSettingsQuery.getUserAppData));
