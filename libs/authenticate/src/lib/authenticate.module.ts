@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EulaComponent } from './eula/eula.component';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
-import { DxPopoverModule, DxPopupModule, DxButtonModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
+import { DxPopoverModule, DxPopupModule, DxButtonModule, DxTextBoxModule  } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -17,6 +17,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
 import { TranslocoModule } from '@ngneat/transloco';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 export const authenticateRoutes: Route[] = [
   { path: 'eula', component: EulaComponent }
@@ -35,7 +36,8 @@ export const authenticateRoutes: Route[] = [
     StoreModule.forFeature('auth', authreducer),
     EffectsModule.forFeature([AuthEffects]),
     TranslocoModule,
-    EstimateModelsModule
+    EstimateModelsModule,
+    PdfViewerModule
   ],
   declarations: [SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent, LoginComponent],
   exports: [SettingsMenuComponent, EulaComponent, LoginComponent]

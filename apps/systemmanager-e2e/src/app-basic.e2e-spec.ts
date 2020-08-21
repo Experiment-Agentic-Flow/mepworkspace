@@ -26,15 +26,9 @@ describe('System Manager Basic', async () => {
     expect(browser.baseUrl).toEqual(localhost);
   });
 
-  it('Test if the components are shown correctly when a system type is selected', async () => {
-    expect(page.getSystemTypeList().count()).toBe(0);
-    expect(page.getListsPlaceholders().count()).toBe(2);
-
+  it('Test if the components are shown correctly when a discipline is preselected and system type selected', async () => {
     const systemTypePlaceholder = page.getSystemTypeListPlaceholder();
     const systemNameCodePlaceholder = page.getSystemNameCodeListPlaceholder();
-
-    //Select a Discipline
-    await page.getDiscipline(0).click();
 
     await browserWaitHelper.verifyElementPresence(systemNameCodePlaceholder);
     await browserWaitHelper.verifyElementToNotBePresent(systemTypePlaceholder);
