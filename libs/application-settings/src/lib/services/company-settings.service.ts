@@ -1,7 +1,7 @@
-import { HttpClient, HttpBackend } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError} from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
@@ -18,12 +18,8 @@ export class CompanySettingsService {
     private httpClient: HttpClient,
     private logsFacade: LogsFacade,
     private appSettingsStateService: AppSettingsStateService,
-    handler: HttpBackend
   ) {
     this.serviceURI = this.env.companySettingsURI + '/companysettings/';
-
-    //Using the HttpBackend to override the http error interceptor to handle toasts
-    this.httpClient = new HttpClient(handler);
   }
 
   getCompanySettings(accountId: string): Observable<CompanySettings> {
@@ -44,9 +40,8 @@ export class CompanySettingsService {
       }
     });
     return this.httpClient
-      .post<CompanySettings>(this.serviceURI, settings);
-      //I'm letting the effects catch the error instead of handling it here. That enables us to rightly set the isCompanySettingsPending flag to false in the reducer to handle the spinner.
-      //.pipe(catchError(error => this.handleError('save Company Settings', error)));
+      .post<CompanySettings>(this.serviceURI, settings,{ headers: { "No-Toast-On-Error" : "true" }})
+      .pipe(catchError(error => this.handleError('save Company Settings', error, !settings.isEditMode)));
   }
 
   private handleError(operation, error, displayToast = true): Observable<any> {
