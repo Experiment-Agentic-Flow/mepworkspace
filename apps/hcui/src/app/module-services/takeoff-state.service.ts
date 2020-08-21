@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { StateService } from "@hcworkspace/takeoff";
+import { StateService } from "@hcworkspace/hcui/takeoff/data-access";
 import { Observable } from "rxjs";
 import { LicenseFacade } from "@hcworkspace/persist";
 import { FeatureToggleData } from "@hcworkspace/data-models/estimate-models";

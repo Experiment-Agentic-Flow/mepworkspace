@@ -81,7 +81,7 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
-import { StateService as TakeoffStateServiceInterface } from '@hcworkspace/takeoff';
+import { StateService as TakeoffStateServiceInterface, HcuiTakeoffDataAccessModule } from '@hcworkspace/hcui/takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
@@ -162,6 +162,7 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
     TakeoffModule,
+    HcuiTakeoffDataAccessModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule.forRoot(itemManagerConfig),

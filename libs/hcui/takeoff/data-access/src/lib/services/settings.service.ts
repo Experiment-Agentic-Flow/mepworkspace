@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
-
 @Injectable({
   providedIn: 'root'
 })
@@ -64,8 +63,7 @@ export class SettingsService {
       drawingPosition: {
         rotate: 0,
         scale: 0.7113610798650168,
-        url:
-          'https://dev-content.liberator.ninja/mep-trimble.com-81aae64171c9434eaf12eb03af172160.png',
+        url: 'https://dev-content.liberator.ninja/mep-trimble.com-81aae64171c9434eaf12eb03af172160.png',
         x: 274.0578512396694,
         y: 25.38166791885808,
         xr: 385.2584278179413,

@@ -1,21 +1,30 @@
 import { takeWhile, map, take } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { SettingsService } from '../../services/settings.service';
+import {
+  SettingsService,
+  StateService,
+  InstructionsService,
+  TakeoffFacade
+} from '@hcworkspace/hcui/takeoff/data-access';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
-import {
-  ToolsService
-} from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { InstructionsService } from '../../services/instructions.service';
-import { CanvasCommand, AuditTrailRecord, TOOL_CATEGORY, TakeoffViewModel, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffFacade } from '../../+state/takeoff.facade';
+import {
+  CanvasCommand,
+  AuditTrailRecord,
+  TOOL_CATEGORY,
+  TakeoffViewModel,
+  CanvasObject,
+  CANVAS_CALLBACK,
+  COMMAND,
+  CanvasCommandRequest
+} from '@hcworkspace/data-models/estimate-models';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
@@ -152,23 +161,17 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map( data => {
-        return getCurrencySymbol(data.toString(),"narrow")
-      }
-    ));
+      map(data => {
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
 
-    this.takeoffStateService.isUkLicense$.pipe(
-      take(1)
-    ).subscribe(result => this.isUkLicense = result);
+    this.takeoffStateService.isUkLicense$.pipe(take(1)).subscribe(result => (this.isUkLicense = result));
 
-    this.takeoffStateService.isEUContent$.pipe(
-      take(1)
-    ).subscribe(result => this.isEUContent = result);
+    this.takeoffStateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
 
-    this.takeoffFacade.isTicksheetCollapsed$.pipe(
-      take(1)
-    ).subscribe(isCollapsed => {
-      if(isCollapsed) {
+    this.takeoffFacade.isTicksheetCollapsed$.pipe(take(1)).subscribe(isCollapsed => {
+      if (isCollapsed) {
         this.collapsePanel();
       }
     });
@@ -250,24 +253,16 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private streamCanvas() {
-    this.takeoffFacade.canvasMetrics$
-      .pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe(data => {
-        this.activeAnnotations = _.cloneDeep(data);
-      });
+    this.takeoffFacade.canvasMetrics$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.activeAnnotations = _.cloneDeep(data);
+    });
   }
 
   //devnote: this is the ticksheet grid datasource
   private streamAuditTrial() {
-    this.takeoffFacade.auditTrail$
-      .pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe(data => {
-        this.activeAuditTrail = _.cloneDeep(data);
-      });
+    this.takeoffFacade.auditTrail$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.activeAuditTrail = _.cloneDeep(data);
+    });
   }
 
   onToolSelected(command: CanvasCommand) {
@@ -576,7 +571,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   processCommandRequest(request: CanvasCommandRequest) {
-
     switch (request.command) {
       case COMMAND.startRun:
         this.takeoffFacade.startRun(request.commandArgs, null);

@@ -24,10 +24,9 @@ import {
   DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { CreateCustomItemService } from '../../services/create-custom-item.service';
+import { CreateCustomItemService, TakeoffService, TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { ContentSearchDialogComponent } from '../content-search-dialog/content-search-dialog.component';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
@@ -2201,7 +2200,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("other");
     });
 
@@ -2212,10 +2211,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"count"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("E");
     });
 
@@ -2226,10 +2225,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"length"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("Ft");
     });
 
@@ -2241,10 +2240,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("");
     });
   });

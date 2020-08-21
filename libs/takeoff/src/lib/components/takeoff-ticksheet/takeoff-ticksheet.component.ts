@@ -36,11 +36,15 @@ import {
   Discriminator
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '../../application-services/state.service';
-import { TakeoffFacade } from '../../+state/takeoff.facade';
+import {
+  StateService,
+  TakeoffFacade,
+  CreateCustomItemService,
+  CustomMultiSizeDataViewModel,
+  CreateJobItemMultiSizeViewModel
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CreateCustomItemService } from '../../services/create-custom-item.service';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import {
   PicklistsFacade,
@@ -50,8 +54,6 @@ import {
   CreateJobItemModel,
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
-import { CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
-import { CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -72,6 +74,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   @Input() showScaleInstructions: boolean;
   @Input() selectedEstimateId: string;
   @Input() currency$: Observable<string>;
+
   @Output() takeoffTicksheetCanvasEvent = new EventEmitter<CanvasCommandRequest>();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
@@ -1375,11 +1378,10 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if (this.region === Discriminator.US || this.region === Discriminator.CA) {
       if (this.industry === DiscriminatorIndustry.Mechanical) {
-        if (fitting.type === "count") {
-          return "E"; // each
-        }
-        else {
-          return "Ft"; // feet
+        if (fitting.type === 'count') {
+          return 'E'; // each
+        } else {
+          return 'Ft'; // feet
         }
       }
       // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
@@ -1387,7 +1389,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         return '';
       }
     }
-  };
+  }
 
   @HostListener('window:mouseup', ['$event'])
   mouseUp(event) {

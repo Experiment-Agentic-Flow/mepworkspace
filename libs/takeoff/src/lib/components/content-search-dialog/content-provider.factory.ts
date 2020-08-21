@@ -1,6 +1,6 @@
 import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { take, map } from 'rxjs/operators';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';

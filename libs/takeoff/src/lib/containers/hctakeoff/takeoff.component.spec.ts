@@ -18,7 +18,7 @@ import {
 } from 'devextreme-angular';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import {
   DrawingScaleComponent,
   DrawingsFacade,
@@ -36,12 +36,15 @@ import { DrawingRotationComponent } from '@hcworkspace/drawings';
 import { DrawingListItemComponent } from '@hcworkspace/drawings';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
-import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService, TakeoffFacade, takeoffReducer } from '@hcworkspace/takeoff';
-import { InstructionsService } from '../../services/instructions.service';
+import {
+  StateService,
+  TakeoffFacade,
+  takeoffReducer,
+  InstructionsService
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 import {
@@ -58,7 +61,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { constants } from 'buffer';
 
 @Component({ template: '' })
 class FakeComponent {}

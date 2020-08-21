@@ -1,10 +1,37 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff,
-   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, UpdateNewRunSize } from './takeoff.actions';
+import {
+  LoadTakeoff,
+  SaveTakeoff,
+  DeleteTakeoff,
+  UnloadTakeoff,
+  AddTakeoffCanvasCommand,
+  ClearTakeoffCanvasCommand,
+  ChangeTakeoffScale,
+  ApiErrorTakeoff,
+  NewRunCancelled,
+  NewRunUpdated,
+  UpdateNewRunQuantity,
+  EndNewRun,
+  StartNewRun,
+  CancelNewRun,
+  CollapseTicksheetPanel,
+  LoadUniqueLuckinsTakeoffItems,
+  AddNewLuckinsTakeoffItem,
+  UpdateNewRunSize
+} from './takeoff.actions';
 import { DateutilsService } from '@hcworkspace/utils-common';
-import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import {
+  TakeoffState,
+  TakeoffViewModel,
+  AuditTrailRecord,
+  RunIncludes,
+  TakeoffDeleteRequest,
+  CanvasCommand,
+  CanvasObject,
+  UniqueTakeoffs
+} from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -25,14 +52,13 @@ export class TakeoffFacade {
   takeoffSaving$ = this.store.select(takeoffQuery.getTakeoffSaving);
   takeoffDeleting$ = this.store.select(takeoffQuery.getTakeoffDeleting);
   isTicksheetCollapsed$ = this.store.select(takeoffQuery.getIsTicksheetCollapsed);
-
   runActive$ = this.store.select(takeoffQuery.getRunActive);
   newRun$ = this.store.select(takeoffQuery.getNewRun);
   runValid$ = this.store.select(takeoffQuery.getRunValid);
   uniqueLuckinsTakeoffItems$ = this.store.select(takeoffQuery.getLuckinsTakeoffItems);
-  customSizeCreated$=this.store.select(takeoffQuery.getCustomSizeCreated);
+  customSizeCreated$ = this.store.select(takeoffQuery.getCustomSizeCreated);
 
-  constructor(private store: Store<{ takeoff: TakeoffState }>, private dateUtilsService: DateutilsService) { }
+  constructor(private store: Store<{ takeoff: TakeoffState }>, private dateUtilsService: DateutilsService) {}
 
   collapseTicksheetPanel(ticksheetPanelCollapsed: boolean) {
     this.store.dispatch(new CollapseTicksheetPanel(ticksheetPanelCollapsed));
@@ -47,7 +73,6 @@ export class TakeoffFacade {
   }
 
   saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
-
     //devnote: means we have ticksheet record with canvas takeoff
     if (takeoffModel.primaryPayload && takeoffModel.secondaryPayload) {
       this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
@@ -55,7 +80,10 @@ export class TakeoffFacade {
     //devnote: means we have an annotation vs count or length like an arrow
     else if (!takeoffModel.primaryPayload) {
       this.payloadCache.set(takeoffModel.itemId, takeoffModel);
-      if (takeoffModel.secondaryPayload.quantity > 0 || this.dateUtilsService.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
+      if (
+        takeoffModel.secondaryPayload.quantity > 0 ||
+        this.dateUtilsService.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0
+      ) {
         this.saveManualTakeoff(takeoffModel, counts);
       }
     }
@@ -65,7 +93,9 @@ export class TakeoffFacade {
       const target = this.payloadCache.get(takeoffModel.itemId);
       if (target) {
         takeoffModel.secondaryPayload = target.secondaryPayload;
-        takeoffModel.secondaryPayload.quantity = parseFloat(counts.countedLength === 0 ? this.roundTo(counts.countedCount, 2) : this.roundTo(counts.countedLength, 2));
+        takeoffModel.secondaryPayload.quantity = parseFloat(
+          counts.countedLength === 0 ? this.roundTo(counts.countedCount, 2) : this.roundTo(counts.countedLength, 2)
+        );
         this.payloadCache.delete(takeoffModel.itemId);
       }
       // send it
@@ -114,27 +144,27 @@ export class TakeoffFacade {
     this.store.dispatch(new StartNewRun(drawingId, estimateId, options));
   }
 
-  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){
+  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) {
     this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense));
   }
 
-  updateNewRunQuantity(quantity: number, isUkLicense: boolean){
+  updateNewRunQuantity(quantity: number, isUkLicense: boolean) {
     this.store.dispatch(new UpdateNewRunQuantity(quantity, isUkLicense));
   }
 
-  endRun(){
+  endRun() {
     this.store.dispatch(new EndNewRun(false, null));
   }
 
-  endNewRun(autoRun: boolean, includes?: RunIncludes){
+  endNewRun(autoRun: boolean, includes?: RunIncludes) {
     this.store.dispatch(new EndNewRun(autoRun, includes));
   }
 
-  cancelNewRun(){
+  cancelNewRun() {
     this.store.dispatch(new CancelNewRun());
   }
 
-  runCancelled(){
+  runCancelled() {
     this.store.dispatch(new NewRunCancelled());
   }
 
@@ -162,5 +192,4 @@ export class TakeoffFacade {
   raiseApiError(errorMessage: any) {
     this.store.dispatch(new ApiErrorTakeoff(errorMessage));
   }
-
 }

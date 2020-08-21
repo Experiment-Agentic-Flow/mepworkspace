@@ -6,13 +6,16 @@ import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-
 import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { InstructionsService } from '../../services/instructions.service';
-import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffFacade } from '../../+state/takeoff.facade';
+import { StateService, InstructionsService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import {
+  AuditTrailRecord,
+  TakeoffViewModel,
+  CanvasObject,
+  CanvasCommandRequest,
+  COMMAND
+} from '@hcworkspace/data-models/estimate-models';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
@@ -44,7 +47,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-  selectedEstimateId = "";
+  selectedEstimateId = '';
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
@@ -86,13 +89,10 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     this.streamDrawingSelected();
     this.streamAuditTrail();
 
-    this.takeoffStateService.isEUContent$.pipe(
-      take(1)
-    ).subscribe(result => this.isEUContent = result);
+    this.takeoffStateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
   }
 
   private streamDrawingSelected() {
-
     combineLatest([
       this.drawingsFacade.selectedDrawing$,
       this.estimatesFacade.selectedPhysicalDrawing$,

@@ -18,8 +18,22 @@ import {
   SaveTakeoff
 } from './takeoff.actions';
 import { takeoffReducer } from './takeoff.reducer';
-import { TakeoffViewModel, TakeoffDataModel, AuditTrailRecord, TakeoffState, TakeoffView, initialTakeoffState, CanvasCommand,
-  COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import {
+  TakeoffViewModel,
+  TakeoffDataModel,
+  AuditTrailRecord,
+  TakeoffState,
+  TakeoffView,
+  initialTakeoffState,
+  CanvasCommand,
+  COMMAND,
+  TOOL_TYPE,
+  TOOL_CATEGORY,
+  CanvasObject,
+  CANVAS_OBJECT_TYPE,
+  CANVAS_OBJECT_GROUP_TYPE,
+  UniqueTakeoffs
+} from '@hcworkspace/data-models/estimate-models';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
@@ -116,7 +130,7 @@ describe('Takeoff Reducer', () => {
       runValid: false,
       isTicksheetCollapsed: false,
       uniqueLuckinsTakeoffItems: [],
-      customSize :null
+      customSize: null
     });
   });
 
@@ -316,10 +330,10 @@ describe('Takeoff Reducer', () => {
         systemId: 'systemId',
         picklistId: 'picklistId',
         sizeId: '1/2',
-        fittingEntryId:'123'
+        fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , false);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, false);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -336,10 +350,10 @@ describe('Takeoff Reducer', () => {
         systemId: 'systemId',
         picklistId: 'picklistId',
         sizeId: '1/2',
-        fittingEntryId:'123'
+        fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -356,10 +370,10 @@ describe('Takeoff Reducer', () => {
         systemId: 'systemId',
         picklistId: 'picklistId',
         sizeId: '1/2',
-        fittingEntryId:'123'
+        fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -376,10 +390,10 @@ describe('Takeoff Reducer', () => {
         systemId: 'systemId',
         picklistId: 'picklistId',
         sizeId: '1/2',
-        fittingEntryId:'123'
+        fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(false);
@@ -396,10 +410,10 @@ describe('Takeoff Reducer', () => {
         systemId: 'systemId',
         picklistId: 'picklistId',
         sizeId: '1/2',
-        fittingEntryId:'123'
+        fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -411,10 +425,8 @@ describe('Takeoff Reducer', () => {
         const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
 
         expect(result.isTicksheetCollapsed).toBe(payload);
-      })
+      });
     });
-
-
 
     it('should set  takeoffDeleting  on true  when delete the takeoff', () => {
       const deleteAction = new DeleteTakeoff(null);
@@ -435,7 +447,6 @@ describe('Takeoff Reducer', () => {
       expect(newResult.takeoffSaving).toBeTruthy(true);
     });
 
-
     it('should add customSize object when custom size is added', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
       const newRunStartedAction = new NewRunStarted(newTakeoff);
@@ -445,7 +456,7 @@ describe('Takeoff Reducer', () => {
       expect(newState.newRun).toBeTruthy(true);
       expect(newState.newRun.secondaryPayload.quantity).toBe(0);
 
-      const size = "1";
+      const size = '1';
       const updateAction = new TakeoffSetCustomSize(size);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
@@ -461,14 +472,12 @@ describe('Takeoff Reducer', () => {
       expect(newState.newRun).toBeTruthy(true);
       expect(newState.newRun.secondaryPayload.quantity).toBe(0);
 
-      const size = "1";
+      const size = '1';
       const updateAction = new UpdateNewRunSize(size);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
       expect(newResult.customSize).toBeNull();
       expect(newResult.newRun.secondaryPayload.sizeId).toBe(size);
     });
-
-
   });
 
   describe('unknown action', () => {
