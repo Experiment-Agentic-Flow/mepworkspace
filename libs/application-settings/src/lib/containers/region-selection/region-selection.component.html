@@ -1,4 +1,4 @@
-<div id="region" class="container" [mepBusy]="showBusy" mepBusySize="large">
+<div id="region" class="container" [mepBusy]="isCompanySettingsPending$ | async" mepBusySize="large">
   <div class="row py-2">
     <div class="card text-center">
       <div class="card-body region-form" *transloco="let t; read: 'region'">
