@@ -1,43 +1,49 @@
 @import 'libs/ui-common/src/lib/styles/font.scss';
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 
-#contacts-title{
+#contacts-title {
   line-height: 27px;
   margin-top: 16px;
   color: $col_trimble_gray;
 }
 
-.row{
+.row {
   margin-left: -24px;
   margin-right: -24px;
 }
 
-.row-spaced{
+.row-spaced {
   padding-left: 16px;
 }
 
-::ng-deep #gridContacts{
+::ng-deep #gridContacts {
   margin-top: 16px;
 }
 
- ::ng-deep #gridContacts .dx-datagrid .dx-row> td{
+::ng-deep #gridContacts .dx-datagrid .dx-row > td {
   background-color: $col_white;
 }
 
-::ng-deep #gridContacts .dx-datagrid .dx-header-row{
+::ng-deep #gridContacts .dx-datagrid .dx-header-row {
   height: 40px;
 }
 
-::ng-deep #gridContacts .dx-row{
+::ng-deep #gridContacts .dx-row {
   height: 48px;
   font-size: $font-size-regular;
   line-height: 19px;
 }
+::ng-deep #gridContacts
+  .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row)
+  > td:not(.dx-focused) {
+  background-color: $col_blue_pale_2;
+  cursor: pointer;
+}
 
-::ng-deep #createNewContact { 
+::ng-deep #createNewContact {
   .btn-primary {
-      width: 111px;
-      height: 32px; 
-      padding: 5px 0px 5px 0px;       
+    width: 111px;
+    height: 32px;
+    padding: 5px 0px 5px 0px;
   }
 }
