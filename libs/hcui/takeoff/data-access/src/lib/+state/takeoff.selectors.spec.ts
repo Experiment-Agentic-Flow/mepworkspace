@@ -4,24 +4,20 @@ import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 describe('Takeoff Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getTakeoffId = it => it['id'];
-//todo this needs to be typed
+  //todo this needs to be typed
   let storeState;
 
   const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
-      <any>{
-        fittingEntryId: fittingEntryId,
-        unitPrice: price,
-        unitLabor: labor
+    <any>{
+      fittingEntryId: fittingEntryId,
+      unitPrice: price,
+      unitLabor: labor
     };
 
   beforeEach(() => {
     storeState = {
       takeoff: {
-        list: [
-          {id: 'PRODUCT-AAA', name: '' },
-          {id: 'PRODUCT-BBB', name: '' },
-          {id: 'PRODUCT-CCC', name: '' }
-        ],
+        list: [{ id: 'PRODUCT-AAA', name: '' }, { id: 'PRODUCT-BBB', name: '' }, { id: 'PRODUCT-CCC', name: '' }],
 
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
@@ -33,14 +29,11 @@ describe('Takeoff Selectors', () => {
         },
         loaded: true,
         isTicksheetCollapsed: false,
-        uniqueLuckinsTakeoffItems: [
-          createTakeoff('123', 1, 2),
-          createTakeoff('456', 5, 0)
-        ],
-        auditTrail:[],
-        takeoffDeleting:true,
-        takeoffSaving:true,
-        customSize:{customSize:'1'}
+        uniqueLuckinsTakeoffItems: [createTakeoff('123', 1, 2), createTakeoff('456', 5, 0)],
+        auditTrail: [],
+        takeoffDeleting: true,
+        takeoffSaving: true,
+        customSize: { customSize: '1' }
       }
     };
   });
@@ -59,7 +52,7 @@ describe('Takeoff Selectors', () => {
       const result = takeoffQuery.getSelectedTakeoff(storeState);
       const selId = getTakeoffId(result);
 
-       expect(selId).toBe('PRODUCT-BBB');
+      expect(selId).toBe('PRODUCT-BBB');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
@@ -73,7 +66,6 @@ describe('Takeoff Selectors', () => {
 
       expect(result).toBe(ERROR_MSG);
     });
-
 
     it("getRunActive() should return the current 'runActive' storeState", () => {
       const result = takeoffQuery.getRunActive(storeState);
@@ -114,23 +106,20 @@ describe('Takeoff Selectors', () => {
   it('getCustomSizeCreated() should return the customSize', () => {
     const results = takeoffQuery.getCustomSizeCreated(storeState);
     expect(results.customSize).toBe('1');
-
   });
 
   it('getTakeoffDeleting() should return the takeoffDeleting', () => {
-    const result = takeoffQuery.getTakeoffDeleting (storeState);
+    const result = takeoffQuery.getTakeoffDeleting(storeState);
     expect(result).toBe(true);
-
   });
 
   it('getTakeoffSaving () should return the takeoffSaving', () => {
-    const result = takeoffQuery.getTakeoffSaving (storeState);
+    const result = takeoffQuery.getTakeoffSaving(storeState);
     expect(result).toBe(true);
-
   });
 
   it('getAuditTrail () should return the auditTrail  list', () => {
-    const results = takeoffQuery.getAuditTrail (storeState);
+    const results = takeoffQuery.getAuditTrail(storeState);
     expect(results).toEqual([]);
   });
 });

@@ -5,7 +5,14 @@ import { PersistConfigService } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel, TakeoffPartialState, TAKEOFF_FEATURE_KEY, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import {
+  TakeoffDataModel,
+  TakeoffView,
+  TakeoffViewModel,
+  TakeoffPartialState,
+  TAKEOFF_FEATURE_KEY,
+  UniqueTakeoffs
+} from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { takeoffQuery } from './takeoff.selectors';
 import { DateutilsService } from '@hcworkspace/utils-common';
@@ -29,7 +36,7 @@ describe('TakeoffFacade', () => {
       runValid: false,
       isTicksheetCollapsed: false,
       uniqueLuckinsTakeoffItems: [],
-      customSize :null
+      customSize: null
     }
   };
 
@@ -160,14 +167,13 @@ describe('TakeoffFacade', () => {
 
   it('updateNewRunSize should dispatch a UpdateNewRunSize action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const size ="1"
+    const size = '1';
     const facade = new TakeoffFacade(store, dateutilsService);
     facade.updateNewRunSize(size);
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(UpdateNewRunSize));
   });
-
 
   it('runCancelled should dispatch a RunCancelled action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -177,7 +183,6 @@ describe('TakeoffFacade', () => {
 
     expect(action).toEqual(jasmine.any(TakeoffActions.NewRunCancelled));
   });
-
 
   it('cancelNewRun should dispatch a CancelNewRun action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -215,8 +220,6 @@ describe('TakeoffFacade', () => {
     expect(action).toEqual(jasmine.any(TakeoffActions.UpdateNewRunQuantity));
   });
 
-
-
   it('updateRun should dispatch a NewRunUpdated action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new TakeoffFacade(store, dateutilsService);
@@ -229,7 +232,7 @@ describe('TakeoffFacade', () => {
   it('clearCanvasCommand should dispatch a ClearTakeoffCanvasCommand action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new TakeoffFacade(store, dateutilsService);
-    facade.clearCanvasCommand("1");
+    facade.clearCanvasCommand('1');
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(TakeoffActions.ClearTakeoffCanvasCommand));
@@ -238,7 +241,7 @@ describe('TakeoffFacade', () => {
   it('startRun should dispatch a StartNewRun action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new TakeoffFacade(store, dateutilsService);
-    facade.startRun("1","2", null);
+    facade.startRun('1', '2', null);
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(TakeoffActions.StartNewRun));
@@ -291,16 +294,15 @@ describe('TakeoffFacade', () => {
 
   it('roundTo should  return the negativ round  number  without specific format', () => {
     const facade = new TakeoffFacade(store, dateutilsService);
-    const result =facade.roundTo(-2.333,null );;
+    const result = facade.roundTo(-2.333, null);
 
     expect(Number(result)).toEqual(-2);
   });
 
   it('roundTo should  return the round number  with  2 decimals', () => {
     const facade = new TakeoffFacade(store, dateutilsService);
-    const result =facade.roundTo(2.333,2 );;
+    const result = facade.roundTo(2.333, 2);
 
     expect(Number(result)).toEqual(2.33);
   });
-
 });

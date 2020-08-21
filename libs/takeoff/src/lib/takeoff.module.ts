@@ -1,12 +1,23 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffComponent } from './containers/hctakeoff/takeoff.component';
-import { SettingsService } from './services/settings.service';
-import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule, DxListModule, DxFormModule, DxNumberBoxModule } from 'devextreme-angular';
+import { SettingsService } from '@hcworkspace/hcui/takeoff/data-access';
+import {
+  DxDataGridModule,
+  DxColorBoxModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxDropDownBoxModule,
+  DxTreeViewModule,
+  DxTooltipModule,
+  DxPopupModule,
+  DxButtonModule,
+  DxListModule,
+  DxFormModule,
+  DxNumberBoxModule
+} from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -25,17 +36,13 @@ import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffInstructComponent } from './components/takeoff-instruct/takeoff-instruct.component';
 import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
-import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
-import { takeoffReducer } from './+state/takeoff.reducer';
-import { TakeoffEffects } from './+state/takeoff.effects';
+import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentProvidersMockContentFeatureModule } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { SharedContentProvidersLuckinsFeatureModule } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { ContentSearchDialogComponent } from './components/content-search-dialog/content-search-dialog.component';
 
-export const takeoffRoutes: Route[] = [
-  { path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }
-];
+export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }];
 
 export const ticksheetRoutes: Route[] = [
   { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard] }
@@ -57,8 +64,6 @@ export const ticksheetRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UtilsCommonModule,
-    StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
-    EffectsModule.forFeature([TakeoffEffects]),
     DrawingsModule,
     CanvasModule,
     DxListModule,
@@ -88,4 +93,4 @@ export const ticksheetRoutes: Route[] = [
   providers: [SettingsService, MEPCanvasProvider],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
-export class TakeoffModule { }
+export class TakeoffModule {}

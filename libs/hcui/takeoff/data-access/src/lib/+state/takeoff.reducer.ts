@@ -1,6 +1,13 @@
-
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
-import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel, CanvasObject, CustomSize } from '@hcworkspace/data-models/estimate-models';
+import {
+  TakeoffState,
+  initialTakeoffState,
+  AuditTrailRecord,
+  TakeoffDataModel,
+  TakeoffViewModel,
+  CanvasObject,
+  CustomSize
+} from '@hcworkspace/data-models/estimate-models';
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
@@ -17,7 +24,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
         loaded: true,
-        runActive: false,
+        runActive: false
       };
 
       break;
@@ -79,22 +86,22 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     }
     case TakeoffActionTypes.TakeoffSetCustomSize: {
       if (state.newRun) {
-       const customSizeNew : CustomSize ={
-        customSize :action.payload
-       };
+        const customSizeNew: CustomSize = {
+          customSize: action.payload
+        };
 
-      state = {
-        ...state,
-        customSize: customSizeNew
-      };
-    }
+        state = {
+          ...state,
+          customSize: customSizeNew
+        };
+      }
 
       break;
     }
 
     case TakeoffActionTypes.UpdateNewRunSize: {
-      const updatedRun = {...state.newRun};
-      updatedRun.secondaryPayload={...state.newRun.secondaryPayload}
+      const updatedRun = { ...state.newRun };
+      updatedRun.secondaryPayload = { ...state.newRun.secondaryPayload };
 
       if (updatedRun && updatedRun.secondaryPayload) {
         updatedRun.secondaryPayload.sizeId = action.newCustomSize;
@@ -150,7 +157,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const options = action.options;
         const metrics = action.canvasMetrics;
 
-        const newRun = {...state.newRun};
+        const newRun = { ...state.newRun };
         newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
         newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
         const valid = validateRun(newRun.secondaryPayload, action.isUkLicense);
@@ -168,7 +175,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       state = {
         ...state,
         takeoffSaving: true
-      }
+      };
       break;
     }
     case TakeoffActionTypes.NewRunEnded: {
@@ -227,7 +234,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         uniqueLuckinsTakeoffItems: [...action.uniqueLuckinsTakeoffItems]
       };
       break;
-    };
+    }
 
     case TakeoffActionTypes.NewLuckinsTakeoffItemAdded: {
       state = {
@@ -235,22 +242,23 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         uniqueLuckinsTakeoffItems: [...state.uniqueLuckinsTakeoffItems, action.takeoffItem]
       };
       break;
-    };
+    }
   }
   return state;
 }
 
 function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false) {
   let valid = false;
-  const isItemValid = run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
+  const isItemValid =
+    run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
 
-  if(isUkLicense && isItemValid) {
+  if (isUkLicense && isItemValid) {
     //Luckins items are valid only after the price is fetched and unitPrice is not null or undefined
     if (!(run.unitPrice == null) || run.customItem) {
       valid = true;
     }
   } else if (isItemValid) {
-      valid = true;
+    valid = true;
   }
   return valid;
 }

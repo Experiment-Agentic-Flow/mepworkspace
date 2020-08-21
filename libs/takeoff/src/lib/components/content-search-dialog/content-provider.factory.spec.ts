@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentProviderFactory } from './content-provider.factory';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { of } from 'rxjs';
