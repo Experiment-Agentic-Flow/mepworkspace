@@ -4,7 +4,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PDFSource } from 'ng2-pdf-viewer';
-import { take } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-eula',
@@ -19,16 +19,17 @@ export class EulaComponent implements OnInit {
 
   eulaAccepted = 'no';
   displayEula = false;
-  featureTerms: boolean;
+  isTosViewAvailable$: Observable<boolean>;
 
   @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent;
 
-  constructor(private cookieService: CookieService, private authFacade: AuthFacade, private router: Router, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureTerms$.pipe(take(1)).subscribe(
-      result => {
-        this.featureTerms = result;
-      }
-    );
+  constructor(
+    private cookieService: CookieService,
+    private authFacade: AuthFacade,
+    private router: Router,
+    private licenseFacade: LicenseFacade
+  ) {
+    this.isTosViewAvailable$ = this.licenseFacade.featureTerms$;
   }
 
   ngOnInit() {

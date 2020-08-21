@@ -5,7 +5,7 @@ import { EulaComponent } from './eula.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
@@ -38,7 +38,7 @@ describe('EulaComponent', () => {
   }
 
   const licenseFacadeStub = {
-    featureTerms$: of(false)
+    featureTerms$: EMPTY
   };
 
   beforeEach(async(() => {
@@ -52,7 +52,7 @@ describe('EulaComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: AuthFacade, useFactory: () => authStub },
         { provide: Router, useValue: routerStub },
-        { provide: LicenseFacade, useFactrory: () => licenseFacadeStub}
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub}
       ]
     })
       .compileComponents();
@@ -68,20 +68,30 @@ describe('EulaComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display eula text when TruEst_Terms flag is false', () => {
+  it('should display eula text when isTosViewAvailable$ (TruEst_Terms flag) is false', () => {
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureTerms$ = of(false);
+
+    const eulaTextCard = fixture.debugElement.query(By.css('.card-body'));
+    expect(eulaTextCard).toBeTruthy();
+
+    const tosPdfCard = fixture.debugElement.query(By.css('#pdf-viewer'));
+    expect(tosPdfCard).toBeFalsy();
+  });
+
+  it('should display ToS Pdf when isTosViewAvailable$ (TruEst_Terms flag) is true', () => {
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureTerms$ = of(true);
+
     fixture = TestBed.createComponent(EulaComponent);
     component = fixture.componentInstance;
-
-    console.log(component.featureTerms);
     fixture.detectChanges();
 
-    const eulaText = fixture.debugElement.query(By.css('.card-text'));
-    expect(eulaText).toBeDefined();
-    expect(eulaText).not.toBe(null);
+    const eulaTextCard = fixture.debugElement.query(By.css('.card-body'));
+    expect(eulaTextCard).toBeFalsy();
 
-    const eulaPdfText = fixture.debugElement.query(By.css('#pdf-viewer'));
-    expect(eulaPdfText).toBeDefined();
-    expect(eulaPdfText).not.toBe(null);
+    const tosPdfCard = fixture.debugElement.query(By.css('#pdf-viewer'));
+    expect(tosPdfCard).toBeTruthy();
   });
 
   it('should accept on accept', () => {
