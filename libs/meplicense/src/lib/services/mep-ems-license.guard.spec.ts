@@ -1,7 +1,7 @@
 import { MepLicenseApi } from '@hcworkspace/meplicense';
 import { TestBed, inject } from '@angular/core/testing';
 import { MepEmsLicenseGuard } from './mep-ems-license.guard';
-import { hot, readFirst } from '@nrwl/nx/testing';
+import { hot, readFirst } from '@nrwl/angular/testing';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { Customer } from '@hcworkspace/data-models/estimate-models';

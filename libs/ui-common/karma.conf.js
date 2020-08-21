@@ -15,7 +15,7 @@ module.exports = function(config) {
         emitWarning: false,
         global: {
           branches: 83,
-          functions: 81,
+          functions: 70,
         }
       }
     }

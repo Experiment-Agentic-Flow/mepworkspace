@@ -35,7 +35,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     id: string;
     systemId: string;
   }> = new EventEmitter();
-  @ViewChild(DxFormComponent, { static: false }) editPicklistForm: DxFormComponent;
+  @ViewChild(DxFormComponent) editPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   alive = true;
   showButtonsId = null;

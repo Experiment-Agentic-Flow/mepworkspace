@@ -291,7 +291,7 @@
                   </dxi-column>
                 </div>
 
-                <div *featureToggleWhenDisabled="'TruEst_Takeoff_FullPricing'">
+                <div *featureToggle="'!TruEst_Takeoff_FullPricing'">
 
                   <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
                     cellTemplate="ptTemplate">
@@ -435,7 +435,7 @@
     </div>
   </div>
 
-  <dx-popup *featureToggleWhenDisabled="'TruEst_ContentSearch'"
+  <dx-popup *featureToggle="'!TruEst_ContentSearch'"
     id="contentSearchExistingModal"
     [width]="1050"
     [height]="538"

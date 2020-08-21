@@ -235,8 +235,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
   isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
 
-  @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
-  @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
+  @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
+  @ViewChild('sendQuote') sendQuoteComponent: SendQuoteComponent;
   private vendorQuoteList: Set<string> = new Set();
 
   private isUpdating$ = new BehaviorSubject(false);

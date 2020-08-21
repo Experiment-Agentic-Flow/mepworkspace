@@ -99,12 +99,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
-  @ViewChild('addNewTakeoffSystemSelect', { static: false }) addNewTakeoffSystemSelect;
-  @ViewChild('tbNewTakeoffQuantity', { static: false }) tbNewTakeoffQuantity;
-  @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
-  @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
-  @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
-  @ViewChild('addNewTakeoffCatalogueNrSelect', { static: false }) addNewTakeoffCatalogueNrSelect;
+  @ViewChild('addNewTakeoffSystemSelect') addNewTakeoffSystemSelect;
+  @ViewChild('tbNewTakeoffQuantity') tbNewTakeoffQuantity;
+  @ViewChild('addNewTakeoffItemSelect') addNewTakeoffItemSelect;
+  @ViewChild('sizesSelectBoxNewTakeoff') sizesSelectBoxNewTakeoff;
+  @ViewChild('sizesSelectBoxNgNewTakeoff') sizesSelectBoxNgNewTakeoff;
+  @ViewChild('addNewTakeoffCatalogueNrSelect') addNewTakeoffCatalogueNrSelect;
 
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;

@@ -7,7 +7,7 @@ import { LuckinsDataAccessConfig } from './config/luckins-data-access.config';
   providers:[]
 })
 export class SharedContentProvidersLuckinsDataAccessModule {
-  static forRoot(config: LuckinsDataAccessConfig): ModuleWithProviders {
+  static forRoot(config: LuckinsDataAccessConfig): ModuleWithProviders<SharedContentProvidersLuckinsDataAccessModule> {
     return {
       ngModule: SharedContentProvidersLuckinsDataAccessModule,
       providers: [{ provide: LuckinsDataAccessConfig, useValue: config }]
