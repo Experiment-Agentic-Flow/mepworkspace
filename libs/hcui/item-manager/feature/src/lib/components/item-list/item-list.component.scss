@@ -1,5 +1,4 @@
-@import '@grapecity/wijmo.styles/wijmo.css';
-@import '../../../styles.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
 
 .item-grid-holder {
   height: 100%;
@@ -14,63 +13,33 @@
   display: flex;
 }
 
-::ng-deep .wj-flexgrid {
-  height: calc(100% - 41px);
-  line-height: initial;
+:host ::ng-deep .dx-datagrid-nowrap .dx-header-row>td>.dx-datagrid-text-content {
+  white-space: pre-wrap !important;
 }
 
-::ng-deep #item-list .wj-cell .count-length-display {
-  display: flex;
-  width: 100%;
-
-  & span {
-    margin: auto 0;
-  }
-
-  & i {
-    margin-left: auto;
-    font-size: 24px;
-  }
-}
-
-.grid-text-input {
-  border:none;
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.grid-text-display {
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-::ng-deep .wj-cells .wj-cell.wj-state-selected {
-  background-color: white;
-  color: #000;
-}
-
-.wj-grid-select {
+#item-list {
   height: 100%;
-  width: calc(100% + 16px);
-  border: none;
-  margin: 0 -8px;
-  padding-left: 8px;
-  -o-appearance: none;
-  -ms-appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
+}
 
-  & ~ i {
-    font-size: 24px;
-  }
+.dropdown-cell i {
+  margin-left: auto;
+  font-size: 24px;
+  margin-top: 8px;
+  margin-right: -3px;
+}
 
-  & option {
-    height: 40px;
-    border: 1px solid $col_gray_2;
-    border-top: none;
+:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
+  background-color: $col_white;
+  & div.dx-template-wrapper {
+    background-color: $col_white;
+    display: flex;
   }
 }
 
+:host ::ng-deep .dx-datagrid-rowsview .dx-row {
+  border-top: none;
+}
+
+:host ::ng-deep .dx-datagrid div.dx-datagrid-headers {
+  border-top: none;
+}

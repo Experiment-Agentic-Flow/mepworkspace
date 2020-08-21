@@ -16,35 +16,52 @@ import { Observable } from 'rxjs';
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.scss']
 })
+
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
   @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
   itemSelected: EventEmitter<any> = new EventEmitter();
   data = [];
+  
+  visibleColumns = [
+    {name:"itemName", template:"defaultCell"},
+    {name:"detailedMaterial", template:"defaultCell"},
+    {name:"itemType", template:"defaultCell"},
+    {name:"jointType", template:"dropdownCell", source: [{id:0, name:"No Data"}, {id:1, name:"Soldered"}]},
+    {name:"size", template:"dropdownCell", source: [{id:0, name:"No Size"}, {id:2, name:"2"}]},
+    {name:"manufacturer", template:"defaultCell"},
+    {name:"price", template:"precisionTwoCell"},
+    {name:"multiplier", template:"precisionThreeCell"},
+    {name:"netPrice", template:"precisionTwoCell"},
+    {name:"trimbleLabor", template:"precisionThreeCell"},
+    {name:"customLabor", template:"precisionThreeCell"},
+    // {name:"mcaaLabor", template:"precisionThreeCell"},
+    {name:"countLength", template:"dropdownCell", source: [{id:0, name:"Count"}, {id:1, name:"Length"}]},
+  ];
 
   mockData = [
-    {
-      id: "",
-      itemName: "Type to add item...",
-      detailedMaterial: "",
-      itemType: "",
-      jointType: "",
-      size: "No Size",
-      manufacturer: "",
-      price: "",
-      multiplier: "",
-      netPrice: 0,
-      trimbleLabor: "",
-      mcaaLabor: "",
-      customLabor: "",
-      takeoffList: "",
-      countLength: "Count"
-    },
+    // {
+    //   id: "",
+    //   itemName: "Type to add item...",
+    //   detailedMaterial: "",
+    //   itemType: "",
+    //   jointType: "",
+    //   size: "No Size",
+    //   manufacturer: "",
+    //   price: "",
+    //   multiplier: "",
+    //   netPrice: 0,
+    //   trimbleLabor: "",
+    //   mcaaLabor: "",
+    //   customLabor: "",
+    //   takeoffList: "",
+    //   countLength: 0
+    // },
     {
       id: "1",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -54,14 +71,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "2",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -71,14 +88,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "3",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -88,14 +105,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "4",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -105,14 +122,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "5",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -122,14 +139,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "6",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -139,14 +156,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "7",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -156,14 +173,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "8",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -173,14 +190,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "9",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -190,14 +207,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "10",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Carbon Steel",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -207,14 +224,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "11",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Carbon Steel",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -224,14 +241,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "12",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Carbon Steel",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -241,14 +258,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     },
     {
       id: "13",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Iron",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -258,14 +275,201 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC onandonandonandonandonandonandonandonandonandonandon",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
+    },
+    {
+      id: "13",
+      itemName: "810 45 Wye CxCxC",
+      detailedMaterial: "Cast Iron",
+      itemType: "Wye",
+      jointType: 1,
+      size: 2,
+      manufacturer: "Nibco",
+      price: 151.80,
+      multiplier: 1.000,
+      netPrice: 151.80,
+      trimbleLabor: 0.638,
+      mcaaLabor: 0.851,
+      customLabor: 0.000,
+      takeoffList: "Assign List v",
+      countLength: 0
     },
     {
       id: "14",
       itemName: "810 45 Wye CxCxC",
       detailedMaterial: "Cast Iron",
       itemType: "Wye",
-      jointType: "Soldered",
+      jointType: 1,
       size: 2,
       manufacturer: "Nibco",
       price: 151.80,
@@ -275,7 +479,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: "Count"
+      countLength: 0
     }
   ];
   alive = true;
@@ -306,7 +510,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
         mcaaLabor: 0,
         customLabor: 0.000,
         takeoffList: null,
-        countLength: "Count"
+        countLength: 0
       }
     };
     
