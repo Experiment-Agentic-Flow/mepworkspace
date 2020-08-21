@@ -16,9 +16,10 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
 import { ProductSetupService } from './services/product-setup.service';
 import * as specLocalization from 'devextreme/localization';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -79,7 +80,7 @@ describe('AppComponent', () => {
         return of('token123');
       },
       get isLogRocketEnabled$() {
-        return of(true);
+        return EMPTY;
       }
     };
     const customerFacadeStub: CustomerFacade = <any>{
@@ -101,6 +102,10 @@ describe('AppComponent', () => {
       setGenericPage() { },
       getProduct() { }
     };
+
+    const aptrinsicServiceStub = {
+      initializeGainsight() {}
+    }
 
     TestBed.configureTestingModule({
       imports: [
@@ -130,6 +135,7 @@ describe('AppComponent', () => {
         { provide: ProductSetupService, useFactory: () => productSetupStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub }
       ]
     }).compileComponents();
   }));
@@ -208,7 +214,6 @@ describe('AppComponent', () => {
       expect(localeSpy).toHaveBeenCalledWith('en-US');
     });
 });
-
 
   it('should set isMenuHidden false when route url is /takeoff', async done => {
     const router: Router = TestBed.get(Router);
@@ -331,17 +336,17 @@ describe('AppComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    let loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
-    let translation: TranslocoService = TestBed.get(TranslocoService);
-    let todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
+    const loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
     todaySpyOn.and.returnValue('today');
 
     subject.loadDxMessages();
-    let result = {};
+    const result = {};
     result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
     expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
 
-    let activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de');
     subject.loadDxMessages();
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'de': { 'dxCalendar-todayButtonText': 'today' } });
@@ -351,6 +356,33 @@ describe('AppComponent', () => {
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   })
 
- 
+  it('should enable gainsight tracking when logging is enabled', () => {
+    const authFacade = TestBed.get(AuthFacade) as AuthFacade;
+    spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(true));
+
+    const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
+
+  });
+  
+  it('should disable gainsight tracking when logging is disabled', () => {
+    const authFacade = TestBed.get(AuthFacade) as AuthFacade;
+    spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
+
+    const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
+  });
   
 });

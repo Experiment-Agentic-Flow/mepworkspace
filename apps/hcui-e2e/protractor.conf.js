@@ -15,16 +15,19 @@ if (result.error) {
   throw result.error
 }
 
-let baseTestUrl;
+let baseTestUrl, baseWSUrl;
 switch (process.env.TEST_ENV) {
   case 'STG':
     baseTestUrl = process.env.STG_BASE_URL;
+    baseWSUrl = process.env.STG_WS_URL;
     break;
   case 'DEV':
     baseTestUrl = process.env.DEV_BASE_URL;
+    baseWSUrl = process.env.DEV_WS_URL;
     break;
   default:
     baseTestUrl = process.env.QA_BASE_URL;
+    baseWSUrl = process.env.DEV_WS_URL;
     break;
 }
 
@@ -36,7 +39,9 @@ exports.config = {
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
-    Common: './src/**/common/specs/*.e2e-spec.ts',
+    //Common: './src/**/common/specs/*.e2e-spec.ts',
+    CloseoutFinalPricingMaterial: './src/**/material-specs/*.e2e-spec.ts',
+    CloseoutFinalPricingSubContractor: './src/**/sub-contractors-specs/*.e2e-spec.ts',
     CloseoutGeneralExpenses: './src/**/closeout/general-expenses/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborAverageCrewRate: './src/**/closeout/**/average-crew-rate/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborCalculatedCrewRate: './src/**/closeout/**/calculated-crew-rate/specs/*.e2e-spec.ts',
@@ -172,6 +177,7 @@ exports.config = {
       username: process.env.E2E_SEED_USER_NAME,
       password: process.env.E2E_SEED_USER_PWD,
       customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
-    }
+    },
+    baseWSUrl: baseWSUrl,
   },
 };

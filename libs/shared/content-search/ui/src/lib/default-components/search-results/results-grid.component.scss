@@ -3,6 +3,10 @@
   height: 100%;
 }
 
+.grid-column-header {
+  width: 100%;
+}
+
 :host ::ng-deep #resultsView .dx-datagrid .dx-column-lines > td {
   border-left: none;
   border-right: none;

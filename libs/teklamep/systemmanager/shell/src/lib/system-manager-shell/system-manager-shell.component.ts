@@ -21,6 +21,7 @@ export class SystemManagerShellComponent implements OnInit {
   isDeleteWarningVisible = false;
   isCancelWarningVisible = false;
   disciplineList: Array<ListProperty>;
+  preselectedDiscipline: string;
   systemTypeList: Array<ListProperty>;
   systemNameCodeList: Array<ListProperty>;
   selectedDisciplineIndex = this.unselectIndex;
@@ -50,14 +51,9 @@ export class SystemManagerShellComponent implements OnInit {
 
   ngOnInit() {
     this.populateLists();
-  }
-
-  /**
-   * Populates disciplines and system types lists
-   */
-  private populateLists() {
-    this.disciplineList = this.dataManager.getData();
-    this.showLoadingScreenOnDisciplineList = !this.disciplineList || this.disciplineList.length === 0 ? true : false;
+    if (this.disciplineList) {
+      this.getSelectedDiscipline();
+    }
   }
 
   /**
@@ -221,6 +217,37 @@ export class SystemManagerShellComponent implements OnInit {
       this.setDisabledStateOnDeleteButtons(true, true);
       this.resetInputsTitleAndNameCodeIndex('systemNameCode');
       this.systemNameCodeListDisabled = false;
+    }
+  }
+
+  /**
+   * Populates disciplines and system types lists
+   */
+  private populateLists() {
+    this.disciplineList = this.dataManager.getData();
+    this.showLoadingScreenOnDisciplineList = !this.disciplineList || this.disciplineList.length === 0 ? true : false;
+  }
+
+  /**
+   * Gets selected discipline
+   */
+  private getSelectedDiscipline() {
+    this.preselectedDiscipline = this.dataManager.getSelectedDiscipline();
+    if (this.preselectedDiscipline) {
+      this.preselectDiscipline(this.preselectedDiscipline);
+    }
+  }
+
+  /**
+   * Preselects discipline
+   * @param preselectedDiscipline
+   */
+  private preselectDiscipline(preselectedDiscipline: string) {
+    const preslectedDisciplineIndex = this.disciplineList.findIndex(
+      discipline => discipline.name === preselectedDiscipline
+    );
+    if (preslectedDisciplineIndex !== -1) {
+      this.onSelectDiscipline(preslectedDisciplineIndex);
     }
   }
 

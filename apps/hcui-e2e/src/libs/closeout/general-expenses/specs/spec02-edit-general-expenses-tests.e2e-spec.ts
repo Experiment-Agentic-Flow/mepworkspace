@@ -21,6 +21,7 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
         await navigateToCloseoutPage();
         await closeoutPage.clickGeneralExpensesTab();
+        await browser.sleep(1000);
         projectTotal = await closeoutGeneralExpensesPage.getProjectTotal();
         await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData3.Description,
           generalExpensesData.UKData3.Quantity,
@@ -35,6 +36,7 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await navigateToCloseoutPage();
         await closeoutPage.clickGeneralExpensesTab();
+        await browser.sleep(1000);
         projectTotal = await closeoutGeneralExpensesPage.getProjectTotal();
         await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData3.Description,
           generalExpensesData.USData3.Quantity,
@@ -42,6 +44,7 @@ describe('Spec02 - edit general expenses tests- region ' + browser.params.login.
           generalExpensesData.USData3.Tax,
           generalExpensesData.USData3.Overhead,
           generalExpensesData.USData3.Markup);
+        await browser.sleep(1000);
         await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData4.Description,
           generalExpensesData.USData4.Quantity,
           generalExpensesData.USData4.Cost,

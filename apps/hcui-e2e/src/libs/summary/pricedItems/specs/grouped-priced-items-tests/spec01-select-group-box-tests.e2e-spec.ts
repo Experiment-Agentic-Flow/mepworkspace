@@ -31,7 +31,7 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
     it('Test 2 ensure that correct number and names of group by columns are displayed in the group select drop down list - first and default group select box and drop down list', async () => {
         await groupingDropDownList.clickGroupSelectBox(0);
         expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(7);
-        expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer', 'Vendor','Quote']);
+        expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer', 'Supplier','Quote']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 
@@ -44,7 +44,7 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
     it('Test 4 ensure that correct number and names of group by columns are displayed in the group select drop down list - second group select box', async () => {
         await groupingDropDownList.clickGroupSelectBox(1);
         await expect(groupingDropDownList.getAllGroupByColumnElementsInDropDownList(1).count()).toEqual(5);
-        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(1)).toEqual(['Drawing', 'Material', 'Item Type', 'Manufacturer','Vendor']);
+        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(1)).toEqual(['Drawing', 'Material', 'Item Type', 'Manufacturer','Supplier']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 
@@ -52,7 +52,7 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Material, 1);
         await  await groupingDropDownList.clickGroupSelectBox(2);
         await expect(groupingDropDownList.getAllGroupByColumnElementsInDropDownList(2).count()).toEqual(4);
-        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(2)).toEqual(['Drawing', 'Item Type', 'Manufacturer','Vendor']);
+        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(2)).toEqual(['Drawing', 'Item Type', 'Manufacturer','Supplier']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 
@@ -60,7 +60,7 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 2);
         await  await groupingDropDownList.clickGroupSelectBox(3);
         await expect(groupingDropDownList.getAllGroupByColumnElementsInDropDownList(3).count()).toEqual(3);
-        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(3)).toEqual(['Item Type', 'Manufacturer','Vendor']);
+        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(3)).toEqual(['Item Type', 'Manufacturer','Supplier']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 
@@ -68,7 +68,7 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Manufacturer, 3);
         await  await groupingDropDownList.clickGroupSelectBox(4);
         await expect(groupingDropDownList.getAllGroupByColumnElementsInDropDownList(4).count()).toEqual(2);
-        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(4)).toEqual(['Item Type','Vendor']);
+        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(4)).toEqual(['Item Type','Supplier']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 
@@ -76,7 +76,7 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.ItemType, 4);
         await  await groupingDropDownList.clickGroupSelectBox(5);
         await expect(groupingDropDownList.getAllGroupByColumnElementsInDropDownList(5).count()).toEqual(1);
-        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(5)).toEqual(['Vendor']);
+        await expect(groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(5)).toEqual(['Supplier']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 

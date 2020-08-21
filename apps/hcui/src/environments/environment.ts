@@ -9,6 +9,8 @@ export const environment = {
     clientIdQ: "&client_id=",
     consumerKey: "YVVr5F41kDheOVVQ1g4wjwhUjbAa",
     productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
+    aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
+    
     logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin",
     closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
     authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
@@ -80,7 +82,7 @@ export const environment = {
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
-    contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+    contractManagementAppURI: "https://dev.mep-jasper.com",
+    contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
     itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
 };

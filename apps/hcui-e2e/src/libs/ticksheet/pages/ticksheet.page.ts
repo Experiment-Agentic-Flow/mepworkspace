@@ -98,11 +98,11 @@ export class TicksheetPage {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(2);
     } else if (gridCell === TicksheetGridColumns.Quantity) {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(3);
-    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="UK") {
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region === "UK") {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(12);
-    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="US") {
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region === "US") {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(11);
-    } 
+    }
   }
 
   getAllColumnsInADataRow(rowNumber: number): ElementArrayFinder {
@@ -359,7 +359,7 @@ export class TicksheetPage {
     await openContentSearchPopUp();
   }
 
-  async clickQuantityTab(): Promise<void> { 
+  async clickQuantityTab(): Promise<void> {
     const addTakeoffPage = new AddTakeoffPage();
     await addTakeoffPage.clickQuantityTab();
   }
