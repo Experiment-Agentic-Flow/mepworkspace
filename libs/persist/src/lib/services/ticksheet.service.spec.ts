@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TicksheetService } from './ticksheet.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GridColumn } from '@hcworkspace/content-data';
-import { NxModule } from '@nrwl/angular';
+import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { take } from 'rxjs/operators';
