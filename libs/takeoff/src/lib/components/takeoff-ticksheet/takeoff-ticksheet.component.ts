@@ -100,6 +100,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   createJobItem: CreateJobItemMultiSizeViewModel;
   customSizeItem: CustomMultiSizeDataViewModel;
   newCustomSizeItem: CustomMultiSizeDataViewModel;
+  isCountLengthAvailable$: Observable<boolean>;
 
   selectedPicklist$ = this.picklistFacade.takeoffPicklist$;
   selectedPicklistId = null;
@@ -341,6 +342,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
+    this.isCountLengthAvailable$ = this.ticksheetStateService.isCountLengthAvailable$;
   }
 
   bindHotkeys() {

@@ -11,6 +11,7 @@ export class TakeoffStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
+  isCountLengthAvailable$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
@@ -18,5 +19,6 @@ export class TakeoffStateService extends StateService {
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
+    this.isCountLengthAvailable$ = licenseFacade.featureNewTakeoff$; // featureCountLength$
   }
 }
