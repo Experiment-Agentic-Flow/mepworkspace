@@ -95,6 +95,7 @@ export async function navigateToEULAPage(): Promise<void> {
 
 export async function navigateToContactsPage(): Promise<void> {
   const contactsPage = new ContactsPage();
+  
   await browser.get(browser.baseUrl + '/contacts');
   await browserWaitUntilElementIsClickable(contactsPage.createNewButton, 1200000);
 }

@@ -1,14 +1,15 @@
 import { ContactsDetailsPage } from '../pages/contactsDetailsPage';
+import { ContactsPage } from '../pages/contactsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
-import { browser } from 'protractor';
 import { navigateToContactsPage} from '../../common/utils/navigation-helper.util';
 
 describe('Verify contacts details page', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
+  const contactsPage = new ContactsPage();
   beforeAll(async done => {
     await login();
     await navigateToContactsPage();
-    await contactsDetailsPage.clickCreateNewButton(); 
+    await contactsPage.clickCreateNewButton(); 
     done(); 
   });
   it('Verify Create New Contact page title', async () => {
