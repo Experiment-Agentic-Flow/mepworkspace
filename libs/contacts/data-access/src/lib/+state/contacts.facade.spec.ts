@@ -1,3 +1,4 @@
+import { first } from 'rxjs/operators';
 import { ContactsState, ContactsPartialState } from "./contacts.reducer";
 
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -83,5 +84,16 @@ describe("ContactsFacade", () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(ContactsActions.createContact({ payload: contact }));
+  });
+
+  it('deleteContact() shoud dispatch a delete contact action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContactsFacade(store);
+    const contactId = "id";
+
+    facade.deleteContact(contactId);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContactsActions.deleteContact( { payload: contactId }));
   });
 });
