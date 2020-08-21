@@ -72,7 +72,7 @@ export class HttpinterceptService implements HttpInterceptor {
     return next.handle(finalRequest).pipe(
       catchError(err => {
         if (!(err instanceof HttpErrorResponse && err.status === 401)) {
-          if (!request.headers.has('No-Toast-On-Error')) {
+          if (!request.headers || !request.headers.has('No-Toast-On-Error')) {
             this.logsFacade.saveLog(err.message, 'error');
           }
         }
