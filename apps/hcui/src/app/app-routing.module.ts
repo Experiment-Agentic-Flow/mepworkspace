@@ -71,7 +71,7 @@ const appRoutes: Routes = [
     { path: 'eula', component: EulaComponent },
     { 
         path: 'tos', 
-        loadChildren: () => import('libs/shared/terms-of-services/ui/src/lib/shared-terms-of-services-ui.module').then(m => m.SharedTermsOfServicesUiModule) 
+        loadChildren: () => import('@hcworkspace/shared/terms-of-service/feature').then(m => m.SharedTermsOfServiceFeatureModule) 
     },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
