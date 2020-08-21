@@ -5,7 +5,7 @@ import { createNewEstimate, deleteEstimate } from "../../../../estimates/utils/c
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutIndirectLaborPage, GridColumns } from "../pages/closeout-indirect-labor.page";
+import { CloseoutIndirectLaborPage, IndirectLaborGridColumns } from "../pages/closeout-indirect-labor.page";
 import { indirectLaborData } from "../test-data/indirect-labor-grid-data";
 
 describe('Spec01 - add indirect labor tests - region ' + browser.params.login.region, () => {
@@ -128,7 +128,7 @@ describe('Spec01 - add indirect labor tests - region ' + browser.params.login.re
     });
   
     it('Test06 ensure that Total Indirect Labor Cost is correct when new row is added', async () => {
-      expect(await closeoutIndirectLaborPage.getTotalIndirectLaborCost()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborCost(GridColumns.Total));
+      expect(await closeoutIndirectLaborPage.getTotalIndirectLaborCost()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborCost(IndirectLaborGridColumns.Total));
     });
   
     it('Test07 ensure that Project Total is correct when new row is added', async () => {

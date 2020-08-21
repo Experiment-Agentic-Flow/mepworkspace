@@ -7,7 +7,7 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../est
 import { navigateToCloseoutPage, navigateToSystemsPage, navigateToTicksheetPage } from "../../../../../common/utils/navigation-helper.util";
 import { CloseoutDirectLaborPage, RateTables } from "../../pages/closeout-direct-labor.page";
 import { CloseoutLaborPage } from "../../../pages/closeout-labor.page";
-import { CloseoutDirectLaborCalculatedCrewRatePage, USGridColumns, UKGridColumns } from "../pages/closeout-direct-labor-calculated-crew-rate.page";
+import { CloseoutDirectLaborCalculatedCrewRatePage, CalculatedCrewRateUSGridColumns, CalculatedCrewRateUKGridColumns } from "../pages/closeout-direct-labor-calculated-crew-rate.page";
 import { commonTakeoffTestData } from "../../../../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
 import { addSystem } from "../../../../../systems/utils/add-system-helper.util";
@@ -38,13 +38,13 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await closeoutLaborPage.startOrReviewDirectLabor();
         await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [UKGridColumns.Quantity, UKGridColumns.Cost],
+          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
           [calculatedCrewRateData.UKData1.Quantity, calculatedCrewRateData.UKData1.Cost]);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [UKGridColumns.Quantity, UKGridColumns.Cost],
+          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
           [calculatedCrewRateData.UKData2.Quantity, calculatedCrewRateData.UKData2.Cost]);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [UKGridColumns.Quantity, UKGridColumns.Cost],
+          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
           [calculatedCrewRateData.UKData3.Quantity, calculatedCrewRateData.UKData3.Cost]);
         await browser.sleep(1000);
         break;
@@ -59,13 +59,13 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await closeoutLaborPage.startOrReviewDirectLabor();
         await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
           [calculatedCrewRateData.USData1.Quantity, calculatedCrewRateData.USData1.Cost, calculatedCrewRateData.USData1.Burden, calculatedCrewRateData.USData1.Fringe]);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
           [calculatedCrewRateData.USData2.Quantity, calculatedCrewRateData.USData2.Cost, calculatedCrewRateData.USData2.Burden, calculatedCrewRateData.USData2.Fringe]);
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
           [calculatedCrewRateData.USData3.Quantity, calculatedCrewRateData.USData3.Cost, calculatedCrewRateData.USData3.Burden, calculatedCrewRateData.USData3.Fringe]);
         await browser.sleep(1000);
         break;
@@ -94,7 +94,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
 
       it('Test02 ensure that total labor cost and project total are correct when foreman is edited', async () => {
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [USGridColumns.Quantity, USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
+          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
           ['2', '301.99', '1.555', '11.00']);
         await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '2,148.96');
@@ -117,7 +117,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
 
       it('Test02 ensure that total labor cost and project total are correct when foreman is edited', async () => {
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [USGridColumns.Quantity, USGridColumns.Cost],
+          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost],
           ['2', '301.99']);
 
         await browser.sleep(1000);

@@ -5,7 +5,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutRentalEquipmentPage, GridColumns, UKGridColumns, USGridColumns } from "../pages/closeout-rental-equipment.page";
+import { CloseoutRentalEquipmentPage, RentalEquipmentGridColumns, RentalEquipmentUKGridColumns, RentalEquipmentUSGridColumns } from "../pages/closeout-rental-equipment.page";
 import { rentalEquipmentData } from "../test-data/rental-rquipment-grid-data";
 import { CloseoutFinalPricingPage } from "../../final-pricing/pages/final-pricing.page";
 
@@ -62,7 +62,7 @@ describe('Spec04 - Rental Equipments Final Pricing Tests - region ' + browser.pa
     it('Test02 ensure rental equipment subtotal and total are correct in final pricing when quantity,duration and rate are changed', async () => {
         await closeoutPage.clickRentalEquipmentTab();
         await closeoutRentalEquipmentPage.grid.enterNewVaueInMultipleGridCells(3,
-            [GridColumns.Quantity, GridColumns.Duration, GridColumns.RentalRate],
+            [RentalEquipmentGridColumns.Quantity, RentalEquipmentGridColumns.Duration, RentalEquipmentGridColumns.RentalRate],
             ['9', '35', '18.33']);
         totalEquipmentCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
         await closeoutPage.clickFinalPricingTab();
@@ -140,8 +140,8 @@ describe('Spec04 - Rental Equipments Final Pricing Tests - region ' + browser.pa
         await closeoutPage.clickRentalEquipmentTab();
         switch (browser.params.login.region) {
             case 'UK':
-                await closeoutRentalEquipmentPage.grid.enterNewValueInGridCell(3, UKGridColumns.Markup, '25.00');
-                await closeoutRentalEquipmentPage.grid.acceptNewGridValueUsingEnterKey(3, UKGridColumns.Markup);
+                await closeoutRentalEquipmentPage.grid.enterNewValueInGridCell(3, RentalEquipmentUKGridColumns.Markup, '25.00');
+                await closeoutRentalEquipmentPage.grid.acceptNewGridValueUsingEnterKey(3, RentalEquipmentUKGridColumns.Markup);
                 totalEquipmentCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
                 await closeoutPage.clickFinalPricingTab();
                 expect(await closeoutFinalPricingPage.getRentalEquipmentSubTotal()).toEqual(totalEquipmentCost);
@@ -149,7 +149,7 @@ describe('Spec04 - Rental Equipments Final Pricing Tests - region ' + browser.pa
                 break;
             case 'US':
                 await closeoutRentalEquipmentPage.grid.enterNewVaueInMultipleGridCells(3,
-                    [USGridColumns.Tax, USGridColumns.Overhead, USGridColumns.Markup],
+                    [RentalEquipmentUSGridColumns.Tax, RentalEquipmentUSGridColumns.Overhead, RentalEquipmentUSGridColumns.Markup],
                     ['7.00', '15.00', '25.00']);
                 totalEquipmentCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
                 await closeoutPage.clickFinalPricingTab();
