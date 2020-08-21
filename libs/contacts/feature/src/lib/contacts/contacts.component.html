@@ -15,8 +15,9 @@
         [dataSource]="contacts$ | async"
         [showColumnLines]="false"
         [showRowLines]="true"
-        [showBorders]="true">
-
+        [showBorders]="true"
+        [hoverStateEnabled]="true"        
+        (onRowClick)="editSelectedContact($event)">
         <dxi-column
           id="sorter"
           [visible]="false"
