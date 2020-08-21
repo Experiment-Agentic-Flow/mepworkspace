@@ -19,7 +19,7 @@ import { HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
 describe('EstimateSetupComponent', () => {
   const actions$: Observable<any> = <any>{};
@@ -27,8 +27,8 @@ describe('EstimateSetupComponent', () => {
   const scheduleItemsFacade = {
     unassignedScheduleItems$: of([]),
     SelectedScheduleItems$: of([]),
-    loadUnassignedScheduleItems() {},
-    setSelectedScheduleItems() {}
+    loadUnassignedScheduleItems() { },
+    setSelectedScheduleItems() { }
   };
   let router: Router;
 
@@ -41,8 +41,8 @@ describe('EstimateSetupComponent', () => {
 
   const scheduleItemsFacadeStub = <any>{
     unassignedScheduleItems$: of([]),
-    loadUnassignedScheduleItems() {},
-    setSelectedScheduleItems() {},
+    loadUnassignedScheduleItems() { },
+    setSelectedScheduleItems() { },
     SelectedScheduleItems$: of([])
   };
 
