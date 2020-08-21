@@ -1107,36 +1107,6 @@
         }
       }
     },
-    "item-manager": {
-      "projectType": "library",
-      "root": "libs/item-manager",
-      "sourceRoot": "libs/item-manager/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/item-manager/tsconfig.lib.json",
-              "libs/item-manager/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/item-manager/**"
-            ]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/item-manager/src/test.ts",
-            "tsConfig": "libs/item-manager/tsconfig.spec.json",
-            "karmaConfig": "libs/item-manager/karma.conf.js"
-          }
-        }
-      },
-      "schematics": {}
-    },
     "estimate-models": {
       "projectType": "library",
       "root": "libs/data-models/estimate-models",
@@ -4124,7 +4094,10 @@
               "libs/hcui/item-manager/data-access/tsconfig.lib.json",
               "libs/hcui/item-manager/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/item-manager/data-access/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/item-manager/data-access/**"
+            ]
           }
         },
         "test": {
@@ -4151,7 +4124,10 @@
               "libs/hcui/item-manager/feature/tsconfig.lib.json",
               "libs/hcui/item-manager/feature/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/item-manager/feature/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/item-manager/feature/**"
+            ]
           }
         },
         "test": {
