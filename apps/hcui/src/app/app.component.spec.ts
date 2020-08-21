@@ -9,7 +9,7 @@ import { of, EMPTY } from 'rxjs';
 import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
-import { DataPersistence } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/nx';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
