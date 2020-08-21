@@ -251,13 +251,13 @@
     "hcui-picklist-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "shared-terms-of-services-data-access": {
+    "shared-terms-of-service-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
-    "shared-terms-of-services-feature": {
+    "shared-terms-of-service-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
-    "shared-terms-of-services-ui": {
+    "shared-terms-of-service-ui": {
       "tags": ["scope:shared", "type:ui"]
     }
   }
