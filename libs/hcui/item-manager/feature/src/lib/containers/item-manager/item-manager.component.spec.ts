@@ -6,15 +6,27 @@ import { ShareModule } from '@hcworkspace/share';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerComponent } from './item-manager.component';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { DxPopupModule } from 'devextreme-angular';
+import {
+  DxDataGridModule,
+  DxColorBoxModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+  DxDropDownBoxModule,
+  DxTreeViewModule,
+  DxPopupModule,
+  DxListModule,
+  DxFileUploaderModule
+} from 'devextreme-angular';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
 
 describe('ItemManagerComponent', () => {
@@ -37,7 +49,21 @@ describe('ItemManagerComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
+      imports: [TranslocoTestingModule, 
+        ShareModule, 
+        RouterTestingModule, 
+        DxDataGridModule,
+        DxColorBoxModule,
+        DxSelectBoxModule,
+        DxFileUploaderModule,
+        DxTextBoxModule,
+        DxTooltipModule,
+        DxDropDownBoxModule,
+        DxPopupModule,
+        DxListModule,
+        DxTreeViewModule, 
+        FormsModule, 
+        TranslocoLocaleModule.init()],
       declarations: [ItemManagerComponent,
         ItemFilterComponent,
         ContentPaneComponent,
