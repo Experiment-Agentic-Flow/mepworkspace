@@ -19,6 +19,6 @@ export class TakeoffStateService extends StateService {
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
-    this.isCountLengthAvailable$ = licenseFacade.featureNewTakeoff$; // featureCountLength$
+    this.isCountLengthAvailable$ = licenseFacade.featureCountLength$;
   }
 }
