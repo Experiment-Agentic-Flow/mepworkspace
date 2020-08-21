@@ -2,12 +2,12 @@ import { element, by } from 'protractor';
 
 export class ContactsPage {
   //Locators for elements in 'Contacts' and 'Create New Contact' Screens
-  btCreateNew = element(by.id('createNewContact'));
-  lsHeaderName = element.all(by.css('.dx-datagrid-text-content')).get(1);
-  lsHeaderEmail = element.all(by.css('.dx-datagrid-text-content')).get(2);
-  lsHeaderCompany = element.all(by.css('.dx-datagrid-text-content')).get(3);
+  createNewButton = element(by.id('createNewContact'));
+  labelHeaderName = element.all(by.css('.dx-datagrid-text-content')).get(1);
+  labelHeaderEmail = element.all(by.css('.dx-datagrid-text-content')).get(2);
+  labelHeaderCompany = element.all(by.css('.dx-datagrid-text-content')).get(3);
   pageTitle = element(by.id('contacts-title'));
-  tbContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
+  tableContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
 
   //Methods to check elements are displayed
   async isContactsTitleDisplayed(): Promise<boolean> {
@@ -21,7 +21,7 @@ export class ContactsPage {
     );
   }
   async isButtonCreateNewDisplayed(): Promise<boolean> {
-    return await this.btCreateNew.isDisplayed().then(
+    return await this.createNewButton.isDisplayed().then(
       () => {
         return true;
       },
@@ -31,7 +31,7 @@ export class ContactsPage {
     );
   }
   async isTableContactsDisplayed(): Promise<boolean> {
-    return await this.btCreateNew.isDisplayed().then(
+    return await this.tableContacts.isDisplayed().then(
       () => {
         return true;
       },
@@ -41,7 +41,7 @@ export class ContactsPage {
     );
   }
   async isHeaderNameDisplayed(): Promise<boolean> {
-    return await this.lsHeaderName.isDisplayed().then(
+    return await this.labelHeaderName.isDisplayed().then(
       () => {
         return true;
       },
@@ -51,7 +51,7 @@ export class ContactsPage {
     );
   }
   async isHeaderEmailDisplayed(): Promise<boolean> {
-    return await this.lsHeaderEmail.isDisplayed().then(
+    return await this.labelHeaderEmail.isDisplayed().then(
       () => {
         return true;
       },
@@ -61,7 +61,7 @@ export class ContactsPage {
     );
   }
   async isHeaderCompanyDisplayed(): Promise<boolean> {
-    return await this.lsHeaderCompany.isDisplayed().then(
+    return await this.labelHeaderCompany.isDisplayed().then(
       () => {
         return true;
       },
@@ -76,15 +76,15 @@ export class ContactsPage {
     return await this.pageTitle.getText();
   }
   async getButtonCreateNewText(): Promise<string> {
-    return await this.btCreateNew.getText();
+    return await this.createNewButton.getText();
   }
   async getHeaderNameText(): Promise<string> {
-    return await this.lsHeaderName.getText();
+    return await this.labelHeaderName.getText();
   }
   async getHeaderEmailText(): Promise<string> {
-    return await this.lsHeaderEmail.getText();
+    return await this.labelHeaderEmail.getText();
   }
   async getHeaderCompanyText(): Promise<string> {
-    return await this.lsHeaderCompany.getText();
+    return await this.labelHeaderCompany.getText();
   }
 }

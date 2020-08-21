@@ -2,25 +2,21 @@ import { browser, element, by } from 'protractor';
 
 export class ContactsDetailsPage {
   //Locators for elements in 'Contacts' and 'Create New Contact' Screens
-  btSave = element(by.id('okContactButton'));
-  btCancel = element(by.id('cancelContactButton'));
-  btBackToContacts = element(by.id('backToContacts'));
-
-  lsHeaderName = element.all(by.css('.dx-datagrid-text-content')).get(1);
-  lsHeaderEmail = element.all(by.css('.dx-datagrid-text-content')).get(2);
-  lsHeaderCompany = element.all(by.css('.dx-datagrid-text-content')).get(3);
+  createButton = element(by.id('okContactButton'));
+  cancelButton = element(by.id('cancelContactButton'));
+  backToContactsButton = element(by.id('backToContacts'));
 
   contactsPageTitle = element(by.id('contactsPageTitle'));
 
-  tbContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
-  tbContactsItems = element.all(by.className('dx-row dx-data-row dx-row-lines'));
+  tableContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
+  tableContactsItems = element.all(by.className('dx-row dx-data-row dx-row-lines'));
 
-  wfDetails = element(by.id('contactDetailsGroupTitle'));
+  titleDetails = element(by.id('contactDetailsGroupTitle'));
 
-  lbFirstName = element(by.xpath("//label[.='First Name']"));
-  lbLastName = element(by.xpath("//label[.='Last Name *']"));
-  lbEmail = element(by.xpath("//label[.='Email']"));
-  lbCompany = element(by.xpath("//label[.='Company']"));
+  labelFirstName = element(by.xpath("//label[.='First Name']"));
+  labelLastName = element(by.xpath("//label[.='Last Name *']"));
+  labelEmail = element(by.xpath("//label[.='Email']"));
+  labelCompany = element(by.xpath("//label[.='Company']"));
 
   formFirstName = element(by.css("[name='firstName']"));
   formLastName = element(by.css("[name='lastName']"));
@@ -42,7 +38,7 @@ export class ContactsDetailsPage {
     );
   }
   async isDetailsTitleDisplayed(): Promise<boolean> {
-    return await this.wfDetails.isDisplayed().then(
+    return await this.titleDetails.isDisplayed().then(
       () => {
         return true;
       },
@@ -92,7 +88,7 @@ export class ContactsDetailsPage {
     );
   }
   async isSaveButtonDisplayed(): Promise<boolean> {
-    return await this.btSave.isDisplayed().then(
+    return await this.createButton.isDisplayed().then(
       () => {
         return true;
       },
@@ -102,7 +98,7 @@ export class ContactsDetailsPage {
     );
   }
   async isCancelButtonDisplayed(): Promise<boolean> {
-    return await this.btCancel.isDisplayed().then(
+    return await this.cancelButton.isDisplayed().then(
       () => {
         return true;
       },
@@ -112,7 +108,7 @@ export class ContactsDetailsPage {
     );
   }
   async isBackToContactsButtonDisplayed(): Promise<boolean> {
-    return await this.btBackToContacts.isDisplayed().then(
+    return await this.backToContactsButton.isDisplayed().then(
       () => {
         return true;
       },
@@ -127,38 +123,38 @@ export class ContactsDetailsPage {
     return await this.contactsPageTitle.getText();
   }
   async getDetailsTitleText(): Promise<string> {
-    return await this.wfDetails.getText();
+    return await this.titleDetails.getText();
   }
   async getLableFirstNameText(): Promise<string> {
-    return await this.lbFirstName.getText();
+    return await this.labelFirstName.getText();
   }
   async getLableLastNameText(): Promise<string> {
-    return await this.lbLastName.getText();
+    return await this.labelLastName.getText();
   }
   async getLableEmailText(): Promise<string> {
-    return await this.lbEmail.getText();
+    return await this.labelEmail.getText();
   }
   async getLableCompanyText(): Promise<string> {
-    return await this.lbCompany.getText();
+    return await this.labelCompany.getText();
   }
   async getSaveButtonText(): Promise<string> {
-    return await this.btSave.getText();
+    return await this.createButton.getText();
   }
   async getCancelButtonText(): Promise<string> {
-    return await this.btCancel.getText();
+    return await this.cancelButton.getText();
   }
   async getBackToContactsButtonText(): Promise<string> {
-    return await this.btBackToContacts.getText();
+    return await this.backToContactsButton.getText();
   }
   
  
   //Method to check button is enabled or disabled
   async isSaveButtonDisabled(): Promise<string> {
-    return await this.btSave.getAttribute('disabled');   
+    return await this.createButton.getAttribute('disabled');   
   }
 
   async isCancelButtonEnabled(): Promise<boolean> {
-    return await this.btCancel.isEnabled().then(
+    return await this.cancelButton.isEnabled().then(
       () => {
         return true;
       },
@@ -167,14 +163,9 @@ export class ContactsDetailsPage {
       }
     );
   }
-  //Method to count elements in respective fields
-  async getNumberOfContactsInTable(): Promise<Number> {
-    return await this.tbContactsItems.count();
-  }
 
-  //Method to enter details in respective fields
-  async enterDetails(elementIdentifier, value, index): Promise<void> {
-    elementIdentifier.get(index).clear();
-    elementIdentifier.get(index).sendKeys(value);
+  //Method to count elements in respective fields
+  async enterValueInLastNameField(value: string): Promise<void> {
+    await this.formLastName.sendKeys(value);
   }
 }
