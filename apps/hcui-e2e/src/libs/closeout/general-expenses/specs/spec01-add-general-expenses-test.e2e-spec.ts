@@ -5,7 +5,7 @@ import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
-import { CloseoutGeneralExpensesPage, GridColumns } from "../pages/closeout-general-expenses.page";
+import { CloseoutGeneralExpensesPage, GEGridColumns } from "../pages/closeout-general-expenses.page";
 import { generalExpensesData } from "../test-data/general-expenses-grid-data";
 
 describe('Spec01 - add general expenses tests - region '+browser.params.login.region, () => {
@@ -81,11 +81,11 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
   })
 
   it('Test04 ensure that general expenses initial cost is correct when new row is added', async () => {
-    expect(await closeoutGeneralExpensesPage.getGeneralExpensesInitialCost()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.grid.calculateGeneralExpensesInitialCost(GridColumns.SubTotal));
+    expect(await closeoutGeneralExpensesPage.getGeneralExpensesInitialCost()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.grid.calculateGeneralExpensesInitialCost(GEGridColumns.SubTotal));
   });
 
   it('Test05 ensure that total general expenses cost is correct when new row is added', async () => {
-    expect(await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.grid.calculateTotalGeneralExpensesCost(GridColumns.Total));
+    expect(await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.grid.calculateTotalGeneralExpensesCost(GEGridColumns.Total));
   });
 
   it('Test06 ensure that project total is correct when new row is added', async () => {
