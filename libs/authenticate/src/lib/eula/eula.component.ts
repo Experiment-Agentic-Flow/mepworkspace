@@ -21,7 +21,7 @@ export class EulaComponent implements OnInit {
   displayEula = false;
   isTosViewAvailable$: Observable<boolean>;
 
-  @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent;
+  @ViewChild(DxPopupComponent) popup: DxPopupComponent
 
   constructor(
     private cookieService: CookieService,

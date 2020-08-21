@@ -13,39 +13,45 @@ describe('LoginComponent', () => {
   let fixture: ComponentFixture<LoginComponent>;
   let storeStub: Store<{ auth: AuthState }>;
 
-  const authState : AuthState = <any>{
-    token: null,
-    accessToken: null,
-    authenticated: true,
-    selectedCustomer: null
-  };
-
-  const activatedRouteMock = <any>{
-    snapshot: {
-      queryParams:{
-        code: "test"
-      }
-    }
-  }
-
-  const credentialServiceMock = jasmine.createSpyObj( 'CredentialService', [ 'tpassUrl', 'isSessionValid', 'loginAuthViaTpass' ] );
-
-  const cookieServiceMock = {
-    get: () => { }
-  }
-
-
-  const authFacadeMock = {
-    authenticateMcaaToken: () => { }
-  }
-
-  const routerMock = {
-    navigate: () => { }
-  }
-
-  storeStub = <any>{ select() { return of(authState); }, dispatch() { } };
-
   beforeEach(async(() => {
+    const authState: AuthState = <any>{
+      token: null,
+      accessToken: null,
+      authenticated: true,
+      selectedCustomer: null
+    };
+
+    const activatedRouteMock = <any>{
+      snapshot: {
+        queryParams: {
+          code: 'test'
+        }
+      }
+    };
+
+    const credentialServiceMock = <CredentialService>{
+      isSessionValid(authToken: string) {},
+      loginAuthViaTpass(code: string, product: string) {}
+    };
+
+    const cookieServiceMock = {
+      get: () => {}
+    };
+
+    const authFacadeMock = {
+      authenticateMcaaToken: () => {}
+    };
+
+    const routerMock = {
+      navigate: () => {}
+    };
+
+    storeStub = <any>{
+      select() {
+        return of(authState);
+      },
+      dispatch() {}
+    };
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
@@ -53,9 +59,9 @@ describe('LoginComponent', () => {
       providers: [
         { provide: CredentialService, useValue: credentialServiceMock },
         { provide: Store, useFactory: () => storeStub },
-        { provide: CookieService, useFactory :()=> cookieServiceMock},
-        { provide: ActivatedRoute, useValue : activatedRouteMock},
-        { provide: AuthFacade, useFactory:  () => authFacadeMock },
+        { provide: CookieService, useFactory: () => cookieServiceMock },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: AuthFacade, useFactory: () => authFacadeMock },
         { provide: Router, useValue: routerMock }
       ]
     }).compileComponents();
@@ -69,12 +75,12 @@ describe('LoginComponent', () => {
 
   it('should navigate to "" when user is not authenticated', () => {
     const credServiceStub = TestBed.get(CredentialService);
-    const sessionToken : SessionToken = null;
-    credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
-    credServiceStub.loginAuthViaTpass.and.returnValue(of(<any>{tpaasdata : "data"}));
+    const sessionToken: SessionToken = null;
+    spyOn(credServiceStub, 'isSessionValid').and.returnValue(of(sessionToken));
+    spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(<any>{ tpaasdata: 'data' }));
 
     const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, "navigate");
+    const routerSpy = spyOn(router, 'navigate');
 
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
@@ -87,9 +93,18 @@ describe('LoginComponent', () => {
     // Arrange
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
-    const sessionToken : SessionToken = { uuid: '', expires: '', accessToken: '', idToken: '', name: '', email: '', roles: null, jwt: '' }
+    const sessionToken: SessionToken = {
+      uuid: '',
+      expires: '',
+      accessToken: '',
+      idToken: '',
+      name: '',
+      email: '',
+      roles: null,
+      jwt: ''
+    };
     const credServiceStub = TestBed.get(CredentialService);
-    credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
+    spyOn(credServiceStub, 'isSessionValid').and.returnValue(of(sessionToken));
 
     // Act
     const result = component.isUserAuthenticated();
@@ -98,16 +113,16 @@ describe('LoginComponent', () => {
     // Assert
     expect(credServiceStub.isSessionValid).toHaveBeenCalled();
     expect(result).toBeTruthy();
-  })
+  });
 
   it('isUserAuthenticated() should return false if sessionToken is null', () => {
     // Arrange
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
-    const sessionToken : SessionToken = null;
+    const sessionToken: SessionToken = null;
     const credServiceStub = TestBed.get(CredentialService);
-    credServiceStub.isSessionValid.and.returnValue(of(sessionToken));
-    credServiceStub.loginAuthViaTpass.and.returnValue(of(sessionToken));
+    spyOn(credServiceStub, 'isSessionValid').and.returnValue(of(sessionToken));
+    spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(sessionToken));
 
     // Act
     const result = component.isUserAuthenticated();
@@ -117,6 +132,5 @@ describe('LoginComponent', () => {
     expect(credServiceStub.isSessionValid).toHaveBeenCalled();
     expect(credServiceStub.loginAuthViaTpass).toHaveBeenCalled();
     expect(result).toBeFalsy();
-  })
-
+  });
 });

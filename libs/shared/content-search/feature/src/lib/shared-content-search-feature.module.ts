@@ -33,7 +33,6 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     ResultsPanelComponent,
     ActionPanelComponent,
     ContentHostDirective
-  ],
-  entryComponents: []
+  ]
 })
 export class SharedContentSearchFeatureModule {}

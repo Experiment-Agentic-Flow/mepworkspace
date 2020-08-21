@@ -47,7 +47,7 @@ export const authenticateRoutes: Route[] = [
   ]
 })
 export class AuthenticateModule {
-  static forRoot(config: AuthConfig): ModuleWithProviders {
+  static forRoot(config: AuthConfig): ModuleWithProviders<AuthenticateModule> {
     return {
       ngModule: AuthenticateModule,
       providers: [
