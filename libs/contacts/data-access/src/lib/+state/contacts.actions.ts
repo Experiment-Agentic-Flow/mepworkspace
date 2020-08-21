@@ -48,7 +48,8 @@ export const deleteContact = createAction(
 );
 
 export const deleteContactSuccess = createAction(
-  ContactsActionTypes.DeleteContactSuccess
+  ContactsActionTypes.DeleteContactSuccess,
+  props<{payload: string}>()
 );
 
 export const deleteContactFailure = createAction(

@@ -100,8 +100,9 @@ describe('Contacts effects', () => {
 
   describe('deleteContact$', () => {
     it('should dispatch a delete contact success action when service returns a no content response', () => {
-      const action = ContactsActions.deleteContact({ payload: "id" });
-      const outcome = ContactsActions.deleteContactSuccess();
+      const contactId = "id";
+      const action = ContactsActions.deleteContact({ payload: contactId });
+      const outcome = ContactsActions.deleteContactSuccess({ payload: contactId });
 
       actions$ = hot('-a', {a: action});
       const response = cold('-a|', new HttpResponse({ status: 204, statusText: "No Content" }));
