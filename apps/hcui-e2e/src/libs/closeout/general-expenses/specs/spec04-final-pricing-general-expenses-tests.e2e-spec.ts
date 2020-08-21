@@ -5,7 +5,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutGeneralExpensesPage, GridColumns, GEUSGridColumns } from "../pages/closeout-general-expenses.page";
+import { CloseoutGeneralExpensesPage, GEGridColumns, GEUSGridColumns } from "../pages/closeout-general-expenses.page";
 import { generalExpensesData } from "../test-data/general-expenses-grid-data";
 import { CloseoutFinalPricingPage } from "../../final-pricing/pages/final-pricing.page";
 
@@ -60,9 +60,9 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
     it('Test02 Ensure General Expenses Subtotal and Total in Final Pricing after editing Quantity and Cost but without any changes in Adjustments', async () => {
         await closeoutPage.clickGeneralExpensesTab();
         await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
-            [GridColumns.Quantity, GridColumns.Cost],
+            [GEGridColumns.Quantity, GEGridColumns.Cost],
             ['7', '700']);
-        expect(await closeoutGeneralExpensesPage.grid.getValueInGridCell(3, GridColumns.SubTotal)).toEqual('4,900.00');
+        expect(await closeoutGeneralExpensesPage.grid.getValueInGridCell(3, GEGridColumns.SubTotal)).toEqual('4,900.00');
         totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
         await closeoutPage.clickFinalPricingTab();
         expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(totalGeneralExpensesCost);
@@ -137,7 +137,7 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         switch (browser.params.login.region) {
             case 'UK':
                 await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
-                    [GridColumns.Markup],
+                    [GEGridColumns.Markup],
                     ['40']);
                 break;
             case 'US':
