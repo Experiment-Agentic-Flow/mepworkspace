@@ -6,7 +6,7 @@ describe('Verify contacts details page', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
   beforeAll(async done => {
     await login();
-    await browser.get(browser.baseUrl + '/contacts/details');
+    await contactsDetailsPage.navigateToContactsDetailsPage();
     done();
   });
   it('Verify Create New Contact page title', async () => {
@@ -32,9 +32,9 @@ describe('Verify contacts details page', () => {
   it('Verify Save button in add contact screen', async () => {
     expect(await contactsDetailsPage.isSaveButtonDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getSaveButtonText()).toEqual('Create');
-    contactsDetailsPage.enterValueInLastNameField('');
+    await contactsDetailsPage.enterValueInLastNameField('');
     expect(await contactsDetailsPage.isSaveButtonDisabled()).toEqual('true');
-    contactsDetailsPage.enterValueInLastNameField('__test__');
+    await contactsDetailsPage.enterValueInLastNameField('__test__');
     expect(await contactsDetailsPage.isSaveButtonDisabled()).toBeFalsy();
   });
   it('Verify Cancel button in add contact screen', async () => {
