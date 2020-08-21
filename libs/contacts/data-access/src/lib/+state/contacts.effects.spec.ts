@@ -1,3 +1,4 @@
+import { HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import * as ContactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
@@ -25,7 +26,8 @@ describe('Contacts effects', () => {
           provide: ContactsService,
           useValue: {
             getContacts: jasmine.createSpy(),
-            createContact: jasmine.createSpy()
+            createContact: jasmine.createSpy(),
+            deleteContact: jasmine.createSpy()
           }
         }
       ]
@@ -93,6 +95,33 @@ describe('Contacts effects', () => {
 
       const expected = cold('--b', { b: outcome });
       expect(effects.createContact$).toBeObservable(expected);
+    });
+  });
+
+  describe('deleteContact$', () => {
+    it('should dispatch a delete contact success action when service returns a no content response', () => {
+      const action = ContactsActions.deleteContact({ payload: "id" });
+      const outcome = ContactsActions.deleteContactSuccess();
+
+      actions$ = hot('-a', {a: action});
+      const response = cold('-a|', new HttpResponse({ status: 204, statusText: "No Content" }));
+      contactsService.deleteContact.and.returnValue(response);
+
+      const expected = cold('--b', { b: outcome });
+      expect(effects.deleteContact$).toBeObservable(expected);
+    });
+
+    it('should dispatch a delete contact failure action when service returns an error', () => {
+      const error = "Not Found";
+      const action = ContactsActions.deleteContact({ payload: "id" });
+      const outcome = ContactsActions.deleteContactFailure();
+
+      actions$ = hot('-a', {a: action});
+      const response = cold('-#|', {}, error);
+      contactsService.deleteContact.and.returnValue(response);
+
+      const expected = cold('--b', { b: outcome });
+      expect(effects.deleteContact$).toBeObservable(expected);
     });
   });
 
