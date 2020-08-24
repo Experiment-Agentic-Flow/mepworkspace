@@ -1,5 +1,6 @@
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 @import 'libs/ui-common/src/lib/styles/font.scss';
+@import '../../../../../../apps/hcui/src/styles/colors';
 
 #contactContainer{
   background-color: $col_gray_half;
@@ -61,10 +62,17 @@
   margin-top: 6.5px;
   margin-left: 8px;
   cursor: pointer;
+  color: $col_red;
+  & :hover {
+    color: $col_red_dark !important;
+  };
+
+  & :active {
+    color: #890008 !important
+  }
 }
 
 .flex {
   display: flex;
   justify-content: space-between;
 }
-
