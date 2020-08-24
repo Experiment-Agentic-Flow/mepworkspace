@@ -2,8 +2,9 @@
   <dx-data-grid
   *transloco="let t; read:'summary.grid'"
   id="item-list"
-  [dataSource]="mockData"
+  [dataSource]="data"
   [showBorders]="true"
+  (onCellPrepared)="onCellPrepared($event)"
   >
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
     <dxo-scrolling mode="virtual"></dxo-scrolling>
