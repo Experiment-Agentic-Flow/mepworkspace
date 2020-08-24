@@ -36,7 +36,7 @@ describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + brow
         await navigateToSystemsPage();
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await addCalculatedCrewRate(1, calculatedCrewRateData.UKData1);
         await addCalculatedCrewRate(2, calculatedCrewRateData.UKData2);
         await addCalculatedCrewRate(3, calculatedCrewRateData.UKData3);
@@ -47,7 +47,7 @@ describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + brow
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await addCalculatedCrewRate(1, calculatedCrewRateData.USData1);
         await addCalculatedCrewRate(2, calculatedCrewRateData.USData2);
         await addCalculatedCrewRate(3, calculatedCrewRateData.USData3);
@@ -65,7 +65,7 @@ describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + brow
     await navigateToSummaryPage();
     await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 2.500);
     await browser.sleep(1000);
-    await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+    await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
     switch (browser.params.login.region) {
       case 'US':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '7,591.50');

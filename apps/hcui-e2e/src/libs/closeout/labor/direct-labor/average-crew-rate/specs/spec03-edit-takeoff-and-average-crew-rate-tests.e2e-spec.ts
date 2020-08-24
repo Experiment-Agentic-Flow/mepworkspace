@@ -30,7 +30,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         await navigateToSystemsPage();
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.UKData1);
         break;
       case 'US':
@@ -39,7 +39,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.USData1);
         break;
     }
@@ -55,7 +55,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
     await navigateToSummaryPage();
     await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 2.500);
     await browser.sleep(1000);
-    await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+    await secondaryNavigationPage.navigateToAverageCrewRatePage();
     switch (browser.params.login.region) {
       case 'US':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '1,771.88');

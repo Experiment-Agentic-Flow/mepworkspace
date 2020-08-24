@@ -37,7 +37,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await addCalculatedCrewRate(1, calculatedCrewRateData.UKData1);
         await addCalculatedCrewRate(2, calculatedCrewRateData.UKData2);
         await addCalculatedCrewRate(3, calculatedCrewRateData.UKData3);
@@ -49,7 +49,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await addCalculatedCrewRate(1, calculatedCrewRateData.USData1);
         await addCalculatedCrewRate(2, calculatedCrewRateData.USData2);
         await addCalculatedCrewRate(3, calculatedCrewRateData.USData3);

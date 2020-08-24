@@ -44,8 +44,7 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
         break;
     }
-    await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
-    await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
+    await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
     done();
   })
 
@@ -66,7 +65,7 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
       })
 
       it('Test03 ensure that total is correct when burden is entered for foreman', async () => {
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, CalculatedCrewRateUSGridColumns.Burden, calculatedCrewRateData.USData1.Burden,protractor.Key.ENTER);
+        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewValueInGridCell(1, CalculatedCrewRateUSGridColumns.Burden, calculatedCrewRateData.USData1.Burden, protractor.Key.ENTER);
         expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.TotalAfterBurden);
       })
 
@@ -110,7 +109,6 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
       it('Test04 ensure that project total is correct on the footer of the page', async () => {
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + calculatedCrewRateData.UKData.ProjectTotal);
       })
-      
       break;
   }
 })

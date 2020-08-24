@@ -28,7 +28,7 @@ describe('Spec02 - add takeoff and average crew rate tests - region ' + browser.
         await navigateToSystemsPage();
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.UKData1);
         break;
       case 'US':
@@ -37,7 +37,7 @@ describe('Spec02 - add takeoff and average crew rate tests - region ' + browser.
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.USData1);
         break;
     }
@@ -54,7 +54,7 @@ describe('Spec02 - add takeoff and average crew rate tests - region ' + browser.
       it('Test01 ensure that total labor cost and project total are correct when a new takeoff item is added', async () => {
         await navigateToTicksheetPage();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '2', 55);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '201.99');
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '2,428.54');
       })
@@ -70,7 +70,7 @@ describe('Spec02 - add takeoff and average crew rate tests - region ' + browser.
       it('Test01 ensure that total labor cost and project total are correct when a new takeoff item is added', async () => {
         await navigateToTicksheetPage();
         await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '4.50');
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '227.78');
       })

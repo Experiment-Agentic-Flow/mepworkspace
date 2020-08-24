@@ -9,9 +9,6 @@ const secondaryNavigationPage = new SecondaryNavigationPage();
 const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
 export async function addCalculatedCrewRate(rowNumber: number, calculatedCrewRateData: any): Promise<void> {
-    await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
-    await browserWaitUntilVisibilityOf(closeoutDirectLaborCalculatedCrewRatePage.gridElement, 5000);
-    
     switch (browser.params.login.region) {
         case 'UK':
             await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(rowNumber,
@@ -24,4 +21,5 @@ export async function addCalculatedCrewRate(rowNumber: number, calculatedCrewRat
                 [calculatedCrewRateData.Quantity, calculatedCrewRateData.Cost, calculatedCrewRateData.Burden, calculatedCrewRateData.Fringe]);
             break;
     }
+    await browser.sleep(1000);
 }

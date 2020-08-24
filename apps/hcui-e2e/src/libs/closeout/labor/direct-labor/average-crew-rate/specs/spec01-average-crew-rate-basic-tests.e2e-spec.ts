@@ -39,7 +39,7 @@ describe('Spec01 - Average crew rate tests - region ' + browser.params.login.reg
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
         break;
     }
-    await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+    await secondaryNavigationPage.navigateToAverageCrewRatePage();
     done();
   })
 
