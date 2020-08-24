@@ -25,7 +25,7 @@
   #search-filter-panel {
     width: 240px;
     max-height: 100%;
-    margin-right: -1px; // Offsetting to prevent double border from filter and adjacent results component.
+    margin-right: -1px; // Prevent double border from filter and adjacent results component.
     z-index: 999 // Keep panel ontop so border will always be visible.
   }
   #search-results-panel {
