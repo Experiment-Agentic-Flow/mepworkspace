@@ -736,7 +736,9 @@
     "discardChanges": "[Êtes-vous sûr de vouloir rejeter les changements?]",
     "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton 'Nouveau contact'.",
     "backToContacts": "Retour aux Contacts",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "deleteContact": "Supprimer le Contact",
+    "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact?"
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence catalogue",

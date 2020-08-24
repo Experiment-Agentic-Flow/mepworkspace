@@ -1,3 +1,4 @@
+import { custom } from 'devextreme/ui/dialog';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -16,11 +17,15 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
   alive = true;
   isSubmitted = false;
 
+  translationContacts: any;
+
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
     private translocoService: TranslocoService,
-    private contactsFacade: ContactsFacade) { }
+    private contactsFacade: ContactsFacade) {
+      this.translationContacts = translocoService.translateObject('contacts');
+    }
 
   ngOnDestroy(): void {
     this.alive = false;
@@ -46,8 +51,30 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onDelete() {
-    console.log("Delete");
+  deleteContact() {
+    const result = custom({
+      title: this.translationContacts.deleteContact,
+      messageHtml: this.translationContacts.warningDelete,
+      buttons: [{
+        text: this.translocoService.translate('cancel'),
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: this.translationContacts.delete,
+        elementAttr: { class: 'modal-delete-button', id: 'okContactButton' },
+        onClick: (e) => {
+          return true;
+        }
+      }],
+      showTitle: true
+    }).show();
+
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        console.log("contact deleted");
+      }
+    });
   }
 
   onSubmit() {
