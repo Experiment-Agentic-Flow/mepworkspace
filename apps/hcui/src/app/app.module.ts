@@ -2,7 +2,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
-import { NxModule } from '@nrwl/angular';
+import { NxModule } from '@nrwl/nx';
 import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
@@ -83,7 +83,8 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface } from '@hcworkspace/takeoff';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
-import { ItemManagerModule } from '@hcworkspace/item-manager';
+import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
+import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
@@ -164,7 +165,8 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
-    ItemManagerModule.forRoot(itemManagerConfig),
+    HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
+    HcuiItemManagerFeatureModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),

@@ -102,7 +102,9 @@
       ],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
       "@hcworkspace/hcui/picklist/data-access": ["libs/hcui/picklist/data-access/src/index.ts"],
-      "@hcworkspace/hcui/picklist/feature": ["libs/hcui/picklist/feature/src/index.ts"]
+      "@hcworkspace/hcui/picklist/feature": ["libs/hcui/picklist/feature/src/index.ts"],
+      "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
+      "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -1,13 +1,13 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { readFirst } from '@nrwl/nx/testing';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
+import { NxModule } from '@nrwl/nx';
 
 import { LicenseFacade } from './license.facade';
 
@@ -398,5 +398,22 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
+    it('featureCountLength$ should return whether the current user has the TruEst_Dev_SetCountLength feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        }
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Dev_SetCountLength: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureCountLength$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
   });
 });

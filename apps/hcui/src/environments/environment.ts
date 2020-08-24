@@ -82,7 +82,7 @@ export const environment = {
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
-    contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+    contractManagementAppURI: "https://dev.mep-jasper.com",
+    contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
     itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
 };
