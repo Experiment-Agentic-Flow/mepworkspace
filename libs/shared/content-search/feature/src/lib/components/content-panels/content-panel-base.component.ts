@@ -1,9 +1,12 @@
-import { ViewChild, Directive } from '@angular/core';
+import { ViewChild, Component } from '@angular/core';
 import { ContentHostDirective } from '../../directives/content-host.directive';
 import { ContentPanelComponentKey } from './content-panel-component-keys';
 import { ComponentCreatorService } from '../../services/component-creator.service';
 
-@Directive()
+@Component({
+  selector: 'mep-content-panel-base',
+  template: '<div></div>'
+})
 export abstract class ContentPanelBase<T>  {
 
   @ViewChild(ContentHostDirective, { static: true }) contentHost: ContentHostDirective;
