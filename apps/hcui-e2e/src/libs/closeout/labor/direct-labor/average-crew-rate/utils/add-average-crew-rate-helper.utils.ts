@@ -7,9 +7,6 @@ const closeoutDirectLaborAverageCrewRatePage = new CloseoutDirectLaborAverageCre
 const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
 export async function addAverageCrewRate(rowNumber: number, data: any): Promise<void> {
-    await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
-    await browserWaitUntilVisibilityOf(closeoutDirectLaborAverageCrewRatePage.gridElement, 5000);
-
     switch (browser.params.login.region) {
         case 'UK':
             await closeoutDirectLaborAverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(rowNumber,

@@ -31,7 +31,7 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.UKData1);
         break;
       case 'US':
@@ -41,7 +41,7 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.USData1);
         break;
     }
@@ -56,7 +56,7 @@ describe('Spec04 - delete takeoff and average crew rate tests - region ' + brows
   it('Test01 ensure that total labor cost and project total are correct when labor value for a takeoff item is edited in summary ', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.deleteTakeoffItem(0);
-    await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+    await secondaryNavigationPage.navigateToAverageCrewRatePage();
     switch (browser.params.login.region) {
       case 'US':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '137.03');

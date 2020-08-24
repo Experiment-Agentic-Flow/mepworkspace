@@ -23,7 +23,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
   const systemsPage = new SystemsPage();
   const pricedItemsPage = new PricedItemsPage();
   const closeoutPage = new CloseoutPage();
-  const closeoutLaborPage = new CloseoutLaborPage();
+  const closeoutDireLaborPage = new CloseoutLaborPage();
   const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
   const closeoutDirectLaborCalculatedCrewRatePage = new CloseoutDirectLaborCalculatedCrewRatePage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -36,6 +36,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await navigateToSystemsPage();
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await addCalculatedCrewRate(1, calculatedCrewRateData.UKData1);
         await addCalculatedCrewRate(2, calculatedCrewRateData.UKData2);
         await addCalculatedCrewRate(3, calculatedCrewRateData.UKData3);
@@ -46,7 +47,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await addCalculatedCrewRate(1, calculatedCrewRateData.USData1);
         await addCalculatedCrewRate(2, calculatedCrewRateData.USData2);
         await addCalculatedCrewRate(3, calculatedCrewRateData.USData3);
@@ -65,7 +66,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
       it('Test01 ensure that total labor cost and project total are correct when a new takeoff item is added', async () => {
         await navigateToTicksheetPage();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '2', 55);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '865.43');
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '3,091.98');
       })
@@ -81,7 +82,9 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
       it('Test01 ensure that total labor cost and project total are correct when a new takeoff item is added', async () => {
         await navigateToTicksheetPage();
         await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
-        await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
+        await browser.sleep(1000);
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
+        await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '28.50');
         expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '251.78');
       })
