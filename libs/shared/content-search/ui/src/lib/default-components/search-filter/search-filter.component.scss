@@ -1,9 +1,11 @@
 #categoryFilters {
+  // box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
   width: 100%;
   overflow: auto;
+  border: 1px solid #ddd;
 }
 
 .category-filter {
@@ -19,8 +21,9 @@
 
 ::-webkit-scrollbar {
   width: 5px;
-  background-color: lightgrey;
+  background-color: #F2F2F2;
 }
+
 div::-webkit-scrollbar-thumb {
-  background: grey;
+  background: #D2D2D2;
 }
