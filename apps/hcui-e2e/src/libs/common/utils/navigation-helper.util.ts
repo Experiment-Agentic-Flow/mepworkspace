@@ -8,7 +8,8 @@ import { browserWaitUntilElementIsClickable } from "./browser-wait-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
 import { RegionPage } from "../../../../hceu/region-selection/pages/region.page";
 import { CustomersPage } from "../../../app/pages/customers.page";
-import { TermsOfServicePage } from "../../../app/pages/terms-of-service.page"
+import { TermsOfServicePage } from "../../../app/pages/terms-of-service.page";
+import { ContactsPage } from "../../contacts/pages/contactsPage";
 
 export async function navigateToEstimatesPage(): Promise<void> {
   const estimatesPage = new EstimatesPage();
@@ -93,4 +94,11 @@ export async function navigateToEULAPage(): Promise<void> {
 
   await browser.get(browser.baseUrl + '/eula');
   await browserWaitUntilElementIsClickable(termsOfServicePage.acceptButton, 1200000);
+}
+
+export async function navigateToContactsPage(): Promise<void> {
+  const contactsPage = new ContactsPage();
+  
+  await browser.get(browser.baseUrl + '/contacts');
+  await browserWaitUntilElementIsClickable(contactsPage.createNewButton, 1200000);
 }
