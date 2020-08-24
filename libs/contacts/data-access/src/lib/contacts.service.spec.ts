@@ -154,7 +154,7 @@ describe('ContactsService', () => {
   });
 
   describe("DeleteContact()", () => {
-    it("should return NoContent response", () => {
+    it("should return NoContent on received No Content server response", () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -174,7 +174,7 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it("should return NoFound response", () => {
+    it("should return Not Found error on not received Not Found server response", () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
