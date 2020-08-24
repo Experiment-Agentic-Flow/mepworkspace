@@ -11,25 +11,17 @@ export class FullscreenTakeoffGuard implements CanActivate, CanActivateChild {
   constructor(private licenseFacade: LicenseFacade) {}
 
   canActivate(): Observable<boolean> {
-    return this.licenseFacade.featureNewTakeoff$.pipe(
-      map(isFullscreenTakeoff => {
-        if (isFullscreenTakeoff) {
-          return true;
-        } else {
-          return false;
-        }
-      })
-    );
+    return this.isFullscreenTakeoff();
   }
 
   canActivateChild(): Observable<boolean> {
+    return this.isFullscreenTakeoff();
+  }
+
+  private isFullscreenTakeoff(): Observable<boolean> {
     return this.licenseFacade.featureNewTakeoff$.pipe(
       map(isFullscreenTakeoff => {
-        if (isFullscreenTakeoff) {
-          return true;
-        } else {
-          return false;
-        }
+        return isFullscreenTakeoff;
       })
     );
   }
