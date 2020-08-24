@@ -25,6 +25,12 @@ export const calculatedCrewRateData = {
         Fringe: '1.99',
         Total: '47.44',      // = cost + (cost*burden)/100 + fringe
     },
+    "USData4": {
+        Quantity: '2',
+        Cost: '301.99',
+        Burden: '1.555',
+        Fringe: '11.00',
+    },
     "USData":{
         AverageRatePerManHour: '67.48',     // ((quantity1 * total1) + (quantity2 * total2) + (quantity3 * total3))/(quantity1+quantity2+quantity3)
         TotalHours: '8.700',
@@ -46,6 +52,10 @@ export const calculatedCrewRateData = {
         Description: 'Apprentice',
         Quantity: '2',
         Cost: '45.00',
+    },
+    "UKData4": {
+        Quantity: '2',
+        Cost: '301.99',
     },
     "UKData": {
         AverageRatePerManHour: '63.33',     // ((quantity1 * cost1) + (quantity2 * cost2) + (quantity3 * cost3))/(quantity1+quantity2+quantity3)

@@ -11,18 +11,21 @@ import { CustomersPage } from "../../../app/pages/customers.page";
 import { TermsOfServicePage } from "../../../app/pages/terms-of-service.page"
 
 export async function navigateToEstimatesPage(): Promise<void> {
-  const estimatesPage = new EstimatesPage(); 
+  const estimatesPage = new EstimatesPage();
 
   await browser.get(browser.baseUrl + '/estimates');
   const until = browser.ExpectedConditions;
   await browser.wait(until.or(
     until.elementToBeClickable(estimatesPage.createYourFirstEstimateButton),
     until.elementToBeClickable(estimatesPage.createEstimateButton)
-), 120000)
+  ), 120000)
 }
 
 export async function navigateToCloseoutPage(): Promise<void> {
-  await browser.get(browser.baseUrl + '/closeout');
+  // const currentUrl = await browser.getCurrentUrl();
+  // if (currentUrl !== browser.baseUrl + '/closeout') {
+    await browser.get(browser.baseUrl + '/closeout');
+  //}
 }
 
 export async function navigateToSystemsPage(): Promise<void> {
@@ -40,7 +43,7 @@ export async function navigateToTakeoffPage(): Promise<void> {
   await browser.wait(until.or(
     until.elementToBeClickable(takeoffPage.setScaleButton),
     until.elementToBeClickable(takeoffPage.startTakeoffButton)
-), 120000)
+  ), 120000)
 }
 
 export async function navigateToTicksheetPage(): Promise<void> {

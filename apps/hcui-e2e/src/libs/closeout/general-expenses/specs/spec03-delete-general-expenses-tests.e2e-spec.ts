@@ -7,11 +7,14 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { navigateToCloseoutPage, navigateToSummaryPage } from "../../../common/utils/navigation-helper.util";
 import { generalExpensesData } from "../test-data/general-expenses-grid-data";
 import { CloseoutGeneralExpensesPage, GEGridColumns } from "../pages/closeout-general-expenses.page";
+import { addGeneralExpenses } from "../utils/add-general-expenses-helper.util";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec03 - delete general expenses tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('DeleteGeneralExpensesTests');
   const closeoutPage = new CloseoutPage();
   const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
   let projectTotal = '';
 
   beforeAll(async (done) => {
@@ -19,50 +22,19 @@ describe('Spec03 - delete general expenses tests - region ' + browser.params.log
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToCloseoutPage();
-        await closeoutPage.clickGeneralExpensesTab();
+        await secondaryNavigationPage.navigateToCloseoutGeneralExpensesPage();
         projectTotal = await closeoutGeneralExpensesPage.getProjectTotal();
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData3.Description,
-          generalExpensesData.UKData3.Quantity,
-          generalExpensesData.UKData3.Cost,
-          generalExpensesData.UKData3.Markup);
-        await browser.sleep(1000);
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData4.Description,
-          generalExpensesData.UKData4.Quantity,
-          generalExpensesData.UKData4.Cost,
-          generalExpensesData.UKData4.Markup);
-
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData5.Description,
-          generalExpensesData.UKData5.Quantity,
-          generalExpensesData.UKData5.Cost,
-          generalExpensesData.UKData5.Markup);
+        await addGeneralExpenses(generalExpensesData.UKData3);
+        await addGeneralExpenses(generalExpensesData.UKData4);
+        await addGeneralExpenses(generalExpensesData.UKData5);
         break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-        await navigateToCloseoutPage();
-        await closeoutPage.clickGeneralExpensesTab();
+        await secondaryNavigationPage.navigateToCloseoutGeneralExpensesPage();
         projectTotal = await closeoutGeneralExpensesPage.getProjectTotal();
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData3.Description,
-          generalExpensesData.USData3.Quantity,
-          generalExpensesData.USData3.Cost,
-          generalExpensesData.USData3.Tax,
-          generalExpensesData.USData3.Overhead,
-          generalExpensesData.USData3.Markup);
-        await browser.sleep(1000);
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData4.Description,
-          generalExpensesData.USData4.Quantity,
-          generalExpensesData.USData4.Cost,
-          generalExpensesData.USData4.Tax,
-          generalExpensesData.USData4.Overhead,
-          generalExpensesData.USData4.Markup);
-        await browser.sleep(1000);
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData5.Description,
-          generalExpensesData.USData5.Quantity,
-          generalExpensesData.USData5.Cost,
-          generalExpensesData.USData5.Tax,
-          generalExpensesData.USData5.Overhead,
-          generalExpensesData.USData5.Markup);
-        await browser.sleep(1000);
+        await addGeneralExpenses(generalExpensesData.USData3);
+        await addGeneralExpenses(generalExpensesData.USData4);
+        await addGeneralExpenses(generalExpensesData.USData5);
         break;
     }
     done();
@@ -131,8 +103,7 @@ describe('Spec03 - delete general expenses tests - region ' + browser.params.log
 
   it('Test05 ensure that new grid with deleted items is saved ', async () => {
     await navigateToSummaryPage();
-    await navigateToCloseoutPage();
-    await closeoutPage.clickGeneralExpensesTab();
+    await secondaryNavigationPage.navigateToCloseoutGeneralExpensesPage();
     expect(await closeoutGeneralExpensesPage.grid.getNumberOfAllDataRows()).toEqual(2);
   })
 })

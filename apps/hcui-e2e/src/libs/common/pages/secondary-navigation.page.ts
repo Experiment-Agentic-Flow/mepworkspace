@@ -73,12 +73,43 @@ export class SecondaryNavigationPage {
         return await this.navigationLinkTexts.getText();
     }
 
+
     async navigateToCloseoutDirectLaborPage(): Promise<void> {
-        const closeoutPage = new CloseoutPage(); 
         const closeoutLaborPage = new CloseoutLaborPage();
         
         await navigateToCloseoutPage();
-        await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
+        await browser.sleep(1000);
+    }
+
+    async navigateToCloseoutIndirectLaborPage(): Promise<void> {
+        const closeoutLaborPage = new CloseoutLaborPage();
+        
+        await navigateToCloseoutPage();
+        await closeoutLaborPage.startOrReviewIndirectLabor();
+    }
+
+    async navigateToCloseoutGeneralExpensesPage(): Promise<void> {
+        const closeoutPage = new CloseoutPage(); 
+        
+        await navigateToCloseoutPage();
+        await closeoutPage.clickGeneralExpensesTab();
+        await browser.sleep(1500);
+    }
+
+    async navigateToCloseoutRentalEquipmentPage(): Promise<void> {
+        const closeoutPage = new CloseoutPage(); 
+        
+        await navigateToCloseoutPage();
+        await closeoutPage.clickRentalEquipmentTab();
+        await browser.sleep(1000);
+    }
+
+    async navigateToCloseoutSubContractorsPage(): Promise<void> {
+        const closeoutPage = new CloseoutPage(); 
+        
+        await navigateToCloseoutPage();
+        await closeoutPage.clickSubContractorsTab();
+        await browser.sleep(1000);
     }
 }
