@@ -2,7 +2,7 @@ import { element, by, browser, ElementFinder } from "protractor";
 
 export enum RateTables {
     AverageCrewRateTable = 'Average crew rate',
-    CalculatedCrewRateTable = 'Calculated crew rate'
+    CalculatedCrewRateTable = 'Calculated crew rate',
 }
 
 export class CloseoutDirectLaborPage {
