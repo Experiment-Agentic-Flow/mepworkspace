@@ -8,6 +8,8 @@ import { browser } from "protractor";
 import { CloseoutRentalEquipmentPage, RentalEquipmentGridColumns, RentalEquipmentUKGridColumns, RentalEquipmentUSGridColumns } from "../pages/closeout-rental-equipment.page";
 import { rentalEquipmentData } from "../test-data/rental-rquipment-grid-data";
 import { CloseoutFinalPricingPage } from "../../final-pricing/pages/final-pricing.page";
+import { protractor } from "protractor/built/ptor";
+import { addRentalEquipment } from "../utils/add-rental-equipment-helper.util";
 
 describe('Spec04 - Rental Equipments Final Pricing Tests - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('RentalEquipmentFinalPricingTests');
@@ -23,25 +25,13 @@ describe('Spec04 - Rental Equipments Final Pricing Tests - region ' + browser.pa
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await navigateToCloseoutPage();
                 await closeoutPage.clickRentalEquipmentTab();
-                await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.UKData3.Description,
-                    rentalEquipmentData.UKData3.Quantity,
-                    rentalEquipmentData.UKData3.Duration,
-                    rentalEquipmentData.UKData3.RateType,
-                    rentalEquipmentData.UKData3.Rate,
-                    rentalEquipmentData.UKData3.Markup);
+                await addRentalEquipment(rentalEquipmentData.UKData3);
                 break;
             case 'US':
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
                 await navigateToCloseoutPage();
                 await closeoutPage.clickRentalEquipmentTab();
-                await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.USData3.Description,
-                    rentalEquipmentData.USData3.Quantity,
-                    rentalEquipmentData.USData3.Duration,
-                    rentalEquipmentData.USData3.RateType,
-                    rentalEquipmentData.USData3.Rate,
-                    rentalEquipmentData.USData3.Tax,
-                    rentalEquipmentData.USData3.Overhead,
-                    rentalEquipmentData.USData3.Markup);
+                await addRentalEquipment(rentalEquipmentData.USData3);
                 break;
         }
         totalEquipmentCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
@@ -104,22 +94,10 @@ describe('Spec04 - Rental Equipments Final Pricing Tests - region ' + browser.pa
         await closeoutPage.clickRentalEquipmentTab();
         switch (browser.params.login.region) {
             case 'UK':
-                await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.UKData4.Description,
-                    rentalEquipmentData.UKData4.Quantity,
-                    rentalEquipmentData.UKData4.Duration,
-                    rentalEquipmentData.UKData4.RateType,
-                    rentalEquipmentData.UKData4.Rate,
-                    rentalEquipmentData.UKData4.Markup);
+                await addRentalEquipment(rentalEquipmentData.UKData4);
                 break;
             case 'US':
-                await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.USData4.Description,
-                    rentalEquipmentData.USData4.Quantity,
-                    rentalEquipmentData.USData4.Duration,
-                    rentalEquipmentData.USData4.RateType,
-                    rentalEquipmentData.USData4.Rate,
-                    rentalEquipmentData.USData4.Tax,
-                    rentalEquipmentData.USData4.Overhead,
-                    rentalEquipmentData.USData4.Markup);
+                await addRentalEquipment(rentalEquipmentData.USData4);
                 break;
         }
         totalEquipmentCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
@@ -140,8 +118,7 @@ describe('Spec04 - Rental Equipments Final Pricing Tests - region ' + browser.pa
         await closeoutPage.clickRentalEquipmentTab();
         switch (browser.params.login.region) {
             case 'UK':
-                await closeoutRentalEquipmentPage.grid.enterNewValueInGridCell(3, RentalEquipmentUKGridColumns.Markup, '25.00');
-                await closeoutRentalEquipmentPage.grid.acceptNewGridValueUsingEnterKey(3, RentalEquipmentUKGridColumns.Markup);
+                await closeoutRentalEquipmentPage.grid.enterNewValueInGridCell(3, RentalEquipmentUKGridColumns.Markup, '25.00', protractor.Key.ENTER);
                 totalEquipmentCost = await closeoutRentalEquipmentPage.getTotalEquipmentCost();
                 await closeoutPage.clickFinalPricingTab();
                 expect(await closeoutFinalPricingPage.getRentalEquipmentSubTotal()).toEqual(totalEquipmentCost);

@@ -1,17 +1,20 @@
 import { browser } from "protractor";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { CloseoutPage } from "../../pages/closeout.page";
 import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
 import { CloseoutGeneralExpensesPage, GEGridColumns } from "../pages/closeout-general-expenses.page";
 import { generalExpensesData } from "../test-data/general-expenses-grid-data";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
+import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
+import { CloseoutPage } from "../../pages/closeout.page";
+import { addGeneralExpenses } from "../utils/add-general-expenses-helper.util";
 
-describe('Spec01 - add general expenses tests - region '+browser.params.login.region, () => {
+describe('Spec01 - add general expenses tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('AddGeneralExpensesTests');
-  const closeoutPage = new CloseoutPage();
   const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
+  const closeoutPage = new CloseoutPage();
   let projectTotal;
 
   beforeAll(async (done) => {
@@ -24,9 +27,7 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         break;
     }
-    await navigateToCloseoutPage();
-    await closeoutPage.clickGeneralExpensesTab();
-    await browser.sleep(1000);
+    await secondaryNavigationPage.navigateToCloseoutGeneralExpensesPage();
     projectTotal = await closeoutGeneralExpensesPage.getProjectTotal();
     done();
   })
@@ -47,10 +48,7 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
   it('Test03 ensure that new row added is saved correctly and subtotal and total are correct', async () => {
     switch (browser.params.login.region) {
       case 'UK':
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData3.Description,
-          generalExpensesData.UKData3.Quantity,
-          generalExpensesData.UKData3.Cost,
-          generalExpensesData.UKData3.Markup);
+        await addGeneralExpenses(generalExpensesData.UKData3);
         expect(await closeoutGeneralExpensesPage.grid.getAllCellValuesForRow(3)).toEqual([
           generalExpensesData.UKData3.Description,
           generalExpensesData.UKData3.Quantity,
@@ -60,13 +58,7 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
           generalExpensesData.UKData3.Total]);
         break;
       case 'US':
-        await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData3.Description,
-          generalExpensesData.USData3.Quantity,
-          generalExpensesData.USData3.Cost,
-          generalExpensesData.USData3.Tax,
-          generalExpensesData.USData3.Overhead,
-          generalExpensesData.USData3.Markup);
-        await browser.sleep(1000);
+        await addGeneralExpenses(generalExpensesData.USData3);
         expect(await closeoutGeneralExpensesPage.grid.getAllCellValuesForRow(3)).toEqual([
           generalExpensesData.USData3.Description,
           generalExpensesData.USData3.Quantity,
@@ -92,5 +84,5 @@ describe('Spec01 - add general expenses tests - region '+browser.params.login.re
     const totalCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
     expect(await closeoutGeneralExpensesPage.getProjectTotal()).toEqual(browser.params.login.currency + await closeoutGeneralExpensesPage.calculateProjectTotal(totalCost, projectTotal));
   });
-  
+
 })

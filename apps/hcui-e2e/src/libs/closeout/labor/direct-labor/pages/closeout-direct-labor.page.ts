@@ -34,11 +34,19 @@ export class CloseoutDirectLaborPage {
     }
 
     async selectTable(rateTable: RateTables): Promise<void> {
-        const selectedTable = await this.rateTableInputBox.getText();
-        if (selectedTable !== rateTable) {
             await this.clickRateTableDropDownBox();
-            await this.getRateTableDropDownOption(rateTable).click();
-        }
+            const rateTableOptionDisplayed = await this.isRateTableOptionDisplayed(rateTable);
+            if(rateTableOptionDisplayed === true){
+                await this.getRateTableDropDownOption(rateTable).click();
+            }
+    }
+
+    async isRateTableOptionDisplayed(rateTable: RateTables): Promise<boolean> {
+        return await this.getRateTableDropDownOption(rateTable).isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
     }
 
     async getProjectTotal(): Promise<string> {
