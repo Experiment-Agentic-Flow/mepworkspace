@@ -44,24 +44,30 @@
             <input class="contact-form-input form-control" name="company" formControlName="company" />
           </div>
 
-          <div id="contactFormButtons" class="d-flex justify-content-end">
-            <button
-              class="btn btn-secondary  contact-form-button"
-              type="button"
-              id="cancelContactButton"
-              (click)="onCancel()"
-            >
-              {{ t('cancel') }}
-            </button>
-            <button
-              class="btn btn-primary contact-form-button"
-              type="submit"
-              id="okContactButton"
-              [disabled]="!contactForm.valid"
-            >
-              {{ t('create') }}
-            </button>
+          <div class="flex">
+            <div id="contactFormTextDanger" class="left">
+              <a class="text-danger contact-form-text-danger" (click)="onDelete()"> {{t('delete')}} </a>
+            </div>
+            <div class="right">
+              <button
+                class="btn btn-secondary contact-form-button"
+                type="button"
+                id="cancelContactButton"
+                (click)="onCancel()"
+              >
+                {{ t('cancel') }}
+              </button>
+              <button
+                class="btn btn-primary contact-form-button"
+                type="submit"
+                id="okContactButton"
+                [disabled]="!contactForm.valid"
+              >
+                {{ t('create') }}
+              </button>
+            </div>
           </div>
+
         </form>
       </div>
     </div>

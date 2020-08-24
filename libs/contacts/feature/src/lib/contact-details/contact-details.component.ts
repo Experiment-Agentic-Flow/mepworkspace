@@ -46,6 +46,10 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
+  onDelete() {
+    console.log("Delete");
+  }
+
   onSubmit() {
     this.isSubmitted = true;
 
