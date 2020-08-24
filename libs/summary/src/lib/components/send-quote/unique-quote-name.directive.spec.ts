@@ -1,4 +1,4 @@
- 
+
 import { VendorQuoteViewModel, VendorQuoteView } from './../../models/priced-item.model';
 import { PricedItem } from './../../../../../summary/src/lib/models/priced-item.model';
 import { of, BehaviorSubject } from 'rxjs';
@@ -31,7 +31,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
 
     it('should pass validation if the current quote name does not already exist', () => {
     const mockStateService = <any>{ };
-      
+
     const takeoffSummaryView = new TakeoffSummaryModel();
     takeoffSummaryView.id = '123';
 
@@ -46,7 +46,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
      mockStateService.summary$ = of(takeoffSummaryView);
 
       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
-  
+
       const emits = [];
       subject.validate(<any>{subject: 'Vendor Quote'}).subscribe(x => emits.push(x));
 
@@ -69,7 +69,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       mockStateService.summary$ = of(takeoffSummaryView);
 
       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
-      
+
       const emits = [];
       subject.validate(<any>{subject: 'test'}).subscribe(x => emits.push(x));
 
@@ -108,7 +108,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       takeoffSummaryView.pricedItems = piArray;
       const source = new BehaviorSubject(takeoffSummaryView);
       const mockStateService = <any>{ };
-      mockStateService.summary$ = source.asObservable(); 
+      mockStateService.summary$ = source.asObservable();
 
       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()

@@ -36,3 +36,14 @@ export interface VendorQuoteView
 {
     subject: string;
 }
+
+export class VendorQuoteViewModel implements VendorQuoteView {
+
+  constructor() {
+
+ }
+
+
+  subject: string = null;
+
+}
