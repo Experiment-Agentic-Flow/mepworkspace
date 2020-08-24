@@ -47,7 +47,7 @@
       </div>
 
 
-      <div *featureToggle="'!TruEst_Schedule_Items'" >
+      <div *featureToggleWhenDisabled="'TruEst_Schedule_Items'" >
         <dxi-item #checkboxGroup itemType="group" caption = "{{ t('whatToCopy')}}">
           <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
             [editorOptions]="{ text: t('systems') }">
