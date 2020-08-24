@@ -1,0 +1,73 @@
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Router } from '@angular/router';
+import { Contact } from '@hcworkspace/contacts/data-access';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+@Component({
+  selector: 'mep-contact-select',
+  templateUrl: './contact-select.component.html',
+  styleUrls: ['./contact-select.component.scss']
+})
+export class ContactSelectComponent implements OnInit {
+  @Input() contacts$: Observable<Contact[]>;
+  @Output() contactsChanged = new EventEmitter<Contact[]>();
+
+  constructor(private router: Router) {}
+
+  ngOnInit() {
+    this.contacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+  }
+
+  getContactFormattedName(contact: Contact) {
+    const fullName = [contact.firstName, contact.lastName].join(' ');
+    const formattedName = contact.company ? `${fullName} (${contact.company})` : fullName;
+
+    return formattedName;
+  }
+
+  compareContacts(one: Contact, second: Contact) {
+    if (one.firstName < second.firstName) {
+      return -1;
+    }
+
+    if (one.firstName > second.firstName) {
+      return 1;
+    }
+
+    if (one.lastName < second.lastName) {
+      return -1;
+    }
+
+    if (one.lastName > second.lastName) {
+      return 1;
+    }
+
+    if (one.company < second.company) {
+      return -1;
+    }
+
+    if (one.company > second.company) {
+      return 1;
+    }
+
+    return 0;
+  }
+
+  redirectToCreateNewContactPage() {
+    this.router.navigate(['/contacts/details']);
+  }
+
+  searchContactFn(term: string, item: any) {
+    term = term.toLocaleLowerCase();
+    const fullName = [item.firstName, item.lastName].join(' ').toLocaleLowerCase();
+    const company = item.company.toLocaleLowerCase();
+    const email = item.email.toLocaleLowerCase();
+
+    return fullName.indexOf(term) > -1 || company.indexOf(term) > -1 || email.indexOf(term) > -1;
+  }
+
+  onSelectionChanged(event) {
+    this.contactsChanged.emit(event);
+  }
+}
