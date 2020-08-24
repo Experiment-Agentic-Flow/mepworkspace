@@ -3,6 +3,7 @@ export class CompanySettings {
   industry: Industry;
   tenant: string;
   regionSettings: RegionalSettings;
+  isEditMode: boolean = false;
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
@@ -12,7 +13,7 @@ export type IndustryRecord = Record<Industry, string>;
 
 export class RegionalSettings {}
 
-export class UKSettings extends RegionalSettings {
+export class EUSettings extends RegionalSettings {
   luckinsIdentifier: string;
   contractManagementEnabled: boolean;
 }
@@ -20,11 +21,6 @@ export class UKSettings extends RegionalSettings {
 export class USSettings extends RegionalSettings {}
 
 export class CASettings extends RegionalSettings {}
-
-export class CHSettings extends RegionalSettings {
-  luckinsIdentifier: string;
-  contractManagementEnabled: boolean;
-}
 
 export class UserData {
   id: string;

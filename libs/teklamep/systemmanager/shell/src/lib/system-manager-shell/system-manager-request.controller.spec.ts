@@ -30,8 +30,18 @@ describe('SystemManagerRequestController', () => {
   it('getSystemProperties test', () => {
     const getSystemPropertiesSpy = spyOn((controller as any).messageHandler, 'sendRequest');
 
-    const systemPropertiesJson = controller.getSystemProperties();
+    controller.getSystemProperties();
 
     expect(getSystemPropertiesSpy).toHaveBeenCalledTimes(1);
+    expect(getSystemPropertiesSpy).toHaveBeenCalledWith('getSystemProperties');
+  });
+
+  it('getSelectedDicipline test', () => {
+    const getSelectedDiciplineSpy = spyOn((controller as any).messageHandler, 'sendRequest');
+
+    controller.getSelectedDicipline();
+
+    expect(getSelectedDiciplineSpy).toHaveBeenCalledTimes(1);
+    expect(getSelectedDiciplineSpy).toHaveBeenCalledWith('getSelectedDiscipline');
   });
 });

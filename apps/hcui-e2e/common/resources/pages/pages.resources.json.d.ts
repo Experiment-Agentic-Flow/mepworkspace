@@ -1,5 +1,7 @@
 interface Pages {
   Closeout: string;
+  CompanySettings: string;
+  Customers: string;
   Estimates: string;
   EstimateSetup: string;
   ItemManager: string;

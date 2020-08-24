@@ -1,5 +1,5 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
-import { createNewEstimate, deleteEstimate ,openDuplicateEstimate,duplicateEstimate} from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate ,duplicateEstimate} from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { addSystemAndNavigateToTakeOff, addItemsToPicklist, addLuckinsItemToTakeoff, openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
@@ -8,6 +8,7 @@ import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { commonTakeoffTestData } from "../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
+import { DeselectOptions } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 
 describe('Duplicate Estimate Tests', () => {
   const estimateName = generateUniqueName('duplicate estimate takeoff e2e');
@@ -27,8 +28,7 @@ describe('Duplicate Estimate Tests', () => {
     done();
   });
   it('Test01 Verify items added to takeoff available in duplicate estimate', async () => {
-    await openDuplicateEstimate(estimateName);
-    await duplicateEstimate(duplicateEstimateName);
+    await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.None]);
     await drawingsPage.clickSelectSystemButton();
     await systemsPage.clickBeginTakeoffButton();
     await takeoffPage.hasPageLoaded();

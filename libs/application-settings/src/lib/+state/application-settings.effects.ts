@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
+import { ApplicationSettingsFacade } from './application-settings.facade';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { Observable, throwError } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { Region, CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, mergeMap, tap } from 'rxjs/operators';
+import { switchMap, map, catchError, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -37,8 +40,8 @@ export class ApplicationSettingsEffects {
           if (!settings.region) {
             settings.region = '' as Region;
             return [new CompanySettingsLoaded(settings)];
-          } 
-          return [new CompanySettingsLoaded(settings), new ReadyForGainsightCall()];          
+          }
+          return [new CompanySettingsLoaded(settings), new ReadyForGainsightCall()];
         })
       );
     },
@@ -54,6 +57,11 @@ export class ApplicationSettingsEffects {
       return this.companySettingsService
         .addCompanySettings(action.payload)
         .pipe(
+          tap(_ => {
+            if(action.payload.isEditMode) {
+              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'))
+            }
+          }),
           mergeMap((companySettings: CompanySettings) => [
             new CompanySettingsLoaded(companySettings),
             new CompanySettingsLoadedSuccess(companySettings),
@@ -63,6 +71,9 @@ export class ApplicationSettingsEffects {
     },
     onError: (action: AddCompanySettings, error) => {
       console.error('Error', error);
+      if (action.payload.isEditMode) {
+        this.toastService.error(this.translocoService.translate('region.industryResetError'));
+      }
       return new ApplicationSettingsError(error);
     }
   });
@@ -70,14 +81,17 @@ export class ApplicationSettingsEffects {
   @Effect()
   buildCompanySettings$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.BuildCompanySettings),
-    switchMap((action: BuildCompanySettings) =>
-      this.regionalSettingsService.buildSettings(action.payload.region).pipe(
+    withLatestFrom(this.applicationSettingsFacade.regionSettings$),
+    switchMap(([action, regionSettings]) => {
+      const a: BuildCompanySettings = <BuildCompanySettings> action;
+      return this.regionalSettingsService.buildSettings(a.payload.region, regionSettings).pipe(
         map(settings => {
-          action.payload.regionSettings = settings;
-          return new AddCompanySettings(action.payload);
+          a.payload.regionSettings = settings;
+          return new AddCompanySettings(a.payload);
         }),
         catchError(error => this.handleError('Building the Company settings', error))
       )
+      }
     )
   );
 
@@ -136,6 +150,9 @@ export class ApplicationSettingsEffects {
     private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
-    private router: Router
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private router: Router,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
   ) {}
 }

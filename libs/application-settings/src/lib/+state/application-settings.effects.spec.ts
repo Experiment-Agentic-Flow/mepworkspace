@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of, throwError } from 'rxjs';
 
@@ -19,7 +22,7 @@ import {
   ReadyForGainsightCall
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, UKSettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, EUSettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -49,6 +52,15 @@ describe('ApplicationSettings Effects', () => {
     buildSettings(): any {}
   };
 
+  const toastServiceStub: ToastService = <any> {
+    error(): any {},
+    success(): any {}
+  };
+
+  const transLocoServiceStub: TranslocoService = <any> {
+    translate(): any {}
+  };
+
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any {}
   };
@@ -57,15 +69,25 @@ describe('ApplicationSettings Effects', () => {
     navigate() {}
   };
 
+  const appSettingsFacadeStub = {
+    regionSettings$: of({
+      luckinsIdentifier: '1222222222222',
+      contractManagementEnabled: true
+    })
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ApplicationSettingsEffects,
         DataPersistence,
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: TranslocoService, useFactory: () => transLocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$)
@@ -124,7 +146,7 @@ describe('ApplicationSettings Effects', () => {
 
   describe('saveCompanySettings$', () => {
     it('should return CompanySettingsLoaded, CompanySettingsLoadedSuccess and ReadyForGainsightCall actions', () => {
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
@@ -132,7 +154,8 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: ukSettings
+        regionSettings: euSettings,
+        isEditMode: false
       };
 
       actions$ = of(new AddCompanySettings(settings));
@@ -151,6 +174,32 @@ describe('ApplicationSettings Effects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should call toast service when Industry is updated successfully', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      };
+      const settings: CompanySettings = {
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: true
+      };
+
+      actions$ = of(new AddCompanySettings(settings));
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
+
+      const toastService = TestBed.get(ToastService);
+      const toastServiceSpy = spyOn(toastService, 'success');
+
+      const resultActions = [];
+      subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
+
+      expect(toastServiceSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should emit a ApplicationSettingsError when an error happens', () => {
       actions$ = hot('a', { a: new AddCompanySettings(<any>{}) });
 
@@ -163,7 +212,7 @@ describe('ApplicationSettings Effects', () => {
 
   describe('buildCompanySettings$', () => {
     it('should return a AddCompanySettings action with a CompanySettings payload', () => {
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
@@ -171,7 +220,8 @@ describe('ApplicationSettings Effects', () => {
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
-        regionSettings: ukSettings
+        regionSettings: euSettings,
+        isEditMode: false
       };
 
       const regionalSettingsService = TestBed.get(RegionalSettingsService);

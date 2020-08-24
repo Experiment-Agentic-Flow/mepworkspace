@@ -1,5 +1,5 @@
 {
-  "npmScope": "mep",
+  "npmScope": "hcworkspace",
   "implicitDependencies": {
     "angular.json": "*",
     "package.json": "*",
@@ -82,9 +82,6 @@
     },
     "estimate-models": {
       "tags": ["scope:shared", "type:data-access"]
-    },
-    "item-manager": {
-      "tags": []
     },
     "symbol-points": {
       "tags": []
@@ -239,6 +236,9 @@
     "hcui-estimate-takeoff-ui": {
       "tags": ["scope:hcui", "type:ui"]
     },
+    "shared-content-providers-topaz-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
     "teklamep-systemmanager-util": {
       "tags": []
     },
@@ -246,6 +246,12 @@
       "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-picklist-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-item-manager-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-item-manager-feature": {
       "tags": ["scope:hcui", "type:feature"]
     }
   }

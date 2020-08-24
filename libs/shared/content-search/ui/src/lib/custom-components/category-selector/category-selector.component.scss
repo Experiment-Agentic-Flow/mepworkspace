@@ -1,0 +1,46 @@
+@import '../../../../../../../../trimbleStyles/colors.scss';
+
+#category-search-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+
+  .category-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: $col_trimble_gray;
+    font-family: inherit;
+  }
+
+  .category-toggle-arrow {
+    font-size: 24px;
+    margin-left: 10px;
+    margin-right: -5px; // offset icon padding to allow for alignment to edge of the container.
+  }
+}
+
+.category-children {
+  font-size: 14px;
+  padding-left: 10px;
+}
+
+.category-child {
+  margin: 6px 0px 6px 0px;
+  cursor: pointer;
+}
+
+.category-child:last-child {
+  margin-bottom: 0px;
+}

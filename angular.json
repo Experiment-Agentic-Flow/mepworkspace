@@ -18,7 +18,7 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/hcui",
-            "index": "apps/hcui/src/index.html",
+            "index": "apps/hcui/src/index/index.default.html",
             "main": "apps/hcui/src/main.ts",
             "polyfills": "apps/hcui/src/polyfills.ts",
             "tsConfig": "apps/hcui/tsconfig.app.json",
@@ -36,7 +36,7 @@
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
-              "canvaslib/mep.canvas.js",
+              "canvaslib/dist/mep.canvas.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "stylePreprocessorOptions": {
@@ -51,6 +51,10 @@
                   "with": "apps/hcui/src/environments/environment.dev.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -68,6 +72,10 @@
                   "with": "apps/hcui/src/environments/environment.stg.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/stg/index.stg.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -81,14 +89,14 @@
             "prod": {
               "fileReplacements": [
                 {
-                  "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.prod.html"
-                },
-                {
                   "replace": "apps/hcui/src/environments/environment.ts",
                   "with": "apps/hcui/src/environments/environment.prod.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/prod/index.prod.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -102,14 +110,14 @@
             "prod-eu": {
               "fileReplacements": [
                 {
-                  "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.prod-eu.html"
-                },
-                {
                   "replace": "apps/hcui/src/environments/environment.ts",
                   "with": "apps/hcui/src/environments/environment.prod-eu.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/prod-eu/index.prod-eu.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -144,6 +152,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-beethoven.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -161,6 +173,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-phoenix.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -178,6 +194,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-quantum.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -195,6 +215,10 @@
                   "with": "apps/hcui/src/environments/environment.qa-willow.ts"
                 }
               ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -925,30 +949,6 @@
         }
       }
     },
-    "item-manager": {
-      "projectType": "library",
-      "root": "libs/item-manager",
-      "sourceRoot": "libs/item-manager/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/item-manager/tsconfig.lib.json", "libs/item-manager/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/item-manager/**"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/item-manager/src/test.ts",
-            "tsConfig": "libs/item-manager/tsconfig.spec.json",
-            "karmaConfig": "libs/item-manager/karma.conf.js"
-          }
-        }
-      },
-      "schematics": {}
-    },
     "estimate-models": {
       "projectType": "library",
       "root": "libs/data-models/estimate-models",
@@ -1038,7 +1038,7 @@
             "aot": false,
             "assets": ["apps/livecountcustomelements/src/assets"],
             "styles": ["apps/livecountcustomelements/src/styles.scss"],
-            "scripts": ["canvaslib/mep.canvas.js"]
+            "scripts": ["canvaslib/dist/mep.canvas.js"]
           },
           "configurations": {
             "dev": {
@@ -2011,29 +2011,19 @@
               "apps/productselector/src/assets",
               "apps/productselector/src/index",
               {
-                "glob": "Full_structural.trb",
-                "input": "../",
-                "output": "/"
-              },
-              {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer/images/",
+                "input": "webgl-viewer/images/",
                 "output": "/images/"
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer/fonts/",
+                "input": "webgl-viewer/fonts/",
                 "output": "/fonts/"
               },
               {
                 "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer-plugin-trimbim/dist/workers/",
+                "input": "webgl-viewer-plugin-trimbim/dist/workers/",
                 "output": "/dist/workers/"
-              },
-              {
-                "glob": "**/*",
-                "input": "node_modules/@technology/webgl-viewer-plugin-potree/dist/build/",
-                "output": "/dist/build/"
               }
             ],
             "styles": [
@@ -2045,7 +2035,7 @@
             ],
             "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
             "stylePreprocessorOptions": {
-              "includePaths": ["apps/elementselector/src/styles"]
+              "includePaths": ["apps/productselector/src/styles"]
             }
           },
           "configurations": {
@@ -2069,8 +2059,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2094,8 +2084,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2119,8 +2109,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2144,8 +2134,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2169,8 +2159,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             },
@@ -2194,8 +2184,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "6mb"
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
                 }
               ]
             }
@@ -3373,7 +3363,7 @@
       "projectType": "library",
       "root": "libs/hcui/estimate-takeoff/data-access",
       "sourceRoot": "libs/hcui/estimate-takeoff/data-access/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -3404,7 +3394,7 @@
       "projectType": "library",
       "root": "libs/hcui/estimate-takeoff/feature",
       "sourceRoot": "libs/hcui/estimate-takeoff/feature/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -3435,7 +3425,7 @@
       "projectType": "library",
       "root": "libs/hcui/estimate-takeoff/ui",
       "sourceRoot": "libs/hcui/estimate-takeoff/ui/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -3453,6 +3443,37 @@
             "main": "libs/hcui/estimate-takeoff/ui/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/ui/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-takeoff/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "shared-content-providers-topaz-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/topaz/data-access",
+      "sourceRoot": "libs/shared/content-providers/topaz/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/topaz/data-access/tsconfig.lib.json",
+              "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/topaz/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/topaz/data-access/karma.conf.js"
           }
         }
       },
@@ -3585,6 +3606,60 @@
           "styleext": "scss"
         }
       }
+    },
+    "hcui-item-manager-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/item-manager/data-access",
+      "sourceRoot": "libs/hcui/item-manager/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/item-manager/data-access/tsconfig.lib.json",
+              "libs/hcui/item-manager/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/item-manager/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/item-manager/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/item-manager/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/item-manager/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
+    },
+    "hcui-item-manager-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/item-manager/feature",
+      "sourceRoot": "libs/hcui/item-manager/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/item-manager/feature/tsconfig.lib.json",
+              "libs/hcui/item-manager/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/item-manager/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/item-manager/feature/src/test.ts",
+            "tsConfig": "libs/hcui/item-manager/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/item-manager/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {
@@ -3592,7 +3667,8 @@
       "typescriptMismatch": false,
       "versionMismatch": false
     },
-    "defaultCollection": "@nrwl/schematics"
+    "defaultCollection": "@nrwl/schematics",
+    "analytics": false
   },
   "defaultProject": "hcui",
   "schematics": {

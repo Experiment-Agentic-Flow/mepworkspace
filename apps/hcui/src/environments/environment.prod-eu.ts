@@ -9,6 +9,8 @@ export const environment = {
   clientIdQ: '&client_id=',
   consumerKey: 'usiJoNbIc8_CnT7S98KyIvd5Fska',
   productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
+  aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
+  
   logoutUrl:
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',
 
@@ -41,6 +43,7 @@ export const environment = {
   itemManagerURI: 'https://euservices.trimbleplatform.com/inventories/folder',
 
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
+  luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
   applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",
@@ -50,6 +53,8 @@ export const environment = {
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   loggerURI: '',
+  topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+  topazDB: "pocbd",
   honeycombProductSKU: 'HON-LCC-PROD-D',
 
   productSKUs: [

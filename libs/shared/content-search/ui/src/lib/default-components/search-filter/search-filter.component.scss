@@ -1,0 +1,29 @@
+#categoryFilters {
+  // box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  border: 1px solid #ddd;
+}
+
+.category-filter {
+  margin-bottom: 0;
+  padding-top: 12px;
+  padding-right: 12px;
+  padding-left: 12px;
+}
+
+.category-selector-divider {
+  margin-top: -1px;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  background-color: #F2F2F2;
+}
+
+div::-webkit-scrollbar-thumb {
+  background: #D2D2D2;
+}

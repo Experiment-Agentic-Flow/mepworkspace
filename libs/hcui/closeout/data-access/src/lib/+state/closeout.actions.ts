@@ -1,9 +1,9 @@
 import { Action } from '@ngrx/store';
 import { LaborSection } from './closeout.reducer';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, SubContractorGroup, 
-  SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, 
-  GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel, 
-  Breakdown, BreakdownPayloadModel, GlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, SubContractorGroup,
+  SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel,
+  GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
+  Breakdown, BreakdownPayloadModel, GlobalFactors } from '../models';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -72,33 +72,33 @@ export enum CloseoutActionTypes {
 
 
 export class ApiErrorCloseout implements Action {
-  readonly type = CloseoutActionTypes.ApiErrorCloseout; 
+  readonly type = CloseoutActionTypes.ApiErrorCloseout;
   constructor(public payload: any) {}
 }
 
 export class StartLabor implements Action {
-  readonly type = CloseoutActionTypes.StartLabor; 
+  readonly type = CloseoutActionTypes.StartLabor;
   constructor(public payload: LaborSection) {}
 }
 
 export class LaborStarted implements Action {
-  readonly type = CloseoutActionTypes.LaborStarted; 
+  readonly type = CloseoutActionTypes.LaborStarted;
   constructor(public payload: LaborSection) {}
 }
 
 export class LaborStartedError implements Action {
-  readonly type = CloseoutActionTypes.LaborStartedError; 
+  readonly type = CloseoutActionTypes.LaborStartedError;
   constructor(public payload: any) {}
 }
 
 
 //BEGIN LABOR
 export class LoadLabor implements Action {
-  readonly type = CloseoutActionTypes.LoadLabor; 
+  readonly type = CloseoutActionTypes.LoadLabor;
 }
 
 export class LoadTotalLabor implements Action {
-  readonly type = CloseoutActionTypes.LoadTotalLabor; 
+  readonly type = CloseoutActionTypes.LoadTotalLabor;
 }
 
 export class LaborLoaded implements Action {
@@ -196,7 +196,7 @@ export class CreateGeneralExpensePayloadModelSaved implements Action {
 
 //BEGIN SUBCONTRACTORS
 export class LoadSub implements Action {
-  readonly type = CloseoutActionTypes.LoadSub; 
+  readonly type = CloseoutActionTypes.LoadSub;
 }
 
 export class SubLoaded implements Action {
@@ -236,7 +236,7 @@ export class CreateSubPayloadModelSaved implements Action {
 //END SUBCONTRACTORS
 
 
- 
+
 //BEGIN FINAL PRICING
 export class LoadFinalPricing implements Action {
   readonly type = CloseoutActionTypes.LoadFinalPricing;
@@ -506,11 +506,11 @@ export const fromCloseoutActions = {
   CreateSubPayloadModelSaveError,
   UpdateSubPayloadModel,
   UpdateQuoteSubPayloadModel,
- 
+
 
   LoadFinalPricing,
   FinalPricingLoaded,
-  FinalPricingLoadError, 
+  FinalPricingLoadError,
   CreateFinalPricingPayloadModel,
   CreateFinalPricingPayloadModelSaveError,
   CreateFinalPricingPayloadModelSaved,

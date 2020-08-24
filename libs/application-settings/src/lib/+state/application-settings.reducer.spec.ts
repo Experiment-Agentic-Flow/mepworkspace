@@ -3,13 +3,13 @@ import {
   initialStateAppSettings,
   ApplicationSettingsState
 } from './application-settings.reducer';
-import { UKSettings, CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { EUSettings, CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import {
   LoadCompanySettings,
   CompanySettingsLoaded,
   ApplicationSettingsError,
   ClearCompanySettings,
-  UserAppSettingsLoaded
+  UserAppSettingsLoaded, AddCompanySettings
 } from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
@@ -23,13 +23,13 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '123444444',
         contractManagementEnabled: true
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
-        regionSettings: ukSettings,
+        regionSettings: euSettings,
         tenant: '123'
       };
       const action = new CompanySettingsLoaded(settings);
@@ -66,6 +66,20 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.companySettings.regionSettings).toEqual(state.companySettings.regionSettings);
     });
 
+    it('should set isCompanySettingsPending to true on AddCompanySettings', () => {
+      const action = new AddCompanySettings(<CompanySettings>{});
+      const state = <any>{
+        companySettings: <any>{ region: null },
+        isCompanySettingsPending: false
+      };
+
+      const result: ApplicationSettingsState = applicationSettingsReducer(state, action);
+
+      //state values should be the same, only isCompanySettingsPending should change to true
+      expect(result.isCompanySettingsPending).toEqual(true);
+    });
+
+
     it('should set isCompanySettingsPending to false on ApplicationSettingsError', () => {
       const action = new ApplicationSettingsError(<any>{});
       const state = <any>{
@@ -91,13 +105,13 @@ describe('ApplicationSettings Reducer', () => {
 
     it('should NOT reset companySettings object when a ClearCompanySettings action is dispatched and settings.tenant is the same as previous', () => {
       const currentId = '2000';
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '1111111111111111111',
         contractManagementEnabled: true
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
-        regionSettings: ukSettings,
+        regionSettings: euSettings,
         tenant: currentId
       };
       const state = <any>{

@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { combineLatest } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
+import {take, takeWhile} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, IndustryRecord, Customer } from '@hcworkspace/data-models/estimate-models';
@@ -13,12 +13,13 @@ import { LicenseFacade } from 'libs/persist/src/lib/+state/license/license.facad
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss']
 })
-export class RegionSelectionComponent implements OnInit {
+export class RegionSelectionComponent implements OnInit, OnDestroy {
   companySettingsModel: CompanySettings = {
     region: null,
     industry: null,
     tenant: null,
-    regionSettings: null
+    regionSettings: null,
+    isEditMode: false
   };
 
   mousedownEvent = new Event("mousedown");
@@ -35,7 +36,7 @@ export class RegionSelectionComponent implements OnInit {
     "SUB-TRIMMET-BR-12M": [ 'UK', 'CH' ],
     "SOF-TRUEST-TRIAL": [ 'US', 'CA' ],
     "SUB-TRUEST-12M": [ 'US', 'CA' ]
-  }
+  };
 
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),
@@ -60,9 +61,10 @@ export class RegionSelectionComponent implements OnInit {
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
   isEditOrReset: boolean = false;
-  showBusy: boolean = false;
+  isCompanySettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
+  destroyed = false;
 
   constructor(
     private appSettingsStateService: AppSettingsStateService,
@@ -72,19 +74,18 @@ export class RegionSelectionComponent implements OnInit {
     private licenseFacade: LicenseFacade
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
+    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(_ => this.destroyed));
   }
 
   ngOnInit() {
     this.appSettingsStateService.isIndustryRequired$.pipe(take(1)).subscribe((isIndustryRequired: boolean) => {
       this.isIndustryRequired = isIndustryRequired;
     });
-
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
       }
     });
-
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
@@ -104,11 +105,11 @@ export class RegionSelectionComponent implements OnInit {
         if(this.companySettingsModel && this.companySettingsModel.region && this.allowedRegions.indexOf(this.companySettingsModel.region) < 0){
           this.allowedRegions.push(this.companySettingsModel.region);
         }
-        
+
         this.regions = Object.entries(this.regionsRecord)
           .filter((key) => { return regionsMatched.indexOf(key[0]) >= 0 })
-          .map(([regionKey, regionValue]) => { 
-            return { region: regionKey, localisedRegion: regionValue }; 
+          .map(([regionKey, regionValue]) => {
+            return { region: regionKey, localisedRegion: regionValue };
           });
       }
       else {
@@ -155,21 +156,16 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionSelectionFormSubmit(e) {
-    /* This is done intentionally. The below condition SHOULD be removed as a part of the HON-4790 (because that issue deals with Edit and Save functionality
-    When this is triggered normally, i.e. when the asked to select for the very first time, this should work as expected.*/
-    /*************************************/
-    if (this.isEditOrReset){
-      console.log('Update triggered..');
-      //Perhaps implement and call an updateCompanySettings() method ?
-      return;
-    }
-    /************************************/
     e.preventDefault();
-    this.showBusy = true;
+    this.companySettingsModel.isEditMode = this.isEditOrReset;
     this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
   }
 
   goToEstimates() {
     this.router.navigate(['estimates']);
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
   }
 }
