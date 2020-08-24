@@ -13,7 +13,7 @@
         {{ t('addNew') }}
       </button>
 
-      <div class="dropdown-menu">
+      <div id="itemMgrAddNewDropDownMenu" class="dropdown-menu">
         <a id="addNewFolderOption" class="dropdown-item" (click)="addNewClicked('folder')">{{t('folder')}}</a>
         <a id="addNewItemListOption" class="dropdown-item" (click)="addNewClicked('itemList')">{{t('itemList')}}</a>
         <!-- leaving this for eventual accubid/import menu items -->
