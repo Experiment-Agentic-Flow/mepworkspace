@@ -22,7 +22,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
           columnDefinitions: this.getGridColumns()
         }
       }
-    }
+    };
   }
 
   private getGridColumns(): GridColumn[] {
@@ -50,7 +50,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'per',
-        caption: this.translocoService.translate('luckinsProvider.pricePer'),
+        caption: this.translocoService.translate('luckinsProvider.pricePer')
       }
     ];
   }

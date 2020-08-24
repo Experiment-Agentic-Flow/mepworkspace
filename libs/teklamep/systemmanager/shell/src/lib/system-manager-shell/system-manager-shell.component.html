@@ -8,6 +8,8 @@
         [selectedIndex]="selectedDisciplineIndex"
         (selectedIndexChange)="onSelectDiscipline($event)"
       ></hcworkspace-single-option-list>
+      <hcworkspace-list-loading-screen *ngIf="showLoadingScreenOnDisciplineList" class="show-loading-tree">
+      </hcworkspace-list-loading-screen>
     </div>
     <div class="system-type-list-area">
       <hcworkspace-single-option-list
@@ -16,6 +18,7 @@
         [properties]="['name']"
         [selectedIndex]="selectedSystemTypeIndex"
         (selectedIndexChange)="onSelectSystemType($event)"
+        [emptyListPlaceholder]="t('noSystemType')"
       ></hcworkspace-single-option-list>
     </div>
     <div class="system-name-code-list-area">
@@ -26,12 +29,14 @@
         [properties]="['name', 'code']"
         [selectedIndex]="selectedSystemNameCodeIndex"
         (selectedIndexChange)="onSelectSystemNameCode($event)"
+        [emptyListPlaceholder]="t('noSystemNameCode')"
       ></hcworkspace-single-option-list>
     </div>
     <div class="input-area">
       <hcworkspace-user-defined-sys-props
         [buttonsRemoved]="userInputButtonsVisible"
         [inputFieldsDisabled]="userInputFieldsDisabled"
+        [inputsBorderEnabled]="userInputBorderEnabled"
         [titleText]="t(userInputTitleText)"
         [(systemName)]="userInputSystemName"
         [(systemCode)]="userInputSystemCode"

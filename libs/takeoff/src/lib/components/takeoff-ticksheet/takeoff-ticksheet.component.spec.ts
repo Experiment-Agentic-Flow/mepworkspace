@@ -190,9 +190,7 @@ describe('TakeoffTicksheetComponent', () => {
       showGridSpinner: () => {},
       fittingId$: EMPTY,
       tsiItemCode$: EMPTY,
-      get searchItemStatus$() {
-        return of(false);
-      },
+      searchItemStatus$: of(false),
       setIsSearchingStatus() {},
       setNoDataGridText: () => {},
       setJobItemStatus: () => {}

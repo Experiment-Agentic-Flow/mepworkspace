@@ -215,8 +215,8 @@
     "takeOffWithDrawings": "Télécharger vos dessins",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
     "browseFiles": "Parcourer les fichiers",
-    "takeOffWithoutDrawings": "Continuer sans les dessins",    
-    "continue": "Continue",        
+    "takeOffWithoutDrawings": "Continuer sans les dessins",
+    "continue": "Continuer",
     "searchByDrawingName": "Chercher par nom de dessin",
     "uploaded": "Téléchargé",
     "scheduleItems": "Suivant : Éléments du schéma",
@@ -467,7 +467,8 @@
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "sizeRequired": "Veuillez entrer une dimension",
-      "pricePer": "Prix par"
+      "pricePer": "Prix par",
+      "hrs": "hrs"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
@@ -497,7 +498,8 @@
     "contentSearch": {
     "title": "Voyons si cet élément existe déjà",
     "cancelSearch": "Annuler"
-    }
+    },
+    "auditTrail":"Liste d'articles"
   },
   "takeoff": {
     "takeoffItem": "Articles",
@@ -623,7 +625,9 @@
     "continue": "Continuer",
     "validationMessage": "Vous devez sélectionner une région avant de commencer !",
     "cancel": "Annuler",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "industryResetSuccessfully": "Secteur réinitialisée avec succès",
+    "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
     "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
@@ -683,7 +687,10 @@
   "customer": {
     "customerSelected": "Client sélectionné",
     "changeSelectedCustomer": "Modifier le client sélectionné",
-    "customerRequired": "Le client est requis"
+    "customerRequired": "Le client est requis",
+    "chooseYourCompany": "Choisir votre société",
+    "company": "Société",
+    "continue": "Continuer"
   },
   "calendar": {
     "today": "Aujourd'hui"
@@ -713,20 +720,22 @@
     }
   },
   "contacts": {
-    "title":"Contacts",
-    "createNew" :"Créer",
-    "person":"Personne",
-    "company":"Société",
-    "name":"Nom",
-    "email":"Courriel",
-    "category":"Catégorie",
-    "details":"Détails",
-    "createNewContact":"Nouveau Contact",
-    "firstName":"Prénom",
-    "lastName":"Nom de Famille",
-    "create":"Créer",
-    "cancel":"Annuler",
-    "discardChanges":"[Êtes-vous sûr de vouloir rejeter les changements?]"
+    "title": "Contacts",
+    "createNew": "Créer",
+    "person": "Personne",
+    "company": "Société",
+    "name": "Nom",
+    "email": "Courriel",
+    "category": "Catégorie",
+    "details": "Détails",
+    "createNewContact": "Nouveau Contact",
+    "firstName": "Prénom",
+    "lastName": "Nom de Famille",
+    "create": "Créer",
+    "cancel": "Annuler",
+    "discardChanges": "[Êtes-vous sûr de vouloir rejeter les changements?]",
+    "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton 'Nouveau contact'.",
+    "backToContacts": "Retour aux Contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence catalogue",
@@ -734,6 +743,14 @@
     "size": "Dimension",
     "finish": "Finition",
     "price": "Prix",
+    "pricePer": "Prix Par"
+  },
+  "luckinsIghProvider": {
+    "catalogueNumber": "Référence catalogue",
+    "description": "Description",
+    "finish": "Finition",
+    "manufacturer": "Fabricant",
+    "price": "Prix (CHF)",
     "pricePer": "Prix Par"
   }
 }

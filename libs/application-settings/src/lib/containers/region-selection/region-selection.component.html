@@ -1,4 +1,4 @@
-<div id="region" class="container" [mepBusy]="showBusy" mepBusySize="large">
+<div id="region" class="container" [mepBusy]="isCompanySettingsPending$ | async" mepBusySize="large">
   <div class="row py-2">
     <div class="card text-center">
       <div class="card-body region-form" *transloco="let t; read: 'region'">
@@ -26,7 +26,6 @@
               </span>
             </ng-option>
           </ng-select>
-
           <div id="industry-container" [style.display]="(isIndustryEnabled || isEditOrReset || isRegionSaved) ? 'block' : 'none'">
             <label id="industry-select-label" class="selectLabel industryLabel" for="industry-select-input">
               {{ t('industrySelectBoxTitle') }}
@@ -35,7 +34,7 @@
             (change)="onIndustryChanged($event)"
             (click)="onSelectClicked($event)"
             [clearable]="false"
-            [disabled]="!isEditOrReset"
+            [disabled]="!isEditOrReset && isIndustrySaved"
             bindLabel="localisedIndustry"
             bindValue="industry"
             placeholder="{{ t('industrySelectBoxText') }}"
@@ -50,16 +49,12 @@
           </ng-select>
           </div>
 
-          <button *ngIf="!isEditOrReset" id="region-submit" type="submit" class="btn btn-primary submitButton" [disabled]="!isSubmitEnabled">
-            {{ t('continue') }}
-          </button>
-
-          <div *ngIf="isEditOrReset" class="button-container">
-            <button id="company-settings-cancel" type="button" class="btn btn-secondary" (click) ="goToEstimates()">
+          <div class="button-container">
+            <button *ngIf="isEditOrReset" id="company-settings-cancel" type="button" class="btn btn-secondary" (click) ="goToEstimates()">
               {{ t('cancel') }}
             </button>
             <button id="company-settings-save" type="submit" class="btn btn-primary submitButton"  [disabled]="!isSubmitEnabled">
-              {{ t('save') }}
+             {{ isEditOrReset ?  t('save') :  t('continue') }}
             </button>
           </div>
         </form>

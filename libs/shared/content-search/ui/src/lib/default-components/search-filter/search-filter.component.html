@@ -1,3 +1,6 @@
-<div style="height: 100%; width: 200px; border:1px solid #ddd">
-  Filter component will go here
+<div id="categoryFilters">
+  <div class="category-filter" *ngFor="let category of filterCategories">
+    <mep-category-selector id="category-{{category.id}" [heading]="category.filterHeading"></mep-category-selector>
+    <hr class="category-selector-divider" />
+  </div>
 </div>

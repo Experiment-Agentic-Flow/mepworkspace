@@ -1,8 +1,7 @@
-import { UKSettings, USSettings, CASettings, CHSettings } from '@hcworkspace/data-models/estimate-models';
+import { USSettings, CASettings, EUSettings, Region, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
-import { Region } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable({
@@ -12,7 +11,12 @@ export class RegionalSettingsService {
   isSwissRegionFeature: boolean;
   constructor(private appSettingsStateService: AppSettingsStateService) {}
 
-  public buildSettings(region: Region): Observable<any> {
+  public buildSettings(region: Region, existingRegionSettings: RegionalSettings = null): Observable<any> {
+    //if you are in the edit mode, return the existing regional settings
+    if (existingRegionSettings) {
+      return of(existingRegionSettings);
+    }
+    //else follow the flow of creating new settings.
     switch (region) {
       case 'CH':
       case 'UK': {
@@ -20,7 +24,7 @@ export class RegionalSettingsService {
         return commonSettings$.pipe(
           map(([identifier, isLinked]) => {
             this.validateSettings(identifier, isLinked);
-            const settings: UKSettings | CHSettings = {
+            const settings: EUSettings = {
               luckinsIdentifier: identifier,
               contractManagementEnabled: isLinked
             };
@@ -54,8 +58,8 @@ export class RegionalSettingsService {
       filter(customer => customer != null),
       switchMap(customer => {
         return combineLatest([
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName),
-          region === 'UK' ? this.appSettingsStateService.createContractManagementDb() : of(false)
+          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, region),
+          this.appSettingsStateService.createContractManagementDb()
         ]);
       })
     );

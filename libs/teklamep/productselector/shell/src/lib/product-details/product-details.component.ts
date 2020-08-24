@@ -9,12 +9,20 @@ import * as fromPSState from '../+state/productselector-shell.reducer';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { pumpBaseCategory, Product } from '@hcworkspace/teklamep/productselector/util';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
-//import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
-//import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
+
 import { HttpClient } from '@angular/common/http';
-import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { Observable } from 'rxjs';
 import { take, map } from 'rxjs/operators';
+
+// this is the short-term solution to use the 3D viewer
+// after the new version is integrated (when the usage of npmrc is possible for developers)
+// delete the following:
+// the two packages that are imported locally
+// from package(.lock).json: "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
+// from tsconfig.json: "skipLibCheck": true
+// webgl assets from angular.json
+import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
+import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
 
 @Component({
   selector: 'hcworkspace-product-details',
@@ -46,7 +54,7 @@ export class ProductDetailsComponent implements OnInit {
   }[][];
 
   @ViewChild('viewerParent', { static: false }) viewerParent: ElementRef;
-  //viewer: WebglViewer;
+  viewer: WebglViewer;
   hideWebGlViewer = false;
 
   constructor(
@@ -55,7 +63,7 @@ export class ProductDetailsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    //this.instantiateWebGlViewer();
+    this.instantiateWebGlViewer();
     this.properties = [
       [
         {
@@ -232,12 +240,12 @@ export class ProductDetailsComponent implements OnInit {
         this.tabs[this.index3D].disabled = false;
         // based on what tab was previously selected, we keep it selected for the new entity
         this.toggleView();
-        //this.unloadWebGlViewer();
-        //this.loadWebGlViewer();
+        this.unloadWebGlViewer();
+        this.loadWebGlViewer();
       } else {
         if (!this.entity) {
           // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet
-          //this.unloadWebGlViewer();
+          this.unloadWebGlViewer();
           this.selectedIndex = this.defaultIndex;
           this.toggleView();
         } else {
@@ -253,52 +261,52 @@ export class ProductDetailsComponent implements OnInit {
   /**
    * Loads web gl viewer
    */
-  // private loadWebGlViewer() {
-  //   if (this.entity.trimbimUrl === this.unknown) {
-  //     return;
-  //   }
-  //   if (this.viewerParent && this.viewerParent.nativeElement) {
-  //     // we take our trimbim file and load it into plugin
-  //     this.viewerParent.nativeElement.appendChild(this.viewer);
-  //   }
-  //   this.getGeometryAsFile(this.entity.trimbimUrl)
-  //     .pipe(take(1))
-  //     .subscribe(async file => {
-  //       await this.viewer.load(file, { fitToView: true });
-  //     });
-  // }
+  private loadWebGlViewer() {
+    if (this.entity.trimbimUrl === this.unknown) {
+      return;
+    }
+    if (this.viewerParent && this.viewerParent.nativeElement) {
+      // we take our trimbim file and load it into plugin
+      this.viewerParent.nativeElement.appendChild(this.viewer);
+    }
+    this.getGeometryAsFile(this.entity.trimbimUrl)
+      .pipe(take(1))
+      .subscribe(async file => {
+        await this.viewer.load(file, { fitToView: true });
+      });
+  }
 
   /**
    * Instantiates web gl viewer
    */
-  // private instantiateWebGlViewer() {
-  //   // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
-  //   const consoleLog = console.log;
-  //   console.log = () => {};
-  //   const viewer = new WebglViewer({
-  //     useWebgl2: false,
-  //     background: this.whiteColorHexaDecimal
-  //   }).addPlugin(new TrimbimPlugin());
+  private instantiateWebGlViewer() {
+    // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
+    const consoleLog = console.log;
+    console.log = () => {};
+    const viewer = new WebglViewer({
+      useWebgl2: false,
+      background: this.whiteColorHexaDecimal
+    }).addPlugin(new TrimbimPlugin());
 
-  //   // we enable consolelog once again
-  //   console.log = consoleLog;
+    // we enable consolelog once again
+    console.log = consoleLog;
 
-  //   this.viewer = viewer;
-  // }
+    this.viewer = viewer;
+  }
 
   /**
    * Unloads web gl viewer
    */
-  // private unloadWebGlViewer() {
-  //   // we make sure the viewer is still in the DOM
-  //   if (
-  //     this.viewerParent &&
-  //     this.viewerParent.nativeElement.children &&
-  //     this.viewerParent.nativeElement.children.length > 0
-  //   ) {
-  //     this.viewer.unload('model.trb').catch(() => {});
-  //   }
-  // }
+  private unloadWebGlViewer() {
+    // we make sure the viewer is still in the DOM
+    if (
+      this.viewerParent &&
+      this.viewerParent.nativeElement.children &&
+      this.viewerParent.nativeElement.children.length > 0
+    ) {
+      this.viewer.unload('model.trb').catch(() => {});
+    }
+  }
 
   /**
    * Gets geometry
