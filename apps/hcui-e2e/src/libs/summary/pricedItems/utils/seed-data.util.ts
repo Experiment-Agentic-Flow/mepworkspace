@@ -11,12 +11,12 @@ import { getAuthInfo } from './user.service';
 import { Guid } from "guid-typescript";
 
 export class SeedDataUtils {
-  private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
-  private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
-  private documentUrl = 'https://dev-services.trimbleplatform.ninja/drawings/document';
-  private takeoffUrlV2 = 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/takeoff';
-  private drawingsUrl = 'https://dev-services.trimbleplatform.ninja/drawings/drawing/list';
-  private queryConvertJobUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert/query';
+  private estimatesUrl = browser.params.baseWSUrl+'/estimates/estimate';
+  private convertUrl = browser.params.baseWSUrl+'/conversions/convert';
+  private documentUrl = browser.params.baseWSUrl+'/drawings/document';
+  private takeoffUrlV2 = browser.params.baseWSUrl+'/takeoffs/V2/takeoff';
+  private drawingsUrl = browser.params.baseWSUrl+'/drawings/drawing/list';
+  private queryConvertJobUrl = browser.params.baseWSUrl+'/conversions/convert/query';
 
   private uuid: string;
   private pathToDrawings = '../../../../../test-data/pdf-drawings/';

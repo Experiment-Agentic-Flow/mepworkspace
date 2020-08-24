@@ -15,22 +15,25 @@ if (result.error) {
   throw result.error
 }
 
-let baseTestUrl;
+let baseTestUrl, baseWSUrl;
 switch (process.env.TEST_ENV) {
   case 'STG':
     baseTestUrl = process.env.STG_BASE_URL;
+    baseWSUrl = process.env.STG_WS_URL;
     break;
   case 'DEV':
     baseTestUrl = process.env.DEV_BASE_URL;
+    baseWSUrl = process.env.DEV_WS_URL;
     break;
   default:
     baseTestUrl = process.env.QA_BASE_URL;
+    baseWSUrl = process.env.DEV_WS_URL;
     break;
 }
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [ 
+  specs: [      
   ],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -45,6 +48,7 @@ exports.config = {
     CloseoutLaborIndirectLabor: './src/**/closeout/labor/indirect-labor/specs/*.e2e-spec.ts',
     CloseoutRentalEquipment: './src/**/closeout/rental-equipment/specs/*.e2e-spec.ts',
     CloseoutSubContractors: './src/**/closeout/sub-contractors/specs/*.e2e-spec.ts',
+    //Contacts: './src/**/contacts/specs/*.e2e-spec.ts',
     Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
     EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
@@ -173,6 +177,7 @@ exports.config = {
       username: process.env.E2E_SEED_USER_NAME,
       password: process.env.E2E_SEED_USER_PWD,
       customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
-    }
+    },
+    baseWSUrl: baseWSUrl,
   },
 };

@@ -14,9 +14,8 @@ export class ContactsService {
 
   getContacts(): Observable<Contact[]> {
     return this.httpClient.get<Contact[]>(this.env.contactsURI);
-  
   }
-
+  
   createContact(contact: Contact): Observable<Contact> {
     return this.httpClient.put<Contact>(this.env.contactsURI, contact);
   }
