@@ -3,7 +3,7 @@ import {
   initialStateAppSettings,
   ApplicationSettingsState
 } from './application-settings.reducer';
-import { UKSettings, CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { EUSettings, CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import {
   LoadCompanySettings,
   CompanySettingsLoaded,
@@ -23,13 +23,13 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '123444444',
         contractManagementEnabled: true
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
-        regionSettings: ukSettings,
+        regionSettings: euSettings,
         tenant: '123'
       };
       const action = new CompanySettingsLoaded(settings);
@@ -91,13 +91,13 @@ describe('ApplicationSettings Reducer', () => {
 
     it('should NOT reset companySettings object when a ClearCompanySettings action is dispatched and settings.tenant is the same as previous', () => {
       const currentId = '2000';
-      const ukSettings: UKSettings = {
+      const euSettings: EUSettings = {
         luckinsIdentifier: '1111111111111111111',
         contractManagementEnabled: true
       };
       const settings: CompanySettings = <any>{
         region: 'UK',
-        regionSettings: ukSettings,
+        regionSettings: euSettings,
         tenant: currentId
       };
       const state = <any>{

@@ -3,7 +3,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { NavigationSidebarComponent } from './navigation-sidebar.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AreaType } from 'libs/item-manager/src/lib/models/area-type';
+import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('NavigationSidebarComponent', () => {
   let component: NavigationSidebarComponent;

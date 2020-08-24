@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { DataAccessMsdsService } from './data-access-msds.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
 import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';

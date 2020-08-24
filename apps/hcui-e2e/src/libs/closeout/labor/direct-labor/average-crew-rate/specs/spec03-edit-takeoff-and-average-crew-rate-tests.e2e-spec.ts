@@ -33,28 +33,30 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         await navigateToSystemsPage();
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-        await browser.sleep(500);
+        await browser.sleep(1000);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
         await closeoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
           [UKGridColumns.Cost],
           [averageCrewRateData.UKData1.Cost]);
-               break;
+        await browser.sleep(1000);
+        break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await navigateToSystemsPage();
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
-        await browser.sleep(500);
+        await browser.sleep(1000);
         await navigateToCloseoutPage();
         await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
         await closeoutDirectLaboraverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
           [USGridColumns.Cost, USGridColumns.Burden, USGridColumns.Fringe],
           [averageCrewRateData.USData1.Cost, averageCrewRateData.USData1.Burden, averageCrewRateData.USData1.Fringe]);
-               break;
+        await browser.sleep(1000);
+        break;
     }
     done();
   })
@@ -67,11 +69,11 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
   it('Test01 ensure that total labor cost and project total are correct when labor value for a takeoff item is edited in summary ', async () => {
     await navigateToSummaryPage();
     await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 2.500);
-    await browser.sleep(500);
+    await browser.sleep(1000);
     await navigateToCloseoutPage();
     await closeoutPage.clickLaborTab();
     await closeoutLaborPage.startOrReviewDirectLabor();
-    await browser.sleep(500);
+    await browser.sleep(1000);
     switch (browser.params.login.region) {
       case 'US':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '1,771.88');
