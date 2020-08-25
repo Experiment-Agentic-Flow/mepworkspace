@@ -6,7 +6,6 @@
 /dest
 /tmp
 /out-tsc
-.npmrc
 
 # dependencies
 **/node_modules
