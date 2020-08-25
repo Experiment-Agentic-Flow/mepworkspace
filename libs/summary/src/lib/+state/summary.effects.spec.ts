@@ -224,7 +224,7 @@ describe('SummaryEffects', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
       const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
 
       const translocoService = TestBed.get(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -261,7 +261,7 @@ describe('SummaryEffects', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
       const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
 
       const translocoService = TestBed.get(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');

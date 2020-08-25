@@ -150,7 +150,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
 
       const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
 
       const translocoService = TestBed.get(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -184,7 +184,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
 
       const translocoService = TestBed.get(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
