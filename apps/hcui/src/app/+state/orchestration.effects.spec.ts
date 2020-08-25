@@ -13,7 +13,7 @@ import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { Customer } from "@hcworkspace/data-models/estimate-models";
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/takeoff";
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
 import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
 import { CustomSizeAdded } from "@hcworkspace/hcui/picklist/data-access";
 
