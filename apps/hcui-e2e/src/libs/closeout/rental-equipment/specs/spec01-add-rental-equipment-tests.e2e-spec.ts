@@ -7,6 +7,7 @@ import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.
 import { browser } from "protractor";
 import { CloseoutRentalEquipmentPage, RentalEquipmentGridColumns } from "../pages/closeout-rental-equipment.page";
 import { rentalEquipmentData } from "../test-data/rental-rquipment-grid-data";
+import { addRentalEquipment } from "../utils/add-rental-equipment-helper.util";
 
 describe('Spec01 - add rental equipment tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('AddRentalEquipmentTests');
@@ -46,12 +47,7 @@ describe('Spec01 - add rental equipment tests - region ' + browser.params.login.
   it('Test03 ensure that new row added is saved correctly and subtotal and total are correct', async () => {
     switch (browser.params.login.region) {
       case 'UK':
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.UKData3.Description,
-          rentalEquipmentData.UKData3.Quantity,
-          rentalEquipmentData.UKData3.Duration,
-          rentalEquipmentData.UKData3.RateType,
-          rentalEquipmentData.UKData3.Rate,
-          rentalEquipmentData.UKData3.Markup);
+        await addRentalEquipment(rentalEquipmentData.UKData3);
         expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(3)).toEqual([
           rentalEquipmentData.UKData3.Description,
           rentalEquipmentData.UKData3.Quantity,
@@ -63,14 +59,7 @@ describe('Spec01 - add rental equipment tests - region ' + browser.params.login.
           rentalEquipmentData.UKData3.Total]);
         break;
       case 'US':
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.USData3.Description,
-          rentalEquipmentData.USData3.Quantity,
-          rentalEquipmentData.USData3.Duration,
-          rentalEquipmentData.USData3.RateType,
-          rentalEquipmentData.USData3.Rate,
-          rentalEquipmentData.USData3.Tax,
-          rentalEquipmentData.USData3.Overhead,
-          rentalEquipmentData.USData3.Markup);
+        await addRentalEquipment(rentalEquipmentData.USData3);
         expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(3)).toEqual([
           rentalEquipmentData.USData3.Description,
           rentalEquipmentData.USData3.Quantity,

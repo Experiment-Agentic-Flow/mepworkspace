@@ -18,6 +18,8 @@ export class AverageCrewRateGrid extends CommonGridsPage {
 }
 
 export class CloseoutDirectLaborAverageCrewRatePage {
+    gridElement = element(by.id('gridContainerGlobalFactor'));
+
     get grid(): AverageCrewRateGrid {
         let averageCrewRateGrid;
         if (browser.params.login.region === "UK") {

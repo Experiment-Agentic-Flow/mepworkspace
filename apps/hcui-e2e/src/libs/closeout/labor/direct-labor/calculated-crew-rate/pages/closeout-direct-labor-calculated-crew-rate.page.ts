@@ -21,6 +21,8 @@ export class CalculatedCrewRateGrid extends CommonGridsPage {
 }
 
 export class CloseoutDirectLaborCalculatedCrewRatePage {
+    gridElement = element(by.id('gridContainerCrewRate'));
+
     get grid(): CalculatedCrewRateGrid {
         let calculatedCrewRateGrid;
         if (browser.params.login.region === "UK") {
