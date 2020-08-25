@@ -85,15 +85,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
   }
 
-  // processFilter(filter) {
-  //   this._filter = filter;
-  //   // QUICK AND DIRTY AND NOT MEANT FOR PRODUCTION
-
-  //   let newMockData = this.mockData.filter(item =>
-  //     item.detailedMaterial.includes(filter)
-  //   )
-  // }
-
   populateNavItems(breadCrumbData: ItemManagerObject) {
     let crumbs = [];
     this.itemManagerFacade.setHeader(breadCrumbData.isItemList ? breadCrumbData.name : "");
