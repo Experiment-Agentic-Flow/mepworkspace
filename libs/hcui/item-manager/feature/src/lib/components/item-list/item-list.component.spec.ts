@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
@@ -181,33 +181,6 @@ describe('ItemManagerListComponent', () => {
       });
     }));
 
-  //   it('should set the newItemcreator to a function that returns an object', () => {
-     
-  //     const fixture = TestBed.createComponent(ItemManagerListComponent);
-  //     const component = fixture.componentInstance;
-
-  //     const createdItem = component.collectionView.newItemCreator();
-
-  //     expect(createdItem).toEqual({
-  //       id: "",
-  //       itemName: null,
-  //       detailedMaterial: null,
-  //       itemType: null,
-  //       jointType: null,
-  //       size: "No Size",
-  //       manufacturer: null,
-  //       price: 0,
-  //       multiplier: 1.000,
-  //       netPrice: 0,
-  //       trimbleLabor: 0,
-  //       mcaaLabor: 0,
-  //       customLabor: 0.000,
-  //       takeoffList: null,
-  //       countLength: "Count"
-  //     })
-      
-  // });
-
     it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(()  => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       const mockFolderInfo1 = <any>{
@@ -237,9 +210,8 @@ describe('ItemManagerListComponent', () => {
       const emits = [];
       
       component.currentFolderInfo$.subscribe(e => emits.push(e));
-      tick(1000);
       fixture.detectChanges();
-      tick(1000);
+      flush();
       expect(emits.length).toEqual(1);
     }));
 
@@ -314,9 +286,8 @@ describe('ItemManagerListComponent', () => {
       const emits = [];
      
       component.currentFolderInfo$.subscribe(e => emits.push(e));
-      tick(1000);
       fixture.detectChanges();
-      tick(1000);
+      flush();
       expect(emits.length).toEqual(3);
     }));
   });
@@ -345,18 +316,6 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  // describe('processFilter', () => {
-  //   it('set _filter to the value passed in', () => {
-  //     const fixture = TestBed.createComponent(ItemManagerListComponent);
-  //     const component = fixture.componentInstance;
-
-  //     component.processFilter("test filter data");
-      
-  //     expect(component._filter).toEqual("test filter data");
-    
-  //   });
-  // });
-
   describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing in the name ', fakeAsync(() => {
@@ -369,9 +328,8 @@ describe('ItemManagerListComponent', () => {
 
       mockFolderInfo.isItemList = true;   
 
-      tick(1000);
       fixture.detectChanges();
-      tick(1000);
+      flush();
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('Mock Folder');
@@ -388,9 +346,8 @@ describe('ItemManagerListComponent', () => {
   
         mockFolderInfo.isItemList = true;
         component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
-        tick(1000);
         fixture.detectChanges();
-        tick(1000);
+        flush();
         component.populateNavItems(mockFolderInfo);
   
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
