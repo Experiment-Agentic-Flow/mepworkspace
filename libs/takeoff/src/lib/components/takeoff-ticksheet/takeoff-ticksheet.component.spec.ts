@@ -2624,6 +2624,35 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result).toEqual('foobar');
   });
 
+  describe('searchItem', () => {
+    it('should call loadAll on the contentDataFacade, setting the datafilter industry to the estimate industry if ContentSearchFeatureEnabled is false and itemname is not an empty string', () => {
+      const ticksheetStateService = TestBed.get(StateService) as StateService;
+      ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' , industry: 'Electrical'});
+
+      const contentDataFacade = TestBed.get(ContentDataFacade);
+      const contentDataFacadeSpy = spyOn(contentDataFacade, 'loadAll');
+      
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      fixture.componentInstance.tickSheetDataGrid = <any>{
+        instance: { height: 0, scrolling: undefined, columnOption: () => {} }
+      };
+      fixture.detectChanges();
+
+      // Act
+      fixture.componentInstance.searchItem("test item name", "1234456");
+
+      // Assert
+      expect(contentDataFacadeSpy).toHaveBeenCalledWith({
+        searchWords: "test item name",
+        unitsOriginID: null,
+        manufacturerID: null,
+        industry: "Electrical"
+      });
+    });    
+  });
+
   describe('Content Search', () => {
     describe('Exsting Search', () => {
       it('should customize the text displayed when there are no search results for UK/CH users', () => {
@@ -2929,6 +2958,9 @@ describe('TakeoffTicksheetComponent', () => {
         expect(contentDataService.setJobItemStatus).toHaveBeenCalledWith(true);
       });
     });
+
+
+
   });
 
   it('should hide sizeId column when isCHLicense is true', () => {
