@@ -172,14 +172,14 @@
                   [width]="enableOST ? (isUKLicense ? '90' : '140') : null"
                 >
                   <div
-                    [ngStyle]="{'padding-left': !isCountLengthAvailable$ ? '8px' : '0',
+                    [ngStyle]="{'padding-left': (!isCountLengthAvailable$ | async)? '8px' : '0',
                                 'padding-right': '8px',
                                 'overflow': 'hidden',
                                 'position': 'relative'
                               }"
                     *dxTemplate="let sys of 'systemsTemplate'"
                   >
-                    <div *ngIf="!isCountLengthAvailable$">
+                    <div *ngIf="(!isCountLengthAvailable$ | async)">
                       <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
                     </div>
                     <div style="display:inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
