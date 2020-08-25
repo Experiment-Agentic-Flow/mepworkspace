@@ -1,6 +1,7 @@
 import { TicksheetPage } from "../pages/ticksheet.page";
 import { CreateNewItemPopUpPage } from "../../takeoff-ticksheet/pages/createNewItemPopUp.page";
 import { SearchPage } from "../../search/pages/search.page";
+import { browser } from "protractor";
 
 export class TakeoffItems {
   takeoffListItem: string; 
@@ -21,6 +22,8 @@ export async function addTakeoffItem(takeoffListItem: string, itemDescription: s
   await ticksheetPage.selectSize(size);
 
   await ticksheetPage.enterQuantity(quantity);
+
+  await browser.sleep(1000);
 }
 
 export async function addCustomItem(itemName: string, price: string, labour: string): Promise<void> {
