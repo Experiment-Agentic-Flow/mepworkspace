@@ -1,13 +1,69 @@
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { RouterModule, Route } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
+import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.component';
+import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
+import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
+import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 
-export const estimateTakeoffRoutes: Route[] = [{ path: '', component: EstimateTakeoffComponent }];
+export const estimateTakeoffRoutes: Route[] = [
+  {
+    path: '',
+    component: EstimateTakeoffComponent,
+    children: [
+      {
+        path: 'quick',
+        children: [
+          {
+            path: '',
+            component: QuickTakeoffComponent
+          }
+        ]
+      },
+      {
+        path: 'search',
+        children: [
+          {
+            path: '',
+            component: TakeoffSearchComponent
+          }
+        ]
+      },
+      {
+        path: 'audit-trail',
+        children: [
+          {
+            path: '',
+            component: TakeoffAuditTrailComponent
+          }
+        ]
+      },
+      {
+        path: 'custom-item',
+        children: [
+          {
+            path: '',
+            component: TakeoffAddCustomItemComponent
+          }
+        ]
+      }
+    ],
+    canActivate: [FullscreenTakeoffGuard],
+    canActivateChild: [FullscreenTakeoffGuard]
+  }
+];
 
 @NgModule({
   imports: [CommonModule, RouterModule, HcuiEstimateTakeoffUiModule],
-  declarations: [EstimateTakeoffComponent]
+  declarations: [
+    EstimateTakeoffComponent,
+    QuickTakeoffComponent,
+    TakeoffSearchComponent,
+    TakeoffAuditTrailComponent,
+    TakeoffAddCustomItemComponent
+  ]
 })
 export class HcuiEstimateTakeoffFeatureModule {}

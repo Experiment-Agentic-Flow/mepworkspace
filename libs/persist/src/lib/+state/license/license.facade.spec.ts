@@ -4,11 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { LicenseFacade } from './license.facade';
 import { License } from '@hcworkspace/meplicense';
-import {
-  RequestInitialFeatureFlags,
-  SameCustomerSelection,
-  NewCustomerSelection
-} from './license.actions';
+import { RequestInitialFeatureFlags, SameCustomerSelection, NewCustomerSelection } from './license.actions';
 import { LicenseState, LicensePartialState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
@@ -342,7 +338,7 @@ describe('LicenseFacade', () => {
     spyOn(mockStore, 'select').and.callFake(selector => {
       if (selector === licenseQuery.featureFlagsAcquired) {
         return of(true);
-      };
+      }
       if (selector === licenseQuery.featureFlagData) {
         return of(<FeatureToggleData>{ TruEst_Terms: true });
       }
@@ -351,6 +347,24 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureTerms$.subscribe(data => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureCountLength$ should return whether the current user has the TruEst_Dev_SetCountLength feature flag', () => {
+    const mockStore = TestBed.get(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === licenseQuery.featureFlagsAcquired) {
+        return of(true);
+      }
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_Dev_SetCountLength: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+    const emits = [];
+    facade.featureCountLength$.subscribe(data => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

@@ -4,11 +4,11 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { AppSettingsStateService } from '../application-services/state.service';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 const config: ApplicationSettingsConfig = <any> {
   companySettingsURI: 'https://companyserviceTest',

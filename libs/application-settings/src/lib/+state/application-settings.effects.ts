@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
+import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { Observable, throwError } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings, CustomerState } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -78,15 +79,17 @@ export class ApplicationSettingsEffects {
   @Effect()
   buildCompanySettings$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.BuildCompanySettings),
-    switchMap((action: BuildCompanySettings) =>
-      this.regionalSettingsService.buildSettings(action.payload.region).pipe(
+    withLatestFrom(this.applicationSettingsFacade.regionSettings$),
+    switchMap(([action, regionSettings]) => {
+      const a: BuildCompanySettings = <BuildCompanySettings>action;
+      return this.regionalSettingsService.buildSettings(a.payload.region, regionSettings).pipe(
         map(settings => {
-          action.payload.regionSettings = settings;
-          return new SaveCompanySettings(action.payload);
+          a.payload.regionSettings = settings;
+          return new SaveCompanySettings(a.payload);
         }),
         catchError(error => this.handleError('Building the Company settings', error))
-      )
-    )
+      );
+    })
   );
 
   @Effect()
@@ -140,6 +143,7 @@ export class ApplicationSettingsEffects {
     private userSettingsService: UserSettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService
   ) {}

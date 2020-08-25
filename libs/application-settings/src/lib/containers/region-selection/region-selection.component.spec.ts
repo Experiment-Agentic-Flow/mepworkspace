@@ -44,7 +44,8 @@ describe('RegionSelectionComponent', () => {
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       companySettings$: of(<any>{ region: null }),
-      buildCompanySettingsByRegion: () => {}
+      buildCompanySettingsByRegion: () => {},
+      isCompanySettingsPending$: of(false)
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
@@ -240,7 +241,8 @@ describe('RegionSelectionComponent', () => {
   describe(' in Edit mode', () => {
     beforeEach(async(() => {
       const appSettingsFacadeStub = {
-        companySettings$: of(<any>{region: 'US', industry: 'Mechanical'})
+        companySettings$: of(<any>{region: 'US', industry: 'Mechanical'}),
+        isCompanySettingsPending$: of(false),
       };
       TestBed.configureTestingModule({
         providers: [

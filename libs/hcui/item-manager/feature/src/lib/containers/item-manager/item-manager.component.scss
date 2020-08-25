@@ -1,0 +1,112 @@
+@import '../../../styles.scss';
+
+::ng-deep .item-manager-navigation-bar .nav-settings .settings-icon-holder {
+  height: 48px;
+  width: 48px;
+  margin-top: 0px;
+  margin-right: -8px;
+}
+
+.item-manager {
+  height: calc(100% - 56px);
+  width: 100%;
+  position: fixed;
+  top: 48px;
+  left: 0;
+  background-color: $col_white;
+}
+
+.item-manager-action-bar {
+  height: 56px;
+  border-bottom: 1px solid $col_gray_2;
+  width: 100%;
+  display: flex;
+}
+
+#itemMgrAddNewDropDown .dropdown-menu {
+  width: 185px;
+  border-radius: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
+
+  & .dropdown-item {
+    font-size: 12px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding-left: 14px;
+    &:hover {
+      cursor: pointer;
+    }
+  }
+}
+
+.add-new-button {
+  width: 160px;
+  height: 40px;
+  margin: 8px;
+
+  color: $col_white;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+}
+
+.button-container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  position: fixed;
+  right: 0px;
+  margin: 0px 16px;
+  height: 56px;
+
+  & button {
+    width: 96px;
+    height: 32px;
+    margin: 0px 4px;
+    padding: 0px;
+
+    font-family: $primary-font;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 17px;
+    text-align: center;
+  }
+}
+
+.item-manager-content {
+  display: flex;
+  width: 100%;
+  height: calc(100% - 56px);
+}
+
+.nav-sidebar {
+  width: 175px;
+  border-right: 1px solid $col_gray_2;
+  height: 100%;
+}
+
+.nav-pane {
+  width: 100%;
+  flex: 10;
+  overflow-y: auto;
+}
+
+.breadcrumbs {
+  width: 100%;
+}
+
+.item-header {
+  top: 0px;
+  width: 100%;
+  text-align: center;
+  font-weight: bold;
+  font-size: 20px;
+  padding-top: 14px;
+  position: absolute;
+  z-index: -1;
+}
