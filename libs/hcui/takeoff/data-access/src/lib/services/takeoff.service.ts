@@ -4,23 +4,23 @@ import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { take, switchMap } from 'rxjs/operators';
 import {
-  PersistConfig,
   TakeoffView,
   AuditTrailRecord,
   TakeoffViewModel,
   RunIncludes,
   UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
+import { StateService } from '../application-services/state.service';
+import { TakeoffConfig } from '../config/takeoff.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TakeoffService {
   constructor(
-    @Inject(PersistConfigService) public env: PersistConfig,
+    @Inject(TakeoffConfig) private env: TakeoffConfig,
     private httpClient: HttpClient,
-    private licenseFacade: LicenseFacade
+    private stateService: StateService
   ) {}
 
   getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
@@ -44,7 +44,7 @@ export class TakeoffService {
   }
 
   getUniqueTakeoffForUkEstimate(estimateId: string): Observable<UniqueTakeoffs[]> {
-    return this.licenseFacade.isEUContent$.pipe(
+    return this.stateService.isEUContent$.pipe(
       take(1),
       switchMap(isEUContent => {
         if (isEUContent) {
@@ -97,7 +97,7 @@ export class TakeoffService {
       catalogueNumber: null
     };
 
-    this.licenseFacade.isEUContent$.pipe(take(1)).subscribe(isEUContent => {
+    this.stateService.isEUContent$.pipe(take(1)).subscribe(isEUContent => {
       if (isEUContent) {
         // for EU items, run object is invalid if unitPrice is null or undefined
         auditTrail.unitPrice = null;

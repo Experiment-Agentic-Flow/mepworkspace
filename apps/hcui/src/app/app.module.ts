@@ -116,6 +116,7 @@ import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
+import { takeoffConfig } from './module-configs/takeoff.config';
 
 
 @NgModule({
@@ -162,7 +163,7 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
     TakeoffModule,
-    HcuiTakeoffDataAccessModule,
+    HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule.forRoot(itemManagerConfig),
