@@ -12,35 +12,37 @@
   margin-right: -24px;
 }
 
-.row-spaced {
+.contacts-header-space {
   padding-left: 16px;
 }
 
-::ng-deep #gridContacts {
+:host ::ng-deep #gridContacts {
   margin-top: 16px;
 }
 
-::ng-deep #gridContacts .dx-datagrid .dx-row > td {
+:host ::ng-deep #gridContacts .dx-datagrid .dx-row > td {
   background-color: $col_white;
 }
 
-::ng-deep #gridContacts .dx-datagrid .dx-header-row {
+:host ::ng-deep #gridContacts .dx-datagrid .dx-header-row {
   height: 40px;
 }
 
-::ng-deep #gridContacts .dx-row {
+:host ::ng-deep #gridContacts .dx-row {
   height: 48px;
   font-size: $font-size-regular;
   line-height: 19px;
 }
-::ng-deep #gridContacts
+:host
+  ::ng-deep
+  #gridContacts
   .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row)
   > td:not(.dx-focused) {
   background-color: $col_blue_pale_2;
   cursor: pointer;
 }
 
-::ng-deep #createNewContact {
+:host ::ng-deep #createNewContact {
   .btn-primary {
     width: 111px;
     height: 32px;
