@@ -2,7 +2,7 @@ import { browser, by } from 'protractor/built';
 import { formatNumber } from '@angular/common';
 import { CommonGridsPage } from '../../../common/pages/common-grids.page';
 
-export class GridColumns {
+export class RentalEquipmentGridColumns {
   static Description = "equipment";
   static Quantity = "quantity";
   static Duration = "rentalLength";
@@ -12,7 +12,7 @@ export class GridColumns {
   static Markup = "markup";
   static Total = "adjustedTotal";
 }
-export enum UKGridColumns {
+export enum RentalEquipmentUKGridColumns {
   Description = "equipment",
   Quantity = "quantity",
   Duration = "rentalLength",
@@ -22,7 +22,7 @@ export enum UKGridColumns {
   Markup = "markup",
   Total = "adjustedTotal",
 }
-export enum USGridColumns {
+export enum RentalEquipmentUSGridColumns {
   Description = "equipment",
   Quantity = "quantity",
   Duration = "rentalLength",
@@ -42,9 +42,9 @@ export class RentalEquipmentGrid extends CommonGridsPage {
   async addNewRow(...values): Promise<void> {
     switch (browser.params.login.region) {
       case 'UK':
-        return super.addNewRow(values, [UKGridColumns.RentalRate]);
+        return super.addNewRow(values, [RentalEquipmentUKGridColumns.RentalRate]);
       case 'US':
-        return super.addNewRow(values, [USGridColumns.RentalRate, USGridColumns.Markup]);
+        return super.addNewRow(values, [RentalEquipmentUSGridColumns.RentalRate, RentalEquipmentUSGridColumns.Markup]);
     }
   }
 
@@ -72,10 +72,10 @@ export class CloseoutRentalEquipmentPage {
   get grid(): RentalEquipmentGrid {
     let rentalEquipmentGrid;
     if (browser.params.login.region === "UK") {
-      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', UKGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
+      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', RentalEquipmentUKGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
     }
     else {
-      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', USGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
+      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', RentalEquipmentUSGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
     }
     return rentalEquipmentGrid;
   }
