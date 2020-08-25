@@ -15,6 +15,8 @@ import { SystemsPage } from "../../../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { calculatedCrewRateData } from "../test-data/calculated-crew-rate-grid-data";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../../../../summary/pricedItems/pages/priced-items.page";
+import { SecondaryNavigationPage } from "../../../../../common/pages/secondary-navigation.page";
+import { addCalculatedCrewRate } from "../utils/add-calculated-crew-rate-helper.util";
 
 describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('EditTakeoffAndCalculatedCrewRateTests');
@@ -24,6 +26,7 @@ describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + brow
   const closeoutLaborPage = new CloseoutLaborPage();
   const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
   const closeoutDirectLaborCalculatedCrewRatePage = new CloseoutDirectLaborCalculatedCrewRatePage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
@@ -33,20 +36,10 @@ describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + brow
         await navigateToSystemsPage();
         await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
         await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-        await navigateToCloseoutPage();
-        await closeoutPage.clickLaborTab();
-        await closeoutLaborPage.startOrReviewDirectLabor();
-        await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
-          [calculatedCrewRateData.UKData1.Quantity, calculatedCrewRateData.UKData1.Cost]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
-          [calculatedCrewRateData.UKData2.Quantity, calculatedCrewRateData.UKData2.Cost]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
-          [calculatedCrewRateData.UKData3.Quantity, calculatedCrewRateData.UKData3.Cost]);
-        await browser.sleep(1000);
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
+        await addCalculatedCrewRate(1, calculatedCrewRateData.UKData1);
+        await addCalculatedCrewRate(2, calculatedCrewRateData.UKData2);
+        await addCalculatedCrewRate(3, calculatedCrewRateData.UKData3);
         break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
@@ -54,22 +47,10 @@ describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + brow
         await addSystem('Chilled Water (Return)');
         await systemsPage.clickBeginTakeoffButton();
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);
-        await browser.sleep(1000);
-        await navigateToCloseoutPage();
-        await closeoutPage.clickLaborTab();
-        await closeoutLaborPage.startOrReviewDirectLabor();
-        await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
-        await browser.sleep(500);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
-          [calculatedCrewRateData.USData1.Quantity, calculatedCrewRateData.USData1.Cost, calculatedCrewRateData.USData1.Burden, calculatedCrewRateData.USData1.Fringe]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
-          [calculatedCrewRateData.USData2.Quantity, calculatedCrewRateData.USData2.Cost, calculatedCrewRateData.USData2.Burden, calculatedCrewRateData.USData2.Fringe]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
-          [calculatedCrewRateData.USData3.Quantity, calculatedCrewRateData.USData3.Cost, calculatedCrewRateData.USData3.Burden, calculatedCrewRateData.USData3.Fringe]);
-        await browser.sleep(1000);
+        await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
+        await addCalculatedCrewRate(1, calculatedCrewRateData.USData1);
+        await addCalculatedCrewRate(2, calculatedCrewRateData.USData2);
+        await addCalculatedCrewRate(3, calculatedCrewRateData.USData3);
         break;
     }
     done();
@@ -84,10 +65,7 @@ describe('Spec03 - edit takeoff and calculated crew rate tests - region ' + brow
     await navigateToSummaryPage();
     await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 2.500);
     await browser.sleep(1000);
-    await navigateToCloseoutPage();
-    await closeoutPage.clickLaborTab();
-    await closeoutLaborPage.startOrReviewDirectLabor();
-    await browser.sleep(500);
+    await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
     switch (browser.params.login.region) {
       case 'US':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '7,591.50');

@@ -35,16 +35,17 @@ export async function addQuoteWithLumpSum(groupNumber: number, quoteNumber: numb
     }
 }
 
-export async function addSubContractorGroupWithQuoteAndTaxes(): Promise<void> {
+export async function addSubContractorGroupWithQuoteAndTaxes(groupNumber: number, subContractorData: any): Promise<void> {
     await closeoutPage.clickSubContractorsTab();
-    await addGroupWithQuote(1, '100.00', true);
 
     switch (browser.params.login.region) {
         case 'UK':
-            await closeoutSubContractorPage.enterNewMarkup(1, '3');
+            await addGroupWithQuote(groupNumber, subContractorData.Lumpsum, true);
+            await closeoutSubContractorPage.enterNewMarkup(groupNumber, subContractorData.Markup);
             break;
         case 'US':
-            await enterNewTaxOverheadAndMarkup(1, '1','2','3');
+            await addGroupWithQuote(groupNumber, subContractorData.Lumpsum, true);
+            await enterNewTaxOverheadAndMarkup(groupNumber, subContractorData.Tax, subContractorData.Overhead, subContractorData.Markup);
             break;
     }
 

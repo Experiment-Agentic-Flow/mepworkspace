@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
-import {RouterTestingModule} from '@angular/router/testing'
+import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 describe('EstimateTakeoffComponent', () => {
@@ -11,10 +11,9 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [EstimateTakeoffComponent ],
-      imports: [ RouterTestingModule, HcuiEstimateTakeoffUiModule,HttpClientTestingModule ]
-    })
-    .compileComponents();
+      declarations: [EstimateTakeoffComponent],
+      imports: [RouterTestingModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

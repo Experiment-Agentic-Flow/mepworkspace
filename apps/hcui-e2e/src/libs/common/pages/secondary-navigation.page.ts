@@ -4,7 +4,11 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { navigateToCloseoutPage } from '../utils/navigation-helper.util';
 import { CloseoutPage } from '../../closeout/pages/closeout.page';
 import { CloseoutLaborPage } from '../../closeout/labor/pages/closeout-labor.page';
+import { RateTables, CloseoutDirectLaborPage } from '../../closeout/labor/direct-labor/pages/closeout-direct-labor.page';
 
+const closeoutPage = new CloseoutPage();
+const closeoutLaborPage = new CloseoutLaborPage();
+const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 export class SecondaryNavigationPage {
     truestLogo = browser.element(by.id('logo'));
     estimateLink = browser.element(by.id('btnBackEstimates'));
@@ -74,11 +78,45 @@ export class SecondaryNavigationPage {
     }
 
     async navigateToCloseoutDirectLaborPage(): Promise<void> {
-        const closeoutPage = new CloseoutPage(); 
-        const closeoutLaborPage = new CloseoutLaborPage();
-        
         await navigateToCloseoutPage();
-        await closeoutPage.clickLaborTab();
         await closeoutLaborPage.startOrReviewDirectLabor();
+        await browser.sleep(1000);
+    }
+
+    async navigateToAverageCrewRatePage(): Promise<void> {
+        await navigateToCloseoutPage();
+        await closeoutLaborPage.startOrReviewDirectLabor();
+        await browser.sleep(1000);
+        await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
+    }
+
+    async navigateToCalculatedCrewRatePage(): Promise<void> {
+        await navigateToCloseoutPage();
+        await closeoutLaborPage.startOrReviewDirectLabor();
+        await browser.sleep(1000);
+        await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
+    }
+
+    async navigateToCloseoutIndirectLaborPage(): Promise<void> {
+        await navigateToCloseoutPage();
+        await closeoutLaborPage.startOrReviewIndirectLabor();
+    }
+
+    async navigateToCloseoutGeneralExpensesPage(): Promise<void> {
+        await navigateToCloseoutPage();
+        await closeoutPage.clickGeneralExpensesTab();
+        await browser.sleep(1500);
+    }
+
+    async navigateToCloseoutRentalEquipmentPage(): Promise<void> {
+        await navigateToCloseoutPage();
+        await closeoutPage.clickRentalEquipmentTab();
+        await browser.sleep(1000);
+    }
+
+    async navigateToCloseoutSubContractorsPage(): Promise<void> {
+        await navigateToCloseoutPage();
+        await closeoutPage.clickSubContractorsTab();
+        await browser.sleep(1000);
     }
 }
