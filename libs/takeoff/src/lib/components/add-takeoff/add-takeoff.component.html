@@ -53,7 +53,7 @@
             <!-- edit mode primary field -->
             <div style="padding-left: 5px; width:140px;overflow:hidden;" *dxTemplate="let data of 'field'">
               <div *ngIf="data">
-                <div *ngIf="!isCountLengthAvailable$"><i style="display:inline;" [ngStyle]="{ color: data.color }" class="fas fa-circle"></i> &nbsp;</div>
+                <div *ngIf="(!isCountLengthAvailable$ | async)"><i style="display:inline;" [ngStyle]="{ color: data.color }" class="fas fa-circle"></i> &nbsp;</div>
                 <div style="display:inline;" title="{{ data.picklistName + '-' + data.systemName }}">
                   {{ data.picklistName }}
                 </div>
@@ -66,7 +66,7 @@
             </div>
             <!-- group section header -->
             <div *dxTemplate="let data of 'group'">
-              <div *ngIf="!isCountLengthAvailable$"><i style="display:inline;" [ngStyle]="{ color: data.items[0].color }" class="fas fa-circle"></i> &nbsp;</div>
+              <div *ngIf="(!isCountLengthAvailable$ | async)"><i style="display:inline;" [ngStyle]="{ color: data.items[0].color }" class="fas fa-circle"></i> &nbsp;</div>
               <span class="systemHeader">{{ data.key }}</span>
             </div>
             <!-- individual list item-->
