@@ -44,6 +44,7 @@ describe('RegionSelectionComponent', () => {
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       companySettings$: of(<any>{ region: null }),
+      isCompanySettingsPending$: of(false),
       addCompanySettings: () => {}
     };
 
@@ -220,7 +221,8 @@ describe('RegionSelectionComponent', () => {
   describe(' in Edit mode', () => {
     beforeEach(async(() => {
       const appSettingsFacadeStub = {
-        companySettings$: of(<any>{region: 'US', industry: 'Mechanical'})
+        companySettings$: of(<any>{region: 'US', industry: 'Mechanical'}),
+        isCompanySettingsPending$: of(false),
       };
       TestBed.configureTestingModule({
         providers: [
@@ -248,7 +250,7 @@ describe('RegionSelectionComponent', () => {
   });
 
   describe('Region options', () => {
-    it('should not be restricted when SKU does not match any property in skuRegionMappings', () => { 
+    it('should not be restricted when SKU does not match any property in skuRegionMappings', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();

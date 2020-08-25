@@ -1,5 +1,9 @@
-import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
-import { AppSettingsActionTypes, ApplicationSettingsAction } from './application-settings.actions';
+import {CompanySettings, UserData} from '@hcworkspace/data-models/estimate-models';
+import {
+  ApplicationSettingsAction,
+  AppSettingsActionTypes,
+  CompanySettingsLoadedSuccess
+} from './application-settings.actions';
 
 export interface ApplicationSettingsState {
   isCompanySettingsPending: boolean;
@@ -43,6 +47,11 @@ export function applicationSettingsReducer(
         isCompanySettingsPending: true,
         selectedCustomerId: action.payload
       };
+      break;
+    }
+
+    case AppSettingsActionTypes.AddCompanySettings:{
+      state = { ...state, isCompanySettingsPending: true};
       break;
     }
 

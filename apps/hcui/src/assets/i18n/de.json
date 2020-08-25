@@ -712,7 +712,7 @@
         "searchTextPlaceHolder": "Suchbegriff hier eingeben",
         "search": "Suchen",
         "clear": "Löschen",
-        "searchTermRequired": "[Suchbegriff ist erforderlich]"
+        "searchTermRequired": "Suchbegriff erforderlich"
       },
       "searchResults": {
         "noResultsText": "Keine Ergebnisse gefunden"
