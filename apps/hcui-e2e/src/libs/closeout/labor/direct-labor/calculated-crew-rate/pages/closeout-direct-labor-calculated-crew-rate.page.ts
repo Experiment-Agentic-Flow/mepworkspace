@@ -1,12 +1,12 @@
 import { browser, by, element } from 'protractor/built';
 import { CommonGridsPage } from '../../../../../common/pages/common-grids.page';
 
-export enum UKGridColumns {
+export enum CalculatedCrewRateUKGridColumns {
     Description = "equipment",
     Quantity = "quantity",
     Cost = "cost",
 }
-export enum USGridColumns {
+export enum CalculatedCrewRateUSGridColumns {
     Description = "equipment",
     Quantity = "quantity",
     Cost = "cost",
@@ -21,13 +21,15 @@ export class CalculatedCrewRateGrid extends CommonGridsPage {
 }
 
 export class CloseoutDirectLaborCalculatedCrewRatePage {
+    gridElement = element(by.id('gridContainerCrewRate'));
+
     get grid(): CalculatedCrewRateGrid {
         let calculatedCrewRateGrid;
         if (browser.params.login.region === "UK") {
-            calculatedCrewRateGrid = new CalculatedCrewRateGrid('gridContainerCrewRate', UKGridColumns, '', '');
+            calculatedCrewRateGrid = new CalculatedCrewRateGrid('gridContainerCrewRate', CalculatedCrewRateUKGridColumns, '', '');
         }
         else {
-            calculatedCrewRateGrid = new CalculatedCrewRateGrid('gridContainerCrewRate', USGridColumns, '', '');
+            calculatedCrewRateGrid = new CalculatedCrewRateGrid('gridContainerCrewRate', CalculatedCrewRateUSGridColumns, '', '');
         }
         return calculatedCrewRateGrid;
     }
