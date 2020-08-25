@@ -4,7 +4,7 @@ import { FileUploadComponent } from './file-upload.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { take } from 'rxjs/operators';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-file-uploader', template: '' })
@@ -36,7 +36,8 @@ describe('UploadComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [FileUploadComponent, DevExtremeFileUploaderStubComponent]
+      declarations: [FileUploadComponent, DevExtremeFileUploaderStubComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
 
@@ -177,8 +178,10 @@ describe('UploadComponent', () => {
         expect(v).toEqual(jasmine.objectContaining({ response: { convertId: 'convert Id' } }));
       });
 
-      dxUploadStub.onUploaded.emit(<any>{ component: { _files: [],
-        reset: jasmine.createSpy('reset') }, request: { response } });
+      dxUploadStub.onUploaded.emit(<any>{
+        component: { _files: [], reset: jasmine.createSpy('reset') },
+        request: { response }
+      });
       expect(subscribeCheck).toEqual(['subscribe']);
     });
 
@@ -191,8 +194,11 @@ describe('UploadComponent', () => {
         expect(v.file.name).toEqual('filename.pdf');
       });
 
-      dxUploadStub.onUploaded.emit(<any>{ component: { _files: [],
-        reset: jasmine.createSpy('reset') }, file: file, request: { response: '{}' } });
+      dxUploadStub.onUploaded.emit(<any>{
+        component: { _files: [], reset: jasmine.createSpy('reset') },
+        file: file,
+        request: { response: '{}' }
+      });
 
       expect(subscribeCheck).toEqual(['subscribe']);
     });
