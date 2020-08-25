@@ -177,7 +177,8 @@ describe('UploadComponent', () => {
         expect(v).toEqual(jasmine.objectContaining({ response: { convertId: 'convert Id' } }));
       });
 
-      dxUploadStub.onUploaded.emit(<any>{ request: { response } });
+      dxUploadStub.onUploaded.emit(<any>{ component: { _files: [],
+        reset: jasmine.createSpy('reset') }, request: { response } });
       expect(subscribeCheck).toEqual(['subscribe']);
     });
 
@@ -190,7 +191,8 @@ describe('UploadComponent', () => {
         expect(v.file.name).toEqual('filename.pdf');
       });
 
-      dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
+      dxUploadStub.onUploaded.emit(<any>{ component: { _files: [],
+        reset: jasmine.createSpy('reset') }, file: file, request: { response: '{}' } });
 
       expect(subscribeCheck).toEqual(['subscribe']);
     });
