@@ -6,7 +6,7 @@ import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -26,11 +26,13 @@ export class CreateCustomItemService {
       .subscribe(([isEUContent, selectedEstimate]) => {
         if (isEUContent) {
           this.createLuckinsCustomItem(itemId);
-        } else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
+        }
+        else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
           if (itemId) {
             this.createTopazCustomItem(itemId);
           }
-        } else {
+        }
+        else {
           this.createBuildingDataCustomItem(itemId);
         }
       });
@@ -69,26 +71,26 @@ export class CreateCustomItemService {
   }
 
   private createTopazCustomItem(id: string) {
-    this.topazSearchService
-      .getItemDetails(id)
-      .pipe(
-        filter(details => !!details),
-        map(topazFitting => {
-          const item: CreateJobItemModel = <any>{
-            itemName: topazFitting.longDescription,
-            size: topazFitting.size,
-            shortDescription: topazFitting.priceUnit || undefined,
-            laborHours: topazFitting.trimbleLabor,
-            unitPrice: topazFitting.price,
-            fittingEntryId: id,
-            luckinsManufacturerName: topazFitting.manufacturerName,
-            catalogueNumber: topazFitting.catalogueNumber
-          };
-          return item;
-        })
-      )
-      .subscribe(item => {
-        this.picklistFacade.createNewJobItem(item);
-      });
+    this.topazSearchService.getItemDetails(id).pipe(
+      filter(details => !!details),
+      map(topazFitting => {
+        const item: CreateJobItemModel = <any>{
+          itemName: topazFitting.longDescription,
+          size: topazFitting.size,
+          shortDescription: topazFitting.priceUnit || undefined,
+          laborHours: topazFitting.trimbleLabor,
+          unitPrice: topazFitting.usPrice,
+          fittingEntryId: id,
+          luckinsManufacturerName: topazFitting.manufacturerName,
+          catalogueNumber: topazFitting.usCatalogueNumber,
+          catalog: Catalog.Topaz
+        };
+        return item;
+
+      })
+    )
+    .subscribe(item => {
+      this.picklistFacade.createNewJobItem(item);
+    });
   }
 }

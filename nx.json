@@ -83,9 +83,6 @@
     "estimate-models": {
       "tags": ["scope:shared", "type:data-access"]
     },
-    "item-manager": {
-      "tags": []
-    },
     "symbol-points": {
       "tags": []
     },
@@ -253,6 +250,12 @@
     },
     "hcui-takeoff-data-access": {
       "tags": ["scope:<scope-name>", "type:data-access"]
+    },
+    "hcui-item-manager-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-item-manager-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
