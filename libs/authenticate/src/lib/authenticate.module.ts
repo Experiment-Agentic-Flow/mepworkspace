@@ -1,7 +1,6 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Route } from '@angular/router';
-import { EulaComponent } from './eula/eula.component';
+import { RouterModule } from '@angular/router';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { DxPopoverModule, DxPopupModule, DxButtonModule, DxTextBoxModule  } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -19,9 +18,6 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 
-export const authenticateRoutes: Route[] = [
-  { path: 'eula', component: EulaComponent }
-];
 @NgModule({
   imports: [
     CommonModule,
@@ -39,8 +35,8 @@ export const authenticateRoutes: Route[] = [
     EstimateModelsModule,
     PdfViewerModule
   ],
-  declarations: [SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent, LoginComponent],
-  exports: [SettingsMenuComponent, EulaComponent, LoginComponent]
+  declarations: [SettingsMenuComponent, McaaAuthenticationComponent, LoginComponent],
+  exports: [SettingsMenuComponent, LoginComponent]
   ,
   providers: [
     McaaAuthService
