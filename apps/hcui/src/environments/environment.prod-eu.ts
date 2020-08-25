@@ -49,6 +49,7 @@ export const environment = {
   applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",
   contractManagementAppURI: 'https://contractmanagement.trimble.com',
   contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
+  contactsURI: "https://services.trimbleplatform.ninja/contacts/contacts",
 
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',

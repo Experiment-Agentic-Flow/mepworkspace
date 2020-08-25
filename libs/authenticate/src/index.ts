@@ -1,5 +1,4 @@
 export * from './lib/authenticate.module';
-export * from './lib/eula/eula.component';
 export { AuthguardService } from './lib/services/authguard.service';
 export * from './lib/services/theronguard.guard';
 export * from './lib/services/eulaguard.service';

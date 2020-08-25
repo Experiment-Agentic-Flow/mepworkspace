@@ -118,6 +118,7 @@
     "ts-key-enum": "^2.0.0",
     "tslib": "^1.10.0",
     "webdriver-manager": "^12.1.7",
+    "webpack-bundle-analyzer": "^3.8.0",
     "zone.js": "^0.10.1"
   },
   "devDependencies": {
