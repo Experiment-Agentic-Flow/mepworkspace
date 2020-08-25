@@ -12,6 +12,7 @@ import { ContactDetailsComponent } from './contact-details/contact-details.compo
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContactSelectComponent } from './contact-select/contact-select.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -47,7 +48,8 @@ export const contactsFeatureRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     UtilsCommonModule,
-    NgSelectModule
+    NgSelectModule,
+    NgOptionHighlightModule
   ],
   declarations: [
     ContactsComponent,

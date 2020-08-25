@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactSelectComponent } from './contact-select.component';
-import { Contact, ContactsFacade } from '@hcworkspace/contacts/data-access';
+import { Contact } from '@hcworkspace/contacts/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +9,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { Router } from '@angular/router';
+import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 
 describe('ContactSelectComponent', () => {
   let component: ContactSelectComponent;
@@ -20,14 +21,11 @@ describe('ContactSelectComponent', () => {
     { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
   ];
 
-
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ContactSelectComponent],
-      imports: [NgSelectModule, FormsModule, TranslocoTestingModule, RouterTestingModule],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, TranslocoTestingModule, RouterTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
 
@@ -48,12 +46,9 @@ describe('ContactSelectComponent', () => {
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
         'Mike Ralph (Trimble)'
       ],
-      [
-        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' },
-       'Mike Ralph'
-      ]
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph']
     )
-    .it('should retrieve formatted name of a contact with company', (contact,formattedName) => {
+    .it('should retrieve formatted name of a contact with company', (contact, formattedName) => {
       const result = component.getContactFormattedName(contact);
 
       expect(result).toEqual(formattedName);
