@@ -4,7 +4,7 @@ import { AuthFacade, LicenseFacade } from "@hcworkspace/persist";
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { of } from "rxjs";
 import { TakeoffView, TakeoffDataModel } from "@hcworkspace/data-models/estimate-models";
-import { TakeoffService } from "@hcworkspace/takeoff";
+import { TakeoffService } from "@hcworkspace/hcui/takeoff/data-access";
 
 describe('DrawingStateService', () => {
   beforeEach(() => {
