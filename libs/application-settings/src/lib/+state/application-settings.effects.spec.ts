@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -84,11 +85,19 @@ describe('ApplicationSettings Effects', () => {
       }
     };
 
+    const appSettingsFacadeStub = {
+      regionSettings$: of({
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      })
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         ApplicationSettingsEffects,
         DataPersistence,
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },
