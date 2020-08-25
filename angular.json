@@ -3026,7 +3026,7 @@
       "projectType": "library",
       "root": "libs/contacts/feature",
       "sourceRoot": "libs/contacts/feature/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",

@@ -26,28 +26,28 @@ export class ContactSelectComponent implements OnInit {
     return formattedName;
   }
 
-  compareContacts(one: Contact, second: Contact) {
-    if (one.firstName < second.firstName) {
+  compareContacts(first: Contact, second: Contact) {
+    if (first.firstName < second.firstName) {
       return -1;
     }
 
-    if (one.firstName > second.firstName) {
+    if (first.firstName > second.firstName) {
       return 1;
     }
 
-    if (one.lastName < second.lastName) {
+    if (first.lastName < second.lastName) {
       return -1;
     }
 
-    if (one.lastName > second.lastName) {
+    if (first.lastName > second.lastName) {
       return 1;
     }
 
-    if (one.company < second.company) {
+    if (first.company < second.company) {
       return -1;
     }
 
-    if (one.company > second.company) {
+    if (first.company > second.company) {
       return 1;
     }
 
