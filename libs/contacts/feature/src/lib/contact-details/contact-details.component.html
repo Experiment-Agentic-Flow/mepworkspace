@@ -1,4 +1,4 @@
-<div [mepBusy]="isSubmitted"  mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'contacts'">
+<div [mepBusy]="isSubmitted" mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'contacts'">
   <div class="row">
     <div class="d-flex justify-content-left col">
       <a id="backToContacts" class="btn btn-link" (click)="onCancel()">
@@ -6,7 +6,9 @@
       </a>
     </div>
     <div class="d-flex justify-content-center col">
-      <h1 id="contactsPageTitle">{{ t('createNewContact') }}</h1>
+      <h1 id="contactsPageTitle">        
+        {{ isNewContact ? t('createNewContact') : t('editContact') }}
+      </h1>
     </div>
     <div class="col"></div>
   </div>
@@ -59,7 +61,7 @@
               id="okContactButton"
               [disabled]="!contactForm.valid"
             >
-              {{ t('create') }}
+              {{ isNewContact ? t('create') : t('save') }}
             </button>
           </div>
         </form>

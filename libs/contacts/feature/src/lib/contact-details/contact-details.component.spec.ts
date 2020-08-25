@@ -5,10 +5,11 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { Directive, Input } from '@angular/core';
 import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
 import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 
 describe('ContactDetailsComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -19,7 +20,21 @@ describe('ContactDetailsComponent', () => {
   }
 
   const contactsFacadeStub = <any>{
-    createContact(contact) { }
+    createContact(contact) {},
+    get contacts$() {
+      return of([]);
+    },
+    get loadedContactsStatus$() {
+      return of();
+    }
+  };
+
+  const activatedRouteMock = <any>{
+    snapshot: {
+      queryParams: {
+        id: '__test__'
+      }
+    }
   };
 
   let component: ContactDetailsComponent;
@@ -27,23 +42,14 @@ describe('ContactDetailsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        FormsModule,
-        ReactiveFormsModule,
-        DxButtonModule,
-        RouterTestingModule,
-      ],
-      declarations: [
-        ContactDetailsComponent,
-        BusyStubDirective
-      ],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxButtonModule, RouterTestingModule],
+      declarations: [ContactDetailsComponent, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContactsFacade, useFactory: () => contactsFacadeStub }
+        { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock }
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -66,7 +72,7 @@ describe('ContactDetailsComponent', () => {
   it('should navigate back to contacts overview when something changed and confirm discard the changes', () => {
     component.contactForm.patchValue({
       firstName: '__Test__'
-    })
+    });
     fixture.detectChanges();
     spyOn(window, 'confirm').and.returnValue(true);
 
@@ -74,21 +80,19 @@ describe('ContactDetailsComponent', () => {
     spyOn(router, 'navigate');
     component.onCancel();
     expect(router.navigate).toHaveBeenCalledWith(['contacts']);
-
   });
 
   it('should not navigate back to contacts overview when somthing changed and cancel discard changes', () => {
     component.contactForm.patchValue({
       firstName: '__Test__'
-    })
+    });
     fixture.detectChanges();
     spyOn(window, 'confirm').and.returnValue(false);
 
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
     component.onCancel();
-    expect(router.navigate).not.toHaveBeenCalled();;
-
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('should create a contact when required fields are filled in', () => {
@@ -107,10 +111,11 @@ describe('ContactDetailsComponent', () => {
     createButton.click();
 
     expect(contactsFacadeStub.createContact).toHaveBeenCalledWith(contact);
-  })
+  });
 
-  using.cases([''], [null], [undefined])
-    .it('should not be able to create a contact when required fields are not filled in', (lastName) => {
+  using
+    .cases([''], [null], [undefined])
+    .it('should not be able to create a contact when required fields are not filled in', lastName => {
       const contact: Contact = {
         id: '',
         firstName: 'Kevin',
@@ -126,5 +131,5 @@ describe('ContactDetailsComponent', () => {
       createButton.click();
 
       expect(contactsFacadeStub.createContact).not.toHaveBeenCalled();
-    })
+    });
 });
