@@ -2239,12 +2239,14 @@ describe('TakeoffTicksheetComponent', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.ngOnInit();
-      const mockFittingData = {} as TakeoffPartView;
+      const mockFittingData = {
+        shortDescription: "Electrical test"
+      } as TakeoffPartView;
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
 
-      expect(result).toEqual("");
+      expect(result).toEqual("Electrical test");
     });
   });
 

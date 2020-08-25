@@ -1,0 +1,66 @@
+@import '../../../styles.scss';
+
+.modalContainer .modal-dialog {
+  max-width: 392px;
+  & .modal-content {
+    border-radius: 0;
+  }
+}
+
+#modalContainer {
+  width: 346px;
+}
+
+.modalLabel {
+  color: $col_gray_6;
+  font-size: 10px;
+  margin-bottom: 3px;
+  height: 16px;
+}
+
+#modalHeader {
+  width: 346px;
+  margin-bottom: 16px;
+  & h1 {
+    font-size: 18px;
+    margin: 0;
+  }
+}
+
+#modalBody {
+  width: 346px;
+  display: flex;
+  margin-bottom: 24px;
+  & .form-group {
+    margin: 0;
+    width: 100%;
+  }
+}
+
+#modalFooter {
+  width: 346px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.modalButton {
+  width: 167px;
+  height: 32px;
+  font-size: 12px;
+  padding: 0;
+}
+
+button.btn.btn-primary.modalButton:disabled {
+  background-color: $col_blue_light;
+  opacity: 0.5;
+}
+
+// Not using :host here because it will "box" the style into this child modal component
+::ng-deep .itemManagerDxPopup .dx-popup-normal {
+  padding: 0;
+  & .dx-popup-content {
+    padding: 24px;
+    // Want 48px total padding for top + bottom and parent dx-popup-normal gets 192px height but this dx-popup-content gets 142px height
+    height: 144px !important;
+  }
+}

@@ -1,11 +1,12 @@
-import { TestBed } from '@angular/core/testing';
-import { CreateCustomItemService } from './create-custom-item.service';
-import { StateService } from '@hcworkspace/takeoff';
-import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { of, EMPTY } from 'rxjs';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { TestBed } from "@angular/core/testing";
+import { CreateCustomItemService } from "./create-custom-item.service";
+import { StateService } from "../application-services/state.service";
+import { LuckinsSearchService } from "@hcworkspace/shared/content-providers/luckins/data-access";
+import { of, EMPTY } from "rxjs";
+import { PicklistsFacade } from "@hcworkspace/hcui/picklist/data-access";
+import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
+import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
+import { Catalog } from "@hcworkspace/data-models/estimate-models";
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
@@ -61,18 +62,16 @@ describe('CreateCustomItemService', () => {
     picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
     const topazSearchService = TestBed.get(TopazSearchService);
-    topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
-      of(<any>{
-        fittingEntryID: '12344567',
-        manufacturerName: 'test manufacturer',
-        longDescription: 'Test description',
-        size: 'No Size',
-        catalogueNumber: '123446556',
-        price: '123.89',
-        priceUnit: 'each',
-        trimbleLabor: 'test labor'
-      })
-    );
+    topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(<any>{
+      fittingEntryID: '12344567',
+      manufacturerName: "test manufacturer",
+      longDescription: "Test description",
+      size: "No Size",
+      usCatalogueNumber: "123446556",
+      usPrice: "123.89",
+      priceUnit: "each",
+      trimbleLabor: "test labor"
+    }));
     const subject = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
 
     // Act
@@ -87,9 +86,11 @@ describe('CreateCustomItemService', () => {
       unitPrice: '123.89',
       fittingEntryId: '12344567',
       luckinsManufacturerName: 'test manufacturer',
-      catalogueNumber: '123446556'
+      catalogueNumber: "123446556",
+      catalog: Catalog.Topaz
     });
   });
+
 
   it('should lookup additional item details from Luckins when the content is eu', () => {
     const stateService = TestBed.get(StateService) as StateService;

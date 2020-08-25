@@ -1386,7 +1386,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       }
       // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
       else if (this.industry === DiscriminatorIndustry.Electrical) {
-        return '';
+        return fitting.shortDescription;
       }
     }
   }
