@@ -99,10 +99,7 @@ import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-
 import { HcuiEstimateTakeoffDataAccessModule } from "@hcworkspace/hcui/estimate-takeoff/data-access";
 import { HcuiEstimateTakeoffFeatureModule } from "@hcworkspace/hcui/estimate-takeoff/feature";
 
-// WIP for Wijmo
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from '@grapecity/wijmo.angular2.input';
-import * as wijmo from '@grapecity/wijmo';
+
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -219,8 +216,5 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
 })
 export class AppModule {
   constructor() {
-    wijmo.setLicenseKey(
-      'Trimble,localhost|dev-hcui.trimbleplatform.ninja|stg-hcui.trimbleplatform.ninja|truest.trimble.com,315594328195337#B0xd6Mh56MTBjekdkc9YVR8I7YndlR55kNrcDOt3ydBNjeHhDVjJmZNdFbLV6SxRlRVRXRvwEcQVWQEZFNPNjeNNENnBzTsZnMTN6b9k7KJh5U7F6MFJnRvZFaptSVBRUVPl6SsJTcNZzUvUVQx5UVvYVSzdWQ6dUZ7oUbIp6UTNWR4VVVwZ6LrYnVKJjW7B5TaZVY7d7awAlbat4RZJVSPVjUKRlbnN5c9UTY9EzUYZFSzlVTrNkQOhXUU5kWrN7UBBVW82mYzEHSHJURwQHcnhFMYJ4YttUO8k7UW5kTodkYlJUSS34Krt4aygETEF6ZCdlM4M6QUZVZuVndwVTOwc4aYF5LklFdNlTawx6NyIkSUhmI0IyUiwiI5IkQFVTNzMjI0ICSiwSO7YTOzgzNyAjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICMxATN4ADIzIDNwAjMwIjI0ICdyNkIsISbvNmLlxmYtlmc49CdzVWdyRHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjhWLnR7csEmaulmbu4mcvZGdhxGclxmYtlmc49Sa5NGatYXZkxCdz3GasF6YvxmI0IyctRkIsISZsJWbpJHViojIh94QiwiI7MzM5kTM8IzM4kTN5EzMiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zZFlmWzMXcHFEbzYjYt3kZYJna7YXQXlXO4kkZmJURtRHa4h5Vkh5d7o7ZslkcwgWQ9ITVpZlTHpGdut6bJVEc3dAQ'
-    );
   }
 }
