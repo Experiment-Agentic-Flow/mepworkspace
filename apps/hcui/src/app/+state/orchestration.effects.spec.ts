@@ -45,7 +45,7 @@ import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import {
   ClearCompanySettings,
   LoadCompanySettings,
-  SelectRegionForCompanySetting,
+  SelectRegionForCompanySettings,
   CompanySettingsLoaded,
   CompanySettingsSaved
 } from '@hcworkspace/application-settings';
@@ -444,12 +444,12 @@ describe('Orchestration effects', () => {
     expect(subject.loadAppSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
   });
 
-  it('should redirect to region page on SelectRegionForCompanySetting action', () => {
+  it('should redirect to region page on SelectRegionForCompanySettings action', () => {
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
 
-    actions$ = hot('a', { a: new SelectRegionForCompanySetting() });
+    actions$ = hot('a', { a: new SelectRegionForCompanySettings() });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['region']);

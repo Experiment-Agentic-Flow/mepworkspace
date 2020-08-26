@@ -17,7 +17,7 @@ import {
   SaveUserAppSettings,
   UserAppSettingsSaved,
   UserAppSettingsSaveError,
-  SelectRegionForCompanySetting,
+  SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   SaveCompanySettings,
   CompanySettingsSaved
@@ -133,7 +133,7 @@ describe('ApplicationSettings Effects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should return SelectRegionForCompanySetting action when the result from service has no region', () => {
+    it('should return SelectRegionForCompanySettings action when the result from service has no region', () => {
       actions$ = of(new LoadCompanySettings());
 
       const companySettingsService = TestBed.get(CompanySettingsService);
@@ -143,7 +143,7 @@ describe('ApplicationSettings Effects', () => {
       let resultData: any = null;
       subject.loadCompanySettings$.subscribe(d => (resultData = d));
 
-      expect(resultData).toEqual(new SelectRegionForCompanySetting());
+      expect(resultData).toEqual(new SelectRegionForCompanySettings());
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 

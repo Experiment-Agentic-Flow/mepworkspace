@@ -191,7 +191,7 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   selectRegion$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.SelectRegionForCompanySetting),
+    ofType(AppSettingsActionTypes.SelectRegionForCompanySettings),
     tap(() => this.router.navigate(['region']))
   );
 

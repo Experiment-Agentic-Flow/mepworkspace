@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, IndustryRecord, Customer } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
-import { LicenseFacade } from 'libs/persist/src/lib/+state/license/license.facade';
 
 @Component({
   selector: 'mep-region-selection',
@@ -70,8 +69,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
-    private translocoService: TranslocoService,
-    private licenseFacade: LicenseFacade
+    private translocoService: TranslocoService
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(_ => this.destroyed));
@@ -94,10 +92,10 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     });
 
     // Filter region options by SKU and Swiss region feature flag
-    combineLatest([this.licenseFacade.license$, this.appSettingsStateService.showSwissRegion$]).pipe(take(1)).subscribe(([license, showSwiss]) => {
+    combineLatest([this.appSettingsStateService.license$, this.appSettingsStateService.showSwissRegion$]).pipe(take(1)).subscribe(([license, showSwiss]) => {
       this.productSKU = license.productSku;
       // Restrict region options by product SKU
-      let regionsMatched = this.skuRegionMappings[this.productSKU];
+      const regionsMatched = this.skuRegionMappings[this.productSKU];
       if(regionsMatched) {
         this.allowedRegions = regionsMatched;
 

@@ -22,7 +22,7 @@ export class ApplicationSettingsFacade {
   regionSettings$ = this.store.select(applicationSettingsQuery.getRegionSettings);
   isCompanySettingsPending$ = this.store.select(applicationSettingsQuery.getCompanySettingsPending);
   region$ = this.store.select(applicationSettingsQuery.getRegion);
-  validRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
+  isValidRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
   userAppData$ = this.store.pipe(select(applicationSettingsQuery.getUserAppData));
   userAppDataLoaded$ = this.store.pipe(select(applicationSettingsQuery.getUserAppDataLoaded));
 

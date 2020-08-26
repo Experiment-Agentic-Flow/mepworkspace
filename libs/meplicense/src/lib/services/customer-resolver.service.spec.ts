@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { CustomerResolverService } from './customer-resolver.service';
-import { MepLicenseApi } from '../publicapi/MepLicenseApi';
+import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { EMPTY, of, Observable } from 'rxjs';
 
 describe('CustomerResolverService', () => {

@@ -16,7 +16,8 @@ import {
   LoadFeatureFlagsByGroup,
   FeatureFlagSuccess,
   CheckoutLicense,
-  LicenseCheckedOut
+  LicenseCheckedOut,
+  FeatureFlagError
 } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -113,13 +114,13 @@ describe('LicenseEffects', () => {
       expect(subject.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: new InitialFeatureFlagSuccess(expectedFlags)}))
     });
 
-    it('should emit a LicenseLoadError when an error happens', () => {
+    it('should emit a FeatureFlagError when an error happens', () => {
       actions$ = hot('a', { a: new RequestInitialFeatureFlags() });
 
       const mepFeatureService = TestBed.get(MepFeatureService);
       const error = 'error!';
       spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, error));
-      expect(subject.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: new LicenseLoadError(error) }));
+      expect(subject.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: new FeatureFlagError() }));
     });
   });
 
@@ -150,19 +151,19 @@ describe('LicenseEffects', () => {
       expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new FeatureFlagSuccess(expectedFlags)}))
     });
 
-    it('should emit a LicenseLoadError when an error occurs', () => {
+    it('should emit a FeatureFlagError when an error occurs', () => {
       actions$ = hot('a', { a: new LoadFeatureFlagsByGroup(<any>{}) });
 
       const mepFeatureService = TestBed.get(MepFeatureService);
       const error = 'error!';
       spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(cold('#', {}, error));
 
-      expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new LicenseLoadError(error) }));
+      expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new FeatureFlagError() }));
     });
   });
 
   describe('checkoutLicense$', () => {
-    it('should return FeatureFlagSuccess on LoadFeatureFlagsByGroup when the service returns results', () => {
+    it('should return LicenseCheckedOut on CheckoutLicense when the service returns results', () => {
       const restLicenseService = TestBed.get(RestLicenseService);
       spyOn(restLicenseService, 'checkoutLicense').and.returnValue(of(<any>{}));
 

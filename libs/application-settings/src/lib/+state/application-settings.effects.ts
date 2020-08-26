@@ -22,7 +22,7 @@ import {
   SaveUserAppSettings,
   UserAppSettingsSaved,
   UserAppSettingsSaveError,
-  SelectRegionForCompanySetting,
+  SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   CompanySettingsSaved
 } from './application-settings.actions';
@@ -41,7 +41,7 @@ export class ApplicationSettingsEffects {
       return this.companySettingsService.getCompanySettings(customerId).pipe(
         map(settings => {
           if (settings.region == null) {
-            return new SelectRegionForCompanySetting();
+            return new SelectRegionForCompanySettings();
           } else if (settings.region && !settings.industry) {
             return new SetDefaultIndustrySetting(settings);
           }
