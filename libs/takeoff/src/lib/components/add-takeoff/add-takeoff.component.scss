@@ -287,6 +287,9 @@
     & .dx-template-wrapper {
       padding-left: 16px !important;
     }
+    &.decouple-clour .dx-template-wrapper {
+      padding-left: 5px !important;
+    }
   }
 
   & .grid-takeoff-picklist-uk {
@@ -298,6 +301,9 @@
     }
     & .dx-template-wrapper {
       padding-left: 16px !important;
+    }
+    &.decouple-clour .dx-template-wrapper {
+      padding-left: 5px !important;
     }
   }
 
