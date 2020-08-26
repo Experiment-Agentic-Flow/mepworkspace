@@ -36,25 +36,19 @@
 
       <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="adjHrs"
       [allowEditing]="false" [width]="currentColumnWidths.adjHours" alignment="right">
-      <div *dxTemplate="let mkc of 'adjHrs'" [attr.data-test-row]="mkc.rowIndex"
+        <div *dxTemplate="let mkc of 'adjHrs'" [attr.data-test-row]="mkc.rowIndex"
         [attr.data-test-field]="mkc.column.dataField">
-        <label>{{(mkc.data.adjHoursDisplay[0] === '+' && mkc.data.adjHoursDisplay!=='+0.000')
-          ? '+' + ((mkc.data.adjHoursDisplay) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 })
-          : ((mkc.data.adjHoursDisplay) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 }) }}
-       </label>
-      </div>
-    </dxi-column>
+          <label>{{ systemAdjHours }} </label>
+        </div>
+      </dxi-column>
 
-    <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="globalAdjHrs"
+      <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="globalAdjHrs"
       [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
-      <div *dxTemplate="let mkc of 'globalAdjHrs'" [attr.data-test-row]="mkc.rowIndex"
+        <div *dxTemplate="let mkc of 'globalAdjHrs'" [attr.data-test-row]="mkc.rowIndex"
         [attr.data-test-field]="mkc.column.dataField">
-        <label>{{(mkc.data.globalAdjHoursDisplay[0] === '+' && mkc.data.globalAdjHoursDisplay!=='+0.000')
-          ? '+' + ((mkc.data.globalAdjHoursDisplay) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 })
-          : ((mkc.data.globalAdjHoursDisplay) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 }) }}
-       </label>
-      </div>
-    </dxi-column>
+          <label>{{ globalAdjHours }}</label>
+        </div>
+      </dxi-column>
 
       <dxi-column dataField="totalHours" headerCellTemplate="totalHoursHeader" cellTemplate="defaultCell"
         [allowEditing]="false" [width]="currentColumnWidths.totalHours">
