@@ -3983,6 +3983,34 @@
           "styleext": "scss"
         }
       }
+    },
+    "contacts-ui": {
+      "projectType": "library",
+      "root": "libs/contacts/ui",
+      "sourceRoot": "libs/contacts/ui/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/contacts/ui/tsconfig.lib.json", "libs/contacts/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/contacts/ui/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/contacts/ui/src/test.ts",
+            "tsConfig": "libs/contacts/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/contacts/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {

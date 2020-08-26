@@ -10,32 +10,21 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { ContactSelectComponent } from './contact-select/contact-select.component';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 
 export const contactsFeatureRoutes: Route[] = [
   {
     path: '',
     component: ContactsComponent,
-    resolve: [
-      ContactsResolverService
-    ],
-    canActivate: [
-      ContactsFeatureGuard
-    ],
+    resolve: [ContactsResolverService],
+    canActivate: [ContactsFeatureGuard]
   },
   {
     path: 'details',
     component: ContactDetailsComponent,
     pathMatch: 'full',
-    canActivate: [
-      ContactsFeatureGuard
-    ]
+    canActivate: [ContactsFeatureGuard]
   }
-]
-
-
+];
 
 @NgModule({
   imports: [
@@ -47,21 +36,15 @@ export const contactsFeatureRoutes: Route[] = [
     DxDataGridModule,
     FormsModule,
     ReactiveFormsModule,
-    UtilsCommonModule,
-    NgSelectModule,
-    NgOptionHighlightModule
+    UtilsCommonModule
   ],
   declarations: [
     ContactsComponent,
-    ContactDetailsComponent,
-    ContactSelectComponent
-  ],
-  exports:[
-    ContactSelectComponent
+    ContactDetailsComponent
   ],
   providers: [
     ContactsFacade,
     ContactsResolverService
   ]
 })
-export class ContactsFeatureModule { }
+export class ContactsFeatureModule {}
