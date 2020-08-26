@@ -99,7 +99,7 @@
     "moment": "^2.24.0",
     "ng-busy": "8.0.0",
     "ng-mocks": "^8.1.0",
-    "ng2-pdf-viewer": "^6.3.2",
+    "ng2-pdf-viewer": "^6.0.0",
     "ngrx-store-localstorage": "8.0.0",
     "ngx-cookie-service": "^2.2.0",
     "ngx-dropdown-list": "^1.1.1",
@@ -118,7 +118,6 @@
     "ts-key-enum": "^2.0.0",
     "tslib": "^1.10.0",
     "webdriver-manager": "^12.1.7",
-    "webpack-bundle-analyzer": "^3.8.0",
     "zone.js": "^0.10.1"
   },
   "devDependencies": {
