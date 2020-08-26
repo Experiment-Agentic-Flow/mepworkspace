@@ -42,4 +42,18 @@ describe("Contacts Reducer", () => {
 
     expect(newState).toEqual({ ...initialState, contacts: updatedContactsList });
   });
+
+  it('CreateContactSuccess - should update contacts list when contact has been successfully updated', () => {
+    const contact: Contact = { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" };    
+    const createContactSuccessAction = createAction(ContactsActionTypes.CreateContactSuccess, props<{ payload: Contact }>());  
+    initialState.contacts.push(contact);  
+        
+    contact.firstName ="__test__firstName"
+    contact.company ="__test__company"
+
+    const newState = contactsReducer(initialState, createContactSuccessAction({ payload: contact }));
+    const updatedContactsList = initialState.contacts.map(item => (item.id === contact.id ? contact : item));
+   
+    expect(newState).toEqual({ ...initialState, contacts: updatedContactsList });
+  });
 });
