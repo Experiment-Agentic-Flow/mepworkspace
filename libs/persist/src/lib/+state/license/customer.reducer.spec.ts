@@ -42,7 +42,7 @@ describe('Customer Reducer', () => {
   it('should set showCustomerSelection to false on LoadCustomer action', () => {
     const action = new LoadCustomer();
     const currentState = <any>{
-      showCustomerSelectio: true
+      showCustomerSelection: true
     };
 
     const result: CustomerState = customerReducer(currentState, action);
@@ -53,7 +53,7 @@ describe('Customer Reducer', () => {
   it('should set showCustomerSelection to true on ShowCustomerSelection action', () => {
     const action = new ShowCustomerSelection();
     const currentState = <any>{
-      showCustomerSelectio: false
+      showCustomerSelection: false
     };
 
     const result: CustomerState = customerReducer(currentState, action);

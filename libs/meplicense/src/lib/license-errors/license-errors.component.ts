@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { MepLicenseApi } from './../publicapi/MepLicenseApi';
+import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 
 @Component({
   selector: 'mep-license-errors',

@@ -21,11 +21,11 @@ import {
   InitialFeatureFlagSuccess,
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
-  FeatureFlagSuccess
+  FeatureFlagSuccess,
+  FeatureFlagError
 } from './license.actions';
-import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
+import { map, switchMap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { RemoveCustomerClaim } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
@@ -123,7 +123,7 @@ export class LicenseEffects {
           }
           return new InitialFeatureFlagSuccess(featureData);
         }),
-        catchError(error => of(new LicenseLoadError(error)))
+        catchError(() => of(new FeatureFlagError()))
       )
     )
   );
@@ -143,7 +143,7 @@ export class LicenseEffects {
           }
           return new FeatureFlagSuccess(featureData);
         }),
-        catchError(error => of(new LicenseLoadError(error)))
+        catchError(() => of(new FeatureFlagError()))
       )
     )
   );

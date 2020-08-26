@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable, combineLatest, of } from 'rxjs';
-import { MepLicenseApi } from '../publicapi/MepLicenseApi';
+import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { switchMap } from 'rxjs/operators';
 
 @Injectable({
@@ -15,7 +15,7 @@ export class AccessGuard implements CanActivate {
       this.mepLicenseApi.customerSelected$,
       this.mepLicenseApi.licenseCheckedOut$,
       this.mepLicenseApi.sessionAcquired$,
-      this.mepLicenseApi.validRegion$,
+      this.mepLicenseApi.isValidRegion$,
       this.mepLicenseApi.flagsByGroupLoaded$
     ]).pipe(
       switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion, flagsByGroupLoaded]) => {

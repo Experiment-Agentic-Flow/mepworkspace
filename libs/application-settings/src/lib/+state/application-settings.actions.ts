@@ -8,7 +8,7 @@ export enum AppSettingsActionTypes {
   BuildCompanySettings = '[ApplicationSettings] Build Company Settings',
   ApplicationSettingsError = '[ApplicationSettings] Application Settings Error',
   ClearCompanySettings = '[ApplicationSettings] Clear Company Settings',
-  SelectRegionForCompanySetting = '[ApplicationSettings] Select Region For Company Setting',
+  SelectRegionForCompanySettings = '[ApplicationSettings] Select Region For Company Settings',
   SetDefaultIndustrySetting = '[ApplicationSettings] Set Default Industry Setting',
   CompanySettingsSaved = '[ApplicationSettings] Company Settings Saved',
 
@@ -78,8 +78,8 @@ export class UserAppSettingsSaveError implements Action {
   constructor(public payload: any) {}
 }
 
-export class SelectRegionForCompanySetting implements Action {
-  readonly type = AppSettingsActionTypes.SelectRegionForCompanySetting;
+export class SelectRegionForCompanySettings implements Action {
+  readonly type = AppSettingsActionTypes.SelectRegionForCompanySettings;
 }
 
 export class SetDefaultIndustrySetting implements Action {
@@ -105,6 +105,6 @@ export type ApplicationSettingsAction =
   | SaveUserAppSettings
   | UserAppSettingsSaved
   | UserAppSettingsSaveError
-  | SelectRegionForCompanySetting
+  | SelectRegionForCompanySettings
   | SetDefaultIndustrySetting
   | CompanySettingsSaved;

@@ -1,5 +1,5 @@
 export * from './lib/meplicense.module';
-export * from './lib/publicapi/MepLicenseApi';
+export * from './lib/publicapi/mep-license-api.service';
 export * from './lib/config/MepLicenseConfig';
 export * from './lib/mep-customer/mep-customer.component';
 export * from './lib/license-errors/license-errors.component';

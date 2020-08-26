@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { LicenseErrorsComponent } from './license-errors.component';
-import { MepLicenseApi } from './../publicapi/MepLicenseApi';
+import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('LicenseErrorsComponent', () => {

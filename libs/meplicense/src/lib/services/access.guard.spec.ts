@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { AccessGuard } from './access.guard';
-import { MepLicenseApi } from '../publicapi/MepLicenseApi';
+import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { EMPTY, Observable, of } from 'rxjs';
 import { Router, UrlTree } from '@angular/router';
 
@@ -17,7 +17,7 @@ describe('AccessGuard', () => {
       get sessionAcquired$() {
         return EMPTY;
       },
-      get validRegion$() {
+      get isValidRegion$() {
         return EMPTY;
       },
       get flagsByGroupLoaded$() {
@@ -45,7 +45,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(mepLicenseApi, 'validRegion$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);
@@ -61,7 +61,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(mepLicenseApi, 'validRegion$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);
@@ -82,7 +82,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(mepLicenseApi, 'validRegion$').and.returnValue(of(false));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);
@@ -103,7 +103,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(mepLicenseApi, 'validRegion$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);
@@ -124,7 +124,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(false));
-    spyOnProperty(mepLicenseApi, 'validRegion$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);
@@ -145,7 +145,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(mepLicenseApi, 'validRegion$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(false));
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);

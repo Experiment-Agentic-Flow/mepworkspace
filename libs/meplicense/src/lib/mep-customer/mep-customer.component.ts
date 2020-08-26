@@ -1,4 +1,4 @@
-import { MepLicenseApi } from './../publicapi/MepLicenseApi';
+import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, filter, first } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';

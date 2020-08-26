@@ -174,7 +174,7 @@ describe('ApplicationSettings Facade', () => {
     expect(action).toEqual(jasmine.any(SaveUserAppSettings));
   });
 
-  it('validRegion$ should return true if the region is not null or undefined', () => {
+  it('isValidRegion$ should return true if the region is not null or undefined', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(settings.region);
@@ -188,7 +188,7 @@ describe('ApplicationSettings Facade', () => {
     facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
-    facade.validRegion$.subscribe(result => {
+    facade.isValidRegion$.subscribe(result => {
       emits.push(result);
     });
 
@@ -196,7 +196,7 @@ describe('ApplicationSettings Facade', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('validRegion$ should return false if the region is null or undefined', () => {
+  it('isValidRegion$ should return false if the region is null or undefined', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(undefined);
@@ -210,7 +210,7 @@ describe('ApplicationSettings Facade', () => {
     facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
-    facade.validRegion$.subscribe(result => {
+    facade.isValidRegion$.subscribe(result => {
       emits.push(result);
     });
 
