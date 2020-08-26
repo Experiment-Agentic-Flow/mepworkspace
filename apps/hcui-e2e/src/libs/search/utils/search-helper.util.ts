@@ -44,6 +44,7 @@ export async function addItemsToPicklist(pickListContent: string[],itemsContent:
     await ticksheetPage.selectSize(itemSizeContent[i]);
     await ticksheetPage.enterQuantity(itemQuanContent[i]);
   }
+  await browser.sleep(1000);
 }
 
 export async function createNewCustomItem(dataArray):Promise<void>{

@@ -128,6 +128,27 @@
               "vendorChunk": false,
               "buildOptimizer": true
             },
+            "qa-bizet": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.qa-bizet.ts"
+                }
+              ],
+              "index": {
+                "input": "apps/hcui/src/index/dev/index.dev.html",
+                "output": "index.html"
+              },
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
             "qa-beethoven": {
               "fileReplacements": [
                 {
