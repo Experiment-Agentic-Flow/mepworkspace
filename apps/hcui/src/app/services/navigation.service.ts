@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { DrawingsFacade } from "@hcworkspace/drawings";
-import { Observable, combineLatest, of } from "rxjs";
+import { Observable, combineLatest } from "rxjs";
 import { map } from "rxjs/operators";
 import { LicenseFacade } from "@hcworkspace/persist";
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -61,17 +61,15 @@ export class NavigationService {
   buildEstimateSetupMenu() {
     const menuText$ = this.translocoService.selectTranslateObject('menu');
 
-    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$]).pipe(
-      map(([menuText, estimate, featureScheduleItems]) => {
+    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$]).pipe(
+      map(([menuText, estimate]) => {
         const estimateSetupMenu = [];
-        if (featureScheduleItems) {
-          if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
-            estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
-          }
-          estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
-          // adding 'id' property to facilitate matching when generating button(s) in component(s)
-          estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
+
+        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
+          estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
         }
+        estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
+        estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
         return estimateSetupMenu;
       })
     );
