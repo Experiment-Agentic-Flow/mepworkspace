@@ -24,11 +24,12 @@ import {
   FeatureFlagSuccess,
   FeatureFlagError
 } from './license.actions';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { AuthFacade } from '../authenticate/auth.facade';
 
 @Injectable()
 export class LicenseEffects {
@@ -148,11 +149,20 @@ export class LicenseEffects {
     )
   );
 
+  @Effect({ dispatch: false })
+  featureFlagError$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagError),
+    tap(() => {
+      this.authFacade.logout();
+    })
+  );
+
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<LicenseState>,
     private restlicenseService: RestLicenseService,
     private restestimateService: RestEstimateService,
-    private mepFeatureService: MepFeatureService
+    private mepFeatureService: MepFeatureService,
+    private authFacade: AuthFacade
   ) {}
 }

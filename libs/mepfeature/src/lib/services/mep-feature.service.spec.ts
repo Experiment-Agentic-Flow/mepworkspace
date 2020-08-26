@@ -5,7 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfig } from '../config/MepFeatureConfig';
-import { MepFeatureAuthApi } from "../publicapi/MepFeatureAuthApi";
+import { using } from 'jasmine-test-cases';
 
 const config: MepFeatureConfig = <any>{};
 
@@ -17,17 +17,12 @@ describe('MepFeatureService', () => {
       }
     };
 
-    const appApi: MepFeatureAuthApi = <any>{
-      logout() {}
-    };
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         MepFeatureService,
         { provide: MepFeatureConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: MepFeatureAuthApi, useFactory: () => appApi }
+        { provide: LogsFacade, useFactory: () => logsFacadeStub }
       ]
     });
   });
@@ -35,25 +30,6 @@ describe('MepFeatureService', () => {
   it('should be created', inject([MepFeatureService], (service: MepFeatureService) => {
     expect(service).toBeTruthy();
   }));
-
-  it('should set value to featureFlagsAcquired$ and mepFeatureFlags$ when getFeatureFlagsByGroup emits', async () => {
-    const service: MepFeatureService = TestBed.get(MepFeatureService);
-    spyOn(service, 'getFeatureFlagsByGroup').and.returnValue(of(['UKFeatureFlag, USFeatureFlag']));
-    service.fetchFeatureFlagsByGroup(<any>{});
-
-    let expectedFeatureFlags;
-    service.mepFeatureFlags$.subscribe(result => {
-      expectedFeatureFlags = result;
-    });
-
-    const expectedFeatureFlagsAcquired = [];
-    service.featureFlagsAcquired$.subscribe(result => {
-      expectedFeatureFlagsAcquired.push(result);
-    });
-
-    expect(expectedFeatureFlags).toEqual(['UKFeatureFlag, USFeatureFlag']);
-    expect(expectedFeatureFlagsAcquired[0]).toEqual(true);
-  });
 
   describe('getFeatureFlagsByGroup()', () => {
     it('should call httpClient GET with correct URL', () => {
@@ -121,15 +97,43 @@ describe('MepFeatureService', () => {
         'error'
       );
     });
+
+    using
+      .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: [] }, <any>{ featureFlagsList: ['Dummy_Flag'] })
+      .it(
+        'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
+        serviceResponse => {
+          const service: MepFeatureService = TestBed.get(MepFeatureService);
+          const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+          const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+          const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+          config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+          const errors = [];
+          const group = 'UK';
+
+          service.getFeatureFlagsByGroup(group).subscribe({ error: result => errors.push(result) });
+          const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable/' + group);
+          testRequest.flush(serviceResponse.featureFlagsList);
+
+          expect(errors.length).toBe(1);
+          const expectedError = `Request feature flags based on region failed: No flags loaded`;
+          expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
+        }
+      );
   });
 
-  describe('requestFeatureFlags()', async () => {
+  describe('requestFeatureFlags()', () => {
     it('should call httpClient GET with correct URL', () => {
       const service: MepFeatureService = TestBed.get(MepFeatureService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-      service.fetchFeatureFlags();
+
+      const result = service.requestFeatureFlags();
+      expect(result).toBeTruthy();
+
+      result.subscribe();
 
       const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
       expect(testRequest.request.method).toEqual('GET');
@@ -139,21 +143,67 @@ describe('MepFeatureService', () => {
     it('should return an observable that emits the result.', () => {
       const service: MepFeatureService = TestBed.get(MepFeatureService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
 
-      service.fetchFeatureFlags();
+      let featureFlags: string[];
+
+      service.requestFeatureFlags().subscribe(result => (featureFlags = result));
 
       const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
 
-      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag'];
+      const expectedFeatureFlags = ['UKFeatureFlag, USFeatureFlag', 'TruEst_App'];
       testRequest.flush(expectedFeatureFlags);
 
-      const emits = [];
-      service.featureFlagsAcquired$.subscribe(featureFlagsAcquired => emits.push(featureFlagsAcquired));
-      service.mepFeatureFlags$.subscribe(featureFlag => emits.push(featureFlag));
-
-      expect(emits[0]).toEqual(true);
-      expect(emits[1]).toEqual(['UKFeatureFlag, USFeatureFlag']);
+      expect(featureFlags).toEqual(expectedFeatureFlags);
     });
+
+    it('should catchError when the httpClient GET throws an error for requestFeatureFlags', () => {
+      const service: MepFeatureService = TestBed.get(MepFeatureService);
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+      const dataUri = config.featureFlagURI + '/flags/listavailable';
+
+      const errors = [];
+      service.requestFeatureFlags().subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne(dataUri);
+
+      const message = 'Internal Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(dataUri);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${dataUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`Request feature flags failed: ${expectedError}`, 'error');
+    });
+
+    using
+      .cases(<any>{ featureFlagsList: null }, <any>{ featureFlagsList: [] }, <any>{ featureFlagsList: ['Dummy_Flag'] })
+      .it(
+        'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
+        serviceResponse => {
+          const service: MepFeatureService = TestBed.get(MepFeatureService);
+          const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+          const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+          const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+          config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+          const errors = [];
+          service.requestFeatureFlags().subscribe({ error: result => errors.push(result) });
+          const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/flags/listavailable');
+          testRequest.flush(serviceResponse.featureFlagsList);
+
+          expect(errors.length).toBe(1);
+          const expectedError = `Request feature flags failed: No flags loaded`;
+          expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
+        }
+      );
   });
 });
