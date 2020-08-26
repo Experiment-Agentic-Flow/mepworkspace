@@ -1,17 +1,17 @@
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { CloseoutPage } from "../../../pages/closeout.page";
 import { login } from "../../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
-import { navigateToCloseoutPage } from "../../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutIndirectLaborPage, GridColumns } from "../pages/closeout-indirect-labor.page";
+import { CloseoutIndirectLaborPage, IndirectLaborGridColumns } from "../pages/closeout-indirect-labor.page";
 import { indirectLaborData } from "../test-data/indirect-labor-grid-data";
+import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
+import { addIndirectLabor } from "../utils/add-indirect-labor-helper.utils";
 
 describe('Spec01 - add indirect labor tests - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('AddIndirectLaborTests');
-    const closeoutPage = new CloseoutPage();
     const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+    const secondaryNavigationPage = new SecondaryNavigationPage();
     let projectTotal;
     let laborHoursTotal;
 
@@ -25,8 +25,7 @@ describe('Spec01 - add indirect labor tests - region ' + browser.params.login.re
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
                 break;
         }
-        await navigateToCloseoutPage();
-        await closeoutPage.clickIndirectLaborStartButton();
+        await secondaryNavigationPage.navigateToCloseoutIndirectLaborPage();
         projectTotal = await closeoutIndirectLaborPage.getProjectTotal();
         laborHoursTotal = await closeoutIndirectLaborPage.getTotalLaborHours();
         done();
@@ -96,9 +95,7 @@ describe('Spec01 - add indirect labor tests - region ' + browser.params.login.re
     it('Test04 ensure that new row added is saved correctly and total are correct', async () => {
       switch (browser.params.login.region) {
         case 'UK':
-          await closeoutIndirectLaborPage.grid.addNewRow(indirectLaborData.UKData4.Description,
-              indirectLaborData.UKData4.Hours,
-              indirectLaborData.UKData4.Cost);
+          await addIndirectLabor(indirectLaborData.UKData4);
           expect(await closeoutIndirectLaborPage.grid.getAllCellValuesForRow(4)).toEqual([
               indirectLaborData.UKData4.Description,
               indirectLaborData.UKData4.Hours,
@@ -106,11 +103,7 @@ describe('Spec01 - add indirect labor tests - region ' + browser.params.login.re
               indirectLaborData.UKData4.Total]);
           break;
         case 'US':
-          await closeoutIndirectLaborPage.grid.addNewRow(indirectLaborData.USData4.Description,
-              indirectLaborData.USData4.Hours,
-              indirectLaborData.USData4.Cost,
-              indirectLaborData.USData4.Burden,
-              indirectLaborData.USData4.Fringe);
+            await addIndirectLabor(indirectLaborData.USData4);
           expect(await closeoutIndirectLaborPage.grid.getAllCellValuesForRow(4)).toEqual([
               indirectLaborData.USData4.Description,
               indirectLaborData.USData4.Hours,
@@ -128,7 +121,7 @@ describe('Spec01 - add indirect labor tests - region ' + browser.params.login.re
     });
   
     it('Test06 ensure that Total Indirect Labor Cost is correct when new row is added', async () => {
-      expect(await closeoutIndirectLaborPage.getTotalIndirectLaborCost()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborCost(GridColumns.Total));
+      expect(await closeoutIndirectLaborPage.getTotalIndirectLaborCost()).toEqual(browser.params.login.currency + await closeoutIndirectLaborPage.grid.calculateTotalIndirectLaborCost(IndirectLaborGridColumns.Total));
     });
   
     it('Test07 ensure that Project Total is correct when new row is added', async () => {
