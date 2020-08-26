@@ -1,9 +1,23 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import {
+  DxDataGridModule,
+  DxColorBoxModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+  DxDropDownBoxModule,
+  DxTreeViewModule,
+  DxPopupModule,
+  DxListModule,
+  DxFileUploaderModule
+} from 'devextreme-angular';
+import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
@@ -73,7 +87,21 @@ describe('ItemManagerListComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [WjGridModule, FormsModule, RouterModule.forRoot([])],
+      imports: [UiCommonTestDoublesModule, 
+        FormsModule, 
+        DxDataGridModule,
+        DxColorBoxModule,
+        DxSelectBoxModule,
+        DxFileUploaderModule,
+        DxTextBoxModule,
+        DxTooltipModule,
+        DxDropDownBoxModule,
+        DxPopupModule,
+        DxListModule,
+        DxTreeViewModule,
+        TranslocoTestingModule, 
+        TranslocoLocaleModule.init(), 
+        RouterModule.forRoot([])],
       declarations: [ItemManagerListComponent],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
@@ -148,37 +176,10 @@ describe('ItemManagerListComponent', () => {
 
       fixture.detectChanges();
       component.currentFolderInfo$.subscribe(() =>{
-        tick(10);
+        tick(1000);
         expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo);
       });
     }));
-
-    it('should set the newItemcreator to a function that returns an object', () => {
-     
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-
-      const createdItem = component.collectionView.newItemCreator();
-
-      expect(createdItem).toEqual({
-        id: "",
-        itemName: null,
-        detailedMaterial: null,
-        itemType: null,
-        jointType: null,
-        size: "No Size",
-        manufacturer: null,
-        price: 0,
-        multiplier: 1.000,
-        netPrice: 0,
-        trimbleLabor: 0,
-        mcaaLabor: 0,
-        customLabor: 0.000,
-        takeoffList: null,
-        countLength: "Count"
-      })
-      
-  });
 
     it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(()  => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
@@ -209,9 +210,8 @@ describe('ItemManagerListComponent', () => {
       const emits = [];
       
       component.currentFolderInfo$.subscribe(e => emits.push(e));
-      tick(10);
       fixture.detectChanges();
-      tick(10);
+      flush();
       expect(emits.length).toEqual(1);
     }));
 
@@ -286,9 +286,8 @@ describe('ItemManagerListComponent', () => {
       const emits = [];
      
       component.currentFolderInfo$.subscribe(e => emits.push(e));
-      tick(10);
       fixture.detectChanges();
-      tick(10);
+      flush();
       expect(emits.length).toEqual(3);
     }));
   });
@@ -317,18 +316,6 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('processFilter', () => {
-    it('set _filter to the value passed in', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-
-      component.processFilter("test filter data");
-      
-      expect(component._filter).toEqual("test filter data");
-    
-    });
-  });
-
   describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing in the name ', fakeAsync(() => {
@@ -341,9 +328,8 @@ describe('ItemManagerListComponent', () => {
 
       mockFolderInfo.isItemList = true;   
 
-      tick(10);
       fixture.detectChanges();
-      tick(10);
+      flush();
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('Mock Folder');
@@ -360,9 +346,8 @@ describe('ItemManagerListComponent', () => {
   
         mockFolderInfo.isItemList = true;
         component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
-        tick(10);
         fixture.detectChanges();
-        tick(10);
+        flush();
         component.populateNavItems(mockFolderInfo);
   
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
