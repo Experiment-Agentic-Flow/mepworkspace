@@ -27,23 +27,11 @@ export class PricedItem {
   sendQuoteModelSubject: string;
   isMultipleVendorQuote: boolean;
   originId: string;
-  vendorQuotes: VendorQuoteView[];
+  vendorQuotes: VendorQuoteViewModel[];
   catalog: any; // import { Catalog } from "@hcworkspace/persist";
   catalogueNumber: string;
 }
 
-export interface VendorQuoteView
-{
-    subject: string;
-}
-
-export class VendorQuoteViewModel implements VendorQuoteView {
-
-  constructor() {
-
- }
-
-
+export class VendorQuoteViewModel {
   subject: string = null;
-
 }
