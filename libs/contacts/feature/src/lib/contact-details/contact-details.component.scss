@@ -1,6 +1,5 @@
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 @import 'libs/ui-common/src/lib/styles/font.scss';
-@import '../../../../../../apps/hcui/src/styles/colors';
 
 #contactContainer{
   background-color: $col_gray_half;
@@ -68,7 +67,7 @@
   };
 
   & :active {
-    color: #890008 !important
+    color: $col_red_dim !important
   }
 }
 
