@@ -16,6 +16,7 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
   isChanged = false;
   alive = true;
   isSubmitted = false;
+  contactId = '';
 
   translationContacts: any;
 
