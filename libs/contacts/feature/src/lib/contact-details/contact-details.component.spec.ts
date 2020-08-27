@@ -76,13 +76,12 @@ describe('ContactDetailsComponent', () => {
     component.onCancel();
     const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
     const confirmButton = buttons[1] as HTMLElement;
-    console.log(confirmButton);
     confirmButton.click();
 
     expect(router.navigate).toHaveBeenCalledWith(['contacts']);
   });
 
-  it('should not navigate back to contacts overview when somthing changed and cancel discard changes', () => {
+  it('should not navigate back to contacts overview when something changed and cancel discard changes', () => {
     component.contactForm.patchValue({
       firstName: '__Test__'
     })
@@ -93,10 +92,9 @@ describe('ContactDetailsComponent', () => {
     component.onCancel();
     const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
     const confirmButton = buttons[0] as HTMLElement;
-    console.log(confirmButton);
     confirmButton.click();
 
-    expect(router.navigate).not.toHaveBeenCalled();;
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('should create a contact when required fields are filled in', () => {
