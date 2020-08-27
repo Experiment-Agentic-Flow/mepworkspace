@@ -117,11 +117,9 @@ export class LicenseEffects {
       this.mepFeatureService.requestFeatureFlags().pipe(
         map(data => {
           const featureData: FeatureToggleData = initialFeatureData;
-          if (data != null) {
-            data.forEach(function(item) {
-              featureData[item] = true;
-            });
-          }
+          data.forEach(function(item) {
+            featureData[item] = true;
+          });
           return new InitialFeatureFlagSuccess(featureData);
         }),
         catchError(() => of(new FeatureFlagError()))
@@ -137,11 +135,9 @@ export class LicenseEffects {
       this.mepFeatureService.getFeatureFlagsByGroup(action.payload).pipe(
         map(data => {
           const featureData: FeatureToggleData = initialFeatureData;
-          if (data != null) {
-            data.forEach(function(item) {
-              featureData[item] = true;
-            });
-          }
+          data.forEach(function(item) {
+            featureData[item] = true;
+          });
           return new FeatureFlagSuccess(featureData);
         }),
         catchError(() => of(new FeatureFlagError()))

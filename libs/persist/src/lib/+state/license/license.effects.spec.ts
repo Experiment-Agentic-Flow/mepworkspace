@@ -102,19 +102,6 @@ describe('LicenseEffects', () => {
       expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should return InitialFeatureFlagSuccess with initial feature flags on RequestInitialFeatureFlags when the service returns no results', () => {
-      const mepFeatureService = TestBed.get(MepFeatureService);
-      spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(null));
-
-      const expectedFlags: FeatureToggleData = initialFeatureData;
-
-      actions$ = hot('a', { a: new RequestInitialFeatureFlags() });
-
-      expect(subject.requestFlagsWithoutGroup$).toBeObservable(
-        hot('a', { a: new InitialFeatureFlagSuccess(expectedFlags) })
-      );
-    });
-
     it('should emit a FeatureFlagError when an error happens', () => {
       actions$ = hot('a', { a: new RequestInitialFeatureFlags() });
 
@@ -135,17 +122,6 @@ describe('LicenseEffects', () => {
       flagsByGroup.forEach(function(item) {
         expectedFlags[item] = true;
       });
-
-      actions$ = hot('a', { a: new LoadFeatureFlagsByGroup(<any>{}) });
-
-      expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new FeatureFlagSuccess(expectedFlags) }));
-    });
-
-    it('should return FeatureFlagSuccess with initial feature flags on LoadFeatureFlagsByGroup when the service returns no results', () => {
-      const mepFeatureService = TestBed.get(MepFeatureService);
-      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(null));
-
-      const expectedFlags: FeatureToggleData = initialFeatureData;
 
       actions$ = hot('a', { a: new LoadFeatureFlagsByGroup(<any>{}) });
 

@@ -94,4 +94,8 @@ export class MepLicenseApiService extends MepLicenseApi {
   newCustomerSelection(customer: Customer) {
     this.licenseFacade.newCustomerSelection(customer);
   }
+
+  featureFlagError() {
+    this.licenseFacade.featureFlagError();
+  }
 }
