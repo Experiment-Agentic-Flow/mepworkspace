@@ -1,5 +1,9 @@
 #filter-panel-view {
   display: flex;
-  width: 100%;
   height: 100%;
+}
+
+.panel-content {
+  flex: 1;
+  width: 100%;
 }

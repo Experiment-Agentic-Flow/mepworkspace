@@ -8,6 +8,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { navigateToCloseoutPage, navigateToSummaryPage } from "../../../common/utils/navigation-helper.util";
 import { rentalEquipmentData } from "../test-data/rental-rquipment-grid-data";
 import { GridColumns } from "../../pages/closeout-rental-equipment.page";
+import { addRentalEquipment } from "../utils/add-rental-equipment-helper.util";
 
 describe('Spec03 - delete rental equipment tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('DeleteRentalEquipmentTests');
@@ -23,54 +24,18 @@ describe('Spec03 - delete rental equipment tests - region ' + browser.params.log
         await navigateToCloseoutPage();
         await closeoutPage.clickRentalEquipmentTab();
         projectTotal = await closeoutRentalEquipmentPage.getProjectTotal();
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.UKData3.Description,
-          rentalEquipmentData.UKData3.Quantity,
-          rentalEquipmentData.UKData3.Duration,
-          rentalEquipmentData.UKData3.RateType,
-          rentalEquipmentData.UKData3.Rate,
-          rentalEquipmentData.UKData3.Markup);
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.UKData4.Description,
-          rentalEquipmentData.UKData4.Quantity,
-          rentalEquipmentData.UKData4.Duration,
-          rentalEquipmentData.UKData4.RateType,
-          rentalEquipmentData.UKData4.Rate,
-          rentalEquipmentData.UKData4.Markup);
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.UKData5.Description,
-          rentalEquipmentData.UKData5.Quantity,
-          rentalEquipmentData.UKData5.Duration,
-          rentalEquipmentData.UKData5.RateType,
-          rentalEquipmentData.UKData5.Rate,
-          rentalEquipmentData.UKData5.Markup);
+        await addRentalEquipment(rentalEquipmentData.UKData3);
+        await addRentalEquipment(rentalEquipmentData.UKData4);
+        await addRentalEquipment(rentalEquipmentData.UKData5);
         break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await navigateToCloseoutPage();
         await closeoutPage.clickRentalEquipmentTab();
         projectTotal = await closeoutRentalEquipmentPage.getProjectTotal();
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.USData3.Description,
-          rentalEquipmentData.USData3.Quantity,
-          rentalEquipmentData.USData3.Duration,
-          rentalEquipmentData.USData3.RateType,
-          rentalEquipmentData.USData3.Rate,
-          rentalEquipmentData.USData3.Tax,
-          rentalEquipmentData.USData3.Overhead,
-          rentalEquipmentData.USData3.Markup);
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.USData4.Description,
-          rentalEquipmentData.USData4.Quantity,
-          rentalEquipmentData.USData4.Duration,
-          rentalEquipmentData.USData4.RateType,
-          rentalEquipmentData.USData4.Rate,
-          rentalEquipmentData.USData4.Tax,
-          rentalEquipmentData.USData4.Overhead,
-          rentalEquipmentData.USData4.Markup);
-        await closeoutRentalEquipmentPage.grid.addNewRow(rentalEquipmentData.USData5.Description,
-          rentalEquipmentData.USData5.Quantity,
-          rentalEquipmentData.USData5.Duration,
-          rentalEquipmentData.USData5.RateType,
-          rentalEquipmentData.USData5.Rate,
-          rentalEquipmentData.USData5.Tax,
-          rentalEquipmentData.USData5.Overhead,
-          rentalEquipmentData.USData5.Markup);
+        await addRentalEquipment(rentalEquipmentData.USData3);
+        await addRentalEquipment(rentalEquipmentData.USData4);
+        await addRentalEquipment(rentalEquipmentData.USData5);
         break;
     }
     done();
