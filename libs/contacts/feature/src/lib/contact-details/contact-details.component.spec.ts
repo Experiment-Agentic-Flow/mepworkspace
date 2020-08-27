@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactDetailsComponent } from './contact-details.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -42,8 +42,7 @@ describe('ContactDetailsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub }
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -66,7 +65,7 @@ describe('ContactDetailsComponent', () => {
   it('should navigate back to contacts overview when something changed and confirm discard the changes', () => {
     component.contactForm.patchValue({
       firstName: '__Test__'
-    })
+    });
     fixture.detectChanges();
     spyOn(window, 'confirm').and.returnValue(true);
 
@@ -74,21 +73,19 @@ describe('ContactDetailsComponent', () => {
     spyOn(router, 'navigate');
     component.onCancel();
     expect(router.navigate).toHaveBeenCalledWith(['contacts']);
-
   });
 
   it('should not navigate back to contacts overview when somthing changed and cancel discard changes', () => {
     component.contactForm.patchValue({
       firstName: '__Test__'
-    })
+    });
     fixture.detectChanges();
     spyOn(window, 'confirm').and.returnValue(false);
 
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
     component.onCancel();
-    expect(router.navigate).not.toHaveBeenCalled();;
-
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('should create a contact when required fields are filled in', () => {
@@ -107,10 +104,11 @@ describe('ContactDetailsComponent', () => {
     createButton.click();
 
     expect(contactsFacadeStub.createContact).toHaveBeenCalledWith(contact);
-  })
+  });
 
-  using.cases([''], [null], [undefined])
-    .it('should not be able to create a contact when required fields are not filled in', (lastName) => {
+  using
+    .cases([''],['  '],[null], [undefined])
+    .it('should not be able to create a contact when required fields are not filled in', lastName => {
       const contact: Contact = {
         id: '',
         firstName: 'Kevin',
@@ -126,5 +124,24 @@ describe('ContactDetailsComponent', () => {
       createButton.click();
 
       expect(contactsFacadeStub.createContact).not.toHaveBeenCalled();
-    })
+    });
+
+  using
+    .cases(
+      [undefined,{whitespace:true}],
+      [null,{whitespace:true}],
+      ['', { whitespace: true }],
+      ['  ', { whitespace: true }],
+      ['Mike ',null],
+      ['Mike',null],
+      ['Dr. Mike',null]
+    )
+    .it('should validate whether form control has whitespaces', (input,expectedResult) => {
+      const control: AbstractControl = component.contactForm.controls['lastName'];
+      control.setValue(input);
+
+      const result = component.whitespaceValidator(control);
+
+      expect(result).toEqual(expectedResult);
+    });
 });
