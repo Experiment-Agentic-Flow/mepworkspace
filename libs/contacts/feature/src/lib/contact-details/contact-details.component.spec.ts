@@ -144,7 +144,7 @@ describe('ContactDetailsComponent', () => {
     )
   );
 
-  it('should edit selected contact when id found', ()=> {
+  it('should assing the contact id to the component with the one from the route snapshot when there is an associated contact loaded', ()=> {
     const contacts: Contact[] = [
       { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -162,7 +162,7 @@ describe('ContactDetailsComponent', () => {
     expect(subject.id).toEqual('3');
   });
 
-  it('should create new contact for not found id', ()=> {
+  it('should assing an empty contact id to the component when there is no associated contact loaded', ()=> {
     const contacts: Contact[] = [
       { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
