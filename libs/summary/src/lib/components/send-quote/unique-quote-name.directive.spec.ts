@@ -1,5 +1,5 @@
 
-import { VendorQuoteViewModel, VendorQuoteView, PricedItem } from './../../models/priced-item.model';
+import { VendorQuoteViewModel, PricedItem } from './../../models/priced-item.model';
 import { of, BehaviorSubject } from 'rxjs';
 import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
 import { TakeoffSummaryModel } from '../../models/takeoff-summary.model';
