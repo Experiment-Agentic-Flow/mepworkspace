@@ -34,10 +34,10 @@
             #addNewTakeoffSystemSelect
             class="grid-takeoff"
             [ngClass]="[(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist',
-                        (isCountLengthAvailable$ | async) ? 'decouple-clour' : '']"
+                        (isCountLengthAvailable$ | async) ? 'decouple-color' : '']"
 
             id="addNewTakeoffSystemSelect"
-            [dataSource]="groupedSystems"decouple-clour
+            [dataSource]="groupedSystems"
             [value]="newTakeoff.flatId"
             valueExpr="id"
             [grouped]="true"
