@@ -18,7 +18,7 @@ describe('BreakglobalComponent', () => {
           id: "-1",
           estimateId: "-1",
           selectedBreakdown: null,
-          globalFactors: [{globalFactor : 1.0}],
+          globalFactors: [{globalFactor : 1.0, globalAdjHoursDisplay: "-1.000"}],
           systemBreakdowns: [],
           drawingBreakdowns: [],
           unfactoredLaborHours: 0,
@@ -115,6 +115,52 @@ describe('BreakglobalComponent', () => {
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.globalBreakColumnWidths.fr);
       expect(component.currentColumnWidths.initialHours).toEqual(2);
+    })
+
+    it('should set globalAdjHours to -1.000 if globalAdjHoursDisplay is -1.000', () => {
+      const closeoutFacade = TestBed.get(CloseoutFacade);
+
+      const spy = spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of({
+        id: "-1",
+        estimateId: "-1",
+        selectedBreakdown: null,
+        globalFactors: [{globalFactor : 1.0, globalAdjHoursDisplay: "-1.000"}],
+        systemBreakdowns: [],
+        drawingBreakdowns: [],
+        unfactoredLaborHours: 0,
+        totalLaborFactor: 0,
+        totalLaborHours: 0
+      }));
+
+      fixture = TestBed.createComponent(BreakglobalComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalled();
+      expect(component.globalAdjHours).toEqual("-1.000");
+    })
+
+    it('should set globalAdjHours to +1.000 if globalAdjHoursDisplay is +1.000', () => {
+      const closeoutFacade = TestBed.get(CloseoutFacade);
+
+      const spy = spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of({
+        id: "-1",
+        estimateId: "-1",
+        selectedBreakdown: null,
+        globalFactors: [{globalFactor : 1.0, globalAdjHoursDisplay: "+1.000"}],
+        systemBreakdowns: [],
+        drawingBreakdowns: [],
+        unfactoredLaborHours: 0,
+        totalLaborFactor: 0,
+        totalLaborHours: 0
+      }));
+
+      fixture = TestBed.createComponent(BreakglobalComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalled();
+      expect(component.globalAdjHours).toEqual("+1.000");
     })
   })
 });

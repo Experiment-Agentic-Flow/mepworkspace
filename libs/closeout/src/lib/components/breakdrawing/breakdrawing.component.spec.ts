@@ -23,7 +23,7 @@ describe('BreakdrawingComponent', () => {
       globalAdjHours: 0,
       globalAdjHoursDisplay: '',
       totalHours: 0,
-      adjHoursDisplay: ''
+      adjHoursDisplay: '+1.000'
     }
 
     dummyPayload = {
@@ -72,7 +72,7 @@ describe('BreakdrawingComponent', () => {
       // Values already set during component onInit
       expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
       expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
-    });  
+    });
   });
 
   it('should update factor and emit with dataSourceUpdating', () => {
@@ -149,6 +149,28 @@ describe('BreakdrawingComponent', () => {
       expect(result).toEqual(component.drawingBreakColumnWidths.de);
       expect(component.currentColumnWidths.globalAdjHours).toEqual(4242);
     })
-  })
 
+    it('should set drawingAdjHours to +1.000 if adjHoursDisplay is +1.000', () => {
+
+      const closeoutFacade = TestBed.get(CloseoutFacade);
+      const spy = spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of({
+        id: "-1",
+        estimateId: "-1",
+        selectedBreakdown: null,
+        globalFactors: [],
+        systemBreakdowns: [],
+        drawingBreakdowns: [dummyBreakdown],
+        unfactoredLaborHours: 0,
+        totalLaborFactor: 0,
+        totalLaborHours: 0
+      }));
+
+      fixture = TestBed.createComponent(BreakdrawingComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalled();
+      expect(component.drawingAdjHours).toEqual("+1.000");
+    })
+  })
 });
