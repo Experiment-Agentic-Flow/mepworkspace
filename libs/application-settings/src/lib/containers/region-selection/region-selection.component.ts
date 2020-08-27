@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
-import { combineLatest } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
+import {take, takeWhile} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, IndustryRecord, Customer } from '@hcworkspace/data-models/estimate-models';
@@ -13,7 +13,7 @@ import { LicenseFacade } from 'libs/persist/src/lib/+state/license/license.facad
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss']
 })
-export class RegionSelectionComponent implements OnInit {
+export class RegionSelectionComponent implements OnInit, OnDestroy {
   companySettingsModel: CompanySettings = {
     region: null,
     industry: null,
@@ -61,9 +61,10 @@ export class RegionSelectionComponent implements OnInit {
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
   isEditOrReset: boolean = false;
-  showBusy: boolean = false;
+  isCompanySettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
+  destroyed = false;
 
   constructor(
     private appSettingsStateService: AppSettingsStateService,
@@ -73,19 +74,18 @@ export class RegionSelectionComponent implements OnInit {
     private licenseFacade: LicenseFacade
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
+    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(_ => this.destroyed));
   }
 
   ngOnInit() {
     this.appSettingsStateService.isIndustryRequired$.pipe(take(1)).subscribe((isIndustryRequired: boolean) => {
       this.isIndustryRequired = isIndustryRequired;
     });
-
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
       }
     });
-
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
@@ -158,11 +158,14 @@ export class RegionSelectionComponent implements OnInit {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
     this.companySettingsModel.isEditMode = this.isEditOrReset;
-    this.showBusy = true;
     this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
   }
 
   goToEstimates() {
     this.router.navigate(['estimates']);
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
   }
 }

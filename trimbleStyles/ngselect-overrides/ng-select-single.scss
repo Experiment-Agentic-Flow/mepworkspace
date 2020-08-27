@@ -1,0 +1,32 @@
+@import '../colors.scss';
+
+.ng-select.ng-select-single:not(.ignore-overrides){
+
+    & .ng-option {
+        white-space: normal;
+    
+        &.ng-option-selected {
+            background-color: $col_white;
+            color: $col_blue;
+            font-weight: bold;
+
+            &::before {
+                font-family: trimble-icons !important;    
+                content: "\f171";    
+                position: absolute;    
+                right: 8px;    
+                font-weight: bold;
+            }
+        }
+
+        &.ng-option-marked:not(.ng-option-selected) {
+            background-color: $col_blue_pale_2;
+            font-weight: 600;
+        }
+    }
+}
+
+.ng-select.ng-select-focused:not(.ng-select-opened):not(.ignore-overrides) > .ng-select-container
+{
+    box-shadow: none;
+}
