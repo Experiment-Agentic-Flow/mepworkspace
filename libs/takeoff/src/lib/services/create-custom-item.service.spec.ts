@@ -71,7 +71,8 @@ describe('CreateCustomItemService', () => {
       usCatalogueNumber: "123446556",
       usPrice: "123.89",
       priceUnit: "each",
-      trimbleLabor: "test labor"          
+      trimbleLabor: "test labor",
+      measureType: "Length"          
     }));
     const subject = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
     
@@ -82,7 +83,7 @@ describe('CreateCustomItemService', () => {
     expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
       itemName: "Test description",
       size: "No Size",
-      shortDescription: 'each',
+      shortDescription: 'Length',
       laborHours:"test labor",
       unitPrice:"123.89",
       fittingEntryId: '12344567',
