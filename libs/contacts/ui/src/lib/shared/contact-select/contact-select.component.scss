@@ -2,6 +2,7 @@
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 
 :host ::ng-deep .ng-select {
+  width: 344px;
   & .ng-dropdown-panel {
     margin-top: 4px;
     border-radius: 0px;
@@ -39,15 +40,23 @@
   }
 
   & .ng-select-container {
+    min-height: 32px;
     border: 1px solid $col_gray_1;
     border-radius: 0px;
     box-shadow: none;
 
-    & .ng-value-container .ng-placeholder {
-      font-size: 11px;
-      font-style: italic;
-      color: $col_gray_4;
-      line-height: 220%;
+    & .ng-value-container{
+      & .ng-value{
+        border-radius: 12px;
+      }
+
+      & .ng-placeholder {
+        top: 2.5px;
+        font-size: 11px;
+        font-style: italic;
+        color: $col_gray_4;
+        line-height: 220%;
+      }
     }
   }
 }
