@@ -7,7 +7,7 @@ import { PicklistsFacade, CreateJobItemModel, FittingDetail } from '@hcworkspace
 import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { combineLatest } from 'rxjs';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 
 
 
@@ -29,15 +29,15 @@ export class CreateCustomItemService {
     combineLatest([this.takeoffStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
       take(1))
       .subscribe(([isEUContent, selectedEstimate]) => {
-        if(isEUContent) {
+        if (isEUContent) {
           this.createLuckinsCustomItem(itemId);
         }
         else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-          if (itemId){
+          if (itemId) {
             this.createTopazCustomItem(itemId);
           }
         }
-        else{
+        else {
           this.createBuildingDataCustomItem(itemId);
         }
       });
@@ -84,10 +84,11 @@ export class CreateCustomItemService {
           size: topazFitting.size,
           shortDescription: topazFitting.priceUnit || undefined,
           laborHours: topazFitting.trimbleLabor,
-          unitPrice: topazFitting.price,
+          unitPrice: topazFitting.usPrice,
           fittingEntryId: id,
           luckinsManufacturerName: topazFitting.manufacturerName,
-          catalogueNumber: topazFitting.catalogueNumber
+          catalogueNumber: topazFitting.usCatalogueNumber,
+          catalog: Catalog.Topaz
         };
         return item;
 

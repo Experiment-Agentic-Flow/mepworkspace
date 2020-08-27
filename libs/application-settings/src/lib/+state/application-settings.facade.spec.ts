@@ -3,7 +3,7 @@ import { ApplicationSettingsState, ApplicationSettingsPartialState } from './app
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { CompanySettings, EUSettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, RegionalSettings, EUSettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY } from 'rxjs';
 import {
   LoadCompanySettings,
@@ -74,6 +74,32 @@ describe('ApplicationSettings Facade', () => {
     expect(emits[0].region).toEqual(settings.region);
     expect(emits[0].regionSettings).toEqual(settings.regionSettings);
     expect(emits[0].tenant).toEqual(settings.tenant);
+  });
+
+  it('regionSettings$ should return the region settings provided by selector from store', () => {
+    const mockRegionSettings: RegionalSettings = {
+      luckinsIdentifier: '1234',
+      contractManagementEnabled: true
+    };
+
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === applicationSettingsQuery.getRegionSettings) {
+        return of(mockRegionSettings);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    expect(facade.regionSettings$).toBeDefined();
+
+    const emits = [];
+    facade.regionSettings$.subscribe(regionSettings => {
+      emits.push(regionSettings);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(mockRegionSettings);
   });
 
   it('isCompanySettingsPending$ should return the pending value of the settings, provided by selector from store', () => {

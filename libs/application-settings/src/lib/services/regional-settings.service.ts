@@ -1,4 +1,4 @@
-import { USSettings, CASettings, EUSettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { USSettings, CASettings, EUSettings, Region, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
@@ -11,7 +11,12 @@ export class RegionalSettingsService {
   isSwissRegionFeature: boolean;
   constructor(private appSettingsStateService: AppSettingsStateService) {}
 
-  public buildSettings(region: Region): Observable<any> {
+  public buildSettings(region: Region, existingRegionSettings: RegionalSettings = null): Observable<any> {
+    //if you are in the edit mode, return the existing regional settings
+    if (existingRegionSettings) {
+      return of(existingRegionSettings);
+    }
+    //else follow the flow of creating new settings.
     switch (region) {
       case 'CH':
       case 'UK': {
