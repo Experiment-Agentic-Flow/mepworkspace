@@ -39,7 +39,7 @@
     "editEstimate": "Edit Estimate",
     "estimateName": "Estimate name",
     "estimatorName": "Estimator name",
-    "dateAndTime": "Bid date & time",
+    "dateAndTime": "Estimate due date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
