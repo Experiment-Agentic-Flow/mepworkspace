@@ -671,6 +671,23 @@
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },
+  "itemList": {
+    "id": "ID",
+    "itemName": "Item Name",
+    "detailedMaterial": "Detailed Material",
+    "itemType": "Item Type",
+    "jointType": "Joint Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "multiplier": "Multiplier",
+    "netPrice": "Net Price",
+    "trimbleLabor": "Trimble\nLabor",
+    "customLabor": "Custom\nLabor",
+    "mcaaLabor": "MCAA\nLabor",
+    "takeoffList": "Takeoff List",
+    "countLength": "Count/Length"
+  },
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",

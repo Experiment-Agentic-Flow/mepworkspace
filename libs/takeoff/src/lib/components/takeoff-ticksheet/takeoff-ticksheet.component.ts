@@ -439,27 +439,31 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.contentSearchService.options.searchTerm = itemName;
       this.isContentSearchVisible = true;
     } else {
-      this.contentDataService.searchItemProvided(itemName);
-      this.contentDataService.setSearchItemStatus(true);
+      this.estimatesFacade.selectedEstimates$.pipe(take(1))
+        .subscribe((selectedEstimate) => {
+          this.contentDataService.searchItemProvided(itemName);
+          this.contentDataService.setSearchItemStatus(true);
 
-      if (itemName && itemName.length > 0) {
-        this.contentDataService.setIsSearchingStatus(true);
-        this.contentDataService.showGridSpinner(true);
-        // Set off search
-        const catalogBody: DataFilter = {
-          searchWords: itemName,
-          unitsOriginID: null,
-          manufacturerID: null
-        };
-        this.contentDataFacade.loadAll(catalogBody);
-      } else {
-        this.contentDataService.setIsSearchingStatus(false);
-        if (this.isEUContent) {
-          this.contentDataService.setNoDataGridText('Use keywords to search the LUCKINSlive database');
-        } else {
-          this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
-        }
-      }
+          if (itemName && itemName.length > 0) {
+            this.contentDataService.setIsSearchingStatus(true);
+            this.contentDataService.showGridSpinner(true);
+            // Set off search
+            const catalogBody: DataFilter = {
+              searchWords: itemName,
+              unitsOriginID: null,
+              manufacturerID: null,
+              industry: selectedEstimate.industry
+            };
+            this.contentDataFacade.loadAll(catalogBody);
+          } else {
+            this.contentDataService.setIsSearchingStatus(false);
+            if (this.isEUContent) {
+              this.contentDataService.setNoDataGridText('Use keywords to search the LUCKINSlive database');
+            } else {
+              this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+            }
+          }
+        });
     }
   }
 
@@ -1384,7 +1388,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       }
       // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
       else if (this.industry === DiscriminatorIndustry.Electrical) {
-        return '';
+        return fitting.shortDescription;
       }
     }
   };
