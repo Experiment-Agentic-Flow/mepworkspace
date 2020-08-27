@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { FormGroup, Validators, FormBuilder } from '@angular/forms';
+import { FormGroup, FormBuilder, AbstractControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -20,7 +20,8 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private router: Router,
     private translocoService: TranslocoService,
-    private contactsFacade: ContactsFacade) { }
+    private contactsFacade: ContactsFacade
+  ) {}
 
   ngOnDestroy(): void {
     this.alive = false;
@@ -29,19 +30,21 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.contactForm = this.formBuilder.group({
       firstName: '',
-      lastName: ['', [Validators.required]],
+      lastName: ['', [this.whitespaceValidator]],
       email: '',
       company: ''
     });
 
     this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(selectedValue => {
       this.isChanged = true;
-    })
+    });
   }
 
   onCancel() {
-    if ((this.isChanged === false) ||
-      (this.isChanged === true && confirm(this.translocoService.translate('contacts.discardChanges')))) {
+    if (
+      this.isChanged === false ||
+      (this.isChanged === true && confirm(this.translocoService.translate('contacts.discardChanges')))
+    ) {
       this.router.navigate(['contacts']);
     }
   }
@@ -54,9 +57,16 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
       firstName: this.contactForm.controls['firstName'].value.trim(),
       lastName: this.contactForm.controls['lastName'].value.trim(),
       email: this.contactForm.controls['email'].value.trim(),
-      company: this.contactForm.controls['company'].value.trim(),
-    }
+      company: this.contactForm.controls['company'].value.trim()
+    };
 
     this.contactsFacade.createContact(contact);
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = (control && control.value && control.value.toString() || '').trim().length === 0;
+    const isValid = !isWhitespace;
+    
+    return isValid ? null : { 'whitespace': true };
   }
 }
