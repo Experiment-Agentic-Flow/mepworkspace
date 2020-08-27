@@ -30,4 +30,5 @@ export abstract class  MepLicenseApi {
   abstract clearSession();
   abstract sameCustomerSelection();
   abstract newCustomerSelection(customer: Customer);
+  abstract featureFlagError();
 }

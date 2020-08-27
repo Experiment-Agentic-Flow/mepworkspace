@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, SameCustomerSelection, NewCustomerSelection } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, SameCustomerSelection, NewCustomerSelection, FeatureFlagError } from './license.actions';
 import { map } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
@@ -79,5 +79,9 @@ export class LicenseFacade {
 
   newCustomerSelection(customer: Customer) {
     this.store.dispatch(new NewCustomerSelection(customer));
+  }
+
+  featureFlagError() {
+    this.store.dispatch(new FeatureFlagError());
   }
 }
