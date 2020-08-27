@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactDetailsComponent } from './contact-details.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -42,8 +41,16 @@ describe('ContactDetailsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxButtonModule, RouterTestingModule],
-      declarations: [ContactDetailsComponent, BusyStubDirective],
+      imports: [
+        TranslocoTestingModule,
+        FormsModule,
+        ReactiveFormsModule,
+        RouterTestingModule
+      ],
+      declarations: [
+        ContactDetailsComponent,
+        BusyStubDirective
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
@@ -143,13 +150,13 @@ describe('ContactDetailsComponent', () => {
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
       { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
     ];
-      
+
     spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
     spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
-  
+
     const testFixture = TestBed.createComponent(ContactDetailsComponent);
     const subject = testFixture.componentInstance;
-    testFixture.detectChanges();    
+    testFixture.detectChanges();
 
     expect(subject.isNewContact).toEqual(false);
     expect(subject.id).toEqual('3');
@@ -161,13 +168,13 @@ describe('ContactDetailsComponent', () => {
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
       { id: '5', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
     ];
-      
+
     spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
     spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
-  
+
     const testFixture = TestBed.createComponent(ContactDetailsComponent);
     const subject = testFixture.componentInstance;
-    testFixture.detectChanges();    
+    testFixture.detectChanges();
 
     expect(subject.isNewContact).toEqual(true);
     expect(subject.id).toEqual('');
