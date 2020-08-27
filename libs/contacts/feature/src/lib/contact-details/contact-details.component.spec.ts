@@ -10,6 +10,8 @@ import { Directive, Input } from '@angular/core';
 import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
 import { using } from 'jasmine-test-cases';
 
+import * as dialog from 'devextreme/ui/dialog';
+
 describe('ContactDetailsComponent', () => {
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
@@ -68,13 +70,16 @@ describe('ContactDetailsComponent', () => {
       firstName: '__Test__'
     })
     fixture.detectChanges();
-    spyOn(window, 'confirm').and.returnValue(true);
 
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
     component.onCancel();
-    expect(router.navigate).toHaveBeenCalledWith(['contacts']);
+    const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+    const confirmButton = buttons[1] as HTMLElement;
+    console.log(confirmButton);
+    confirmButton.click();
 
+    expect(router.navigate).toHaveBeenCalledWith(['contacts']);
   });
 
   it('should not navigate back to contacts overview when somthing changed and cancel discard changes', () => {
@@ -82,13 +87,16 @@ describe('ContactDetailsComponent', () => {
       firstName: '__Test__'
     })
     fixture.detectChanges();
-    spyOn(window, 'confirm').and.returnValue(false);
 
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
     component.onCancel();
-    expect(router.navigate).not.toHaveBeenCalled();;
+    const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+    const confirmButton = buttons[0] as HTMLElement;
+    console.log(confirmButton);
+    confirmButton.click();
 
+    expect(router.navigate).not.toHaveBeenCalled();;
   });
 
   it('should create a contact when required fields are filled in', () => {

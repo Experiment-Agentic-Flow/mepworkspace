@@ -750,7 +750,9 @@
     "lastName": "Nom de Famille",
     "create": "Créer",
     "cancel": "Annuler",
-    "discardChanges": "[Êtes-vous sûr de vouloir rejeter les changements?]",
+    "discard": "[Discard]",
+    "discardChanges": "[Rejeter les Modifications]",
+    "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications?",
     "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton 'Nouveau contact'.",
     "backToContacts": "Retour aux Contacts"
   },

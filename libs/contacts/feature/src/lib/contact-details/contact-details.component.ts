@@ -1,3 +1,4 @@
+import { custom } from 'devextreme/ui/dialog';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -40,10 +41,34 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
   }
 
   onCancel() {
-    if ((this.isChanged === false) ||
-      (this.isChanged === true && confirm(this.translocoService.translate('contacts.discardChanges')))) {
+    if(this.isChanged === false) {
       this.router.navigate(['contacts']);
+    } else {
+      const result = custom({
+        title: this.translocoService.translate('contacts.discardChanges'),
+        message:  this.translocoService.translate('contacts.discardChangesWarningMessage'),
+        buttons: [{
+          text: this.translocoService.translate('contacts.cancel'),
+          onClick: (e) => {
+            return false;
+          }
+        }, {
+          text: this.translocoService.translate('contacts.discard'),
+          elementAttr: { class: 'modal-blue-button' },
+          onClick: (e) => {
+            return true;
+          }
+        }],
+        showTitle: true
+      }).show();
+
+      result.then((dialogResult: any) => {
+        if (dialogResult) {
+          this.router.navigate(['contacts']);
+        }
+      });
     }
+
   }
 
   onSubmit() {
