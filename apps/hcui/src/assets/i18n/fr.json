@@ -754,7 +754,9 @@
     "cancel": "Annuler",
     "discardChanges": "[Êtes-vous sûr de vouloir rejeter les changements?]",
     "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton 'Nouveau contact'.",
-    "backToContacts": "Retour aux Contacts"
+    "backToContacts": "Retour aux Contacts",
+    "typeToFilter":"Taper pour filter",
+    "noContactsFound":"Aucun contact trouvé"
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence catalogue",
