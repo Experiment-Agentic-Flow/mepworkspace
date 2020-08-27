@@ -32,7 +32,7 @@ describe('ContactDetailsComponent', () => {
   const activatedRouteMock = <any>{
     snapshot: {
       queryParams: {
-        id: '__test__'
+        id: '3'
       }
     }
   };
@@ -82,7 +82,7 @@ describe('ContactDetailsComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['contacts']);
   });
 
-  it('should not navigate back to contacts overview when somthing changed and cancel discard changes', () => {
+  it('should not navigate back to contacts overview when something changed and cancel discard changes', () => {
     component.contactForm.patchValue({
       firstName: '__Test__'
     });
@@ -95,15 +95,16 @@ describe('ContactDetailsComponent', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should create a contact when required fields are filled in', () => {
+  using.cases([''], ['__test__']).it('should create or save a contact when required fields are filled in', id => {
     const contact: Contact = {
-      id: '',
+      id: id,
       firstName: 'Kevin',
       lastName: 'Mark',
       email: 'kevin.mark@gmail.com',
       company: 'Bitdefender'
     };
     component.contactForm.patchValue(contact);
+    component.id = id;
     fixture.detectChanges();
     spyOn(contactsFacadeStub, 'createContact');
     const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
@@ -113,23 +114,62 @@ describe('ContactDetailsComponent', () => {
     expect(contactsFacadeStub.createContact).toHaveBeenCalledWith(contact);
   });
 
-  using
-    .cases([''], [null], [undefined])
-    .it('should not be able to create a contact when required fields are not filled in', lastName => {
-      const contact: Contact = {
-        id: '',
-        firstName: 'Kevin',
-        lastName: lastName,
-        email: 'kevin.mark@gmail.com',
-        company: 'Bitdefender'
-      };
-      component.contactForm.patchValue(contact);
-      fixture.detectChanges();
-      spyOn(contactsFacadeStub, 'createContact');
-      const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
+  ['', null, undefined].forEach(lastName =>
+    ['', '__test__'].forEach(id =>
+      it('should not be able to create or save a contact when required fields are not filled in', () => {
+        const contact: Contact = {
+          id: id,
+          firstName: 'Kevin',
+          lastName: lastName,
+          email: 'kevin.mark@gmail.com',
+          company: 'Bitdefender'
+        };
+        component.contactForm.patchValue(contact);
+        component.id = id;
+        fixture.detectChanges();
+        spyOn(contactsFacadeStub, 'createContact');
+        const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
 
-      createButton.click();
+        createButton.click();
 
-      expect(contactsFacadeStub.createContact).not.toHaveBeenCalled();
-    });
+        expect(contactsFacadeStub.createContact).not.toHaveBeenCalled();
+      })
+    )
+  );
+
+  it('should edit selected contact when id found', ()=> {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+      
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+  
+    const testFixture = TestBed.createComponent(ContactDetailsComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();    
+
+    expect(subject.isNewContact).toEqual(false);
+    expect(subject.id).toEqual('3');
+  });
+
+  it('should create new contact for not found id', ()=> {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '5', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+      
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+  
+    const testFixture = TestBed.createComponent(ContactDetailsComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();    
+
+    expect(subject.isNewContact).toEqual(true);
+    expect(subject.id).toEqual('');
+  });
 });

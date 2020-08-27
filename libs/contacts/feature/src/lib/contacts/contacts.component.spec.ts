@@ -77,7 +77,7 @@ describe('ContactsComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['contacts/details']);
   });
 
-  it('should not navigate to details page for selected contact', () => {
+  it('should navigate to details page for selected contact', () => {
     const selectedId = '__test__';
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
