@@ -23,7 +23,7 @@ describe('BreaksystemComponent', () => {
       globalAdjHours: 0,
       globalAdjHoursDisplay: '',
       totalHours: 0,
-      adjHoursDisplay: ''
+      adjHoursDisplay: '+1.000'
     }
 
     dummyPayload = {
@@ -45,7 +45,7 @@ describe('BreaksystemComponent', () => {
         return of(dummyPayload);
       }
     };
-  
+
     TestBed.configureTestingModule({
       declarations: [ BreaksystemComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
@@ -72,7 +72,7 @@ describe('BreaksystemComponent', () => {
       // Values already set during component onInit
       expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
       expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
-    });  
+    });
   });
 
   it('should update factor and emit with dataSourceUpdating', () => {
@@ -156,6 +156,29 @@ describe('BreaksystemComponent', () => {
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.systemBreakColumnWidths.fr);
       expect(component.currentColumnWidths.globalAdjHours).toEqual(2);
+    })
+
+    it('should set systemAdjHours to +1.000 if adjHoursDisplay is +1.000', () => {
+
+      const closeoutFacade = TestBed.get(CloseoutFacade);
+      const spy = spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of({
+        id: "-1",
+        estimateId: "-1",
+        selectedBreakdown: null,
+        globalFactors: [],
+        systemBreakdowns: [dummyBreakdown],
+        drawingBreakdowns: [],
+        unfactoredLaborHours: 0,
+        totalLaborFactor: 0,
+        totalLaborHours: 0
+      }));
+
+      fixture = TestBed.createComponent(BreaksystemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalled();
+      expect(component.systemAdjHours).toEqual("+1.000");
     })
   })
 });
