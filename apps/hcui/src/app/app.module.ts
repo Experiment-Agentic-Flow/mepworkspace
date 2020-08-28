@@ -1,3 +1,4 @@
+import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
@@ -210,7 +211,8 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
-    HcuiEstimateTakeoffFeatureModule
+    HcuiEstimateTakeoffFeatureModule,
+    SharedTermsOfServiceFeatureModule
   ],
   bootstrap: [AppComponent]
 })

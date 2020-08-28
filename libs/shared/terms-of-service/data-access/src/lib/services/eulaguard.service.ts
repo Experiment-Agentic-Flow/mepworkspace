@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate,  Router, UrlTree } from '@angular/router';
+import { CanActivate, Router, UrlTree } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
 import { AuthFacade } from '@hcworkspace/persist';
 import { switchMap } from 'rxjs/operators';

@@ -6,7 +6,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @NgModule({
   imports: [
-    CommonModule,  
+    CommonModule,
     PdfViewerModule,
     FormsModule
   ],

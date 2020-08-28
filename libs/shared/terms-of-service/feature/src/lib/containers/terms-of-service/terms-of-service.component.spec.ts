@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CookieService } from 'ngx-cookie-service';
 import { DxPopupModule } from 'devextreme-angular';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 
 describe('TermsOfServiceComponent', () => {
@@ -23,32 +23,40 @@ describe('TermsOfServiceComponent', () => {
   };
 
   const cookieStub = {
-    get() { return null },
-    set() { return null }
+    get() {
+      return null;
+    },
+    set() {
+      return null;
+    }
   };
 
   const authStub: AuthFacade = <any>{
-    logout() { }
-  }
+    logout() {}
+  };
 
   const routerStub: Router = <any>{
-    navigate: () => { }
-  }
+    navigate: () => {}
+  };
 
   beforeEach(async(() => {
-    storeStub = <any>{ select() { return of(authState); }, dispatch() { } };
+    storeStub = <any>{
+      select() {
+        return of(authState);
+      },
+      dispatch() {}
+    };
     TestBed.configureTestingModule({
       imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [ TermsOfServiceComponent ],
+      declarations: [TermsOfServiceComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CookieService, useFactory: () => cookieStub },
         { provide: Store, useFactory: () => storeStub },
         { provide: AuthFacade, useFactory: () => authStub },
         { provide: Router, useValue: routerStub }
       ]
-    })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {

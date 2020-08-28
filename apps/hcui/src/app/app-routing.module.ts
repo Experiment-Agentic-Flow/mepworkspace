@@ -6,7 +6,7 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
-import { TheronGuard, EulaGuardService, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
+import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
@@ -28,6 +28,7 @@ import { contactsFeatureRoutes} from '@hcworkspace/contacts/feature';
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { EulaGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -68,8 +69,8 @@ const appRoutes: Routes = [
     { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
-    { 
-        path: 'eula', 
+    {
+        path: 'eula',
         loadChildren: 'libs/shared/terms-of-service/feature/src/lib/shared-terms-of-service-feature.module#SharedTermsOfServiceFeatureModule'
     },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
