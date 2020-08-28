@@ -50,7 +50,7 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
       this.updatedBreakdownPayload = _.cloneDeep(data);
     });
 
-    this.closeoutFacade.breakdown$.subscribe(data => {
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systemAdjHours = this.getNumberToDisplay(data.systemBreakdowns[0].adjHoursDisplay);
       this.globalAdjHours = this.getNumberToDisplay(data.systemBreakdowns[0].globalAdjHoursDisplay);
      })

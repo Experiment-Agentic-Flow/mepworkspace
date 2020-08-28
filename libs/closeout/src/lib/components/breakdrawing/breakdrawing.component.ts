@@ -49,7 +49,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
       this.updatedBreakdownPayload = _.cloneDeep(data);
     });
 
-    this.closeoutFacade.breakdown$.subscribe(data => {
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.drawingAdjHours = this.getNumberToDisplay(data.drawingBreakdowns[0].adjHoursDisplay);
       this.globalAdjHours = this.getNumberToDisplay(data.drawingBreakdowns[0].globalAdjHoursDisplay);
      })
