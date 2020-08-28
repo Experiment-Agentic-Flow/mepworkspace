@@ -107,7 +107,8 @@
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/shared/terms-of-service/data-access": ["libs/shared/terms-of-service/data-access/src/index.ts"],
       "@hcworkspace/shared/terms-of-service/feature": ["libs/shared/terms-of-service/feature/src/index.ts"],
-      "@hcworkspace/shared/terms-of-service/ui": ["libs/shared/terms-of-service/ui/src/index.ts"]
+      "@hcworkspace/shared/terms-of-service/ui": ["libs/shared/terms-of-service/ui/src/index.ts"],
+      "@hcworkspace/contacts/ui": ["libs/contacts/ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

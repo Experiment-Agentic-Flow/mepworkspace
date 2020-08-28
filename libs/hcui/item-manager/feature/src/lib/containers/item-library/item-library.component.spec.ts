@@ -3,8 +3,21 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
+import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import {
+  DxDataGridModule,
+  DxColorBoxModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+  DxDropDownBoxModule,
+  DxTreeViewModule,
+  DxPopupModule,
+  DxListModule,
+  DxFileUploaderModule
+} from 'devextreme-angular';
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -15,7 +28,6 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 
@@ -130,7 +142,23 @@ describe('ItemLibraryComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ShareModule, RouterTestingModule, DxPopupModule, FormsModule, WjGridModule],
+      imports: [TranslocoTestingModule, 
+        ShareModule, 
+        RouterTestingModule, 
+        DxDataGridModule,
+        DxColorBoxModule,
+        DxSelectBoxModule,
+        DxFileUploaderModule,
+        DxTextBoxModule,
+        DxTooltipModule,
+        DxDropDownBoxModule,
+        DxPopupModule,
+        DxListModule,
+        DxTreeViewModule,
+        DxPopupModule, 
+        FormsModule, 
+        UiCommonTestDoublesModule, 
+        TranslocoLocaleModule.init(),],
       declarations: [
         ItemLibraryComponent,
         MockComponent(ContentPaneComponent),

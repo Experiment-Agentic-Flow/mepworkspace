@@ -1,4 +1,4 @@
-<div id="region" class="container" [mepBusy]="showBusy" mepBusySize="large">
+<div id="region" class="container" [mepBusy]="isCompanySettingsPending$ | async" mepBusySize="large">
   <div class="row py-2">
     <div class="card text-center">
       <div class="card-body region-form" *transloco="let t; read: 'region'">
@@ -12,6 +12,7 @@
             (change)="onRegionChanged($event)"
             (click)="onSelectClicked($event)"
             [clearable]="false"
+            [searchable]="false"
             [disabled]="isRegionSaved"
             bindLabel="localisedRegion"
             bindValue="region"
@@ -34,6 +35,7 @@
             (change)="onIndustryChanged($event)"
             (click)="onSelectClicked($event)"
             [clearable]="false"
+            [searchable]="false"
             [disabled]="!isEditOrReset && isIndustrySaved"
             bindLabel="localisedIndustry"
             bindValue="industry"

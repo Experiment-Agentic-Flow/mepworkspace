@@ -12,7 +12,7 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 @Injectable({ providedIn: 'root' })
 export class LuckinsSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
-  pageSize = 7;
+  pageSize = 60;
 
   filterCategoriesSupported = true;
 
