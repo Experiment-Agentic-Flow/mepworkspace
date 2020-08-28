@@ -1,4 +1,4 @@
-import { PricedItem, VendorQuoteView } from "../../models/priced-item.model";
+import { PricedItem, VendorQuoteViewModel } from "../../models/priced-item.model";
 
 export class PricedItemViewModel {
   material;
@@ -21,7 +21,7 @@ export class PricedItemViewModel {
   vendor;
   sendQuoteModelSubject;
   originId: string;
-  vendorQuotes: VendorQuoteView[];
+  vendorQuotes: VendorQuoteViewModel[];
   isMultipleVendorQuote: boolean;
   catalogueNumber: string;
 
