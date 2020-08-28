@@ -161,6 +161,22 @@
                 <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="sortOrder" dataType="datetime">
                 </dxi-column>
                 <dxi-column dataField="version" [visible]="false"></dxi-column>
+                <dxi-column
+                *ngIf="hasPhysicalDrawings$ | async"
+                dataField="drawOption"
+                [caption]="t('grid.draw')"
+                cellTemplate="drawTemplate"
+                [width]=45
+                [allowEditing]="false"
+                >
+                <div
+                  class="draw-column"
+                  *dxTemplate="let sys of 'drawTemplate'"
+                >
+                  <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
+                </div>
+              </dxi-column>
+
                 <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
                 <dxi-column
                   dataField="flatId"
@@ -169,7 +185,7 @@
                   cellTemplate="systemsTemplate"
                   [minWidth]="!enableOST ? '235' : ''"
                   [allowEditing]="false"
-                  [width]="enableOST ? (isUKLicense ? '90' : '140') : null"
+                  [width]="enableOST ? (isUKLicense || (hasPhysicalDrawings$ | async) ? '90' : '140') : null"
                 >
                   <div
                     style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
@@ -204,9 +220,15 @@
                     <label title="{{ pkp.data.itemName }}">{{ pkp.data.itemName }}</label>
                   </div>
                 </dxi-column>
-                <dxi-column dataField="sizeId" [caption]="t('grid.size')" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
-                  editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''"
-                  [width]="enableOST ? '90' : null">
+
+                <dxi-column dataField="sizeId"
+                            [caption]="t('grid.size')" [setCellValue]="setSizeValue"
+                            cellTemplate="barTemplate"
+                            editCellTemplate="barEditTemplate"
+                            [cssClass]="'editable-cell'"
+                            [minWidth]="!enableOST ? '100' : ''"
+                            [width]="enableOST ? (isUKLicense && (hasPhysicalDrawings$ | async)) ? '45' : '90' : null"
+                >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div *dxTemplate="let pkp of 'barTemplate'" style="margin-right: 8px; overflow: hidden;">
                     <label>{{ pkp.data.sizeId }}</label>
@@ -234,9 +256,10 @@
                     </div>
                   </div>
                 </dxi-column>
+
                 <dxi-column dataField="quantity" [caption]="enableOST ? ('takeoff.grid.qty' | transloco) : t('grid.quantity')"
                   cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'"
-                  [width]="enableOST ? '67' : null">
+                  [width]="enableOST ? '73' : null">
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
                     <label
@@ -271,7 +294,7 @@
                 <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
                 </dxi-column>
 
-                <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit">
+                <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit" [visible]="!enableOST">
                 </dxi-column>
 
                 <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
