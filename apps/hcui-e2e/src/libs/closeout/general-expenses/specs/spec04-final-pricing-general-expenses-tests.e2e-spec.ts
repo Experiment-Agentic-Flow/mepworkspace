@@ -5,15 +5,18 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage } from "../../../common/utils/navigation-helper.util";
 import { browser } from "protractor";
-import { CloseoutGeneralExpensesPage, GridColumns, USGridColumns } from "../pages/closeout-general-expenses.page";
+import { CloseoutGeneralExpensesPage, GEGridColumns, GEUSGridColumns } from "../pages/closeout-general-expenses.page";
 import { generalExpensesData } from "../test-data/general-expenses-grid-data";
 import { CloseoutFinalPricingPage } from "../../final-pricing/pages/final-pricing.page";
+import { addGeneralExpenses } from "../utils/add-general-expenses-helper.util";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('GeneralExpensesFinalPricingTests');
     const closeoutPage = new CloseoutPage();
     const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
     const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
+    const secondaryNavigationPage = new SecondaryNavigationPage();
     let totalGeneralExpensesCost;
 
     beforeAll(async (done) => {
@@ -21,25 +24,13 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         switch (browser.params.login.region) {
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToCloseoutPage();
-                await closeoutPage.clickGeneralExpensesTab();
-                await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData3.Description,
-                    generalExpensesData.UKData3.Quantity,
-                    generalExpensesData.UKData3.Cost,
-                    generalExpensesData.UKData3.Markup);
-                await browser.sleep(1000);
+                await secondaryNavigationPage.navigateToCloseoutGeneralExpensesPage();
+                await addGeneralExpenses(generalExpensesData.UKData3);
                 break;
             case 'US':
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-                await navigateToCloseoutPage();
-                await closeoutPage.clickGeneralExpensesTab();
-                await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData3.Description,
-                    generalExpensesData.USData3.Quantity,
-                    generalExpensesData.USData3.Cost,
-                    generalExpensesData.USData3.Tax,
-                    generalExpensesData.USData3.Overhead,
-                    generalExpensesData.USData3.Markup);
-                await browser.sleep(1000);
+                await secondaryNavigationPage.navigateToCloseoutGeneralExpensesPage();
+                await addGeneralExpenses(generalExpensesData.USData3);
                 break;
         }
         totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
@@ -60,9 +51,9 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
     it('Test02 Ensure General Expenses Subtotal and Total in Final Pricing after editing Quantity and Cost but without any changes in Adjustments', async () => {
         await closeoutPage.clickGeneralExpensesTab();
         await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
-            [GridColumns.Quantity, GridColumns.Cost],
+            [GEGridColumns.Quantity, GEGridColumns.Cost],
             ['7', '700']);
-        expect(await closeoutGeneralExpensesPage.grid.getValueInGridCell(3, GridColumns.SubTotal)).toEqual('4,900.00');
+        expect(await closeoutGeneralExpensesPage.grid.getValueInGridCell(3, GEGridColumns.SubTotal)).toEqual('4,900.00');
         totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
         await closeoutPage.clickFinalPricingTab();
         expect(await closeoutFinalPricingPage.getGeneralExpensesSubTotal()).toEqual(totalGeneralExpensesCost);
@@ -102,20 +93,10 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         await closeoutPage.clickGeneralExpensesTab();
         switch (browser.params.login.region) {
             case 'UK':
-                await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.UKData4.Description,
-                    generalExpensesData.UKData4.Quantity,
-                    generalExpensesData.UKData4.Cost,
-                    generalExpensesData.UKData4.Markup);
-                await browser.sleep(1000);
+                await addGeneralExpenses(generalExpensesData.UKData4);
                 break;
             case 'US':
-                await closeoutGeneralExpensesPage.grid.addNewRow(generalExpensesData.USData4.Description,
-                    generalExpensesData.USData4.Quantity,
-                    generalExpensesData.USData4.Cost,
-                    generalExpensesData.USData4.Tax,
-                    generalExpensesData.USData4.Overhead,
-                    generalExpensesData.USData4.Markup);
-                await browser.sleep(1000);
+                await addGeneralExpenses(generalExpensesData.USData4);
                 break;
         }
         totalGeneralExpensesCost = await closeoutGeneralExpensesPage.getTotalGeneralExpensesCost();
@@ -137,12 +118,12 @@ describe('Spec04 - General Expenses Final Pricing Tests - region ' + browser.par
         switch (browser.params.login.region) {
             case 'UK':
                 await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
-                    [GridColumns.Markup],
+                    [GEGridColumns.Markup],
                     ['40']);
                 break;
             case 'US':
                 await closeoutGeneralExpensesPage.grid.enterNewVaueInMultipleGridCells(3,
-                    [USGridColumns.Tax, USGridColumns.Overhead, USGridColumns.Markup],
+                    [GEUSGridColumns.Tax, GEUSGridColumns.Overhead, GEUSGridColumns.Markup],
                     ['20', '30', '40']);
                 break;
         }
