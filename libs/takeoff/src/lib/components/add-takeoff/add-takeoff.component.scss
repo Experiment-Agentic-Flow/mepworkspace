@@ -170,7 +170,8 @@
   background-color: #fffae4;
 }
 
-.add-takeoff-section {
+.add-takeoff-section,
+.grid-takeoff-draw-header {
   border-left: 1px solid #e2e2e7;
   border-right: 1px solid #e2e2e7;
   border-top: 1px solid #e2e2e7;
@@ -310,6 +311,14 @@
     }
   }
 
+  & .grid-takeoff-item-with-draw {
+    width: 140px;
+  }
+
+  & .grid-takeoff-item-with-draw-uk {
+    width: 90px;
+  }
+
   & .grid-takeoff-long-description {
     width: 110px;
 
@@ -320,6 +329,10 @@
 
   & .grid-takeoff-size {
     width: 90px;
+  }
+
+  & .grid-takeoff-size-uk-with-draw {
+    width: 45px;
   }
 
   & .grid-takeoff-catalogNr {
@@ -348,7 +361,8 @@
   position: relative; // Required for correct placement of ng-select dropdown
 }
 
-.row.add-takeoff-header .grid-takeoff.add-takeoff-section {
+.row.add-takeoff-header .grid-takeoff.add-takeoff-section,
+.row.add-takeoff-header .grid-takeoff.grid-takeoff-draw-header {
   height: 32px !important;
 }
 
@@ -420,4 +434,9 @@
     background-color: $col-trimble-gray;
     border: 0;
   }
+}
+
+.grid-takeoff-draw-header,
+.grid-takeoff-draw-input {
+  width: 45px;
 }

@@ -249,7 +249,8 @@ describe('TakeoffTicksheetComponent', () => {
       isUkLicense$: of(false),
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
-      isCHLicense$: of(false)
+      isCHLicense$: of(false),
+      hasPhysicalDrawings: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -2201,7 +2202,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("other");
     });
 
@@ -2212,10 +2213,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"count"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("E");
     });
 
@@ -2226,10 +2227,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"length"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("Ft");
     });
 
@@ -2243,10 +2244,10 @@ describe('TakeoffTicksheetComponent', () => {
       const mockFittingData = {
         shortDescription: "Electrical test"
       } as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("Electrical test");
     });
   });
@@ -2955,5 +2956,32 @@ describe('TakeoffTicksheetComponent', () => {
     component.ngAfterViewInit();
 
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+  it('should show drawOption column when hasPhysicalDrawings is true', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.hasPhysicalDrawings$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
+  });
+
+  it('should hide drawOption column when hasPhysicalDrawings is false', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.hasPhysicalDrawings$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 });
