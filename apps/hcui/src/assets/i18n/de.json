@@ -752,7 +752,9 @@
     "cancel": "Abbrechen",
     "discardChanges": "[Wollen Sie die Änderungen wirklich verwerfen?]",
     "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche 'Neu erstellen‘ einen Kontakt an.",
-    "backToContacts": "Zurück zu Kontakte"
+    "backToContacts": "Zurück zu Kontakte",
+    "typeToFilter":"Filterbegriff eingeben",
+    "noContactsFound":"Keine Kontakte gefunden"
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",

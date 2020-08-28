@@ -5,40 +5,42 @@ import { ContactsComponent } from './contacts/contacts.component';
 import { ContactsFacade, ContactsResolverService, ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { DxDataGridModule, DxButtonModule } from 'devextreme-angular';
+import { DxDataGridModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { ContactSelectDemoComponent } from './contact-select-demo/contact-select-demo.component';
+import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 
 export const contactsFeatureRoutes: Route[] = [
   {
     path: '',
     component: ContactsComponent,
-    resolve: [
-      ContactsResolverService
-    ],
-    canActivate: [
-      ContactsFeatureGuard
-    ],
+    resolve: [ContactsResolverService],
+    canActivate: [ContactsFeatureGuard]
   },
   {
     path: 'details',
     component: ContactDetailsComponent,
     pathMatch: 'full',
-    canActivate: [
-      ContactsFeatureGuard
-    ]
+    canActivate: [ContactsFeatureGuard]
+  },
+  {
+    path:'selector',
+    component:ContactSelectDemoComponent,
+    resolve:[ContactsResolverService],
+    pathMatch:'full',
+    canActivate:[ContactsFeatureGuard]
   }
-]
-
-
+];
 
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
     ContactsDataAccessModule,
+    ContactsUiModule,
     TranslocoModule,
     UiCommonModule,
     DxDataGridModule,
@@ -48,11 +50,12 @@ export const contactsFeatureRoutes: Route[] = [
   ],
   declarations: [
     ContactsComponent,
-    ContactDetailsComponent
+    ContactDetailsComponent,
+    ContactSelectDemoComponent
   ],
   providers: [
     ContactsFacade,
     ContactsResolverService
   ]
 })
-export class ContactsFeatureModule { }
+export class ContactsFeatureModule {}
