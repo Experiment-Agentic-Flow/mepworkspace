@@ -119,7 +119,7 @@ describe('ContactDetailsComponent', () => {
       company: 'Bitdefender'
     };
     component.contactForm.patchValue(contact);
-    component.id = id;
+    component.contactId = id;
     fixture.detectChanges();
     spyOn(contactsFacadeStub, 'createContact');
     const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
@@ -140,7 +140,7 @@ describe('ContactDetailsComponent', () => {
           company: 'Bitdefender'
         };
         component.contactForm.patchValue(contact);
-        component.id = id;
+        component.contactId = id;
         fixture.detectChanges();
         spyOn(contactsFacadeStub, 'createContact');
         const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
@@ -166,8 +166,8 @@ describe('ContactDetailsComponent', () => {
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    expect(subject.isNewContact).toEqual(false);
-    expect(subject.id).toEqual('3');
+    // expect(subject.isNewContact).toEqual(false); //check the button text
+    expect(subject.contactId).toEqual('3');
   });
 
   it('should assing an empty contact id to the component when there is no associated contact loaded', ()=> {
@@ -184,8 +184,8 @@ describe('ContactDetailsComponent', () => {
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    expect(subject.isNewContact).toEqual(true);
-    expect(subject.id).toEqual('');
+    //expect(subject.isNewContact).toEqual(true);
+    expect(subject.contactId).toEqual('');
   });
 
   it('should assing an empty contact id to the component where there is no activated route query params on the snapshot', () => {
@@ -204,7 +204,7 @@ describe('ContactDetailsComponent', () => {
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    expect(subject.isNewContact).toEqual(true);
-    expect(subject.id).toEqual('');
+    //expect(subject.isNewContact).toEqual(true);
+    expect(subject.contactId).toEqual('');
   });
 });
