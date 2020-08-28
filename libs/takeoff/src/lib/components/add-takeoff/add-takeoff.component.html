@@ -55,12 +55,12 @@
             <!-- edit mode primary field -->
             <div style="padding-left: 5px; width:140px;overflow:hidden;" *dxTemplate="let data of 'field'">
               <div *ngIf="data">
-                <div style="display:inline;" *ngIf="!(isCountLengthAvailable$ | async)"><i style="display:inline;" [ngStyle]="{ color: data.color }" class="fas fa-circle"></i> &nbsp;</div>
-                <div style="display:inline;" title="{{ data.picklistName + '-' + data.systemName }}">
+                <div class="d-inline" *ngIf="!(isCountLengthAvailable$ | async)"><i [ngStyle]="{ color: data.color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
+                <div class="d-inline" title="{{ data.picklistName + '-' + data.systemName }}">
                   {{ data.picklistName }}
                 </div>
               </div>
-              <div *ngIf="!data" style="display:inline;">
+              <div *ngIf="!data" class="d-inline">
                 {{ t('enterSystem') }}
               </div>
               <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
@@ -68,12 +68,12 @@
             </div>
             <!-- group section header -->
             <div *dxTemplate="let data of 'group'">
-              <div style="display:inline;" *ngIf="!(isCountLengthAvailable$ | async)"><i style="display:inline;" [ngStyle]="{ color: data.items[0].color }" class="fas fa-circle"></i> &nbsp;</div>
+              <div class="d-inline" *ngIf="!(isCountLengthAvailable$ | async)"><i [ngStyle]="{ color: data.items[0].color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
               <span class="systemHeader">{{ data.key }}</span>
             </div>
             <!-- individual list item-->
             <div style="padding-left: 30px;" *dxTemplate="let data of 'item'">
-              <div title="{{ data.picklistName + '-' + data.systemName }}" style="display:inline-block">
+              <div title="{{ data.picklistName + '-' + data.systemName }}" class="d-inline-block">
                 {{ data.picklistName }}
               </div>
             </div>
