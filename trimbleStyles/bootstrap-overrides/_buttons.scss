@@ -22,6 +22,15 @@
 }
 
 //Primary button
+.btn-primary:not(:disabled):not(.disabled).active, 
+.btn-primary:not(:disabled):not(.disabled):active,
+.show>.btn-primary.dropdown-toggle {
+  background-color: $col_blue_dark;
+  &:focus{
+    box-shadow: none;
+  }
+}
+
 .btn-primary{
   background-color: $col_blue;
   color: $col_white;
@@ -30,6 +39,9 @@
     background-color: $col_blue_dark;
   }
 
+  &:focus{
+    box-shadow: none;
+  }
 }
 
 //Secondary button

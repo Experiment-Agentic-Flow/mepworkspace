@@ -4,283 +4,49 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
-import * as wjcCore from '@grapecity/wijmo';
 import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
+import { DxDataGridComponent } from "devextreme-angular";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
-import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid';
 import { Observable } from 'rxjs';
+import { MockItemData } from '../item-list/mock-data';
 
 @Component({
   selector: 'mep-item-manager-item-list',
   templateUrl: './item-list.component.html',
   styleUrls: ['./item-list.component.scss']
 })
-export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
-  @ViewChild('itemList', { read: ElementRef, static: true }) itemList: WjFlexGrid;
-  itemSelected: EventEmitter<any> = new EventEmitter();
-  data = [];
 
-  mockData = [
-    {
-      id: "",
-      itemName: "Type to add item...",
-      detailedMaterial: "",
-      itemType: "",
-      jointType: "",
-      size: "No Size",
-      manufacturer: "",
-      price: "",
-      multiplier: "",
-      netPrice: 0,
-      trimbleLabor: "",
-      mcaaLabor: "",
-      customLabor: "",
-      takeoffList: "",
-      countLength: "Count"
-    },
-    {
-      id: "1",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "2",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "3",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "4",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "5",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "6",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "7",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "8",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "9",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Copper",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "10",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Carbon Steel",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "11",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Carbon Steel",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "12",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Carbon Steel",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "13",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Iron",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    },
-    {
-      id: "14",
-      itemName: "810 45 Wye CxCxC",
-      detailedMaterial: "Cast Iron",
-      itemType: "Wye",
-      jointType: "Soldered",
-      size: 2,
-      manufacturer: "Nibco",
-      price: 151.80,
-      multiplier: 1.000,
-      netPrice: 151.80,
-      trimbleLabor: 0.638,
-      mcaaLabor: 0.851,
-      customLabor: 0.000,
-      takeoffList: "Assign List v",
-      countLength: "Count"
-    }
+export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
+  itemSelected: EventEmitter<any> = new EventEmitter();
+  data = MockItemData;
+  
+  visibleColumns = [
+    {name:"itemName", template:"defaultCell"},
+    {name:"detailedMaterial", template:"defaultCell"},
+    {name:"itemType", template:"defaultCell"},
+    {name:"jointType", template:"dropdownCell", source: [{id:0, name:"No Data"}, {id:1, name:"Soldered"}]},
+    {name:"size", template:"dropdownCell", source: [{id:0, name:"No Size"}, {id:2, name:"2"}]},
+    {name:"manufacturer", template:"defaultCell"},
+    {name:"price", template:"precisionTwoCell"},
+    {name:"multiplier", template:"precisionThreeCell"},
+    {name:"netPrice", template:"precisionTwoCell"},
+    {name:"trimbleLabor", template:"precisionThreeCell"},
+    {name:"customLabor", template:"precisionThreeCell"},
+    // {name:"mcaaLabor", template:"precisionThreeCell"},
+    {name:"countLength", template:"dropdownCell", source: [{id:0, name:"Count"}, {id:1, name:"Length"}]},
   ];
+
+  onCellPrepared(e) {
+    if(e && e.cellElement && e.column && e.data) {
+      e.cellElement.id = `${e.column.dataField}-${e.data.id}`;
+    }
+  }
+
+  
   alive = true;
   _partList = [];
-  collectionView: wjcCore.CollectionView;
+  collectionView: null;
   region: string;
   _filter: string;
   listId: string;
@@ -288,27 +54,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   currentFolderInfo$: Observable<ItemManagerObject>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
-
-    this.collectionView = new wjcCore.CollectionView(this.mockData);
-    this.collectionView.newItemCreator = function() {
-      return {
-        id: "",
-        itemName: null,
-        detailedMaterial: null,
-        itemType: null,
-        jointType: null,
-        size: "No Size",
-        manufacturer: null,
-        price: 0,
-        multiplier: 1.000,
-        netPrice: 0,
-        trimbleLabor: 0,
-        mcaaLabor: 0,
-        customLabor: 0.000,
-        takeoffList: null,
-        countLength: "Count"
-      }
-    };
     
     this.regionService.region$
     .pipe(takeWhile( () => this.alive))
@@ -338,17 +83,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   ngAfterViewInit(): void {
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
-  }
-
-  processFilter(filter) {
-    this._filter = filter;
-    // QUICK AND DIRTY AND NOT MEANT FOR PRODUCTION
-
-    let newMockData = this.mockData.filter(item =>
-      item.detailedMaterial.includes(filter)
-    )
-
-    this.collectionView = new wjcCore.CollectionView(newMockData);
   }
 
   populateNavItems(breadCrumbData: ItemManagerObject) {

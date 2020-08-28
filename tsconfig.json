@@ -105,7 +105,8 @@
       "@hcworkspace/hcui/picklist/feature": ["libs/hcui/picklist/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/data-access": ["libs/hcui/takeoff/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
-      "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"]
+      "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
+      "@hcworkspace/contacts/ui": ["libs/contacts/ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

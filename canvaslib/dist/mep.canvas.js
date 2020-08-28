@@ -31523,7 +31523,7 @@ var MEPCanvas = (function (self) {
     // Default canvas config 
  
     self.SCREEN_DPI = 96;
-    self.DRAWING_DPI = 150;
+    self.DRAWING_DPI = 96;
     self.DPCM = 37.795276;
     self.CMMULTIPLIER = 2.54;
     self.DECIMALS = 2;

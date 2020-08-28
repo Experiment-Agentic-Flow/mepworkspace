@@ -77,7 +77,7 @@ export class CreateCustomItemService {
         const item: CreateJobItemModel = <any>{
           itemName: topazFitting.longDescription,
           size: topazFitting.size,
-          shortDescription: topazFitting.priceUnit || undefined,
+          shortDescription: topazFitting.measureType || undefined,
           laborHours: topazFitting.trimbleLabor,
           unitPrice: topazFitting.usPrice,
           fittingEntryId: id,
