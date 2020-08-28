@@ -3,7 +3,7 @@ import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/r
 import { ContactsFacade } from "./+state/contacts.facade";
 import { Actions, ofType } from "@ngrx/effects";
 import { ContactsActionTypes } from "./+state/contacts.actions";
-import { switchMapTo, filter, take, switchMap } from "rxjs/operators";
+import { switchMapTo, filter, take, switchMap, map } from "rxjs/operators";
 import { merge, throwError, Observable, of } from "rxjs";
 
 @Injectable()
@@ -12,16 +12,15 @@ export class ContactsResolverService implements Resolve<boolean> {
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-    
-    let contactsLoaded = false;
-    this.contactsFacade.loadedContactsStatus$.subscribe(data => contactsLoaded = data);
-    if(contactsLoaded){
-      return of(true);
-    }
 
-    this.contactsFacade.loadContacts();
+    this.contactsFacade.loadedContactsStatus$
+      .pipe(filter(loaded => !loaded)).subscribe(() =>  this.contactsFacade.loadContacts());
 
-    const success$ = this.actions$.pipe(
+    const successAlreadyLoaded$ = this.contactsFacade.loadedContactsStatus$.pipe(
+      filter(loaded => loaded)
+    );
+
+    const successLoad$ = this.actions$.pipe(
       ofType(ContactsActionTypes.LoadContactsSuccess),
       switchMapTo(this.contactsFacade.loadedContactsStatus$),
       filter(loaded => loaded === true)
@@ -32,6 +31,6 @@ export class ContactsResolverService implements Resolve<boolean> {
       switchMap((error) => throwError(error))
     );
 
-    return merge(success$, error$).pipe(take(1));
+    return merge(successLoad$, successAlreadyLoaded$, error$).pipe(take(1));
   }
 }

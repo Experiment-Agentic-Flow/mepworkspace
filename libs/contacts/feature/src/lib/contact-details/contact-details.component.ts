@@ -1,4 +1,5 @@
-import { map } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
+import { map, filter } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -16,7 +17,7 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
   isChanged = false;
   alive = true;
   isSubmitted = false;
-  isNewContact = false;
+  isNewContact = true;
   contactId = '';
 
   constructor(
@@ -33,22 +34,15 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-    this.contactsFacade.contacts$
+     combineLatest([this.contactsFacade.contacts$, this.contactsFacade.loadedContactsStatus$])
       .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.contactsFacade.loadedContactsStatus$),
+        filter(([_, loaded]) => loaded),
         map(([allContacts, loaded]) => {
-          //this.isNewContact = true;
           let composedContact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
-          if(loaded) {
-            const foundContact = allContacts.find(item => item.id === this.route.snapshot.queryParams.id);
-            if(foundContact) {
-              composedContact = foundContact;
-            }
-
-            if(foundContact){
-              //this.isNewContact = false;
-            }
+          const foundContact = allContacts.find(item => item.id === this.route.snapshot.queryParams.id);
+          if(foundContact) {
+            this.isNewContact = false;
+            composedContact = foundContact;
           }
 
           this.contactId = composedContact.id;
@@ -58,14 +52,17 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
             email: composedContact.email,
             company: composedContact.company
           });
-        }))
+        }),
+        takeWhile(() => this.alive))
       .subscribe((userForm) => {
+        //interogate the userform using an id into the form
+        //interogate the contact id and the isNewContact
         this.contactForm = userForm;
       });
 
-    // this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe((selectedValues) => {
-    //   this.isChanged = true;
-    // });
+    this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe((selectedValues) => {
+      this.isChanged = true;
+    });
   }
 
   onCancel() {
