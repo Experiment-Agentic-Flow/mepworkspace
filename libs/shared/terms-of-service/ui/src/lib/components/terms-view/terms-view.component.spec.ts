@@ -8,9 +8,8 @@ describe('TermsViewComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TermsViewComponent ]
-    })
-    .compileComponents();
+      declarations: [TermsViewComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -10,10 +10,7 @@ describe('TermsOfServiceEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        TermsOfServiceEffects,
-        provideMockActions(() => actions$)
-      ]
+      providers: [TermsOfServiceEffects, provideMockActions(() => actions$)]
     });
 
     effects = TestBed.get<TermsOfServiceEffects>(TermsOfServiceEffects);

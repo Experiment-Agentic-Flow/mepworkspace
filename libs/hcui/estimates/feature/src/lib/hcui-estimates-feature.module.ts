@@ -4,7 +4,7 @@ import { RouterModule, Route } from '@angular/router';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { EulaGuardService } from '@hcworkspace/authenticate';
+import { EulaGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
 import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';

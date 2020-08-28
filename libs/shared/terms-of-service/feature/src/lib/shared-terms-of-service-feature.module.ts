@@ -4,8 +4,7 @@ import { TermsOfServiceComponent } from './containers/terms-of-service/terms-of-
 import { DxButtonModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TermsOfServiceRoutingModule } from './terms-of-service-routing.module';
-import { SharedTermsOfServiceUiModule } from '../../../ui/src/lib/shared-terms-of-service-ui.module';
-import { EulaComponent } from './containers/eula/eula.component';
+import { SharedTermsOfServiceUiModule } from '@hcworkspace/shared/terms-of-service/ui';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @NgModule({
@@ -15,11 +14,8 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
     DxButtonModule,
     TranslocoModule,
     SharedTermsOfServiceUiModule,
-    PdfViewerModule    
+    PdfViewerModule
   ],
-  declarations: [
-    TermsOfServiceComponent,
-    EulaComponent
-  ]
+  declarations: [TermsOfServiceComponent]
 })
 export class SharedTermsOfServiceFeatureModule {}
