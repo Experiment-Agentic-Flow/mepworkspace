@@ -22,7 +22,7 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator {
   @Input('uniqueQuoteName') subjectParam: any;
 
   alive = true;
-  
+
   constructor(private stateService: StateService) {
     this.stateService.summary$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.pricedItems = x.pricedItems;
@@ -33,7 +33,7 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator {
   validate(control: AbstractControl) {
     const spySubject = this.subjectParam;
     this.alreadyExists = null;
-    
+
     this.pricedItems.forEach(y => {
       if(y.vendorQuotes){ // Can be null, added this check to avoid breaking with null error
         y.vendorQuotes.forEach(z => {
