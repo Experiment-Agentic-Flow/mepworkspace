@@ -1,10 +1,10 @@
 import { combineLatest } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
 
 @Component({
@@ -12,12 +12,11 @@ import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
   templateUrl: './contact-details.component.html',
   styleUrls: ['./contact-details.component.scss']
 })
-export class ContactDetailsComponent implements OnInit, OnDestroy {
+export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   contactForm: FormGroup;
   isChanged = false;
   alive = true;
   isSubmitted = false;
-  isNewContact = true;
   contactId = '';
 
   constructor(
@@ -32,21 +31,33 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  ngAfterViewInit(): void {
+    const okButton = document.getElementById("okContactButton");
+    const title = document.getElementById("contactsPageTitle");
+    if(this.contactId) {
+      okButton.textContent = this.translocoService.translate('contacts.save');
+      title.textContent = this.translocoService.translate('contacts.editContact');
+    } else {
+      okButton.textContent = this.translocoService.translate('contacts.create');
+      title.textContent = this.translocoService.translate('contacts.createNewContact');
+    }
+  }
+
   ngOnInit() {
 
      combineLatest([this.contactsFacade.contacts$, this.contactsFacade.loadedContactsStatus$])
       .pipe(
         filter(([_, loaded]) => loaded),
-        map(([allContacts, loaded]) => {
+        map(([allContacts, _]) => {
           let composedContact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
           const foundContact = allContacts.find(item => item.id === this.route.snapshot.queryParams.id);
           if(foundContact) {
-            this.isNewContact = false;
             composedContact = foundContact;
           }
 
           this.contactId = composedContact.id;
           return this.formBuilder.group({
+            contactId: composedContact.id,
             firstName: composedContact.firstName,
             lastName: [composedContact.lastName, [Validators.required]],
             email: composedContact.email,
@@ -55,12 +66,11 @@ export class ContactDetailsComponent implements OnInit, OnDestroy {
         }),
         takeWhile(() => this.alive))
       .subscribe((userForm) => {
-        //interogate the userform using an id into the form
-        //interogate the contact id and the isNewContact
         this.contactForm = userForm;
+        this.contactId = this.contactForm.get('contactId').value;
       });
 
-    this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe((selectedValues) => {
+    this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
       this.isChanged = true;
     });
   }
