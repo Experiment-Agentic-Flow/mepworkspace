@@ -270,5 +270,27 @@ describe('Estimates Selectors', () => {
       const result = isFinalPricingLoaded('PRODUCT-CCC');
       expect(result).toEqual(undefined);
     });
+
+    it('getRegion() should return the region of the selected estimate', () => {
+      const region = estimatesQuery.getRegion(storeState);
+      expect(region).toEqual('US');
+    });
+
+    it('getRegion() should return null when estimates list is not loaded', () => {
+      storeState.estimates.loaded = false;
+      const region = estimatesQuery.getRegion(storeState);
+      expect(region).toBeNull();
+    });
+
+    it('getIndustry() should return the industry of the selected estimate', () => {
+      const industry = estimatesQuery.getIndustry(storeState);
+      expect(industry).toEqual('Mechanical');
+    });
+
+    it('getIndustry() should return null when estimates list is not loaded', () => {
+      storeState.estimates.loaded = false;
+      const industry = estimatesQuery.getIndustry(storeState);
+      expect(industry).toBeNull();
+    });
   });
 });
