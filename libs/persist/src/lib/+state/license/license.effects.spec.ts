@@ -25,7 +25,6 @@ import { RestLicenseService } from '@hcworkspace/meplicense';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
-import { AuthFacade } from '../authenticate/auth.facade';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
@@ -52,10 +51,6 @@ describe('LicenseEffects', () => {
 
     const restEstimateServiceStub: RestEstimateService = <any>{};
 
-    const authFacade: AuthFacade = <any>{
-      logout() {}
-    };
-
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
@@ -65,7 +60,6 @@ describe('LicenseEffects', () => {
         { provide: RestLicenseService, useFactory: () => restLicenseServiceStub },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
         { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
-        { provide: AuthFacade, useFactory: () => authFacade },
         provideMockActions(() => actions$)
       ]
     });
@@ -157,18 +151,6 @@ describe('LicenseEffects', () => {
       spyOn(restLicenseService, 'checkoutLicense').and.returnValue(cold('#', {}, error));
 
       expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new LicenseLoadError(error) }));
-    });
-  });
-
-  describe('featureFlagError$', () => {
-    it('should call logout when there is a FeatureFlagError', () => {
-      const authFacade = TestBed.get(AuthFacade);
-      const spyOnLogout = spyOn(authFacade, 'logout');
-
-      actions$ = of(new FeatureFlagError());
-      subject.featureFlagError$.subscribe();
-
-      expect(spyOnLogout).toHaveBeenCalledTimes(1);
     });
   });
 });

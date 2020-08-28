@@ -27,7 +27,8 @@ import {
   SessionAcquired,
   InitialFeatureFlagSuccess,
   FeatureFlagSuccess,
-  LoadFeatureFlagsByGroup
+  LoadFeatureFlagsByGroup,
+  FeatureFlagError
 } from '@hcworkspace/persist';
 import {
   EstimateSelected,
@@ -47,7 +48,8 @@ import {
   LoadCompanySettings,
   SelectRegionForCompanySettings,
   CompanySettingsLoaded,
-  CompanySettingsSaved
+  CompanySettingsSaved,
+  ApplicationSettingsError
 } from '@hcworkspace/application-settings';
 
 describe('Orchestration effects', () => {
@@ -217,7 +219,7 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
     });
 
-    it('should redirect to license error on customer load error', () => {
+    it('should redirect to api error on customer load error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -226,11 +228,11 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
 
-      expect(subject.customerLoadError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
-    it('should redirect to license error on customer select error', () => {
+    it('should redirect to api error on customer select error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -238,11 +240,11 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: customerSelectError });
 
       const subject = TestBed.get(OrchestrationEffects);
-      expect(subject.customerSelectError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
-    it('should redirect to license error page on license load error', () => {
+    it('should redirect to api error page on license load error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -250,8 +252,32 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: licenseLoadError });
 
       const subject = TestBed.get(OrchestrationEffects);
-      expect(subject.licenseLoadError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+    });
+
+    it('should redirect to api error page on feature flag error', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const featureFlagError: FeatureFlagError = new FeatureFlagError();
+      actions$ = hot('a', { a: featureFlagError });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+    });
+
+    it('should redirect to api error page on application settings error', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const applicationSettingsError: ApplicationSettingsError = new ApplicationSettingsError('');
+      actions$ = hot('a', { a: applicationSettingsError });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
     it('should redirect to license error on trial request error', () => {

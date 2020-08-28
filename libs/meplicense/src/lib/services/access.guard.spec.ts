@@ -4,7 +4,6 @@ import { AccessGuard } from './access.guard';
 import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { EMPTY, Observable, of } from 'rxjs';
 import { Router, UrlTree } from '@angular/router';
-import { LogsFacade } from '@hcworkspace/logger';
 
 describe('AccessGuard', () => {
   beforeEach(() => {
@@ -23,9 +22,6 @@ describe('AccessGuard', () => {
       },
       get flagsByGroupLoaded$() {
         return EMPTY;
-      },
-      featureFlagError() {
-        return of();
       }
     };
 
@@ -35,17 +31,10 @@ describe('AccessGuard', () => {
       }
     };
 
-    const logsFacadeStub: LogsFacade = <any>{
-      saveLog() {
-        return of();
-      }
-    }
-
     TestBed.configureTestingModule({
       providers: [
         AccessGuard,
         { provide: MepLicenseApi, useFactory: () => mepLicenseApiStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => routerStub }
       ]
     });
@@ -109,7 +98,7 @@ describe('AccessGuard', () => {
     expect(spyOnBuildTree).toHaveBeenCalledWith('region');
   });
 
-  it('should navigate to licenseError route when the licensing information is not acquired', () => {
+  it('should navigate to apiError route when the licensing information is not acquired', () => {
     const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(false));
@@ -119,18 +108,18 @@ describe('AccessGuard', () => {
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);
 
-    const licenseErrorUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(licenseErrorUrl));
+    const apiErrorUrl = new UrlTree();
+    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
 
     expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(licenseErrorUrl);
-    expect(spyOnBuildTree).toHaveBeenCalledWith('licenseError');
+    expect(emits[0]).toEqual(apiErrorUrl);
+    expect(spyOnBuildTree).toHaveBeenCalledWith('apiError');
   });
 
-  it('should navigate to licenseError route when the session information is not acquired', () => {
+  it('should navigate to apiError route when the session information is not acquired', () => {
     const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
@@ -140,37 +129,36 @@ describe('AccessGuard', () => {
 
     const accessGuard: AccessGuard = TestBed.get(AccessGuard);
 
-    const licenseErrorUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(licenseErrorUrl));
+    const apiErrorUrl = new UrlTree();
+    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
 
     expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(licenseErrorUrl);
-    expect(spyOnBuildTree).toHaveBeenCalledWith('licenseError');
+    expect(emits[0]).toEqual(apiErrorUrl);
+    expect(spyOnBuildTree).toHaveBeenCalledWith('apiError');
   });
 
-  it('should return false, call featureFlagError and saveLog when feature flags by group are not acquired', () => {
+  it('should navigate to apiError route when feature flags by group are not acquired', () => {
     const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(false));
-    const spyOnFeatureFlagError = spyOn(mepLicenseApi, 'featureFlagError');
 
-    const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-    const spyOnSaveLog = spyOn(logsFacade, 'saveLog');
+    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+
+    const apiErrorUrl = new UrlTree();
+    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
 
     const emits = [];
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
     (accessGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
 
     expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(false);
-    expect(spyOnFeatureFlagError).toHaveBeenCalledTimes(1);
-    expect(spyOnSaveLog).toHaveBeenCalledWith('No flags by group loaded', 'error');
+    expect(emits[0]).toEqual(apiErrorUrl);
+    expect(spyOnBuildTree).toHaveBeenCalledWith('apiError');
   });
 
   it('should return a UrlTree on buildTree', () => {
