@@ -4,7 +4,16 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, FeatureFlagSuccess } from './license.actions';
+import {
+  LoadLicense,
+  LicenseSelected,
+  LoadSingleLicense,
+  CheckoutLicense,
+  ValidateLicense,
+  RequestTrial,
+  RequestInitialFeatureFlags,
+  FeatureFlagSuccess
+} from './license.actions';
 import { map } from 'rxjs/operators';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
@@ -37,23 +46,23 @@ export class LicenseFacade {
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
   featureIndustrySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_IndustrySetting));
-  featureContacts$ = this.featureFlagData$.pipe(map(data=>data.TruEst_Contacts));
-  featureCompanySetting$ = this.featureFlagData$.pipe(map( data => data.TruEst_CompanySetting));
+  featureContacts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contacts));
+  featureCompanySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_CompanySetting));
   featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
   featureTerms$ = this.featureFlagData$.pipe(map(data => data.TruEst_Terms));
   featureCountLength$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_SetCountLength));
+  featureHideSystems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Hide_Systems));
 
   constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
-
     mepFeatureService.mepFeatureFlags$.pipe().subscribe(data => {
       if (data) {
         const featureData: FeatureToggleData = initialFeatureData;
-        data.forEach(function (item) {
+        data.forEach(function(item) {
           featureData[item] = true;
         });
         this.store.dispatch(new FeatureFlagSuccess(featureData));
       }
-    })
+    });
   }
 
   loadAll() {
