@@ -3,7 +3,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { ApplicationSettingsEffects } from './application-settings.effects';
 import {
@@ -277,25 +277,23 @@ describe('ApplicationSettings Effects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should catchError when an error happens', () => {
+    it('should emit ApplicationSettingsError when an error happens', () => {
+      actions$ = hot('a', { a: new BuildCompanySettings(<any>{}) });
+
+      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+      const error = <any>{ message: 'Contract management database creation failed!' };
+      spyOn(regionalSettingsService, 'buildSettings').and.returnValue(cold('#', {}, error));
+
+      const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      appSettingsFacade.regionSettings$ = of(<any>{});
+
       const logsFacade = TestBed.get(LogsFacade);
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
-      const regionalSettingsService = TestBed.get(RegionalSettingsService);
 
-      const errorMessage = 'Contract management database creation failed!';
-      spyOn(regionalSettingsService, 'buildSettings').and.returnValue(throwError(<any>{ message: errorMessage }));
+      const subject = TestBed.get(ApplicationSettingsEffects);
 
-      actions$ = of(new BuildCompanySettings(<any>{}));
-
-      const resultData = [];
-      subject.buildCompanySettings$.subscribe({
-        error: result => {
-          resultData.push(result);
-        }
-      });
-
-      expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${errorMessage}`, 'error');
-      expect(resultData[0] === errorMessage);
+      expect(subject.buildCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
+      expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${error.message}`, 'error');
     });
   });
 

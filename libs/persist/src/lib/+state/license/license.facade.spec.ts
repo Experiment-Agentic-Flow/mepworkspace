@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { LicenseFacade } from './license.facade';
 import { License } from '@hcworkspace/meplicense';
-import { RequestInitialFeatureFlags, SameCustomerSelection, NewCustomerSelection, FeatureFlagError } from './license.actions';
+import { RequestInitialFeatureFlags, SameCustomerSelection, NewCustomerSelection } from './license.actions';
 import { LicenseState, LicensePartialState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
@@ -367,16 +367,5 @@ describe('LicenseFacade', () => {
     facade.featureCountLength$.subscribe(data => emits.push(data));
 
     expect(emits).toEqual([true]);
-  });
-
-  it('featureFlagError() should dispatch FeatureFlagError action', () => {
-    store = TestBed.get(Store);
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    const facade: LicenseFacade = TestBed.get(LicenseFacade);
-    facade.featureFlagError();
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(FeatureFlagError));
   });
 });

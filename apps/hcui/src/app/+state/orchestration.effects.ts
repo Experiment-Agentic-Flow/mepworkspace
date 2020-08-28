@@ -90,21 +90,15 @@ export class OrchestrationEffects {
   );
 
   @Effect({ dispatch: false })
-  licenseLoadError$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.LicenseLoadError),
-    tap(() => this.router.navigate(['licenseError']))
-  );
-
-  @Effect({ dispatch: false })
-  customerLoadError$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.CustomerLoadError),
-    tap(() => this.router.navigate(['licenseError']))
-  );
-
-  @Effect({ dispatch: false })
-  customerSelectError$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.CustomerSelectedError),
-    tap(() => this.router.navigate(['licenseError']))
+  userAccessError$ = this.actions$.pipe(
+    ofType(
+      LicenseActionTypes.LicenseLoadError,
+      LicenseActionTypes.FeatureFlagError,
+      CustomerActionTypes.CustomerLoadError,
+      CustomerActionTypes.CustomerSelectedError,
+      AppSettingsActionTypes.ApplicationSettingsError
+    ),
+    tap(() => this.router.navigate(['apiError']))
   );
 
   @Effect({ dispatch: false })

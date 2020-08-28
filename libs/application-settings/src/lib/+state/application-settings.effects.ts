@@ -3,7 +3,7 @@ import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { Observable, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings, CustomerState } from '@hcworkspace/data-models/estimate-models';
 import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
@@ -87,7 +87,10 @@ export class ApplicationSettingsEffects {
           a.payload.regionSettings = settings;
           return new SaveCompanySettings(a.payload);
         }),
-        catchError(error => this.handleError('Building the Company settings', error))
+        catchError(error => {
+          this.handleError('Building the Company settings', error);
+          return of(new ApplicationSettingsError(error));
+        })
       );
     })
   );
@@ -131,9 +134,8 @@ export class ApplicationSettingsEffects {
     }
   });
 
-  private handleError(operation, error): Observable<any> {
+  private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-    return throwError(error);
   }
 
   constructor(

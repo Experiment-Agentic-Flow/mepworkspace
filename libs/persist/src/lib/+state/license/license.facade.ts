@@ -80,8 +80,4 @@ export class LicenseFacade {
   newCustomerSelection(customer: Customer) {
     this.store.dispatch(new NewCustomerSelection(customer));
   }
-
-  featureFlagError() {
-    this.store.dispatch(new FeatureFlagError());
-  }
 }
