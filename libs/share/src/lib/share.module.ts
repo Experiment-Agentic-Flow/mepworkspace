@@ -6,8 +6,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { ColorSelectorService } from './services/colorselector.service';
-import { SendQuoteComponent } from './components/send-quote/send-quote.component';
-import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { NavigationBreadcrumbsComponent } from './components/navigation-breadcrumbs/navigation-breadcrumbs.component'
 import { GridViewComponent } from './components/grid-view/grid-view.component';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
@@ -25,10 +23,10 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
     TranslocoLocaleModule.init(),
     FormsModule],
   exports: [
-    ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective,
+    ColorselectorComponent, AutoFocusDirective,
     NavigationBreadcrumbsComponent, NavigationSidebarComponent, GridViewComponent
   ],
-  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective, NavigationBreadcrumbsComponent,
+  declarations: [ColorselectorComponent, AutoFocusDirective, NavigationBreadcrumbsComponent,
     NavigationSidebarComponent, GridViewComponent, ScrollIntoViewDirective],
   providers: [ColorSelectorService]
 
