@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 
 describe('TakeoffSearchComponent', () => {
@@ -8,6 +8,7 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [UiCommonTestDoublesModule],
       declarations: [TakeoffSearchComponent]
     }).compileComponents();
   }));
