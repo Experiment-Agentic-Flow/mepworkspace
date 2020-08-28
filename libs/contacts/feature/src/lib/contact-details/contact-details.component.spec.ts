@@ -28,13 +28,21 @@ describe('ContactDetailsComponent', () => {
     }
   };
 
-  const activatedRouteMock = <any>{
+  const activatedRouteWithQueryParamsMock = <any>{
     snapshot: {
       queryParams: {
         id: '3'
       }
     }
   };
+
+  const activateRouteWithNoQueryParamsMock = <any> {
+    snapshot: {
+      queryParams: {
+
+      }
+    }
+  }
 
   let component: ContactDetailsComponent;
   let fixture: ComponentFixture<ContactDetailsComponent>;
@@ -54,7 +62,7 @@ describe('ContactDetailsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
-        { provide: ActivatedRoute, useValue: activatedRouteMock }
+        { provide: ActivatedRoute, useValue: activatedRouteWithQueryParamsMock }
       ]
     }).compileComponents();
   }));
@@ -163,6 +171,26 @@ describe('ContactDetailsComponent', () => {
   });
 
   it('should assing an empty contact id to the component when there is no associated contact loaded', ()=> {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '5', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+
+    const testFixture = TestBed.createComponent(ContactDetailsComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    expect(subject.isNewContact).toEqual(true);
+    expect(subject.id).toEqual('');
+  });
+
+  it('should assing an empty contact id to the component where there is no activated route query params on the snapshot', () => {
+    TestBed.overrideProvider(ActivatedRoute, {useValue: activateRouteWithNoQueryParamsMock});
+
     const contacts: Contact[] = [
       { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
