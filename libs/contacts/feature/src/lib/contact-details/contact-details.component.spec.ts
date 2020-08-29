@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactDetailsComponent } from './contact-details.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Directive, Input } from '@angular/core';
@@ -67,37 +67,37 @@ describe('ContactDetailsComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {
+  it('should create', () => {
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
     fixture = TestBed.createComponent(ContactDetailsComponent);
+
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   it('should navigate back to contacts overview when nothing changed', () => {
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
-    component.onCancel();
-    expect(router.navigate).toHaveBeenCalledWith(['contacts']);
-  });
-
-  it('should navigate back to contacts overview when something changed and confirm discard the changes', () => {
-    component.contactForm.patchValue({
-      firstName: '__Test__'
-    });
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
-    spyOn(window, 'confirm').and.returnValue(true);
-
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
+
     component.onCancel();
+
     expect(router.navigate).toHaveBeenCalledWith(['contacts']);
   });
 
   it('should not navigate back to contacts overview when something changed and cancel discard changes', () => {
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     component.contactForm.patchValue({
       firstName: '__Test__'
     });
@@ -110,13 +110,55 @@ describe('ContactDetailsComponent', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('should keep the form value not changed when cancels discard changes', () => {
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    const contactFormValue: Contact = {  id: '', firstName: '__Test__', lastName: '', email: '', company: ''};
+    component.contactForm.patchValue(contactFormValue);
+    fixture.detectChanges();
+    spyOn(window, 'confirm').and.returnValue(false);
+    const router = TestBed.get(Router);
+    spyOn(router, 'navigate');
+
+    component.onCancel();
+
+    expect(component.contactForm.value).toEqual(contactFormValue);
+  });
+
+  it('should navigate back to contacts overview when something changed and confirm discard the changes', () => {
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.contactForm.patchValue({
+      firstName: '__Test__'
+    });
+    fixture.detectChanges();
+    spyOn(window, 'confirm').and.returnValue(true);
+    const router = TestBed.get(Router);
+    spyOn(router, 'navigate');
+
+    component.onCancel();
+
+    expect(router.navigate).toHaveBeenCalledWith(['contacts']);
+  });
+
   using.cases([''], ['__test__']).it('should create or save a contact when required fields are filled in', id => {
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     const contact: Contact = {
       id: id,
-      firstName: 'Kevin',
+      firstName: '',
       lastName: 'Mark',
-      email: 'kevin.mark@gmail.com',
-      company: 'Bitdefender'
+      email: '',
+      company: ''
     };
     component.contactForm.patchValue(contact);
     component.contactId = id;
@@ -132,6 +174,11 @@ describe('ContactDetailsComponent', () => {
   ['', null, undefined].forEach(lastName =>
     ['', '__test__'].forEach(id =>
       it('should not be able to create or save a contact when required fields are not filled in', () => {
+        spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+        spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+        fixture = TestBed.createComponent(ContactDetailsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
         const contact: Contact = {
           id: id,
           firstName: 'Kevin',
@@ -143,11 +190,10 @@ describe('ContactDetailsComponent', () => {
         component.contactId = id;
         fixture.detectChanges();
         spyOn(contactsFacadeStub, 'createContact');
-        const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
 
-        createButton.click();
+        const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
 
-        expect(contactsFacadeStub.createContact).not.toHaveBeenCalled();
+        expect(submitButton.disabled).toBeTruthy();
       })
     )
   );
@@ -158,16 +204,13 @@ describe('ContactDetailsComponent', () => {
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
       { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
     ];
-
     spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
     spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    const testFixture = TestBed.createComponent(ContactDetailsComponent);
-    const subject = testFixture.componentInstance;
-    testFixture.detectChanges();
-
-    // expect(subject.isNewContact).toEqual(false); //check the button text
-    expect(subject.contactId).toEqual('3');
+    expect(component.contactId).toEqual('3');
   });
 
   it('should assing an empty contact id to the component when there is no associated contact loaded', ()=> {
@@ -184,7 +227,6 @@ describe('ContactDetailsComponent', () => {
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    //expect(subject.isNewContact).toEqual(true);
     expect(subject.contactId).toEqual('');
   });
 
@@ -204,7 +246,201 @@ describe('ContactDetailsComponent', () => {
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    //expect(subject.isNewContact).toEqual(true);
     expect(subject.contactId).toEqual('');
   });
+
+  it('should fill the form with the values from the loaded contact which has the same id as the one from query params', () => {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.contactForm.value).toEqual(contacts[2]);
+  });
+
+  it('should fill the form with empty values when the id from query params is not associated with any loaded contacts', () => {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emptyContact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
+    expect(component.contactForm.value).toEqual(emptyContact);
+  });
+
+  it('should fill the form with empty values when there is no id into query params', () => {
+    TestBed.overrideProvider(ActivatedRoute, {useValue: activateRouteWithNoQueryParamsMock});
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emptyContact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
+    expect(component.contactForm.value).toEqual(emptyContact);
+  });
+
+  it('should assing "create" translations to submitButton when on route snapshot there is no id query parameter present', () => {
+    TestBed.overrideProvider(ActivatedRoute, {useValue: activateRouteWithNoQueryParamsMock});
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const buttonTextExpected = 'create';
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if(translateParam === 'contacts.create') {
+        return buttonTextExpected as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
+    expect(submitButton.textContent).toEqual(buttonTextExpected);
+  });
+
+  it('should assing "create" translations to submitButton when on route snapshot there is an id query parameter which is not associated with any loaded contact', () => {
+    TestBed.overrideProvider(ActivatedRoute, {useValue: activateRouteWithNoQueryParamsMock});
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '5', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const buttonTextExpected = 'create';
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if(translateParam === 'contacts.create') {
+        return buttonTextExpected as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
+    expect(submitButton.textContent).toEqual(buttonTextExpected);
+  });
+
+  it('should assing "save" translations to submitButton when on route query parameters contains an id on snapshot which is associated with a loaded contact', () => {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const buttonTextExpected = 'save';
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if(translateParam === 'contacts.save') {
+        return buttonTextExpected as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
+    expect(submitButton.textContent).toEqual(buttonTextExpected);
+  });
+
+  it('should assign "create new contact" translations to page title when on route query parameters there is no id on snapshot', () => {
+    TestBed.overrideProvider(ActivatedRoute, {useValue: activateRouteWithNoQueryParamsMock});
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const pageTitleTextExpected = 'createNewContact';
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if(translateParam === 'contacts.createNewContact') {
+        return pageTitleTextExpected as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const pageTitle = document.getElementById('contactsPageTitle') as HTMLButtonElement;
+    expect(pageTitle.textContent).toEqual(pageTitleTextExpected);
+  });
+
+  it('should assign "create new contact" translations to page title when on route query parameters there is an id which is not associated with any loaded contact', () => {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '4', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const pageTitleTextExpected = 'createNewContact';
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if(translateParam === 'contacts.createNewContact') {
+        return pageTitleTextExpected as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const pageTitle = document.getElementById('contactsPageTitle') as HTMLButtonElement;
+    expect(pageTitle.textContent).toEqual(pageTitleTextExpected);
+  });
+
+  it('should assing "edit contact" translations to page title when route query parameters contains an id on snaphot which is associated with a loaded contact', () => {
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const pageTextExpected = 'edit contact';
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if(translateParam === 'contacts.editContact') {
+        return pageTextExpected as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const pageText = document.getElementById('contactsPageTitle') as HTMLButtonElement;
+    expect(pageText.textContent).toEqual(pageTextExpected);
+  });
+
 });
