@@ -1,5 +1,5 @@
 import { combineLatest } from 'rxjs';
-import { map, filter } from 'rxjs/operators';
+import { map, filter, tap } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { FormGroup, Validators, FormBuilder } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -17,7 +17,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   isChanged = false;
   alive = true;
   isSubmitted = false;
-  contactId = '';
+  contactId = ''; //TODO: I think that we can get rid of this one as we have the contactid on the form
 
   constructor(
     private formBuilder: FormBuilder,
@@ -41,10 +41,14 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       okButton.textContent = this.translocoService.translate('contacts.create');
       title.textContent = this.translocoService.translate('contacts.createNewContact');
     }
+
+    this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
+      this.isChanged = true;
+    });
+
   }
 
   ngOnInit() {
-
      combineLatest([this.contactsFacade.contacts$, this.contactsFacade.loadedContactsStatus$])
       .pipe(
         filter(([_, loaded]) => loaded),
@@ -55,9 +59,8 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
             composedContact = foundContact;
           }
 
-          this.contactId = composedContact.id;
           return this.formBuilder.group({
-            contactId: composedContact.id,
+            id: composedContact.id,
             firstName: composedContact.firstName,
             lastName: [composedContact.lastName, [Validators.required]],
             email: composedContact.email,
@@ -67,12 +70,8 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
         takeWhile(() => this.alive))
       .subscribe((userForm) => {
         this.contactForm = userForm;
-        this.contactId = this.contactForm.get('contactId').value;
+        this.contactId = this.contactForm.get('id').value;
       });
-
-    this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
-      this.isChanged = true;
-    });
   }
 
   onCancel() {

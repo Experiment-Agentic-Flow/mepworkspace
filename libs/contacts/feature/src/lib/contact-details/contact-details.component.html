@@ -16,7 +16,7 @@
         <h4 id="contactDetailsGroupTitle">{{ t('details') }}</h4>
         <form [formGroup]="contactForm" id="contactForm" (ngSubmit)="onSubmit()">
           <div class="d-flex">
-            <input type="hidden" name="contactId" formControlName="contactId" />
+            <input type="hidden" name="id" formControlName="id" />
             <div class="form-group">
               <label>{{ t('firstName') }}</label>
               <input
