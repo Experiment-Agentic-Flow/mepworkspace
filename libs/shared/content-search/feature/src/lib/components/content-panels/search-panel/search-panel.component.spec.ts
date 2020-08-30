@@ -6,6 +6,7 @@ import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { EventEmitter } from '@angular/core';
 import { ISearchPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { MockComponent } from 'ng-mocks';
 
 describe('SearchPanelComponent', () => {
   let component: SearchPanelComponent;

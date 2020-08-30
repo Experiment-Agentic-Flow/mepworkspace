@@ -6,7 +6,7 @@ import {
 import * as ContentSearchActions from './content-search.actions';
 
 describe('Content Search Reducer', () => {
-  beforeEach(() => { });
+  beforeEach(() => {});
 
   it('should return initial state', () => {
     const action = {} as any;
@@ -39,8 +39,13 @@ describe('Content Search Reducer', () => {
 
   describe('loadSearchResultsSuccess', () => {
     it('should replace the existing search results with the new list of results', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: [{ id: 'search-a-result-1' }, { id: 'search-a-result-2' }] };
-      const action = ContentSearchActions.loadSearchResultsSuccess([{ id: 'search-b-result-1' }, { id: 'search-b-result-2' }]);
+      const initialState: ContentSearchState = <any>{
+        searchResults: [{ id: 'search-a-result-1' }, { id: 'search-a-result-2' }]
+      };
+      const action = ContentSearchActions.loadSearchResultsSuccess([
+        { id: 'search-b-result-1' },
+        { id: 'search-b-result-2' }
+      ]);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.searchResults).not.toBe(initialState.searchResults);
@@ -130,7 +135,7 @@ describe('Content Search Reducer', () => {
 
       expect(newState.isSearching).toBeFalsy();
       expect(newState.searchResults).toEqual([{ id: '1' }, { id: '2' }]);
-      expect(newState.totalCount).toBe(9);
+      expect(newState.totalResultsCount).toBe(9);
       expect(newState.pageNumber).toBe(1);
     });
   });
@@ -178,7 +183,7 @@ describe('Content Search Reducer', () => {
 
       expect(newState.searchResults).not.toBe(initialState.searchResults);
       expect(newState.searchResults).toEqual([]);
-    })
+    });
 
     it('should clear any selected search results', () => {
       const initialState: ContentSearchState = <any>{ selectedSearchResultsKeys: ['1'] };
@@ -187,10 +192,10 @@ describe('Content Search Reducer', () => {
 
       expect(newState.selectedSearchResultsKeys).toEqual([]);
     });
-  })
+  });
 
-  describe('searchItemsSelected', () => {
-    it('should update the selected items', () => {
+  describe('searchResultsSelected', () => {
+    it('should update the selected seacrh results', () => {
       const initialState: ContentSearchState = <any>{ isSearching: true };
       const action = ContentSearchActions.searchResultsSelected(['key-1', 'key-2']);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
@@ -212,7 +217,7 @@ describe('Content Search Reducer', () => {
   describe('loadFilterCategoriesSuccess', () => {
     it('should update the filter categories', () => {
       const initialState: ContentSearchState = <any>{ searchResults: [] };
-      const action = ContentSearchActions.loadFilterCategoriesSuccess(['1']);
+      const action = ContentSearchActions.loadFilterCategoriesSuccess(<any>['1']);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.filterCategories).toEqual(<any>['1']);
@@ -226,6 +231,22 @@ describe('Content Search Reducer', () => {
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState).toEqual(initialState);
+    });
+  });
+
+  describe('filterCategorySelected', () => {
+    it('should update the selected filter categories', () => {
+      const initialState: ContentSearchState = <any>{ selectedFilterCategories: [] };
+      const action = ContentSearchActions.filterCategorySelected(<any>{
+        filterKey: 'filter-key',
+        filterHeading: 'filter-heading',
+        filterValue: 'filter-value'
+      });
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedFilterCategories).toEqual(<any>[
+        { filterKey: 'filter-key', filterHeading: 'filter-heading', filterValue: 'filter-value' }
+      ]);
     });
   });
 });

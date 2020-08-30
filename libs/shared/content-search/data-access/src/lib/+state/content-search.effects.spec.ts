@@ -259,7 +259,7 @@ describe('Content Search Effects', () => {
       actions$.next(ContentSearchActions.loadFilterCategories());
 
       // Assert
-      expect(dispatchedAction).toEqual(ContentSearchActions.loadFilterCategoriesSuccess(['1']));
+      expect(dispatchedAction).toEqual(ContentSearchActions.loadFilterCategoriesSuccess(<any>['1']));
     });
 
     it('should dispatch a failure action when there is an error while loading the filter categories for the selected content provider', () => {

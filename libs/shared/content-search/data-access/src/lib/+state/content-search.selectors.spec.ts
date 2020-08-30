@@ -86,14 +86,14 @@ describe('content search selectors', () => {
     })
   });
 
-  describe('getTotalCount', () => {
+  describe('getTotalResultsCount', () => {
     it('should return the total count of search results', () => {
       const storeState = {
         contentSearch: {
-          totalCount: 9
+          totalResultsCount: 9
         }
       };
-      const result = contentSearchQuery.getTotalCount(storeState);
+      const result = contentSearchQuery.getTotalResultsCount(storeState);
       expect(result).toEqual(9);
     })
   })
@@ -118,7 +118,7 @@ describe('content search selectors', () => {
         }
       };
       const result = contentSearchQuery.getFilterCategories(storeState);
-      expect(result).toEqual([{ id: 'cat-1', filterHeading: 'cat-one' }, { id: 'cat-2', filterHeading: 'cat-two' }]);
+      expect(result).toEqual(<any>[{ id: 'cat-1', filterHeading: 'cat-one' }, { id: 'cat-2', filterHeading: 'cat-two' }]);
     })
   });
 });
