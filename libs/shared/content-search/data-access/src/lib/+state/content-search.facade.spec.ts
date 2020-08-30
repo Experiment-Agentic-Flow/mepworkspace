@@ -57,21 +57,21 @@ describe('ContentSearchFacade', () => {
     });
   });
 
-  describe('totalCount$', () => {
+  describe('totalResultsCount$', () => {
     it('should return the total count of search results', () => {
       const mockStore = TestBed.get(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === contentSearchQuery.getTotalCount) {
+        if (selector === contentSearchQuery.getTotalResultsCount) {
           return of(9);
         }
 
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade);
+      const subject = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
 
       const emits = [];
-      subject.totalCount$.subscribe(result => emits.push(result));
+      subject.totalResultsCount$.subscribe(result => emits.push(result));
 
       expect(emits[0]).toEqual(9);
     });
@@ -135,7 +135,7 @@ describe('ContentSearchFacade', () => {
     });
   });
 
-  describe('itemsSelected', () => {
+  describe('searchResultsSelected', () => {
     it('should dispatch an action to store the list of currently selected item ids', () => {
       const mockStore = TestBed.get(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -156,6 +156,18 @@ describe('ContentSearchFacade', () => {
       subject.loadFilterCategories();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.loadFilterCategories());
+    });
+  });
+
+  describe('filterCategorySelected', () => {
+    it('should dispatch an action to store the selected filter', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+
+      subject.filterCategorySelected(<any>{ filterHeading: 'filter-heading'});
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.filterCategorySelected(<any>{ filterHeading: 'filter-heading'}));
     });
   });
 });

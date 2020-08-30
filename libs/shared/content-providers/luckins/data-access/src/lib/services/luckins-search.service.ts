@@ -6,6 +6,9 @@ import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsDataAccessConfig } from '../config/luckins-data-access.config';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
+import { LuckinsProductCategoryResult } from '../models/luckins-product-category-result.model';
+import { TSIUniqueIdentifierPair } from '../models/luckins-identifier-pair.model';
+import { LuckinsIdentifierType } from '../models/luckins-identifier-type.enum';
 
 @Injectable({
   providedIn: 'root'
@@ -16,9 +19,15 @@ export class LuckinsSearchService {
     private luckinsHttpClient: LuckinsHttpClientService,
   ) {}
 
-  search(searchTerm: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
+  search(searchParams: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     return this.luckinsHttpClient
-      .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins', searchTerm);
+      .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins', searchParams);
+  }
+
+  searchByCategoryFilters(tsiUniqueIdentifierPairs: TSIUniqueIdentifierPair[], pageSize: number) {
+    const body = { searchWords: '', pageSize, tsiUniqueIdentifierPairs }
+    return this.luckinsHttpClient
+      .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins/ItemDetailsPicklist', body);
   }
 
   lookupItems(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
@@ -34,6 +43,24 @@ export class LuckinsSearchService {
   getItemPrice(itemId: string): Observable<LuckinsItemPriceViewModel> {
     return this.luckinsHttpClient
       .get<LuckinsItemPriceViewModel>(this.config.luckinsURI + '/luckins/fetchDataPrice/' + itemId);
+  }
+
+  getManufacturers(): Observable<any> {
+    const body = [{ TSIUniqueIdentifier: '', TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }];
+    return this.luckinsHttpClient.post(this.config.luckinsURI + '/luckins/getProductCategories', body);
+  }
+
+  getMajorRanges(manufacturerCode: string): Observable<any> {
+    const body = [{ TSIUniqueIdentifier: manufacturerCode, TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }];
+    return this.luckinsHttpClient.post(this.config.luckinsURI + '/luckins/getProductCategories', body);
+  }
+
+  getMinorRanges(manufacturerCode: string, majorRangeCode: string): Observable<any> {
+    const body: any = [
+      { TSIUniqueIdentifier: manufacturerCode, TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
+      { TSIUniqueIdentifier: majorRangeCode, TSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR }
+    ];
+    return this.luckinsHttpClient.post(this.config.luckinsURI + '/luckins/getProductCategories', body);
   }
 
   // Remove once the old content search is retired.

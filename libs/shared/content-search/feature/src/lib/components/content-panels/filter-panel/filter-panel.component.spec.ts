@@ -1,20 +1,30 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, EMPTY } from 'rxjs';
+import { async, TestBed } from '@angular/core/testing';
+import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { EventEmitter } from '@angular/core';
+import { MockDirective } from 'ng-mocks';
+import { BusyDirective } from '@hcworkspace/utils-common';
+import { By } from '@angular/platform-browser';
 
 describe('FilterPanelComponent', () => {
-  let component: FilterPanelComponent;
-  let fixture: ComponentFixture<FilterPanelComponent>;
+  let filterComponentMock: ISearchFilterPanelComponent;
 
   beforeEach(async(() => {
+    filterComponentMock = {
+      filters: [],
+      selectedFilterIds: [],
+      itemExpanded: new EventEmitter<string>(),
+      itemCollapsed: new EventEmitter<string>(),
+      itemSelected: new EventEmitter<string>(),
+      selectionChanged: new EventEmitter<string[]>()
+    };
+
     const componentCreatorServiceStub = <any>{
-      loadComponent() {
-        return EMPTY;
-      }
+      loadComponent() { return of(filterComponentMock); }
     };
 
     const contentproviderFacadeStub = <any>{
@@ -22,36 +32,40 @@ describe('FilterPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      loadFilterCategories() { },
-      filterCategories$: of([])
+      loadFilterCategories() {},
+      updateSelectedFilters() {},
+      filterCategories$: EMPTY,
+      selectedFilterCategories$: EMPTY
     };
 
     TestBed.configureTestingModule({
-      declarations: [FilterPanelComponent, ContentHostDirective],
+      declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(FilterPanelComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   }));
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
   it('should load the filter panel component for the currently selected provider', () => {
     const contentProviderService = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
     contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' });
+    
     const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(<any>{}));
+    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(filterComponentMock));
+    
+    // Act
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.detectChanges();
 
-    component.ngOnInit();
-
+    // Assert
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
       jasmine.any(ContentHostDirective),
       '1',
@@ -59,25 +73,155 @@ describe('FilterPanelComponent', () => {
     );
   });
 
+  it('should display a busy spinner whilst loading filters', () => {
+    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.isLoadingfilters$ = of(true);
+
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.detectChanges();
+
+    const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+
+    expect(busy.mepBusy).toBeTruthy();
+  });
+
+  it('should not display a busy spinner when loading filters is complete', () => {
+    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.isLoadingfilters$ = of(false);
+
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.detectChanges();
+
+    const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+
+    expect(busy.mepBusy).toBeFalsy();
+  });
+
   describe('Filter Panel Component Inputs', () => {
-    it('should set search results', () => {
+    it('should set the filter datasource', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      
       const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.filterCategories$ = of(<any>[{ id: '1' }]);
+      contentSearchFacade.selectedFilterCategories$ = of(<any>[]);
 
-      const mockComponent = {
-        filterCategories: []
-      } as ISearchFilterPanelComponent;
+      // Act
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
 
-      componentCreatorService.loadComponent = () => of(mockComponent);
-      component.ngOnInit();
+      // Assert
+      expect(filterComponentMock.filters).toEqual(<any>[{ id: '1' }]);
+    });
 
-      expect(mockComponent.filterCategories).toEqual(<any>[{ id: '1' }]);
+    it('should set the currently selected filter ids', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+      
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.filterCategories$ = of(<any>[{ id: '1' }]);
+      contentSearchFacade.selectedFilterCategories$ = of(<any>[{ id: '1' }]);
+
+      // Act
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(filterComponentMock.selectedFilterIds).toEqual(<any>['1']);
+    });
+    
+    it('should stop subscriptions after the panel is destroyed', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client'} });
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const filterSource = new BehaviorSubject([]);
+      contentSearchFacade.filterCategories$ = filterSource.asObservable();
+      contentSearchFacade.selectedFilterCategories$ = of(<any>[]);
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
+
+      filterSource.next([{ id: '1' }]);
+      fixture.componentInstance.ngOnDestroy();
+      filterSource.next([{ id: '2' }]);
+
+      expect(filterComponentMock.filters).toEqual(<any>[{ id: '1' }]);
     });
   });
 
   describe('Filter Panel Component Outputs', () => {
+    it('should update the selected filters when a filter is expanded to include the expanded filter', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.filterCategories$ = of(<any>[]);
+      contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
+     
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
+
+      // Act
+      filterComponentMock.itemExpanded.emit('filter-id');
+
+      // Assert
+      expect(contentSearchFacade.updateSelectedFilters).toHaveBeenCalledWith(['filter-id']);
+    });
+
+    it('should update the selected filters when a filter is collapsed to not include the collapsed filter', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.filterCategories$ = of(<any>[]);
+      contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
+     
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      filterComponentMock.selectedFilterIds = ['filter-id-a','filter-id-b']
+      fixture.detectChanges();
+
+      // Act
+      filterComponentMock.itemCollapsed.emit('filter-id-b');
+
+      // Assert
+      expect(contentSearchFacade.updateSelectedFilters).toHaveBeenCalledWith(['filter-id-a']);
+    });
+
+    it('should update the selected filters when a filter selection is changed', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.filterCategories$ = of(<any>[]);
+      contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
+     
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
+
+      // Act
+      filterComponentMock.selectionChanged.emit(['filter-id-a', 'filter-id-b']);
+
+      // Assert
+      expect(contentSearchFacade.updateSelectedFilters).toHaveBeenCalledWith(['filter-id-a', 'filter-id-b']);
+    });
   });
 });
