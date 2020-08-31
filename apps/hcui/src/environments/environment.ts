@@ -47,7 +47,7 @@ export const environment = {
     //picklistURI: "http://localhost:49791/estimates/picklist",
     //systemURI: "http://localhost:49791/estimates/system",
     //takeoffV2_URI: "http://localhost:49792/takeoffs/v2",
-    luckinsURI : "http://localhost:59792/luckinsservice",
+    //luckinsURI : "http://localhost:59792/luckinsservice",
     //luckinsURIv2 : "http://localhost:59792/luckinsservice/v2",
     //companySettingsURI: "http://localhost:49793/companysettings",
     //applicationSettingsURI: "http://localhost:49799/applicationsettings",
@@ -75,7 +75,7 @@ export const environment = {
     authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
     featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
 
-    //luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
+    luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
     luckinsURIv2: "https://dev-services.trimbleplatform.ninja/luckinsservice/v2",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
