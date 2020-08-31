@@ -5,7 +5,7 @@ import { Component, Input } from '@angular/core';
 import { ContactsFacade } from '@hcworkspace/contacts/data-access';
 import { of } from 'rxjs';
 
-xdescribe('ContactSelectDemoComponent', () => {
+describe('ContactSelectDemoComponent', () => {
   let component: ContactSelectDemoComponent;
   let fixture: ComponentFixture<ContactSelectDemoComponent>;
 
