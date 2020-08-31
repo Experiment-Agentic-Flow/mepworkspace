@@ -39,7 +39,7 @@ export class ItemManagerComponent implements OnInit {
       name: this.translocoService.translate('sidebar.itemLibrary'),
       area: AreaType.ItemLibrary,
       childElements: [],
-      identifier: "itemLibrary"
+      identifier: "item-library"
     },
     {
       path: 'takeofflists',

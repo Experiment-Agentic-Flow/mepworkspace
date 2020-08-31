@@ -27,7 +27,7 @@
   font-weight: bold;
   cursor: pointer;
 
-  &:lang(fr) {
+  &.item-library:lang(fr) {
     height: 62px;
   }
 
