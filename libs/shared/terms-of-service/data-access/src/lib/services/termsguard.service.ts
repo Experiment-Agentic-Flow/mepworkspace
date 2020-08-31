@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class EulaGuardService implements CanActivate {
+export class TermsGuardService implements CanActivate {
   constructor(private authFacade: AuthFacade, private cookieService: CookieService, private router: Router) {}
 
   buildTree(): Observable<UrlTree> {

@@ -1,36 +1,36 @@
-#tos .revised-text {
+#terms .revised-text {
   margin-bottom: 0;
   font-size: 12px !important;
 }
 
-#tos .mt {
+#terms .mt {
   margin-top: -30px;
 }
 
-.tos_outer {
+.terms_outer {
   padding: 24px 0;
 }
 
-.tos_inner {
+.terms_inner {
   padding: 16px;
 }
 
-.tos_text {
+.terms_text {
   height: calc(100vh - 253px);
   overflow-y: scroll;
   border: 1px solid lightgray;
 }
 
-.tos-title {
+.terms-title {
   font-size: x-large;
 }
 
-.tos-subtitle {
+.terms-subtitle {
   margin-top: -10px;
   font-weight: normal;
 }
 
-#tosFooter {
+#termsFooter {
   margin-top: 20px;
   width: 100%;
   display: flex;
