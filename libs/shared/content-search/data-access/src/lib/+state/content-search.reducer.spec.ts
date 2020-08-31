@@ -94,14 +94,6 @@ describe('Content Search Reducer', () => {
 
       expect(newState.selectedSearchResultsKeys).toEqual([]);
     });
-
-    it('should clear any selected filter categories', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories:[], selectedFilterKeys: ['1'] };
-      const action = ContentSearchActions.updateSearchTerm('search-term');
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.selectedFilterKeys).toEqual([]);
-    });
   });
 
   describe('loadPagedSearchResults', () => {

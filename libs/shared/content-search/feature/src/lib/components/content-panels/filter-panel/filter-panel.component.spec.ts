@@ -24,7 +24,7 @@ describe('FilterPanelComponent', () => {
     };
 
     const componentCreatorServiceStub = <any>{
-      loadComponent() { return of(filterComponentMock); }
+      loadComponent() { return EMPTY; }
     };
 
     const contentproviderFacadeStub = <any>{

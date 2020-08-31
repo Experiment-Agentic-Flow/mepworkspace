@@ -4,7 +4,7 @@ import { ResultsPanelComponent } from './results-panel.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ContentHostDirective } from '../../../directives/content-host.directive';
-import { Directive, Input, EventEmitter } from '@angular/core';
+import { Input, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { MockComponent } from 'ng-mocks';
@@ -26,7 +26,7 @@ describe('ResultsPanelComponent', () => {
     };
 
     const componentCreatorServiceStub = <any>{
-      loadComponent() { return of(resultsComponentMock); }
+      loadComponent() { return EMPTY }
     };
 
     const contentproviderFacadeStub = <any>{
@@ -36,9 +36,9 @@ describe('ResultsPanelComponent', () => {
     const contentSearchFacadeStub = <any>{
       updateSearchTerm() {},
       isSearching$: EMPTY,
-      pageNumber$: of(0),
-      totalResultsCount$: of(0),
-      searchResults$: of(0)
+      pageNumber$: EMPTY,
+      totalResultsCount$: EMPTY,
+      searchResults$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -61,7 +61,7 @@ describe('ResultsPanelComponent', () => {
 
   it('should load the search results component for the currently selected provider', () => {
     const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
+    contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
 
     const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(resultsComponentMock));
@@ -77,6 +77,9 @@ describe('ResultsPanelComponent', () => {
   });
 
   it('should display a busy spinner whilst searching', () => {
+    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    contentProviderFacade.selectedContentProvider$ = of(<any>{ searchProvider: {  } });
+
     const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.isSearching$ = of(true);
 
@@ -92,6 +95,9 @@ describe('ResultsPanelComponent', () => {
   });
 
   it('should not display a busy spinner whilst not searching', () => {
+    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    contentProviderFacade.selectedContentProvider$ = of(<any>{ searchProvider: {  } });
+
     const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.isSearching$ = of(false);
 
@@ -116,6 +122,8 @@ describe('ResultsPanelComponent', () => {
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.searchResults$ = of([]);
+      contentSearchFacade.pageNumber$ = of(1);
+      contentSearchFacade.totalResultsCount$ = of(1);
 
       resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
 
@@ -172,8 +180,11 @@ describe('ResultsPanelComponent', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client'} });
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
       const resultsSource = new BehaviorSubject([]);
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.searchResults$ = of([]);
+      contentSearchFacade.totalResultsCount$ = of(0);
+      contentSearchFacade.pageNumber$ = of(1);
       contentSearchFacade.searchResults$ = resultsSource.asObservable();
 
       resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
