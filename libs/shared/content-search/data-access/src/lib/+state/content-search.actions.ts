@@ -41,7 +41,7 @@ export const loadFilterCategoriesSuccess = createAction(
 export const loadFilterCategoriesFailed = createAction('[Content Search] LOAD_FILTER_CATEGORIES_FAILED');
 
 export const loadFilterSubCategories = createAction('[Content Search] LOAD_FILTER_SUB_CATEGORIES',
-  (payload: { filterId: string, filterKey: string, filterValue: any }) => ({ payload })
+  (payload: { filterId: string, filterKey: string, filterValue: any, parentFilters: SearchFilterCategory[] }) => ({ payload })
 );
 
 export const loadFilterSubCategoriesSuccess = createAction(
@@ -56,8 +56,12 @@ export const updatedSelectedFilters = createAction(
   (payload: string[]) => ({ payload })
 );
 
-export const updateFiltersLoading = createAction('[Content Search] UPDATE_FILTER_CATEGORIES_LOADING',
-(payload: boolean) => ({ payload })
+export const updateFilterLoading = createAction('[Content Search] UPDATE_FILTER_CATEGORIES_LOADING',
+  (payload: boolean) => ({ payload })
+);
+
+export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEARCH',
+  (payload: string) => ({ payload })
 );
 
 const contentSearchActions = union({
@@ -82,7 +86,8 @@ const contentSearchActions = union({
   loadFilterSubCategories,
   loadFilterSubCategoriesSuccess,
   loadFilterSubCategoriesFailed,
-  updateFiltersLoading
+  updateFilterLoading,
+  loadFilterSearch
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;

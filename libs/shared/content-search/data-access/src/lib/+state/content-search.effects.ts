@@ -17,7 +17,7 @@ export class ContentSearchEffects {
 
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.updateSearchTerm, ContentSearchActions.cancelSearch),
+      ofType(ContentSearchActions.updateSearchTerm, ContentSearchActions.loadFilterSearch, ContentSearchActions.cancelSearch, ),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
       switchMap(([action, selectedContent]) => {
         if (action.type === ContentSearchActions.cancelSearch.type) {
@@ -78,13 +78,13 @@ export class ContentSearchEffects {
     )
   );
 
-  filterCategories$ = createEffect(() =>
+  loadFilterCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.filterCategories$),
       switchMap(([action, selectedContent, filterCategories]) => {
         if (action.type === ContentSearchActions.cancelSearch.type || filterCategories.length > 0) {
-          return of(ContentSearchActions.updateFiltersLoading(false));
+          return of(ContentSearchActions.updateFilterLoading(false))
         } else {
           return selectedContent.searchProvider.loadFilterCategories().pipe(
             map(results => {
@@ -99,60 +99,50 @@ export class ContentSearchEffects {
     )
   );
 
-  filterSelected$ = createEffect(() =>
+  filterSelection$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentSearchActions.updatedSelectedFilters),
-      withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$,
-        this.contentSearchFacade.selectedFilterCategories$
-      ),
-      switchMap(([_, selectedContent, selectedFilters]) => {
+      withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
+      switchMap(([_, selectedFilters]) => {
         if (selectedFilters.length === 0) {
           return [ContentSearchActions.loadFilterCategories()];
         }
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         if (lastSelectedFilter.hasChildren && lastSelectedFilter.children) {
-          return [ContentSearchActions.updateFiltersLoading(false)];
+          return EMPTY;
         }
         if (lastSelectedFilter.hasChildren && !lastSelectedFilter.children) {
+          const parentFiltersCount = selectedFilters.findIndex(x => x.id === lastSelectedFilter.id);
           return [
-            ContentSearchActions.updateFiltersLoading(true),
+            ContentSearchActions.updateFilterLoading(true),
             ContentSearchActions.loadFilterSubCategories({
               filterId: lastSelectedFilter.id,
               filterKey: lastSelectedFilter.filterKey,
-              filterValue: lastSelectedFilter.filterValue
+              filterValue: lastSelectedFilter.filterValue,
+              parentFilters: selectedFilters.slice(0, parentFiltersCount)
             })
           ];
         }
-        if (!lastSelectedFilter.hasChildren) {
-          return [
-            ContentSearchActions.loadPagedSearchResults({
-              pageNumber: 1,
-              pageSize: selectedContent.searchProvider.pageSize
-            })
-          ];
+        else {
+          return [ContentSearchActions.loadFilterSearch('')];
         }
       })
     )
   );
 
-  filterSubCategories$ = createEffect(() =>
+  loadFilterSubCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentSearchActions.loadFilterSubCategories, ContentSearchActions.cancelSearch),
-      withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$,
-        this.contentSearchFacade.selectedFilterCategories$
-      ),
-      switchMap(([action, selectedContent, selectedFilters]) => {
+      withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
+      switchMap(([action, selectedContent]) => {
         if (action.type === ContentSearchActions.cancelSearch.type) {
-          return EMPTY;
+          return of(ContentSearchActions.updateFilterLoading(false));
         } else {
-          const parentFiltersCount = selectedFilters.findIndex(x => x.id === action.payload.filterId);
           return selectedContent.searchProvider
             .loadFilterSubCategories(
               action.payload.filterKey,
               action.payload.filterValue,
-              selectedFilters.slice(0, parentFiltersCount)
+              action.payload.parentFilters
             )
             .pipe(
               map(results => {

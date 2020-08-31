@@ -26,9 +26,9 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   constructor(private luckinsSearchService: LuckinsSearchService) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    if (pagedSearchParams.filters.length > 1) {
+    if (pagedSearchParams.filters && pagedSearchParams.filters.length > 1) {
       return this.luckinsSearchService
-        .searchByCategoryFilters(pagedSearchParams.filters.map(f => f.filterValue).filter(f => !!f), pagedSearchParams.pageSize)
+        .searchByCategoryFilters(pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue), pagedSearchParams.pageSize)
         .pipe(
           map(results => ({
             data: results.map(result => ({ id: result.tsiItemCode, ...result })),
@@ -118,8 +118,7 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
         );
       }
       case CategoryFilterKeys.majorRange: {
-        const manufacturerCode = parentCategories.find(x => x.filterKey === CategoryFilterKeys.manufacturer).filterValue
-          .tSIUniqueIdentifier;
+        const manufacturerCode = parentCategories.find(x => x.filterKey === CategoryFilterKeys.manufacturer).filterValue.tSIUniqueIdentifier;
         return <any>(
           this.luckinsSearchService
             .getMinorRanges(manufacturerCode, filterValue.tSIUniqueIdentifier)

@@ -98,7 +98,7 @@ describe('FilterPanelComponent', () => {
   });
 
   describe('Filter Panel Component Inputs', () => {
-    it('should set the filter datasource', () => {
+    it('should set the filters datasource', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
       
@@ -181,7 +181,7 @@ describe('FilterPanelComponent', () => {
       expect(contentSearchFacade.updateSelectedFilters).toHaveBeenCalledWith(['filter-id']);
     });
 
-    it('should update the selected filters when a filter is collapsed to not include the collapsed filter', () => {
+    it('should update the selected filters to be the parents of the collapsed filter', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
       
@@ -193,7 +193,7 @@ describe('FilterPanelComponent', () => {
       contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
      
       const fixture = TestBed.createComponent(FilterPanelComponent);
-      filterComponentMock.selectedFilterIds = ['filter-id-a','filter-id-b']
+      filterComponentMock.selectedFilterIds = ['filter-id-a','filter-id-b', 'filter-id-c']
       fixture.detectChanges();
 
       // Act
