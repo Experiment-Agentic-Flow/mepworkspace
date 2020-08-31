@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
 import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
-import { MantaEmailRequestModel } from "@hcworkspace/share";
+import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';

@@ -1,6 +1,7 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
 import { SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 
 export abstract class StateService {
@@ -19,6 +20,7 @@ export abstract class StateService {
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
+  summary$: Observable<TakeoffSummary>;  
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();
