@@ -757,6 +757,9 @@
     "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications?",
     "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton 'Nouveau contact'.",
     "backToContacts": "Retour aux Contacts",
+    "delete": "Supprimer",
+    "deleteContact": "Supprimer le Contact",
+    "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact?",
     "typeToFilter":"Taper pour filter",
     "noContactsFound":"Aucun contact trouvé"
   },

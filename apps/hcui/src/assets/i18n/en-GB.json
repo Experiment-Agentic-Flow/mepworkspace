@@ -757,6 +757,9 @@
     "discardChangesWarningMessage": "Are you sure you want to discard the changes?",
     "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
     "backToContacts": "Go To Contacts",
+    "delete": "Delete",
+    "deleteContact": "Delete Contact",
+    "warningDelete": "Are you sure you want to delete this contact?",
     "typeToFilter":"Type to filter",
     "noContactsFound":"No contacts found"
   },
