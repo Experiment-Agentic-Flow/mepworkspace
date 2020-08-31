@@ -4,6 +4,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { ContactsService } from './contacts.service';
 import { Contact } from './models/contact';
 import { ContactsConfig } from './config/contactsConfig';
+import { HttpResponse } from '@angular/common/http';
 
 describe('ContactsService', () => {
   let injector: TestBed;
@@ -16,7 +17,7 @@ describe('ContactsService', () => {
         HttpClientTestingModule
       ],
       providers: [
-        ContactsService, 
+        ContactsService,
         { provide: ContactsConfig, useFactory: () => config },
       ]
     });
@@ -83,6 +84,7 @@ describe('ContactsService', () => {
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
     });
   });
 
@@ -147,6 +149,55 @@ describe('ContactsService', () => {
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
     });
+  });
+
+  describe("DeleteContact()", () => {
+    it("should return NoContent on received No Content server response", () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      let receivedResponse;
+      contactsService.deleteContact("id").subscribe(data => (receivedResponse = data));
+
+      const deleteUri = uri + "/id";
+      const contactDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Content';
+      const code = 204;
+      contactDeleteRequest.flush(new HttpResponse({ status: code, statusText: message}));
+
+      expect(contactDeleteRequest.request.method).toEqual('DELETE');
+      expect(contactDeleteRequest.request.url).toEqual(deleteUri);
+      expect(receivedResponse.status).toBe(code);
+      expect(receivedResponse.statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+
+    it("should return Not Found error on not received Not Found server response", () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const errors = [];
+      contactsService.deleteContact("id").subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const deleteUri = uri + "/id";
+      const contactDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Found';
+      const code = 404;
+      contactDeleteRequest.flush(null, { status: code, statusText: message});
+
+      expect(contactDeleteRequest.request.method).toEqual('DELETE');
+      expect(contactDeleteRequest.request.url).toEqual(deleteUri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toBe(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+
   });
 });
