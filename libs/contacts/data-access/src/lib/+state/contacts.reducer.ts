@@ -40,7 +40,11 @@ const reducer = createReducer(
       ...state,
       contacts: updatedContacts
     }
-  })
+  }),
+  on(ContactsActions.deleteContactSuccess, (state, action) => ({
+      ...state,
+      contacts: state.contacts.filter(c => c.id !== action.payload)
+  }))
 );
 
 export function contactsReducer(state: ContactsState | undefined, action: Action) {

@@ -36,6 +36,17 @@ export class ContactsEffects {
       })
     ));
 
+    deleteContact$ = createEffect(() =>
+      this.actions$.pipe(
+        ofType(ContactsActions.deleteContact),
+        switchMap((action) => {
+          return this.contactsService.deleteContact(action.payload).pipe(
+            map(() => ContactsActions.deleteContactSuccess({ payload: action.payload })),
+            catchError(() => of(ContactsActions.deleteContactFailure()))
+          )
+        })
+      ));
+
   operationSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContactsActions.createContactSuccess),

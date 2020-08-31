@@ -19,4 +19,8 @@ export class ContactsFacade {
   createContact(contact: Contact) {
     this.store.dispatch(ContactsActions.createContact({ payload: contact }));
   }
+
+  deleteContact(contactId: string) {
+    this.store.dispatch(ContactsActions.deleteContact( {payload: contactId }));
+  }
 }
