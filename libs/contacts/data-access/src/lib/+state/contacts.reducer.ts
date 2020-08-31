@@ -29,14 +29,18 @@ const reducer = createReducer(
     ...state,
     loadedContactsStatus: false
   })),
-  on(ContactsActions.createContactSuccess, (state, action) => ({
-    ...state,
-    contacts:
-      state.contacts.findIndex(item => item.id === action.payload.id) > -1
-        ? state.contacts.map(item => (item.id === action.payload.id ? action.payload : item))
-        : [...state.contacts, action.payload]
-   
-  }))
+  on(ContactsActions.createContactSuccess, (state, action) => {
+    let updatedContacts: Contact[];
+    if(state.contacts.findIndex(item => item.id === action.payload.id) > -1) {
+      updatedContacts = state.contacts.map(item => (item.id === action.payload.id ? action.payload : item));
+    } else {
+      updatedContacts = [...state.contacts, action.payload];
+    }
+    return {
+      ...state,
+      contacts: updatedContacts
+    }
+  })
 );
 
 export function contactsReducer(state: ContactsState | undefined, action: Action) {
