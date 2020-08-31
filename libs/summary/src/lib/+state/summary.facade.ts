@@ -6,7 +6,7 @@ import {
   LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems,
   BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote, SaveAndRefreshPage
 } from './summary.actions';
-import { MantaEmailRequestModel } from '@hcworkspace/share';
+import { MantaEmailRequestModel } from '../models/send-quote.model';
 
 @Injectable()
 export class SummaryFacade {
