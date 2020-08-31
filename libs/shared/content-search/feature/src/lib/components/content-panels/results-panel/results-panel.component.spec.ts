@@ -64,7 +64,7 @@ describe('ResultsPanelComponent', () => {
     contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(resultsComponentMock);
+    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(resultsComponentMock));
 
     const fixture = TestBed.createComponent(ResultsPanelComponent);
     fixture.detectChanges();
