@@ -4,7 +4,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener } from '@angular/core';
 import { takeWhile, map, delay,  filter, tap } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
 import {Observable, combineLatest, fromEvent} from 'rxjs';
@@ -38,7 +38,8 @@ export class ItemManagerComponent implements OnInit {
       path: '/itemmanager',
       name: this.translocoService.translate('sidebar.itemLibrary'),
       area: AreaType.ItemLibrary,
-      childElements: []
+      childElements: [],
+      identifier: "itemLibrary"
     },
     {
       path: 'takeofflists',
@@ -47,7 +48,9 @@ export class ItemManagerComponent implements OnInit {
       childElements: []
     }
   ];
+  browserLang: string;
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
+
 
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
@@ -96,6 +99,8 @@ export class ItemManagerComponent implements OnInit {
       .subscribe(selectedItemFilter => {
         this.selectedFilter = selectedItemFilter;
       });
+    
+    this.browserLang = getBrowserCultureLang();
   }
 
   ngAfterViewInit(): void {
