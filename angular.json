@@ -3669,7 +3669,7 @@
       "projectType": "library",
       "root": "libs/shared/terms-of-service/data-access",
       "sourceRoot": "libs/shared/terms-of-service/data-access/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -3700,7 +3700,7 @@
       "projectType": "library",
       "root": "libs/shared/terms-of-service/feature",
       "sourceRoot": "libs/shared/terms-of-service/feature/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -3731,7 +3731,7 @@
       "projectType": "library",
       "root": "libs/shared/terms-of-service/ui",
       "sourceRoot": "libs/shared/terms-of-service/ui/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",

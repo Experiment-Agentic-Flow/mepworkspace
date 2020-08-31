@@ -1,11 +1,11 @@
-<div id="tos" class="container" *transloco="let t; read: 'eula'">
-  <div class="row tos_outer">
+<div id="terms" class="container" *transloco="let t; read: 'eula'">
+  <div class="row terms_outer">
     <div class="col-2"></div>
     <div class="col-8">
-      <div class="card tos_inner">
-        <h1 class="text-center tos-title">{{ t('tosTitle') }}</h1>
-        <h2 class="text-center tos-subtitle">{{ t('tosSubtitle') }}</h2>
-        <div class="card-body tos_text" *ngIf="!(isTosViewAvailable$ | async)">
+      <div class="card terms_inner">
+        <h1 class="text-center terms-title">{{ t('tosTitle') }}</h1>
+        <h2 class="text-center terms-subtitle">{{ t('tosSubtitle') }}</h2>
+        <div class="card-body terms_text" *ngIf="!(isTosViewAvailable$ | async)">
           <p class="card-text">
             These Terms of Service (this “Agreement”) are entered into as of the Effective Date between Trimble Inc. or
             the Trimble affiliate identified on the Order Form (“Trimble”) and you (“Customer” or “you”), an entity
@@ -169,20 +169,13 @@
             or unauthorized access.  Uploading, or otherwise making available, files that contain text, images,
             photographs, software or other materials owned by others that are protected by intellectual property laws
             (e.g., copyright, trademark, rights of privacy or publicity) and for which Customer has not received all
-            <<<<<<< HEAD necessary and legal consents for their use. Using any information, images or other materials
+            necessary and legal consents for their use. Using any information, images or other materials
             available through the Service in any manner that infringes any copyright, trademark, patent, trade secret or
             other proprietary right of any party.  Advertising, offering to sell or buy goods, or using the Service for
             business promotional purposes.  Violating any code of conduct associated with the Service, or any
             applicable laws or regulations.  Taking any action that imposes an unreasonable or disproportionately large
             load on the Service infrastructure; or uploading files that contain viruses, Trojan horses, worms, or other
-            similar software or programs that cause damage to computers or property of others.=======necessary and legal
-            consents for their use. Using any information, images or other materials available through the Service in
-            any manner that infringes any copyright, trademark, patent, trade secret or other proprietary right of any
-            party.  Advertising, offering to sell or buy goods, or using the Service for business promotional purposes.
-             Violating any code of conduct associated with the Service, or any applicable laws or regulations.  Taking
-            any action that imposes an unreasonable or disproportionately large load on the Service infrastructure; or
-            uploading files that contain viruses, Trojan horses, worms, or other similar software or programs that cause
-            damage to computers or property of others.>>>>>>> 736dd8ce05c3a63cda8486fce493be2dbeda247c
+            similar software or programs that cause damage to computers or property of others.
           </p>
           <p class="card-text">
             2.5. Indemnification by Customer. Customer will indemnify, defend and hold harmless Trimble and its
@@ -692,7 +685,7 @@
         <div *ngIf="isTosViewAvailable$ | async">
           <mep-terms-view [pdfUrl]="pdfUrl"></mep-terms-view>
         </div>
-        <div id="tosFooter">
+        <div id="termsFooter">
           <dx-button
             id="cancelBtn"
             class="btn btn-secondary --small"

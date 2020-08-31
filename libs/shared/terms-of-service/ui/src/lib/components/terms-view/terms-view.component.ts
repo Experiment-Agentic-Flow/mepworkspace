@@ -9,12 +9,12 @@ import { PDFSource } from 'ng2-pdf-viewer';
 export class TermsViewComponent implements OnInit {
   @Input() pdfUrl: string;
 
-  pdfSrc: PDFSource;
+  pdfSource: PDFSource;
 
   constructor() {}
 
   ngOnInit() {
-    this.pdfSrc = {
+    this.pdfSource = {
       url: this.pdfUrl
     };
   }
