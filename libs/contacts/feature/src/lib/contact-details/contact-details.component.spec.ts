@@ -1,8 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactDetailsComponent } from './contact-details.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+
 import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { FormsModule, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Directive, Input } from '@angular/core';
@@ -176,7 +177,7 @@ describe('ContactDetailsComponent', () => {
     expect(contactsFacadeStub.createContact).toHaveBeenCalledWith(contact);
   });
 
-  ['', null, undefined].forEach(lastName =>
+  ['', ' ', null, undefined].forEach(lastName =>
     ['', '__test__'].forEach(id =>
       it('should not be able to sumbit a contact when required fields are not filled in', () => {
         spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
@@ -561,5 +562,24 @@ describe('ContactDetailsComponent', () => {
 
     expect(contactsFacadeStub.deleteContact).toHaveBeenCalledWith(contacts[2].id);
   });
+
+  using
+    .cases(
+      [undefined,{whitespace:true}],
+      [null,{whitespace:true}],
+      ['', { whitespace: true }],
+      ['  ', { whitespace: true }],
+      ['Mike ',null],
+      ['Mike',null],
+      ['Dr. Mike',null]
+    )
+    .it('should validate whether form control has whitespaces', (input,expectedResult) => {
+      const control: AbstractControl = component.contactForm.controls['lastName'];
+      control.setValue(input);
+
+      const result = component.whitespaceValidator(control);
+
+      expect(result).toEqual(expectedResult);
+    });
 
 });
