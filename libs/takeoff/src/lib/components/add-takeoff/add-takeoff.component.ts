@@ -109,7 +109,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isUKLicense$: Observable<boolean>;
-  hasPhysicalDrawings$: Observable<boolean>;
+  hasUploadedDrawings$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
   private alive = true;
@@ -118,7 +118,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.isUKLicense$ = this.stateService.isUkLicense$;
-    this.hasPhysicalDrawings$ = this.stateService.hasPhysicalDrawings$;
+    this.hasUploadedDrawings$ = this.stateService.hasUploadedDrawings$;
   }
 
   ngOnInit() {

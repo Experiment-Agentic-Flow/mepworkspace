@@ -134,7 +134,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
-  hasPhysicalDrawings$: Observable<boolean>;
+  hasUploadedDrawings$: Observable<boolean>;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
@@ -342,7 +342,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
-    this.hasPhysicalDrawings$ = this.ticksheetStateService.hasPhysicalDrawings$;
+    this.hasUploadedDrawings$ = this.ticksheetStateService.hasUploadedDrawings$;
   }
 
   bindHotkeys() {
