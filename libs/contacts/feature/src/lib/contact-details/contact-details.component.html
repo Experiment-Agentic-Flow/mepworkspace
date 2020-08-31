@@ -46,7 +46,7 @@
           </div>
           <div class="flex">
             <div id="contactFormTextDanger" class="left">
-              <a *ngIf="contactId" (click)="deleteContact()"> {{t('delete')}} </a>
+              <a *ngIf="contactForm.get('id').value" (click)="deleteContact()" id="deleteAnchor"> {{t('delete')}} </a>
             </div>
             <div class="right">
               <button

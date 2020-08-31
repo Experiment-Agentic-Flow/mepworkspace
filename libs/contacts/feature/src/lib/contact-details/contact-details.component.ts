@@ -127,7 +127,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
-        console.log("contact deleted");
+        this.contactsFacade.deleteContact(this.contactForm.get('id').value);
       }
     });
   }
