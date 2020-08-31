@@ -21,9 +21,9 @@ export class SystemsPage {
     .all(by.css('[class="add-system-picklist"]'))
     .all(by.css('[class="dx-texteditor-input"]'));
   AllSystems = element.all(by.css('.system-select-name'));
-  AddThisSystemButton = element(by.id('btnSaveSystem'))
+  AddThisSystemButton = element(by.id('btnSaveSystem'));
   CreateNewSystemButton = element(by.id('btnCreateNewSystem'));
-  
+  NextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
 
   public async ClickAddNewSystemButton() {
     await browser.sleep(5000);
@@ -39,12 +39,21 @@ export class SystemsPage {
     await this.EventHandler.Click(this.AddThisSystemButton);
   }
 
+  public async ClickNextBeginTakeoffButton() {
+    await this.EventHandler.Click(this.NextBeginTakeoffButton);
+  }
+
   public async ClickCreateNewSystemButton() {
     await this.EventHandler.Click(this.CreateNewSystemButton);
   }
 
-  public async ClickSpecificSystem(index) {
-    this.EventHandler.Click(this.AllSystems, index);
+  public async ClickSpecificSystem(system) {
+    for (let i = 0; i < (await this.ReturnCountOfAllSystems()); i++) {
+      if ((await this.ReturnSpecificSystemName(i)) === system) {
+        this.EventHandler.Click(this.AllSystems, i);
+        break;
+      }
+    }
   }
 
   public async ReturnItemListName(index) {
