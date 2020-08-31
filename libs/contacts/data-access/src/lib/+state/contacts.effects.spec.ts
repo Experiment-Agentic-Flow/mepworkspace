@@ -139,5 +139,18 @@ describe('Contacts effects', () => {
       expect(effects.operationSuccess$).toBeObservable(actions$);
       expect(router.navigate).toHaveBeenCalledWith(['/contacts']);
     });
+
+    it('should redirect to contacts overview after DeleteContactSuccess dispatched', () => {
+      const action = ContactsActions.deleteContactSuccess({ payload: 'id' });
+
+      actions$ = hot('-a', { a: action });
+
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      expect(effects.operationSuccess$).toBeObservable(actions$);
+      expect(router.navigate).toHaveBeenCalledWith(['/contacts']);
+    });
   });
+
 });

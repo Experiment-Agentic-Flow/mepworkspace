@@ -49,7 +49,7 @@ export class ContactsEffects {
 
   operationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContactsActions.createContactSuccess),
+      ofType(ContactsActions.createContactSuccess, ContactsActions.deleteContactSuccess),
       tap(() => this.router.navigate(['/contacts']))
     ), { dispatch: false });
 }
