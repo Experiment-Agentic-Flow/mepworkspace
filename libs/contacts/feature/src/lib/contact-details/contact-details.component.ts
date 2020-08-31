@@ -17,7 +17,6 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   isChanged = false;
   alive = true;
   isSubmitted = false;
-  contactId = ''; //TODO: I think that we can get rid of this one as we have the contactid on the form
 
   constructor(
     private formBuilder: FormBuilder,
@@ -34,7 +33,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   ngAfterViewInit(): void {
     const okButton = document.getElementById("okContactButton");
     const title = document.getElementById("contactsPageTitle");
-    if(this.contactId) {
+    if(this.contactForm.get('id').value) {
       okButton.textContent = this.translocoService.translate('contacts.save');
       title.textContent = this.translocoService.translate('contacts.editContact');
     } else {
@@ -70,7 +69,6 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
         takeWhile(() => this.alive))
       .subscribe((userForm) => {
         this.contactForm = userForm;
-        this.contactId = this.contactForm.get('id').value;
       });
   }
 
@@ -87,7 +85,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     this.isSubmitted = true;
 
     const contact: Contact = {
-      id: this.contactId,
+      id: this.contactForm.controls['id'].value.trim(),
       firstName: this.contactForm.controls['firstName'].value.trim(),
       lastName: this.contactForm.controls['lastName'].value.trim(),
       email: this.contactForm.controls['email'].value.trim(),
