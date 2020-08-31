@@ -71,7 +71,7 @@ describe('Content Search Reducer', () => {
 
   describe('updateSearchTerm', () => {
     it('should update the existing search term in state', () => {
-      const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
+      const initialState: ContentSearchState = <any>{ filterCategories:[], searchTerm: 'search-term-1' };
       const action = ContentSearchActions.updateSearchTerm('search-term-2');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
@@ -80,7 +80,7 @@ describe('Content Search Reducer', () => {
     });
 
     it('should flag the search as being in progress', () => {
-      const initialState: ContentSearchState = <any>{ isSearching: false };
+      const initialState: ContentSearchState = <any>{ filterCategories:[], isSearching: false };
       const action = ContentSearchActions.updateSearchTerm('search-term');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
@@ -88,11 +88,19 @@ describe('Content Search Reducer', () => {
     });
 
     it('should clear any selected search results', () => {
-      const initialState: ContentSearchState = <any>{ selectedSearchResultsKeys: ['1'] };
+      const initialState: ContentSearchState = <any>{ filterCategories:[], selectedSearchResultsKeys: ['1'] };
       const action = ContentSearchActions.updateSearchTerm('search-term');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.selectedSearchResultsKeys).toEqual([]);
+    });
+
+    it('should clear any selected filter categories', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories:[], selectedFilterKeys: ['1'] };
+      const action = ContentSearchActions.updateSearchTerm('search-term');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedFilterKeys).toEqual([]);
     });
   });
 
@@ -205,48 +213,177 @@ describe('Content Search Reducer', () => {
   });
 
   describe('loadFilterCategories', () => {
-    it('should clear any existing filter categories', () => {
+    it('should NOT clear the existing filter categories so that the categories are maintained', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: ['1'] };
       const action = ContentSearchActions.loadFilterCategories();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-      expect(newState.filterCategories).toEqual([]);
+      expect(newState.filterCategories).toEqual(<any>['1']);
+    });
+
+    it('should create a new list of filter categories that contains the existing filter categories', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: ['1'] };
+      const action = ContentSearchActions.loadFilterCategories();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.filterCategories).not.toBe(initialState.filterCategories);
+    });
+
+    it('should update the filter loading flag as loading', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], isLoadingFilters: false };
+      const action = ContentSearchActions.loadFilterCategories();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isLoadingFilters).toEqual(true);
     });
   });
 
   describe('loadFilterCategoriesSuccess', () => {
-    it('should update the filter categories', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: [] };
-      const action = ContentSearchActions.loadFilterCategoriesSuccess(<any>['1']);
+    it('should create a new list of filter categories that contains the loaded categories', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [] };
+      const action = ContentSearchActions.loadFilterCategoriesSuccess(<any>[
+        { filterHeading: 'filter-heading', hasChildren: true }
+      ]);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-      expect(newState.filterCategories).toEqual(<any>['1']);
+      expect(newState.filterCategories).not.toBe(initialState.filterCategories);
+      expect(newState.filterCategories).toEqual(<any>[
+        { id: jasmine.any(String), filterHeading: 'filter-heading', hasChildren: true }
+      ]);
+    });
+
+    it('should mark the the filter categories as having children', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [] };
+      const action = ContentSearchActions.loadFilterCategoriesSuccess(<any>[
+        { filterHeading: 'filter-heading-a' },
+        { filterHeading: 'filter-heading-b' }
+      ]);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.filterCategories).toEqual(<any>[
+        { id: jasmine.any(String), filterHeading: 'filter-heading-a', hasChildren: true },
+        { id: jasmine.any(String), filterHeading: 'filter-heading-b', hasChildren: true }
+      ]);
+    });
+
+    it('should set a unique filterId', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [] };
+      const action = ContentSearchActions.loadFilterCategoriesSuccess(<any>[
+        { filterHeading: 'filter-heading-a' },
+        { filterHeading: 'filter-heading-b' }
+      ]);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.filterCategories.map(filter => filter.id)).toEqual(<any>[
+        jasmine.any(String),
+        jasmine.any(String)
+      ]);
+    });
+
+    it('should update the filter loading flag as not loading', () => {
+      const initialState: ContentSearchState = <any>{ isLoadingFilters: true };
+      const action = ContentSearchActions.loadFilterCategoriesSuccess([]);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isLoadingFilters).toEqual(false);
     });
   });
 
   describe('loadFilterCategoriesFailed', () => {
-    it('should leave state unaffected', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: ['1'] };
+    it('should update the filter loading flag as not loading', () => {
+      const initialState: ContentSearchState = <any>{ isLoadingFilters: true };
       const action = ContentSearchActions.loadFilterCategoriesFailed();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-      expect(newState).toEqual(initialState);
+      expect(newState.isLoadingFilters).toEqual(false);
     });
   });
 
-  describe('filterCategorySelected', () => {
-    it('should update the selected filter categories', () => {
-      const initialState: ContentSearchState = <any>{ selectedFilterCategories: [] };
-      const action = ContentSearchActions.filterCategorySelected(<any>{
-        filterKey: 'filter-key',
-        filterHeading: 'filter-heading',
-        filterValue: 'filter-value'
+  describe('updatedSelectedFilters', () => {
+    it('should update the selected filter keys', () => {
+      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: [] };
+      const action = ContentSearchActions.updatedSelectedFilters(['filter-a', 'filter-b']);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedFilterKeys).toEqual(<any>['filter-a', 'filter-b']);
+    });
+
+    it('should replace the filter categories list so that the categories are re-evaluated', () => {
+      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: ['filter-a', 'filter-b'] };
+      const action = ContentSearchActions.updatedSelectedFilters(['filter-a', 'filter-b']);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.filterCategories).not.toBe(initialState.filterCategories);
+    });
+  });
+
+  describe('loadFilterSubCategoriesSuccess', () => {
+    it('should make a copy of the existing parent filter and add the loaded sub categories as children', () => {
+      const childFilterForUpdate = <any>{ id: 'sub-category-filter-1', children: [] };
+      const initialState: ContentSearchState = <any>{
+        filterCategories: [
+          { id: 'filter-a' },
+          {
+            id: 'filter-b',
+            children: [childFilterForUpdate]
+          },
+          { id: 'filter-c' }
+        ]
+      };
+      const action = ContentSearchActions.loadFilterSubCategoriesSuccess(<any>{
+        parentFilterId: 'sub-category-filter-1',
+        filters: [{ filerHeading: 'sub-category-filter-heading' }]
       });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-      expect(newState.selectedFilterCategories).toEqual(<any>[
-        { filterKey: 'filter-key', filterHeading: 'filter-heading', filterValue: 'filter-value' }
+      expect(newState.filterCategories[1].children[0]).not.toBe(childFilterForUpdate);
+      expect(newState.filterCategories[1].children[0].children).toEqual(<any>[
+        { id: jasmine.any(String), filerHeading: 'sub-category-filter-heading' }
       ]);
+    });
+
+    it('should update the filter loading flag as not loading', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], isLoadingFilters: true };
+      const action = ContentSearchActions.loadFilterSubCategoriesSuccess({ parentFilterId: '', filters: [] });
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isLoadingFilters).toEqual(false);
+    });
+  });
+
+  describe('loadFilterSubCategoriesFailed', () => {
+    it('should ', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [] };
+      const action = ContentSearchActions.loadFilterSubCategoriesFailed();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.filterCategories).not.toBe(initialState.filterCategories);
+    });
+
+    it('should update the filter loading flag as not loading', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], isLoadingFilters: true };
+      const action = ContentSearchActions.loadFilterSubCategoriesFailed();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isLoadingFilters).toEqual(false);
+    });
+  });
+
+  describe('updateFilterLoading', () => {
+    it('should update the flag as loading', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], isLoadingFilters: false };
+      const action = ContentSearchActions.updateFilterLoading(true);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isLoadingFilters).toBeTruthy();
+    });
+
+    it('should update the flag as NOT loading', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], isLoadingFilters: false };
+      const action = ContentSearchActions.updateFilterLoading(false);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isLoadingFilters).toBeFalsy();
     });
   });
 });

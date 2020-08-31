@@ -61,7 +61,9 @@ export function contentSearchReducer(
         ...state,
         searchTerm: action.payload,
         isSearching: true,
-        selectedSearchResultsKeys: []
+        selectedSearchResultsKeys: [],
+        selectedFilterKeys: [],
+        filterCategories: [...state.filterCategories]
       };
       break;
     }
@@ -69,7 +71,7 @@ export function contentSearchReducer(
       state = {
         ...state,
         searchResults: [...action.payload],
-        isSearching: false
+        isSearching: false,
       };
       break;
     }
@@ -96,7 +98,8 @@ export function contentSearchReducer(
     case ContentSearchActions.loadPagedSearchResults.type: {
       state = {
         ...state,
-        isSearching: true
+        isSearching: true,
+        searchResults: []
       };
       break;
     }
@@ -106,7 +109,7 @@ export function contentSearchReducer(
         searchResults: [...action.payload.data],
         totalResultsCount: action.payload.totalCount,
         pageNumber: action.payload.pageNumber,
-        isSearching: false
+        isSearching: false,
       };
       break;
     }
@@ -128,8 +131,8 @@ export function contentSearchReducer(
     case ContentSearchActions.loadFilterCategories.type: {
       state = {
         ...state,
+        filterCategories: [...state.filterCategories],
         isLoadingFilters: true,
-        filterCategories: [...state.filterCategories]
       };
       break;
     }
@@ -156,6 +159,7 @@ export function contentSearchReducer(
       state = {
         ...state,
         selectedFilterKeys: [...action.payload],
+        filterCategories: [...state.filterCategories]
       };
       break;
     }
@@ -175,11 +179,11 @@ export function contentSearchReducer(
       };
       break;
     }
-    case ContentSearchActions.updateFiltersLoading.type: {
+    case ContentSearchActions.updateFilterLoading.type: {
       state = {
         ...state,
+       filterCategories: [...state.filterCategories],
        isLoadingFilters: action.payload,
-       filterCategories: [...state.filterCategories]
       };
       break;
     }

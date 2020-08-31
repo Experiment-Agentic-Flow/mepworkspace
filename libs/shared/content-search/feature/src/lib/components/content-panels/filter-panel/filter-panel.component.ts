@@ -61,13 +61,12 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
 
   bindComponentOutputs(component: ISearchFilterPanelComponent) {
     component.itemExpanded.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
-      // if (component.selectedFilterIds.indexOf(filterId) === -1) {
         this.contentSearchFacade.updateSelectedFilters([filterId]);
-      // }
     });
 
     component.itemCollapsed.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
-      const selectedIds = component.selectedFilterIds.filter(selectedId => selectedId !== filterId);
+      const index = component.selectedFilterIds.indexOf(filterId);
+      const selectedIds = component.selectedFilterIds.slice(0, index);
       this.contentSearchFacade.updateSelectedFilters(selectedIds);
     });
 

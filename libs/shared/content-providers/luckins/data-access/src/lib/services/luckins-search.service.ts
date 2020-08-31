@@ -25,7 +25,7 @@ export class LuckinsSearchService {
   }
 
   searchByCategoryFilters(tsiUniqueIdentifierPairs: TSIUniqueIdentifierPair[], pageSize: number) {
-    const body = { searchWords: '', pageSize, tsiUniqueIdentifierPairs }
+    const body = { searchWords: '',  pageSize, tsiUniqueIdentifierPairs }
     return this.luckinsHttpClient
       .post<LuckinsSearchResultsViewModel[]>(this.config.luckinsURI + '/luckins/ItemDetailsPicklist', body);
   }
