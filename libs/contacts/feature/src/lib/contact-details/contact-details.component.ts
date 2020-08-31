@@ -18,6 +18,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   isChanged = false;
   alive = true;
   isSubmitted = false;
+  contactId = '';
 
   constructor(
     private formBuilder: FormBuilder,
@@ -26,6 +27,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     private contactsFacade: ContactsFacade,
     private route: ActivatedRoute
   ) {}
+
 
   ngOnDestroy(): void {
     this.alive = false;
@@ -102,6 +104,32 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       });
     }
 
+  }
+
+  deleteContact() {
+    const result = custom({
+      title: this.translocoService.translate('contacts.deleteContact'),
+      messageHtml: this.translocoService.translate('contacts.warningDelete'),
+      buttons: [{
+        text: this.translocoService.translate('contacts.cancel'),
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: this.translocoService.translate('contacts.delete'),
+        elementAttr: { class: 'modal-delete-button', id: 'okContactButton' },
+        onClick: (e) => {
+          return true;
+        }
+      }],
+      showTitle: true
+    }).show();
+
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        console.log("contact deleted");
+      }
+    });
   }
 
   onSubmit() {

@@ -4,13 +4,13 @@
 #contactContainer{
   background-color: $col_gray_half;
   width: 376px;
-}  
+}
 
 #contactsPageTitle{
   margin-top: 16px;
   margin-bottom: 16px;
 }
-  
+
 #contactDetailsWrapper{
   margin-top: 16px;
   margin-bottom: 24px;
@@ -19,45 +19,59 @@
 #contactForm{
   width: 344px;
 }
-  
+
 #contactDetailsGroupTitle{
-  margin-bottom: 8px; 
+  margin-bottom: 8px;
 }
-  
+
 .contact-form-input{
   font-size: $font-size-small;
-  margin-bottom: 2px;
   &:focus{
     border-bottom: 1px solid $col_gray_1;
   }
 }
-  
+
 .contact-form-input-half{
   width: 164px;
 }
-  
-#contactFormButtons{
-  margin-top: 8px;
-}
 
-.contact-form-button { 
-  height: 32px; 
-  padding-top: 4px;
-  padding-bottom: 4px;
+.contact-form-button {
+  height: 32px;
+  padding-top: 6.5px;
+  padding-bottom: 6.5px;
 }
 
 #cancelContactButton {
-  margin-right: 8px; 
+  margin-right: 8px;
   min-width: 77px;
 }
 
-#okContactButton {  
+#okContactButton {
   min-width: 77px;
 }
 
-#backToContacts { 
+#backToContacts {
   margin-top: 6px;
   &:hover{
     color: $col_blue;
   }
+}
+
+#contactFormTextDanger{
+  margin-top: 6.5px;
+  margin-left: 8px;
+  cursor: pointer;
+  color: $col_red;
+  & :hover {
+    color: $col_red_dark !important;
+  };
+
+  & :active {
+    color: $col_red_dim !important
+  }
+}
+
+.flex {
+  display: flex;
+  justify-content: space-between;
 }

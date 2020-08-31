@@ -446,4 +446,46 @@ describe('ContactDetailsComponent', () => {
     expect(pageText.textContent).toEqual(pageTextExpected);
   });
 
+  it('should remain on the same page when the cancel button from the delete pop-up is pressed', () => {
+    const contact: Contact = {
+      id: 'identifier',
+      firstName: 'Kevin',
+      lastName: 'Mark',
+      email: 'kevin.mark@gmail.com',
+      company: 'Bitdefender'
+    };
+    component.contactForm.patchValue(contact);
+    fixture.detectChanges();
+
+    const router = TestBed.get(Router);
+    spyOn(router, 'navigate');
+    component.deleteContact();
+    const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+    const cancelButton = buttons[0] as HTMLElement;
+    cancelButton.click();
+
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should have the same form values when the cancel button from the delete pop-up is pressed', () => {
+    const contact: Contact = {
+      id: '',
+      firstName: 'Kevin',
+      lastName: 'Mark',
+      email: 'kevin.mark@gmail.com',
+      company: 'Bitdefender'
+    };
+    component.contactForm.patchValue(contact);
+    fixture.detectChanges();
+
+    component.deleteContact();
+    const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+    const cancelButton = buttons[0] as HTMLElement;
+    cancelButton.click();
+    fixture.detectChanges();
+
+    const expectedContact: Contact = component.contactForm.value;
+    expect(expectedContact).toEqual(contact);
+  });
+
 });
