@@ -161,7 +161,6 @@ describe('ContactDetailsComponent', () => {
       company: ''
     };
     component.contactForm.patchValue(contact);
-    component.contactId = id;
     fixture.detectChanges();
     spyOn(contactsFacadeStub, 'createContact');
     const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
@@ -187,7 +186,6 @@ describe('ContactDetailsComponent', () => {
           company: 'Bitdefender'
         };
         component.contactForm.patchValue(contact);
-        component.contactId = id;
         fixture.detectChanges();
         spyOn(contactsFacadeStub, 'createContact');
 
@@ -198,7 +196,7 @@ describe('ContactDetailsComponent', () => {
     )
   );
 
-  it('should assing the contact id to the component with the one from the route snapshot when there is an associated contact loaded', ()=> {
+  it('should assing the contact id to the form with the one from the route snapshot when there is an associated contact loaded', ()=> {
     const contacts: Contact[] = [
       { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -210,10 +208,10 @@ describe('ContactDetailsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.contactId).toEqual('3');
+    expect(component.contactForm.get('id').value).toEqual('3');
   });
 
-  it('should assing an empty contact id to the component when there is no associated contact loaded', ()=> {
+  it('should assing an empty contact id to the form when there is no associated contact loaded', ()=> {
     const contacts: Contact[] = [
       { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
       { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -227,10 +225,10 @@ describe('ContactDetailsComponent', () => {
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    expect(subject.contactId).toEqual('');
+    expect(subject.contactForm.get('id').value).toEqual('');
   });
 
-  it('should assing an empty contact id to the component where there is no activated route query params on the snapshot', () => {
+  it('should assing an empty contact id to the form where there is no activated route query params on the snapshot', () => {
     TestBed.overrideProvider(ActivatedRoute, {useValue: activateRouteWithNoQueryParamsMock});
 
     const contacts: Contact[] = [
@@ -246,7 +244,7 @@ describe('ContactDetailsComponent', () => {
     const subject = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    expect(subject.contactId).toEqual('');
+    expect(subject.contactForm.get('id').value).toEqual('');
   });
 
   it('should fill the form with the values from the loaded contact which has the same id as the one from query params', () => {
