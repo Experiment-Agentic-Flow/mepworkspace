@@ -250,7 +250,7 @@ describe('TakeoffTicksheetComponent', () => {
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
       isCHLicense$: of(false),
-      hasPhysicalDrawings: of(false)
+      hasUploadedDrawings: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -2634,7 +2634,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const contentDataFacade = TestBed.get(ContentDataFacade);
       const contentDataFacadeSpy = spyOn(contentDataFacade, 'loadAll');
-      
+
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.componentInstance.tickSheetDataGrid = <any>{
         instance: { height: 0, scrolling: undefined, columnOption: () => {} }
@@ -2651,7 +2651,7 @@ describe('TakeoffTicksheetComponent', () => {
         manufacturerID: null,
         industry: "Electrical"
       });
-    });    
+    });
   });
 
   describe('Content Search', () => {
@@ -2990,9 +2990,9 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 
-  it('should show drawOption column when hasPhysicalDrawings is true', () => {
+  it('should show drawOption column when hasUploadedDrawings is true', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.hasPhysicalDrawings$ = of(true);
+    stateServiceStub.hasUploadedDrawings$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -3004,9 +3004,9 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 
-  it('should hide drawOption column when hasPhysicalDrawings is false', () => {
+  it('should hide drawOption column when hasUploadedDrawings is false', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.hasPhysicalDrawings$ = of(false);
+    stateServiceStub.hasUploadedDrawings$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;

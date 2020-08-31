@@ -22,26 +22,26 @@
   <div [hidden]="!showNewTakeoffForm">
     <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
-        <div #drawTakeoffSection id="drawTakeoffSection" *ngIf="(hasPhysicalDrawings$ | async)" class="grid-takeoff-draw-header grid-takeoff">{{ t('grid.draw') }}</div>
-        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) || (hasPhysicalDrawings$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
+        <div #drawTakeoffSection id="drawTakeoffSection" *ngIf="(hasUploadedDrawings$ | async)" class="grid-takeoff-draw-header grid-takeoff">{{ t('grid.draw') }}</div>
+        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) || (hasUploadedDrawings$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
         <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr">{{ t('catalogueNumber') }}</div>
         <div
           class="add-takeoff-section grid-takeoff"
           [ngClass]="[
             (isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item',
-            (hasPhysicalDrawings$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : ''
+            (hasUploadedDrawings$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : ''
           ]"
         >
           {{ t('grid.itemDescription') }}
         </div>
-        <div *ngIf="!(isCHLicense$ | async)" [ngClass]="{'grid-takeoff-size-uk-with-draw': (hasPhysicalDrawings$ | async) && (isUKLicense$ | async)}" class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
+        <div *ngIf="!(isCHLicense$ | async)" [ngClass]="{'grid-takeoff-size-uk-with-draw': (hasUploadedDrawings$ | async) && (isUKLicense$ | async)}" class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
-        <div id="gridTakeOffDrawContainer" *ngIf="(hasPhysicalDrawings$ | async)" class="grid-takeoff grid-takeoff-draw-input nopad">
+        <div id="gridTakeOffDrawContainer" *ngIf="(hasUploadedDrawings$ | async)" class="grid-takeoff grid-takeoff-draw-input nopad">
            <ng-select></ng-select>
         </div>
-        <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (hasPhysicalDrawings$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
+        <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (hasUploadedDrawings$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
           <dx-select-box
             #addNewTakeoffSystemSelect
             class="grid-takeoff"
@@ -123,8 +123,8 @@
         </div>
         <div class="grid-takeoff nopad" [class]="(isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item'"
         [ngClass]="[
-            (hasPhysicalDrawings$ | async) && (isUKLicense$ | async)  ? 'grid-takeoff-item-with-draw-uk' : '',
-            (hasPhysicalDrawings$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : ''
+            (hasUploadedDrawings$ | async) && (isUKLicense$ | async)  ? 'grid-takeoff-item-with-draw-uk' : '',
+            (hasUploadedDrawings$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : ''
           ]"
         >
           <ng-select
@@ -160,13 +160,13 @@
           </ng-select>
         </div>
         <div *ngIf="!(isCHLicense$ | async)"
-             [ngClass]="{'grid-takeoff-size-uk-with-draw': (hasPhysicalDrawings$ | async) && (isUKLicense$ | async)}"
+             [ngClass]="{'grid-takeoff-size-uk-with-draw': (hasUploadedDrawings$ | async) && (isUKLicense$ | async)}"
              class="grid-takeoff grid-takeoff-size nopad" id="gridTakeOffSizeContainer">
           <div *ngIf="!(newTakeoff.catalog == 'Custom')">
             <ng-select
               id="newTakeoffSizeId"
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
-              [ngClass]="{'show-tooltip': sizeWarningVisible, 'grid-takeoff-size-with-draw': (hasPhysicalDrawings$ | async), 'grid-takeoff-size-uk-with-draw': (hasPhysicalDrawings$ | async) && (isUKLicense$ | async)}"
+              [ngClass]="{'show-tooltip': sizeWarningVisible, 'grid-takeoff-size-with-draw': (hasUploadedDrawings$ | async), 'grid-takeoff-size-uk-with-draw': (hasUploadedDrawings$ | async) && (isUKLicense$ | async)}"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
               [items]="sizes"

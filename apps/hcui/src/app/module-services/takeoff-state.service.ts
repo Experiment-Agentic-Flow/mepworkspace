@@ -14,7 +14,7 @@ export class TakeoffStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  hasPhysicalDrawings$: Observable<boolean>;
+  hasUploadedDrawings$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -26,12 +26,15 @@ export class TakeoffStateService extends StateService {
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
-    this.hasPhysicalDrawings$ = combineLatest([
+    this.hasUploadedDrawings$ = combineLatest([
       this.estimatesFacade.selectedEstimateId$,
-      this.drawingsFacade.allDrawings$
+      this.drawingsFacade.allDrawings$,
+      this.licenseFacade.featureCountLength$
     ]).pipe(
-      map(([selectedEstimateId, allDrawings]) => {
-        return allDrawings.some(d => d.estimateId === selectedEstimateId && d.isDigitalDrawing);
+      map(([selectedEstimateId, allDrawings, isCountLengthEnabled]) => {
+        return isCountLengthEnabled
+          ? allDrawings.some(d => d.estimateId === selectedEstimateId && d.isDigitalDrawing)
+          : false;
       })
     );
   }
