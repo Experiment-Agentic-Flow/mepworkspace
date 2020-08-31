@@ -253,6 +253,9 @@
     },
     "hcui-item-manager-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "contacts-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }
