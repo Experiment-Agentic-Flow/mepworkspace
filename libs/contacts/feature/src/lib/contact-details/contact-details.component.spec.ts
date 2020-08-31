@@ -102,11 +102,14 @@ describe('ContactDetailsComponent', () => {
       firstName: '__Test__'
     });
     fixture.detectChanges();
-    spyOn(window, 'confirm').and.returnValue(false);
-
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
+
     component.onCancel();
+    const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+    const cancelButton = buttons[0] as HTMLElement;
+    cancelButton.click();
+
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -119,11 +122,11 @@ describe('ContactDetailsComponent', () => {
     const contactFormValue: Contact = {  id: '', firstName: '__Test__', lastName: '', email: '', company: ''};
     component.contactForm.patchValue(contactFormValue);
     fixture.detectChanges();
-    spyOn(window, 'confirm').and.returnValue(false);
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
 
     component.onCancel();
+    const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+    const cancelButton = buttons[0] as HTMLElement;
+    cancelButton.click();
 
     expect(component.contactForm.value).toEqual(contactFormValue);
   });
@@ -138,11 +141,13 @@ describe('ContactDetailsComponent', () => {
       firstName: '__Test__'
     });
     fixture.detectChanges();
-    spyOn(window, 'confirm').and.returnValue(true);
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
 
     component.onCancel();
+    const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+    const confirmButton = buttons[1] as HTMLElement;
+    confirmButton.click();
 
     expect(router.navigate).toHaveBeenCalledWith(['contacts']);
   });
