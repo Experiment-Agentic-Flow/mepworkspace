@@ -1,6 +1,7 @@
 <div class="navigation-sidebar">
   <ul class="nav-list">
-    <li class="nav-link" *ngFor="let link of navData">
+    <!-- apply lang prop if 'item library' so we can adjust height when hovered in other langs (fr) -->
+    <li class="nav-link" [attr.lang]="link.identifier && link.identifier === 'itemLibrary' ? browserLang: null" *ngFor="let link of navData">
       <a routerLink="{{link.path}}" [routerLinkActiveOptions]="{exact: true}" routerLinkActive="active" (click)="selectActiveArea(link.area)" id={{link.name}}>
         {{link.name}}
       </a>
