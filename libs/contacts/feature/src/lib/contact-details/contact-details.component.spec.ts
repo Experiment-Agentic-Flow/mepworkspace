@@ -447,14 +447,15 @@ describe('ContactDetailsComponent', () => {
   });
 
   it('should remain on the same page when the cancel button from the delete pop-up is pressed', () => {
-    const contact: Contact = {
-      id: 'identifier',
-      firstName: 'Kevin',
-      lastName: 'Mark',
-      email: 'kevin.mark@gmail.com',
-      company: 'Bitdefender'
-    };
-    component.contactForm.patchValue(contact);
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
 
     const router = TestBed.get(Router);
@@ -468,14 +469,15 @@ describe('ContactDetailsComponent', () => {
   });
 
   it('should have the same form values when the cancel button from the delete pop-up is pressed', () => {
-    const contact: Contact = {
-      id: '',
-      firstName: 'Kevin',
-      lastName: 'Mark',
-      email: 'kevin.mark@gmail.com',
-      company: 'Bitdefender'
-    };
-    component.contactForm.patchValue(contact);
+    const contacts: Contact[] = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+    ];
+    spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+    spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+    fixture = TestBed.createComponent(ContactDetailsComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
 
     component.deleteContact();
@@ -485,7 +487,7 @@ describe('ContactDetailsComponent', () => {
     fixture.detectChanges();
 
     const expectedContact: Contact = component.contactForm.value;
-    expect(expectedContact).toEqual(contact);
+    expect(expectedContact).toEqual(contacts[2]);
   });
 
 });
