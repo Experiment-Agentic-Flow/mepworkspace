@@ -1,8 +1,8 @@
 import { combineLatest } from 'rxjs';
-import { map, filter, tap } from 'rxjs/operators';
+import { map, filter } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { FormGroup, Validators, FormBuilder } from '@angular/forms';
+import { FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -47,7 +47,6 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
       this.isChanged = true;
     });
-
   }
 
   ngOnInit() {
@@ -64,7 +63,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
           return this.formBuilder.group({
             id: composedContact.id,
             firstName: composedContact.firstName,
-            lastName: [composedContact.lastName, [Validators.required]],
+            lastName: [composedContact.lastName, [this.whitespaceValidator]],
             email: composedContact.email,
             company: composedContact.company
           });
@@ -103,7 +102,6 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
         }
       });
     }
-
   }
 
   deleteContact() {
@@ -145,4 +143,11 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
 
     this.contactsFacade.createContact(contact);
   }
+
+  whitespaceValidator(control: AbstractControl) {
+    const isWhitespace = (control && control.value && control.value.toString() || '').trim().length === 0;
+
+    return isWhitespace ? { 'whitespace': true } : null;
+  }
+
 }
