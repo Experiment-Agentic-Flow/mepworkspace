@@ -15,9 +15,9 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 export class DataManagerService {
   private readonly emptyString = '';
   private systemProperties: Array<SystemProperties>;
-  private disciplineList: Set<ListProperty> = new Set<ListProperty>();
+  private readonly disciplineList: Set<ListProperty> = new Set<ListProperty>();
 
-  constructor(private errorHandlerService: ErrorHandlerService) {}
+  constructor(private readonly errorHandlerService: ErrorHandlerService) {}
 
   /**
    * Retrives data from an outside source
@@ -28,11 +28,12 @@ export class DataManagerService {
       const dataString = JSON.stringify(List);
       this.systemProperties = JSON.parse(dataString);
       this.mapData();
-
       return [...this.disciplineList];
     } catch (ex) {
       this.errorHandlerService.handleError(ex);
     }
+    
+    return [];
   }
 
   /**
@@ -123,7 +124,7 @@ export class DataManagerService {
    */
   public createSystemProperty(listProperty: ListProperty, systemKey: string, disciplineKey: string) {
     const systemProperty = this.systemProperties.find(
-      systemProperty => systemProperty.disciplineKey === disciplineKey && systemProperty.systemKey === systemKey
+      sysProp => sysProp.disciplineKey === disciplineKey && sysProp.systemKey === systemKey
     );
     if (
       systemProperty !== undefined &&
@@ -153,11 +154,11 @@ export class DataManagerService {
     disciplineKey: string
   ) {
     const systemProperty = this.systemProperties.find(
-      systemProperty =>
-        systemProperty.disciplineKey === disciplineKey &&
-        systemProperty.systemKey === systemKey &&
-        systemProperty.systemName === oldListProperty.name &&
-        systemProperty.systemCode === oldListProperty.code
+      sysProp =>
+        sysProp.disciplineKey === disciplineKey &&
+        sysProp.systemKey === systemKey &&
+        sysProp.systemName === oldListProperty.name &&
+        sysProp.systemCode === oldListProperty.code
     );
 
     if (systemProperty === undefined) {
@@ -176,11 +177,11 @@ export class DataManagerService {
    */
   public deleteSystemProperty(listProperty: ListProperty, systemKey: string, disciplineKey: string) {
     const systemProperty = this.systemProperties.find(
-      systemProperty =>
-        systemProperty.disciplineKey === disciplineKey &&
-        systemProperty.systemKey === systemKey &&
-        systemProperty.systemName === listProperty.name &&
-        systemProperty.systemCode === listProperty.code
+      sysProp =>
+        sysProp.disciplineKey === disciplineKey &&
+        sysProp.systemKey === systemKey &&
+        sysProp.systemName === listProperty.name &&
+        sysProp.systemCode === listProperty.code
     );
 
     this.systemProperties = this.systemProperties.filter(property => property !== systemProperty);
