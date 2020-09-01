@@ -5,7 +5,7 @@ import { ComponentCreatorService } from '../../../services/component-creator.ser
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-content-search-filter-panel',
@@ -48,15 +48,25 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   }
 
   bindComponentInputs = (component: ISearchFilterPanelComponent) => {
-    this.contentSearchFacade.filterCategories$
-      .pipe(
-        withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
-        takeWhile(() => this.isAlive)
-      )
-      .subscribe(([filterCategories, selectedFilterCategories]) => {
-        component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
-        component.filters = filterCategories;
-      });
+
+    combineLatest([this.contentSearchFacade.filterCategories$, this.contentSearchFacade.selectedFilterCategories$])
+    .pipe(
+      takeWhile(() => this.isAlive)
+    )
+    .subscribe(([filterCategories, selectedFilterCategories]) => {
+      component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
+      component.filters = filterCategories;
+    });
+
+    // this.contentSearchFacade.filterCategories$
+    //   .pipe(
+    //     withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
+    //     takeWhile(() => this.isAlive)
+    //   )
+    //   .subscribe(([filterCategories, selectedFilterCategories]) => {
+    //     component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
+    //     component.filters = filterCategories;
+    //   });
   };
 
   bindComponentOutputs(component: ISearchFilterPanelComponent) {
