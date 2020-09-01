@@ -4,7 +4,7 @@ import { ApplicationSettingsModule } from './application-settings.module';
 describe('ApplicationSettingsModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ApplicationSettingsModule]
+      imports: [ApplicationSettingsModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
