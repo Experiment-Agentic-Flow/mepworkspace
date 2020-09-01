@@ -1,4 +1,4 @@
-import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
+import { async, TestBed, tick, fakeAsync, flush } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -134,9 +134,8 @@ describe('TakeoffListComponent', () => {
       const fixture = TestBed.createComponent(TakeoffListComponent);
       const component = fixture.componentInstance;
       component.populateNavItems = jasmine.createSpy('populateNavItems');
-      tick(10);
       fixture.detectChanges();
-      tick(10);
+      flush();
 
       expect(component.populateNavItems)
         .toHaveBeenCalledWith([{id: "takeoff_1", name: "takeoff list 1" }, { id: "takeoff_2", name: "takeoff list 2"}  ],'takeofflist_123456');

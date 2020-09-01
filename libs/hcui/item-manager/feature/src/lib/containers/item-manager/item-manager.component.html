@@ -13,7 +13,7 @@
         {{ t('addNew') }}
       </button>
 
-      <div class="dropdown-menu">
+      <div id="itemMgrAddNewDropDownMenu" class="dropdown-menu">
         <a id="addNewFolderOption" class="dropdown-item" (click)="addNewClicked('folder')">{{t('folder')}}</a>
         <a id="addNewItemListOption" class="dropdown-item" (click)="addNewClicked('itemList')">{{t('itemList')}}</a>
         <!-- leaving this for eventual accubid/import menu items -->
@@ -39,7 +39,7 @@
   <div class="item-manager-content">
     <div class="nav-sidebar" data-dismiss="selected">
       <mep-item-filter *ngIf="itemFilters.length>0" [filterData]="itemFilters" [selectedFilter]="selectedFilter" (filterSelected)="setSelectedFilter($event)"></mep-item-filter>
-      <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems"></mep-navigation-sidebar>
+      <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems" [browserLang]="browserLang"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>
