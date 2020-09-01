@@ -1,5 +1,5 @@
-<div id="company-select" class="container" [mepBusy]="showBusy" mepBusySize="large">
-  <div class="row py-2">
+<div id="company-select" class="container" [mepBusy]="showBusy || (customers$ | async)?.length < 2" mepBusySize="large">
+  <div class="row py-2" *ngIf=" (customers$ | async)?.length > 1">
     <div class="card text-center">
       <div class="card-body company-form" *transloco="let t; read: 'customer'">
         <h1 id="company-title">{{ t('chooseYourCompany') }}</h1>
@@ -13,6 +13,7 @@
             (change)="onValueChanged($event)"
             (click)="onSelectClicked($event)"
             [clearable]="false"
+            [searchable]="false"
             bindLabel="accountName"
             name="company-select-input"
             id="company-select-input"

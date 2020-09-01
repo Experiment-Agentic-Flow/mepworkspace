@@ -9,6 +9,7 @@ import { NavigationElement } from '../../models/navigation-list.model';
 })
 export class NavigationSidebarComponent implements OnInit {
   @Input() navData: NavigationElement[];
+  @Input() browserLang: string;
   @Output() itemSelected = new EventEmitter<AreaType>();
 
   constructor() { }

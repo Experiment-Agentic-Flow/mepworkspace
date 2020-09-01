@@ -1,53 +1,70 @@
-<div class="col">
-  <div class="row" id="select-drawings-row">
-    <div class="col">
-      <div class="card mx-auto upload-card">
-        <div class="card-body">
-          <div class="row">
-            <div class="col text-center upload-title">
-              {{ 'drawings.takeOffWithDrawings' | transloco }}
-            </div>
+<div class="row" 
+  id="select-drawings-row"
+  [ngClass]="(showSelectSystems$ | async) ? 'drawing-small': 'drawing-large'" >
+  <div class="col">
+    <div class="card mx-auto upload-card">
+      <div class="card-body">
+        <div class="row">
+          <div class="col text-center upload-title">
+            {{ 'drawings.takeOffWithDrawings' | transloco }}
           </div>
-          <div class="uploader-holder">
-            <mep-file-upload [uploadUrl]="uploadUrl" [httpHeaders]="headers$ | async"
-              (uploadStarted)="fileUploadStarted()" (uploadAborted)="fileUploadAborted()"
-              (uploaded)="fileUploadComplete($event)" (uploadError)="fileUploadError($event)"
-              (uploadInvalidType)="fileUploadInvalidType($event)">
-            </mep-file-upload>
-          </div>
-          <div class="row search-list-holder">
-            <div class="col">
-              <mep-drawings-list [drawings]="drawings$ | async" [mepBusy]="loadDrawingsBusy$ | async"
-                mepBusySize="large" mepBusyPosition="top" (deleteClicked)="onDeleteDrawing()">
-              </mep-drawings-list>
-            </div>
+        </div>
+        <div class="uploader-holder">
+          <mep-file-upload
+            [uploadUrl]="uploadUrl"
+            [httpHeaders]="headers$ | async"
+            (uploadStarted)="fileUploadStarted()"
+            (uploadAborted)="fileUploadAborted()"
+            (uploaded)="fileUploadComplete($event)"
+            (uploadError)="fileUploadError($event)"
+            (uploadInvalidType)="fileUploadInvalidType($event)"
+          >
+          </mep-file-upload>
+        </div>
+        <div class="row search-list-holder">
+          <div class="col">
+            <mep-drawings-list
+              [drawings]="drawings$ | async"
+              [mepBusy]="loadDrawingsBusy$ | async"
+              mepBusySize="large"
+              mepBusyPosition="top"
+              (deleteClicked)="onDeleteDrawing()"
+            >
+            </mep-drawings-list>
           </div>
         </div>
       </div>
     </div>
-    <div class="col" *ngIf="showContinueWithoutDrawings$ | async">
-      <div class="card mx-auto upload-card" id="no-drawings-card">
-        <div class="card-body">
-          <div class="row">
-            <div class="col text-center upload-title">
-              {{ 'drawings.takeOffWithoutDrawings' | transloco }}
-            </div>
+  </div>
+  <div class="col" *ngIf="showContinueWithoutDrawings$ | async">
+    <div class="card mx-auto upload-card" id="no-drawings-card">
+      <div class="card-body">
+        <div class="row">
+          <div class="col text-center upload-title">
+            {{ 'drawings.takeOffWithoutDrawings' | transloco }}
           </div>
-          <div class="uploader-holder">
-            <div class="dx-fileuploader-wrapper">
-              <div class="nofileuploader-wrapper text-center">
-                <div class="nofileuploader-container">
-                </div>
-                <div>
-                  <dx-button id="btnNavigateScheduledItems" class="btn btn-primary"
-                    *ngIf="(scheduleItemsFeatureFlag$ | async)" routerLink="/estimate-setup/scheduleitems">
-                    {{ 'drawings.continue' | transloco }}
-                  </dx-button>
-                  <dx-button id="btnNavigateSystems" class="btn btn-primary"
-                    *ngIf="!(scheduleItemsFeatureFlag$ | async)" routerLink="/systems">
-                    {{ 'drawings.continue' | transloco }}
-                  </dx-button>
-                </div>
+        </div>
+        <div class="uploader-holder">
+          <div class="dx-fileuploader-wrapper">
+            <div class="nofileuploader-wrapper text-center">
+              <div class="nofileuploader-container"></div>
+              <div>
+                <dx-button
+                  id="btnNavigateScheduledItems"
+                  class="btn btn-primary"
+                  *ngIf="scheduleItemsFeatureFlag$ | async"
+                  routerLink="/estimate-setup/scheduleitems"
+                >
+                  {{ 'drawings.continue' | transloco }}
+                </dx-button>
+                <dx-button
+                  id="btnNavigateSystems"
+                  class="btn btn-primary"
+                  *ngIf="!(scheduleItemsFeatureFlag$ | async)"
+                  routerLink="/systems"
+                >
+                  {{ 'drawings.continue' | transloco }}
+                </dx-button>
               </div>
             </div>
           </div>
@@ -59,13 +76,23 @@
 
 <div class="footer">
   <div class="next-button">
-    <dx-button *ngIf="(scheduleItemsFeatureFlag$ | async ); else notScheduleItemsFeatureFlag"
-      text="{{ 'drawings.scheduleItems' | transloco }}" type="default" class="btn btn-primary float-right"
-      id="select-systems-button" routerLink="/estimate-setup/scheduleitems"></dx-button>
+    <dx-button
+      *ngIf="scheduleItemsFeatureFlag$ | async; else notScheduleItemsFeatureFlag"
+      text="{{ 'drawings.scheduleItems' | transloco }}"
+      type="default"
+      class="btn btn-primary float-right"
+      id="select-systems-button"
+      routerLink="/estimate-setup/scheduleitems"
+    ></dx-button>
 
     <ng-template #notScheduleItemsFeatureFlag>
-      <dx-button text="{{ 'drawings.selectSystems' | transloco }}" type="default" class="btn btn-primary float-right"
-        id="select-systems-button" routerLink="/picklist"></dx-button>
+      <dx-button
+        text="{{ 'drawings.selectSystems' | transloco }}"
+        type="default"
+        class="btn btn-primary float-right"
+        id="select-systems-button"
+        routerLink="/picklist"
+      ></dx-button>
     </ng-template>
   </div>
 </div>
