@@ -38,7 +38,7 @@
       [allowEditing]="false" [width]="currentColumnWidths.adjHours" alignment="right">
         <div *dxTemplate="let mkc of 'adjHrs'" [attr.data-test-row]="mkc.rowIndex"
         [attr.data-test-field]="mkc.column.dataField">
-          <label>{{ systemAdjHours }} </label>
+          <label>{{ mkc.data.adjHoursDisplay | signedDecimal }} </label>
         </div>
       </dxi-column>
 
@@ -46,7 +46,7 @@
       [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
         <div *dxTemplate="let mkc of 'globalAdjHrs'" [attr.data-test-row]="mkc.rowIndex"
         [attr.data-test-field]="mkc.column.dataField">
-          <label>{{ globalAdjHours }}</label>
+          <label>{{ mkc.data.globalAdjHoursDisplay | signedDecimal }}</label>
         </div>
       </dxi-column>
 

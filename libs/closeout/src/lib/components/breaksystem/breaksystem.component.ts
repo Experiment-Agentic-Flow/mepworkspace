@@ -50,10 +50,6 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
       this.updatedBreakdownPayload = _.cloneDeep(data);
     });
 
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.systemAdjHours = this.getNumberToDisplay(data.systemBreakdowns[0].adjHoursDisplay);
-      this.globalAdjHours = this.getNumberToDisplay(data.systemBreakdowns[0].globalAdjHoursDisplay);
-     })
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
@@ -87,9 +83,4 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
     return currentLangWidths;
   }
 
-  getNumberToDisplay(value: string): string {
-    return (value[0] === '+' && value !== '+0.000')
-    ? '+' + this.translocoLocaleService. localizeNumber(value, 'decimal',  undefined, { minimumFractionDigits: 3, maximumFractionDigits: 3 })
-    : this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  }
 }

@@ -5,6 +5,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from './breakglobal.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SignedDecimalPipe } from '../../utils/signed-decimal.pipe';
 
 describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
@@ -31,7 +32,7 @@ describe('BreakglobalComponent', () => {
 
 
     TestBed.configureTestingModule({
-      declarations: [ BreakglobalComponent ],
+      declarations: [ BreakglobalComponent, SignedDecimalPipe ],
       imports: [ DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
@@ -117,51 +118,6 @@ describe('BreakglobalComponent', () => {
       expect(component.currentColumnWidths.initialHours).toEqual(2);
     })
 
-    it('should set globalAdjHours to -1.000 if globalAdjHoursDisplay is -1.000', () => {
-      const closeoutFacade = TestBed.get(CloseoutFacade);
-
-      const spy = spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of({
-        id: "-1",
-        estimateId: "-1",
-        selectedBreakdown: null,
-        globalFactors: [{globalFactor : 1.0, globalAdjHoursDisplay: "-1.000"}],
-        systemBreakdowns: [],
-        drawingBreakdowns: [],
-        unfactoredLaborHours: 0,
-        totalLaborFactor: 0,
-        totalLaborHours: 0
-      }));
-
-      fixture = TestBed.createComponent(BreakglobalComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(spy).toHaveBeenCalled();
-      expect(component.globalAdjHours).toEqual("-1.000");
-    })
-
-    it('should set globalAdjHours to +1.000 if globalAdjHoursDisplay is +1.000', () => {
-      const closeoutFacade = TestBed.get(CloseoutFacade);
-
-      const spy = spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of({
-        id: "-1",
-        estimateId: "-1",
-        selectedBreakdown: null,
-        globalFactors: [{globalFactor : 1.0, globalAdjHoursDisplay: "+1.000"}],
-        systemBreakdowns: [],
-        drawingBreakdowns: [],
-        unfactoredLaborHours: 0,
-        totalLaborFactor: 0,
-        totalLaborHours: 0
-      }));
-
-      fixture = TestBed.createComponent(BreakglobalComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(spy).toHaveBeenCalled();
-      expect(component.globalAdjHours).toEqual("+1.000");
-    })
   })
 });
 
