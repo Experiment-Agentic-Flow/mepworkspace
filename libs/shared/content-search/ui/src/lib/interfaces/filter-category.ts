@@ -1,4 +1,9 @@
 export interface FilterCategory {
-  id: string;
+  filterKey: string;
   filterHeading: string;
+  filterValue?: string;
+  hasChildren: boolean;
+
+  id?: string;
+  children?: FilterCategory[];
 }
