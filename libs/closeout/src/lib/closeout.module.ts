@@ -48,6 +48,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { SignedDecimalPipe } from './utils/signed-decimal.pipe';
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [MepAuthGuard]}
@@ -112,7 +113,8 @@ export const closeoutRoutes: Route[] = [
     BreakremoveComponent,
     BreaksystemComponent,
     BreakdrawingComponent,
-    DirectlaborComponent
+    DirectlaborComponent,
+    SignedDecimalPipe
   ]
 })
 export class CloseoutModule {

@@ -6,6 +6,7 @@ import { BreakdownPayloadModel, Breakdown } from '@hcworkspace/hcui/closeout/dat
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SignedDecimalPipe } from '../../utils/signed-decimal.pipe';
 
 describe('BreaksystemComponent', () => {
   let component: BreaksystemComponent;
@@ -47,7 +48,7 @@ describe('BreaksystemComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [ BreaksystemComponent ],
+      declarations: [ BreaksystemComponent, SignedDecimalPipe ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
@@ -158,27 +159,5 @@ describe('BreaksystemComponent', () => {
       expect(component.currentColumnWidths.globalAdjHours).toEqual(2);
     })
 
-    it('should set systemAdjHours to +1.000 if adjHoursDisplay is +1.000', () => {
-
-      const closeoutFacade = TestBed.get(CloseoutFacade);
-      const spy = spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of({
-        id: "-1",
-        estimateId: "-1",
-        selectedBreakdown: null,
-        globalFactors: [],
-        systemBreakdowns: [dummyBreakdown],
-        drawingBreakdowns: [],
-        unfactoredLaborHours: 0,
-        totalLaborFactor: 0,
-        totalLaborHours: 0
-      }));
-
-      fixture = TestBed.createComponent(BreaksystemComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(spy).toHaveBeenCalled();
-      expect(component.systemAdjHours).toEqual("+1.000");
-    })
   })
 });

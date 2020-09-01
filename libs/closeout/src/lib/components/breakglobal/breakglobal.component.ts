@@ -49,9 +49,6 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
       this.updatedBreakdownPayload = _.cloneDeep(data);;
     });
 
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.globalAdjHours = this.getNumberToDisplay(data.globalFactors[0].globalAdjHoursDisplay);
-     })
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<GlobalFactors, UpdatablePropertyNamesGlobalFactors>>) {
@@ -85,9 +82,4 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
     return currentLangWidths;
   }
 
-  getNumberToDisplay(value: string): string {
-    return (value[0] === '+' && value !== '+0.000')
-    ? '+' + this.translocoLocaleService. localizeNumber(value, 'decimal',  undefined, { minimumFractionDigits: 3, maximumFractionDigits: 3 })
-    : this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  }
 }
