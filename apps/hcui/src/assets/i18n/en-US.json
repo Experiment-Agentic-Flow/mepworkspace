@@ -39,7 +39,7 @@
     "editEstimate": "Edit Estimate",
     "estimateName": "Estimate name",
     "estimatorName": "Estimator name",
-    "dateAndTime": "Bid date & time",
+    "dateAndTime": "Estimate due date & time",
     "select": "Select",
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
@@ -671,6 +671,23 @@
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },
+  "itemList": {
+    "id": "ID",
+    "itemName": "Item Name",
+    "detailedMaterial": "Detailed Material",
+    "itemType": "Item Type",
+    "jointType": "Joint Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "multiplier": "Multiplier",
+    "netPrice": "Net Price",
+    "trimbleLabor": "Trimble\nLabor",
+    "customLabor": "Custom\nLabor",
+    "mcaaLabor": "MCAA\nLabor",
+    "takeoffList": "Takeoff List",
+    "countLength": "Count/Length"
+  },
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
@@ -735,7 +752,9 @@
     "cancel": "Cancel",
     "discardChanges": "Are you sure you want to discard the changes?",
     "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
-    "backToContacts": "Back To Contacts"
+    "backToContacts": "Back To Contacts",
+    "typeToFilter":"Type to filter",
+    "noContactsFound":"No contacts found"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",

@@ -25,3 +25,8 @@
         }
     }
 }
+
+.ng-select.ng-select-focused:not(.ng-select-opened):not(.ignore-overrides) > .ng-select-container
+{
+    box-shadow: none;
+}
