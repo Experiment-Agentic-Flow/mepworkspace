@@ -26,7 +26,7 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   constructor(private luckinsSearchService: LuckinsSearchService) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    console.dir(pagedSearchParams.filters);
+
     if (
       pagedSearchParams.filters &&
       pagedSearchParams.filters.some(f => this.filterSearchKeys.indexOf(f.filterKey) >= 0)
