@@ -1,18 +1,25 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-takeoff-search',
   templateUrl: './takeoff-search.component.html',
   styleUrls: ['./takeoff-search.component.scss']
 })
-export class TakeoffSearchComponent implements OnInit {
+export class TakeoffSearchComponent implements OnInit, OnDestroy {
+  alive = true;
+
   constructor(private contentSearchService: ContentSearchService, private stateService: StateService) {}
 
   ngOnInit() {
-    this.stateService.contentProvider$.subscribe(provider => {
+    this.stateService.contentProvider$.pipe(takeWhile(() => this.alive)).subscribe(provider => {
       this.contentSearchService.addContentProvider(provider);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 }

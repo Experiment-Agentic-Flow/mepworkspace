@@ -14,18 +14,9 @@ export class TrimbleButtonTestDoubleComponent {
   @Output() onClick = new EventEmitter<any>();
 }
 
-@Component({
-  // tslint:disable-next-line:component-selector
-  selector: 'mep-content-search',
-  template: ''
-})
-export class ContentSearchTestDoubleComponent {
-
-}
-
 @NgModule({
   imports: [CommonModule],
-  declarations: [TrimbleButtonTestDoubleComponent, ContentSearchTestDoubleComponent],
-  exports:[TrimbleButtonTestDoubleComponent, ContentSearchTestDoubleComponent]
+  declarations: [TrimbleButtonTestDoubleComponent],
+  exports: [TrimbleButtonTestDoubleComponent]
 })
 export class UiCommonTestDoublesModule {}
