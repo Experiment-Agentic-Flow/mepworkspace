@@ -1,5 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CONTENTSEARCH_FEATURE_KEY, ContentSearchState } from './content-search.reducer';
+import { find } from 'rxjs/operators';
+import { SearchFilterCategory } from '../models/search-filter-category';
 
 const getfeatureState = createFeatureSelector<ContentSearchState>(CONTENTSEARCH_FEATURE_KEY);
 
@@ -23,10 +25,10 @@ const getPageNumber = createSelector(
   (state: ContentSearchState) => state.pageNumber
 );
 
-const getTotalCount = createSelector(
+const getTotalResultsCount = createSelector(
   getfeatureState,
-  (state: ContentSearchState) => state.totalCount
-)
+  (state: ContentSearchState) => state.totalResultsCount
+);
 
 const getContentProviders = createSelector(
   getfeatureState,
@@ -41,8 +43,8 @@ const getSelectedProvider = createSelector(
 const getSelectedSearchResults = createSelector(
   getfeatureState,
   (state: ContentSearchState) => {
-    if(state.selectedSearchResultsKeys.length > 0) {
-     return state.searchResults.filter(x => state.selectedSearchResultsKeys.indexOf(x.id) >= 0);
+    if (state.selectedSearchResultsKeys.length > 0) {
+      return state.searchResults.filter(filter => state.selectedSearchResultsKeys.indexOf(filter.id) >= 0);
     }
     return [];
   }
@@ -55,6 +57,34 @@ const getFilterCategories = createSelector(
   }
 );
 
+const findFilter = (filterId: string, filters: SearchFilterCategory[]) => {
+  const stack: Array<SearchFilterCategory> = [...filters];
+  while (stack.length > 0) {
+    const filter = stack.pop();
+    if (filter.id === filterId) {
+      return filter;
+    }
+    if (filter.children) {
+      stack.push(...filter.children);
+    }
+  }
+};
+
+const getSelectedFilterCategories = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => {
+    if (state.selectedFilterKeys.length > 0) {
+      return state.selectedFilterKeys.map(key => findFilter(key, state.filterCategories));
+    }
+    return [];
+  }
+);
+
+const getIsLoadingFilters = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => state.isLoadingFilters
+);
+
 export const contentSearchQuery = {
   getSearchTerm,
   getIsSearching,
@@ -62,7 +92,9 @@ export const contentSearchQuery = {
   getContentProviders,
   getSelectedProvider,
   getSelectedSearchResults,
-  getTotalCount,
+  getTotalResultsCount,
   getPageNumber,
-  getFilterCategories
+  getFilterCategories,
+  getSelectedFilterCategories,
+  getIsLoadingFilters
 };

@@ -57,21 +57,21 @@ describe('ContentSearchFacade', () => {
     });
   });
 
-  describe('totalCount$', () => {
+  describe('totalResultsCount$', () => {
     it('should return the total count of search results', () => {
       const mockStore = TestBed.get(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === contentSearchQuery.getTotalCount) {
+        if (selector === contentSearchQuery.getTotalResultsCount) {
           return of(9);
         }
 
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade);
+      const subject = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
 
       const emits = [];
-      subject.totalCount$.subscribe(result => emits.push(result));
+      subject.totalResultsCount$.subscribe(result => emits.push(result));
 
       expect(emits[0]).toEqual(9);
     });
@@ -94,6 +94,44 @@ describe('ContentSearchFacade', () => {
       subject.pageNumber$.subscribe(result => emits.push(result));
 
       expect(emits[0]).toEqual(2);
+    });
+  });
+
+  describe('filterCategories$', () => {
+    it('should query state for filter categories', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getFilterCategories) {
+          return of(['filter-1', 'filter-2']);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.get(ContentSearchFacade);
+
+      const emits = [];
+      subject.filterCategories$.subscribe(result => emits.push(result));
+
+      expect(emits[0]).toEqual(['filter-1', 'filter-2']);
+    });
+  });
+
+  describe('selectedFilterCategories$', () => {
+    it('should query state for filter categories', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getSelectedFilterCategories) {
+          return of(['selected-filter-1', 'selected-filter-2']);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.get(ContentSearchFacade);
+
+      const emits = [];
+      subject.selectedFilterCategories$.subscribe(result => emits.push(result));
+
+      expect(emits[0]).toEqual(['selected-filter-1', 'selected-filter-2']);
     });
   });
 
@@ -135,13 +173,13 @@ describe('ContentSearchFacade', () => {
     });
   });
 
-  describe('itemsSelected', () => {
+  describe('updateSelectedSearchResults', () => {
     it('should dispatch an action to store the list of currently selected item ids', () => {
       const mockStore = TestBed.get(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
 
-      subject.searchResultsSelected(['key-1', 'key-2']);
+      subject.updateSelectedSearchResults(['key-1', 'key-2']);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.searchResultsSelected(['key-1', 'key-2']))
     });
@@ -156,6 +194,18 @@ describe('ContentSearchFacade', () => {
       subject.loadFilterCategories();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.loadFilterCategories());
+    });
+  });
+
+  describe('filterCategorySelected', () => {
+    it('should dispatch an action to store the selected filter', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+
+      subject.updateSelectedFilters(['filter-id-1']);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.updatedSelectedFilters(['filter-id-1']));
     });
   });
 });

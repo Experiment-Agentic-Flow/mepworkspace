@@ -1,18 +1,22 @@
 import * as ContentSearchActions from './content-search.actions';
-import { FilterCategory } from '../models/filter-category';
+import { SearchFilterCategory } from '../models/search-filter-category';
+import { Guid } from 'guid-typescript';
+import { ContentProvider } from '../models/content-provider';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
 export interface ContentSearchState {
-  searchTerm: string;
-  searchResults: { id: string}[];
-  contentProviders: { id: string, name: string }[];
+  contentProviders: Pick<ContentProvider, 'id' | 'name'>[];
   selectedProviderId: string;
   isSearching: boolean;
+  searchTerm: string;
+  searchResults: { id: string }[];
   selectedSearchResultsKeys: string[];
-  totalCount: number;
+  totalResultsCount: number;
   pageNumber: number;
-  filterCategories: FilterCategory[];
+  isLoadingFilters: boolean;
+  filterCategories: SearchFilterCategory[];
+  selectedFilterKeys: string[];
 }
 
 export interface ContentSearchPartialState {
@@ -20,15 +24,17 @@ export interface ContentSearchPartialState {
 }
 
 export const initialState: ContentSearchState = {
-  searchTerm: '',
-  searchResults: [] = [],
   contentProviders: [],
   selectedProviderId: '',
   isSearching: false,
+  searchTerm: '',
+  searchResults: [],
   selectedSearchResultsKeys: [],
-  totalCount: 0,
+  totalResultsCount: 0,
   pageNumber: 1,
-  filterCategories: []
+  isLoadingFilters: false,
+  filterCategories: [],
+  selectedFilterKeys: []
 };
 
 export function contentSearchReducer(
@@ -63,7 +69,7 @@ export function contentSearchReducer(
       state = {
         ...state,
         searchResults: [...action.payload],
-        isSearching: false
+        isSearching: false,
       };
       break;
     }
@@ -81,14 +87,16 @@ export function contentSearchReducer(
         searchResults: [],
         selectedSearchResultsKeys: [],
         isSearching: false,
-        totalCount: 0
+        totalResultsCount: 0,
+        selectedFilterKeys: [],
+        isLoadingFilters: false
       };
       break;
     }
     case ContentSearchActions.loadPagedSearchResults.type: {
       state = {
         ...state,
-        isSearching: true
+        isSearching: true,
       };
       break;
     }
@@ -96,9 +104,9 @@ export function contentSearchReducer(
       state = {
         ...state,
         searchResults: [...action.payload.data],
-        totalCount: action.payload.totalCount,
+        totalResultsCount: action.payload.totalCount,
         pageNumber: action.payload.pageNumber,
-        isSearching: false
+        isSearching: false,
       };
       break;
     }
@@ -113,31 +121,95 @@ export function contentSearchReducer(
     case ContentSearchActions.searchResultsSelected.type: {
       state = {
         ...state,
-        selectedSearchResultsKeys: [...action.payload],
+        selectedSearchResultsKeys: [...action.payload]
       };
       break;
     }
-
     case ContentSearchActions.loadFilterCategories.type: {
       state = {
         ...state,
-        filterCategories: []
+        filterCategories: [...state.filterCategories],
+        isLoadingFilters: true,
       };
       break;
     }
     case ContentSearchActions.loadFilterCategoriesSuccess.type: {
       state = {
         ...state,
-        filterCategories: [...action.payload]
+        filterCategories: action.payload.map(filter => ({
+          ...filter,
+          id: Guid.create().toString(),
+          hasChildren: true
+        })),
+        isLoadingFilters: false,
       };
       break;
     }
     case ContentSearchActions.loadFilterCategoriesFailed.type: {
       state = {
         ...state,
+        isLoadingFilters: false
+      };
+      break;
+    }
+    case ContentSearchActions.updatedSelectedFilters.type: {
+      state = {
+        ...state,
+        selectedFilterKeys: [...action.payload],
+        filterCategories: [...state.filterCategories]
+      };
+      break;
+    }
+    case ContentSearchActions.loadFilterSubCategoriesSuccess.type: {
+      state = {
+        ...state,
+        isLoadingFilters: false,
+      };
+      updateFilterWithsubcategories(action.payload.parentFilterId, state.filterCategories, action.payload.filters);
+      break;
+    }
+    case ContentSearchActions.loadFilterSubCategoriesFailed.type: {
+      state = {
+        ...state,
+        filterCategories: [...state.filterCategories],
+        isLoadingFilters: false,
+      };
+      break;
+    }
+    case ContentSearchActions.updateFilterLoading.type: {
+      state = {
+        ...state,
+       filterCategories: [...state.filterCategories],
+       isLoadingFilters: action.payload,
       };
       break;
     }
   }
   return state;
+}
+
+/**
+ * Find and replace a filter in the tree with a copy that includes the loaded subcategories.
+ * */
+function updateFilterWithsubcategories(
+  parentFilterId: string,
+  allFilters: SearchFilterCategory[],
+  children: SearchFilterCategory[]
+) {
+  const stack: Array<SearchFilterCategory> = [...allFilters];
+  let currentFilterLevel = allFilters;
+  while (stack.length > 0) {
+    const filter = stack.pop();
+    if (filter.id === parentFilterId) {
+      const filterIndex = currentFilterLevel.indexOf(filter);
+      const newFilter = { ...filter, children: children.map(filter => ({ ...filter, id: Guid.create().toString() })) };
+      currentFilterLevel[filterIndex] = newFilter;
+      return;
+    }
+
+    if (filter.children) {
+      currentFilterLevel = filter.children;
+      stack.push(...filter.children);
+    }
+  }
 }
