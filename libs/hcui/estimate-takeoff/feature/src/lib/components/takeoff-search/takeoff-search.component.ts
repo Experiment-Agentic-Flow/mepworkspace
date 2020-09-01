@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'hcworkspace-takeoff-search',
@@ -6,7 +8,11 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./takeoff-search.component.scss']
 })
 export class TakeoffSearchComponent implements OnInit {
-  constructor() {}
+  constructor(private contentSearchService: ContentSearchService, private stateService: StateService) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.stateService.contentProvider$.subscribe(provider => {
+      this.contentSearchService.addContentProvider(provider);
+    });
+  }
 }

@@ -1,6 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { ContentProviderFactory } from '@hcworkspace/takeoff';
-import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -8,14 +6,7 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
   styleUrls: ['./estimate-takeoff.component.scss']
 })
 export class EstimateTakeoffComponent implements OnInit {
-  constructor(
-    private contentSearchService: ContentSearchService,
-    private contentProviderFactory: ContentProviderFactory
-  ) {}
+  constructor() {}
 
-  ngOnInit() {
-    this.contentProviderFactory.getContentProvider().subscribe(provider => {
-      this.contentSearchService.addContentProvider(provider);
-    });
-  }
+  ngOnInit() {}
 }
