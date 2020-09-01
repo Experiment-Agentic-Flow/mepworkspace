@@ -3,10 +3,11 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate, duplicateEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
-import { navigateToScheduleItemsPage, navigateToSystemsPage, navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
+import { navigateToScheduleItemsPage, navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
 import { addNewScheduleItem } from "../../estimate-setup/schedule-items/utils/add-edit-delete-schedule-item.util";
 import { addSystem, assignSheduleListToSystem } from "../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../systems/pages/systems.page";
+import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 import { averageCrewRateData } from "../../closeout/labor/direct-labor/average-crew-rate/test-data/average-crew-rate-grid-data";
@@ -37,6 +38,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
     const estimateName = generateUniqueName('OriginalEstimateWithAllData');
     const duplicateEstimateName = generateUniqueName('DuplicateEstimateWithCloseoutInfo');
     const systemsPage = new SystemsPage();
+    const ticksheetPage = new TicksheetPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const closeoutPage = new CloseoutPage();
     const closeoutLaborPage = new CloseoutLaborPage();
@@ -99,7 +101,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
         done();
     })
 
-    it('Test01 ensure that Closeout Information is copied in duplicated estimate', async () => {
+    it('Test01 ensure that Closeout Informations are copied in duplicated estimate', async () => {
         await closeoutLaborPage.startOrReviewDirectLabor();
         switch (browser.params.login.region) {
             case 'UK':
@@ -220,8 +222,36 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
         }
     })
 
-    it('Test02 ensure that Closeout Information is copied in duplicated estimate', async () => {
+    it('Test02 ensure that Schedule Item are not copied in duplicated estimate', async () => {
+        switch (browser.params.login.region) {
+            case 'UK':
+                console.log("Schdeule Items is not supported for UK region");
+            break;
+            case 'US':
+                await navigateToScheduleItemsPage();
 
+            break;
+        }
+    })
+
+    it('Test03 ensure that Systems are not copied in duplicated estimate', async () => {
+        await navigateToSystemsPage();
+        switch (browser.params.login.region) {
+            case 'UK':
+
+                await navigateToTicksheetPage();
+                await ticksheetPage.clickStartTakeoffButton();
+                await ticksheetPage.clickTakeoffListSelectCell();
+                expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBeFalsy();
+            break;
+            case 'US':
+                
+                await navigateToTicksheetPage();
+                await ticksheetPage.clickStartTakeoffButton();
+                await ticksheetPage.clickTakeoffListSelectCell();
+                expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBeFalsy();
+            break;
+        }
     })
 
 })
