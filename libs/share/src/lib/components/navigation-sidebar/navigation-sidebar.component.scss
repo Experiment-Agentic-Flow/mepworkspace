@@ -13,7 +13,7 @@
   color: $col_trimble_gray;	
   font-family: $primary-font;	
   font-size: 14px;	
-  line-height: 26px;
+  line-height: 21px;
 
   & a {
     height:19px;
@@ -26,6 +26,10 @@
   color: $col_blue_dark;		
   font-weight: bold;
   cursor: pointer;
+
+  &.item-library:lang(fr) {
+    height: 62px;
+  }
 
   & a {
     text-decoration: none;
