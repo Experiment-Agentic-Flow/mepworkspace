@@ -20,15 +20,22 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 60;
   filterCategoriesSupported = true;
-
+  private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];
 
   constructor(private luckinsSearchService: LuckinsSearchService) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    if (pagedSearchParams.filters && pagedSearchParams.filters.length > 1) {
+    console.dir(pagedSearchParams.filters);
+    if (
+      pagedSearchParams.filters &&
+      pagedSearchParams.filters.some(f => this.filterSearchKeys.indexOf(f.filterKey) >= 0)
+    ) {
       return this.luckinsSearchService
-        .searchByCategoryFilters(pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue), pagedSearchParams.pageSize)
+        .searchByCategoryFilters(
+          pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue),
+          pagedSearchParams.pageSize
+        )
         .pipe(
           map(results => ({
             data: results.map(result => ({ id: result.tsiItemCode, ...result })),
@@ -118,7 +125,8 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
         );
       }
       case CategoryFilterKeys.majorRange: {
-        const manufacturerCode = parentCategories.find(x => x.filterKey === CategoryFilterKeys.manufacturer).filterValue.tSIUniqueIdentifier;
+        const manufacturerCode = parentCategories.find(x => x.filterKey === CategoryFilterKeys.manufacturer).filterValue
+          .tSIUniqueIdentifier;
         return <any>(
           this.luckinsSearchService
             .getMinorRanges(manufacturerCode, filterValue.tSIUniqueIdentifier)
@@ -149,7 +157,7 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
       filterKey: key,
       filterValue: <TSIUniqueIdentifierPair>{
         tSIUniqueIdentifierType: luckinsIdentifierType,
-        tSIUniqueIdentifier: category.code,
+        tSIUniqueIdentifier: category.code
       },
       filterHeading: category.description,
       hasChildren: hasChildren
