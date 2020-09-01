@@ -94,6 +94,14 @@ describe('Content Search Reducer', () => {
 
       expect(newState.selectedSearchResultsKeys).toEqual([]);
     });
+
+    it('should clear any selected filters', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories:[], selectedFilterKeys: ['1'] };
+      const action = ContentSearchActions.updateSearchTerm('search-term');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedSearchResultsKeys).toEqual([]);
+    });
   });
 
   describe('loadPagedSearchResults', () => {
@@ -299,14 +307,6 @@ describe('Content Search Reducer', () => {
 
       expect(newState.selectedFilterKeys).toEqual(<any>['filter-a', 'filter-b']);
     });
-
-    it('should replace the filter categories list so that the categories are re-evaluated', () => {
-      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: ['filter-a', 'filter-b'] };
-      const action = ContentSearchActions.updatedSelectedFilters(['filter-a', 'filter-b']);
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.filterCategories).not.toBe(initialState.filterCategories);
-    });
   });
 
   describe('loadFilterSubCategoriesSuccess', () => {
@@ -386,6 +386,14 @@ describe('Content Search Reducer', () => {
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
+    });
+
+    it('should clear the current search term', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], searchTerm: 'search-term' };
+      const action = ContentSearchActions.loadFilterSearch('');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.searchTerm).toEqual('');
     });
 
     it('should clear existing search results', () => {
