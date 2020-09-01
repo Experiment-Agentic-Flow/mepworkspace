@@ -344,7 +344,7 @@ describe('Content Search Reducer', () => {
   });
 
   describe('loadFilterSubCategoriesFailed', () => {
-    it('should ', () => {
+    it('should replace the filter categories list', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: [] };
       const action = ContentSearchActions.loadFilterSubCategoriesFailed();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
@@ -376,6 +376,33 @@ describe('Content Search Reducer', () => {
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isLoadingFilters).toBeFalsy();
+    });
+  });
+
+  describe('loadFilterSearch', () => {
+    it('should update the search flag as loading', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], isSearching: false };
+      const action = ContentSearchActions.loadFilterSearch('');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeTruthy();
+    });
+
+    it('should clear existing search results', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], searchResults: ['existing-result'] };
+      const action = ContentSearchActions.loadFilterSearch('');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.searchResults).toEqual([]);
+    });
+
+    it('should reset previous searches paging information', () => {
+      const initialState: ContentSearchState = <any>{ filterCategories: [], totalResultsCount: 100, pageNumber: 20 };
+      const action = ContentSearchActions.loadFilterSearch('');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.totalResultsCount).toEqual(0);
+      expect(newState.pageNumber).toEqual(1);
     });
   });
 });

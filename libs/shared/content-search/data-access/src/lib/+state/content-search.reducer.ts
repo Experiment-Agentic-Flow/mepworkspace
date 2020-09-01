@@ -184,6 +184,15 @@ export function contentSearchReducer(
       };
       break;
     }
+    case ContentSearchActions.loadFilterSearch.type: {
+      state = {
+        ...state,
+        searchResults: [],
+        totalResultsCount: 0,
+        pageNumber: 1,
+        isSearching: true
+      };
+    }
   }
   return state;
 }
