@@ -10,7 +10,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 describe('HideSystemsService', () => {
   let service: HideSystemsService;
   const licenseFacadeStub = <any>{
-    get featureHideSystems$() {
+    get featureFlagData$() {
       return EMPTY;
     }
   };
@@ -54,10 +54,10 @@ describe('HideSystemsService', () => {
       ['CA', 'Mechanical', true, false]
     )
     .it(
-      'checkHideSystems() should return the result based on provided region, industry and featureHideSystems flag',
+      'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
       (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
         const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        spyOnProperty(licenseFacade, 'featureHideSystems$').and.returnValue(of(hideSystems));
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_Hide_Systems: hideSystems }));
 
         const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
         spyOnProperty(estimatesFacade, 'selectedEstimateRegion$').and.returnValue(of(region));
