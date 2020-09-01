@@ -250,7 +250,7 @@ describe('TakeoffTicksheetComponent', () => {
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
       isCHLicense$: of(false),
-      hasUploadedDrawings: of(false)
+      showCountLengthColumn: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -2990,9 +2990,9 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 
-  it('should show drawOption column when hasUploadedDrawings is true', () => {
+  it('should show drawOption column when showCountLengthColumn is true', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.hasUploadedDrawings$ = of(true);
+    stateServiceStub.showCountLengthColumn$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -3004,9 +3004,9 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 
-  it('should hide drawOption column when hasUploadedDrawings is false', () => {
+  it('should hide drawOption column when showCountLengthColumn is false', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.hasUploadedDrawings$ = of(false);
+    stateServiceStub.showCountLengthColumn$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
