@@ -30,7 +30,7 @@ describe('Spec11 -Continue without drawings tests', () => {
     });
 
     it('Test02 ensure that link text is correct', async () => {
-        expect(await drawingsPage.getContinueWithoutDrawingsLinkText()).toEqual('Continue without drawings');
+        expect(await drawingsPage.getContinueWithoutDrawingsLinkText()).toEqual('Continue');
     });
 
     it('Test03 ensure that when "continue without drawings" link is clicked, it displays Systems page', async () => {
