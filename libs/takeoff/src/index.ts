@@ -10,5 +10,3 @@ export * from './lib/+state/takeoff.facade';
 export * from './lib/services/takeoff.service';
 export * from './lib/services/instructions.service';
 export * from './lib/services/takeoff-resolver.service';
-
-export * from './lib/components/content-search-dialog/content-provider.factory';
