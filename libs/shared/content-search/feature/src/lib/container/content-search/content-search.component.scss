@@ -21,6 +21,7 @@
   display: flex;
   flex-direction: row;
   height: calc(100% - 55px);
+  max-width: 100%;
 
   #search-filter-panel {
     width: 240px;
@@ -29,8 +30,7 @@
     z-index: 999 // Keep panel ontop so border will always be visible.
   }
   #search-results-panel {
-    flex: 1;
-    overflow: auto;
+    width: calc(100% - 240px);
     max-height: 100%;
   }
 }
