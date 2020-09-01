@@ -109,6 +109,7 @@ describe('LuckinsSearchProvider', () => {
     describe('Search With Filters', () => {
       it('should ONLY perform a category filter search when the last selected filter was minor range', () => {
         const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.lookupItems = () => EMPTY;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
           .and.returnValue(EMPTY);
