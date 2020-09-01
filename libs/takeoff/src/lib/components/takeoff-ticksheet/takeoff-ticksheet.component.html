@@ -162,7 +162,7 @@
                 </dxi-column>
                 <dxi-column dataField="version" [visible]="false"></dxi-column>
                 <dxi-column
-                *ngIf="hasUploadedDrawings$ | async"
+                *ngIf="showCountLengthColumn$ | async"
                 dataField="drawOption"
                 [caption]="t('grid.draw')"
                 cellTemplate="drawTemplate"
@@ -185,7 +185,7 @@
                   cellTemplate="systemsTemplate"
                   [minWidth]="!enableOST ? '235' : ''"
                   [allowEditing]="false"
-                  [width]="enableOST ? (isUKLicense || (hasUploadedDrawings$ | async) ? '90' : '140') : null"
+                  [width]="enableOST ? (isUKLicense || (showCountLengthColumn$ | async) ? '90' : '140') : null"
                 >
                   <div
                     style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
@@ -227,7 +227,7 @@
                             editCellTemplate="barEditTemplate"
                             [cssClass]="'editable-cell'"
                             [minWidth]="!enableOST ? '100' : ''"
-                            [width]="enableOST ? (isUKLicense && (hasUploadedDrawings$ | async)) ? '45' : '90' : null"
+                            [width]="enableOST ? (isUKLicense && (showCountLengthColumn$ | async)) ? '45' : '90' : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div *dxTemplate="let pkp of 'barTemplate'" style="margin-right: 8px; overflow: hidden;">
