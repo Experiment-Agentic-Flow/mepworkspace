@@ -1,17 +1,19 @@
 import { protractor } from "protractor";
 import { AddTakeoffPage } from "../../pages/add-takeoff.page";
 import { ContentSearchPage } from "../pages/content-search.page";
+import { browserWaitUntilInvisibilityOf } from "../../../common/utils/browser-wait-helper.util";
 
 export async function searchText(text: string, usingEnterKey: boolean = true): Promise<void> {
     const contentSearchPage = new ContentSearchPage();
 
     await contentSearchPage.enterSearchText(text);
-      if(usingEnterKey === false){
+    if (usingEnterKey === false) {
         await contentSearchPage.clickOnSearchButton();
     }
-    else{
-        await contentSearchPage.searchInputBox.sendKeys(protractor.Key.ENTER)
+    else {
+        await contentSearchPage.searchInputBox.sendKeys(protractor.Key.ENTER);
     }
+    await browserWaitUntilInvisibilityOf(contentSearchPage.busyIndicator, 50000);
 }
 
 export async function openContentSearchPopUp(): Promise<void> {
@@ -19,10 +21,10 @@ export async function openContentSearchPopUp(): Promise<void> {
 
     const startTakeoffButtonDisplayed = await addTakeoffPage.isStartTakeoffButtonDisplayed();
 
-    if(startTakeoffButtonDisplayed === true){
+    if (startTakeoffButtonDisplayed === true) {
         await addTakeoffPage.clickStartTakeoffButton();
     }
-    
+
     await addTakeoffPage.clickItemSelectCell();
     await addTakeoffPage.clickSearchAndCreateItemLink();
 }

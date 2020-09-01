@@ -33,7 +33,7 @@ export class ContentSearchPage {
   }
 
   searchAndCreateNewItemPopUp = browser.element(by.cssContainingText("div.popup-center-title","Let's see if this item already exists"));
-  busyindicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
+  busyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
   searchInputBox = browser.element(by.id('contentSearchInput'));
   clearButton = browser.element(by.id('btnClear'));
   searchButton = browser.element(by.id('btnSearch'));
@@ -57,7 +57,7 @@ export class ContentSearchPage {
   async clickTakeoffItemButton(): Promise<void> {
     await this.takeoffItemButton.click();
     await browserWaitUntilInvisibilityOf(this.searchAndCreateNewItemPopUp, 1500);
-    await browserWaitUntilInvisibilityOf(this.busyindicator, 12000);
+    await browserWaitUntilInvisibilityOf(this.busyIndicator, 12000);
   }
 
   async clickCreateNewItemButton(): Promise<void> {
