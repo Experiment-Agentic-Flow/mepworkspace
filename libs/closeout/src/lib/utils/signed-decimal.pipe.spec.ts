@@ -4,6 +4,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SignedDecimalPipe } from './signed-decimal.pipe';
 
 describe('SignedDecimalPipe', () => {
+  let pipe: any;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
@@ -12,20 +14,40 @@ describe('SignedDecimalPipe', () => {
         SignedDecimalPipe
       ]
     });
+    pipe = TestBed.get(SignedDecimalPipe);
   });
 
   it('create an instance', () => {
-    const pipe = TestBed.get(SignedDecimalPipe);
     expect(pipe).toBeTruthy();
   });
 
-  it("should add '+' for positive values", () => {
-    const pipe = TestBed.get(SignedDecimalPipe);
-    expect(pipe.transform('+5.000')).toEqual('+5.000');
+  it("should add '+' for positive values if language is en-US", () => {
+    pipe.translocoLocaleService.setLocale('en-US');
+    expect(pipe.transform('+5000.5')).toEqual('+5,000.500');
   });
 
-  it('should not change value if value is negative', () => {
-    const pipe = TestBed.get(SignedDecimalPipe);
-    expect(pipe.transform('-5.000')).toEqual('-5.000');
+  it('should not change value if value is negative and language is en-US', () => {
+    pipe.translocoLocaleService.setLocale('en-US');
+    expect(pipe.transform('-5000.5')).toEqual('-5,000.500');
+  });
+
+  it("should add '+' for positive values if language is en-GB", () => {
+    pipe.translocoLocaleService.setLocale('en-GB');
+    expect(pipe.transform('+5000.5')).toEqual('+5,000.500');
+  });
+
+  it('should not change value if value is negative and language is en-GB', () => {
+    pipe.translocoLocaleService.setLocale('en-GB');
+    expect(pipe.transform('-5000.5')).toEqual('-5,000.500');
+  });
+
+  it("should add '+' for positive values if language is de-CH", () => {
+    pipe.translocoLocaleService.setLocale('de-CH');
+    expect(pipe.transform('+5000.5')).toEqual('+5’000.500');
+  });
+
+  it('should not change value if value is negative and language is de-CH', () => {
+    pipe.translocoLocaleService.setLocale('de-CH');
+    expect(pipe.transform('-5000.5')).toEqual('-5’000.500');
   });
 });
