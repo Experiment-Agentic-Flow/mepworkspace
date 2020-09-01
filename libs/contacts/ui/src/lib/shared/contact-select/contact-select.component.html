@@ -2,7 +2,6 @@
   <ng-select
     class="contact-select"
     [items]="contacts$ | async"
-    [(ngModel)]="currentContacts"
     [multiple]="true"
     [searchFn]="searchContactFn"
     [hideSelected]="true"
