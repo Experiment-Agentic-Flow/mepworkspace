@@ -73,11 +73,6 @@
 
 .drawing-large {
   text-align: center;
-  width: 1000px;
-  margin: auto;
-}
-
-.drawing-small {
-  text-align: center;
+  max-width: 1000px;
   margin: auto;
 }
