@@ -65,12 +65,10 @@ describe('JsMessageService', () => {
     const testController = new TestController();
     service.registerController(testController);
     // Handle the request from dot net
-    spyOn(console, 'error');
     // Test if that an error had occured
     const exception: JsonException = {data: undefined, code: -32601, message:  'Method: \'Dummy\' doesn\'t exist in Angular!'};
 
     expect( () => service.handleRequest(request)).toThrow(new EvalError(JSON.stringify(exception)));
-    expect(console.error).toHaveBeenCalledWith(exception);
   });
 
   it('handleRequest controller method parameters number don\'t match method parameters number', () => {
@@ -79,7 +77,6 @@ describe('JsMessageService', () => {
     const testController = new TestController();
     service.registerController(testController);
     // Handle the request from dot net
-    spyOn(console, 'error');
     // Test if that an error had occured
     const exception: JsonException = {
       data: undefined,
@@ -88,6 +85,5 @@ describe('JsMessageService', () => {
       };
 
     expect( () => service.handleRequest(request)).toThrow(new EvalError(JSON.stringify(exception)));
-    expect(console.error).toHaveBeenCalledWith(exception);
   });
 });
