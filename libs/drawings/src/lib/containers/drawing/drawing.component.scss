@@ -1,73 +1,83 @@
-#select-drawings-row {
-    max-width: 1200px; 
-    margin: auto;
-    padding-top: 15px;
-}
-
 .card-body {
-    background: transparent;    
+  background: transparent;
 }
 
 .upload-card {
-  border: none;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
 }
 
 .upload-title {
-    font-size: 20px;
-    font-weight: 600;
+  font-size: 20px;
+  font-weight: 600;
 }
 
 .uploader-holder {
-    margin: -7px;
-    padding: 20px 0 24px 0;
+  margin: -7px;
+  padding: 20px 0 24px 0;
 }
 
-.row.search-list-holder{
-    padding: 0px;
-    margin: 0 -24px;
-    box-shadow: 0 -1px 0 0 #E2E2E7;
+.row.search-list-holder {
+  padding: 0px;
+  margin: 0 -24px;
+  box-shadow: 0 -1px 0 0 #e2e2e7;
 }
 
 .row.search-list-holder .col {
-    padding: 0px;
+  padding: 0px;
 }
 
 .row.no-drawings .col {
-    padding-bottom: 24px;
+  padding-bottom: 24px;
 }
 
 .row.no-drawings .col #systems-link {
-  color: #197CB6;
+  color: #197cb6;
   font-weight: bold;
 }
 
-.card.upload-card .card-body{
-    padding: 24px;
-    padding-bottom: 0;
+.card.upload-card .card-body {
+  padding: 24px;
+  padding-bottom: 0;
 }
 
 #no-drawings-systems-link {
-    color: #005F9E;
-    margin-top: 16px;
+  color: #005f9e;
+  margin-top: 16px;
 }
 
 .continueLink {
-    height: 0px;
+  height: 0px;
 }
 
 .nofileuploader-wrapper {
-    padding: 20px;
-    margin: 1px;
-    flex-direction: column;
+  padding: 20px;
+  margin: 1px;
+  flex-direction: column;
 
-    .nofileuploader-container {
-        order: 0;
-        text-align: center;
-        height: 200px;
-        background-image: url("/assets/images/takeoff_without_drawing.svg");
-        background-repeat: no-repeat;
-        background-position: 50% 10%;
-        background-size: auto 75%;
-        margin-bottom: 5px;
-    }
+  .nofileuploader-container {
+    order: 0;
+    text-align: center;
+    height: 200px;
+    background-image: url('/assets/images/takeoff_without_drawing.svg');
+    background-repeat: no-repeat;
+    background-position: 50% 10%;
+    background-size: auto 75%;
+    margin-bottom: 5px;
   }
+}
+
+#no-drawings-card {
+  height: 100%;
+}
+
+
+.drawing-large {
+  text-align: center;
+  width: 1000px;
+  margin: auto;
+}
+
+.drawing-small {
+  text-align: center;
+  margin: auto;
+}

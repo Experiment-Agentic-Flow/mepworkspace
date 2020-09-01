@@ -1,15 +1,14 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, delay, tap } from 'rxjs/operators';
+import { map, tap, take } from 'rxjs/operators';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent, FileUploadInvalidEvent } from '../../components/file-upload/file-upload.component';
 import { Drawing } from '../../models/drawing-model';
 import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
-import { UploadDrawingsPage } from 'common_e2e_files/pages/drawings/upload-drawings.page';
 
 @Component({
   selector: 'mep-drawing',
@@ -18,34 +17,36 @@ import { UploadDrawingsPage } from 'common_e2e_files/pages/drawings/upload-drawi
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
-
-  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
-
+  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade,
+    private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
   }
+
+  get headers$(): Observable<{ Authorization: string }> {
+    return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
+  }
+  get drawings$(): Observable<Drawing[]> {
+    return this._drawings$;
+  }
+
+  get showSelectSystems$(): Observable<boolean> {
+    return this.drawingsFacade.allDrawings$.pipe(
+      map(drawings => drawings.filter(x => x.isDigitalDrawing).length > 0)
+    );
+  }
+
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   loadDrawingsBusy$: Observable<boolean>;
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
 
-  get headers$(): Observable<{ Authorization: string }> {
-    return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
-  }
-
   private _drawings$: Observable<Drawing[]>;
-  get drawings$(): Observable<Drawing[]> {
-    return this._drawings$;
-  }
 
   public uploadingDrawings$ = new BehaviorSubject<number>(0);
 
   public showContinueWithoutDrawings$: Observable<boolean>;
 
-  get showSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => drawings.filter(x => x.isDigitalDrawing).length > 0), tap((val) => "can select systems is: " + val));
-  }
-
-  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
+  hasUploadedFile = false;
 
   fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
@@ -75,8 +76,6 @@ export class DrawingComponent implements OnInit {
   onDeleteDrawing() {
     this.hasUploadedFile = false;
   }
-
-  hasUploadedFile: boolean = false;
 
   ngOnInit() {
     this.scheduleItemsFeatureFlag$ = this.licenseFacade.featureScheduleItems$;
