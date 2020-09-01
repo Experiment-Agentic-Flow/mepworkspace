@@ -1,3 +1,4 @@
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -12,15 +13,13 @@ export class HideSystemsService {
 
   checkHideSystems(): Observable<boolean> {
     return combineLatest([
-      this.licenseFacade.featureHideSystems$,
+      this.licenseFacade.featureFlagData$,
       this.estimatesFacade.selectedEstimateRegion$,
       this.estimatesFacade.selectedEstimateIndustry$
     ]).pipe(
-      map(([hideSystems, region, industry]) => {
-        if (hideSystems) {
+      map(([featureData, region, industry]) => {
+        if (featureData.TruEst_Hide_Systems) {
           if (region === 'UK' || region === 'CH') {
-            //tap the estimateID and change estimates !!!
-            //
             return true;
           } else if ((region === 'CA' || region === 'US') && industry === 'Electrical') {
             return true;
