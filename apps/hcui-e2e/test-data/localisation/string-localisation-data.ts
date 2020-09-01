@@ -207,87 +207,87 @@ export const stringLocalisationData = {
   },
   fr_CH: {
     "estimates": {
-      "dateAndTime": "Date & heure des appels d'offres"
+      "dateAndTime": "Date limite pour la remise des offres"
     },
     "menu": {
-      "closeout": "Clôture"
+      "closeout": "Finalisation"
     },
     "systems": {
-      "description": "Attribuez des matériaux à utiliser dans les systèmes, et les lancements seront codés par couleur en fonction du système de matériel sélectionné"
+      "description": "Attribuez des matériaux à utiliser dans les systèmes, et les saisies seront définies par couleur en fonction du système de matériel sélectionné"
     },
     "ticksheet": {
       "title": {
-        "projectDrawings": "Dessins du projet"
+        "projectDrawings": "Dessins de l'offre"
       },
       "grid": {
-        "labor": "Travail (Hrs)",
-        "totalLabor": "Travail total (Hrs)",
+        "labor": "Main d'oeuvre (hrs)",
+        "totalLabor": "Total de la main d'oeuvre (hrs)",
       },
       "footer": {
-        "takeoffLabor": "Lancement des heures de travail"
+        "takeoffLabor": "Heures de la main d'oeuvre"
       }
     },
     "takeoff": {
-      "takeoffLabor": "Lancement des heures de travail"
+      "takeoffLabor": "Heures de la main d'oeuvre"
     },
     "summary": {
       "grid": {
         "labour": "Main d'œuvre",
-        "totalLabor": "Total\nMain d'œuvre (heures)",
+        "totalLabor": "Total\nMain d'œuvre (hrs)",
       },
       "footer": {
-        "summaryLabor": "Résumé Main d'œuvre",
-        "nextCloseoutButton": "Suivant : Clôture"
+        "summaryLabor": "Total main d'œuvre",
+        "nextCloseoutButton": "Suivant : Finalisation"
       }
     },
     "closeout": {
       "header": {
         "laborTab": "Main d'œuvre",
         "rentalEquipment": "Matériel de location",
-        "generalExpenses": "Dépenses générales"
+        "generalExpenses": "Frais généraux"
       },
       "laborTab": {
         "directLabor": "Main d'œuvre directe",
         "indirectLabor": "Main d'œuvre indirecte",
-        "totalLaborCost": "Coût total du travail"
+        "totalLaborCost": "Coût total de la main d'œuvre"
       },
       "footer": {
-        "totalLaborHours": "Heures totales de travail",
-        "projectTotal": "Projet global"
+        "totalLaborHours": "Heures totales de la main d'œuvre",
+        "projectTotal": "Total de l'offre"
       }
     },
     "directLabor": {
       "directLaborTitle": "Main d'œuvre directe",
-      "averageCrewRateText": "Utilisez ce tableau pour indiquer votre taux moyen d'équipe par homme et par heure, plus la charge supplémentaire et la marge le cas échéant",
-      "calculatedCrewRateText": "Utilisez ce tableau pour définir le nombre de chaque contremaître, compagnon et apprenti qui fera partie de votre équipe. Ensuite, indiquez leur coût plus la charge et la marge le cas échéant. TruEst calculera votre taux moyen par homme et par heure basé sur cette composition d'équipe",
+      "averageCrewRateText": "Utilisez ce tableau pour insérer votre coût moyen horaire par employé.",
+      "calculatedCrewRateText": "Utilisez ce tableau pour définir le nombre de chefs d'équipe, d'employés et d'apprentis qui feront partie de votre équipe. Trimble Metrics calcule votre coût moyen horaire par employé sur la base de cette composition de l'équipe.",
       "totalLaborCost": "Coût total de la main d'œuvre",
       "laborButton": "Main d'œuvre",
     },
     "breakDownFactoring": {
-      "addBreakdownDescription": "Configurez un facteur pour le travail total. Ou ajoutez une répartition pour ajuster les facteurs à un niveau détaillé",
-      "unfactoredLaborHours": "Heures de travail non facturées",
-      "totalLaborHours": "Total d'heures de travail",
-      "totalLaborFactor": "Facteur de travail total",
+      "addBreakdownDescription": "Ajouter un facteur pour l'ensemble de la main d'oeuvre. Ou ajoutez une répartition pour ajuster les facteurs par groupe spécifique.",
+      "unfactoredLaborHours": "Heures non calculés",
+      "totalLaborHours": "Total des heures de main d'œuvre",
+      "totalLaborFactor": "Facteur de main d'oeuvre total",
       "laborButton": "Main d'œuvre",
     },
     "inDirectLabor": {
-      "addIndirectLaborButtonText": "Ajouter la main d'œuvre indirecte",
-      "newIndirectLaborDescription": "[Ajouter la main d'œuvre indirecte]",
-      "totalIndirectLaborHours": "Total des heures de travail indirect",
-      "totalIndirectLaborCost": "Coût total du travail indirect",
+      "addIndirectLaborButtonText": "Ajouter de la main d'œuvre indirecte",
+      "newIndirectLaborDescription": "[Ajouter de la main d'œuvre indirecte]",
+      "totalIndirectLaborHours": "Total des heures de main d'œuvre indirecte",
+      "totalIndirectLaborCost": "Coût total de main d'œuvre indirecte",
       "laborButton": "Main d'œuvre",
     },
     "rentalEquipments": {
-      "addRentalEquipmentButtonText": "Ajouter le matériel de location",
-      "newRentalEquipmentDescription": "[Ajouter le matériel de location]",
-      "deleteRentalEquipmentText": "Supprimer l'équipement",
-      "rentalEquipmentInitialCost": "Coût initial de l'équipement",
-      "totalRentalEquipmentCost": "Coût total de l'équipement",
-      "overheadButton": "Dépenses générales"
+      "addRentalEquipmentButtonText": "Ajouter du matériel de location",
+      "newRentalEquipmentDescription": "[Ajouter du matériel de location]",
+      "deleteRentalEquipmentText": "Supprimer le matériel de location",
+      "rentalEquipmentInitialCost": "Coût initial du matériel de location",
+      "totalRentalEquipmentCost": "Coût total du matériel de location",
+      "overheadButton": "Frais généraux"
     },
     "generalExpenses": {
-      "addGeneralExpenseButtonText": "Ajouter les dépenses générales",
-      "newGeneralExpenseDescription": "[Ajouter les dépenses générales]",
+      "addGeneralExpenseButtonText": "Ajouter les frais généraux",
+      "newGeneralExpenseDescription": "[Ajouter les frais généraux]",
       "deleteGeneralExpenseText": "Supprimer les frais généraux",
       "generalExpenseInitialCost": "Coût initital des frais généraux",
       "totalGeneralExpenseCost": "Coût total des frais généraux",
@@ -296,8 +296,8 @@ export const stringLocalisationData = {
       "laborText": "Main d'œuvre",
       "directLaborText": "Main d'œuvre directe (Voir)",
       "indirectLaborText": "Main d'œuvre indirecte (Voir)",
-      "rentalEquipmentText": "Location\nÉquipement (Voir)",
-      "generalExpensesText": "Général\nFrais (Voir)"
+      "rentalEquipmentText": "Matériel\nde location (Voir)",
+      "generalExpensesText": "Frais\ngénéraux (Voir)"
     },
     "region": {
       "description": "This setting ensures that items specific to your region are available for your estimates."
@@ -323,8 +323,8 @@ export const stringLocalisationData = {
         "projectDrawings": "Projektzeichnungen"
       },
       "grid": {
-        "labor": "Arbeit (Hrs)",
-        "totalLabor": "Gesamtarbeit (Hrs)",
+        "labor": "Arbeit (Std)",
+        "totalLabor": "Gesamtarbeit (Std)",
       },
       "footer": {
         "takeoffLabor": "Arbeitszeiten"
