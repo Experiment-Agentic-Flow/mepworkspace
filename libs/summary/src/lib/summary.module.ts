@@ -30,6 +30,8 @@ import { PriceUpdateInformationBoxComponent } from './components/priced-items/pr
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
+import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 
 export const summaryRoutes: Route[] =
   [
@@ -68,7 +70,8 @@ export const summaryRoutes: Route[] =
   ],
   declarations: [
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
-    MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent
+    MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent,
+    SendQuoteComponent, UniqueQuoteNameValidatorDirective
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent
