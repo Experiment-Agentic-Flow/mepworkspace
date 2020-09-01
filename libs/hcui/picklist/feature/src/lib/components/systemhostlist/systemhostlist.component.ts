@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import {
   ContextSetting,
   SystemSetupViewModel,
@@ -71,7 +71,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   onCancelChanged(synchronizeTrackPicklists: (boolean) => void, i: number) {
     this.picklistService
       .getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId, this.estimateIndustry)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(data => {
         const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
 

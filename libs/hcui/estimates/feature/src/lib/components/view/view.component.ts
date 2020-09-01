@@ -57,7 +57,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') }
   ];
 
-  isUKLicense = false;
+  isEUContent = false;
   isPopupTransferVisible = false;
   wonStatus: estimateStatus = 'Won';
 
@@ -84,7 +84,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
 
-    this.stateService.isUkLicense$.pipe(take(1)).subscribe(result => (this.isUKLicense = result));
+    this.stateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
 
     this.estimatesFacade.allEstimates$
     .pipe(
@@ -120,7 +120,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateList);
 
     this.allEstimatesCards.forEach(item => {
-      if (item.status === this.wonStatus && this.isUKLicense) {
+      if (item.status === this.wonStatus && this.isEUContent) {
         item.isEstimateTransferred = true;
       }
     });
@@ -232,8 +232,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   onStatusChanged(statusKey, estimateId: string) {
     this.editedEstimateId = estimateId;
     const estimate = this.allEstimatesCopy.find(item => item.id === estimateId);
-    //if status is Won and is UK license, show transfer popup
-    if (statusKey === this.wonStatus && this.isUKLicense) {
+    //if status is Won and is EU content, show transfer popup
+    if (statusKey === this.wonStatus && this.isEUContent) {
       this.estimatesFacade.loadEstimateFinalPricing(estimateId);
       this.isPopupTransferVisible = true;
     }
