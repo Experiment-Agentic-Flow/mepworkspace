@@ -469,7 +469,9 @@
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
       "hrs": "Hrs",
-      "draw": "Draw"
+      "draw": "Draw",
+      "count":"Count",
+      "length":"Length"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor Hours",

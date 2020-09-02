@@ -22,7 +22,7 @@
   <div [hidden]="!showNewTakeoffForm">
     <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
-        <div #drawTakeoffSection id="drawTakeoffSection" *ngIf="(hasPhysicalDrawings$ | async)" class="grid-takeoff-draw-header grid-takeoff">{{ t('grid.draw') }}</div>
+        <div #drawTakeoffSection id="drawTakeoffSection" *ngIf="(hasPhysicalDrawings$ | async)" class="grid-takeoff-draw-header grid-takeoff grid-takeoff-draw">{{ t('grid.draw') }}</div>
         <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) || (hasPhysicalDrawings$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
         <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr">{{ t('catalogueNumber') }}</div>
         <div
@@ -38,8 +38,19 @@
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
-        <div id="gridTakeOffDrawContainer" *ngIf="(hasPhysicalDrawings$ | async)" class="grid-takeoff grid-takeoff-draw-input nopad">
-           <ng-select></ng-select>
+        <div id="gridTakeOffDrawContainer" *ngIf="(hasPhysicalDrawings$ | async)" class="grid-takeoff grid-takeoff-draw-input nopad grid-takeoff-draw">
+          <ng-select
+          *ngIf="newTakeoff.draws"
+          [clearable]="false"
+          [searchable]="false"
+          name="addNewTakeoffDrawSelect"
+          id="addNewTakeoffDrawSelect"
+          [(ngModel)]="newTakeoff.selectedDraw">
+          <ng-option [value]="draw" *ngFor="let draw of newTakeoff.draws">
+            <i class="{{draw.iconClass}}"></i>  <span class="ng-option-text"> {{draw.text}} </span>
+          </ng-option>
+        </ng-select>
+
         </div>
         <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (hasPhysicalDrawings$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
           <dx-select-box

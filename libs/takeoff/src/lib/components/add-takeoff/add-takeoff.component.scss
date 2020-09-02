@@ -1,5 +1,6 @@
 @import '../../../../../../trimbleStyles/font.scss';
 @import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../trimbleStyles/inputs.scss';
 
 :host ::ng-deep .dx-overlay-content {
   min-width: 300px !important;
@@ -142,7 +143,8 @@
   border: 2px solid #ffd200 !important;
 }
 
-:host ::ng-deep .show-tooltip.ng-select-focused > .ng-select-container, :host ::ng-deep .show-tooltip.ng-select > .ng-select-container {
+:host ::ng-deep .show-tooltip.ng-select-focused > .ng-select-container,
+:host ::ng-deep .show-tooltip.ng-select > .ng-select-container {
   border: 2px solid $col_red_light !important;
   background-color: #fff !important;
 }
@@ -302,14 +304,16 @@
     }
   }
 
-
   & .grid-takeoff-item {
-    width: 150px;
+    width: 120px;
 
     & .ng-value-container {
       padding-left: 8px !important;
     }
   }
+  // & .grid-takeoff-draw {
+  //   width: 140px!important;
+  // }
 
   & .grid-takeoff-item-with-draw {
     width: 140px;
@@ -425,7 +429,8 @@
   min-width: auto !important;
   width: auto !important;
 
-  & .dx-popover-arrow, & .dx-popover-arrow:after {
+  & .dx-popover-arrow,
+  & .dx-popover-arrow:after {
     height: 4px;
     width: 8px;
   }
@@ -439,4 +444,53 @@
 .grid-takeoff-draw-header,
 .grid-takeoff-draw-input {
   width: 45px;
+}
+
+#addNewTakeoffDrawSelect {
+  width: 47px;
+
+  ::ng-deep .ng-select-container {
+    width: 51px;
+    color: $col_blue !important;
+    .ng-input {
+      color: $col_blue !important;
+      input {
+        color: $col_blue !important;
+      }
+    }
+
+    .ng-arrow-wrapper{
+      visibility: visible;
+    }
+  }
+  .ticons {
+    &:before {
+      vertical-align: middle;
+    }
+    font-size: 14px;
+  }
+  span {
+    vertical-align: middle;
+  }
+
+  ::ng-deep .ng-dropdown-panel.ng-select-bottom {
+    width: 150px;
+  }
+  ::ng-deep .ng-option-selected{
+    color: $col_blue !important;
+    ::ng-deep .ng-option-label{
+      color: $col_blue !important;
+      font-weight: bold!important;
+    }
+    ::ng-deep  .ng-option-text{
+      font-weight: bold!important;
+
+    }
+  }
+
+  ::ng-deep .ng-option-label {
+    .ng-option-text {
+      margin-left: 5px;
+    }
+  }
 }

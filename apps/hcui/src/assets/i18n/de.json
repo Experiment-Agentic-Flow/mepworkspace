@@ -469,7 +469,9 @@
       "sizeRequired": "Bitte geben Sie eine Größe ein",
       "pricePer": "Preis pro",
       "hrs": "Std",
-      "draw": "Zeichnen"
+      "draw": "Zeichnen",
+      "count":"Anzahl",
+      "length":"Länge"
     },
     "footer": {
       "takeoffLabor": "Arbeitszeiten",
