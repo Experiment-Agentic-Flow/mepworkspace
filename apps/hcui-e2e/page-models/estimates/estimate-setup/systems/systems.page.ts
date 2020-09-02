@@ -8,7 +8,7 @@ export class SystemsPage {
     this.EventHandler = new EventHandler();
   }
 
-  EventHandler: EventHandler;
+  EventHandler: EventHandler; 
 
   AddNewSystemButton = element(by.id('btnAddSystem'));
   AllItemListsDropdownEditorIcons = element.all(by.css('.dx-dropdowneditor-icon'));
