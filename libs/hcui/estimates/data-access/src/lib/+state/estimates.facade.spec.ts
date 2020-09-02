@@ -10,21 +10,30 @@ import { StoreModule, Store } from '@ngrx/store';
 import { NxModule } from '@nrwl/angular';
 
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
-
 import {
-  EstimatesState,
-  initialStateEst,
-  estimatesReducer
-} from './estimates.reducer';
+  EstimatesLoaded,
+  LoadEstimate,
+  SelectPhysicalDrawing,
+  TransferWonEstimate,
+  ReloadEstimate,
+  EditEstimateStatus,
+  LoadEstimateFinalPricing,
+  FetchThumbNails,
+  CreateEstimate,
+  EditEstimate,
+  EstimateSelected,
+  EstimateDelete,
+  DuplicateEstimate
+} from './estimates.actions';
+
+import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
+import { MeasurementSystem, Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/persist';
 import { Region, Industry } from '@hcworkspace/data-models/estimate-models';
-
 
 interface TestSchema {
   estimates: EstimatesState;
@@ -36,25 +45,30 @@ describe('EstimatesFacade', () => {
   let createEstimates;
 
   beforeEach(() => {
-
-      createEstimates = (id: string, //uniqueid
+    createEstimates = (
+      id: string, //uniqueid
       name: string,
       isDeleted: boolean,
       measurementSystem: MeasurementSystem,
       projectId: string,
       estimateid: string,
       estimatorName: string,
-      dueDate: Date): Estimate => ({
+      dueDate: Date
+    ): Estimate => ({
       id,
-      name: name || `name-${id}`, isDeleted: isDeleted,measurementSystem: measurementSystem,
-      projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
+      name: name || `name-${id}`,
+      isDeleted: isDeleted,
+      measurementSystem: measurementSystem,
+      projectId: projectId,
+      estimateid: estimateid,
+      estimatorName: estimatorName,
       dueDate: dueDate,
       createdDate: new Date(),
       laborUnits: LaborUnits.TrimbleLabor,
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
-          currency: null,
+      currency: null,
       mcaaLaborChosen: false,
       region: 'US',
       industry: 'Mechanical',
@@ -65,47 +79,45 @@ describe('EstimatesFacade', () => {
   });
 
   describe('used in NgModule', () => {
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() {
+        return;
+      },
       loadUserLogs() {},
       saveLog(op, msg) {}
-    }
+    };
 
     const stateServiceStub: StateService = <any>{
       getFinalPricing: () => {},
       createLuckinsCustomer: () => {},
       createContractManagementDb: () => {}
-    }
+    };
 
     beforeEach(() => {
       @NgModule({
-        imports: [HttpClientTestingModule,
+        imports: [
+          HttpClientTestingModule,
           StoreModule.forFeature('estimates', estimatesReducer, {
-            initialState:
-              initialStateEst
+            initialState: initialStateEst
           })
         ],
-        providers: [EstimatesFacade, Store, RestEstimateService,
+        providers: [
+          EstimatesFacade,
+          Store,
+          RestEstimateService,
           { provide: LogsFacade, useFactory: () => logsFacade },
-          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: StateService, useFactory: () => stateServiceStub }
         ]
       })
-      class CustomFeatureModule { }
+      class CustomFeatureModule {}
 
       @NgModule({
-        imports: [
-          NxModule.forRoot(),
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule
-        ]
+        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
-      class RootModule { }
+      class RootModule {}
       TestBed.configureTestingModule({
         imports: [RootModule],
-        providers: [
-          { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }
-        ]
+        providers: [{ provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }]
       });
 
       store = TestBed.get(Store);
@@ -114,10 +126,11 @@ describe('EstimatesFacade', () => {
 
     describe('estimateSetupUrlForEstimate$', () => {
       it('should provide the selected estimate, current estimate setup url from state', () => {
-
-        spyOn(store, 'select').and.callFake((selector) => {
-          if(selector === estimatesQuery.getEstimateSetupNavigationUrl) { return of('/estimate-setup/test-link') };
-          return EMPTY
+        spyOn(store, 'select').and.callFake(selector => {
+          if (selector === estimatesQuery.getEstimateSetupNavigationUrl) {
+            return of('/estimate-setup/test-link');
+          }
+          return EMPTY;
         });
 
         const subject = new EstimatesFacade(store);
@@ -133,10 +146,11 @@ describe('EstimatesFacade', () => {
 
     describe('selectedEstimateId$', () => {
       it('should provide the selected estimate id from state', () => {
-
-        spyOn(store, 'select').and.callFake((selector) => {
-          if(selector === estimatesQuery.getSelectedId) { return of('selected-id') };
-          return EMPTY
+        spyOn(store, 'select').and.callFake(selector => {
+          if (selector === estimatesQuery.getSelectedId) {
+            return of('selected-id');
+          }
+          return EMPTY;
         });
 
         const subject = new EstimatesFacade(store);
@@ -152,12 +166,12 @@ describe('EstimatesFacade', () => {
 
     describe('selectedEstimateLabor$', () => {
       it('should provide the labor units for the selected estimate from state', () => {
-        spyOn(store, 'select').and.callFake((selector) => {
-          if(selector === estimatesQuery.getCurrentLaborUnits) {
+        spyOn(store, 'select').and.callFake(selector => {
+          if (selector === estimatesQuery.getCurrentLaborUnits) {
             return of(LaborUnits.TrimbleLabor);
-          };
+          }
 
-          return EMPTY
+          return EMPTY;
         });
 
         const subject = new EstimatesFacade(store);
@@ -168,17 +182,16 @@ describe('EstimatesFacade', () => {
         });
         expect(emits[0]).toBe(LaborUnits.TrimbleLabor);
       });
-    })
+    });
 
     describe('selectedEstimatePhysicalDrawings$', () => {
       it('should provide the selected estimate physical Drawings from state', () => {
-
-        spyOn(store, 'select').and.callFake((selector) => {
-          if(selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) {
+        spyOn(store, 'select').and.callFake(selector => {
+          if (selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) {
             return of(['drawing1', 'drawing2']);
-          };
+          }
 
-          return EMPTY
+          return EMPTY;
         });
 
         const subject = new EstimatesFacade(store);
@@ -194,13 +207,12 @@ describe('EstimatesFacade', () => {
 
     describe('selectedPhysicalDrawing$', () => {
       it('should provide the selected estimate physical Drawings from state', () => {
-
-        spyOn(store, 'select').and.callFake((selector) => {
-          if(selector === estimatesQuery.getSelectedPhysicalDrawing) {
+        spyOn(store, 'select').and.callFake(selector => {
+          if (selector === estimatesQuery.getSelectedPhysicalDrawing) {
             return of(['drawing1']);
-          };
+          }
 
-          return EMPTY
+          return EMPTY;
         });
 
         const subject = new EstimatesFacade(store);
@@ -231,8 +243,8 @@ describe('EstimatesFacade', () => {
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
-       // expect(isLoaded).toBe(true);//devnote: change to false for karma to pass
-       expect(isLoaded).toBe(false);
+        // expect(isLoaded).toBe(true);//devnote: change to false for karma to pass
+        expect(isLoaded).toBe(false);
         done();
       } catch (err) {
         done.fail(err);
@@ -246,15 +258,15 @@ describe('EstimatesFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(SelectPhysicalDrawing));
-  });
+    });
 
     it('LoadEstimate should dispatch a load estimate action', () => {
-        const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-        facade.loadEstimate('estimate-id');
-        const action = dispatchSpy.calls.first().args[0];
+      facade.loadEstimate('estimate-id');
+      const action = dispatchSpy.calls.first().args[0];
 
-        expect(action).toEqual(jasmine.any(LoadEstimate));
+      expect(action).toEqual(jasmine.any(LoadEstimate));
     });
 
     /**
@@ -268,9 +280,7 @@ describe('EstimatesFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(
-          new EstimatesLoaded([createEstimates('AAA'), createEstimates('BBB')])
-        );
+        store.dispatch(new EstimatesLoaded([createEstimates('AAA'), createEstimates('BBB')]));
 
         list = await readFirst(facade.allEstimates$);
         isLoaded = await readFirst(facade.loaded$);
@@ -285,7 +295,7 @@ describe('EstimatesFacade', () => {
     });
 
     it('currency$ should return the currency', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      spyOn(store, 'select').and.callFake(selector => {
         if (selector === estimatesQuery.getCurrency) {
           return of(Currency.USD);
         }
@@ -415,6 +425,102 @@ describe('EstimatesFacade', () => {
         emits.push(res);
       });
       expect(emits[0]).toEqual(industry);
+    });
+    
+    it('fetchThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.fetchThumbNails(['estimateId']);
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(new FetchThumbNails(['estimateId']));
+    });
+
+    it('createEstimate should dispatch a CreateEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.createEstimate(<Estimate>{ id: '1' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }));
+    });
+
+    it('editEstimate should dispatch a EditEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.editEstimate(<Estimate>{ id: '1' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }));
+    });
+
+    it('selectEstimate should dispatch a EstimateSelected action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.selectEstimate('1');
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(new EstimateSelected('1'));
+    });
+
+    it('deleteEstimate should dispatch a EstimateDelete action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.deleteEstimate('1');
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(new EstimateDelete('1'));
+    });
+
+    it('duplicateEstimate should dispatch a DuplicateEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.duplicateEstimate(<DuplicateEstimateViewModel>{ originalId: '1' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(new DuplicateEstimate(<DuplicateEstimateViewModel>{ originalId: '1' }));
+    });
+
+    it('should set visible status of create estimate popup', () => {
+      let emit;
+      facade.estimateCreatePopupVisibleStatus$.subscribe(status => (emit = status));
+
+      facade.setEstimateCreatePopupVisibleStatus(true);
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should set visible status of edit estimate popup', () => {
+      let emit;
+      facade.estimateEditPopupVisibleStatus$.subscribe(status => (emit = status));
+
+      facade.setEstimateEditPopupVisibleStatus(true);
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should set visible status of duplicate estimate popup', () => {
+      let emit;
+      facade.estimateDuplicatePopupVisibleStatus$.subscribe(status => (emit = status));
+
+      facade.setEstimateDuplicatePopupVisibleStatus(true);
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should set visible status of duplicate estimate popup', () => {
+      let emit;
+      facade.estimateDuplicateSpinnerVisibleStatus$.subscribe(status => (emit = status));
+
+      facade.setEstimateDuplicateSpinnerVisibleStatus(true);
+
+      expect(emit).toBeTruthy();
     });
   });
 });
