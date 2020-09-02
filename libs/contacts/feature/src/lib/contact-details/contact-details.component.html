@@ -44,7 +44,7 @@
             <label>{{ t('company') }}</label>
             <input class="contact-form-input form-control" name="company" formControlName="company" />
           </div>
-          <div class="flex">
+          <div class="flex-even-spacing">
             <div id="contactFormTextDanger" class="left">
               <a *ngIf="contactForm.get('id').value" (click)="deleteContact()" id="deleteAnchor"> {{t('delete')}} </a>
             </div>
