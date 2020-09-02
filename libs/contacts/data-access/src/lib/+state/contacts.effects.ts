@@ -25,13 +25,13 @@ export class ContactsEffects {
         ))
     ));
 
-  createContact$ = createEffect(() =>
+  saveContact$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContactsActions.createContact),
+      ofType(ContactsActions.saveContact),
       exhaustMap((action) => {
-        return this.contactsService.createContact(action.payload).pipe(
-          map((createdContact: Contact) => ContactsActions.createContactSuccess({ payload: createdContact })),
-          catchError(() => of(ContactsActions.createContactFailure()))
+        return this.contactsService.saveContact(action.payload).pipe(
+          map((savedContact: Contact) => ContactsActions.saveContactSuccess({ payload: savedContact })),
+          catchError(() => of(ContactsActions.saveContactFailure()))
         )
       })
     ));
@@ -49,7 +49,7 @@ export class ContactsEffects {
 
   operationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContactsActions.createContactSuccess, ContactsActions.deleteContactSuccess),
+      ofType(ContactsActions.saveContactSuccess, ContactsActions.deleteContactSuccess),
       tap(() => this.router.navigate(['/contacts']))
     ), { dispatch: false });
 }

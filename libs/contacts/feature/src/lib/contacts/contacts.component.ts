@@ -25,7 +25,7 @@ export class ContactsComponent implements OnInit {
     this.router.navigate(['contacts/details']);
   }
 
-  editSelectedContact(event) {    
-    this.router.navigate(['contacts/details'], { queryParams: { id: event.data.id } });    
+  editSelectedContact(event) {
+    this.router.navigate(['contacts/details'], { queryParams: { id: event.data.id } });
   }
 }

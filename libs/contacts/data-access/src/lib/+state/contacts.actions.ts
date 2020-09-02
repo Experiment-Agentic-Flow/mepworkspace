@@ -6,9 +6,9 @@ export enum ContactsActionTypes {
   LoadContactsSuccess = '[Contacts] Load Contacts Success',
   LoadContactsFailure = '[Contacts] Load Contacts Failure',
 
-  CreateContact = '[Contacts] Create Contact',
-  CreateContactSuccess = '[Contacts] Create Contact Success',
-  CreateContactFailure = '[Contacts] Create Contact Failure',
+  SaveContact = '[Contacts] Save Contact',
+  SaveContactSuccess = '[Contacts] Save Contact Success',
+  SaveContactFailure = '[Contacts] Save Contact Failure',
 
   DeleteContact = '[Contacts] Delete Contact',
   DeleteContactSuccess = '[Contacts] Delete Contact Success',
@@ -28,18 +28,18 @@ export const loadContactsFailure = createAction(
   ContactsActionTypes.LoadContactsFailure,
 );
 
-export const createContact = createAction(
-  ContactsActionTypes.CreateContact,
+export const saveContact = createAction(
+  ContactsActionTypes.SaveContact,
   props<{ payload: Contact }>()
 );
 
-export const createContactSuccess = createAction(
-  ContactsActionTypes.CreateContactSuccess,
+export const saveContactSuccess = createAction(
+  ContactsActionTypes.SaveContactSuccess,
   props<{ payload: Contact }>()
 );
 
-export const createContactFailure = createAction(
-  ContactsActionTypes.CreateContactFailure
+export const saveContactFailure = createAction(
+  ContactsActionTypes.SaveContactFailure
 );
 
 export const deleteContact = createAction(

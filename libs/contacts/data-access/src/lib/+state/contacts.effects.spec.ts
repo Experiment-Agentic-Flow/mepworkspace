@@ -26,7 +26,7 @@ describe('Contacts effects', () => {
           provide: ContactsService,
           useValue: {
             getContacts: jasmine.createSpy(),
-            createContact: jasmine.createSpy(),
+            saveContact: jasmine.createSpy(),
             deleteContact: jasmine.createSpy()
           }
         }
@@ -69,32 +69,32 @@ describe('Contacts effects', () => {
     });
   });
 
-  describe("createContact$", () => {
-    it('should dispatch a create contact success action when service returns observable of contact', () => {
+  describe("saveContact$", () => {
+    it('should dispatch a save contact success action when service returns observable of contact', () => {
       const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
-      const action = ContactsActions.createContact({ payload: contact });
-      const outcome = ContactsActions.createContactSuccess({ payload: contact });
+      const action = ContactsActions.saveContact({ payload: contact });
+      const outcome = ContactsActions.saveContactSuccess({ payload: contact });
 
       actions$ = hot('-a', { a: action });
       const response = cold('-a|', { a: contact });
-      contactsService.createContact.and.returnValue(response);
+      contactsService.saveContact.and.returnValue(response);
 
       const expected = cold('--b', { b: outcome });
-      expect(effects.createContact$).toBeObservable(expected);
+      expect(effects.saveContact$).toBeObservable(expected);
     });
 
-    it('should dispatch a create contact failure action when service returns an error', () => {
+    it('should dispatch a save contact failure action when service returns an error', () => {
       const error = 'Network communication error';
       const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
-      const action = ContactsActions.createContact({ payload: contact });
-      const outcome = ContactsActions.createContactFailure();
+      const action = ContactsActions.saveContact({ payload: contact });
+      const outcome = ContactsActions.saveContactFailure();
 
       actions$ = hot('-a', { a: action });
       const response = cold('-#|', {}, error);
-      contactsService.createContact.and.returnValue(response);
+      contactsService.saveContact.and.returnValue(response);
 
       const expected = cold('--b', { b: outcome });
-      expect(effects.createContact$).toBeObservable(expected);
+      expect(effects.saveContact$).toBeObservable(expected);
     });
   });
 
@@ -127,9 +127,9 @@ describe('Contacts effects', () => {
   });
 
   describe('operationSuccess$', () => {
-    it('should redirect to contacts overview after CreateContactSuccess dispatched', () => {
+    it('should redirect to contacts overview after SaveContactSuccess dispatched', () => {
       const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
-      const action = ContactsActions.createContactSuccess({ payload: contact });
+      const action = ContactsActions.saveContactSuccess({ payload: contact });
 
       actions$ = hot('-a', { a: action });
 
