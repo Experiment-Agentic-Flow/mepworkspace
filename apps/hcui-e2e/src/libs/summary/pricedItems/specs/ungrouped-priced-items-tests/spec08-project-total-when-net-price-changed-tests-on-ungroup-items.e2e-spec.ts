@@ -137,14 +137,14 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
     it('Test03 ensure that displayed project total is correct when net price is changed for row 3', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '99.99');
 
-        const displayedProjectTotal = await calculateProjectTotal();
+        const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
 
         const newTotalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * 99.99, '' + localisation, '1.2-2');
         const projectTotal = parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow2.replace(/,/g, '')) + parseFloat(newTotalPriceForRow3.replace(/,/g, ''));
 
         newExpectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
-        expect(displayedProjectTotal).toEqual(newExpectedProjectTotal);
+        expect(displayedProjectTotal).toEqual(browser.params.login.currency + newExpectedProjectTotal);
     })
 
     it('Test04 ensure that correct project total is displayed when net price is changed for row 3', async () => {
