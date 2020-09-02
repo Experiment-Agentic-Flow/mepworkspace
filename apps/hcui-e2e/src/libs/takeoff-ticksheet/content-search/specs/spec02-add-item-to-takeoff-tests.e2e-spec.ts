@@ -81,34 +81,24 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
-                await searchAndAddTakeoffItem('prod', 0);
+                await searchAndAddTakeoffItem('prod', 1);
                 await ticksheetPage.enterQuantity(100);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  ' + contentSearchTestData.ContentSearchData1.takeoffList,
-                contentSearchTestData.ContentSearchData1.searchKey,
-                contentSearchTestData.ContentSearchData1.itemName,
-                contentSearchTestData.ContentSearchData1.size,
-                contentSearchTestData.ContentSearchData1.validateQuantity,
-                contentSearchTestData.ContentSearchData1.price,
-                contentSearchTestData.ContentSearchData1.discountMultiplier,
-                contentSearchTestData.ContentSearchData1.netPrice,
-                contentSearchTestData.ContentSearchData1.pricePer,
-                contentSearchTestData.ContentSearchData1.labourHrs,
-                contentSearchTestData.ContentSearchData1.totalPrice,
-                contentSearchTestData.ContentSearchData1.totalLabourHrs]);
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  Swiss Example Item List','11490','Ista 11490 doprimo 3 radio net ready - e',
+                '100.00','50.00','1.000','50.00','EACH' ,'0.000','5’000.00','0.000']);
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(' Swiss Example Item List ');
-                await searchAndAddTakeoffItem('414.060.181', 0);
-                await searchAndAddTakeoffItem('39995', 0);
+                await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
+                await searchAndAddTakeoffItem('414.060.181', 1);
+                await searchAndAddTakeoffItem('39995', 1);
                 await ticksheetPage.clickNextSummaryButton();
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(' Swiss Example Item List ');
+                await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
                 await ticksheetPage.clickItemSelectCell();
                 expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
-                    ['','']));
+                    ['Ista 39995 ista Montageblock duo eco fu', 'Ista 11490 doprimo 3 radio net ready - e', 'Arthur Flury 414.060.181 Presskabelschuh']));
             })
             break;
     }

@@ -1,4 +1,4 @@
-import { protractor } from "protractor";
+import { protractor, browser } from "protractor";
 import { AddTakeoffPage } from "../../pages/add-takeoff.page";
 import { ContentSearchPage } from "../pages/content-search.page";
 import { browserWaitUntilInvisibilityOf } from "../../../common/utils/browser-wait-helper.util";
