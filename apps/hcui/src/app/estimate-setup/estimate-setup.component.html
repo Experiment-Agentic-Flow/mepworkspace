@@ -20,12 +20,13 @@
     class="card"
     [ngClass]="{
       'card-xlarge': router.url.includes('scheduleitems'),
-      'card-xlarge-no-background': router.url.includes('drawings'),
+      'card-drawings': router.url.includes('drawings'),
+      'with-second-nav': router.url.includes('drawings') && (isSecondNavMenuVisible$ | async),
       'card-large': router.url.includes('systems')
     }"
   >
     <div id="estimateSetupNavigation" *ngIf="isSecondNavMenuVisible$ | async">
-      <div id="innerNavDiv" class="col-12 text-center">
+      <div id="innerNavDiv" class="text-center">
         <a
           routerLink="/{{ item.link }}"
           *ngFor="let item of menuEstimateSetupDataItems$ | async"
