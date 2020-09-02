@@ -582,8 +582,14 @@ describe('ContactDetailsComponent', () => {
         ['Dr. Mike',null]
       )
       .it('should validate whether form control has whitespaces', (input,expectedResult) => {
+        spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+        spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+        fixture = TestBed.createComponent(ContactDetailsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
         const control: AbstractControl = component.contactForm.controls['lastName'];
         control.setValue(input);
+        fixture.detectChanges();
 
         const result = component.whitespaceValidator(control);
 

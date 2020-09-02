@@ -1,6 +1,6 @@
 import { combineLatest } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -20,6 +20,9 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   isSubmitted = false;
   contactId = '';
 
+  @ViewChild("okContactButton", { static: false }) okContactButton: ElementRef;
+  @ViewChild("contactsPageTitle", { static: false }) contactsPageTitle: ElementRef;
+
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
@@ -34,14 +37,12 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngAfterViewInit(): void {
-    const okButton = document.getElementById("okContactButton");
-    const title = document.getElementById("contactsPageTitle");
     if(this.contactForm.get('id').value) {
-      okButton.textContent = this.translocoService.translate('contacts.save');
-      title.textContent = this.translocoService.translate('contacts.editContact');
+      this.okContactButton.nativeElement.textContent = this.translocoService.translate('contacts.save');
+      this.contactsPageTitle.nativeElement.textContent = this.translocoService.translate('contacts.editContact');
     } else {
-      okButton.textContent = this.translocoService.translate('contacts.create');
-      title.textContent = this.translocoService.translate('contacts.createNewContact');
+      this.okContactButton.nativeElement.textContent = this.translocoService.translate('contacts.create');
+      this.contactsPageTitle.nativeElement.textContent = this.translocoService.translate('contacts.createNewContact');
     }
 
     this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
