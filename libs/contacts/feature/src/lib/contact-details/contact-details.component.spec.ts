@@ -1,3 +1,4 @@
+import { saveContact } from './../../../../data-access/src/lib/+state/contacts.actions';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactDetailsComponent } from './contact-details.component';
@@ -20,7 +21,7 @@ describe('ContactDetailsComponent', () => {
   }
 
   const contactsFacadeStub = <any>{
-    createContact(contact) {},
+    saveContact(contact) {},
     deleteContact(contact) {},
     get contacts$() {
       return of([]);
@@ -81,7 +82,7 @@ describe('ContactDetailsComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    using.cases([''], ['__test__']).it('should be able to call createContact on submit if the required fields are filled in', id => {
+    using.cases([''], ['__test__']).it('should be able to call to click create button which calls saveContact on submit if the required fields are filled in', id => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactDetailsComponent);
@@ -96,17 +97,17 @@ describe('ContactDetailsComponent', () => {
       };
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
-      spyOn(contactsFacadeStub, 'createContact');
+      spyOn(contactsFacadeStub, 'saveContact');
       const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
 
       createButton.click();
 
-      expect(contactsFacadeStub.createContact).toHaveBeenCalledWith(contact);
+      expect(contactsFacadeStub.saveContact).toHaveBeenCalledWith(contact);
     });
 
     ['', ' ', null, undefined].forEach(lastName =>
       ['', '__test__'].forEach(id =>
-        it('should not be able to submit a contact when required fields are not filled in', () => {
+        it('should not be able to click create button which calls saveContact on submit a contact when required fields are not filled in', () => {
           spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
           spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
           fixture = TestBed.createComponent(ContactDetailsComponent);
@@ -121,7 +122,7 @@ describe('ContactDetailsComponent', () => {
           };
           component.contactForm.patchValue(contact);
           fixture.detectChanges();
-          spyOn(contactsFacadeStub, 'createContact');
+          spyOn(contactsFacadeStub, 'saveContact');
 
           const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
 

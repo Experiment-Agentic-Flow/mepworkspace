@@ -141,7 +141,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       company: this.contactForm.controls['company'].value.trim()
     };
 
-    this.contactsFacade.createContact(contact);
+    this.contactsFacade.saveContact(contact);
   }
 
   whitespaceValidator(control: AbstractControl) {
