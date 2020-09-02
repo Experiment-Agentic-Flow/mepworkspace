@@ -4,6 +4,10 @@ export * from './lib/models/luckins-data-filter.model';
 export * from './lib/models/luckins-fitting-view.model';
 export * from './lib/models/luckins-item-price-view.model';
 export * from './lib/models/luckins-search-view.model';
+export * from './lib/models/luckins-product-category-result.model';
 export * from './lib/services/luckins-search.service';
 export * from './lib/config/luckins-data-access.config';
-export * from './lib/http-client/luckins-http-client.service'
+export * from './lib/http-client/luckins-http-client.service';
+export * from './lib/application-services/state.service';
+export * from './lib/models/luckins-identifier-type.enum';
+export * from './lib/models/luckins-identifier-pair.model';

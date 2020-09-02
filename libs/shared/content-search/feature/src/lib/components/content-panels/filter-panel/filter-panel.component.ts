@@ -1,10 +1,11 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, tap, take } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { Observable, combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-content-search-filter-panel',
@@ -14,13 +15,15 @@ import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/
 })
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
-
+  isLoadingFilters$: Observable<boolean>;
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
+
+    this.isLoadingFilters$ = this.contentSearchFacade.isLoadingfilters$;
 
     contentSearchFacade.loadFilterCategories();
   }
@@ -45,10 +48,40 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   }
 
   bindComponentInputs = (component: ISearchFilterPanelComponent) => {
-    this.contentSearchFacade.filterCategories$.pipe(takeWhile(() => this.isAlive)).subscribe(filterCategories => {
-      component.filterCategories = filterCategories;
+
+    combineLatest([this.contentSearchFacade.filterCategories$, this.contentSearchFacade.selectedFilterCategories$])
+    .pipe(
+      takeWhile(() => this.isAlive)
+    )
+    .subscribe(([filterCategories, selectedFilterCategories]) => {
+      component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
+      component.filters = filterCategories;
+    });
+
+    // this.contentSearchFacade.filterCategories$
+    //   .pipe(
+    //     withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
+    //     takeWhile(() => this.isAlive)
+    //   )
+    //   .subscribe(([filterCategories, selectedFilterCategories]) => {
+    //     component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
+    //     component.filters = filterCategories;
+    //   });
+  };
+
+  bindComponentOutputs(component: ISearchFilterPanelComponent) {
+    component.itemExpanded.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
+        this.contentSearchFacade.updateSelectedFilters([filterId]);
+    });
+
+    component.itemCollapsed.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
+      const index = component.selectedFilterIds.indexOf(filterId);
+      const selectedIds = component.selectedFilterIds.slice(0, index);
+      this.contentSearchFacade.updateSelectedFilters(selectedIds);
+    });
+
+    component.selectionChanged.pipe(takeWhile(() => this.isAlive)).subscribe(selectedIds => {
+      this.contentSearchFacade.updateSelectedFilters(selectedIds);
     });
   }
-
-  bindComponentOutputs(component: any) { }
 }
