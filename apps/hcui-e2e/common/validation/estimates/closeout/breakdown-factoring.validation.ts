@@ -1,5 +1,3 @@
-import * as fs from 'fs';
-import { Guid } from 'guid-typescript';
 import { browser } from 'protractor/built';
 import * as DrawingBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
 import * as GlobalFactorResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/global-factor/global-factor.resources';
@@ -7,13 +5,16 @@ import * as SystemBreakdownResources from '../../../../common/resources/estimate
 import * as LaborResources from '../../../../common/resources/estimates/closeout/labor/labor.resources';
 import { BreakdownFactoringPage } from '../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
 import { LaborPage } from '../../../../page-models/estimates/closeout/labor/labor.page';
+import { ScreenshotHandler } from '../../../handlers/screenshot-handler';
 
 export class BreakdownFactoringValidation {
   constructor() {
     this.BreakdownFactoringPage = new BreakdownFactoringPage();
+    this.ScreenshotHandler = new ScreenshotHandler();
   }
 
   BreakdownFactoringPage: BreakdownFactoringPage;
+  ScreenshotHandler: ScreenshotHandler;
 
   public async InitialDrawingBreakdownValues() {
     await this.DrawingOrSystemBreakdownValidation(
@@ -50,7 +51,7 @@ export class BreakdownFactoringValidation {
 
   public async MainBreakdownFactoringValues() {
     await browser.takeScreenshot().then(png => {
-      this.writeScreenShot(png);
+      this.ScreenshotHandler.writeScreenShot(png);
     });
     expect(await new LaborPage().ReturnBreakdownFactoringFactoredHoursValue()).toBe(
       LaborResources.BreakdownFactoringFactoredHours
@@ -127,7 +128,7 @@ export class BreakdownFactoringValidation {
     drawingOrSystemBreakdownText
   ) {
     await browser.takeScreenshot().then(png => {
-      this.writeScreenShot(png);
+      this.ScreenshotHandler.writeScreenShot(png);
     });
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(drawingOrSystem);
     expect(await this.BreakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
@@ -148,18 +149,11 @@ export class BreakdownFactoringValidation {
 
   private async GlobalFactorValidation(initialHours, globalFactor, globalAdjHours, totalGlobalHours) {
     await browser.takeScreenshot().then(png => {
-      this.writeScreenShot(png);
+      this.ScreenshotHandler.writeScreenShot(png);
     });
     expect(await this.BreakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(initialHours);
     expect(await this.BreakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(globalFactor);
     expect(await this.BreakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(globalAdjHours);
     expect(await this.BreakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(totalGlobalHours);
-  }
-
-  private async writeScreenShot(data) {
-    const imageName = Guid.create().toString();
-    const stream = fs.createWriteStream('./apps/hcui-e2e/reports/' + imageName + '.png');
-    stream.write(new Buffer(data, 'base64'));
-    stream.end();
   }
 } // end BreakdownFactoringValidation
