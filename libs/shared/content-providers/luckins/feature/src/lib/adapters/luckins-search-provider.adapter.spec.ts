@@ -1,11 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { LuckinsSearchProvider } from './luckins-search-provider.adapter';
-import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import {
+  LuckinsSearchService,
+  LuckinsDataFilter,
+  LuckinsIdentifierType
+} from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { CategoryFilterKeys } from '../models/category-filter-keys';
+import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
 describe('LuckinsSearchProvider', () => {
   const luckinsSearchServiceStub = <LuckinsSearchService>{
-    search(searchTerm: LuckinsDataFilter) { }
+    search(searchTerm: LuckinsDataFilter) {}
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -19,94 +25,185 @@ describe('LuckinsSearchProvider', () => {
     expect(subject).toBeDefined();
   });
 
-  describe('First paged search', () => {
-    it('should perform a keyword search using the specified page size', () => {
-      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-      const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-      mockLuckinsSearchService.search = jasmine
-        .createSpy('search')
-        .withArgs({ searchWords: 'search-term', pageSize: 1 })
-        .and.returnValue(of([{ tsiItemCode: '1' }]));
+  describe('Paged Search', () => {
+    describe('First Page search', () => {
+      it('should perform a keyword search using the specified page size', () => {
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        mockLuckinsSearchService.search = jasmine
+          .createSpy('search')
+          .withArgs({ searchWords: 'search-term', pageSize: 1 })
+          .and.returnValue(of([{ tsiItemCode: '1' }]));
 
-      // Act
-      const emits = [];
-      subject
-        .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 })
-        .subscribe(results => emits.push(results));
+        // Act
+        const emits = [];
+        subject
+          .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 })
+          .subscribe(results => emits.push(results));
 
-      // Assert
-      expect(emits[0]).toEqual({ data: [{ id: '1', tsiItemCode: '1' }], totalCount: 1 });
+        // Assert
+        expect(emits[0]).toEqual({ data: [{ id: '1', tsiItemCode: '1' }], totalCount: 1 });
+      });
+
+      it('should transform the keyword search results into the expected paged results format', () => {
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        mockLuckinsSearchService.search = jasmine
+          .createSpy('search')
+          .withArgs({ searchWords: 'search-term', pageSize: 1 })
+          .and.returnValue(
+            of([{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }])
+          );
+
+        // Act
+        const emits = [];
+        subject
+          .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 })
+          .subscribe(results => emits.push(results));
+
+        // Assert
+        expect(emits[0]).toEqual({
+          data: [{ id: '1', tsiItemCode: '1', catalogueNumber: 'cat-1' }],
+          totalCount: 3
+        });
+      });
     });
 
-    it('should transform the keyword search results into the expected paged results format', () => {
-      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-      const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-      mockLuckinsSearchService.search = jasmine
-        .createSpy('search')
-        .withArgs({ searchWords: 'search-term', pageSize: 1 })
-        .and.returnValue(of([
-          { tsiItemCode: '1', catalogueNumber: 'cat-1' },
-          { tsiItemCode: '2' },
-          { tsiItemCode: '3' }
-        ]));
+    describe('Subsequent Pages Search', () => {
+      it('should perform a lookup for the correct number of items based on the specified page size', () => {
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        mockLuckinsSearchService.search = () =>
+          of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
+        subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
+        mockLuckinsSearchService.lookupItems = jasmine.createSpy('lookupItems').and.returnValue(of());
 
-      // Act
-      const emits = [];
-      subject.runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 })
-        .subscribe(results => emits.push(results));
+        // Act
+        subject.runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 }).subscribe();
 
-      // Assert
-      expect(emits[0]).toEqual({
-        data: [{ id: '1', tsiItemCode: '1', catalogueNumber: 'cat-1' }],
-        totalCount: 3
+        // Assert
+        expect(mockLuckinsSearchService.lookupItems).toHaveBeenCalledWith([{ tsiItemCode: '2' }]);
+      });
+
+      it('should transform the lookup results into the expected paged results format', () => {
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        mockLuckinsSearchService.search = () =>
+          of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
+        subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
+        mockLuckinsSearchService.lookupItems = jasmine
+          .createSpy('lookupItems')
+          .and.returnValue(of([{ tsiItemCode: '2', catalogueNumber: 'cat-2' }]));
+
+        // Act
+        const emits = [];
+        subject
+          .runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 })
+          .subscribe(results => emits.push(results));
+
+        // Assert
+        expect(emits[0]).toEqual({ data: [{ id: '2', tsiItemCode: '2', catalogueNumber: 'cat-2' }], totalCount: 3 });
+      });
+    });
+
+    describe('Search With Filters', () => {
+      it('should ONLY perform a category filter search when the last selected filter was minor range', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.lookupItems = () => EMPTY;
+        luckinsSearchService.searchByCategoryFilters = jasmine
+          .createSpy('searchByCategoryFilters')
+          .and.returnValue(EMPTY);
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        subject
+          .runPagedSearchQuery(<any>{
+            pageSize: 10,
+            filters: <any>[
+              { filterKey: 'filter-1' },
+              { filterKey: 'filter-2', filterValue: 'filter-2-value' },
+            ]
+          })
+          .subscribe(() => {});
+        expect(luckinsSearchService.searchByCategoryFilters).not.toHaveBeenCalled();
+        
+        subject
+          .runPagedSearchQuery(<any>{
+            pageSize: 10,
+            filters: <any>[
+              { filterKey: 'filter-1', filterValue: 'filter-1-value'},
+              { filterKey: 'filter-2', filterValue: 'filter-2-value' },
+              { filterKey: CategoryFilterKeys.minorRange, filterValue: 'filter-3-value' }
+            ]
+          })
+          .subscribe(() => {});
+
+        expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
+          ['filter-1-value', 'filter-2-value', 'filter-3-value'],
+          jasmine.any(Number)
+        );
+      });
+
+      it('should perform a category filter search ignoring filters that have no value', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.searchByCategoryFilters = jasmine
+          .createSpy('searchByCategoryFilters')
+          .and.returnValue(EMPTY);
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        subject
+          .runPagedSearchQuery(<any>{
+            pageSize: 10,
+            filters: <any>[
+              { filterKey: 'filter-1' },
+              { filterKey: 'filter-2', filterValue: 'filter-2-value' },
+              { filterKey: 'filter-3', filterValue: 'filter-3-value' },
+              { filterKey: CategoryFilterKeys.minorRange, filterValue: 'filter-4-value' }
+            ]
+          })
+          .subscribe(() => {});
+
+        expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
+          ['filter-2-value', 'filter-3-value', 'filter-4-value'],
+          jasmine.any(Number)
+        );
+      });
+
+      it('should map filter category search results to paged result format', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.searchByCategoryFilters = jasmine
+          .createSpy('searchByCategoryFilters')
+          .and.returnValue(
+            of(<any>[
+              { tsiItemCode: 'tsi-code-1', description: 'item-1' },
+              { tsiItemCode: 'tsi-code-2', description: 'item-2' }
+            ])
+          );
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        let pagedresults;
+        subject
+          .runPagedSearchQuery(<any>{
+            pageSize: 10,
+            filters: <any>[
+              { filterKey: 'filter-1' }, 
+              { filterKey: CategoryFilterKeys.minorRange, filterValue: 'filter-2-value' }
+            ]
+          })
+          .subscribe(results => (pagedresults = results));
+
+        expect(pagedresults).toEqual({
+          data: [
+            { id: 'tsi-code-1', tsiItemCode: 'tsi-code-1', description: 'item-1' },
+            { id: 'tsi-code-2', tsiItemCode: 'tsi-code-2', description: 'item-2' }
+          ],
+          totalCount: 2
+        });
       });
     });
   });
 
-  describe('Subsequent paged search', () => {
-    it('should perform a lookup for the correct number of items based on the specified page size', () => {
-      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-      const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-      mockLuckinsSearchService.search = () => of(<any>[
-        { tsiItemCode: '1', catalogueNumber: 'cat-1' },
-        { tsiItemCode: '2' },
-        { tsiItemCode: '3' }
-      ]);
-      subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
-      mockLuckinsSearchService.lookupItems = jasmine.createSpy('lookupItems').and.returnValue(of());
-
-      // Act
-      subject.runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 }).subscribe();
-
-      // Assert
-      expect(mockLuckinsSearchService.lookupItems).toHaveBeenCalledWith([{ tsiItemCode: '2' }]);
-    });
-
-    it('should transform the lookup results into the expected paged results format', () => {
-      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-      const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-      mockLuckinsSearchService.search = () => of(<any>[
-        { tsiItemCode: '1', catalogueNumber: 'cat-1' },
-        { tsiItemCode: '2' },
-        { tsiItemCode: '3' }
-      ]);
-      subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
-      mockLuckinsSearchService.lookupItems = jasmine
-        .createSpy('lookupItems')
-        .and.returnValue(of([{ tsiItemCode: '2', catalogueNumber: 'cat-2' }]));
-
-      // Act
-      const emits = [];
-      subject.runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 })
-        .subscribe(results => emits.push(results));
-
-      // Assert
-      expect(emits[0]).toEqual({ data: [{ id: '2', tsiItemCode: '2', catalogueNumber: 'cat-2' }], totalCount: 3 });
-    });
-  });
-
   describe('loadFilterCategories', () => {
-    it('should return filter categories', () => {
+    it('should provide manufacturer filter categories', () => {
       const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
 
       // Act
@@ -115,9 +212,300 @@ describe('LuckinsSearchProvider', () => {
 
       // Assert
       const filterCats = emits[0];
-      expect(filterCats[0].id).toEqual('manufacturers');
-      expect(filterCats[1].id).toEqual('ranges');
-      expect(filterCats[2].id).toEqual('commodities');
+      expect(filterCats[0].filterKey).toEqual('manufacturers');
+      expect(filterCats[0].filterHeading).toEqual('Manufacturers');
+    });
+
+    it('should provide ranges filter categories', () => {
+      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+      // Act
+      const emits = [];
+      subject.loadFilterCategories().subscribe(fc => emits.push(fc));
+
+      // Assert
+      const filterCats = emits[0];
+      expect(filterCats[1].filterKey).toEqual('ranges');
+      expect(filterCats[1].filterHeading).toEqual('Ranges');
+    });
+
+    it('should provide commodities filter categories', () => {
+      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+      // Act
+      const emits = [];
+      subject.loadFilterCategories().subscribe(fc => emits.push(fc));
+
+      // Assert
+      const filterCats = emits[0];
+      expect(filterCats[2].filterKey).toEqual('commodities');
+      expect(filterCats[2].filterHeading).toEqual('Commodities');
+    });
+  });
+
+  describe('loadFilterSubCategories', () => {
+    describe('Manufacturers', () => {
+      it('should retrieve a list of manufacturers', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getManufacturers = jasmine.createSpy('getManufacturers').and.returnValue(EMPTY);
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        subject.loadFilterSubCategories(CategoryFilterKeys.manufacturers, undefined, []).subscribe(filters => {});
+
+        expect(luckinsSearchService.getManufacturers).toHaveBeenCalled();
+      });
+
+      it('should map the retrieved manufacturers to be a SearchFilterCategory with a key of "manufacturer"', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getManufacturers = jasmine
+          .createSpy('getManufacturers')
+          .and.returnValue(of([[{ description: 'manufacturer-1' }, { description: 'manufacturer-2' }]]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturers, undefined, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters.every(x => x.filterKey === CategoryFilterKeys.manufacturer)).toBeTruthy();
+      });
+
+      it('should map the retrieved manufacturers to be a SearchFilterCategory with a value made up of the manufacturer code and luckinsIdentifierType', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getManufacturers = jasmine
+          .createSpy('getManufacturers')
+          .and.returnValue(of([{ code: 'manufacturer-code-1' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturers, undefined, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].filterValue).toEqual({
+          tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER,
+          tSIUniqueIdentifier: 'manufacturer-code-1'
+        });
+      });
+
+      it('should map the retrieved manufacturers to be a SearchFilterCategory with a heading', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getManufacturers = jasmine
+          .createSpy('getManufacturers')
+          .and.returnValue(of([{ description: 'manufacturer-description' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturers, undefined, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].filterHeading).toEqual('manufacturer-description');
+      });
+
+      it('should map the retrieved manufacturers to be a SearchFilterCategory with children', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getManufacturers = jasmine
+          .createSpy('getManufacturers')
+          .and.returnValue(of([{ description: 'manufacturer-description' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturers, undefined, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].hasChildren).toBeTruthy();
+      });
+    });
+
+    describe('Manufacturer', () => {
+      it('should retrieve a list of major ranges for the manufacturer identifier', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMajorRanges = jasmine.createSpy('getMajorRanges').and.returnValue(EMPTY);
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturer, <any>{ tSIUniqueIdentifier: 'identifier' }, [])
+          .subscribe(filters => {});
+
+        expect(luckinsSearchService.getMajorRanges).toHaveBeenCalledWith('identifier');
+      });
+
+      it('should map the retrieved major ranges to be a SearchFilterCategory with a key of "major-range"', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMajorRanges = jasmine
+          .createSpy('getMajorRanges')
+          .and.returnValue(of([[{ description: 'major-range-1' }, { description: 'major-range-2' }]]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturer, <any>{ tSIUniqueIdentifier: 'identifier' }, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters.every(x => x.filterKey === CategoryFilterKeys.majorRange)).toBeTruthy();
+      });
+
+      it('should map the retrieved manufacturers to be a SearchFilterCategory with a value made up of the manufacturer code and luckinsIdentifierType', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMajorRanges = jasmine
+          .createSpy('getMajorRanges')
+          .and.returnValue(of([{ code: 'major-range-code-1' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturer, <any>{ tSIUniqueIdentifier: 'identifier' }, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].filterValue).toEqual({
+          tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR,
+          tSIUniqueIdentifier: 'major-range-code-1'
+        });
+      });
+
+      it('should map the retrieved major ranges to be a SearchFilterCategory with a heading', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMajorRanges = jasmine
+          .createSpy('getMajorRanges')
+          .and.returnValue(of([{ description: 'major-range-description' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturer, <any>{ tSIUniqueIdentifier: 'identifier' }, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].filterHeading).toEqual('major-range-description');
+      });
+
+      it('should map the retrieved major ranges to be a SearchFilterCategory with children', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMajorRanges = jasmine
+          .createSpy('getMajorRanges')
+          .and.returnValue(of([{ description: 'major-range-description' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(CategoryFilterKeys.manufacturer, <any>{ tSIUniqueIdentifier: 'identifier' }, [])
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].hasChildren).toBeTruthy();
+      });
+    });
+
+    describe('Major Range', () => {
+      it('should retrieve a list of minor ranges for the major range and parent manufacturer identifier', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMinorRanges = jasmine.createSpy('getMinorRanges').and.returnValue(EMPTY);
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        subject
+          .loadFilterSubCategories(
+            CategoryFilterKeys.majorRange,
+            <any>{ tSIUniqueIdentifier: 'major-range-identifier' },
+            [<any>{ filterKey: CategoryFilterKeys.manufacturer, filterValue: { tSIUniqueIdentifier: 'manufacturer-identifier' } }]
+          )
+          .subscribe(filters => {});
+
+        expect(luckinsSearchService.getMinorRanges).toHaveBeenCalledWith('manufacturer-identifier', 'major-range-identifier', );
+      });
+
+      it('should map the retrieved minor ranges to be a SearchFilterCategory with a key of "minor-range"', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMinorRanges = jasmine
+          .createSpy('getMajorRanges')
+          .and.returnValue(of([[{ description: 'major-range-1' }, { description: 'major-range-2' }]]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(
+            CategoryFilterKeys.majorRange,
+            <any>{ tSIUniqueIdentifier: 'major-range-identifier' },
+            [<any>{ filterKey: CategoryFilterKeys.manufacturer, filterValue: { tSIUniqueIdentifier: 'manufacturer-identifier' } }]
+          )
+          .subscribe(results => (filters = results));
+
+        expect(filters.every(x => x.filterKey === CategoryFilterKeys.minorRange)).toBeTruthy();
+      });
+
+      it('should map the retrieved minor ranges to be a SearchFilterCategory with a value made up of the minor range code and luckinsIdentifierType', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMinorRanges = jasmine
+          .createSpy('getMinorRanges')
+          .and.returnValue(of([{ code: 'minor-range-code-1' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(
+            CategoryFilterKeys.majorRange,
+            <any>{ tSIUniqueIdentifier: 'minor-range-identifier' },
+            [<any>{ filterKey: CategoryFilterKeys.manufacturer, filterValue: { tSIUniqueIdentifier: 'manufacturer-identifier' } }]
+          )
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].filterValue).toEqual({
+          tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MINOR,
+          tSIUniqueIdentifier: 'minor-range-code-1'
+        });
+      });
+
+      it('should map the retrieved minor ranges to be a SearchFilterCategory with a heading', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMinorRanges = jasmine
+          .createSpy('getMinorRanges')
+          .and.returnValue(of([{ description: 'minor-range-description' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(
+            CategoryFilterKeys.majorRange,
+            <any>{ tSIUniqueIdentifier: 'minor-range-identifier' },
+            [<any>{ filterKey: CategoryFilterKeys.manufacturer, filterValue: { tSIUniqueIdentifier: 'manufacturer-identifier' } }]
+          )
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].filterHeading).toEqual('minor-range-description');
+      });
+
+      it('should map the retrieved minor ranges to be a SearchFilterCategory with no children', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.getMinorRanges = jasmine
+          .createSpy('getMinorRanges')
+          .and.returnValue(of([{ description: 'minor-range-description' }]));
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+
+        let filters: SearchFilterCategory[];
+        subject
+          .loadFilterSubCategories(
+            CategoryFilterKeys.majorRange,
+            <any>{ tSIUniqueIdentifier: 'minor-range-identifier' },
+            [<any>{ filterKey: CategoryFilterKeys.manufacturer, filterValue: { tSIUniqueIdentifier: 'manufacturer-identifier' } }]
+          )
+          .subscribe(results => (filters = results));
+
+        expect(filters[0].hasChildren).toBeFalsy();
+      });
     });
   });
 });
