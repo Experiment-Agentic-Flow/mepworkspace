@@ -469,6 +469,11 @@
     }
     font-size: 14px;
   }
+  ::ng-deep .ng-option.ng-option-selected{
+    &:before {
+      font-size: 15px;
+    }
+  }
   span {
     vertical-align: middle;
   }
