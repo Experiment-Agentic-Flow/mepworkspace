@@ -1,12 +1,14 @@
 import { browser } from "protractor";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { login } from "../../authenticate/utils/login-helper.util";
-import { createNewEstimate, deleteEstimate, duplicateEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, createNewEstimates, deleteEstimate, duplicateEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
-import { navigateToScheduleItemsPage, navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
+import { navigateToScheduleItemsPage, navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage, navigateToEstimatesPage } from "../../common/utils/navigation-helper.util";
 import { addNewScheduleItem } from "../../estimate-setup/schedule-items/utils/add-edit-delete-schedule-item.util";
 import { addSystem, assignSheduleListToSystem } from "../../systems/utils/add-system-helper.util";
+import { EstimatesPage } from '../pages/estimates.page';
 import { SystemsPage } from "../../systems/pages/systems.page";
+import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../estimate-setup/schedule-items/pages/schedule-items.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
@@ -37,6 +39,10 @@ import { DeselectOptions } from '../../../../src/libs/estimates/pages/duplicate-
 describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('OriginalEstimateWithAllData');
     const duplicateEstimateName = generateUniqueName('DuplicateEstimateWithCloseoutInfo');
+    const emptyEstimateName = generateUniqueName('OriginalEstimateWithNoData');
+    const duplicateEmptyEstimateName = generateUniqueName('DuplicateEmptyEstimateWithCloseoutInfo');
+    const estimatesPage = new EstimatesPage();
+    const scheduleItemsPage = new ScheduleItemsPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -55,7 +61,8 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
         await login();
         switch (browser.params.login.region) {
             case 'UK':
-                await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
+                await createNewEstimates([emptyEstimateName, estimateName], EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
+                //await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await navigateToSystemsPage();
                 await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
                 await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
@@ -72,7 +79,8 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                 await navigateToCloseoutPage();
             break;
             case 'US':
-                await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+                await createNewEstimates([emptyEstimateName, estimateName], EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
+                //await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
                 await navigateToScheduleItemsPage();
                 await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
                 await navigateToSystemsPage();
@@ -94,14 +102,14 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
             break;
         }
         done();
-    })
+    }) 
 
     afterAll(async (done) => {
-      //  await deleteEstimate(estimateName);
+        await deleteEstimate(estimateName, duplicateEstimateName, emptyEstimateName, duplicateEmptyEstimateName);
         done();
     })
 
-    it('Test01 ensure that Closeout Informations are copied in duplicated estimate', async () => {
+    it('Test01 ensure that Closeout Informations are copied in duplicated estimate from all data estimate', async () => {
         await closeoutLaborPage.startOrReviewDirectLabor();
         switch (browser.params.login.region) {
             case 'UK':
@@ -153,7 +161,6 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                 await closeoutPage.clickFinalPricingTab();
                 expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(browser.params.login.currency + '8,697.58');
                 expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('10.000');
-                await closeoutFinalPricingPage.clickOnBackToAllEstimatesButton();
             break;
             case 'US':
                  // Verifying Calculated Crew Rate
@@ -163,7 +170,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                  expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Fringe)).toEqual(calculatedCrewRateData.USData1.Fringe);
                  expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.Total);
 
-
+                // Verifying Average Crew Rate
                  await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
                  expect(await closeoutDirectLaborAverageCrewRatePage.grid.getValueInGridCell(1, AverageCrewRateUSGridColumns.Cost)).toEqual(averageCrewRateData.USData1.Cost+".00");
                  expect(await closeoutDirectLaborAverageCrewRatePage.grid.getValueInGridCell(1, AverageCrewRateUSGridColumns.Burden)).toEqual(averageCrewRateData.USData1.Burden+".000%");
@@ -217,41 +224,199 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                  await closeoutPage.clickFinalPricingTab();
                  expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(browser.params.login.currency + '12,940.18');
                  expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('15.000');
-                 await closeoutFinalPricingPage.clickOnBackToAllEstimatesButton();
             break;   
         }
-    })
+    }) 
 
-    it('Test02 ensure that Schedule Item are not copied in duplicated estimate', async () => {
+    it('Test02 ensure that Schedule Item are not copied in duplicated estimate from all data estimate', async () => {
         switch (browser.params.login.region) {
             case 'UK':
                 console.log("Schdeule Items is not supported for UK region");
             break;
             case 'US':
                 await navigateToScheduleItemsPage();
-
+                //expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([ '  ', '  ', ' ', ' 0.000 ', ' 0.00 ', 'Count based' ]);
+                //expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Symbol)).toEqual('  ');
+                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Description)).toEqual('  ');
+                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.ItemType)).toEqual(' ');
+                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Price)).toEqual(' 0.00 ');
+                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Labor)).toEqual(' 0.000 ');
+                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.QuantityIs)).toEqual('Count based');
             break;
         }
     })
 
-    it('Test03 ensure that Systems are not copied in duplicated estimate', async () => {
-        await navigateToSystemsPage();
+    it('Test03 ensure that Systems are not copied in duplicated estimate from all data estimate', async () => {
         switch (browser.params.login.region) {
             case 'UK':
-
+                await navigateToSystemsPage();
+                expect(await systemsPage.isNoSystemTextDisplayed()).toBe(true);
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickTakeoffListSelectCell();
-                expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBeFalsy();
+                expect(await ticksheetPage.isTakeoffListItemDisplayed(commonTakeoffTestData.searchData.picklistitem)).toBe(false);
+                await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
             break;
             case 'US':
-                
+                await navigateToSystemsPage();
+                expect(await systemsPage.isNoSystemTextDisplayed()).toBe(true);
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickTakeoffListSelectCell();
-                expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBeFalsy();
+                expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBe(false);
+                await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
             break;
         }
     })
 
+    it('Test04 ensure that Closeout Informations are still fine in original estimate', async () => {
+        await estimatesPage.clickOnEstimate(estimateName);
+        await navigateToCloseoutPage();
+        await closeoutLaborPage.startOrReviewDirectLabor();
+        switch (browser.params.login.region) {
+            case 'UK':
+                // Verifying Average Crew Rate
+                await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
+                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getValueInGridCell(1, AverageCrewRateUKGridColumns.Cost)).toEqual(averageCrewRateData.UKData1.Cost+".00");
+
+                // Verifying Calculated Crew Rate
+                await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
+                expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUKGridColumns.Quantity)).toEqual(calculatedCrewRateData.UKData1.Quantity);
+                expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUKGridColumns.Cost)).toEqual(calculatedCrewRateData.UKData1.Cost);
+
+                // Verifying Indirect Labor
+                await closeoutPage.clickLaborTab();
+                await closeoutPage.clickIndirectLaborStartButton();
+                expect(await closeoutIndirectLaborPage.grid.getAllCellValuesForRow(4)).toEqual([
+                    indirectLaborData.UKData4.Description,
+                    indirectLaborData.UKData4.Hours,
+                    indirectLaborData.UKData4.Cost,
+                    indirectLaborData.UKData4.Total]);
+
+                // Verifying Rental Equipment    
+                await closeoutPage.clickRentalEquipmentTab(); 
+                expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(3)).toEqual([
+                    rentalEquipmentData.UKData3.Description,
+                    rentalEquipmentData.UKData3.Quantity,
+                    rentalEquipmentData.UKData3.Duration,
+                    rentalEquipmentData.UKData3.RateType,
+                    rentalEquipmentData.UKData3.Rate,
+                    rentalEquipmentData.UKData3.SubTotal,
+                    rentalEquipmentData.UKData3.Markup,
+                    rentalEquipmentData.UKData3.Total]);
+                    
+                // Verifying General Expenses
+                await closeoutPage.clickGeneralExpensesTab();
+                expect(await closeoutGeneralExpensesPage.grid.getAllCellValuesForRow(3)).toEqual([
+                    generalExpensesData.UKData3.Description,
+                    generalExpensesData.UKData3.Quantity,
+                    generalExpensesData.UKData3.Cost,
+                    generalExpensesData.UKData3.SubTotal,
+                    generalExpensesData.UKData3.Markup,
+                    generalExpensesData.UKData3.Total]);    
+                    
+                // Verifying Sub-Contractors
+                await closeoutPage.clickSubContractorsTab();
+                expect(await closeoutSubContractorPage.getGroupSubTotal(1)).toContain(browser.params.login.currency + subContractorData.UKData1.Lumpsum);
+                expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '103.00');
+
+                // Verifying Final Pricing
+                await closeoutPage.clickFinalPricingTab();
+                expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(browser.params.login.currency + '8,709.23');
+                expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('10.300');
+
+                await secondaryNavigationPage.clickEstimateLink(estimateName);
+            break;
+            case 'US':
+                // Verifying Average Crew Rate   
+                await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
+                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getValueInGridCell(1, AverageCrewRateUSGridColumns.Cost)).toEqual(averageCrewRateData.USData1.Cost+".00");
+                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getValueInGridCell(1, AverageCrewRateUSGridColumns.Burden)).toEqual(averageCrewRateData.USData1.Burden+".000%");
+                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getValueInGridCell(1, AverageCrewRateUSGridColumns.Fringe)).toEqual(averageCrewRateData.USData1.Fringe+".00");
+                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getValueInGridCell(1, AverageCrewRateUSGridColumns.Total)).toEqual(browser.params.login.currency+ averageCrewRateData.USData1.Total);
+
+                 // Verifying Calculated Crew Rate
+                 await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
+                 expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Quantity)).toEqual(calculatedCrewRateData.USData1.Quantity);
+                 expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Cost)).toEqual(calculatedCrewRateData.USData1.Cost);
+                 expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Burden)).toEqual(calculatedCrewRateData.USData1.Burden);
+                 expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Fringe)).toEqual(calculatedCrewRateData.USData1.Fringe);
+                 expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getValueInGridCell(1, CalculatedCrewRateUSGridColumns.Total)).toEqual(calculatedCrewRateData.USData1.Total);
+ 
+                 // Verifying Indirect Labor
+                 await closeoutPage.clickLaborTab();
+                 await closeoutPage.clickIndirectLaborStartButton();
+                 expect(await closeoutIndirectLaborPage.grid.getAllCellValuesForRow(4)).toEqual([
+                    indirectLaborData.USData4.Description,
+                    indirectLaborData.USData4.Hours,
+                    indirectLaborData.USData4.Cost,
+                    indirectLaborData.USData4.Burden,
+                    indirectLaborData.USData4.Fringe,
+                    indirectLaborData.USData4.HourlyCost,
+                    indirectLaborData.USData4.Total]);
+ 
+                 // Verifying Rental Equipment    
+                 await closeoutPage.clickRentalEquipmentTab(); 
+                 expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(3)).toEqual([
+                    rentalEquipmentData.USData3.Description,
+                    rentalEquipmentData.USData3.Quantity,
+                    rentalEquipmentData.USData3.Duration,
+                    rentalEquipmentData.USData3.RateType,
+                    rentalEquipmentData.USData3.Rate,
+                    rentalEquipmentData.USData3.SubTotal,
+                    rentalEquipmentData.USData3.Tax,
+                    rentalEquipmentData.USData3.Overhead,
+                    rentalEquipmentData.USData3.Markup,
+                    rentalEquipmentData.USData3.Total]);
+                     
+                 // Verifying General Expenses
+                 await closeoutPage.clickGeneralExpensesTab();
+                 expect(await closeoutGeneralExpensesPage.grid.getAllCellValuesForRow(3)).toEqual([
+                    generalExpensesData.USData3.Description,
+                    generalExpensesData.USData3.Quantity,
+                    generalExpensesData.USData3.Cost,
+                    generalExpensesData.USData3.SubTotal,
+                    generalExpensesData.USData3.Tax,
+                    generalExpensesData.USData3.Overhead,
+                    generalExpensesData.USData3.Markup,
+                    generalExpensesData.USData3.Total]);    
+                     
+                 // Verifying Sub-Contractors
+                 await closeoutPage.clickSubContractorsTab();
+                 expect(await closeoutSubContractorPage.getGroupSubTotal(1)).toContain(browser.params.login.currency + subContractorData.USData1.Lumpsum);
+                 expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '106.11');
+ 
+                 // Verifying Final Pricing
+                 await closeoutPage.clickFinalPricingTab();
+                 expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(browser.params.login.currency + '14,203.13');
+                 expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('23.700');
+
+                 await secondaryNavigationPage.clickEstimateLink(estimateName);
+            break;   
+        }
+    })
+    
+    it('Test05 ensure that nothing is copied in duplicated estimate from empty estimate', async () => {
+        switch (browser.params.login.region) {
+            case 'UK':
+                await duplicateEstimate(emptyEstimateName, duplicateEmptyEstimateName, [DeselectOptions.Systems]);
+                await navigateToCloseoutPage();
+
+                // Verifying Final Pricing
+                await closeoutPage.clickFinalPricingTab();
+                expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(browser.params.login.currency + '0.00');
+                expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('0.000');
+            break;
+            case 'US':
+                await duplicateEstimate(emptyEstimateName, duplicateEmptyEstimateName, [DeselectOptions.ScheduleItems, DeselectOptions.Systems]);
+                await navigateToCloseoutPage();
+
+                // Verifying Final Pricing
+                await closeoutPage.clickFinalPricingTab();
+                expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(browser.params.login.currency + '0.00');
+                expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('0.000');
+
+            break;
+        }
+    })
 })
