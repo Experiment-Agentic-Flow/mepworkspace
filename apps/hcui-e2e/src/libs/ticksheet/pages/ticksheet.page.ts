@@ -66,8 +66,7 @@ export class TicksheetPage {
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid = browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
-  deleteTakeoffItemImage = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
-  checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
+  //checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   itemGridRow = element.all(by.css('.dx-data-row'));
   sizeGridColumn = element(by.css('[aria-label="Column Size"]'));
@@ -207,11 +206,11 @@ export class TicksheetPage {
     await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
     await this.selectSize(newSize);
 
-    await browser.wait(ExpectedConditions.or(
-      // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
-      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
+    // await browser.wait(ExpectedConditions.or(
+    //   // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
+    //    //ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
 
-    await this.checkButtonToAcceptTakeoffItem.click();
+    // await this.checkButtonToAcceptTakeoffItem.click();
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
