@@ -6,5 +6,5 @@ export abstract class StateService {
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract isEUContent$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
-  abstract hasPhysicalDrawings$: Observable<boolean>;
+  abstract showCountLengthColumn$: Observable<boolean>;
 }
