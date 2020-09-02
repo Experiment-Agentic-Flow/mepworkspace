@@ -54,18 +54,18 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       .pipe(
         filter(([_, loaded]) => loaded),
         map(([allContacts, _]) => {
-          let composedContact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
+          let contact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
           const foundContact = allContacts.find(item => item.id === this.route.snapshot.queryParams.id);
           if(foundContact) {
-            composedContact = foundContact;
+            contact = foundContact;
           }
 
           return this.formBuilder.group({
-            id: composedContact.id,
-            firstName: composedContact.firstName,
-            lastName: [composedContact.lastName, [this.whitespaceValidator]],
-            email: composedContact.email,
-            company: composedContact.company
+            id: contact.id,
+            firstName: contact.firstName,
+            lastName: [contact.lastName, [this.whitespaceValidator]],
+            email: contact.email,
+            company: contact.company
           });
         }),
         takeWhile(() => this.alive))
