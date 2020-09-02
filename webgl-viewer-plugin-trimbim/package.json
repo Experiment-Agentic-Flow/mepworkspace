@@ -20,10 +20,6 @@
     "#USER",
     "/"
   ],
-  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/@technology/webgl-viewer-plugin-trimbim/-/@technology/webgl-viewer-plugin-trimbim-1.1.881.tgz",
-  "_shasum": "0dca9e87696bad20a5e783c1bd652e313110e06a",
-  "_spec": "@technology/webgl-viewer-plugin-trimbim@1.1.881",
-  "_where": "D:\\MEP Platform\\mepworkspace",
   "bundleDependencies": false,
   "dependencies": {
     "@technology/webgl-viewer": "^1.1.881",
@@ -35,7 +31,6 @@
   },
   "deprecated": false,
   "description": "Trimbim plugin for the webgl-viewer",
-  "gitHead": "217ec8a52a3baee95dc757afe15aed4318b01c69",
   "name": "@technology/webgl-viewer-plugin-trimbim",
   "scripts": {
     "build": "run-s serial:*",
