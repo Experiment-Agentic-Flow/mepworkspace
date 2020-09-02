@@ -140,7 +140,25 @@ const getIsFinalPricingLoaded = createSelector(
   getAllEstimates,
   (estimates: Estimate[]) => (id:string) => {
     const estimate = estimates.find(estimate => estimate.id === id);
-    return estimate && estimate.isFinalPricingLoaded != undefined ? estimate.isFinalPricingLoaded : undefined;
+    return estimate && estimate.isFinalPricingLoaded !== undefined ? estimate.isFinalPricingLoaded : undefined;
+  }
+);
+
+const getRegion = createSelector(
+  getSelectedEstimate,
+  getLoaded,
+  (estimate: Estimate, isLoaded) => {
+    const selectedEstimateRegion = isLoaded ? estimate.region : null;
+    return selectedEstimateRegion;
+  }
+);
+
+const getIndustry = createSelector(
+  getSelectedEstimate,
+  getLoaded,
+  (estimate: Estimate, isLoaded) => {
+    const selectedEstimateIndustry = isLoaded ? estimate.industry : null;
+    return selectedEstimateIndustry;
   }
 );
 
@@ -162,5 +180,7 @@ export const estimatesQuery = {
   getEstimateSetupNavigationUrl,
   getCurrentStatus,
   getCurrentLaborUnits,
-  getIsFinalPricingLoaded
+  getIsFinalPricingLoaded,
+  getRegion,
+  getIndustry
 };
