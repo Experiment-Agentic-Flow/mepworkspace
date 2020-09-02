@@ -10,7 +10,7 @@ export class SystemsPage {
 
   EventHandler: EventHandler; 
 
-  AddNewSystemButton = element(by.id('btnAddSystem'));
+  AddNewSystemButton = element(by.id('btnAddSystem')); 
   AllItemListsDropdownEditorIcons = element.all(by.css('.dx-dropdowneditor-icon'));
   AllItemListsInDropdown = element(
     by.css(
