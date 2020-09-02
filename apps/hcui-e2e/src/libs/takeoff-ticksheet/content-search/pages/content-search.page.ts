@@ -11,6 +11,15 @@ export enum UKGridColumns {
   "Per" = "per",
 }
 
+export enum SwissGridColumns {
+  "CatalogueNumber" = "catalogueNumber",
+  "Description" = "description",
+  "Finish" = "finish",
+  "Manufacturer" = "manufacturer",  
+  "Price(CHF)" = "price",
+  "Per" = "per",
+}
+
 export enum USGridColumns {
 }
 
@@ -23,11 +32,16 @@ export class ContentSearchResultsGrid extends CommonGridsPage {
 export class ContentSearchPage {
   get grid(): ContentSearchResultsGrid {
     let contentSearchResultsGrid;
-    if (browser.params.login.region === "UK") {
-      contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', UKGridColumns, '', '');
-    }
-    else {
-      contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', USGridColumns, '', '');
+    switch(browser.params.login.region){
+      case 'Swiss':
+        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', SwissGridColumns, '', '');
+        break;
+      case 'UK':
+        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', UKGridColumns, '', '');
+        break;
+      case 'US':
+        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', USGridColumns, '', '');
+        break;
     }
     return contentSearchResultsGrid;
   }
