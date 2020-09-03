@@ -8,121 +8,129 @@ import { Logout } from "./actions/actions";
 
 describe('AuthFacade', () => {
 
-    beforeEach(() => {
-        const storeStub = <any>{
-            select(selector: any) { return empty(); },
-            dispatch(action: any) { }
-        }
+  beforeEach(() => {
+    const storeStub = <any>{
+      select(selector: any) { return empty(); },
+      dispatch(action: any) { }
+    }
 
-        TestBed.configureTestingModule({
-            imports: [],
-            providers: [
-                { provide: Store, useValue: storeStub }]
-        });
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        { provide: Store, useValue: storeStub }]
     });
+  });
 
-    describe('logout', () => {
-        it('should dispatch an action to logout with the current session token id', () => {
-            const storeStub = TestBed.get(Store);
-            const dispatchSpy = spyOn(storeStub, 'dispatch');
-            spyOn(storeStub, 'select').and.callFake((selector) => {
-                return selector === authQuery.getSessionToken ? 
-                hot('a', { a: { uuid: 'token-uuid'} }) : hot('-');
-            });
+  describe('logout', () => {
+    it('should dispatch an action to logout with the current session token id', () => {
+      const storeStub = TestBed.get(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        return selector === authQuery.getSessionToken ?
+          hot('a', { a: { uuid: 'token-uuid' } }) : hot('-');
+      });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
-            component.logout();
-            getTestScheduler().flush();
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+      component.logout();
+      getTestScheduler().flush();
 
-            expect(dispatchSpy).toHaveBeenCalledWith(new Logout('token-uuid'));
-        });
+      expect(dispatchSpy).toHaveBeenCalledWith(new Logout('token-uuid'));
     });
+  });
 
-    describe('mcaaAuthDetails$', () => {
-    
-        it('should return the MCAA Auth details from the store', () => {
+  describe('mcaaAuthDetails$', () => {
 
-            const storeStub = TestBed.get(Store);
-            spyOn(storeStub, 'select').and.callFake((selector) => {
-                return selector === authQuery.getMcaaAuthDetails?
-                hot('a', { a: 'mcaaDetails'  }) : hot('-');
-            });
+    it('should return the MCAA Auth details from the store', () => {
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
-            expect(component.mcaaAuthDetails$).toBeObservable(hot('a', { a: 'mcaaDetails' }));
+      const storeStub = TestBed.get(Store);
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        return selector === authQuery.getMcaaAuthDetails ?
+          hot('a', { a: 'mcaaDetails' }) : hot('-');
+      });
 
-        });
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+      expect(component.mcaaAuthDetails$).toBeObservable(hot('a', { a: 'mcaaDetails' }));
+
     });
+  });
 
-    describe('userName$', () => {
-        it('should provide the authenticated user name from the stored session token', () => {
-            const storeStub = TestBed.get(Store);
-            spyOn(storeStub, 'select').and.callFake((selector) => {
-                return selector === authQuery.getUserName ? 
-                hot('a', { a: 'user-name'  }) : hot('-');
-            });
+  describe('userName$', () => {
+    it('should provide the authenticated user name from the stored session token', () => {
+      const storeStub = TestBed.get(Store);
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        return selector === authQuery.getUserName ?
+          hot('a', { a: 'user-name' }) : hot('-');
+      });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
-            expect(component.userName$).toBeObservable(hot('a', { a: 'user-name' }));
-        });
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+      expect(component.userName$).toBeObservable(hot('a', { a: 'user-name' }));
     });
+  });
 
-    describe('isAuthenticated$', () => {
-        it('should provide the authenticated flag from state', () => {
-            const storeStub = TestBed.get(Store);
+  describe('isAuthenticated$', () => {
+    it('should provide the authenticated flag from state', () => {
+      const storeStub = TestBed.get(Store);
 
-            spyOn(storeStub, 'select').and.callFake((selector) => {
-                return selector === authQuery.getAuthenticated ? 
-                hot('a', { a: true }) : hot('-');
-            });
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        return selector === authQuery.getAuthenticated ?
+          hot('a', { a: true }) : hot('-');
+      });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
-            expect(component.isAuthenticated$).toBeObservable(hot('a', { a: true }));
-        });
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+      expect(component.isAuthenticated$).toBeObservable(hot('a', { a: true }));
     });
+  });
 
-    describe('user id', () => {
-        it('should return a user id', () => {
-            const storeStub = TestBed.get(Store);
-            const spy = spyOn(storeStub, 'select').and.callFake( (selector) => {
-                return selector === authQuery.getUserId ?
-                hot('a', { a: { uuid: 'booya' }} ) : hot('-');
-            });
-            const component = <AuthFacade>TestBed.get(AuthFacade);
-            const result = component.userId$;
-            expect(spy).toHaveBeenCalled();
-            expect(result).toBeObservable( hot('a', {a: {uuid: 'booya'}}) )
-        }) 
+  describe('user id', () => {
+    it('should return a user id', () => {
+      const storeStub = TestBed.get(Store);
+      const spy = spyOn(storeStub, 'select').and.callFake((selector) => {
+        return selector === authQuery.getUserId ?
+          hot('a', { a: { uuid: 'booya' } }) : hot('-');
+      });
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+      const result = component.userId$;
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBeObservable(hot('a', { a: { uuid: 'booya' } }))
     })
+  })
 
-    describe('token', () => {
-        it('should return a token', () => {
-            const storeStub = TestBed.get(Store);
-            const spy = spyOn(storeStub, 'select').and.callFake( (selector) => {
-                return selector === authQuery.getAccessToken ?
-                hot('a', { a: { token: {accessToken: 'at'}  }} ) : hot('-');
-            });
-            const component = <AuthFacade>TestBed.get(AuthFacade);
-            const result = component.token$;
-            expect(spy).toHaveBeenCalled();
-            expect(result).toBeObservable( hot('a', { a: { token: {accessToken: 'at'}  }}   ) )
-        }) 
+  describe('token', () => {
+    it('should return a token', () => {
+      const storeStub = TestBed.get(Store);
+      const spy = spyOn(storeStub, 'select').and.callFake((selector) => {
+        return selector === authQuery.getAccessToken ?
+          hot('a', { a: { token: { accessToken: 'at' } } }) : hot('-');
+      });
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+      const result = component.token$;
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBeObservable(hot('a', { a: { token: { accessToken: 'at' } } }))
     })
+  })
 
-    describe('trimble admin', () => {
-        it('should return true', () => {
-            const storeStub = TestBed.get(Store);
+  describe('trimble admin', () => {
+    it('should return true', () => {
+      const storeStub = TestBed.get(Store);
 
-            const spy = spyOn(storeStub, 'select').and.callFake( (selector) => {
-                return selector === authQuery.isTrimbleAdmin ?
-                hot('a', { a: true }) : hot('-');
-            });
+      const spy = spyOn(storeStub, 'select').and.callFake((selector) => {
+        return selector === authQuery.isTrimbleAdmin ?
+          hot('a', { a: true }) : hot('-');
+      });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
-            const result = component.isTrimbleAdmin$;
-            expect(spy).toHaveBeenCalled();
-            expect(result).toBeObservable( hot('a', {a: true }) )
-        })
-        
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+      const result = component.isTrimbleAdmin$;
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBeObservable(hot('a', { a: true }))
+    })
+  });
+
+  describe('facade lifecycle behaviour', () => {
+    it('should set alive to false when destroyed', () => {
+      const component = <AuthFacade>TestBed.get(AuthFacade);
+
+      component.ngOnDestroy();
+      expect(component.alive).toBeFalsy();
     });
+  });
 })
