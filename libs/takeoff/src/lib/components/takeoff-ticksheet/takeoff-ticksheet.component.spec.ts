@@ -3005,6 +3005,41 @@ describe('TakeoffTicksheetComponent', () => {
         expect(searchDialog.visible).toBeFalsy();
       });
 
+      it('should NOT display the search dialog until the user has requested to search for an item', () => {
+        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
+
+        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id'});
+
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.tickSheetDataGrid = <any>{
+          instance: { height: 0, scrolling: undefined, columnOption: () => {} }
+        };
+        fixture.componentInstance.enableOST = true;
+        fixture.detectChanges();
+
+        const searchDialogInitial = fixture.debugElement
+          .query(By.directive(ContentSearchDialogComponent))
+          .injector.get(ContentSearchDialogComponent);
+          
+          expect(searchDialogInitial.visible).toBeFalsy();
+
+        // Act
+        const addTakeoffComponent = fixture.debugElement
+          .query(By.css('#addTakeoffGraphical'))
+          .injector.get(AddTakeoffComponent);
+        addTakeoffComponent.onCreateCustomItem.emit({});
+        fixture.detectChanges();
+
+        // Assert
+        const searchDialogActioned = fixture.debugElement
+          .query(By.directive(ContentSearchDialogComponent))
+          .injector.get(ContentSearchDialogComponent);
+
+        expect(searchDialogActioned.visible).toBeTruthy();
+      });
+
       it('should be pre-configured to search for the specified item', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
