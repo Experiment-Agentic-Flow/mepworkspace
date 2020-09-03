@@ -21,6 +21,7 @@ export class ItemManagerFacade {
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
   takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
+  selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -71,7 +72,7 @@ export class ItemManagerFacade {
   //editTakeoffList(takeoffList: TakeoffList){
     //todo
   //}
-  
+
   addTakeoffList(takeoffList: string) {
     this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
   }
