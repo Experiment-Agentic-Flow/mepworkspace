@@ -451,11 +451,11 @@
 
   ::ng-deep .ng-select-container {
     width: 51px;
-    color: $col_blue !important;
+    color: $col_blue;
     .ng-input {
-      color: $col_blue !important;
+      color: $col_blue;
       input {
-        color: $col_blue !important;
+        color: $col_blue;
       }
     }
 

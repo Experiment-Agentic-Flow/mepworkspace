@@ -161,8 +161,7 @@
                 <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="sortOrder" dataType="datetime">
                 </dxi-column>
                 <dxi-column dataField="version" [visible]="false"></dxi-column>
-                <dxi-column
-                *ngIf="showCountLengthColumn$ | async"
+                <dxi-column [visible]="showCountLengthColumn$ | async"
                 dataField="drawOption"
                 [caption]="t('grid.draw')"
                 cellTemplate="drawTemplate"
@@ -173,7 +172,7 @@
                   class="draw-column"
                   *dxTemplate="let sys of 'drawTemplate'"
                 >
-                  <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
+                <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
                 </div>
               </dxi-column>
 
