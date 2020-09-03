@@ -1,4 +1,3 @@
-import { saveContact } from './../../../../data-access/src/lib/+state/contacts.actions';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ContactDetailsComponent } from './contact-details.component';
@@ -11,6 +10,7 @@ import { Directive, Input } from '@angular/core';
 import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
 
 describe('ContactDetailsComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -98,7 +98,7 @@ describe('ContactDetailsComponent', () => {
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
       spyOn(contactsFacadeStub, 'saveContact');
-      const createButton = document.getElementById('okContactButton') as HTMLButtonElement;
+      const createButton = component.okContactButton.nativeElement;
 
       createButton.click();
 
@@ -124,7 +124,7 @@ describe('ContactDetailsComponent', () => {
           fixture.detectChanges();
           spyOn(contactsFacadeStub, 'saveContact');
 
-          const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
+          const submitButton = component.okContactButton.nativeElement;
 
           expect(submitButton.disabled).toBeTruthy();
         })
@@ -250,7 +250,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
+      const submitButton = component.okContactButton.nativeElement;
       expect(submitButton.textContent).toEqual(buttonTextExpected);
     });
 
@@ -275,7 +275,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
+      const submitButton = component.okContactButton.nativeElement;
       expect(submitButton.textContent).toEqual(buttonTextExpected);
     });
 
@@ -299,7 +299,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const submitButton = document.getElementById('okContactButton') as HTMLButtonElement;
+      const submitButton = component.okContactButton.nativeElement;
       expect(submitButton.textContent).toEqual(buttonTextExpected);
     });
 
@@ -324,7 +324,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const pageTitle = document.getElementById('contactsPageTitle') as HTMLButtonElement;
+      const pageTitle = component.contactsPageTitle.nativeElement;
       expect(pageTitle.textContent).toEqual(pageTitleTextExpected);
     });
 
@@ -348,7 +348,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const pageTitle = document.getElementById('contactsPageTitle') as HTMLButtonElement;
+      const pageTitle = component.contactsPageTitle.nativeElement;
       expect(pageTitle.textContent).toEqual(pageTitleTextExpected);
     });
 
@@ -372,7 +372,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const pageText = document.getElementById('contactsPageTitle') as HTMLButtonElement;
+      const pageText = component.contactsPageTitle.nativeElement;
       expect(pageText.textContent).toEqual(pageTextExpected);
     });
 
@@ -389,7 +389,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const deleteAnchor = document.getElementById('deleteAnchor');
+      const deleteAnchor = fixture.debugElement.query(By.css('#deleteAnchor'));
       expect(deleteAnchor).toBeNull();
     });
 
@@ -405,7 +405,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const deleteAnchor = document.getElementById('deleteAnchor');
+      const deleteAnchor = fixture.debugElement.query(By.css('#deleteAnchor'));
       expect(deleteAnchor).toBeNull();
     });
 
@@ -421,7 +421,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const deleteAnchor = document.getElementById('deleteAnchor');
+      const deleteAnchor = fixture.debugElement.query(By.css('#deleteAnchor')).nativeElement;
       expect(deleteAnchor.hidden).toBeFalsy();
     });
   });
