@@ -88,7 +88,6 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
                 break;
         }
         done();
-        
     })
 
     afterAll(async (done) => {
