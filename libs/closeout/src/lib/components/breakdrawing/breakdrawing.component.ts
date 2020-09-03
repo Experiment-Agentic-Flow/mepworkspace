@@ -5,6 +5,7 @@ import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/hcui/closeout/data-access';
 @Component({
@@ -21,13 +22,15 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
   currentFilter = { key: 'auto', name: 'Immediately' };
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   drawingBreakColumnWidths = {
-    en: { name: 150, initialHours: 90, drawingFactor: 110, adjHours: 130, globalAdjHours: 130, totalHours: 140 }, 
-    de: { name: 150, initialHours: 111, drawingFactor: 111, adjHours: 168, globalAdjHours: 144, totalHours: 172 }, 
-    fr: { name: 150, initialHours: 107, drawingFactor: 130, adjHours: 156, globalAdjHours: 133, totalHours: 171 } 
+    en: { name: 150, initialHours: 90, drawingFactor: 110, adjHours: 130, globalAdjHours: 130, totalHours: 140 },
+    de: { name: 150, initialHours: 111, drawingFactor: 111, adjHours: 168, globalAdjHours: 144, totalHours: 172 },
+    fr: { name: 150, initialHours: 107, drawingFactor: 130, adjHours: 156, globalAdjHours: 133, totalHours: 171 }
   };
   currentColumnWidths;
+  drawingAdjHours: string;
+  globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) { }
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
@@ -41,12 +44,13 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
         })
       }))
     );
- 
+
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
       this.updatedBreakdownPayload = _.cloneDeep(data);
     });
+
   }
-  
+
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
     const breakdownListIndex = this.updatedBreakdownPayload.drawingBreakdowns.findIndex(x => x.id === key);
     this.updatedBreakdownPayload.drawingBreakdowns[breakdownListIndex].factor = update.factor;
@@ -54,10 +58,10 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
   }
 
   onEditorPreparing(e) {
-    if(e.dataField === "factor" && e.parentType === "dataRow"){     
-      e.editorOptions.onFocusIn = function(args){            
+    if(e.dataField === "factor" && e.parentType === "dataRow"){
+      e.editorOptions.onFocusIn = function(args){
         args.element.querySelector('.dx-texteditor-input').select();
-      }          
+      }
    }
   }
 
