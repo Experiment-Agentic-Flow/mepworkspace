@@ -1,7 +1,8 @@
 import { browser, by, ExpectedConditions, protractor, promise } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
-//import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
+import { DrawingsPage } from '../../drawings/pages/drawings.page';
 
+const drawingsPage = new DrawingsPage();
 export class EstimateSetupPage {
   estimateSetUpLink = browser.element(by.id('estimate-setup-link'));
   drawingsLink = browser.element(by.id('drawings-link'));
@@ -27,12 +28,36 @@ export class EstimateSetupPage {
     })
   }
 
+  async isSystemsTabDisplayed(): Promise<boolean> {
+    return await this.systemsLink.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+  async isScheduleItemsTabDisplayed(): Promise<boolean> {
+    return await this.scheduleItemsLink.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
   async clickScheduleItemsLink(): Promise<void> {
+    const scheduleItemsTabDisplayed = await this.isScheduleItemsTabDisplayed();
+    if(scheduleItemsTabDisplayed === false){
+      await drawingsPage.clickContinueWithoutDrawingLink();
+    }
     await this.scheduleItemsLink.click();
     await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 12000);
   }
 
   async clickSystemsLink(): Promise<void> {
+    const systemsTabDisplayed = await this.isSystemsTabDisplayed();
+    if(systemsTabDisplayed === false){
+      await drawingsPage.clickContinueWithoutDrawingLink();
+    }
     await this.systemsLink.click();
     await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/systems', 12000);
   }
