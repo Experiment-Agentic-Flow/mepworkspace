@@ -7,16 +7,12 @@ import { Breadcrumb } from './breadcrumb.model';
   templateUrl: './navigation-breadcrumbs.component.html',
   styleUrls: ['./navigation-breadcrumbs.component.scss']
 })
-export class NavigationBreadcrumbsComponent implements OnInit {
-
+export class NavigationBreadcrumbsComponent {
   @Input() breadcrumbList: Breadcrumb[];
   @Input() maxItemsShown: number;
 
-  constructor(private router: Router) { }
-
-  ngOnInit() {
+  constructor(private router: Router) {
     this.breadcrumbList = [];
-
     this.maxItemsShown = 4;
   }
 
