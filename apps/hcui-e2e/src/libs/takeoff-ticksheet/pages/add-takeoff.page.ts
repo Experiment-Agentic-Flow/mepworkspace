@@ -75,7 +75,7 @@ export class AddTakeoffPage {
 
         await this.itemDescriptionSearchAndCreateItem.click();
         await browser.wait(ExpectedConditions.or(
-            ExpectedConditions.elementToBeClickable(contentSearchPage.clearButton),
+            ExpectedConditions.elementToBeClickable(contentSearchPage.createNewItemButton),
             ExpectedConditions.elementToBeClickable(searchPage.clearButton)), 120000);
     }
 

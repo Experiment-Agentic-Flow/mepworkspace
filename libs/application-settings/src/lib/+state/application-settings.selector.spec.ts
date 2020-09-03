@@ -54,7 +54,6 @@ describe('ApplicationSettings Selectors', () => {
     });
   });
 
-
   it('getCompanySettingsPending should return the "isCompanySettingsPending" status', () => {
     const result = applicationSettingsQuery.getCompanySettingsPending(storeState);
     expect(result).toBeFalsy();
@@ -68,7 +67,12 @@ describe('ApplicationSettings Selectors', () => {
   });
 
   it('getRegion should return null when companySettings is null', () => {
-    storeStateNotLoaded.applicationSettings.companySettings = null;
+    storeStateNotLoaded = {
+      applicationSettings: {
+        ...storeStateNotLoaded.applicationSettings,
+        companySettings: null
+      }
+    };
     const result = applicationSettingsQuery.getRegion(storeStateNotLoaded);
     expect(result).toBeNull();
   });
