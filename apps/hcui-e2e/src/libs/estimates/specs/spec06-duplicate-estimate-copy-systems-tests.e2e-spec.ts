@@ -101,6 +101,8 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
 
     it('Test01 ensure schedule items are not copied to duplicate estimate', async () => {
         switch (browser.params.login.region) {
+            case 'UK':
+                break;
             case 'US':
                 await navigateToScheduleItemsPage();
                 expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
