@@ -249,7 +249,8 @@ describe('TakeoffTicksheetComponent', () => {
       isUkLicense$: of(false),
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
-      isCHLicense$: of(false)
+      isCHLicense$: of(false),
+      showCountLengthColumn: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -2201,7 +2202,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("other");
     });
 
@@ -2212,10 +2213,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"count"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("E");
     });
 
@@ -2226,10 +2227,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"length"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("Ft");
     });
 
@@ -2243,10 +2244,10 @@ describe('TakeoffTicksheetComponent', () => {
       const mockFittingData = {
         shortDescription: "Electrical test"
       } as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("Electrical test");
     });
   });
@@ -2633,7 +2634,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const contentDataFacade = TestBed.get(ContentDataFacade);
       const contentDataFacadeSpy = spyOn(contentDataFacade, 'loadAll');
-      
+
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       fixture.componentInstance.tickSheetDataGrid = <any>{
         instance: { height: 0, scrolling: undefined, columnOption: () => {} }
@@ -2650,7 +2651,7 @@ describe('TakeoffTicksheetComponent', () => {
         manufacturerID: null,
         industry: "Electrical"
       });
-    });    
+    });
   });
 
   describe('Content Search', () => {
@@ -2987,5 +2988,32 @@ describe('TakeoffTicksheetComponent', () => {
     component.ngAfterViewInit();
 
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+  it('should show drawOption column when showCountLengthColumn is true', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.showCountLengthColumn$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
+  });
+
+  it('should hide drawOption column when showCountLengthColumn is false', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.showCountLengthColumn$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 });
