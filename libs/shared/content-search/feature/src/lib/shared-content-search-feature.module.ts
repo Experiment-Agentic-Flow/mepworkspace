@@ -13,6 +13,7 @@ import { ResultsPanelComponent } from './components/content-panels/results-panel
 import { ActionPanelComponent } from './components/content-panels/action-panel/action-panel.component';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { ContentSearchTestDoubleComponent } from './doubles/content-search.test-double';
 
 @NgModule({
   imports: [
@@ -24,9 +25,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     SharedContentSearchUiModule,
     UtilsCommonModule
   ],
-  exports: [
-    ContentSearchComponent
-  ],
+  exports: [ContentSearchComponent],
   declarations: [
     ContentSearchComponent,
     SearchPanelComponent,
@@ -39,3 +38,9 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
   entryComponents: []
 })
 export class SharedContentSearchFeatureModule {}
+
+@NgModule({
+  exports: [ContentSearchTestDoubleComponent],
+  declarations: [ContentSearchTestDoubleComponent]
+})
+export class SharedContentSearchTestDoublesModule {}
