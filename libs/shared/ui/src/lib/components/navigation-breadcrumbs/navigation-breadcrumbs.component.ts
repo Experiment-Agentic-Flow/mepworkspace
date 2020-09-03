@@ -10,14 +10,14 @@ import { Breadcrumb } from './breadcrumb.model';
 export class NavigationBreadcrumbsComponent implements OnInit {
 
   @Input() breadcrumbList: Breadcrumb[];
-  @Input() maxFoldersShown: number;
+  @Input() maxItemsShown: number;
 
   constructor(private router: Router) { }
 
   ngOnInit() {
     this.breadcrumbList = [];
 
-    this.maxFoldersShown = 4;
+    this.maxItemsShown = 4;
   }
 
   // This allows us to re-use the component and doesn't force a page reload

@@ -86,15 +86,15 @@ a {
   display: block;
 }
 
-.breadcrumb-ellipsis-folder {
+.breadcrumb-ellipsis-item {
   white-space: nowrap;
   padding: 4px 16px;
 }
 
-.breadcrumb-ellipsis-folder:hover {
+.breadcrumb-ellipsis-item:hover {
   background-color: #f3f3f7;
 }
 
-.breadcrumb-ellipsis-folder:hover a {
+.breadcrumb-ellipsis-item:hover a {
   text-decoration: underline;
 }
