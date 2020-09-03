@@ -468,7 +468,8 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
-      "hrs": "Hrs"
+      "hrs": "Hrs",
+      "draw": "Draw"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor Hours",
