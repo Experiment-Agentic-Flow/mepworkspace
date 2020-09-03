@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { ColorSelectorService } from './services/colorselector.service';
-import { NavigationBreadcrumbsComponent } from './components/navigation-breadcrumbs/navigation-breadcrumbs.component'
+import { NavigationBreadcrumbsComponent } from '../../../shared/ui/src/lib/components/navigation-breadcrumbs/navigation-breadcrumbs.component'
 import { GridViewComponent } from './components/grid-view/grid-view.component';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
 import { TranslocoModule } from '@ngneat/transloco';
@@ -29,8 +29,6 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
   declarations: [ColorselectorComponent, AutoFocusDirective, NavigationBreadcrumbsComponent,
     NavigationSidebarComponent, GridViewComponent, ScrollIntoViewDirective],
   providers: [ColorSelectorService]
-
 })
-
 
 export class ShareModule { }

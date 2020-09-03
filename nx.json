@@ -256,6 +256,9 @@
     },
     "contacts-ui": {
       "tags": ["scope:hcui", "type:ui"]
+    },
+    "shared-ui": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
