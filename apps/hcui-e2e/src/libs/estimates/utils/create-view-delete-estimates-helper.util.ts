@@ -31,7 +31,7 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
 
     const estimatesPage = new EstimatesPage();
 
-    //await navigateToEstimatesPage();
+    await navigateToEstimatesPage();
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
         return estimatesPage.clickCreateEstimateButton();
     }, () => {

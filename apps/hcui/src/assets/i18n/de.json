@@ -468,7 +468,8 @@
       "netPrice": "Nettopreis",
       "sizeRequired": "Bitte geben Sie eine Abmessung ein",
       "pricePer": "Preis pro",
-      "hrs": "Std"
+      "hrs": "Std",
+      "draw": "Zeichnen"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",
