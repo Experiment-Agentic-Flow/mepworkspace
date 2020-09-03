@@ -4,7 +4,17 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestInitialFeatureFlags, SameCustomerSelection, NewCustomerSelection, FeatureFlagError } from './license.actions';
+import {
+  LoadLicense,
+  LicenseSelected,
+  LoadSingleLicense,
+  CheckoutLicense,
+  ValidateLicense,
+  RequestTrial,
+  RequestInitialFeatureFlags,
+  SameCustomerSelection,
+  NewCustomerSelection
+} from './license.actions';
 import { map } from 'rxjs/operators';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
@@ -36,8 +46,8 @@ export class LicenseFacade {
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
   featureIndustrySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_IndustrySetting));
-  featureContacts$ = this.featureFlagData$.pipe(map(data=>data.TruEst_Contacts));
-  featureCompanySetting$ = this.featureFlagData$.pipe(map( data => data.TruEst_CompanySetting));
+  featureContacts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contacts));
+  featureCompanySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_CompanySetting));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
   featureTerms$ = this.featureFlagData$.pipe(map(data => data.TruEst_Terms));

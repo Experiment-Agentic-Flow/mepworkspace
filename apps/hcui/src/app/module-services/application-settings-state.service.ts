@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { Customer, Region } from '@hcworkspace/data-models/estimate-models';
+import { Customer, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 
@@ -31,7 +31,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.license$ = this.licenseFacade.license$;
   }
 
-  createLuckinsCustomer(name: string, region: Region): Observable<string> {
+  createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
     return this.luckinsSetupService.createCustomer(name, region);
   }
 

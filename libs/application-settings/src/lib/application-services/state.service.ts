@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Customer, Region } from '@hcworkspace/data-models/estimate-models';
+import { Customer, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 
 export abstract class AppSettingsStateService {
@@ -10,6 +10,6 @@ export abstract class AppSettingsStateService {
   abstract isIndustryRequired$: Observable<boolean>;
   abstract license$: Observable<TrimbleLicense>;
 
-  abstract createLuckinsCustomer(name: string, region: Region): Observable<string>;
+  abstract createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string>;
   abstract createContractManagementDb(): Observable<boolean>;
 }
