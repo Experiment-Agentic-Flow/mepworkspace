@@ -1,16 +1,16 @@
 import { AuthFacade } from "./auth.facade";
 import { Store } from "@ngrx/store";
-import { empty } from "rxjs";
+import { EMPTY } from "rxjs";
 import { TestBed } from "@angular/core/testing";
 import { authQuery } from "./auth.selectors";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { Logout } from "./actions/actions";
+import { Logout, AuthenticateMcaaToken, SetToken, GetSession, ClearSession } from "./actions/actions";
 
 describe('AuthFacade', () => {
 
   beforeEach(() => {
     const storeStub = <any>{
-      select(selector: any) { return empty(); },
+      select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }
 
@@ -125,12 +125,58 @@ describe('AuthFacade', () => {
     })
   });
 
-  describe('facade lifecycle behaviour', () => {
-    it('should set alive to false when destroyed', () => {
-      const component = <AuthFacade>TestBed.get(AuthFacade);
+  it('should dispatch a ClearSession action', () => {
+    const storeStub = TestBed.get(Store);
 
-      component.ngOnDestroy();
-      expect(component.alive).toBeFalsy();
-    });
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const facade = new AuthFacade(storeStub);
+    facade.clearSession();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(ClearSession));
+  });
+
+  it('should dispatch a GetSession action', () => {
+    const storeStub = TestBed.get(Store);
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const facade = new AuthFacade(storeStub);
+    facade.getSession();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(GetSession));
+  });
+
+  it('should dispatch a SetToken action with the current session token', () => {
+    const storeStub = TestBed.get(Store);
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const facade = new AuthFacade(storeStub);
+    facade.setToken(<any>{});
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SetToken));
+  });
+
+  it('should dispatch an AuthenticateMcaaToken action with the current authentication details', () => {
+    const storeStub = TestBed.get(Store);
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const facade = new AuthFacade(storeStub);
+    facade.authenticateMcaaToken(<any>{}, <any>{});
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(AuthenticateMcaaToken));
+  });
+
+  it('should set alive to false when facade gets destroyed', () => {
+    const component = <AuthFacade>TestBed.get(AuthFacade);
+
+    component.ngOnDestroy();
+    expect(component.alive).toBeFalsy();
   });
 })
