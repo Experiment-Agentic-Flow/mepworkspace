@@ -772,5 +772,16 @@
     "manufacturer": "Hersteller",
     "price": "Preis (CHF)",
     "pricePer": "Preis Pro"
+  },
+  "topazProvider": {
+    "catalogueNumber": "Katalognummer",
+    "description": "Bezeichnung",
+    "size": "Abmessung",
+    "itemType": "Elementtyp",
+    "manufacturer": "Hersteller",
+    "price": "Preis",
+    "pricePer": "Preis Pro",
+    "laborHours": "Arbeit (Std)",
+    "laborPer": "[Arbeit Pro]"
   }
 }
