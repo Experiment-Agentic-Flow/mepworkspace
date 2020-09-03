@@ -669,7 +669,13 @@
     "takeoffLists": "Listes de saisie",
     "takeoffListsDuplicateNameMessage": "Cette liste de saisie existe déjà. Veuillez entrer un nouveau nom.",
     "createFolder": "Créer un dossier",
-    "createItemList": "Créer une liste d'articles"
+    "createItemList": "Créer une liste d'articles",
+    "deleteFolderDialog": {
+      "Title": "Supprimer le dossier?",
+      "Message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'éléments de ce dossier seront supprimés du gestionnaire d'éléments. Les éléments personnalisés intégrés ne pourront pas être retirés lors de futures estimations.",
+      "ConfirmButton": "Supprimer le dossier",
+      "CancelButton": "Annuler"
+    }
   },
   "itemList": {
     "id": "ID",

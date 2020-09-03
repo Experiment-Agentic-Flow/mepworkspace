@@ -669,7 +669,13 @@
     "takeoffLists": "Takeoff Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
     "createFolder": "Create Folder",
-    "createItemList": "Create Item List"
+    "createItemList": "Create Item List",
+    "deleteFolderDialog": {
+      "Title": "Delete Folder?",
+      "Message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
+      "ConfirmButton": "Delete Folder",
+      "CancelButton": "Cancel"
+    }
   },
   "itemList": {
     "id": "ID",
