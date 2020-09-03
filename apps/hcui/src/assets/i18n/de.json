@@ -669,7 +669,13 @@
     "takeoffLists": "Artikellisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
     "createFolder": "Ordner erstellen",
-    "createItemList": "Artikelliste erstellen"
+    "createItemList": "Artikelliste erstellen",
+    "deleteFolderDialog": {
+      "Title": "Verzeichnis löschen?",
+      "Message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus dem Artikelmanager gelöscht und alle benutzerdefinierten Artikel darin können bei künftigen Voranschlägen nicht verwendet werden.",
+      "ConfirmButton": "Verzeichnis löschen",
+      "CancelButton": "Abbrechen"
+    }
   },
   "itemList": {
     "id": "ID",
