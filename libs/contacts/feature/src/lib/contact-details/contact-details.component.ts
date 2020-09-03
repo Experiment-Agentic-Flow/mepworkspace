@@ -116,7 +116,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
         }
       }, {
         text: this.translocoService.translate('contacts.delete'),
-        elementAttr: { class: 'modal-delete-button', id: 'okContactButton' },
+        elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;
         }
