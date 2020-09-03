@@ -38,8 +38,7 @@ export class JsMessageService {
     // Check the method name
     if (methodName == null) {
        // exception => JsonException
-       const exception: JsonException = {data: undefined, code: -32601, message: 'Method: \'' + request.method + '\' doesn\'t exist in Angular!'};
-       console.error(exception);
+       const exception: JsonException = {data: undefined, code: -32601, message: `Method: \'${request.method}\' doesn\'t exist in Angular!`};
        throw new EvalError(JSON.stringify(exception));
     }
 
@@ -51,13 +50,11 @@ export class JsMessageService {
        const exception: JsonException = {
          data: undefined,
          code: -32602,
-         message: 'Number of parameters don\'t match! ' + controllerParamCount + ' params found in Angular and ' + requestParamCount + ' params found in the request.'
+         message: `Number of parameters don\'t match! ${Number(controllerParamCount)} params found in Angular and ${Number(requestParamCount)} params found in the request.`
         };
-       console.error(exception);
        throw new EvalError(JSON.stringify(exception));
     }
 
-    const result = this.controller[methodName](...request.params);
-    return result;
+    return this.controller[methodName](...request.params);
   }
 }

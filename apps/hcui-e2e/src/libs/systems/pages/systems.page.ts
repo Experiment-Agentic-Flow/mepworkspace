@@ -49,6 +49,7 @@ export class SystemsPage {
     selectSystemsText = browser.element(by.id('txtSystemPicklists'));
     selectSystemDropDown = browser.element(by.id('systemSelect'));
     systemDropdownPanel = browser.element(by.css('.ng-dropdown-panel-items'));
+    noSystemsText = browser.element(by.id('no-systems-txt'));
 
     getRequiredItemList(itemList: ItemLists): ElementFinder { return this.itemListDropDownList.element(by.id('' + itemList)) }
     getRequiredSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', systemName)) }
@@ -294,5 +295,13 @@ export class SystemsPage {
     async clickCancelSystemButton(): Promise<void> {
         await this.cancelSystemButton.click();
         await browserWaitUntilElementIsClickable(this.addSystemButton, 120000);
+    }
+    
+    async isNoSystemTextDisplayed(): Promise<boolean> {
+        return await this.noSystemsText.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
     }
 }

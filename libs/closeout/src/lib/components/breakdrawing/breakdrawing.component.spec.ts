@@ -6,6 +6,7 @@ import { Breakdown, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/dat
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SignedDecimalPipe } from '../../utils/signed-decimal.pipe';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
@@ -23,7 +24,7 @@ describe('BreakdrawingComponent', () => {
       globalAdjHours: 0,
       globalAdjHoursDisplay: '',
       totalHours: 0,
-      adjHoursDisplay: ''
+      adjHoursDisplay: '+1.000'
     }
 
     dummyPayload = {
@@ -47,7 +48,7 @@ describe('BreakdrawingComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [ BreakdrawingComponent ],
+      declarations: [ BreakdrawingComponent, SignedDecimalPipe ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
@@ -72,7 +73,7 @@ describe('BreakdrawingComponent', () => {
       // Values already set during component onInit
       expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
       expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
-    });  
+    });
   });
 
   it('should update factor and emit with dataSourceUpdating', () => {
@@ -149,6 +150,6 @@ describe('BreakdrawingComponent', () => {
       expect(result).toEqual(component.drawingBreakColumnWidths.de);
       expect(component.currentColumnWidths.globalAdjHours).toEqual(4242);
     })
-  })
 
+  })
 });

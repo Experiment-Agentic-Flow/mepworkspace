@@ -10,7 +10,7 @@ import { DotNetRequestMessageService } from '@hcworkspace/teklamep/shared/web-br
   providedIn: 'root'
 })
 export class SystemManagerRequestController {
-  constructor(private messageHandler: DotNetRequestMessageService) {}
+  constructor(private readonly messageHandler: DotNetRequestMessageService) {}
 
   /**
    * Gets system properties
