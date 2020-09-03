@@ -29,7 +29,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, AccessGuard],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, AccessGuard, EulaGuardService],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
