@@ -46,7 +46,7 @@
             #addNewTakeoffSystemSelect
             class="grid-takeoff"
             [ngClass]="[(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist',
-                        (isCountLengthAvailable$ | async) ? 'decouple-color' : '']"
+                        (showCountLengthColumn$ | async) ? 'decouple-color' : '']"
 
             id="addNewTakeoffSystemSelect"
             [dataSource]="groupedSystems"
@@ -67,7 +67,7 @@
             <!-- edit mode primary field -->
             <div style="padding-left: 5px; width:140px;overflow:hidden;" *dxTemplate="let data of 'field'">
               <div *ngIf="data">
-                <div class="d-inline" *ngIf="!(isCountLengthAvailable$ | async)"><i [ngStyle]="{ color: data.color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
+                <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)"><i [ngStyle]="{ color: data.color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
                 <div class="d-inline" title="{{ data.picklistName + '-' + data.systemName }}">
                   {{ data.picklistName }}
                 </div>
@@ -80,7 +80,7 @@
             </div>
             <!-- group section header -->
             <div *dxTemplate="let data of 'group'">
-              <div class="d-inline" *ngIf="!(isCountLengthAvailable$ | async)"><i [ngStyle]="{ color: data.items[0].color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
+              <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)"><i [ngStyle]="{ color: data.items[0].color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
               <span class="systemHeader">{{ data.key }}</span>
             </div>
             <!-- individual list item-->
