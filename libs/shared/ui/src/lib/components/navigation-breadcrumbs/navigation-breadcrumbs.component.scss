@@ -1,20 +1,23 @@
-@import '../../../../../../trimbleStyles/font.scss';
-@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../../trimbleStyles/colors.scss';
 
 .navigation-breadcrumbs {
   display: flex;
   justify-content: flex-start;
-  align-items: center;
-  padding: 14px;
-  height:56px;
+  align-items: baseline;
+  height: 56px;
   width: 100%;
   flex-direction: row;
+
+  & .ticons {
+    margin-top: -1px;
+  }
 }
 
 .breadcrumb {
   background-color: white;
-  padding: 0px;
-  margin: 0px;
+  padding: 0;
+  margin: 0;
   border: none;
 }
 
@@ -31,7 +34,7 @@
   display: flex;
   cursor: pointer;
   &:hover {
-    text-decoration: underline; 
+    text-decoration: underline;
   }
 }
 
@@ -74,8 +77,8 @@ a {
   background-color: white;
   font-size: 14px;
   font-weight: normal;
-  padding: 8px 0px;
-  box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+  padding: 8px 0;
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
   z-index: 9;
 }
 
@@ -89,7 +92,7 @@ a {
 }
 
 .breadcrumb-ellipsis-folder:hover {
-  background-color: #F3F3F7;
+  background-color: #f3f3f7;
 }
 
 .breadcrumb-ellipsis-folder:hover a {

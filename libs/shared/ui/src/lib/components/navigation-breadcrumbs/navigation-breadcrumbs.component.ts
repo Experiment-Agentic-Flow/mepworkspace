@@ -1,21 +1,20 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { BreadcrumbModel } from '../../models/breadcrumb.model';
 import { Router } from '@angular/router';
+import { Breadcrumb } from './breadcrumb.model';
 
 @Component({
-  selector: 'mep-navigation-breadcrumbs',
+  selector: 'hcworkspace-navigation-breadcrumbs',
   templateUrl: './navigation-breadcrumbs.component.html',
   styleUrls: ['./navigation-breadcrumbs.component.scss']
 })
 export class NavigationBreadcrumbsComponent implements OnInit {
 
-  @Input() breadcrumbList: BreadcrumbModel[];
+  @Input() breadcrumbList: Breadcrumb[];
   @Input() maxFoldersShown: number;
 
   constructor(private router: Router) { }
 
   ngOnInit() {
-
     this.breadcrumbList = [];
 
     this.maxFoldersShown = 4;
@@ -25,5 +24,4 @@ export class NavigationBreadcrumbsComponent implements OnInit {
   navigateToPath(path) {
     this.router.navigate([path]);
   }
-
 }
