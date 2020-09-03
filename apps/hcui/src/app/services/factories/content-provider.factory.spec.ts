@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentProviderFactory } from './content-provider.factory';
-import { StateService } from '../../application-services/state.service';
 import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { of } from 'rxjs';
 import { TopazElectricalProviderConfig } from '@hcworkspace/shared/content-providers/topaz/feature';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('ContentProviderFactory', () => {
   beforeEach(() => {
-    const takeoffStateService = {};
+    const licenseFacadeStub = {};
     const luckinsProviderConfig = {};
     const luckinsIghProviderConfig = {};
     const mockProviderConfig = {};
@@ -22,8 +22,8 @@ describe('ContentProviderFactory', () => {
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
-        { provide: StateService, useFactory: () => takeoffStateService },
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: LuckinsProviderConfig, useFactory: () => luckinsProviderConfig },
         { provide: LuckinsIghProviderConfig, useFactory: () => luckinsIghProviderConfig },
         { provide: MockContentProviderConfig, useFactory: () => mockProviderConfig },
@@ -38,9 +38,9 @@ describe('ContentProviderFactory', () => {
   });
 
   it('should return the Mock provider by default', () => {
-    const stateService = TestBed.get(StateService) as StateService;
-    stateService.isUkLicense$ = of(false);
-    stateService.isCHLicense$ = of(false);
+    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.isCHLicenseFlag$ = of(false);
     const mockProviderConfig = TestBed.get(MockContentProviderConfig) as MockContentProviderConfig;
     mockProviderConfig.providerName = 'Mock';
     const subject = TestBed.get(ContentProviderFactory) as ContentProviderFactory;
@@ -54,9 +54,9 @@ describe('ContentProviderFactory', () => {
   });
 
   it('should return the Luckins provider when the license is UK', () => {
-    const stateService = TestBed.get(StateService) as StateService;
-    stateService.isUkLicense$ = of(true);
-    stateService.isCHLicense$ = of(false);
+    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+    licenseFacade.isUkLicenseFlag$ = of(true);
+    licenseFacade.isCHLicenseFlag$ = of(false);
     const luckinsProviderConfig = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
     luckinsProviderConfig.providerName = 'Luckins';
 
@@ -70,10 +70,10 @@ describe('ContentProviderFactory', () => {
     expect(provider).toEqual(luckinsProviderConfig);
   });
 
-  it('should return the Luckins IGH provider when the license is Swiss', () => {
-    const stateService = TestBed.get(StateService) as StateService;
-    stateService.isUkLicense$ = of(false);
-    stateService.isCHLicense$ = of(true);
+  it('should return the Luckins Igh provider when the license is Swiss', () => {
+    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.isCHLicenseFlag$ = of(true);
     const luckinsIghProviderConfig = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
     luckinsIghProviderConfig.providerName = 'LuckinsIgh';
 
@@ -88,9 +88,9 @@ describe('ContentProviderFactory', () => {
   });
 
   it('should return the Topaz Electrical provider when the when the license is non-eu and the estimate industry is Electrical', () => {
-    const stateService = TestBed.get(StateService) as StateService;
-    stateService.isUkLicense$ = of(false);
-    stateService.isCHLicense$ = of(false);
+    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.isCHLicenseFlag$ = of(false);
     
     const estimateFacade = TestBed.get(EstimatesFacade) as EstimatesFacade;
     estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});

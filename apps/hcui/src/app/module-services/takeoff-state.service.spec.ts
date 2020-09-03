@@ -1,3 +1,4 @@
+import { ContentProviderFactory } from './../services/factories/content-provider.factory';
 import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
@@ -19,11 +20,16 @@ describe('TakeoffStateService', () => {
       allDrawings$: EMPTY
     };
 
+    const contentProviderFactoryStub: ContentProviderFactory = <any>{
+      getContentProvider() {}
+    };
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub }
       ]
     });
   });
