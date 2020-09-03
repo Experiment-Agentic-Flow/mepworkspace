@@ -40,6 +40,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_NewTakeoff: boolean;
   TruEst_Terms: boolean;
   TruEst_Dev_SetCountLength: boolean;
+  TruEst_Hide_Systems: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -62,5 +63,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_CompanySetting: false,
   TruEst_NewTakeoff: false,
   TruEst_Terms: false,
-  TruEst_Dev_SetCountLength: false
+  TruEst_Dev_SetCountLength: false,
+  TruEst_Hide_Systems: false
 };

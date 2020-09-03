@@ -20,10 +20,6 @@
     "#USER",
     "/"
   ],
-  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/MEP-SharedVirtual-NPM/@technology/webgl-viewer/-/@technology/webgl-viewer-1.1.881.tgz",
-  "_shasum": "bf8c9c798441d605b8284afccee966764aae8430",
-  "_spec": "@technology/webgl-viewer@1.1.881",
-  "_where": "D:\\MEP Platform\\mepworkspace",
   "author": {
     "name": "Jonathan Aschan",
     "email": "jonathan.aschan@trimble.com"
@@ -57,7 +53,6 @@
   },
   "deprecated": false,
   "description": "High performance WebGL viewer for BIM, pointcloud and civil models",
-  "gitHead": "217ec8a52a3baee95dc757afe15aed4318b01c69",
   "name": "@technology/webgl-viewer",
   "scripts": {
     "build": "run-s serial:*",

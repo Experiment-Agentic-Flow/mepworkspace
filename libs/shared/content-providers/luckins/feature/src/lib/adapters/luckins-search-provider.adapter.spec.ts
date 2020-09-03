@@ -107,7 +107,43 @@ describe('LuckinsSearchProvider', () => {
     });
 
     describe('Search With Filters', () => {
-      it('should perform a category filter search ignoring filters with no values', () => {
+      it('should ONLY perform a category filter search when the last selected filter was minor range', () => {
+        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        luckinsSearchService.lookupItems = () => EMPTY;
+        luckinsSearchService.searchByCategoryFilters = jasmine
+          .createSpy('searchByCategoryFilters')
+          .and.returnValue(EMPTY);
+
+        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        subject
+          .runPagedSearchQuery(<any>{
+            pageSize: 10,
+            filters: <any>[
+              { filterKey: 'filter-1' },
+              { filterKey: 'filter-2', filterValue: 'filter-2-value' },
+            ]
+          })
+          .subscribe(() => {});
+        expect(luckinsSearchService.searchByCategoryFilters).not.toHaveBeenCalled();
+        
+        subject
+          .runPagedSearchQuery(<any>{
+            pageSize: 10,
+            filters: <any>[
+              { filterKey: 'filter-1', filterValue: 'filter-1-value'},
+              { filterKey: 'filter-2', filterValue: 'filter-2-value' },
+              { filterKey: CategoryFilterKeys.minorRange, filterValue: 'filter-3-value' }
+            ]
+          })
+          .subscribe(() => {});
+
+        expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
+          ['filter-1-value', 'filter-2-value', 'filter-3-value'],
+          jasmine.any(Number)
+        );
+      });
+
+      it('should perform a category filter search ignoring filters that have no value', () => {
         const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
@@ -120,13 +156,14 @@ describe('LuckinsSearchProvider', () => {
             filters: <any>[
               { filterKey: 'filter-1' },
               { filterKey: 'filter-2', filterValue: 'filter-2-value' },
-              { filterKey: 'filter-3', filterValue: 'filter-3-value' }
+              { filterKey: 'filter-3', filterValue: 'filter-3-value' },
+              { filterKey: CategoryFilterKeys.minorRange, filterValue: 'filter-4-value' }
             ]
           })
           .subscribe(() => {});
 
         expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
-          ['filter-2-value', 'filter-3-value'],
+          ['filter-2-value', 'filter-3-value', 'filter-4-value'],
           jasmine.any(Number)
         );
       });
@@ -147,7 +184,10 @@ describe('LuckinsSearchProvider', () => {
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
-            filters: <any>[{ filterKey: 'filter-1' }, { filterKey: 'filter-2', filterValue: 'filter-2-value' }]
+            filters: <any>[
+              { filterKey: 'filter-1' }, 
+              { filterKey: CategoryFilterKeys.minorRange, filterValue: 'filter-2-value' }
+            ]
           })
           .subscribe(results => (pagedresults = results));
 

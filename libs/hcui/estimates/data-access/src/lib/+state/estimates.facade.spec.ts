@@ -23,6 +23,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/persist';
+import { Region, Industry } from '@hcworkspace/data-models/estimate-models';
 
 
 interface TestSchema {
@@ -34,7 +35,6 @@ describe('EstimatesFacade', () => {
   let store: Store<TestSchema>;
   let createEstimates;
 
-  const ERROR_MSG = 'No Error Available';
   beforeEach(() => {
 
       createEstimates = (id: string, //uniqueid
@@ -379,6 +379,42 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits[0]).toEqual(true);
+    });
+
+    it('selectedEstimateRegion$ should return the region of the selected Estimate', () => {
+      const region: Region = 'UK';
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === estimatesQuery.getRegion) {
+          return of(region);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.selectedEstimateRegion$.subscribe(res => {
+        emits.push(res);
+      });
+      expect(emits[0]).toEqual(region);
+    });
+
+    it('selectedEstimateIndustry$ should return the industry of the selected Estimate', () => {
+      const industry: Industry = 'Electrical';
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === estimatesQuery.getIndustry) {
+          return of(industry);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.selectedEstimateIndustry$.subscribe(res => {
+        emits.push(res);
+      });
+      expect(emits[0]).toEqual(industry);
     });
   });
 });
