@@ -1,8 +1,11 @@
+import { combineLatest } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/takeoff';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { map } from 'rxjs/operators';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffStateService extends StateService {
@@ -10,11 +13,21 @@ export class TakeoffStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  constructor(private licenseFacade: LicenseFacade) {
+  showCountLengthColumn$: Observable<boolean>;
+
+  constructor(private licenseFacade: LicenseFacade, private drawingsFacade: DrawingsFacade) {
     super();
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
+    this.showCountLengthColumn$ = combineLatest([
+      this.drawingsFacade.allDrawings$,
+      this.licenseFacade.featureCountLength$
+    ]).pipe(
+      map(([allDrawings, isCountLengthEnabled]) => {
+        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
+      })
+    );
   }
 }
