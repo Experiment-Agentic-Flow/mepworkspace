@@ -5,6 +5,7 @@ import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesGlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
 import { GlobalFactors, BreakdownPayloadModel, NewGlobalFactorsViewModel } from '@hcworkspace/hcui/closeout/data-access';
 @Component({
@@ -23,16 +24,17 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   currentColumnWidths;
   globalBreakColumnWidths = {
-    en: { initialHours: 90, globalFactor: 95, globalAdjHours: 130, totalGlobalHours: 130 }, 
-    de: { initialHours: 111, globalFactor: 107, globalAdjHours: 145, totalGlobalHours: 158 }, 
+    en: { initialHours: 90, globalFactor: 95, globalAdjHours: 130, totalGlobalHours: 130 },
+    de: { initialHours: 111, globalFactor: 107, globalAdjHours: 145, totalGlobalHours: 158 },
     fr: { initialHours: 107, globalFactor: 100, globalAdjHours: 133, totalGlobalHours: 158 }
   }
+  globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) { }
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
-    
+
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
@@ -46,6 +48,7 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.updatedBreakdownPayload = _.cloneDeep(data);;
     });
+
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<GlobalFactors, UpdatablePropertyNamesGlobalFactors>>) {
@@ -61,7 +64,7 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
       }
     }
   }
-  
+
   ngOnDestroy() {
     this.alive = false;
   }
@@ -78,4 +81,5 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
     }
     return currentLangWidths;
   }
+
 }
