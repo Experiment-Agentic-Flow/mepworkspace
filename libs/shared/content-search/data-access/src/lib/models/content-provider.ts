@@ -1,7 +1,7 @@
 import { ContentSearchProvider } from "./content-search-provider";
 
 /**
- * Wrapper for the the content search and filter provider adapters
+ * Internal wrapper for the the content search provider adapter
  */
 export interface ContentProvider {
   id: string;

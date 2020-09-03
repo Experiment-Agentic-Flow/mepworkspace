@@ -18,7 +18,6 @@ export class DrawingsPage {
   NextScheduleItemsButton = element(by.id('select-systems-button'));
 
   public async UploadFile(filePath: string): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.ContinueWithoutDrawingsLink);
     await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
     await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingUploadDateTime, 120000);
   }
