@@ -187,11 +187,17 @@
                   [width]="enableOST ? (isUKLicense || (showCountLengthColumn$ | async) ? '90' : '140') : null"
                 >
                   <div
-                    style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
+                    [ngStyle]="{'padding-left': !(showCountLengthColumn$ | async) ? '8px' : '0',
+                                'padding-right': '8px',
+                                'overflow': 'hidden',
+                                'position': 'relative'
+                              }"
                     *dxTemplate="let sys of 'systemsTemplate'"
                   >
-                    <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
-                    <div style="display:inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
+                    <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)">
+                      <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
+                    </div>
+                    <div class="d-inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
                       {{ sys.data.picklistName }}
                     </div>
                   </div>
