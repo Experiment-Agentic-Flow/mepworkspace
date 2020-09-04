@@ -1,4 +1,3 @@
-import {Directive, forwardRef, Input, Component} from '@angular/core';
 import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
@@ -24,7 +23,6 @@ import { ItemManagerModalComponent } from '../../components/item-manager-modal/i
 import { FormsModule } from '@angular/forms';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
@@ -42,6 +40,8 @@ describe('ItemManagerComponent', () => {
       setSelectedArea() { },
       selectedItemFilter$: of({}),
       selectedItemFilters$: of([]),
+      selectedItemId$: of([]),
+      selectedItemName$: of([]),
     };
 
     const regionServiceStub = <any>{
@@ -49,9 +49,9 @@ describe('ItemManagerComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, 
-        ShareModule, 
-        RouterTestingModule, 
+      imports: [TranslocoTestingModule,
+        ShareModule,
+        RouterTestingModule,
         DxDataGridModule,
         DxColorBoxModule,
         DxSelectBoxModule,
@@ -61,8 +61,8 @@ describe('ItemManagerComponent', () => {
         DxDropDownBoxModule,
         DxPopupModule,
         DxListModule,
-        DxTreeViewModule, 
-        FormsModule, 
+        DxTreeViewModule,
+        FormsModule,
         TranslocoLocaleModule.init()],
       declarations: [ItemManagerComponent,
         ItemFilterComponent,
@@ -91,7 +91,7 @@ describe('ItemManagerComponent', () => {
     it('should set navitems to an empty array if the selectedItemFilters length is greater than 0', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.selectedItemFilters$ = <any>of(["test"]);
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
 
@@ -106,7 +106,7 @@ describe('ItemManagerComponent', () => {
     it('should set itemFilters to the selectedItemFilters emitted from the ItemManagerFacade if selectedItems length is greater than 0', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.selectedItemFilters$ = <any>of(["test"]);
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
 
@@ -121,7 +121,7 @@ describe('ItemManagerComponent', () => {
     it('should set navitems to the _navItems array if the selectedItemFilters length is 0', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.selectedItemFilters$ = <any>of([]);
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component._navDataItems = [
@@ -163,7 +163,7 @@ describe('ItemManagerComponent', () => {
     it('should set navitems to the _navItems array if the selectedItemFilters is null', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.selectedItemFilters$ = <any>of(null);
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component._navDataItems = [
@@ -205,7 +205,7 @@ describe('ItemManagerComponent', () => {
     it('should set itemFilters to the and empty array if selectedItems length is 0', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.selectedItemFilters$ = <any>of([]);
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
 
@@ -220,7 +220,7 @@ describe('ItemManagerComponent', () => {
     it('should set itemFilters to the and empty array if selectedItems is null', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.selectedItemFilters$ = <any>of(null);
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
 
@@ -235,7 +235,7 @@ describe('ItemManagerComponent', () => {
     it('should set the selectedFilter to the same as the selectedItemFilter in state', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       itemManagerFacadeStub.selectedItemFilter$ = of("Test slected item");
-      
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
 
@@ -407,17 +407,56 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('deleteButtonClicked', () => {
-    it('should call deleteItem on the activeComponent', () => {
+    // it('should call deleteItem on the activeComponent', () => {
+    //   const fixture = TestBed.createComponent(ItemManagerComponent);
+    //   const component = fixture.componentInstance;
+    //   component.activeComponent = <any>{
+    //     deleteItem() { }
+    //   };
+    //
+    //   component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
+    //   component.deleteButtonClick();
+    //   expect(component.activeComponent.deleteItem).toHaveBeenCalled();
+    // });
+
+    it('should display a confirmation modal when delete button is clicked', () => {
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.deleteButtonClick();
+      const dialog = document.querySelectorAll('.dx-overlay-wrapper');
+      expect(dialog).toBeTruthy();
+    });
+
+    it('should call deleteItem on the activeComponent when the confirm button is clicked', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         deleteItem() { }
       };
-
       component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
       component.deleteButtonClick();
-
+      const confirmDeleteButton = document.querySelector('.modal-delete-button');
+      // @ts-ignore
+      confirmDeleteButton.click();
+      fixture.detectChanges();
       expect(component.activeComponent.deleteItem).toHaveBeenCalled();
+    });
+
+    it('should dismiss the dialog when cancel button is clicked', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{
+        deleteItem() { }
+      };
+      component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
+
+      component.deleteButtonClick();
+      const cancelDeleteButton = document.querySelector('.modal-cancel-button');
+      //@ts-ignore
+      cancelDeleteButton.click();
+      fixture.detectChanges();
+      const dialogWithButtons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
+      expect(dialogWithButtons.length).toBe(0);
     });
   });
 
@@ -429,9 +468,9 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-     
+
       component.setSelectedFilter("Test item type");
-  
+
       expect(itemManagerFacadeStub.setSelectedItemFilter).toHaveBeenCalledWith("Test item type");
     }));
   });
@@ -452,7 +491,7 @@ describe('ItemManagerComponent', () => {
       component.mousedown({
         value: "selected"
       });
-  
+
       expect(itemManagerFacadeStub.setSelectedItem).toHaveBeenCalledWith(undefined);
       expect(component.activeComponent.clearSelectedItem).toHaveBeenCalled();
 
@@ -471,7 +510,7 @@ describe('ItemManagerComponent', () => {
 
       component.activeComponent.clearSelectedItem = jasmine.createSpy('clearSelectedItem');
       component.mousedown(null);
-  
+
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
 
@@ -487,20 +526,20 @@ describe('ItemManagerComponent', () => {
       component.activeComponent = <any>{
         clearSelectedItem() { }
       };
-      
+
       component.activeComponent.clearSelectedItem = jasmine.createSpy('clearSelectedItem');
       component.mousedown({
         value: "not selected"
       });
-  
+
       expect(itemManagerFacadeStub.setSelectedItem).not.toHaveBeenCalled();
       expect(component.activeComponent.clearSelectedItem).not.toHaveBeenCalled();
 
     }));
   });
 
-  
 
 
-  
+
+
 });

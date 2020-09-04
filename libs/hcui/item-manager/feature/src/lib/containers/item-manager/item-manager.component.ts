@@ -1,14 +1,15 @@
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
-import { ItemManagerObject, BreadCrumb } from '@hcworkspace/hcui/item-manager/data-access';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { Component, OnInit, HostListener } from '@angular/core';
-import { custom } from 'devextreme/ui/dialog';
-import {takeWhile, map, delay, filter, take} from 'rxjs/operators';
-import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
+import { Component, HostListener, OnInit } from '@angular/core';
+import {
+  AreaType,
+  BreadCrumb,
+  ItemManagerChildComponent,
+  ItemManagerFacade,
+  ItemManagerObject
+} from '@hcworkspace/hcui/item-manager/data-access';
+import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
 import { Observable } from 'rxjs';
-
+import { delay, filter, map, takeWhile} from 'rxjs/operators';
 
 @Component({
   selector: 'mep-item-manager',
@@ -29,6 +30,7 @@ export class ItemManagerComponent implements OnInit {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   selectedItemId$: Observable<string>;
+  isSelectedItemList: boolean;
   header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
@@ -127,36 +129,25 @@ export class ItemManagerComponent implements OnInit {
   }
 
   deleteButtonClick() {
-    let folderName: string;
-    this.itemManagerFacade.selectedItemName$.pipe(take(1)).subscribe(name => folderName = name );
-
-    const result = custom({
-      title: this.translocoService.translate('itemManager.deleteFolderDialog.Title'),
-      message: this.translocoService.translate('itemManager.deleteFolderDialog.Message', {folderName}),
-      buttons: [
-        {
-          text: this.translocoService.translate('itemManager.deleteFolderDialog.CancelButton'),
-          onClick: e => {
-            return false;
-          }
-        },
-        {
-          text: this.translocoService.translate('itemManager.deleteFolderDialog.ConfirmButton'),
-          elementAttr: { class: 'modal-delete-button' },
-          onClick: e => {
-            return true;
-          }
-        }
-      ],
-      showTitle: true
-    }).show();
-
     this.activeComponent.deleteItem();
+    // let folderName: string;
+    // this.itemManagerFacade.selectedItemName$.pipe(take(1)).subscribe(name => folderName = name );
+    // //this.activeArea$.pipe(takeWhile(_ => this.alive)).subscribe(activeArea => this.activeArea = activeArea.type);
+    // const result = this.showDeleteConfirmationDialog(this.isSelectedItemList, folderName).show();
+    //
+    // result.then((dialogResult: any) =>{
+    //   if (dialogResult) {
+    //     this.activeComponent.deleteItem()
+    //   }
+    // })
   }
+
+
 
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
   mousedown(event) {
     if(event && event.value === 'selected') {
+      console.log('mousedown - clearing',event);
       this.itemManagerFacade.setSelectedItem(undefined);
       this.activeComponent.clearSelectedItem();
     }

@@ -674,7 +674,8 @@
       "Title": "Verzeichnis löschen?",
       "Message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus dem Artikelmanager gelöscht und alle benutzerdefinierten Artikel darin können bei künftigen Voranschlägen nicht verwendet werden.",
       "ConfirmButton": "Verzeichnis löschen",
-      "CancelButton": "Abbrechen"
+      "CancelButton": "Abbrechen",
+      "deleteFolderErrorMessage": "Fehler beim Löschen des Verzeichnisses"
     }
   },
   "itemList": {
