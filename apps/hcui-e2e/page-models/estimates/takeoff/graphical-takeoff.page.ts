@@ -10,13 +10,19 @@ export class GraphicalTakeoffPage {
 
   ChooseAScaleDropdown = element.all(by.css('[aria-label="Select"]')).get(1);
   DoneButton = element(by.css('[class="btn btn-warning btn-that-floats"]'));
+  ItemDescriptionReturned = element.all(by.css('[aria-colindex="2"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInSelectItemDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInItemDropdown = element.all(by.css('.ng-option-child'));
+  PageNumberTwo = element(by.css('[aria-label="Page 2"]'));
+  QuantityField = element(by.css('[class="quantity-label"]'));
+  SearchAndCreateItemLink = element(by.id('createNewItemDivNewTakeoff'));
+  SearchButton = element(by.css('[aria-label="Search"]'));
+  SearchTrimbleDatabaseTextbox = element(by.css('[name="searchTerm"]'));
   SetScaleButton = element(by.id('btnSetScale2'));
   SizeInSizeDropdown = element.all(by.css('[class="ng-option-label"]'));
   StartTakeoffButton = element(by.id('btnAddNewTakeoff'));
-  QuantityField = element(by.css('[class="quantity-label"]'));
+  UseSelectedItemButton = element(by.css('[aria-label="Use selected item"]'));
 
   public async ClickChooseAScaleDropdown() {
     await this.EventHandler.Click(this.ChooseAScaleDropdown);
@@ -24,6 +30,18 @@ export class GraphicalTakeoffPage {
 
   public async ClickDoneButton() {
     await this.EventHandler.Click(this.DoneButton);
+  }
+
+  public async ClickItemDescriptionReturned(item) {
+    const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemDescriptionReturned);
+    await browser.sleep(1000);
+    for (let i = 0; i < countOfAllItemsFound; i++) {
+      const itemFound = await this.EventHandler.GetElementText(this.ItemDescriptionReturned, i);
+      if (itemFound === item) {
+        await this.EventHandler.Click(this.ItemDescriptionReturned, i);
+        break;
+      }
+    }
   }
 
   public async ClickItemInItemDropdown(item) {
@@ -62,6 +80,18 @@ export class GraphicalTakeoffPage {
     }
   }
 
+  public async ClickPageNumberTwo() {
+    await this.EventHandler.Click(this.PageNumberTwo);
+  }
+
+  public async ClickSearchAndCreateItemLink() {
+    await this.EventHandler.Click(this.SearchAndCreateItemLink);
+  }
+
+  public async ClickSearchButton() {
+    await this.EventHandler.Click(this.SearchButton);
+  }
+
   public async ClickSetScaleButton() {
     await this.EventHandler.Click(this.SetScaleButton);
   }
@@ -80,6 +110,15 @@ export class GraphicalTakeoffPage {
 
   public async ClickStartTakeoffButton() {
     await this.EventHandler.Click(this.StartTakeoffButton);
+  }
+
+  public async ClickUseSelectedItemButton() {
+    await this.EventHandler.Click(this.UseSelectedItemButton);
+  }
+
+  public async EnterValueInSearchTrimbleDatabaseTextbox(value) {
+    await this.SearchTrimbleDatabaseTextbox.sendKeys(value);
+    // await this.EventHandler.SendKeys(value, this.SearchTrimbleDatabaseTextbox);
   }
 
   public async GetQuantityField() {

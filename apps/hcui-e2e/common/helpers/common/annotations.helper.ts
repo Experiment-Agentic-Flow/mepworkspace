@@ -30,4 +30,56 @@ export class AnnotationHelper {
           )
       );
   }
+
+  public async MoveMouseToXYCoordLeftClick2(xcoord, yCoord) {
+    await browser
+      .actions()
+      .mouseMove(this.annotationCanvas, {
+        x: xcoord,
+        y: yCoord
+      })
+      .perform()
+      .then(() =>
+        browser
+          .actions()
+          .click()
+          .perform()
+      );
+  }
+
+  public async MoveMouseToXYCoordsArrayClick(xCoordsArray, yCoordsArray) {
+    for (let i = 0; i < xCoordsArray.length; i++) {
+      await browser
+        .actions()
+        .mouseMove(this.annotationCanvas, {
+          x: xCoordsArray[i],
+          y: yCoordsArray[i]
+        })
+        .perform()
+        .then(() =>
+          browser
+            .actions()
+            .click()
+            .perform()
+        );
+    }
+  }
+
+  public async moveMouseToXYCoordsClick(xCoords: Array<number>, yCoords: Array<number>): Promise<any> {
+    for (let i = 0; i < xCoords.length; i++) {
+      await browser
+        .actions()
+        .mouseMove(this.annotationCanvas, {
+          x: xCoords[i],
+          y: yCoords[i]
+        })
+        .perform()
+        .then(() =>
+          browser
+            .actions()
+            .click()
+            .perform()
+        );
+    }
+  }
 } // end AnnotationHelper

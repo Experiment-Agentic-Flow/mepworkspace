@@ -129,11 +129,13 @@ export class EventHandler {
     await browser.sleep(500);
   }
 
-  public async SendKeys(value: string) {
-    await browser
-      .actions()
-      .sendKeys(value)
-      .perform();
+  public async SendKeys(value: string, element?: any) {
+    element == null
+      ? await browser
+          .actions()
+          .sendKeys(value)
+          .perform()
+      : await element.sendKeys(value);
   }
 
   public async SendKeysPrepend(value: string) {
