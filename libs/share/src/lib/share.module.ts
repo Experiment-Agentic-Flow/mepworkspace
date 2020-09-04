@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { ColorSelectorService } from './services/colorselector.service';
-import { NavigationBreadcrumbsComponent } from '../../../shared/ui/src/lib/components/navigation-breadcrumbs/navigation-breadcrumbs.component'
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { GridViewComponent } from './components/grid-view/grid-view.component';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
 import { TranslocoModule } from '@ngneat/transloco';
@@ -21,12 +21,14 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
     DxButtonModule,
     DxPopupModule,
     TranslocoLocaleModule.init(),
-    FormsModule],
+    FormsModule,
+    SharedUiModule
+  ],
   exports: [
     ColorselectorComponent, AutoFocusDirective,
-    NavigationBreadcrumbsComponent, NavigationSidebarComponent, GridViewComponent
+    NavigationSidebarComponent, GridViewComponent
   ],
-  declarations: [ColorselectorComponent, AutoFocusDirective, NavigationBreadcrumbsComponent,
+  declarations: [ColorselectorComponent, AutoFocusDirective,
     NavigationSidebarComponent, GridViewComponent, ScrollIntoViewDirective],
   providers: [ColorSelectorService]
 })
