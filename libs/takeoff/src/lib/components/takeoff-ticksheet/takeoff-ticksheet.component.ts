@@ -55,7 +55,7 @@ import { CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-vi
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
-  styleUrls: ['./takeoff-ticksheet.component.scss', './content-search.scss'],
+  styleUrls: ['./takeoff-ticksheet.component.scss'],
   providers: [TranslocoDecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -134,6 +134,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
+  showCountLengthColumn$: Observable<boolean>;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
@@ -178,7 +179,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   estimateId: string;
   isEUContent = false;
   isCHLicense = false;
-  isContentSearchFeatureEnabled = false;
+  private showNewContentSearchDialog = false;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -333,14 +334,18 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     this.featureFlagData$
       .pipe(
+        withLatestFrom(this.estimatesFacade.selectedEstimates$),
         takeWhile(() => this.alive),
-        map(flags => flags && flags.TruEst_ContentSearch)
+        map(([flags, estimate])=> {
+          return flags && flags.TruEst_ContentSearch || estimate.industry === DiscriminatorIndustry.Electrical
+        })
       )
-      .subscribe(isFeatureEnabled => {
-        this.isContentSearchFeatureEnabled = isFeatureEnabled;
+      .subscribe(showNewSearch => {
+        this.showNewContentSearchDialog = showNewSearch;
       });
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
+    this.showCountLengthColumn$ = this.ticksheetStateService.showCountLengthColumn$;
   }
 
   bindHotkeys() {
@@ -434,8 +439,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.createJobItem = new CreateJobItemMultiSizeViewModel();
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
-
-    if (this.isContentSearchFeatureEnabled) {
+    
+    if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
       this.isContentSearchVisible = true;
     } else {
@@ -452,7 +457,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
               searchWords: itemName,
               unitsOriginID: null,
               manufacturerID: null,
-              industry: selectedEstimate.industry
             };
             this.contentDataFacade.loadAll(catalogBody);
           } else {
