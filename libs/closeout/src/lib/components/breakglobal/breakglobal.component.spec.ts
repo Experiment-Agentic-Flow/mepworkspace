@@ -5,6 +5,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from './breakglobal.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { SignedDecimalPipe } from '../../utils/signed-decimal.pipe';
 
 describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
@@ -18,7 +19,7 @@ describe('BreakglobalComponent', () => {
           id: "-1",
           estimateId: "-1",
           selectedBreakdown: null,
-          globalFactors: [{globalFactor : 1.0}],
+          globalFactors: [{globalFactor : 1.0, globalAdjHoursDisplay: "-1.000"}],
           systemBreakdowns: [],
           drawingBreakdowns: [],
           unfactoredLaborHours: 0,
@@ -31,7 +32,7 @@ describe('BreakglobalComponent', () => {
 
 
     TestBed.configureTestingModule({
-      declarations: [ BreakglobalComponent ],
+      declarations: [ BreakglobalComponent, SignedDecimalPipe ],
       imports: [ DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
@@ -116,6 +117,7 @@ describe('BreakglobalComponent', () => {
       expect(result).toEqual(component.globalBreakColumnWidths.fr);
       expect(component.currentColumnWidths.initialHours).toEqual(2);
     })
+
   })
 });
 

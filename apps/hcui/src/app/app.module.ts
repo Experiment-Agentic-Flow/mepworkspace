@@ -114,6 +114,8 @@ import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
+import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
+import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
 
 @NgModule({
@@ -129,9 +131,10 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService },
-    { provide: MepLicenseApi, useExisting: MepLicenseApiService },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: MepAuthApi, useExisting: MepAuthApiService},
+    { provide: MepLicenseApi, useExisting: MepLicenseApiService},
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService},
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
