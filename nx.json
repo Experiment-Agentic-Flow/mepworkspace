@@ -262,6 +262,9 @@
     },
     "shared-content-providers-topaz-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-ui": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
