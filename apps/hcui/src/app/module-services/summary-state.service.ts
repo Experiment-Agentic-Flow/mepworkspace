@@ -5,10 +5,9 @@ import { map, take } from 'rxjs/operators';
 
 import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService, SummaryFacade } from '@hcworkspace/summary';
+import { StateService } from '@hcworkspace/summary';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
-import { TakeoffSummary } from 'libs/summary/src/lib/models/takeoff-summary.model';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryStateService extends StateService {
@@ -28,14 +27,12 @@ export class SummaryStateService extends StateService {
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  summary$: Observable<TakeoffSummary>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
     authFacade: AuthFacade,
     licenseFacade: LicenseFacade,
     private luckinsFacade: LuckinsFacade,
-    summmaryFacade: SummaryFacade
   ) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
@@ -62,7 +59,6 @@ export class SummaryStateService extends StateService {
 
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.summary$ = summmaryFacade.summary$;
   }
 
   luckinsCheckForPriceUpdate() {
