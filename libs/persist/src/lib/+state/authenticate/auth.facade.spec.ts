@@ -174,9 +174,9 @@ describe('AuthFacade', () => {
   });
 
   it('should set alive to false when facade gets destroyed', () => {
-    const component = <AuthFacade>TestBed.get(AuthFacade);
+    const facade = <AuthFacade>TestBed.get(AuthFacade);
 
-    component.ngOnDestroy();
-    expect(component.alive).toBeFalsy();
+    facade.ngOnDestroy();
+    expect(facade.alive).toBeFalsy();
   });
 })

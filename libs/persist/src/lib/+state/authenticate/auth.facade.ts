@@ -1,9 +1,9 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { tap, take, throttleTime, debounceTime, delay, takeWhile } from 'rxjs/operators';
-import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from './actions/actions';
-import { authQuery } from './auth.selectors';
-import { AuthState, SessionToken, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { Injectable, OnDestroy } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { tap, take, takeWhile } from "rxjs/operators";
+import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from "./actions/actions";
+import { authQuery } from "./auth.selectors";
+import { AuthState, SessionToken, McaaAuthDetails } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({
   providedIn: 'root'
@@ -29,13 +29,10 @@ export class AuthFacade implements OnDestroy {
   existingMcaaAuthDetails: McaaAuthDetails;
 
   logout() {
-    this.store
-      .select(authQuery.getSessionToken)
-      .pipe(
-        take(1),
-        tap((sessionToken: SessionToken) => this.store.dispatch(new Logout(sessionToken.uuid)))
-      )
-      .subscribe();
+    this.store.select(authQuery.getSessionToken).pipe(
+      take(1),
+      tap((sessionToken: SessionToken) => this.store.dispatch(new Logout(sessionToken.uuid))),
+    ).subscribe();
   }
 
   getSession() {
