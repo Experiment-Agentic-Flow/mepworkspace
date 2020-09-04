@@ -772,5 +772,16 @@
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
     "pricePer": "Price per"
+  },
+  "topazProvider": {
+    "catalogueNumber": "Catalogue Number",
+    "description": "Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "pricePer": "Price per",
+    "laborHours": "Labour (Hours)",
+    "laborPer": "Labour per"
   }
 }
