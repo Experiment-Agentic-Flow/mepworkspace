@@ -468,7 +468,10 @@
       "netPrice": "Prix net",
       "sizeRequired": "Veuillez entrer une dimension",
       "pricePer": "Prix par",
-      "hrs": "hrs"
+      "hrs": "hrs",
+      "draw": "Dessiner",
+      "count":"Nombre",
+      "length":"Longueur"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
@@ -771,5 +774,16 @@
     "manufacturer": "Fabricant",
     "price": "Prix (CHF)",
     "pricePer": "Prix Par"
+  },
+  "topazProvider": {
+    "catalogueNumber": "Référence catalogue",
+    "description": "Description",
+    "size": "Taille",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "pricePer": "Prix Par",
+    "laborHours": "Main d'oeuvre (Heures)",
+    "laborPer": "[Main d'oeuvre Par]"
   }
 }

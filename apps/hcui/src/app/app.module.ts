@@ -58,7 +58,7 @@ import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
-import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
+import { MepLicenseApiService } from './module-services/mep-license-api.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
@@ -90,20 +90,22 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
-import { StateService as ContactsStateServiceInterface} from  '@hcworkspace/contacts/feature';
+import { StateService as ContactsStateServiceInterface } from '@hcworkspace/contacts/feature';
 import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateTakeoffDataAccessModule } from "@hcworkspace/hcui/estimate-takeoff/data-access";
-import { HcuiEstimateTakeoffFeatureModule } from "@hcworkspace/hcui/estimate-takeoff/feature";
-
+import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
-import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import {
+  SharedContentProvidersLuckinsDataAccessModule,
+  StateService as LuckinsDataAccessStateServiceInterface
+} from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
@@ -112,7 +114,9 @@ import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
-
+import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
+import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -130,12 +134,17 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService},
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
+    },
+    {
+      provide: LuckinsDataAccessStateServiceInterface,
+      useExisting: LuckinsDataAccessStateService
     },
     { provide: WindowToken, useFactory: windowProvider },
     {
@@ -212,6 +221,5 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() {
-  }
+  constructor() {}
 }

@@ -468,7 +468,10 @@
       "netPrice": "Nettopreis",
       "sizeRequired": "Bitte geben Sie eine Abmessung ein",
       "pricePer": "Preis pro",
-      "hrs": "Std"
+      "hrs": "Std",
+      "draw": "Zeichnen",
+      "count":"Anzahl",
+      "length":"Länge"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",
@@ -771,5 +774,16 @@
     "manufacturer": "Hersteller",
     "price": "Preis (CHF)",
     "pricePer": "Preis Pro"
+  },
+  "topazProvider": {
+    "catalogueNumber": "Katalognummer",
+    "description": "Bezeichnung",
+    "size": "Abmessung",
+    "itemType": "Elementtyp",
+    "manufacturer": "Hersteller",
+    "price": "Preis",
+    "pricePer": "Preis Pro",
+    "laborHours": "Arbeit (Std)",
+    "laborPer": "[Arbeit Pro]"
   }
 }

@@ -1,3 +1,5 @@
+import { DrawSelect } from './../../../../../data-models/estimate-models/src/lib/models/takeoff/takeoffObjects';
+
 import {
   Component,
   OnInit,
@@ -95,7 +97,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     sortOrder: null,
     version: 0,
     catalog: null,
-    catalogueNumber: ''
+    catalogueNumber: '',
+    selectedDraw: '',
+    draws :[]
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
@@ -109,19 +113,19 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isUKLicense$: Observable<boolean>;
+  showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
   private alive = true;
-  constructor(private config: NgSelectConfig, private translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade) {
+  constructor(private config: NgSelectConfig, public translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.isUKLicense$ = this.stateService.isUkLicense$;
-
+    this.showCountLengthColumn$ = this.stateService.showCountLengthColumn$;
   }
 
   ngOnInit() {
-
     this.takeoffFacade.customSizeCreated$ .pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
       if ( customSizeCreated != null) {
           if(this.newRun!=null){
@@ -130,6 +134,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
           }
       }
     });
+    const count= this.translation.translate<string>('ticksheet.grid.count')
+    const length= this.translation.translate('ticksheet.grid.length')
+
+    this.newTakeoff.draws.push({text:count, iconClass:'ticons ticons-circle'});
+    this.newTakeoff.draws.push({text:length, iconClass:'ticons ticons-close'});
+
   }
 
   ngOnDestroy() {
@@ -290,6 +300,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     this.newTakeoff.catalogueNumber = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
+    this.newTakeoff.selectedDraw ='';
   }
 
   addNewTakeoffSystemChanged(event) {
