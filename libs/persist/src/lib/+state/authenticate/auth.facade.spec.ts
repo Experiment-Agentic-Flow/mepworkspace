@@ -10,7 +10,7 @@ describe('AuthFacade', () => {
 
   beforeEach(() => {
     const storeStub = <any>{
-      select(selector: any) { return EMPTY; },
+      select(selector: any) { return empty(); },
       dispatch(action: any) { }
     }
 
@@ -123,6 +123,7 @@ describe('AuthFacade', () => {
       expect(spy).toHaveBeenCalled();
       expect(result).toBeObservable(hot('a', { a: true }))
     })
+
   });
 
   it('should dispatch a ClearSession action', () => {
