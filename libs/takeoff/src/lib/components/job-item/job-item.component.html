@@ -34,9 +34,7 @@
       [visible]="!isCHLicense"
       [editorOptions]="{ dataSource: sizeLov, placeholder: '', width: '90', onValueChanged: sizeOneChanged }"
     ></dxi-item>
-    <div *ngIf="!isCHLicense">
-      <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width: '0' }"></dxi-item>
-    </div>
+    <dxi-item *ngIf="!isCHLicense" [template]="'sizeOneTemplate'" [editorOptions]="{ width: '0' }"></dxi-item>
 
     <dxi-item
       dataField="sizeTwo"
@@ -52,9 +50,7 @@
         disabled: isSizeTwoDisabled
       }"
     ></dxi-item>
-    <div *ngIf="!isCHLicense">
-      <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width: '0' }"></dxi-item>
-    </div>
+    <dxi-item *ngIf="!isCHLicense" [template]="'sizeTwoTemplate'" [editorOptions]="{ width: '0' }"></dxi-item>
 
     <dxi-item
       dataField="sizeThree"
