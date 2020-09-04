@@ -671,6 +671,7 @@
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Artikellisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen"
   },
