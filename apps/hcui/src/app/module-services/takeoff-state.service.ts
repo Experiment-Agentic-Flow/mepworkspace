@@ -15,10 +15,7 @@ export class TakeoffStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   showCountLengthColumn$: Observable<boolean>;
 
-  constructor(
-    private licenseFacade: LicenseFacade,
-    private drawingsFacade: DrawingsFacade
-  ) {
+  constructor(private licenseFacade: LicenseFacade, private drawingsFacade: DrawingsFacade) {
     super();
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -29,9 +26,7 @@ export class TakeoffStateService extends StateService {
       this.licenseFacade.featureCountLength$
     ]).pipe(
       map(([allDrawings, isCountLengthEnabled]) => {
-        return isCountLengthEnabled
-          ? allDrawings.some(drawing => drawing.isDigitalDrawing)
-          : false;
+        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
       })
     );
   }
