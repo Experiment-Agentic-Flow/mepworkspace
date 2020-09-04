@@ -7,9 +7,10 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -53,7 +54,8 @@ const mockNewRun: TakeoffViewModel = {
 };
 
 const stateServiceStub = <any>{
-  isCHLicense$: of(false)
+  isCHLicense$: of(false),
+  isCountLengthEnabled$: EMPTY
 };
 
 const takeoffFacadeStub: TakeoffFacade = <any>{
@@ -62,6 +64,10 @@ const takeoffFacadeStub: TakeoffFacade = <any>{
   },
   updateNewRunSize() {}
 };
+
+const drawingsFacadeStub = {
+  allDrawings$: EMPTY
+}
 
 describe('AddTakeoffComponent', () => {
   let component: AddTakeoffComponent;
@@ -79,6 +85,7 @@ describe('AddTakeoffComponent', () => {
       ],
       declarations: [AddTakeoffComponent],
       providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -488,4 +495,55 @@ describe('AddTakeoffComponent', () => {
     expect(document.getElementById).toHaveBeenCalledWith('createNewItemByCatalog');
     expect(createCatalogDiv.click).toHaveBeenCalled();
   });
+
+  describe('showCountLengthColumn', () => {
+    it('should emit true when feature isCountLength is enabled and there are digital drawings', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+      const emits = [];
+      component.showCountLengthColumn$.subscribe(result => emits.push(result));
+      fixture.detectChanges();
+
+      expect(emits[0]).toBeTruthy();
+    });
+
+    it('should emit false when feature isCountLength is enabled and there are no digital drawings', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+      const emits = [];
+      component.showCountLengthColumn$.subscribe(result => emits.push(result));
+      fixture.detectChanges();
+
+      expect(emits[0]).toBeFalsy();
+    });
+
+    it('should emit false when feature isCountLength is disabled', () => {
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(false);
+
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+      const emits = [];
+      component.showCountLengthColumn$.subscribe(result => emits.push(result));
+      fixture.detectChanges();
+
+      expect(emits[0]).toBeFalsy();
+    });
+  });
+  
 });

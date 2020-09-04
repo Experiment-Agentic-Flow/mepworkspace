@@ -16,11 +16,12 @@ import DataSource from 'devextreme/data/data_source';
 import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { takeWhile, map } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -115,13 +116,21 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     private config: NgSelectConfig,
     private translation: TranslocoService,
     private stateService: StateService,
-    public takeoffFacade: TakeoffFacade
+    public takeoffFacade: TakeoffFacade,
+    private drawingsFacade: DrawingsFacade,
   ) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.isUKLicense$ = this.stateService.isUkLicense$;
-    this.showCountLengthColumn$ = this.stateService.showCountLengthColumn$;
+    this.showCountLengthColumn$ = combineLatest([
+      this.drawingsFacade.allDrawings$,
+      this.stateService.isCountLengthEnabled$
+    ]).pipe(
+      map(([allDrawings, isCountLengthEnabled]) => {
+        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
+      })
+    );
   }
 
   ngOnInit() {
