@@ -117,8 +117,7 @@ export class GraphicalTakeoffPage {
   }
 
   public async EnterValueInSearchTrimbleDatabaseTextbox(value) {
-    await this.SearchTrimbleDatabaseTextbox.sendKeys(value);
-    // await this.EventHandler.SendKeys(value, this.SearchTrimbleDatabaseTextbox);
+    await this.EventHandler.SendKeys(value, this.SearchTrimbleDatabaseTextbox);
   }
 
   public async GetQuantityField() {

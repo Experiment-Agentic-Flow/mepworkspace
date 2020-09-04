@@ -8,14 +8,14 @@ export class DrawingsHelper {
 
   DrawingsPage: DrawingsPage;
 
-  public async uploadSingleFileDrawingName() {
+  public async UploadSingleFileDrawingName() {
     const drawingName = 'AutoCountDrawingPDF.pdf';
 
     await this.DrawingsPage.UploadFile(drawingName);
     await browser.sleep(5000);
   }
 
-  public async uploadAnyDrawingFile(drawingName) {    
+  public async UploadAnyDrawingFile(drawingName) {    
     await this.DrawingsPage.UploadFile(drawingName);
     await browser.sleep(5000);
   }
