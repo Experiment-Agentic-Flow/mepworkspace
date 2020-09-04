@@ -1,9 +1,9 @@
-import { combineLatest } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/takeoff';
+import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { combineLatest } from 'rxjs';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { map } from 'rxjs/operators';

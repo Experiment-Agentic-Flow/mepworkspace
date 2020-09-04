@@ -14,8 +14,7 @@ describe('CreateCustomItemService', () => {
     const picklistFacadeStub = {};
     const luckinsSearchServiceStub = {};
     const topazSearchServiceStub = {};
-    const estimatesFacadeStub = {}
-
+    const estimatesFacadeStub = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -24,7 +23,7 @@ describe('CreateCustomItemService', () => {
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }
       ]
     });
   });
@@ -37,9 +36,9 @@ describe('CreateCustomItemService', () => {
   it('should create a custom item for building data using the specified id when content is non eu and industry is not electrical', () => {
     const stateService = TestBed.get(StateService) as StateService;
     stateService.isEUContent$ = of(false);
-    
+
     const estimateFacade = TestBed.get(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of({industry: "not electrical"});
+    estimateFacade.selectedEstimates$ = of({ industry: 'not electrical' });
 
     const picklistFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
     picklistFacade.createNewBDItem = jasmine.createSpy('createNewBDItem');
@@ -55,15 +54,15 @@ describe('CreateCustomItemService', () => {
   it('should create a new Job item using the topaz item details when the content is not eu and the industry is Electrical', () => {
     const stateService = TestBed.get(StateService) as StateService;
     stateService.isEUContent$ = of(false);
-    
+
     const estimateFacade = TestBed.get(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of({industry: "Electrical"});
+    estimateFacade.selectedEstimates$ = of({ industry: 'Electrical' });
 
     const picklistFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
     picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
     const topazSearchService = TestBed.get(TopazSearchService);
-    topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(<any>{ 
+    topazSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(<any>{
       fittingEntryID: '12344567',
       manufacturerName: "test manufacturer",
       longDescription: "Test description",
@@ -72,10 +71,10 @@ describe('CreateCustomItemService', () => {
       usPrice: "123.89",
       priceUnit: "each",
       trimbleLabor: "test labor",
-      measureType: "Length"          
+      measureType: "Length"
     }));
     const subject = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
-    
+
     // Act
     subject.createCustomItemFromCatalog('12344567');
 
@@ -92,20 +91,20 @@ describe('CreateCustomItemService', () => {
       catalog: Catalog.Topaz
     });
   });
- 
- 
+
+
   it('should lookup additional item details from Luckins when the content is eu', () => {
     const stateService = TestBed.get(StateService) as StateService;
     stateService.isEUContent$ = of(true);
 
     const estimateFacade = TestBed.get(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of({industry: "Electrical"});
-    
+    estimateFacade.selectedEstimates$ = of({ industry: 'Electrical' });
+
     const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
     luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(EMPTY);
-    
+
     const subject = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
-    
+
     // Act
     subject.createCustomItemFromCatalog('luckins-id');
 
@@ -116,23 +115,25 @@ describe('CreateCustomItemService', () => {
   it('should create a custom item using the Luckins item details when the content is eu', () => {
     const stateService = TestBed.get(StateService) as StateService;
     stateService.isEUContent$ = of(true);
-    
+
     const estimateFacade = TestBed.get(EstimatesFacade);
-    estimateFacade.selectedEstimates$ = of({industry: "Electrical"});
+    estimateFacade.selectedEstimates$ = of({ industry: 'Electrical' });
 
     const picklistFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
     picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
 
     const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-    luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of({ 
-      tsiItemCode: 'item-code',
-      basicDetails: { shortDescription: 'luckins-item-description', catalogueNumber: 'cat-number' },
-      sizesString: ['size'],
-      sizes: [],
-      manufacturerName: 'manufacturer'
-    }));
+    luckinsSearchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(
+      of({
+        tsiItemCode: 'item-code',
+        basicDetails: { shortDescription: 'luckins-item-description', catalogueNumber: 'cat-number' },
+        sizesString: ['size'],
+        sizes: [],
+        manufacturerName: 'manufacturer'
+      })
+    );
     const subject = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
-    
+
     // Act
     subject.createCustomItemFromCatalog('luckins-id');
 
@@ -155,9 +156,12 @@ describe('CreateCustomItemService', () => {
     const subject = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
 
     // Act
-    subject.createNewCustomItem(<any>{ estimateId: 'estimate-id', itemName: 'custom-item'});
+    subject.createNewCustomItem(<any>{ estimateId: 'estimate-id', itemName: 'custom-item' });
 
     // Assert
-    expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith(<any>{ estimateId: 'estimate-id', itemName: 'custom-item'});
+    expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith(<any>{
+      estimateId: 'estimate-id',
+      itemName: 'custom-item'
+    });
   });
 });

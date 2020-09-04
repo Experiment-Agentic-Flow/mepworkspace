@@ -24,14 +24,20 @@ import {
   LoadUniqueLuckinsTakeoffItems,
   UniqueLuckinsTakeoffItemsLoaded,
   AddNewLuckinsTakeoffItem,
-  NewLuckinsTakeoffItemAdded,
+  NewLuckinsTakeoffItemAdded
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TakeoffDataModel, TakeoffState, CanvasCommandRequest, COMMAND, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
+import {
+  TakeoffDataModel,
+  TakeoffState,
+  CanvasCommandRequest,
+  COMMAND,
+  TakeoffViewModel
+} from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffEffects {
@@ -54,14 +60,14 @@ export class TakeoffEffects {
       const target: TakeoffViewModel = state.takeoff.list.find(x => x.itemId === action.payload.itemId);
 
       //if no primaryPayload lets check to see if this is an edit from an existing ticksheet row
-      if(!action.payload.primaryPayload) {
-        if(target && target.primaryPayload){
+      if (!action.payload.primaryPayload) {
+        if (target && target.primaryPayload) {
           action.payload.primaryPayload = target.primaryPayload;
         }
       }
 
       //target does not exist with annotations (circle, arrow on canvase are annotations vs a length or count canvas takeoff)
-      if(action.payload.groupOrder == null && target) {
+      if (action.payload.groupOrder == null && target) {
         action.payload.groupOrder = target.groupOrder;
       }
 
@@ -149,7 +155,8 @@ export class TakeoffEffects {
   runUpdated$ = this.dataPersistence.fetch(TakeoffActionTypes.NewRunUpdated, {
     run: (action: NewRunUpdated, state: any) => {
       const newRun = state.takeoff.newRun ? state.takeoff.newRun.secondaryPayload : null;
-      if (newRun && action.options) { //if the audittrail changed we may need to issue a new canvas command
+      if (newRun && action.options) {
+        //if the audittrail changed we may need to issue a new canvas command
         const updatedRun = { ...newRun, ...action.options };
         if (this.toolsService.validateTakeoffArgs(updatedRun)) {
           //build new canvas command request
@@ -176,8 +183,7 @@ export class TakeoffEffects {
   endRun$ = this.dataPersistence.fetch(TakeoffActionTypes.EndNewRun, {
     run: (action: EndNewRun, state: any) => {
       if (state.takeoff.newRun && state.takeoff.runValid) {
-
-        if(!state.takeoff.newRun.secondaryPayload.estimateId){
+        if (!state.takeoff.newRun.secondaryPayload.estimateId) {
           state.takeoff.newRun.secondaryPayload.estimateId = state.estimates.selectedId;
           state.takeoff.newRun.secondaryPayload.isValid = true;
         }
@@ -186,12 +192,17 @@ export class TakeoffEffects {
           groupId: state.takeoff.newRun.groupId,
           itemId: state.takeoff.newRun.itemId,
           auditType: state.takeoff.newRun.auditType,
-          primaryPayload: state.takeoff.newRun.primaryPayload ? JSON.stringify(state.takeoff.newRun.primaryPayload): "[]",
+          primaryPayload: state.takeoff.newRun.primaryPayload
+            ? JSON.stringify(state.takeoff.newRun.primaryPayload)
+            : '[]',
           secondaryPayload: JSON.stringify(state.takeoff.newRun.secondaryPayload)
         };
         let nextRun = null;
         if (action.autoRun) {
-          nextRun = this.takeoffService.createNewRunOptionsFromLastRun(state.takeoff.newRun.secondaryPayload, action.includes);
+          nextRun = this.takeoffService.createNewRunOptionsFromLastRun(
+            state.takeoff.newRun.secondaryPayload,
+            action.includes
+          );
         }
 
         return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
@@ -307,8 +318,10 @@ export class TakeoffEffects {
   @Effect()
   addNewTakeoffItem$ = this.dataPersistence.fetch(TakeoffActionTypes.AddNewLuckinsTakeoffItem, {
     run: (action: AddNewLuckinsTakeoffItem, state: any) => {
-      const isExistingItem = state.takeoff.uniqueLuckinsTakeoffItems.some(x => x.fittingEntryId === action.takeoffItem.fittingEntryId);
-      if(!isExistingItem) {
+      const isExistingItem = state.takeoff.uniqueLuckinsTakeoffItems.some(
+        x => x.fittingEntryId === action.takeoffItem.fittingEntryId
+      );
+      if (!isExistingItem) {
         return new NewLuckinsTakeoffItemAdded(action.takeoffItem);
       }
     }

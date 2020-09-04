@@ -7,29 +7,59 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
-import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled, TakeoffSaved, TakeoffSaveError, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, NewLuckinsTakeoffItemAdded, UniqueLuckinsTakeoffItemsLoaded, TakeoffLoadError } from './takeoff.actions';
+import {
+  LoadTakeoff,
+  TakeoffRecordsLoaded,
+  NewRunUpdated,
+  AddTakeoffCanvasCommand,
+  NewRunEnded,
+  SaveTakeoff,
+  NewRunStarted,
+  NewRunCancelled,
+  TakeoffSaved,
+  TakeoffSaveError,
+  LoadUniqueLuckinsTakeoffItems,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded,
+  UniqueLuckinsTakeoffItemsLoaded,
+  TakeoffLoadError
+} from './takeoff.actions';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel, AuditTrailRecord, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY,
-  CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import {
+  TakeoffDataModel,
+  TakeoffView,
+  TakeoffViewModel,
+  AuditTrailRecord,
+  CanvasCommand,
+  TOOL_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  CanvasObject,
+  CANVAS_OBJECT_TYPE,
+  CANVAS_OBJECT_GROUP_TYPE,
+  UniqueTakeoffs
+} from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore } from '@ngrx/store/testing';
 
 describe('TakeoffEffects', () => {
   let actions$: Observable<any>;
   let effects: TakeoffEffects;
 
-  const mockTakeoffService = jasmine.createSpyObj('TakeoffService',['getAllTakeoffByDrawingId'] );
-  mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffDataModel>()) );
+  const mockTakeoffService = jasmine.createSpyObj('TakeoffService', ['getAllTakeoffByDrawingId']);
+  mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffDataModel>()));
   const TakeoffDataModelMock = defineMockData();
 
-  const takeoffViewMock: TakeoffView = { auditList: TakeoffDataModelMock,
+  const takeoffViewMock: TakeoffView = {
+    auditList: TakeoffDataModelMock,
     takeoffRecords: [],
-    canvasRecords:  [],
+    canvasRecords: [],
     totalPrice: 2,
     totalLabor: 2,
-    message: 'success'};
+    message: 'success'
+  };
 
   const mockAddRunCommand = getMockAddRunCommand();
   const mockCancelRunCommand = getMockCancelRunCommand();
@@ -38,17 +68,19 @@ describe('TakeoffEffects', () => {
   const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand']);
 
   const takeoffServiceStub: TakeoffService = <any>{
-    saveTakeoffRecords() { return of() },
-    getAllTakeoffRecordsByDrawingId() { return of(takeoffViewMock) },
-    getUniqueTakeoffForUkEstimate() { }
+    saveTakeoffRecords() {
+      return of();
+    },
+    getAllTakeoffRecordsByDrawingId() {
+      return of(takeoffViewMock);
+    },
+    getUniqueTakeoffForUkEstimate() {}
   };
 
   const initialState = {
     takeoff: {
-      list: [
-        <any>{ itemId: 'item1', groupOrder: 2,  primaryPayload: null, secondaryPayload: null, customSize: null }
-      ],
-      auditTrail: [ <any>{ id: 'item1'} ],
+      list: [<any>{ itemId: 'item1', groupOrder: 2, primaryPayload: null, secondaryPayload: null, customSize: null }],
+      auditTrail: [<any>{ id: 'item1' }],
       uniqueLuckinsTakeoffItems: [
         { fittingEntryId: '222', unitPrice: 1.5, unitLabor: 0.5 },
         { fittingEntryId: '236', unitPrice: 2.1, unitLabor: 3 }
@@ -59,27 +91,24 @@ describe('TakeoffEffects', () => {
     }
   };
 
-
   beforeEach(() => {
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() {
+        return;
+      },
       loadUserLogs() {},
       saveLog(op, msg) {}
-    }
+    };
 
     TestBed.configureTestingModule({
-      imports: [
-        NxModule.forRoot(),
-        StoreModule.forRoot({}),
-        EffectsModule.forRoot([])
-      ],
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         TakeoffEffects,
         DataPersistence,
-        {provide: PersistConfigService, useValue: {}},
+        { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffService, useFactory: () => takeoffServiceStub },
         { provide: ToolsService, useValue: mockToolsService },
-        { provide: LogsFacade, useFactory: () => logsFacade},
+        { provide: LogsFacade, useFactory: () => logsFacade },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ]
@@ -91,9 +120,7 @@ describe('TakeoffEffects', () => {
   describe('loadTakeoff$', () => {
     it('should work', () => {
       actions$ = hot('-a-|', { a: new LoadTakeoff('abc') });
-      expect(effects.loadTakeoff$).toBeObservable(
-        hot('-a-|', { a: new TakeoffRecordsLoaded(takeoffViewMock)})
-      );
+      expect(effects.loadTakeoff$).toBeObservable(hot('-a-|', { a: new TakeoffRecordsLoaded(takeoffViewMock) }));
     });
 
     it('should emit TakeoffLoadError when an error occurs', () => {
@@ -110,17 +137,13 @@ describe('TakeoffEffects', () => {
         })
       );
     });
-
   });
 
   describe('runStarted$', () => {
-
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
       actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
-      expect(effects.runStarted$).toBeObservable(
-        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
-      );
+      expect(effects.runStarted$).toBeObservable(hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand) }));
     });
 
     it('should emit TakeoffLoadError when an error occurs', () => {
@@ -134,29 +157,21 @@ describe('TakeoffEffects', () => {
         })
       );
     });
-
-
   });
 
   xdescribe('runUpdated$', () => {
-
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
       actions$ = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false) });
-      expect(effects.runStarted$).toBeObservable(
-        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
-      );
+      expect(effects.runStarted$).toBeObservable(hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand) }));
     });
   });
 
   describe('runEnded$', () => {
-
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
       actions$ = hot('-a-|', { a: new NewRunEnded(null, true, null) });
-      expect(effects.runEnded$).toBeObservable(
-        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand)})
-      );
+      expect(effects.runEnded$).toBeObservable(hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand) }));
     });
 
     it('should emit TakeoffLoadError when an error occurs', () => {
@@ -170,16 +185,14 @@ describe('TakeoffEffects', () => {
         })
       );
     });
-
   });
 
   describe('runCancelled$', () => {
-
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: new NewRunCancelled() });
       expect(effects.runCancelled$).toBeObservable(
-        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand)})
+        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand) })
       );
     });
 
@@ -194,7 +207,6 @@ describe('TakeoffEffects', () => {
         })
       );
     });
-
   });
 
   describe('saveTakeoff$', () => {
@@ -235,10 +247,13 @@ describe('TakeoffEffects', () => {
     });
 
     it('should not assign group order if there is no AuditTrail/SecondaryPayload', () => {
-     const CanvasObject = new Array<CanvasObject>();
-      const primaryPayloadObj =   CanvasObject;
+      const CanvasObject = new Array<CanvasObject>();
+      const primaryPayloadObj = CanvasObject;
       actions$ = hot('a', {
-        a: new SaveTakeoff(<any>{ groupId: 'a1', groupOrder: undefined,  auditType: '', primaryPayload: primaryPayloadObj }, 1)
+        a: new SaveTakeoff(
+          <any>{ groupId: 'a1', groupOrder: undefined, auditType: '', primaryPayload: primaryPayloadObj },
+          1
+        )
       });
 
       const takeoffService = TestBed.get(TakeoffService);
@@ -250,7 +265,12 @@ describe('TakeoffEffects', () => {
       getTestScheduler().flush();
 
       expect(takeoffService.saveTakeoffRecords).toHaveBeenCalledWith({
-        groupId: 'a1', groupOrder: undefined, itemId: undefined, auditType: '', primaryPayload: '[]', secondaryPayload: undefined
+        groupId: 'a1',
+        groupOrder: undefined,
+        itemId: undefined,
+        auditType: '',
+        primaryPayload: '[]',
+        secondaryPayload: undefined
       });
     });
 
@@ -274,8 +294,10 @@ describe('TakeoffEffects', () => {
     it('should return a TakeoffListLoaded action with the payload that include a takeoff list', () => {
       const takeoffService = TestBed.get(TakeoffService);
 
-      const uniqueLuckinsTakeoffItems = [{ fittingEntryId: '123', unitPrice: 1, unitLabor: 1 },
-                        { fittingEntryId: '345', unitPrice: 2, unitLabor: 0} ];
+      const uniqueLuckinsTakeoffItems = [
+        { fittingEntryId: '123', unitPrice: 1, unitLabor: 1 },
+        { fittingEntryId: '345', unitPrice: 2, unitLabor: 0 }
+      ];
 
       const takeoffListResponse = cold('a', { a: uniqueLuckinsTakeoffItems });
       spyOn(takeoffService, 'getUniqueTakeoffForUkEstimate').and.returnValue(takeoffListResponse);
@@ -283,7 +305,9 @@ describe('TakeoffEffects', () => {
       actions$ = hot('-a', { a: new LoadUniqueLuckinsTakeoffItems('estimate-id') });
       effects = TestBed.get(TakeoffEffects);
 
-      expect(effects.getUniqueLuckinsTakeoffItems$).toBeObservable(hot('-a', { a: new UniqueLuckinsTakeoffItemsLoaded(uniqueLuckinsTakeoffItems) }));
+      expect(effects.getUniqueLuckinsTakeoffItems$).toBeObservable(
+        hot('-a', { a: new UniqueLuckinsTakeoffItemsLoaded(uniqueLuckinsTakeoffItems) })
+      );
     });
 
     it('should emit an ApiErrorEstimates when an error occurs', () => {
@@ -305,18 +329,20 @@ describe('TakeoffEffects', () => {
       actions$ = hot('-a', { a: new AddNewLuckinsTakeoffItem(takeoffLuckinsItem) });
       effects = TestBed.get(TakeoffEffects);
 
-      expect(effects.addNewTakeoffItem$).toBeObservable(hot('-a', { a: new NewLuckinsTakeoffItemAdded(takeoffLuckinsItem) }));
+      expect(effects.addNewTakeoffItem$).toBeObservable(
+        hot('-a', { a: new NewLuckinsTakeoffItemAdded(takeoffLuckinsItem) })
+      );
     });
   });
 
   function getMockTakeoffVM(): TakeoffViewModel {
     return {
-        groupId: 'groupId',
-        itemId: 'objectGroupId',
-        auditType: 'composite',
-        primaryPayload: null,
-        secondaryPayload: getMockAuditTrailRecord()
-    }
+      groupId: 'groupId',
+      itemId: 'objectGroupId',
+      auditType: 'composite',
+      primaryPayload: null,
+      secondaryPayload: getMockAuditTrailRecord()
+    };
   }
 
   function getMockAddRunCommand(): CanvasCommand {
@@ -363,46 +389,41 @@ describe('TakeoffEffects', () => {
 
   function getMockAuditTrailRecord(): AuditTrailRecord {
     return {
-       takeoffId: 'takeoffId',
-       id: 'id', //matches groupId in canvasObject
-       quantity: 0,
-       isValid: true,
-       systemColor: 'color',
-       systemId: 'sysId',
-       systemName: 'sysName',
-       picklistId: 'picklistId',
-       picklistName: 'picklistName',
-       jobItem: false,
-       itemId: 'itemId',
-       flatId:'flatId',
-       fittingEntryId: 'fitEntId',
-       type: 'type',
-       customItem: false,
-       sizeId: 'sizeId',
-       unitPrice: 0,
-       unitLabor: 0,
-       itemName: 'itemName',
-       materialName: 'matName',
-       itemType: 'itemType',
-       manufacturerName: 'manufacName',
-       userQuantityEdit: false,
-       drawingName: 'drawName',
-       estimateId: 'estId',
-       priceTotal: 0,
-       laborTotal: 0,
-       sortOrder: null,
-       version: 0
-     }
-   }
+      takeoffId: 'takeoffId',
+      id: 'id', //matches groupId in canvasObject
+      quantity: 0,
+      isValid: true,
+      systemColor: 'color',
+      systemId: 'sysId',
+      systemName: 'sysName',
+      picklistId: 'picklistId',
+      picklistName: 'picklistName',
+      jobItem: false,
+      itemId: 'itemId',
+      flatId: 'flatId',
+      fittingEntryId: 'fitEntId',
+      type: 'type',
+      customItem: false,
+      sizeId: 'sizeId',
+      unitPrice: 0,
+      unitLabor: 0,
+      itemName: 'itemName',
+      materialName: 'matName',
+      itemType: 'itemType',
+      manufacturerName: 'manufacName',
+      userQuantityEdit: false,
+      drawingName: 'drawName',
+      estimateId: 'estId',
+      priceTotal: 0,
+      laborTotal: 0,
+      sortOrder: null,
+      version: 0
+    };
+  }
 
-   function getMockCanvasMetrics(): CanvasObject[] {
-    return [
-      {type: CANVAS_OBJECT_TYPE.circle,
-    id: 'takeoffId'},
-    {type: CANVAS_OBJECT_TYPE.line,
-      id: 'takeoffId'},
-    ]
-   }
+  function getMockCanvasMetrics(): CanvasObject[] {
+    return [{ type: CANVAS_OBJECT_TYPE.circle, id: 'takeoffId' }, { type: CANVAS_OBJECT_TYPE.line, id: 'takeoffId' }];
+  }
 
   function defineMockData() {
     class SecondaryPayload implements AuditTrailRecord {
@@ -435,35 +456,35 @@ describe('TakeoffEffects', () => {
       laborTotal: number;
       sortOrder: Date;
       version: number;
-  }
+    }
 
-  const secondaryPayload1 = new SecondaryPayload();
-  secondaryPayload1.id = '123',
-  secondaryPayload1.takeoffId = '123',
-  secondaryPayload1.isValid = true,
-  secondaryPayload1.jobItem = true,
-  secondaryPayload1.picklistName = '123',
-  secondaryPayload1.flatId = '123',
-  secondaryPayload1.systemId = '123',
-  secondaryPayload1.systemName = '123',
-  secondaryPayload1.systemColor = '123',
-  secondaryPayload1.picklistId = '123',
-  secondaryPayload1.itemId = '123',
-  secondaryPayload1.fittingEntryId = '123',
-  secondaryPayload1.sizeId = '123',
-  secondaryPayload1.quantity = 1,
-  secondaryPayload1.unitPrice = 1,
-  secondaryPayload1.unitLabor = 1,
-  secondaryPayload1.priceTotal = 1,
-  secondaryPayload1.laborTotal = 1,
-  secondaryPayload1.estimateId = '123',
-  secondaryPayload1.drawingName = '123',
-  secondaryPayload1.materialName = '123',
-  secondaryPayload1.itemType = '123',
-  secondaryPayload1.userQuantityEdit = false,
-  secondaryPayload1.manufacturerName = '123';
-  secondaryPayload1.priceTotal = 0;
-  secondaryPayload1.laborTotal=  0;
+    const secondaryPayload1 = new SecondaryPayload();
+    (secondaryPayload1.id = '123'),
+      (secondaryPayload1.takeoffId = '123'),
+      (secondaryPayload1.isValid = true),
+      (secondaryPayload1.jobItem = true),
+      (secondaryPayload1.picklistName = '123'),
+      (secondaryPayload1.flatId = '123'),
+      (secondaryPayload1.systemId = '123'),
+      (secondaryPayload1.systemName = '123'),
+      (secondaryPayload1.systemColor = '123'),
+      (secondaryPayload1.picklistId = '123'),
+      (secondaryPayload1.itemId = '123'),
+      (secondaryPayload1.fittingEntryId = '123'),
+      (secondaryPayload1.sizeId = '123'),
+      (secondaryPayload1.quantity = 1),
+      (secondaryPayload1.unitPrice = 1),
+      (secondaryPayload1.unitLabor = 1),
+      (secondaryPayload1.priceTotal = 1),
+      (secondaryPayload1.laborTotal = 1),
+      (secondaryPayload1.estimateId = '123'),
+      (secondaryPayload1.drawingName = '123'),
+      (secondaryPayload1.materialName = '123'),
+      (secondaryPayload1.itemType = '123'),
+      (secondaryPayload1.userQuantityEdit = false),
+      (secondaryPayload1.manufacturerName = '123');
+    secondaryPayload1.priceTotal = 0;
+    secondaryPayload1.laborTotal = 0;
 
     class CanvasObjectModel implements CanvasObject {
       type: CANVAS_OBJECT_TYPE;
@@ -540,113 +561,112 @@ describe('TakeoffEffects', () => {
     }
     const canvasObjectModelMock1 = new CanvasObjectModel();
 
-    canvasObjectModelMock1.type = CANVAS_OBJECT_TYPE.amorphousVertex,
-      canvasObjectModelMock1.originX = '',
-      canvasObjectModelMock1.originY = '',
-      canvasObjectModelMock1.left = 0,
-      canvasObjectModelMock1.top = 0,
-      canvasObjectModelMock1.width = 0,
-      canvasObjectModelMock1.height = 0,
-      canvasObjectModelMock1.fill = '',
-      canvasObjectModelMock1.stroke = '',
-      canvasObjectModelMock1.strokeWidth = 0,
-      canvasObjectModelMock1.strokeDashArray = null,
-      canvasObjectModelMock1.strokeLineCap = '',
-      canvasObjectModelMock1.strokeLineJoin = '',
-      canvasObjectModelMock1.strokeMiterLimit = 0,
-      canvasObjectModelMock1.radius = 0,
-      canvasObjectModelMock1.scaleX = 0,
-      canvasObjectModelMock1.scaleY = 0,
-      canvasObjectModelMock1.angle = 0,
-      canvasObjectModelMock1.flipX = false,
-      canvasObjectModelMock1.flipY = false,
-      canvasObjectModelMock1.opacity = 0,
-      canvasObjectModelMock1.shadow = null,
-      canvasObjectModelMock1.visible = false,
-      canvasObjectModelMock1.clipTo = null,
-      canvasObjectModelMock1.backgroundColor = '',
-      canvasObjectModelMock1.fillRule = '',
-      canvasObjectModelMock1.paintFirst = '',
-      canvasObjectModelMock1.globalCompositeOperation = null,
-      canvasObjectModelMock1.transformMatrix = null,
-      canvasObjectModelMock1.skewX = 0,
-      canvasObjectModelMock1.skewY = 0,
-      canvasObjectModelMock1.text = '',
-      canvasObjectModelMock1.fontSize = '',
-      canvasObjectModelMock1.fontFamily = '',
-      canvasObjectModelMock1.drawingId = '',
-      canvasObjectModelMock1.jobId = '',
-      canvasObjectModelMock1.id = '',
-      canvasObjectModelMock1.userId = '',
-      canvasObjectModelMock1.userName = '',
-      canvasObjectModelMock1.groupId = '',
-      canvasObjectModelMock1.groupType = CANVAS_OBJECT_GROUP_TYPE.arrowLine,
-      canvasObjectModelMock1.takeoffId = '',
-      canvasObjectModelMock1.workspaceId = '',
-      canvasObjectModelMock1.ordinal = 0,
-      canvasObjectModelMock1.adder = 0,
-      canvasObjectModelMock1.apprentice = false,
-      canvasObjectModelMock1.counted = false,
-      canvasObjectModelMock1.elevation = 0,
-      canvasObjectModelMock1.rawLength = 0,
-      canvasObjectModelMock1.length = 0,
-      canvasObjectModelMock1.locked = false,
-      canvasObjectModelMock1.isoLength = 0,
-      canvasObjectModelMock1.detailScaleMultiplier = null,
-      canvasObjectModelMock1.isIsometric = false,
-      canvasObjectModelMock1.linePattern = null,
-      canvasObjectModelMock1.hidden = false,
-      canvasObjectModelMock1.baseStroke = '',
-      canvasObjectModelMock1.baseVertexStroke = '',
-      canvasObjectModelMock1.baseFill = '',
-      canvasObjectModelMock1.baseStrokeDashArray = null;
-      canvasObjectModelMock1.styleId = '',
-      canvasObjectModelMock1.layerId = '',
-      canvasObjectModelMock1.layer = '',
-      canvasObjectModelMock1.industry = '',
-      canvasObjectModelMock1.lineEnding = '',
-      canvasObjectModelMock1.takeoffItem = null,
-      canvasObjectModelMock1.x1 = 0,
-      canvasObjectModelMock1.x2 = 0,
-      canvasObjectModelMock1.y1 = 0,
-      canvasObjectModelMock1.y2 = 0;
+    (canvasObjectModelMock1.type = CANVAS_OBJECT_TYPE.amorphousVertex),
+      (canvasObjectModelMock1.originX = ''),
+      (canvasObjectModelMock1.originY = ''),
+      (canvasObjectModelMock1.left = 0),
+      (canvasObjectModelMock1.top = 0),
+      (canvasObjectModelMock1.width = 0),
+      (canvasObjectModelMock1.height = 0),
+      (canvasObjectModelMock1.fill = ''),
+      (canvasObjectModelMock1.stroke = ''),
+      (canvasObjectModelMock1.strokeWidth = 0),
+      (canvasObjectModelMock1.strokeDashArray = null),
+      (canvasObjectModelMock1.strokeLineCap = ''),
+      (canvasObjectModelMock1.strokeLineJoin = ''),
+      (canvasObjectModelMock1.strokeMiterLimit = 0),
+      (canvasObjectModelMock1.radius = 0),
+      (canvasObjectModelMock1.scaleX = 0),
+      (canvasObjectModelMock1.scaleY = 0),
+      (canvasObjectModelMock1.angle = 0),
+      (canvasObjectModelMock1.flipX = false),
+      (canvasObjectModelMock1.flipY = false),
+      (canvasObjectModelMock1.opacity = 0),
+      (canvasObjectModelMock1.shadow = null),
+      (canvasObjectModelMock1.visible = false),
+      (canvasObjectModelMock1.clipTo = null),
+      (canvasObjectModelMock1.backgroundColor = ''),
+      (canvasObjectModelMock1.fillRule = ''),
+      (canvasObjectModelMock1.paintFirst = ''),
+      (canvasObjectModelMock1.globalCompositeOperation = null),
+      (canvasObjectModelMock1.transformMatrix = null),
+      (canvasObjectModelMock1.skewX = 0),
+      (canvasObjectModelMock1.skewY = 0),
+      (canvasObjectModelMock1.text = ''),
+      (canvasObjectModelMock1.fontSize = ''),
+      (canvasObjectModelMock1.fontFamily = ''),
+      (canvasObjectModelMock1.drawingId = ''),
+      (canvasObjectModelMock1.jobId = ''),
+      (canvasObjectModelMock1.id = ''),
+      (canvasObjectModelMock1.userId = ''),
+      (canvasObjectModelMock1.userName = ''),
+      (canvasObjectModelMock1.groupId = ''),
+      (canvasObjectModelMock1.groupType = CANVAS_OBJECT_GROUP_TYPE.arrowLine),
+      (canvasObjectModelMock1.takeoffId = ''),
+      (canvasObjectModelMock1.workspaceId = ''),
+      (canvasObjectModelMock1.ordinal = 0),
+      (canvasObjectModelMock1.adder = 0),
+      (canvasObjectModelMock1.apprentice = false),
+      (canvasObjectModelMock1.counted = false),
+      (canvasObjectModelMock1.elevation = 0),
+      (canvasObjectModelMock1.rawLength = 0),
+      (canvasObjectModelMock1.length = 0),
+      (canvasObjectModelMock1.locked = false),
+      (canvasObjectModelMock1.isoLength = 0),
+      (canvasObjectModelMock1.detailScaleMultiplier = null),
+      (canvasObjectModelMock1.isIsometric = false),
+      (canvasObjectModelMock1.linePattern = null),
+      (canvasObjectModelMock1.hidden = false),
+      (canvasObjectModelMock1.baseStroke = ''),
+      (canvasObjectModelMock1.baseVertexStroke = ''),
+      (canvasObjectModelMock1.baseFill = ''),
+      (canvasObjectModelMock1.baseStrokeDashArray = null);
+    (canvasObjectModelMock1.styleId = ''),
+      (canvasObjectModelMock1.layerId = ''),
+      (canvasObjectModelMock1.layer = ''),
+      (canvasObjectModelMock1.industry = ''),
+      (canvasObjectModelMock1.lineEnding = ''),
+      (canvasObjectModelMock1.takeoffItem = null),
+      (canvasObjectModelMock1.x1 = 0),
+      (canvasObjectModelMock1.x2 = 0),
+      (canvasObjectModelMock1.y1 = 0),
+      (canvasObjectModelMock1.y2 = 0);
 
     const canvasObjectMockList = new Array<CanvasObject>();
     canvasObjectMockList.push(canvasObjectModelMock1);
 
-    class CreateTakeoffView implements TakeoffView
-    {
-        auditList: TakeoffDataModel[];
-        takeoffRecords: string[];
-        canvasRecords: string[];
-        totalPrice: number;
-        totalLabor: number;
-        message: string
+    class CreateTakeoffView implements TakeoffView {
+      auditList: TakeoffDataModel[];
+      takeoffRecords: string[];
+      canvasRecords: string[];
+      totalPrice: number;
+      totalLabor: number;
+      message: string;
     }
-    class CreateTakeoffModel implements TakeoffDataModel  {
+    class CreateTakeoffModel implements TakeoffDataModel {
       groupId: string;
       itemId: string;
       auditType: string;
       primaryPayload: '{}';
-      secondaryPayload: '{}'
+      secondaryPayload: '{}';
     }
 
     const createTakeoffModelMock1 = new CreateTakeoffModel();
-      createTakeoffModelMock1.groupId = '123',
-      createTakeoffModelMock1.itemId = '123',
-      createTakeoffModelMock1.auditType = '123',
-      createTakeoffModelMock1.primaryPayload = '{}',
-      createTakeoffModelMock1.secondaryPayload = '{}';
+    (createTakeoffModelMock1.groupId = '123'),
+      (createTakeoffModelMock1.itemId = '123'),
+      (createTakeoffModelMock1.auditType = '123'),
+      (createTakeoffModelMock1.primaryPayload = '{}'),
+      (createTakeoffModelMock1.secondaryPayload = '{}');
 
     const createTakeoffModelMock2 = new CreateTakeoffModel();
 
-      createTakeoffModelMock2.groupId = '123',
-      createTakeoffModelMock2.itemId = '123',
-      createTakeoffModelMock2.auditType = '123',
-      createTakeoffModelMock2.primaryPayload = '{}'
-      createTakeoffModelMock2.secondaryPayload = '{}'
+    (createTakeoffModelMock2.groupId = '123'),
+      (createTakeoffModelMock2.itemId = '123'),
+      (createTakeoffModelMock2.auditType = '123'),
+      (createTakeoffModelMock2.primaryPayload = '{}');
+    createTakeoffModelMock2.secondaryPayload = '{}';
 
-    const takeoffViewModelList: TakeoffDataModel [] = new Array<TakeoffDataModel >();
+    const takeoffViewModelList: TakeoffDataModel[] = new Array<TakeoffDataModel>();
     takeoffViewModelList.push(createTakeoffModelMock1);
     takeoffViewModelList.push(createTakeoffModelMock2);
 
