@@ -234,7 +234,7 @@ describe('DrawingScaleComponent', () => {
       expect(drawingFacade.editDrawingScale).toHaveBeenCalled();
       expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
       expect(cancelSpy).toHaveBeenCalled();
-      expect(component.calculatedScale.name).toEqual('42.00 cm = 1 m');
+      expect(component.calculatedScale.name).toEqual('4242.00cm = 42.00m');
     });
   })
 

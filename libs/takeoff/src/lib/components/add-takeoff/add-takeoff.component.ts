@@ -104,6 +104,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isUKLicense$: Observable<boolean>;
+  showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
   private alive = true;
@@ -117,15 +118,16 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.isUKLicense$ = this.stateService.isUkLicense$;
+    this.showCountLengthColumn$ = this.stateService.showCountLengthColumn$;
   }
 
   ngOnInit() {
-    this.takeoffFacade.customSizeCreated$.pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
-      if (customSizeCreated != null) {
-        if (this.newRun != null) {
-          this.newTakeoff.sizeId = customSizeCreated.customSize;
-          this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
-        }
+    this.takeoffFacade.customSizeCreated$ .pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
+      if ( customSizeCreated != null) {
+          if(this.newRun!=null){
+            this.newTakeoff.sizeId = customSizeCreated.customSize;
+            this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
+          }
       }
     });
   }

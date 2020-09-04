@@ -14,7 +14,7 @@ import { WindowManagerService } from '../common/window-manager.service';
 })
 export class ReceiveMessageHandler implements MessageHandler {
 
-  constructor(private jsRequestMessageService: JSRequestMessageService, private jsMessageService: JsMessageService, private windowManager: WindowManagerService) { }
+  constructor(private readonly jsRequestMessageService: JSRequestMessageService, private readonly jsMessageService: JsMessageService, private readonly windowManager: WindowManagerService) { }
 
   /**
    * Registers provided controller to the Browser object, so it can be acced by .NET

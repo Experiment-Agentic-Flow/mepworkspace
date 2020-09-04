@@ -1,4 +1,4 @@
-import { MantaEmailRequestModel } from '@hcworkspace/share';
+import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { Action } from '@ngrx/store';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 
