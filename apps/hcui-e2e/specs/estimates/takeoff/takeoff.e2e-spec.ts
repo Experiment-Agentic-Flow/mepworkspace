@@ -39,7 +39,7 @@ describe('Graphical Takeoff', () => {
     it('should create length based graphical takeoff for 1/4 inch to 1 foot that has a length of 48.66', async () => {
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().uploadAnyDrawingFile(
+      await new DrawingsHelper().UploadAnyDrawingFile(
         'NYPL 2020-05-13_Addendum #1 Plumbing Drawings_476 5th Ave_SASB-3.pdf'
       );
       await new SystemsHelper().AddAnySystem(SystemsResources.PotableWaterCold);
@@ -64,7 +64,7 @@ describe('Graphical Takeoff', () => {
     it('should create a count based electrical graphical takeoff for 1/8 inch to 1 foot that has a count of 4', async () => {
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
       await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().uploadAnyDrawingFile('WCO E1.1.pdf');
+      await new DrawingsHelper().UploadAnyDrawingFile('WCO E1.1.pdf');
       await new SystemsHelper().AddAnySystem(SystemsResources.BranchWiring);
       const xArray = [687, 687, 721, 721];
       const yArray = [85, 139, 85, 139];
