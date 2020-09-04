@@ -32,6 +32,7 @@
     "web-driver-update": "webdriver-manager update",
     "postinstall": "ngcc --properties es2015 es5 browser module main --first-only --create-ivy-entry-points"
   },
+  
   "private": true,
   "dependencies": {
     "@angular-devkit/schematics": "9.1.12",
