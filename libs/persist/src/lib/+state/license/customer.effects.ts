@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { map, switchMap, tap } from 'rxjs/operators';
+import { map, switchMap, catchError } from 'rxjs/operators';
 
 import {
   LoadCustomer,
@@ -9,25 +9,26 @@ import {
   CustomerLoadError,
   CustomerActionTypes,
   CustomerSelected,
-  SelectCurrentCustomer
+  NoCustomerAvailable,
+  AutoSelectCustomer,
+  ShowCustomerSelection
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
-import { CustomerState } from '@hcworkspace/data-models/estimate-models';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { CustomerState, Customer } from '@hcworkspace/data-models/estimate-models';
+import { of } from 'rxjs';
 
 @Injectable()
 export class CustomerEffects {
   @Effect()
   loadCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
-    run: (action: LoadCustomer, state: CustomerState) => {
+    run: (action: LoadCustomer) => {
       return this.restlicenseService.getCustomers().pipe(
         map(data => {
           return new CustomerLoaded(data);
         })
       );
     },
-
     onError: (action: LoadCustomer, error) => {
       console.error('Error', error);
       return new CustomerLoadError(error);
@@ -38,42 +39,41 @@ export class CustomerEffects {
   customerSelected$ = this.actions$.pipe(
     ofType(CustomerActionTypes.CustomerSelected),
     map((action: CustomerSelected) => action.payload),
-    tap(payload => {
-      //clear settings when customer is changed
-      this.appSettingsStateService.clearCompanySettings(payload.accountId);
-      return payload;
-    }),
     switchMap(payload =>
       this.restlicenseService.addCustomerClaim(payload.accountId, payload.sku).pipe(
-        map(_ => {
-          return new CustomerClaimAdded();
-        })
+        map(() => {
+          return new CustomerClaimAdded(payload.sku);
+        }),
+        catchError(error => of(new CustomerLoadError(error)))
       )
     )
   );
 
   @Effect()
-  customerClaim$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.SelectCurrentCustomer),
-    map((action: SelectCurrentCustomer) => action.payload),
-    tap(payload => {
-      //clear settings when customer is changed
-      this.appSettingsStateService.clearCompanySettings(payload.accountId);
-      return payload;
-    }),
-    switchMap(payload =>
-      this.restlicenseService.addCustomerClaim(payload.accountId, payload.sku).pipe(
-        map(_ => {
-          return new CustomerClaimAdded();
-        })
-      )
-    )
+  selectCustomer$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.CustomerLoaded),
+    map((action: CustomerLoaded) => {
+      const customerList: Customer[] = action.payload;
+      if (customerList == null || customerList.length === 0) {
+        return new NoCustomerAvailable();
+      } else if (customerList.length === 1) {
+        return new AutoSelectCustomer(customerList[0]);
+      }
+      return new ShowCustomerSelection();
+    })
+  );
+
+  @Effect()
+  autoSelectCustomer$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.AutoSelectCustomer),
+    map((action: AutoSelectCustomer) => {
+      return new CustomerSelected(action.payload);
+    })
   );
 
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
-    private restlicenseService: RestLicenseService,
-    private appSettingsStateService: AppSettingsStateService
+    private restlicenseService: RestLicenseService
   ) {}
 }

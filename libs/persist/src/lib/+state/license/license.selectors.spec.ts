@@ -80,10 +80,22 @@ describe('License Selectors', () => {
       expect(result.TruEst_Schedule_Items).toBe(true);
     });
 
-    it('featureFlagData should return false for all feature flags if they have not yet been acquired', () => {
+    it('featureFlagData should return the feature flags if they have been loaded by group', () => {
       const features = new FeatureToggleData();
-      storeState.license.flagsLoaded = false;
+      features.TruEst_UKLicense = true;
+      storeState.license.flagsByGroupLoaded = true;
+      storeState.license.featureData = features;
+
       const result = licenseQuery.featureFlagData(storeState);
+
+      expect(result).toEqual(features);
+    });
+
+    it('featureFlagData should return false for all feature flags if they have not yet been acquired', () => {
+      storeState.license.flagsLoaded = false;
+      storeState.license.flagsByGroupLoaded = false;
+      const result = licenseQuery.featureFlagData(storeState);
+
       expect(result).toEqual(initialFeatureData);
     });
   });
