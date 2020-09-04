@@ -32,7 +32,7 @@ export class SummaryStateService extends StateService {
     estimatesFacade: EstimatesFacade,
     authFacade: AuthFacade,
     licenseFacade: LicenseFacade,
-    private luckinsFacade: LuckinsFacade,
+    private luckinsFacade: LuckinsFacade
   ) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
