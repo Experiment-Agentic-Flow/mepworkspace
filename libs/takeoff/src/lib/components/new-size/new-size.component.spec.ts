@@ -1,9 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { NewSizeComponent } from './new-size.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
+import { CustomMultiSizeDataViewModel } from '@hcworkspace/hcui/takeoff/data-access';
 
 describe('NewSizeComponent', () => {
   let component: NewSizeComponent;
@@ -11,10 +10,9 @@ describe('NewSizeComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule],
-      declarations: [ NewSizeComponent ]
-    })
-    .compileComponents();
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      declarations: [NewSizeComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -28,7 +26,14 @@ describe('NewSizeComponent', () => {
   });
 
   it('should emit, it shouid emit on submit', () => {
-    component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    component.newSizeForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
     const spy = spyOn(component.createCustomSize, 'emit');
     component.sizeData = new CustomMultiSizeDataViewModel();
 
@@ -39,7 +44,14 @@ describe('NewSizeComponent', () => {
   it('should emit on cancel', () => {
     component.isSizeTwoDisabled = false;
     component.isSizeThreeDisabled = false;
-    component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    component.newSizeForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
     const spy = spyOn(component.cancelItem, 'emit');
     component.onCancel();
     expect(spy).toHaveBeenCalled();
@@ -55,5 +67,5 @@ describe('NewSizeComponent', () => {
   it('should enable on size two changed', () => {
     component.sizeTwoChanged();
     expect(component.isSizeThreeDisabled).toBe(false);
-  })
+  });
 });

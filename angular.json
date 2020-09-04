@@ -4081,6 +4081,37 @@
         }
       }
     },
+    "hcui-takeoff-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/takeoff/data-access",
+      "sourceRoot": "libs/hcui/takeoff/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/takeoff/data-access/tsconfig.lib.json",
+              "libs/hcui/takeoff/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/takeoff/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/takeoff/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/takeoff/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/takeoff/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
+    },
     "hcui-item-manager-data-access": {
       "projectType": "library",
       "root": "libs/hcui/item-manager/data-access",
