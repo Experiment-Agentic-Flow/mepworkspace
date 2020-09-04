@@ -3,19 +3,17 @@ import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
-import { Observable, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
-import { Region, CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import { CompanySettings, CustomerState } from '@hcworkspace/data-models/estimate-models';
+import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Router } from '@angular/router';
 import {
   AppSettingsActionTypes,
   LoadCompanySettings,
   CompanySettingsLoaded,
-  AddCompanySettings,
-  CompanySettingsLoadedSuccess,
+  SaveCompanySettings,
   BuildCompanySettings,
   ApplicationSettingsError,
   LoadUserAppSettings,
@@ -24,7 +22,9 @@ import {
   SaveUserAppSettings,
   UserAppSettingsSaved,
   UserAppSettingsSaveError,
-  ReadyForGainsightCall
+  SelectRegionForCompanySettings,
+  SetDefaultIndustrySetting,
+  CompanySettingsSaved
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
@@ -34,14 +34,18 @@ import { UserSettingsService } from '../services/user-settings.service';
 export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadCompanySettings, {
-    run: (action: LoadCompanySettings, state: ApplicationSettingsState) => {
-      return this.companySettingsService.getCompanySettings(action.payload).pipe(
-        mergeMap((settings: CompanySettings) => {
-          if (!settings.region) {
-            settings.region = '' as Region;
-            return [new CompanySettingsLoaded(settings)];
+    run: (_action: LoadCompanySettings, state: any) => {
+      //the account Id should be get directly in service using customer claim
+      const customerState: CustomerState = state.customer;
+      const customerId = customerState.customer.accountId;
+      return this.companySettingsService.getCompanySettings(customerId).pipe(
+        map(settings => {
+          if (settings.region == null) {
+            return new SelectRegionForCompanySettings();
+          } else if (settings.region && !settings.industry) {
+            return new SetDefaultIndustrySetting(settings);
           }
-          return [new CompanySettingsLoaded(settings), new ReadyForGainsightCall()];
+          return new CompanySettingsLoaded(settings);
         })
       );
     },
@@ -52,24 +56,18 @@ export class ApplicationSettingsEffects {
   });
 
   @Effect()
-  saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.AddCompanySettings, {
-    run: (action: AddCompanySettings, state: ApplicationSettingsState) => {
-      return this.companySettingsService
-        .addCompanySettings(action.payload)
-        .pipe(
-          tap(_ => {
-            if(action.payload.isEditMode) {
-              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'))
-            }
-          }),
-          mergeMap((companySettings: CompanySettings) => [
-            new CompanySettingsLoaded(companySettings),
-            new CompanySettingsLoadedSuccess(companySettings),
-            new ReadyForGainsightCall()
-          ])
-        );
+  saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
+    run: (action: SaveCompanySettings) => {
+      return this.companySettingsService.saveCompanySettings(action.payload).pipe(
+        map((companySettings: CompanySettings) => {
+          if (action.payload.isEditMode) {
+            this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+          }
+          return new CompanySettingsSaved(companySettings);
+        })
+      );
     },
-    onError: (action: AddCompanySettings, error) => {
+    onError: (action: SaveCompanySettings, error) => {
       console.error('Error', error);
       if (action.payload.isEditMode) {
         this.toastService.error(this.translocoService.translate('region.industryResetError'));
@@ -83,28 +81,26 @@ export class ApplicationSettingsEffects {
     ofType(AppSettingsActionTypes.BuildCompanySettings),
     withLatestFrom(this.applicationSettingsFacade.regionSettings$),
     switchMap(([action, regionSettings]) => {
-      const a: BuildCompanySettings = <BuildCompanySettings> action;
+      const a: BuildCompanySettings = <BuildCompanySettings>action;
       return this.regionalSettingsService.buildSettings(a.payload.region, regionSettings).pipe(
         map(settings => {
           a.payload.regionSettings = settings;
-          return new AddCompanySettings(a.payload);
+          return new SaveCompanySettings(a.payload);
         }),
-        catchError(error => this.handleError('Building the Company settings', error))
-      )
-      }
-    )
+        catchError(error => {
+          this.handleError('Building the Company settings', error);
+          return of(new ApplicationSettingsError(error));
+        })
+      );
+    })
   );
 
-  @Effect({ dispatch: false })
-  navigateToEstimates$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.CompanySettingsLoadedSuccess),
-    tap((action: CompanySettingsLoadedSuccess) => {
-      if (action.payload.region && action.payload.region.length > 0) {
-        this.logsFacade.saveLog(
-          'Region ' + action.payload.region + '  was added for the current customer ' + action.payload.tenant
-        );
-        this.router.navigate(['estimates']);
-      }
+  @Effect()
+  updateIndustrySettings$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SetDefaultIndustrySetting),
+    map((action: SetDefaultIndustrySetting) => {
+      action.payload.industry = 'Mechanical';
+      return new SaveCompanySettings(action.payload);
     })
   );
 
@@ -138,9 +134,8 @@ export class ApplicationSettingsEffects {
     }
   });
 
-  private handleError(operation, error): Observable<any> {
+  private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-    return throwError(error);
   }
 
   constructor(
@@ -151,8 +146,7 @@ export class ApplicationSettingsEffects {
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private router: Router,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 }

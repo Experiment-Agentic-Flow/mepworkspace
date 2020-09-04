@@ -469,7 +469,9 @@
       "sizeRequired": "Veuillez entrer une dimension",
       "pricePer": "Prix par",
       "hrs": "hrs",
-      "draw": "Dessiner"
+      "draw": "Dessiner",
+      "count":"Nombre",
+      "length":"Longueur"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
