@@ -10,7 +10,7 @@ export const environment = {
     consumerKey: "YVVr5F41kDheOVVQ1g4wjwhUjbAa",
     productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
     aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
-    
+
     logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin",
     closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
     authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
@@ -68,7 +68,7 @@ export const environment = {
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
     //itemManagerURI: "http://localhost:5025/inventories/folder",
     //pricingUpdateURI: "http://localhost:49769/priceupdates",
-	
+
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
