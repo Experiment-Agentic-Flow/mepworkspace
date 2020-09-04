@@ -62,5 +62,12 @@ describe('TopazFiqlQueryService', () => {
             expect(searchStringNull).toEqual("lots OR of OR search OR words OR for OR or OR test");           
           });
 
+          it('should be return an empty string if operationType is neither textSearchOr or textSearchand and the search value is not blank or whitespace ', () => {
+            const subject = TestBed.get(TopazFiqlQueryService);
+
+            const searchStringNull = subject.getTopazSearchString(null, "lots of search words for or test");
+            expect(searchStringNull).toEqual("");           
+          });
+
     });
 });

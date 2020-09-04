@@ -315,7 +315,8 @@ describe('TopazSearchService', () => {
                 usCatalogueNumber: undefined,
                 canCatalogueNumber: undefined,
                 itemType: undefined,
-                measureType: undefined
+                measureType: undefined,
+                product: undefined
             });
 
             expect(testRequest.request.method).toEqual('GET');
@@ -383,8 +384,7 @@ describe('TopazSearchService', () => {
                                 canArticleNumber: "can_456789378",
                                 productClass: "Test class",
                                 productLine: "Prod_123345",
-                                measureType: "Count"
-
+                                measureType: "Count"                                
                             }
                         }
                     ]
@@ -399,7 +399,8 @@ describe('TopazSearchService', () => {
                 canCatalogueNumber: "can_456789378",
                 itemType: "Test class",
                 productLineId: "Prod_123345",
-                measureType: "Count"
+                measureType: "Count",
+                product: "Test class"
             });
         });
 
@@ -550,7 +551,8 @@ describe('TopazSearchService', () => {
                 canPrice: 8964.56,
                 priceUnit: "test unit",
                 netPrice: 12345.56,
-                unitPrice: 12345.96
+                unitPrice: 12345.96,
+                product: "Test class"
             });
         });
     });
@@ -605,6 +607,18 @@ describe('TopazSearchService', () => {
             );
 
             expect(returnedValue).toEqual("en description");
+        });
+
+        it('should return an empty string if the value passed in is an object and master and en is blank, ', () => {            
+            const subject = TestBed.get(TopazSearchService);
+            const returnedValue = subject.getValueAsTranslatedString(
+                {
+                    master: "",
+                    en: ""
+                } 
+            );
+
+            expect(returnedValue).toEqual("");
         });
        
     });
