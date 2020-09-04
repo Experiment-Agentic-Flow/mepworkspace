@@ -5,13 +5,11 @@
   display: flex;
   justify-content: flex-start;
   align-items: baseline;
+  padding: 14px;
   height: 56px;
   width: 100%;
   flex-direction: row;
-
-  & .ticons {
-    margin-top: -1px;
-  }
+  margin-top: -10px;
 }
 
 .breadcrumb {
@@ -33,6 +31,7 @@
 .breadcrumb-inactive {
   display: flex;
   cursor: pointer;
+  font-size: 14px;
   &:hover {
     text-decoration: underline;
   }
@@ -86,15 +85,15 @@ a {
   display: block;
 }
 
-.breadcrumb-ellipsis-item {
+.breadcrumb-ellipsis-folder {
   white-space: nowrap;
   padding: 4px 16px;
 }
 
-.breadcrumb-ellipsis-item:hover {
+.breadcrumb-ellipsis-folder:hover {
   background-color: #f3f3f7;
 }
 
-.breadcrumb-ellipsis-item:hover a {
+.breadcrumb-ellipsis-folder:hover a {
   text-decoration: underline;
 }
