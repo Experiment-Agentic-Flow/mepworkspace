@@ -17,6 +17,6 @@ export class TrimbleButtonTestDoubleComponent {
 @NgModule({
   imports: [CommonModule],
   declarations: [TrimbleButtonTestDoubleComponent],
-  exports:[TrimbleButtonTestDoubleComponent]
+  exports: [TrimbleButtonTestDoubleComponent]
 })
 export class UiCommonTestDoublesModule {}
