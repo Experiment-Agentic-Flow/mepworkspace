@@ -12,5 +12,5 @@ export interface CreateJobItemModel {
   luckinsManufacturerName?: string;
   catalogueNumber: string;
   catalog?: Catalog;
-  product: string;
+  product?: string;
 }
