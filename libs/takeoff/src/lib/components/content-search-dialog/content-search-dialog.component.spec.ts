@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchDialogComponent } from './content-search-dialog.component';
-import { CreateCustomItemService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoPipe } from '@ngneat/transloco';
 import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { MockComponent, MockPipe } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ContentProviderFactory } from './content-provider.factory';
+import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 
 describe('ContentSearchDialogComponent', () => {
   beforeEach(async () => {
@@ -17,6 +16,11 @@ describe('ContentSearchDialogComponent', () => {
         return EMPTY;
       }
     };
+
+    const stateServiceStub = {
+      contentProvider$: EMPTY
+    };
+
     const createCustomItemServiceStub = {
       createCustomItemFromCatalog() {}
     };
@@ -56,7 +60,7 @@ describe('ContentSearchDialogComponent', () => {
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-        { provide: ContentProviderFactory, useFactory: () => providerFactoryStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: CreateCustomItemService, useFactory: () => createCustomItemServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
@@ -142,8 +146,8 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should configure content search with a provider', () => {
-    const providerFactory = TestBed.get(ContentProviderFactory) as ContentProviderFactory;
-    providerFactory.getContentProvider = () => of(<any>{ providerName: 'content-provider' });
+    const providerFactory = TestBed.get(StateService) as StateService;
+    providerFactory.contentProvider$ = of(<any>{ providerName: 'content-provider' });
     const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
     contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
 

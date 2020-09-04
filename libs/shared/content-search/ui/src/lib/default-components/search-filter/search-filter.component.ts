@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, EventEmitter, Output } from '@angular/core';
 import { ISearchFilterPanelComponent } from '../../interfaces/filter-panel-component';
 import { FilterCategory } from '../../interfaces/filter-category';
 
@@ -8,7 +8,51 @@ import { FilterCategory } from '../../interfaces/filter-category';
   styleUrls: ['./search-filter.component.scss']
 })
 export class SearchFilterComponent implements ISearchFilterPanelComponent {
-  @Input() filterCategories: FilterCategory[];
+  private filterCategories: FilterCategory[] = [];
 
-  constructor() { }
+  @Input() set filters(value: FilterCategory[]) {
+    this.filterCategories = value;
+  }
+  get filters() {
+    if (this.selectedFilterIds.length === 0) {
+      return this.filterCategories;
+    } else {
+      return [this.findFilter(this.selectedFilterIds[this.selectedFilterIds.length - 1], this.filterCategories)];
+    }
+  }
+  @Input() selectedFilterIds: string[] = [];
+  @Output() selectionChanged = new EventEmitter<string[]>();
+  @Output() itemExpanded = new EventEmitter<string>();
+  @Output() itemCollapsed = new EventEmitter<string>();
+  @Output() itemSelected = new EventEmitter<string>();
+
+  constructor() {}
+
+  categoryExpanded(category: FilterCategory) {
+    this.itemExpanded.emit(category.id);
+  }
+
+  categoryCollapsed(category: FilterCategory) {
+    this.itemCollapsed.emit(category.id);
+  }
+
+  categorySelected(cateogry: FilterCategory) {
+    this.selectedFilterIds.push(cateogry.id);
+    this.selectionChanged.emit(this.selectedFilterIds);
+  }
+
+  private findFilter(filterId: string, filters: FilterCategory[]) {
+    const stack: Array<FilterCategory> = [...filters];
+    let parentFilter
+    while (stack.length > 0) {
+      const filter = stack.pop();
+      if (filter.id === filterId) {
+        return filter.hasChildren ? filter : parentFilter; // Return the parent when the identified filter is leaf node.
+      }
+      if (filter.children) {
+        parentFilter = filter;
+        stack.push(...filter.children);
+      }
+    }
+  }
 }

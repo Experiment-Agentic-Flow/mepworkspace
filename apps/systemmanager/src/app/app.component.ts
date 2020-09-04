@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'hcworkspace-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: []
 })
 export class AppComponent {
   title = 'systemmanager';

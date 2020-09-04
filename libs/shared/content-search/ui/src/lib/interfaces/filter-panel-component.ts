@@ -1,5 +1,11 @@
 import { FilterCategory } from "./filter-category";
+import { EventEmitter } from "@angular/core";
 
 export interface ISearchFilterPanelComponent {
-  filterCategories: FilterCategory[];
+  filters: FilterCategory[];
+  itemExpanded: EventEmitter<string>;
+  itemCollapsed: EventEmitter<string>;
+  itemSelected: EventEmitter<string>;
+  selectionChanged: EventEmitter<string[]>;
+  selectedFilterIds: string[];
 }

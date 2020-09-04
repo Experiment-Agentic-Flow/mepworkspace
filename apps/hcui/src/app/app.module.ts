@@ -49,7 +49,6 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { PersistStateService } from './module-services/persist-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
-import { StateService as ShareStateServiceInterface, ShareModule } from '@hcworkspace/share';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
@@ -73,7 +72,6 @@ import { gainsightConfig } from './module-configs/gainsight.config';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
-import { ShareStateService } from './module-services/share-state.service';
 import { scheduleItemConfig } from './module-configs/schedule-items.config';
 import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
@@ -92,20 +90,22 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
-import { StateService as ContactsStateServiceInterface} from  '@hcworkspace/contacts/feature';
+import { StateService as ContactsStateServiceInterface } from '@hcworkspace/contacts/feature';
 import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateTakeoffDataAccessModule } from "@hcworkspace/hcui/estimate-takeoff/data-access";
-import { HcuiEstimateTakeoffFeatureModule } from "@hcworkspace/hcui/estimate-takeoff/feature";
-
+import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
-import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import {
+  SharedContentProvidersLuckinsDataAccessModule,
+  StateService as LuckinsDataAccessStateServiceInterface
+} from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
@@ -115,7 +115,9 @@ import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-ac
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
 import { takeoffConfig } from './module-configs/takeoff.config';
-
+import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
+import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -127,19 +129,23 @@ import { takeoffConfig } from './module-configs/takeoff.config';
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: PersistStateServiceInterface, useExisting: PersistStateService },
-    { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService},
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
+    },
+    {
+      provide: LuckinsDataAccessStateServiceInterface,
+      useExisting: LuckinsDataAccessStateService
     },
     { provide: WindowToken, useFactory: windowProvider },
     {
@@ -217,6 +223,5 @@ import { takeoffConfig } from './module-configs/takeoff.config';
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() {
-  }
+  constructor() {}
 }

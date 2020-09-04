@@ -1,12 +1,15 @@
 <div id="category-search-view">
-    <div class="category-header" (click)="toggleDropdown()">
-      <div class="category-text">{{ heading }}</div>
-      <i class="category-toggle-arrow" [ngClass]="showChildren ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"></i>
-    </div>
+  <div class="category-header" (click)="toggleExpanded()">
+    <div class="category-text">{{ category.filterHeading }}</div>
+    <i 
+      class="category-toggle-arrow"
+      [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+    ></i>
+  </div>
   
-    <div class="category-children" id="subCategories" *ngIf="showChildren">
-      <div class="category-child">Dummy item 1</div>
-      <div class="category-child">Dummy item 2</div>
-      <div class="category-child">Dummy item 3</div>
+  <div id="subCategories" class="category-children" *ngIf="expanded && category.children">
+    <div class="category-child" (click)="subCategoryClicked(subCategory)" *ngFor="let subCategory of category.children">
+      {{ subCategory.filterHeading }}
     </div>
+  </div>
 </div>

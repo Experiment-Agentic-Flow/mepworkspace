@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateCustomItemService } from '@hcworkspace/hcui/takeoff/data-access';
-import { ContentProviderFactory } from './content-provider.factory';
+import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 
 @Component({
   selector: 'mep-content-search-dialog',
@@ -16,7 +15,7 @@ export class ContentSearchDialogComponent {
 
   constructor(
     private contentSearchService: ContentSearchService,
-    private contentProviderFactory: ContentProviderFactory,
+    private stateService: StateService,
     private customItemService: CreateCustomItemService,
     private translocoService: TranslocoService
   ) {}
@@ -26,7 +25,7 @@ export class ContentSearchDialogComponent {
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
     options.actions.createNewItem.isVisible = true;
 
-    this.contentProviderFactory.getContentProvider().subscribe(provider => {
+    this.stateService.contentProvider$.subscribe(provider => {
       this.contentSearchService.addContentProvider(provider);
     });
 

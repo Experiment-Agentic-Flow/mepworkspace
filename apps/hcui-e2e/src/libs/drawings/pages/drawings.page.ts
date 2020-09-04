@@ -18,7 +18,7 @@ export class DrawingsPage {
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
     //selectSystemsButton = browser.element(by.id('select-systems-button'));  This refers to Next:Systems button
     selectDrawingsLink = browser.element(by.id('drawings-link'));
-    selectScheduledItemsButton = browser.element(by.id('scheduleitems-link'));
+    selectScheduledItemsButton = browser.element(by.id('select-systems-button'));
     selectSystemsLink = browser.element(by.id('systems-link'));
     nextScheduleItemsButton = browser.element(by.id('select-systems-button'));  // This id does not seem to be relevant in naming, need to ask developer to get this rectified ASAP
     nextSystemsButton = browser.element(by.id('btnNextSystems'));

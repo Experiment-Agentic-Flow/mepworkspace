@@ -41,8 +41,8 @@ export class SystemManagerShellComponent implements OnInit {
   showLoadingScreenOnDisciplineList = false;
 
   constructor(
-    private dataManager: DataManagerService,
-    private controller: SystemManagerRequestController,
+    private readonly dataManager: DataManagerService,
+    private readonly controller: SystemManagerRequestController,
     receiveMessageService: ReceiveMessageHandler
   ) {
     const recieveController = new SystemManagerReceiveController();
