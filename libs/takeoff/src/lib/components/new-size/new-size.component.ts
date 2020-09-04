@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
-import { CustomSizeDataViewModel, CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
+import { CustomSizeDataViewModel, CustomMultiSizeDataViewModel } from '@hcworkspace/hcui/takeoff/data-access';
 
 @Component({
   selector: 'mep-new-size',
@@ -9,16 +9,18 @@ import { CustomSizeDataViewModel, CustomMultiSizeDataViewModel } from '../../mod
   styleUrls: ['./new-size.component.scss']
 })
 export class NewSizeComponent implements OnInit {
-
   @Input() sizeData: CustomMultiSizeDataViewModel;
   @Input() sizeLov: [];
   @Input() currencySymbol$: Observable<string>;
+
   @Output() createCustomSize: EventEmitter<CustomSizeDataViewModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
+
   sizeDataCopy: CustomSizeDataViewModel;
+
   @ViewChild(DxFormComponent, { static: true }) newSizeForm: DxFormComponent;
-  @ViewChild("sizeTwoDDL", { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
-  @ViewChild("sizeThreeDDL", { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
+  @ViewChild('sizeTwoDDL', { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
+  @ViewChild('sizeThreeDDL', { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
 
   isSizeTwoDisabled: boolean;
   isSizeThreeDisabled: boolean;
@@ -36,14 +38,14 @@ export class NewSizeComponent implements OnInit {
   onFormSubmit() {
     this.sizeDataCopy = new CustomSizeDataViewModel();
     this.sizeDataCopy.itemId = this.sizeData.itemId;
-    this.sizeDataCopy.laborHours = this.sizeData.laborHours ? this.sizeData.laborHours : 0.000 ;
-    this.sizeDataCopy.unitPrice = this.sizeData.unitPrice ? this.sizeData.unitPrice : 0.00;
+    this.sizeDataCopy.laborHours = this.sizeData.laborHours ? this.sizeData.laborHours : 0.0;
+    this.sizeDataCopy.unitPrice = this.sizeData.unitPrice ? this.sizeData.unitPrice : 0.0;
     let sizeDataSizeCollapse = this.sizeData.sizeOne;
 
-    if (this.sizeData.sizeTwo){
+    if (this.sizeData.sizeTwo) {
       sizeDataSizeCollapse = this.sizeData.sizeOne + 'x' + this.sizeData.sizeTwo;
     }
-    if (this.sizeData.sizeThree){
+    if (this.sizeData.sizeThree) {
       sizeDataSizeCollapse = this.sizeData.sizeOne + 'x' + this.sizeData.sizeTwo + 'x' + this.sizeData.sizeThree;
     }
 
@@ -71,7 +73,7 @@ export class NewSizeComponent implements OnInit {
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }

@@ -2,9 +2,12 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angu
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import {
+  StateService,
+  CreateJobItemViewModel,
+  CreateJobItemMultiSizeViewModel
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { CreateJobItemViewModel, CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
 
 @Component({
   selector: 'mep-job-item',
@@ -18,15 +21,18 @@ export class JobItemComponent implements OnInit {
   @Input() jobItem: CreateJobItemMultiSizeViewModel;
   @Input() sizeLov: [];
   @Input() currencySymbol$: Observable<string>;
+
   @Output() createItem: EventEmitter<CreateJobItemViewModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
-  jobItemCopy: CreateJobItemViewModel;
+
   @ViewChild(DxFormComponent, { static: true }) jobItemForm: DxFormComponent;
   @ViewChild('sizeOneDDL', { static: true }) sizeOneCb: DxSelectBoxComponent;
   @ViewChild('sizeTwoDDL', { static: true }) sizeTwoCb: DxSelectBoxComponent;
   @ViewChild('sizeThreeDDL', { static: true }) sizeThreeCb: DxSelectBoxComponent;
-  isCHLicense: boolean;
 
+  jobItemCopy: CreateJobItemViewModel;
+
+  isCHLicense: boolean;
   isSizeTwoDisabled: boolean;
   isSizeThreeDisabled: boolean;
 

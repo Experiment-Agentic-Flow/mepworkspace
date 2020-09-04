@@ -248,6 +248,9 @@
     "hcui-picklist-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
+    "hcui-takeoff-data-access": {
+      "tags": ["scope:<scope-name>", "type:data-access"]
+    },
     "hcui-item-manager-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -256,6 +259,9 @@
     },
     "contacts-ui": {
       "tags": ["scope:hcui", "type:ui"]
+    },
+    "shared-content-providers-topaz-feature": {
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
