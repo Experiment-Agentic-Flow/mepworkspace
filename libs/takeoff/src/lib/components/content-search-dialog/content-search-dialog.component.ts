@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateCustomItemService } from '../../services/create-custom-item.service';
-import { StateService } from '../../application-services/state.service';
+import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 
 @Component({
   selector: 'mep-content-search-dialog',
