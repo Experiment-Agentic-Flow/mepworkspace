@@ -249,7 +249,7 @@ describe('TakeoffTicksheetComponent', () => {
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
       isCHLicense$: of(false),
-      showCountLengthColumn: of(false)
+      isCountLengthEnabled: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -3115,9 +3115,12 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 
-  it('should show drawOption column when showCountLengthColumn is true', () => {
+  it('should show drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings exist', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.showCountLengthColumn$ = of(true);
+    stateServiceStub.isCountLengthEnabled$ = of(true);
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -3129,9 +3132,31 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 
-  it('should hide drawOption column when showCountLengthColumn is false', () => {
+  it('should hide drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings do not exist', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.showCountLengthColumn$ = of(false);
+    stateServiceStub.isCountLengthEnabled$ = of(true);
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
+  });
+
+
+  it('should hide drawOption column when feature isCountLengthEnabled is disabled', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCountLengthEnabled$ = of(false);
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
