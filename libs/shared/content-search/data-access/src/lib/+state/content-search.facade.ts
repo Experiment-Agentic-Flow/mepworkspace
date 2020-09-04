@@ -20,6 +20,15 @@ export class ContentSearchFacade {
   //!!!Dummy breadcrumbs will be replaced later...
   // breadcrumbList$ = of([]);
   breadcrumbList$ = of([{ name: 'One', path: '' }, { name: 'Two', path: '' }, { name: 'Three', path: '' }]);
+  // breadcrumbList$ = of([
+  //   { name: 'One', path: '' },
+  //   { name: 'Two', path: '' },
+  //   { name: 'Three', path: '' },
+  //   { name: 'Four', path: '' },
+  //   { name: 'Five', path: '' },
+  //   { name: 'Six', path: '' },
+  //   { name: 'Seven', path: '' },
+  // ]);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 

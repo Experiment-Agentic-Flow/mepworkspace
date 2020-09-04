@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, EventEmitter, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Breadcrumb } from './breadcrumb.model';
 
@@ -11,13 +11,22 @@ export class NavigationBreadcrumbsComponent {
   @Input() breadcrumbList: Breadcrumb[];
   @Input() maxItemsShown: number;
 
+  @Output() itemSelected = new EventEmitter<number>();
+
   constructor(private router: Router) {
     this.breadcrumbList = [];
     this.maxItemsShown = 4;
   }
 
-  // This allows us to re-use the component and doesn't force a page reload
-  navigateToPath(path) {
-    this.router.navigate([path]);
+  itemClicked(index) {
+    const item = this.breadcrumbList[index];
+
+    console.log('index =', index); //!!!
+
+    this.itemSelected.emit(index);
+
+    if (item.path) {
+      this.router.navigate([item.path]);
+    }
   }
 }
