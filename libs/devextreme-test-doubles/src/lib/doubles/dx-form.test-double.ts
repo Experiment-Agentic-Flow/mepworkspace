@@ -17,7 +17,7 @@ export class DxoLabelTestDoubleComponent {
   @Input() text;
 }
 
-@Component({ selector: 'dxi-item', template: '' })
+@Component({ selector: 'dxi-item', template: '<ng-content></ng-content>' })
 export class DxiItemTestDoubleComponent {
   @Input() visible;
   @Input() label;
