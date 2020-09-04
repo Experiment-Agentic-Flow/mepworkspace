@@ -2,32 +2,27 @@ import { StateService } from '../application-services/state.service';
 import { take, map, filter } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Injectable } from '@angular/core';
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { PicklistsFacade, CreateJobItemModel, FittingDetail } from '@hcworkspace/hcui/picklist/data-access';
-import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
-import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
+import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/data-access';
+import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
 import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
-
-
 
 @Injectable({
   providedIn: 'root'
 })
 export class CreateCustomItemService {
-
-  constructor(private takeoffStateService: StateService, 
-    public picklistFacade: PicklistsFacade, 
+  constructor(
+    private takeoffStateService: StateService,
+    public picklistFacade: PicklistsFacade,
     private luckinsSearchService: LuckinsSearchService,
     private estimatesFacade: EstimatesFacade,
     private topazSearchService: TopazSearchService
-    ) {
-
-  }
+  ) {}
 
   createCustomItemFromCatalog(itemId: string) {
-    combineLatest([this.takeoffStateService.isEUContent$, this.estimatesFacade.selectedEstimates$]).pipe(
-      take(1))
+    combineLatest([this.takeoffStateService.isEUContent$, this.estimatesFacade.selectedEstimates$])
+      .pipe(take(1))
       .subscribe(([isEUContent, selectedEstimate]) => {
         if (isEUContent) {
           this.createLuckinsCustomItem(itemId);
