@@ -88,7 +88,8 @@ export class CreateCustomItemService {
           fittingEntryId: id,
           luckinsManufacturerName: topazFitting.manufacturerName,
           catalogueNumber: topazFitting.usCatalogueNumber,
-          catalog: Catalog.Topaz
+          catalog: Catalog.Topaz,
+          product: topazFitting.product
         };
         return item;
 
