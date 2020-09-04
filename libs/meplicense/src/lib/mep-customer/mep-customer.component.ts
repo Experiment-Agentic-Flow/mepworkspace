@@ -1,6 +1,6 @@
-import { MepLicenseApi } from './../publicapi/MepLicenseApi';
+import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { takeWhile, filter, first, take } from 'rxjs/operators';
+import { takeWhile, filter, first } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 
@@ -15,9 +15,10 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   customers: Customer[];
   customers$ = this.mepLicenseApi.allCustomer$;
   selectedCustomer$ = this.mepLicenseApi.selectedCustomer$;
-  showBusy: boolean = false;
+  previousCustomer: Customer;
+  showBusy = false;
 
-  mousedownEvent = new Event("mousedown");
+  mousedownEvent = new Event('mousedown');
 
   constructor(private mepLicenseApi: MepLicenseApi) {
     this.onValueChanged = this.onValueChanged.bind(this);
@@ -32,45 +33,42 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       .subscribe(data => {
         this.customers = data;
       });
-  }
 
-
-  onValueChanged(e) {
-    this.selectedCustomer = e;
+    this.mepLicenseApi.selectedCustomer$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(currentCustomer => (this.previousCustomer = currentCustomer));
   }
 
   ngOnInit() {
-    if(this.mepLicenseApi.customerCount$) {
-      this.mepLicenseApi.customerCount$
-        .pipe(
-          watch('customer component checking count', 360),
-          takeWhile(() => this.alive)
-        )
-        .subscribe(count => {
-          if (count === 0) {
-            this.mepLicenseApi.requestTrial();
-          }
-        });
-    }
+    if (this.customers) {
+      this.customers = this.customers.sort((a, b) =>
+        a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1
+      );
 
-    if(this.customers) {
-      this.customers = this.customers.sort((a, b) => (a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1));
-      
-      if(!this.selectedCustomer) {
+      if (!this.selectedCustomer) {
         this.selectedCustomer = this.customers[0];
       }
     }
   }
 
+  onValueChanged(e) {
+    this.selectedCustomer = e;
+  }
+
   // Added to simplify testing by providing a means of opening the select elements
   onSelectClicked(e) {
-    if(e.target.localName === "ng-select") {
+    if (e.target.localName === 'ng-select') {
       e.target.firstElementChild.dispatchEvent(this.mousedownEvent);
     }
   }
 
   onCompanySelectionFormSubmit(e) {
-    this.mepLicenseApi.selectCustomer(this.selectedCustomer);
+    if (this.previousCustomer != null && this.previousCustomer.accountId === this.selectedCustomer.accountId) {
+      this.mepLicenseApi.sameCustomerSelection();
+    } else {
+      this.showBusy = true;
+      this.mepLicenseApi.newCustomerSelection(this.selectedCustomer);
+    }
   }
 
   ngOnDestroy() {

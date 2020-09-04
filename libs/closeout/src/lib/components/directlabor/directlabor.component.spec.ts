@@ -101,11 +101,6 @@ describe('DirectlaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('getLanguage should return en-US/en-GB when set as current language', () => {
-    const langCode = component.getLanguage().substr(0, 3);
-    expect(langCode).toEqual("en-");
-  });
-
   it('should emit with switchLaborRate', () => {
     spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => { });
     component.laborModel = dummyPayload;

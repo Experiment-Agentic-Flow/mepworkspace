@@ -12,7 +12,6 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Directive, Input } from '@angular/core';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 import { AppSettingsStateService } from '../../application-services/state.service';
-import { LicenseFacade } from 'libs/persist/src/lib/+state/license/license.facade';
 
 describe('RegionSelectionComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -44,30 +43,33 @@ describe('RegionSelectionComponent', () => {
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       companySettings$: of(<any>{ region: null }),
-      isCompanySettingsPending$: of(false),
-      addCompanySettings: () => {}
+      buildCompanySettingsByRegion: () => {},
+      isCompanySettingsPending$: of(false)
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
       selectedCustomer$: of(<any>{ accountId: 'testId123' }),
       showSwissRegion$: of(true),
-      isIndustryRequired$: of(true)
-    };
-
-    let licenseFacadeStub = {
+      isIndustryRequired$: of(true),
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all
       })
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule, FormsModule, CommonModule, NgSelectModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule,
+        DevextremeTestDoublesModule,
+        FormsModule,
+        CommonModule,
+        NgSelectModule
+      ],
       declarations: [RegionSelectionComponent, BusyStubDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AppSettingsStateService, useValue: appSettingsStateServiceStub },
         { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub },
-        { provide: LicenseFacade, useValue: licenseFacadeStub },
         { provide: Router, useValue: routerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
@@ -75,7 +77,6 @@ describe('RegionSelectionComponent', () => {
   }));
 
   describe('in Insert mode', () => {
-
     beforeEach(() => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
@@ -124,8 +125,8 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should set isIndustryEnabled to true if the selectedRegion is in industryRegions', () => {
-      component.companySettingsModel.region = "UK";
-      component.industryRegions = ["UK"];
+      component.companySettingsModel.region = 'UK';
+      component.industryRegions = ['UK'];
       component.isIndustryEnabled = false;
 
       component.onRegionChanged(null);
@@ -133,18 +134,20 @@ describe('RegionSelectionComponent', () => {
       expect(component.isIndustryEnabled).toEqual(true);
     });
 
-    it('should set isSubmitEnabled to true if the selectedRegion is not in industryRegions', () => {
-      component.companySettingsModel.region = "UK";
-      component.industryRegions = ["US"];
+    it('should set isSubmitEnabled to true and industry to Mechanical as default if the selectedRegion is not in industryRegions', () => {
+      component.companySettingsModel.region = 'UK';
+      component.companySettingsModel.industry = null;
+      component.industryRegions = ['US'];
       component.isSubmitEnabled = false;
 
       component.onRegionChanged(null);
 
       expect(component.isSubmitEnabled).toEqual(true);
+      expect(component.companySettingsModel.industry).toEqual('Mechanical');
     });
 
     it('should set isSubmitEnabled to true if the industry is already set', () => {
-      component.companySettingsModel.industry = "Mechanical";
+      component.companySettingsModel.industry = 'Mechanical';
       component.isSubmitEnabled = false;
 
       component.onIndustryChanged(null);
@@ -164,9 +167,9 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
-      const dispatchEventFunction = (event) => {};
-      const event = {target: {localName: "ng-select", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
-      const eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+      const dispatchEventFunction = event => {};
+      const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
+      const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
       component.onSelectClicked(event);
 
@@ -174,9 +177,9 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
-      const dispatchEventFunction = (event) => {};
-      const event = {target: {localName: "test", firstElementChild: {dispatchEvent: dispatchEventFunction}}}
-      const eventSpy = spyOn(event.target.firstElementChild, "dispatchEvent");
+      const dispatchEventFunction = event => {};
+      const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
+      const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
       component.onSelectClicked(event);
 
@@ -196,12 +199,12 @@ describe('RegionSelectionComponent', () => {
       expect(chRegionIndex).toEqual(-1);
     });
 
-    it('onRegionSelectionFormSubmit should call facade.addCompanySettings() ', () => {
+    it('onRegionSelectionFormSubmit should call facade.buildCompanySettingsByRegion() ', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      const facadeSpy = spyOn(appSettingsFacade, 'addCompanySettings');
+      const facadeSpy = spyOn(appSettingsFacade, 'buildCompanySettingsByRegion');
 
       component.companySettingsModel.region = 'UK';
-      component.companySettingsModel.industry = "Mechanical";
+      component.companySettingsModel.industry = 'Mechanical';
       component.onRegionSelectionFormSubmit({ preventDefault() {} });
 
       expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
@@ -216,20 +219,43 @@ describe('RegionSelectionComponent', () => {
       expect(routerSpy).toHaveBeenCalledTimes(1);
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
+
+    it('should set isSubmitEnabled to true and industry to Mechanical as default if the industry flag is false', () => {
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      appSettingsStateService.isIndustryRequired$ = of(false);
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.companySettingsModel.region = 'US';
+      component.industryRegions = ['US'];
+      component.isSubmitEnabled = false;
+
+      component.onRegionChanged(null);
+
+      expect(component.isSubmitEnabled).toEqual(true);
+      expect(component.companySettingsModel.industry).toEqual('Mechanical');
+    });
   });
 
   describe(' in Edit mode', () => {
     beforeEach(async(() => {
       const appSettingsFacadeStub = {
-        companySettings$: of(<any>{region: 'US', industry: 'Mechanical'}),
-        isCompanySettingsPending$: of(false),
+        companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+        isCompanySettingsPending$: of(false)
       };
       TestBed.configureTestingModule({
         providers: [
-          { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub},
-          { provide: Router, useValue: {
+          { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub },
+          {
+            provide: Router,
+            useValue: {
               navigate: () => {},
-              url: '/companysettings'}}],
+              url: '/companysettings'
+            }
+          }
+        ]
       }).compileComponents();
     }));
 
@@ -255,84 +281,84 @@ describe('RegionSelectionComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      for(let i = 0; i < component.industryRegions.length; i++) {
-        expect(component.regions.find(x => x.region == component.industryRegions[i])).toBeTruthy();
+      for (let i = 0; i < component.industryRegions.length; i++) {
+        expect(component.regions.find(x => x.region === component.industryRegions[i])).toBeTruthy();
       }
     });
 
     it('should restrict options for "SUB-TRUEST-12M" sku', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.license$ = of({
-        productSku: "SUB-TRUEST-12M"
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      appSettingsStateService.license$ = of(<any>{
+        productSku: 'SUB-TRUEST-12M'
       });
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      let expectedOptions = component.skuRegionMappings["SUB-TRUEST-12M"];
+      const expectedOptions = component.skuRegionMappings['SUB-TRUEST-12M'];
 
       expect(component.regions.length).toEqual(expectedOptions.length);
 
-      for(let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      for (let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
       }
     });
 
     it('should restrict options for "SOF-TRUEST-TRIAL" sku', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.license$ = of({
-        productSku: "SOF-TRUEST-TRIAL"
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      appSettingsStateService.license$ = of(<any>{
+        productSku: 'SOF-TRUEST-TRIAL'
       });
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      let expectedOptions = component.skuRegionMappings["SOF-TRUEST-TRIAL"];
+      const expectedOptions = component.skuRegionMappings['SOF-TRUEST-TRIAL'];
 
       expect(component.regions.length).toEqual(expectedOptions.length);
 
-      for(let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      for (let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
       }
     });
 
     it('should restrict options for "SUB-TRIMMET-BR-12M" sku', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.license$ = of({
-        productSku: "SUB-TRIMMET-BR-12M"
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      appSettingsStateService.license$ = of(<any>{
+        productSku: 'SUB-TRIMMET-BR-12M'
       });
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      let expectedOptions = component.skuRegionMappings["SUB-TRIMMET-BR-12M"];
+      const expectedOptions = component.skuRegionMappings['SUB-TRIMMET-BR-12M'];
 
       expect(component.regions.length).toEqual(expectedOptions.length);
 
-      for(let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      for (let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
       }
     });
 
     it('should restrict options for "SOF-TRIMMET-BR-TRIAL" sku', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.license$ = of({
-        productSku: "SOF-TRIMMET-BR-TRIAL"
+      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      appSettingsStateService.license$ = of(<any>{
+        productSku: 'SOF-TRIMMET-BR-TRIAL'
       });
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      let expectedOptions = component.skuRegionMappings["SOF-TRIMMET-BR-TRIAL"];
+      const expectedOptions = component.skuRegionMappings['SOF-TRIMMET-BR-TRIAL'];
 
       expect(component.regions.length).toEqual(expectedOptions.length);
 
-      for(let i = 0; i < expectedOptions.length; i++) {
-        expect(component.regions.find(x => x.region == expectedOptions[i])).toBeTruthy();
+      for (let i = 0; i < expectedOptions.length; i++) {
+        expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
       }
     });
   });
