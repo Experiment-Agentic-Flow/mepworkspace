@@ -1,17 +1,6 @@
-import { LicenseFacade } from '@hcworkspace/persist';
-import { RestEstimateService } from '../services/rest-estimate.service';
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
 import { EstimatesFacade } from './estimates.facade';
 import {
-  EstimatesLoaded,
   LoadEstimate,
   SelectPhysicalDrawing,
   TransferWonEstimate,
@@ -23,106 +12,70 @@ import {
   EditEstimate,
   EstimateSelected,
   EstimateDelete,
-  DuplicateEstimate
+  DuplicateEstimate,
+  LoadEstimates
 } from './estimates.actions';
 
-import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
+import { EstimatesState, EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
-import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
+import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService } from '@hcworkspace/persist';
 import { Region, Industry } from '@hcworkspace/data-models/estimate-models';
-
-interface TestSchema {
-  estimates: EstimatesState;
-}
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
-  let store: Store<TestSchema>;
-  let createEstimates;
+  let store: MockStore<EstimatePartialState>;
+
+  const initialState: EstimatesState = {
+    estimateList: [
+      <Estimate>{
+        id: 'estimateId',
+        name: 'estname',
+        isDeleted: false,
+        measurementSystem: null,
+        projectId: 'projectId',
+        estimateid: 'estimateid',
+        estimatorName: 'estimatorName',
+        dueDate: null,
+        createdDate: new Date(),
+        laborUnits: LaborUnits.TrimbleLabor,
+        priceUpdateAvailable: null,
+        datePriceUpdateAvailable: new Date(),
+        physicalDrawings: [],
+        currency: null,
+        mcaaLaborChosen: false,
+        region: 'US',
+        industry: 'Mechanical',
+        status: draft,
+        isFinalPricingLoaded: true,
+        contentLanguage: 'en'
+      }
+    ],
+    loaded: false,
+    selectedId: null,
+    selectedEstimateLoaded: false,
+    estimateLaborChangeSaving: false,
+    selectedPhysicalDrawingId: null,
+    estimatesNavigationList: {}
+  };
 
   beforeEach(() => {
-    createEstimates = (
-      id: string, //uniqueid
-      name: string,
-      isDeleted: boolean,
-      measurementSystem: MeasurementSystem,
-      projectId: string,
-      estimateid: string,
-      estimatorName: string,
-      dueDate: Date
-    ): Estimate => ({
-      id,
-      name: name || `name-${id}`,
-      isDeleted: isDeleted,
-      measurementSystem: measurementSystem,
-      projectId: projectId,
-      estimateid: estimateid,
-      estimatorName: estimatorName,
-      dueDate: dueDate,
-      createdDate: new Date(),
-      laborUnits: LaborUnits.TrimbleLabor,
-      priceUpdateAvailable: null,
-      datePriceUpdateAvailable: new Date(),
-      physicalDrawings: [],
-      currency: null,
-      mcaaLaborChosen: false,
-      region: 'US',
-      industry: 'Mechanical',
-      status: draft,
-      isFinalPricingLoaded: true,
-      contentLanguage: 'en'
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        EstimatesFacade,
+        provideMockStore({
+          initialState
+        })
+      ]
     });
+
+    store = TestBed.get(Store);
+    facade = TestBed.get(EstimatesFacade);
   });
-
-  describe('used in NgModule', () => {
-    const logsFacade: LogsFacade = <any>{
-      get allLogs$() {
-        return;
-      },
-      loadUserLogs() {},
-      saveLog(op, msg) {}
-    };
-
-    const stateServiceStub: StateService = <any>{
-      getFinalPricing: () => {},
-      createLuckinsCustomer: () => {},
-      createContractManagementDb: () => {}
-    };
-
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          HttpClientTestingModule,
-          StoreModule.forFeature('estimates', estimatesReducer, {
-            initialState: initialStateEst
-          })
-        ],
-        providers: [
-          EstimatesFacade,
-          Store,
-          RestEstimateService,
-          { provide: LogsFacade, useFactory: () => logsFacade },
-          { provide: StateService, useFactory: () => stateServiceStub }
-        ]
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({
-        imports: [RootModule],
-        providers: [{ provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }]
-      });
-
-      store = TestBed.get(Store);
-      facade = TestBed.get(EstimatesFacade);
-    });
 
     describe('estimateSetupUrlForEstimate$', () => {
       it('should provide the selected estimate, current estimate setup url from state', () => {
@@ -226,29 +179,13 @@ describe('EstimatesFacade', () => {
       });
     });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async done => {
-      try {
-        let list = await readFirst(facade.allEstimates$);
-        let isLoaded = await readFirst(facade.loaded$);
+    it('loadAll() should dispatch a LoadEstimates', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      facade.loadAll();
+      const action = dispatchSpy.calls.first().args[0];
 
-        facade.loadAll();
-
-        list = await readFirst(facade.allEstimates$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        // expect(isLoaded).toBe(true);//devnote: change to false for karma to pass
-        expect(isLoaded).toBe(false);
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+      expect(action).toEqual(jasmine.any(LoadEstimates));
     });
 
     it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
@@ -269,29 +206,29 @@ describe('EstimatesFacade', () => {
       expect(action).toEqual(jasmine.any(LoadEstimate));
     });
 
-    /**
-     * Use `EstimatesLoaded` to manually submit list for state management
-     */
-    it('allEstimates$ should return the loaded list; and loaded flag == true', async done => {
-      try {
-        let list = await readFirst(facade.allEstimates$);
-        let isLoaded = await readFirst(facade.loaded$);
+    it('allEstimates$ should return the list of estimates', () => {
+      const estimate = <Estimate>{
+          name: "estimateName",
+          id: "estimateId",
+          currency: Currency.USD,
+          region: 'CA',
+          industry: "Electrical"
+      };
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === estimatesQuery.getAllEstimates) {
+          return of(<Estimate[]>[estimate]);
+        }
+        return EMPTY;
+      });
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      const subject = new EstimatesFacade(store);
 
-        store.dispatch(new EstimatesLoaded([createEstimates('AAA'), createEstimates('BBB')]));
+      const emits = [];
+      subject.allEstimates$.subscribe(val => {
+        emits.push(val);
+      });
 
-        list = await readFirst(facade.allEstimates$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+      expect(emits[0]).toEqual([estimate]);
     });
 
     it('currency$ should return the currency', () => {
@@ -304,10 +241,7 @@ describe('EstimatesFacade', () => {
 
       const subject = new EstimatesFacade(store);
 
-      expect(subject.currency$).toBeDefined;
-      expect(subject.currency$).toBeObservable;
       const emits = [];
-
       subject.currency$.subscribe(val => {
         emits.push(val);
       });
@@ -426,7 +360,7 @@ describe('EstimatesFacade', () => {
       });
       expect(emits[0]).toEqual(industry);
     });
-    
+
     it('fetchThumbNails should dispatch a LoadEstimateFinalPricing action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
@@ -522,5 +456,4 @@ describe('EstimatesFacade', () => {
 
       expect(emit).toBeTruthy();
     });
-  });
 });
