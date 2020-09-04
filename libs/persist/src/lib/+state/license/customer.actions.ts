@@ -15,9 +15,12 @@ export enum CustomerActionTypes {
   SaveCustomerError = '[Customer] Save Customer Error',
   CustomerSaved = '[Customer] Customer Saved',
   CustomerSavedError = '[Customer] Customer Saved Error',
-  SelectCurrentCustomer = "[Customer] Select Current Customer",
-  RemoveCustomerClaim = "[Customer] Remove Customer Claim",
-  PromptForTrial = "[Customer] PromptForTrial"
+  SelectCurrentCustomer = '[Customer] Select Current Customer',
+  RemoveCustomerClaim = '[Customer] Remove Customer Claim',
+  PromptForTrial = '[Customer] PromptForTrial',
+  NoCustomerAvailable = '[Customer] No Customer Available',
+  AutoSelectCustomer = '[Customer] Auto Select Customer',
+  ShowCustomerSelection = '[Customer] Show Customer Selection'
 }
 
 export class PromptForTrial implements Action {
@@ -42,7 +45,6 @@ export class SelectCurrentCustomer implements Action {
   readonly type = CustomerActionTypes.SelectCurrentCustomer;
   constructor(public payload: Customer) {}
 }
-
 
 export class CustomerSelectedError implements Action {
   readonly type = CustomerActionTypes.CustomerSelectedError;
@@ -76,9 +78,35 @@ export class RemoveCustomerClaim implements Action {
   readonly type = CustomerActionTypes.RemoveCustomerClaim;
 }
 
-export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError
-| CustomerSelected | CustomerSelectedError |
-  PromptForTrial | SaveCustomer |  SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
+export class NoCustomerAvailable implements Action {
+  readonly type = CustomerActionTypes.NoCustomerAvailable;
+}
+
+export class AutoSelectCustomer implements Action {
+  readonly type = CustomerActionTypes.AutoSelectCustomer;
+  constructor(public payload: Customer) {}
+}
+
+export class ShowCustomerSelection implements Action {
+  readonly type = CustomerActionTypes.ShowCustomerSelection;
+}
+
+export type CustomerAction =
+  | LoadCustomer
+  | CustomerLoaded
+  | CustomerLoadError
+  | CustomerSelected
+  | CustomerSelectedError
+  | PromptForTrial
+  | SaveCustomer
+  | SaveCustomerError
+  | CustomerSaved
+  | CustomerSavedError
+  | SelectCurrentCustomer
+  | RemoveCustomerClaim
+  | NoCustomerAvailable
+  | AutoSelectCustomer
+  | ShowCustomerSelection;
 
 export const fromCustomerActions = {
   LoadCustomer,
@@ -92,5 +120,8 @@ export const fromCustomerActions = {
   CustomerSavedError,
   SelectCurrentCustomer,
   RemoveCustomerClaim,
-  PromptForTrial
+  PromptForTrial,
+  NoCustomerAvailable,
+  AutoSelectCustomer,
+  ShowCustomerSelection
 };

@@ -468,7 +468,8 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
-      "hrs": "Hrs"
+      "hrs": "Hrs",
+      "draw": "Draw"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
@@ -752,7 +753,7 @@
     "cancel": "Cancel",
     "discardChanges": "Are you sure you want to discard the changes?",
     "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
-    "backToContacts": "Go To Contacts",
+    "backToContacts": "Back To Contacts",
     "typeToFilter":"Type to filter",
     "noContactsFound":"No contacts found"
   },
@@ -771,5 +772,16 @@
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
     "pricePer": "Price per"
+  },
+  "topazProvider": {
+    "catalogueNumber": "Catalogue Number",
+    "description": "Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "pricePer": "Price per",
+    "laborHours": "Labour (Hours)",
+    "laborPer": "Labour per"
   }
 }
