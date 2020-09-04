@@ -12,7 +12,7 @@ import { BehaviorSubject, of } from 'rxjs';
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
 
-  allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
+  allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
 
