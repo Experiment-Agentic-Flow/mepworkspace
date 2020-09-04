@@ -674,7 +674,8 @@
       "Title": "Supprimer le dossier?",
       "Message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'éléments de ce dossier seront supprimés du gestionnaire d'éléments. Les éléments personnalisés intégrés ne pourront pas être retirés lors de futures estimations.",
       "ConfirmButton": "Supprimer le dossier",
-      "CancelButton": "Annuler"
+      "CancelButton": "Annuler",
+      "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression du dossier."
     }
   },
   "itemList": {
