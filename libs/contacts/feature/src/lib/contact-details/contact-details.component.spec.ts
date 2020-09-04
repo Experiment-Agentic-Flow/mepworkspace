@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ContactDetailsComponent } from './contact-details.component';
 
@@ -6,11 +6,13 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule, TranslocoService } from '@ngn
 import { FormsModule, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, ActivatedRoute } from '@angular/router';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, Component } from '@angular/core';
 import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+
+import * as dialog from 'devextreme/ui/dialog';
 
 describe('ContactDetailsComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -45,6 +47,14 @@ describe('ContactDetailsComponent', () => {
 
       }
     }
+  }
+
+  const customPopupTrueDialogResultSub = <any> {
+    show() { return Promise.resolve(true)}
+  }
+
+  const customPopupFalseDialogResultSub = <any> {
+    show() { return Promise.resolve(false)}
   }
 
   let component: ContactDetailsComponent;
@@ -441,7 +451,7 @@ describe('ContactDetailsComponent', () => {
       expect(router.navigate).toHaveBeenCalledWith(['contacts']);
     });
 
-    it('should not navigate back to contacts overview when something changed and cancel discard changes', () => {
+    it('should not navigate back to contacts overview when something changed and cancel discard changes', fakeAsync(() => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactDetailsComponent);
@@ -452,17 +462,16 @@ describe('ContactDetailsComponent', () => {
       });
       fixture.detectChanges();
       const router = TestBed.get(Router);
-      spyOn(router, 'navigate');
 
+      spyOn(router, 'navigate');
+      spyOn(dialog, "custom").and.callFake(() => customPopupFalseDialogResultSub);
       component.onCancel();
-      const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      const cancelButton = buttons[0] as HTMLElement;
-      cancelButton.click();
+      tick();
 
       expect(router.navigate).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should keep the form value not changed when cancels discard changes', () => {
+    it('should keep the form value not changed when cancels discard changes', fakeAsync(() => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactDetailsComponent);
@@ -471,16 +480,15 @@ describe('ContactDetailsComponent', () => {
       const contactFormValue: Contact = {  id: '', firstName: '__Test__', lastName: '', email: '', company: ''};
       component.contactForm.patchValue(contactFormValue);
       fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
 
       component.onCancel();
-      const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      const cancelButton = buttons[0] as HTMLElement;
-      cancelButton.click();
+      tick();
 
       expect(component.contactForm.value).toEqual(contactFormValue);
-    });
+    }));
 
-    it('should navigate back to contacts overview when something changed and confirm discard the changes', () => {
+    it('should navigate back to contacts overview when something changed and confirm discard the changes', fakeAsync(() => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactDetailsComponent);
@@ -492,18 +500,17 @@ describe('ContactDetailsComponent', () => {
       fixture.detectChanges();
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
 
       component.onCancel();
-      const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      const confirmButton = buttons[1] as HTMLElement;
-      confirmButton.click();
+      tick();
 
       expect(router.navigate).toHaveBeenCalledWith(['contacts']);
-    });
+    }));
   });
 
   describe('onDelete', () => {
-    it('should remain on the same page when the cancel button from the delete pop-up is pressed', () => {
+    it('should remain on the same page when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
       const contacts: Contact[] = [
         { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
         { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -514,18 +521,16 @@ describe('ContactDetailsComponent', () => {
       fixture = TestBed.createComponent(ContactDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
       component.deleteContact();
-      const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      const cancelButton = buttons[0] as HTMLElement;
-      cancelButton.click();
+      tick();
 
       expect(router.navigate).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should have the same form values when the cancel button from the delete pop-up is pressed', () => {
+    it('should have the same form values when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
       const contacts: Contact[] = [
         { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
         { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -536,18 +541,16 @@ describe('ContactDetailsComponent', () => {
       fixture = TestBed.createComponent(ContactDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
 
       component.deleteContact();
-      const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      const cancelButton = buttons[0] as HTMLElement;
-      cancelButton.click();
-      fixture.detectChanges();
+      tick();
 
       const expectedContact: Contact = component.contactForm.value;
       expect(expectedContact).toEqual(contacts[2]);
-    });
+    }));
 
-    it('should call deleteContact on confirming delete action', () => {
+    it('should call deleteContact on confirming delete action', fakeAsync(() => {
       const contacts: Contact[] = [
         { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
         { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -559,15 +562,13 @@ describe('ContactDetailsComponent', () => {
       fixture = TestBed.createComponent(ContactDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
 
       component.deleteContact();
-      const buttons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      const cancelButton = buttons[1] as HTMLElement;
-      cancelButton.click();
-      fixture.detectChanges();
+      tick();
 
       expect(contactsFacadeStub.deleteContact).toHaveBeenCalledWith(contacts[2].id);
-    });
+    }));
   });
 
   describe('validators', () => {
