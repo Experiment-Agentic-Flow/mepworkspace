@@ -23,6 +23,9 @@ export const contactsFeatureRoutes: Route[] = [
   {
     path: 'details',
     component: ContactDetailsComponent,
+    resolve: [
+      ContactsResolverService
+    ],
     pathMatch: 'full',
     canActivate: [ContactsFeatureGuard]
   },

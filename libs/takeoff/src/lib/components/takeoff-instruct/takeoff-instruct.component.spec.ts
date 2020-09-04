@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { TakeoffInstructComponent } from './takeoff-instruct.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
@@ -9,10 +8,9 @@ describe('TakeoffInstructComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ TranslocoTestingModule ],
-      declarations: [ TakeoffInstructComponent ]
-    })
-    .compileComponents();
+      imports: [TranslocoTestingModule],
+      declarations: [TakeoffInstructComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
