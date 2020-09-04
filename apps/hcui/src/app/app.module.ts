@@ -79,7 +79,7 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
-import { StateService as TakeoffStateServiceInterface } from '@hcworkspace/takeoff';
+import { StateService as TakeoffStateServiceInterface, HcuiTakeoffDataAccessModule } from '@hcworkspace/hcui/takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
@@ -114,6 +114,7 @@ import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
+import { takeoffConfig } from './module-configs/takeoff.config';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
@@ -166,6 +167,7 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
     TakeoffModule,
+    HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),

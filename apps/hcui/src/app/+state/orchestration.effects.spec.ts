@@ -41,8 +41,7 @@ import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/takeoff';
-import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
 import {
   ClearCompanySettings,
   LoadCompanySettings,
@@ -51,6 +50,7 @@ import {
   CompanySettingsSaved,
   ApplicationSettingsError
 } from '@hcworkspace/application-settings';
+import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
