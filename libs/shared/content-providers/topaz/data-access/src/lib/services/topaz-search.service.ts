@@ -108,6 +108,7 @@ export class TopazSearchService {
               mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
               mappedData.canCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.canArticleNumber);
               mappedData.itemType = this.getValueAsTranslatedString(attributeSet.data.productClass);
+              mappedData.product =  mappedData.itemType;
               mappedData.productLineId = attributeSet.data.productLine;
               mappedData.measureType = this.getValueAsTranslatedString(attributeSet.data.measureType);   
             }

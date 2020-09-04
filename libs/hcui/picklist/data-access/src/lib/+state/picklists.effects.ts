@@ -135,7 +135,8 @@ export class PicklistsEffects {
         fittingEntryId: action.payload.fittingEntryId,
         luckinsManufacturerName: action.payload.luckinsManufacturerName,
         catalogueNumber: action.payload.catalogueNumber,
-        catalog: action.payload.catalog        
+        catalog: action.payload.catalog,
+        product: action.payload.product        
       };
       return this.picklistService.addCustomItem(payload).pipe(
         map(customId => {
