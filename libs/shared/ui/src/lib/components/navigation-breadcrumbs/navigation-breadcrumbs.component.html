@@ -1,5 +1,5 @@
 <!-- Case where we show all items -->
-<div *ngIf="maxItemsShown >= breadcrumbList.length" class="navigation-breadcrumbs">
+<div *ngIf="breadcrumbList && maxItemsShown >= breadcrumbList.length" class="navigation-breadcrumbs">
   <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
 
     <div *ngIf="i < (breadcrumbList.length - 1)" class="breadcrumb-inactive">
@@ -16,7 +16,7 @@
 </div>
 
 <!-- Case where we have too many items to show -->
-<div *ngIf="maxItemsShown < breadcrumbList.length" class="navigation-breadcrumbs">
+<div *ngIf="breadcrumbList && maxItemsShown < breadcrumbList.length" class="navigation-breadcrumbs">
   <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
 
     <div *ngIf="i === 0 || ((i > breadcrumbList.length - maxItemsShown) && (i != breadcrumbList.length - 1))" class="breadcrumb-inactive">
