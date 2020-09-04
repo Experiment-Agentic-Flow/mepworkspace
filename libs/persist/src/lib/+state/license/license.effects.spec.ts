@@ -12,48 +12,50 @@ import {
   LoadSingleLicense,
   RequestInitialFeatureFlags,
   InitialFeatureFlagSuccess,
-  LicenseLoadError
+  LicenseLoadError,
+  LoadFeatureFlagsByGroup,
+  FeatureFlagSuccess,
+  CheckoutLicense,
+  LicenseCheckedOut,
+  FeatureFlagError
 } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestLicenseService } from '@hcworkspace/meplicense';
-import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
-
-const loggerConfig: LoggerConfig = <any>{};
-
-const logsFacade: LogsFacade = <any>{
-  saveLog() {}
-};
-
-const mepFeatureServiceStub: MepFeatureService = <any>{
-  requestFeatureFlags() {
-    return of(['FlagNr1Labor', 'FlagNr2EventLog', 'FlagNr3MCAA']);
-  }
-};
-
-const restLicenseServiceStub: RestLicenseService = <any>{
-  getLicense() {
-    return of({ licenseId: '', userId: '', email: '', customerId: '', sku: '' });
-  }
-};
-
-const restEstimateServiceStub: RestEstimateService = <any>{};
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
   let subject: LicenseEffects;
 
   beforeEach(() => {
+    const mepFeatureServiceStub: MepFeatureService = <any>{
+      requestFeatureFlags() {
+        return of(['FlagNr1Labor', 'FlagNr2EventLog', 'FlagNr3MCAA']);
+      },
+      getFeatureFlagsByGroup() {
+        return of();
+      }
+    };
+
+    const restLicenseServiceStub: RestLicenseService = <any>{
+      getLicense() {
+        return of({ licenseId: '', userId: '', email: '', customerId: '', sku: '' });
+      },
+      checkoutLicense() {
+        return of();
+      }
+    };
+
+    const restEstimateServiceStub: RestEstimateService = <any>{};
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
         LicenseEffects,
         DataPersistence,
-        { provide: LoggerConfig, useFactory: () => loggerConfig },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: RestLicenseService, useFactory: () => restLicenseServiceStub },
         { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
@@ -94,13 +96,61 @@ describe('LicenseEffects', () => {
       expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit a LicenseLoadError when an error happens', () => {
+    it('should emit a FeatureFlagError when an error happens', () => {
       actions$ = hot('a', { a: new RequestInitialFeatureFlags() });
 
       const mepFeatureService = TestBed.get(MepFeatureService);
       const error = 'error!';
       spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, error));
-      expect(subject.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: new LicenseLoadError(error) }));
+      expect(subject.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: new FeatureFlagError() }));
+    });
+  });
+
+  describe('loadFeatureFlagsByGroup$', () => {
+    it('should return FeatureFlagSuccess with the feature flags on LoadFeatureFlagsByGroup when the service returns results', () => {
+      const mepFeatureService = TestBed.get(MepFeatureService);
+      const flagsByGroup = <any>['TruEst_Application_Settings', 'TruEst_UKLicense'];
+      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(flagsByGroup));
+
+      const expectedFlags: FeatureToggleData = initialFeatureData;
+      flagsByGroup.forEach(function(item) {
+        expectedFlags[item] = true;
+      });
+
+      actions$ = hot('a', { a: new LoadFeatureFlagsByGroup(<any>{}) });
+
+      expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new FeatureFlagSuccess(expectedFlags) }));
+    });
+
+    it('should emit a FeatureFlagError when an error occurs', () => {
+      actions$ = hot('a', { a: new LoadFeatureFlagsByGroup(<any>{}) });
+
+      const mepFeatureService = TestBed.get(MepFeatureService);
+      const error = 'error!';
+      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(cold('#', {}, error));
+
+      expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new FeatureFlagError() }));
+    });
+  });
+
+  describe('checkoutLicense$', () => {
+    it('should return LicenseCheckedOut on CheckoutLicense when the service returns results', () => {
+      const restLicenseService = TestBed.get(RestLicenseService);
+      spyOn(restLicenseService, 'checkoutLicense').and.returnValue(of(<any>{}));
+
+      actions$ = hot('a', { a: new CheckoutLicense('sku') });
+
+      expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new LicenseCheckedOut(<any>{}) }));
+    });
+
+    it('should emit a LicenseLoadError when an error occurs', () => {
+      actions$ = hot('a', { a: new CheckoutLicense('sku') });
+
+      const restLicenseService = TestBed.get(RestLicenseService);
+      const error = 'error!';
+      spyOn(restLicenseService, 'checkoutLicense').and.returnValue(cold('#', {}, error));
+
+      expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new LicenseLoadError(error) }));
     });
   });
 });
