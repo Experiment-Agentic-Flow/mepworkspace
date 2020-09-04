@@ -1,14 +1,12 @@
 import {CompanySettings, UserData} from '@hcworkspace/data-models/estimate-models';
 import {
   ApplicationSettingsAction,
-  AppSettingsActionTypes,
-  CompanySettingsLoadedSuccess
+  AppSettingsActionTypes
 } from './application-settings.actions';
 
 export interface ApplicationSettingsState {
   isCompanySettingsPending: boolean;
   companySettings: CompanySettings;
-  selectedCustomerId: string;
   userAppDataLoaded: boolean;
   userAppSettings: UserData;
 }
@@ -22,7 +20,6 @@ export interface ApplicationSettingsPartialState {
 export const initialStateAppSettings: ApplicationSettingsState = {
   companySettings: <CompanySettings>{ region: null },
   isCompanySettingsPending: false,
-  selectedCustomerId: null,
   userAppDataLoaded: false,
   userAppSettings: <UserData>{ value: null }
 };
@@ -32,6 +29,7 @@ export function applicationSettingsReducer(
   action: ApplicationSettingsAction
 ): ApplicationSettingsState {
   switch (action.type) {
+    case AppSettingsActionTypes.CompanySettingsSaved:
     case AppSettingsActionTypes.CompanySettingsLoaded: {
       state = {
         ...state,
@@ -44,29 +42,20 @@ export function applicationSettingsReducer(
     case AppSettingsActionTypes.LoadCompanySettings: {
       state = {
         ...state,
-        isCompanySettingsPending: true,
-        selectedCustomerId: action.payload
+        isCompanySettingsPending: true
       };
       break;
     }
 
-    case AppSettingsActionTypes.AddCompanySettings:{
+    case AppSettingsActionTypes.SaveCompanySettings:{
       state = { ...state, isCompanySettingsPending: true};
       break;
     }
 
     case AppSettingsActionTypes.ClearCompanySettings: {
-      let settings = state.companySettings;
-      let customerId = state.selectedCustomerId;
-      if (state.selectedCustomerId !== action.payload) {
-        //reset companySettings only when customer is changed
-        settings = <CompanySettings>{ region: null };
-        customerId = null;
-      }
       state = {
         ...state,
-        selectedCustomerId: customerId,
-        companySettings: settings,
+        companySettings: <CompanySettings>{ region: null },
         isCompanySettingsPending: false
       };
       break;

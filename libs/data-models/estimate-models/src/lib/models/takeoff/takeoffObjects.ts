@@ -39,8 +39,13 @@ export interface AuditTrailRecord {
   laborUnits?: LaborUnits;
   catalogueNumber?: string;
   pricePerUnit?: string;
+  selectedDraw?: '';
+  draws? :DrawSelect[];
 }
-
+export interface DrawSelect {
+  text: string;
+  iconClass:string;
+}
 export interface RunIncludes {
   drawingId: string;
   system: boolean;

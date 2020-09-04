@@ -1,3 +1,5 @@
+import { DrawSelect } from './../../../../../data-models/estimate-models/src/lib/models/takeoff/takeoffObjects';
+
 import {
   Component,
   OnInit,
@@ -90,7 +92,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     sortOrder: null,
     version: 0,
     catalog: null,
-    catalogueNumber: ''
+    catalogueNumber: '',
+    selectedDraw: '',
+    draws :[]
   };
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
@@ -130,6 +134,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
           }
       }
     });
+    const count= this.translation.translate<string>('ticksheet.grid.count')
+    const length= this.translation.translate('ticksheet.grid.length')
+
+    this.newTakeoff.draws.push({text:count, iconClass:'ticons ticons-circle'});
+    this.newTakeoff.draws.push({text:length, iconClass:'ticons ticons-close'});
+
   }
 
   ngOnDestroy() {
@@ -292,6 +302,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.catalogueNumber = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
+    this.newTakeoff.selectedDraw ='';
   }
 
   addNewTakeoffSystemChanged(event) {
