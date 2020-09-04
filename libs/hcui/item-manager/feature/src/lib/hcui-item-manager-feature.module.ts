@@ -19,6 +19,7 @@ import { ItemManagerListComponent } from './components/item-list/item-list.compo
 import { ItemFilterComponent } from './components/item-filter/item-filter.component';
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -81,7 +82,8 @@ export const itemManagerRoutes: Routes = [
     TranslocoLocaleModule.init(),
     FormsModule,
     RouterModule,
-    DxTextBoxModule
+    DxTextBoxModule,
+    SharedUiModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [

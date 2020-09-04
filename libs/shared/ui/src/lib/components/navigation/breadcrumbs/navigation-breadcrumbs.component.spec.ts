@@ -7,18 +7,18 @@ describe('NavigationBreadcrumbsComponent', () => {
   let component: NavigationBreadcrumbsComponent;
   let fixture: ComponentFixture<NavigationBreadcrumbsComponent>;
   const routerStub: Router = <any>{
-    navigate: () => {}
+    navigate: () => { }
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule ],
-      declarations: [ NavigationBreadcrumbsComponent ],
+      imports: [RouterTestingModule],
+      declarations: [NavigationBreadcrumbsComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -32,7 +32,7 @@ describe('NavigationBreadcrumbsComponent', () => {
   });
 
   it('should route to the provided path', () => {
-    let routerSpy = spyOn(routerStub, 'navigate');
+    const routerSpy = spyOn(routerStub, 'navigate');
 
     component.navigateToPath('test');
 
