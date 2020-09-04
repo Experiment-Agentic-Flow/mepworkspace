@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, EventEmitter, Output } from '@angular/core';
 import { IBreadcrumbPanelComponent } from '../../interfaces/breadcrumb-panel-component';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 
@@ -9,6 +9,7 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
 })
 export class SearchBreadcrumbComponent implements IBreadcrumbPanelComponent {
   @Input() breadcrumbList: Breadcrumb[];
+  @Output() itemSelected: EventEmitter<number>;
 
   constructor() { }
 }

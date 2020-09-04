@@ -50,5 +50,11 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
       .subscribe(bc => component.breadcrumbList = bc);
   }
 
-  bindComponentOutputs(component: any) { }
+  bindComponentOutputs(component: IBreadcrumbPanelComponent) {
+    component.itemSelected
+      .pipe(takeWhile(() => this.isAlive)).subscribe(index => {
+        // this.contentSearchFacade.selectFilter!!!(index);
+        console.log('Breadcrumb index selected :', index); //!!!
+      });
+  }
 }
