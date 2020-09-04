@@ -12,16 +12,15 @@ import {
   ChangeDetectionStrategy,
   OnDestroy
 } from '@angular/core';
-
 import DataSource from 'devextreme/data/data_source';
 import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
-import { TakeoffFacade } from '../../+state/takeoff.facade';
+import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -29,14 +28,13 @@ import { TakeoffFacade } from '../../+state/takeoff.facade';
   styleUrls: ['./add-takeoff.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
+export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isRunActive = false;
   @Input() isRunValid = false;
   @Input() busy = false;
   @Input() isDisabled = false;
   @Input() isStartTakeoffAllowed = false;
   @Input() newRunOptions = null;
-
   @Input() groupedSystems: DataSource = null;
   @Input() systems: FlatSystemsView[] = null;
   @Input() sizes: string[] = null;
@@ -49,12 +47,10 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   @Output() onStartNewTakeoff = new EventEmitter();
   @Output() onCancelNewTakeoff = new EventEmitter();
   @Output() onEndNewTakeoff = new EventEmitter();
-
   @Output() onAddNewTakeoffSystemChanged = new EventEmitter();
   @Output() onAddNewTakeoffItemChanged = new EventEmitter();
   @Output() onAddNewTakeoffSizeChanged = new EventEmitter();
   @Output() onAddNewTakeoffQuantityChanged = new EventEmitter();
-
   @Output() onCreateCustomItem = new EventEmitter();
   @Output() onCreateNewSize = new EventEmitter();
 
@@ -65,7 +61,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   showNewTakeoffForm = false;
   openSystem = false;
   sizeWarningVisible = false;
-
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
     id: '',
@@ -101,8 +96,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     selectedDraw: '',
     draws :[]
   };
-
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
+
   @ViewChild('addNewTakeoffSystemSelect', { static: false }) addNewTakeoffSystemSelect;
   @ViewChild('tbNewTakeoffQuantity', { static: false }) tbNewTakeoffQuantity;
   @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
@@ -117,7 +112,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
   private alive = true;
-  constructor(private config: NgSelectConfig, public translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade) {
+  constructor(
+    private config: NgSelectConfig,
+    private translation: TranslocoService,
+    private stateService: StateService,
+    public takeoffFacade: TakeoffFacade
+  ) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
@@ -143,7 +143,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   }
 
   ngOnDestroy() {
-    this.alive =false;
+    this.alive = false;
   }
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
@@ -189,14 +189,19 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
       }
       //this.addNewTakeoffItemSelect.focus();
     } else if (this.newTakeoff.itemId && !this.newTakeoff.sizeId) {
-        setTimeout(
-          (() => {
-            this.sizesSelectBoxNgNewTakeoff.open();
-          }).bind(this),
-          250
-        );
+      setTimeout(
+        (() => {
+          this.sizesSelectBoxNgNewTakeoff.open();
+        }).bind(this),
+        250
+      );
       //}
-    } else if (this.newTakeoff.itemId && this.newTakeoff.sizeId && this.newTakeoff.quantity === 0 && this.newRun.secondaryPayload.quantity ===0) {
+    } else if (
+      this.newTakeoff.itemId &&
+      this.newTakeoff.sizeId &&
+      this.newTakeoff.quantity === 0 &&
+      this.newRun.secondaryPayload.quantity === 0
+    ) {
       if (this.tbNewTakeoffQuantity) {
         setTimeout(
           (() => {
@@ -223,9 +228,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   }
 
   adjustSystemWidth(e) {
-
-      e.component._popup.option('width', 300);
-
+    e.component._popup.option('width', 300);
   }
 
   //ADD NEW TAKEOFF NEW WORKFLOW METHODS
@@ -246,8 +249,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     this.onEndNewTakeoff.emit(includes);
   }
 
-  displaySizeWarning(){
-    if (this.newTakeoff.itemId !==null && this.newTakeoff.itemId !== '' && !this.newTakeoff.sizeId) {
+  displaySizeWarning() {
+    if (this.newTakeoff.itemId !== null && this.newTakeoff.itemId !== '' && !this.newTakeoff.sizeId) {
       this.sizeWarningVisible = true;
       setTimeout(() => {
         this.sizesSelectBoxNgNewTakeoff.focus();
@@ -258,12 +261,11 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   }
 
   cancelNewTakeoff() {
-    if (!this.displaySizeWarning()){
+    if (!this.displaySizeWarning()) {
       this.sizeWarningVisible = false;
       this.resetNewTakeoff();
       this.onCancelNewTakeoff.emit();
     }
-
   }
 
   private resetNewTakeoff() {
@@ -324,15 +326,13 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     this.sizeWarningVisible = false;
   }
 
-
   addNewTakeoffSizeChanged(event) {
     if (event && event.value) {
       this.sizeWarningVisible = false;
       this.onAddNewTakeoffSizeChanged.emit(event);
-    }
-    else {
+    } else {
       this.sizeWarningVisible = false;
-      this.onAddNewTakeoffSizeChanged.emit({value: event}); // ng-select emits only the change value
+      this.onAddNewTakeoffSizeChanged.emit({ value: event }); // ng-select emits only the change value
     }
     this.tbNewTakeoffQuantity.instance.focus();
   }
@@ -388,9 +388,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
    * filter materialParts with null CatalogNumber to not show an empty option in the dropdown
    * CatalogueNumber is null for custom items
    */
-  filterMaterialPartsForCatalogNr(materialParts: TakeoffPartView[]){
+  filterMaterialPartsForCatalogNr(materialParts: TakeoffPartView[]) {
     this.filteredPartsByCatalog = materialParts;
-    if(materialParts && materialParts.length > 0){
+    if (materialParts && materialParts.length > 0) {
       this.filteredPartsByCatalog = materialParts.filter(item => item.catalogueNumber && item.catalogueNumber.trim());
       this.isCatalogListFiltered = true;
     }
