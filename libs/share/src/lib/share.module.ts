@@ -25,9 +25,11 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
     SharedUiModule
   ],
   exports: [
-    ColorselectorComponent, AutoFocusDirective, NavigationSidebarComponent, GridViewComponent
+    ColorselectorComponent, AutoFocusDirective,
+    NavigationSidebarComponent, GridViewComponent
   ],
-  declarations: [ColorselectorComponent, AutoFocusDirective, NavigationSidebarComponent, GridViewComponent, ScrollIntoViewDirective],
+  declarations: [ColorselectorComponent, AutoFocusDirective,
+    NavigationSidebarComponent, GridViewComponent, ScrollIntoViewDirective],
   providers: [ColorSelectorService]
 })
 

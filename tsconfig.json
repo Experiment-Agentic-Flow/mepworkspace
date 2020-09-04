@@ -106,6 +106,9 @@
       "@hcworkspace/hcui/item-manager/data-access": ["libs/hcui/item-manager/data-access/src/index.ts"],
       "@hcworkspace/hcui/item-manager/feature": ["libs/hcui/item-manager/feature/src/index.ts"],
       "@hcworkspace/contacts/ui": ["libs/contacts/ui/src/index.ts"],
+      "@hcworkspace/shared/content-providers/topaz/feature": [
+        "libs/shared/content-providers/topaz/feature/src/index.ts"
+      ],
       "@hcworkspace/shared/ui": ["libs/shared/ui/src/index.ts"]
     }
   },

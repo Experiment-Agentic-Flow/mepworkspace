@@ -3,6 +3,9 @@ import { ContentProviderFactory } from './content-provider.factory';
 import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { of } from 'rxjs';
+import { TopazElectricalProviderConfig } from '@hcworkspace/shared/content-providers/topaz/feature';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('ContentProviderFactory', () => {
@@ -11,14 +14,20 @@ describe('ContentProviderFactory', () => {
     const luckinsProviderConfig = {};
     const luckinsIghProviderConfig = {};
     const mockProviderConfig = {};
+    const topazProviderConfig = {};
+    const estimateFacade = { 
+      selectedEstimates$: of(<any>{})
+    }
 
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
+        { provide: EstimatesFacade, useFactory: () => estimateFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: LuckinsProviderConfig, useFactory: () => luckinsProviderConfig },
         { provide: LuckinsIghProviderConfig, useFactory: () => luckinsIghProviderConfig },
-        { provide: MockContentProviderConfig, useFactory: () => mockProviderConfig }
+        { provide: MockContentProviderConfig, useFactory: () => mockProviderConfig },
+        { provide: TopazElectricalProviderConfig, useFactory: () => topazProviderConfig }
       ]
     });
   });
@@ -76,5 +85,26 @@ describe('ContentProviderFactory', () => {
 
     // Assert
     expect(provider).toEqual(luckinsIghProviderConfig);
+  });
+
+  it('should return the Topaz Electrical provider when the when the license is non-eu and the estimate industry is Electrical', () => {
+    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.isCHLicenseFlag$ = of(false);
+    
+    const estimateFacade = TestBed.get(EstimatesFacade) as EstimatesFacade;
+    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});
+    
+    const topazElecProviderConfig = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
+    topazElecProviderConfig.providerName = 'Topaz Electrical';
+
+    const subject = TestBed.get(ContentProviderFactory) as ContentProviderFactory;
+
+    // Act
+    let provider;
+    subject.getContentProvider().subscribe(p => provider = p);
+
+    // Assert
+    expect(provider).toEqual(topazElecProviderConfig);
   });
 });

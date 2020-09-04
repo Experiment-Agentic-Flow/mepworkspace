@@ -24,7 +24,7 @@
     </ng-container>
 
     <div class="breadcrumbs">
-      <hcworkspace-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></hcworkspace-navigation-breadcrumbs>
+      <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
     </div>
     <div class="item-header">
       {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}

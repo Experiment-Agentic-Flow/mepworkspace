@@ -12,11 +12,11 @@ import {
   ValidateLicense,
   RequestTrial,
   RequestInitialFeatureFlags,
-  FeatureFlagSuccess
+  SameCustomerSelection,
+  NewCustomerSelection
 } from './license.actions';
 import { map } from 'rxjs/operators';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
   providedIn: 'root'
 })
@@ -48,21 +48,12 @@ export class LicenseFacade {
   featureIndustrySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_IndustrySetting));
   featureContacts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contacts));
   featureCompanySetting$ = this.featureFlagData$.pipe(map(data => data.TruEst_CompanySetting));
+  flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
   featureTerms$ = this.featureFlagData$.pipe(map(data => data.TruEst_Terms));
   featureCountLength$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_SetCountLength));
 
-  constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
-    mepFeatureService.mepFeatureFlags$.pipe().subscribe(data => {
-      if (data) {
-        const featureData: FeatureToggleData = initialFeatureData;
-        data.forEach(function(item) {
-          featureData[item] = true;
-        });
-        this.store.dispatch(new FeatureFlagSuccess(featureData));
-      }
-    });
-  }
+  constructor(private store: Store<{ license: LicenseState }>) { }
 
   loadAll() {
     this.store.dispatch(new LoadLicense());
@@ -90,5 +81,13 @@ export class LicenseFacade {
 
   fetchInitialFeatureFlags() {
     this.store.dispatch(new RequestInitialFeatureFlags());
+  }
+
+  sameCustomerSelection() {
+    this.store.dispatch(new SameCustomerSelection());
+  }
+
+  newCustomerSelection(customer: Customer) {
+    this.store.dispatch(new NewCustomerSelection(customer));
   }
 }

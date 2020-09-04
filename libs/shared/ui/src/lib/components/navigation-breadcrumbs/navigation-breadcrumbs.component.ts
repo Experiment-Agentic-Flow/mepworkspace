@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Breadcrumb } from './breadcrumb.model';
 
 @Component({
-  selector: 'hcworkspace-navigation-breadcrumbs',
+  selector: 'mep-navigation-breadcrumbs',
   templateUrl: './navigation-breadcrumbs.component.html',
   styleUrls: ['./navigation-breadcrumbs.component.scss']
 })
