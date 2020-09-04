@@ -4,6 +4,7 @@ import { RouterModule, Route } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
@@ -57,7 +58,7 @@ export const estimateTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, HcuiEstimateTakeoffUiModule],
+  imports: [CommonModule, RouterModule, HcuiEstimateTakeoffUiModule, SharedContentSearchFeatureModule],
   declarations: [
     EstimateTakeoffComponent,
     QuickTakeoffComponent,

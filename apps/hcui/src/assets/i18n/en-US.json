@@ -468,7 +468,8 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
-      "hrs": "Hrs"
+      "hrs": "Hrs",
+      "draw": "Draw"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor Hours",
@@ -778,5 +779,16 @@
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
     "pricePer": "Price per"
+  },
+  "topazProvider": {
+    "catalogueNumber": "Catalog Number",
+    "description": "Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "pricePer": "Price per",
+    "laborHours": "Labor (Hours)",
+    "laborPer": "Labor per"
   }
 }
