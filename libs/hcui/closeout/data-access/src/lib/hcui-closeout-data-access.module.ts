@@ -16,7 +16,7 @@ import { CloseoutConfig } from './config/closeoutConfig';
   ]
 })
 export class HcuiCloseoutDataAccessModule {
-  static forRoot(config: CloseoutConfig): ModuleWithProviders {
+  static forRoot(config: CloseoutConfig): ModuleWithProviders<HcuiCloseoutDataAccessModule> {
     return {
       ngModule: HcuiCloseoutDataAccessModule,
       providers: [{ provide: CloseoutConfig, useValue: config }]

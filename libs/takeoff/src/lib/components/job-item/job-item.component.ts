@@ -25,10 +25,7 @@ export class JobItemComponent implements OnInit {
   @Output() createItem: EventEmitter<CreateJobItemViewModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
 
-  @ViewChild(DxFormComponent, { static: true }) jobItemForm: DxFormComponent;
-  @ViewChild('sizeOneDDL', { static: true }) sizeOneCb: DxSelectBoxComponent;
-  @ViewChild('sizeTwoDDL', { static: true }) sizeTwoCb: DxSelectBoxComponent;
-  @ViewChild('sizeThreeDDL', { static: true }) sizeThreeCb: DxSelectBoxComponent;
+  @ViewChild(DxFormComponent) jobItemForm: DxFormComponent;
 
   jobItemCopy: CreateJobItemViewModel;
 
@@ -44,11 +41,7 @@ export class JobItemComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.isCHLicense) {
-      this.sizeOneCb.visible = false;
-      this.sizeTwoCb.visible = false;
-      this.sizeThreeCb.visible = false;
-    } else {
+    if (!this.isCHLicense) {
       this.isSizeTwoDisabled = true;
       this.isSizeThreeDisabled = true;
     }
