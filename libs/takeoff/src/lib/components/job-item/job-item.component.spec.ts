@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -8,6 +8,7 @@ import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService, CreateJobItemMultiSizeViewModel } from '@hcworkspace/hcui/takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { By } from '@angular/platform-browser';
 
 describe('JobItemComponent', () => {
   let component: JobItemComponent;
@@ -106,8 +107,25 @@ describe('JobItemComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.sizeOneCb.visible).toBe(false);
-    expect(component.sizeTwoCb.visible).toBe(false);
-    expect(component.sizeThreeCb.visible).toBe(false);
+    const fieldSizeOne = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'sizeOne');
+
+    expect(fieldSizeOne.visible).toBeFalsy();
+
+    const fieldSizeTwo = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'sizeTwo');
+
+    expect(fieldSizeTwo.visible).toBeFalsy();
+
+    const fieldSizeThree = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'sizeThree');
+
+    expect(fieldSizeThree.visible).toBeFalsy();
   });
 });

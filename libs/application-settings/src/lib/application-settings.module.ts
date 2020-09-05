@@ -42,7 +42,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
   providers: [ApplicationSettingsFacade]
 })
 export class ApplicationSettingsModule {
-  static forRoot(config: ApplicationSettingsConfig): ModuleWithProviders {
+  static forRoot(config: ApplicationSettingsConfig): ModuleWithProviders<ApplicationSettingsModule> {
     return {
       ngModule: ApplicationSettingsModule,
       providers: [{ provide: ApplicationSettingsConfigService, useValue: config }]
