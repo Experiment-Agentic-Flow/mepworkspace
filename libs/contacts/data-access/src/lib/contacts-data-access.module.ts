@@ -21,7 +21,7 @@ import { ContactsConfig } from './config/contactsConfig';
   ]
 })
 export class ContactsDataAccessModule {
-  static forRoot(config: ContactsConfig): ModuleWithProviders {
+  static forRoot(config: ContactsConfig): ModuleWithProviders<ContactsDataAccessModule> {
     return {
       ngModule: ContactsDataAccessModule,
       providers: [{ provide: ContactsConfig, useValue: config }]

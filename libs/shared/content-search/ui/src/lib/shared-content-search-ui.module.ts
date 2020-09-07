@@ -18,7 +18,6 @@ import { CategorySelectorComponent } from './custom-components/category-selector
     FormsModule
   ],
   exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent],
-  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent],
-  entryComponents: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent]
+  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent]
 })
 export class SharedContentSearchUiModule { }

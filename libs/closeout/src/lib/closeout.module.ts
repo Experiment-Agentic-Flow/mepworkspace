@@ -8,7 +8,6 @@ import { PersistModule } from '@hcworkspace/persist';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/hcui/closeout/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule, DxFormModule, DxSelectBoxModule } from 'devextreme-angular';
-import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule,ReactiveFormsModule } from '@angular/forms';
 import { GetabComponent } from './components/getab/getab.component';
@@ -48,6 +47,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { SignedDecimalPipe } from './utils/signed-decimal.pipe';
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [MepAuthGuard]}
@@ -68,7 +68,6 @@ export const closeoutRoutes: Route[] = [
     PersistModule,
     StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
-    NgxDatatableModule,
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
@@ -112,7 +111,8 @@ export const closeoutRoutes: Route[] = [
     BreakremoveComponent,
     BreaksystemComponent,
     BreakdrawingComponent,
-    DirectlaborComponent
+    DirectlaborComponent,
+    SignedDecimalPipe
   ]
 })
 export class CloseoutModule {

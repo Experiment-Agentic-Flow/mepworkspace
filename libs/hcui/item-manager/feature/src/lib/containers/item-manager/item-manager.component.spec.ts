@@ -26,6 +26,8 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
+import { MockComponent } from 'ng-mocks';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -40,8 +42,6 @@ describe('ItemManagerComponent', () => {
       setSelectedArea() { },
       selectedItemFilter$: of({}),
       selectedItemFilters$: of([]),
-      selectedItemId$: of([]),
-      selectedItemName$: of([]),
     };
 
     const regionServiceStub = <any>{
@@ -63,13 +63,15 @@ describe('ItemManagerComponent', () => {
         DxListModule,
         DxTreeViewModule,
         FormsModule,
-        TranslocoLocaleModule.init()],
+        TranslocoLocaleModule.init()
+      ],
       declarations: [ItemManagerComponent,
         ItemFilterComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent,
-        UniqueItemNameStubDirective
+        UniqueItemNameStubDirective,
+        MockComponent(NavigationBreadcrumbsComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -77,7 +79,7 @@ describe('ItemManagerComponent', () => {
         { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   it('should create', () => {
@@ -157,7 +159,7 @@ describe('ItemManagerComponent', () => {
           area: AreaType.TakeoffLists,
           childElements: []
         }
-      ] );
+      ]);
     }));
 
     it('should set navitems to the _navItems array if the selectedItemFilters is null', fakeAsync(() => {
@@ -199,7 +201,7 @@ describe('ItemManagerComponent', () => {
           area: AreaType.TakeoffLists,
           childElements: []
         }
-      ] );
+      ]);
     }));
 
     it('should set itemFilters to the and empty array if selectedItems length is 0', fakeAsync(() => {
@@ -300,7 +302,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
-        clearSelectedItem(){},
+        clearSelectedItem() { },
         addItem: jasmine.createSpy('addItem')
       };
 
@@ -324,7 +326,7 @@ describe('ItemManagerComponent', () => {
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
-        clearSelectedItem(){}
+        clearSelectedItem() { }
       };
 
       fixture.detectChanges();
@@ -347,7 +349,7 @@ describe('ItemManagerComponent', () => {
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
-        clearSelectedItem(){}
+        clearSelectedItem() { }
       };
 
       fixture.detectChanges();
@@ -407,56 +409,17 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('deleteButtonClicked', () => {
-    // it('should call deleteItem on the activeComponent', () => {
-    //   const fixture = TestBed.createComponent(ItemManagerComponent);
-    //   const component = fixture.componentInstance;
-    //   component.activeComponent = <any>{
-    //     deleteItem() { }
-    //   };
-    //
-    //   component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
-    //   component.deleteButtonClick();
-    //   expect(component.activeComponent.deleteItem).toHaveBeenCalled();
-    // });
-
-    it('should display a confirmation modal when delete button is clicked', () => {
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.deleteButtonClick();
-      const dialog = document.querySelectorAll('.dx-overlay-wrapper');
-      expect(dialog).toBeTruthy();
-    });
-
-    it('should call deleteItem on the activeComponent when the confirm button is clicked', () => {
+    it('should call deleteItem on the activeComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{
         deleteItem() { }
       };
+
       component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
       component.deleteButtonClick();
-      const confirmDeleteButton = document.querySelector('.modal-delete-button');
-      // @ts-ignore
-      confirmDeleteButton.click();
-      fixture.detectChanges();
+
       expect(component.activeComponent.deleteItem).toHaveBeenCalled();
-    });
-
-    it('should dismiss the dialog when cancel button is clicked', () =>{
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.activeComponent = <any>{
-        deleteItem() { }
-      };
-      component.activeComponent.deleteItem = jasmine.createSpy('deleteItem');
-
-      component.deleteButtonClick();
-      const cancelDeleteButton = document.querySelector('.modal-cancel-button');
-      //@ts-ignore
-      cancelDeleteButton.click();
-      fixture.detectChanges();
-      const dialogWithButtons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      expect(dialogWithButtons.length).toBe(0);
     });
   });
 
@@ -537,9 +500,4 @@ describe('ItemManagerComponent', () => {
 
     }));
   });
-
-
-
-
-
 });

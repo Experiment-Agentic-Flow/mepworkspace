@@ -8,7 +8,7 @@ import { MepFeatureConfigService } from './config/MepFeatureConfigService';
 })
 export class MepfeatureModule {
 
-  static forRoot(config: MepFeatureConfig): ModuleWithProviders {
+  static forRoot(config: MepFeatureConfig): ModuleWithProviders<MepfeatureModule> {
     return {
       ngModule: MepfeatureModule,
       providers: [{ provide: MepFeatureConfigService, useValue: config }]
