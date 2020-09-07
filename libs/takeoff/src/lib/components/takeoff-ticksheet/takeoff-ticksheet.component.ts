@@ -36,11 +36,15 @@ import {
   Discriminator
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '../../application-services/state.service';
-import { TakeoffFacade } from '../../+state/takeoff.facade';
+import {
+  StateService,
+  TakeoffFacade,
+  CreateCustomItemService,
+  CustomMultiSizeDataViewModel,
+  CreateJobItemMultiSizeViewModel
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CreateCustomItemService } from '../../services/create-custom-item.service';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import {
   PicklistsFacade,
@@ -50,8 +54,6 @@ import {
   CreateJobItemModel,
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
-import { CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
-import { CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -72,6 +74,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   @Input() showScaleInstructions: boolean;
   @Input() selectedEstimateId: string;
   @Input() currency$: Observable<string>;
+
   @Output() takeoffTicksheetCanvasEvent = new EventEmitter<CanvasCommandRequest>();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
@@ -128,12 +131,13 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //ref: https://www.w3schools.com/jsref/tryit.asp?filename=tryjsref_date_obj
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   sortOrder = 'desc';
-  @ViewChild('ticksheetGridView', { static: false }) tickSheetDataGrid;
+  @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity', { static: true }) tbQuantity; // Should be static false, wrapped in transloco div.
   @ViewChild('sizesSelectBox', { static: true }) sizesSelectBox;
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
+  showCountLengthColumn$: Observable<boolean>;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
@@ -344,6 +348,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
+    this.showCountLengthColumn$ = combineLatest([
+      this.drawingsFacade.allDrawings$,
+      this.ticksheetStateService.isCountLengthEnabled$
+    ]).pipe(
+      map(([allDrawings, isCountLengthEnabled]) => {
+        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
+      })
+    );
   }
 
   bindHotkeys() {
@@ -1381,11 +1393,10 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if (this.region === Discriminator.US || this.region === Discriminator.CA) {
       if (this.industry === DiscriminatorIndustry.Mechanical) {
-        if (fitting.type === "count") {
-          return "E"; // each
-        }
-        else {
-          return "Ft"; // feet
+        if (fitting.type === 'count') {
+          return 'E'; // each
+        } else {
+          return 'Ft'; // feet
         }
       }
       // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
@@ -1393,7 +1404,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         return fitting.shortDescription;
       }
     }
-  };
+  }
 
   @HostListener('window:mouseup', ['$event'])
   mouseUp(event) {

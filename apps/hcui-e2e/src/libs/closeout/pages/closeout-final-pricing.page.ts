@@ -22,6 +22,7 @@ export class CloseoutFinalPricingPage {
   indirectLaborTotalCost = browser.element.all(by.css('.line-item-total p')).get(3);
 
   estimateTotal = browser.element.all(by.css('.total-value')).last();
+  totalLaborHoursValue = element.all(by.css('.total-value')).first();
 
   labourTitle = browser.element.all(by.css('.calc-title')).last();
   prelimsTitle = browser.element.all(by.css('.final-pricing-title')).get(0);
@@ -104,6 +105,10 @@ export class CloseoutFinalPricingPage {
   async getEstimateTotal(): Promise<string> {
     return await this.estimateTotal.getText();
   }
+
+  async getTotalLaborHours(): Promise<string>{
+    return await this.totalLaborHoursValue.getText();
+}
 
   async getLaborTitleText(): Promise<string> {
     return await this.labourTitle.getText();

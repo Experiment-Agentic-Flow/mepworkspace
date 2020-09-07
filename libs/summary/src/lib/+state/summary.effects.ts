@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 
 import { SummaryPartialState } from './summary.reducer';
 import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess, RequestVendorQuoteSent, RequestVendorQuote, RequestVendorQuoteError } from './summary.actions';

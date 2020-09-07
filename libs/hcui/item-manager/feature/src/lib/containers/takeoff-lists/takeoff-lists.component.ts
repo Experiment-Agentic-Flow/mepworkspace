@@ -15,7 +15,7 @@ import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 })
 
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
-  @ViewChild("ItemManagerModal", { static: false }) modal: DxPopupComponent;
+  @ViewChild("ItemManagerModal") modal: DxPopupComponent;
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
