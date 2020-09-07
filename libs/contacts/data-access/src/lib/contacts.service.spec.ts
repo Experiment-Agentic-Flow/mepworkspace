@@ -4,6 +4,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { ContactsService } from './contacts.service';
 import { Contact } from './models/contact';
 import { ContactsConfig } from './config/contactsConfig';
+import { HttpResponse } from '@angular/common/http';
 
 describe('ContactsService', () => {
   let injector: TestBed;
@@ -16,7 +17,7 @@ describe('ContactsService', () => {
         HttpClientTestingModule
       ],
       providers: [
-        ContactsService, 
+        ContactsService,
         { provide: ContactsConfig, useFactory: () => config },
       ]
     });
@@ -83,10 +84,11 @@ describe('ContactsService', () => {
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
     });
   });
 
-  describe('createContact()', () => {
+  describe('saveContact()', () => {
     it('should return an Observable<Contact>', () => {
       const contact: Contact = {
         id: '2000',
@@ -99,7 +101,7 @@ describe('ContactsService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       let receivedContact;
-      contactsService.createContact(contact).subscribe(data => (receivedContact = data));
+      contactsService.saveContact(contact).subscribe(data => (receivedContact = data));
 
       const request = httpTestingController.expectOne(uri);
       request.flush(contact);
@@ -107,19 +109,19 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a PUT call to contacts create uri', () => {
+    it('should be a PUT call to contacts save uri', () => {
       const contact: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-      contactsService.createContact(contact).subscribe();
+      contactsService.saveContact(contact).subscribe();
 
-      const createContactRequest = httpTestingController.expectOne(uri);
-      expect(createContactRequest.request.method).toEqual('PUT');
+      const saveContactRequest = httpTestingController.expectOne(uri);
+      expect(saveContactRequest.request.method).toEqual('PUT');
       httpTestingController.verify();
     });
 
-    it('should receive an error on creating contact', () => {
+    it('should receive an error on saving contact', () => {
       const contact: Contact = {
         id: '2000',
         firstName: 'Errata',
@@ -131,22 +133,71 @@ describe('ContactsService', () => {
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const errors = [];
-      contactsService.createContact(contact).subscribe({
+      contactsService.saveContact(contact).subscribe({
         error: result => {
           errors.push(result);
         }
       });
 
-      const contactCreateRequest = httpTestingController.expectOne(uri);
+      const contactSaveRequest = httpTestingController.expectOne(uri);
       const message = 'Server Error';
       const code = 401;
-      contactCreateRequest.flush(null, { status: code, statusText: message });
+      contactSaveRequest.flush(null, { status: code, statusText: message });
 
-      expect(contactCreateRequest.request.method).toEqual('PUT');
-      expect(contactCreateRequest.request.url).toEqual(uri);
+      expect(contactSaveRequest.request.method).toEqual('PUT');
+      expect(contactSaveRequest.request.url).toEqual(uri);
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
     });
+  });
+
+  describe("DeleteContact()", () => {
+    it("should return NoContent on received No Content server response", () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      let receivedResponse;
+      contactsService.deleteContact("id").subscribe(data => (receivedResponse = data));
+
+      const deleteUri = uri + "/id";
+      const contactDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Content';
+      const code = 204;
+      contactDeleteRequest.flush(new HttpResponse({ status: code, statusText: message}));
+
+      expect(contactDeleteRequest.request.method).toEqual('DELETE');
+      expect(contactDeleteRequest.request.url).toEqual(deleteUri);
+      expect(receivedResponse.status).toBe(code);
+      expect(receivedResponse.statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+
+    it("should return Not Found error on not received Not Found server response", () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const errors = [];
+      contactsService.deleteContact("id").subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const deleteUri = uri + "/id";
+      const contactDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Found';
+      const code = 404;
+      contactDeleteRequest.flush(null, { status: code, statusText: message});
+
+      expect(contactDeleteRequest.request.method).toEqual('DELETE');
+      expect(contactDeleteRequest.request.url).toEqual(deleteUri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toBe(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+
   });
 });

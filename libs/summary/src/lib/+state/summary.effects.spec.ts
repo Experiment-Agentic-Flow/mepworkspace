@@ -7,9 +7,9 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule } from '@nrwl/nx';
-import { DataPersistence } from '@nrwl/nx';
-import { hot, getTestScheduler, cold } from '@nrwl/nx/testing';
+import { NxModule } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/angular';
+import { hot, getTestScheduler, cold } from '@nrwl/angular/testing';
 
 import { SummaryEffects } from './summary.effects';
 import {
@@ -224,7 +224,7 @@ describe('SummaryEffects', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
       const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
 
       const translocoService = TestBed.get(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -261,7 +261,7 @@ describe('SummaryEffects', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
       const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
 
       const translocoService = TestBed.get(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');

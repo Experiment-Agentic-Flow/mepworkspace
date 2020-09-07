@@ -11,7 +11,7 @@ import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, DrawingScaleCom
 import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { hot } from '@nrwl/nx/testing';
+import { hot } from '@nrwl/angular/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
@@ -24,10 +24,9 @@ import {
   DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { CreateCustomItemService } from '../../services/create-custom-item.service';
+import { CreateCustomItemService, TakeoffService, TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { ContentSearchDialogComponent } from '../content-search-dialog/content-search-dialog.component';
 import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
@@ -249,7 +248,8 @@ describe('TakeoffTicksheetComponent', () => {
       isUkLicense$: of(false),
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
-      isCHLicense$: of(false)
+      isCHLicense$: of(false),
+      isCountLengthEnabled: of(false)
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -2201,7 +2201,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("other");
     });
 
@@ -2212,10 +2212,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"count"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("E");
     });
 
@@ -2226,10 +2226,10 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {type:"length"} as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("Ft");
     });
 
@@ -2243,10 +2243,10 @@ describe('TakeoffTicksheetComponent', () => {
       const mockFittingData = {
         shortDescription: "Electrical test"
       } as TakeoffPartView;
-      
+
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
-  
+
       expect(result).toEqual("Electrical test");
     });
   });
@@ -3113,5 +3113,57 @@ describe('TakeoffTicksheetComponent', () => {
     component.ngAfterViewInit();
 
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
+  });
+
+  it('should show drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings exist', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCountLengthEnabled$ = of(true);
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
+  });
+
+  it('should hide drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings do not exist', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCountLengthEnabled$ = of(true);
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
+  });
+
+
+  it('should hide drawOption column when feature isCountLengthEnabled is disabled', () => {
+    const stateServiceStub: StateService = TestBed.get(StateService);
+    stateServiceStub.isCountLengthEnabled$ = of(false);
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+    component.ngAfterViewInit();
+
+    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 });

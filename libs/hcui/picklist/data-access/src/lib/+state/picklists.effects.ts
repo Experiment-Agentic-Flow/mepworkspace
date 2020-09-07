@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { switchMap, map } from 'rxjs/operators';
 import { PicklistsPartialState } from './picklists.reducer';
 import * as PicklistsActions from './picklists.actions';

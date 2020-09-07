@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./schedule-items.component.scss']
 })
 export class ScheduleItemsComponent {
-  @ViewChild(ScheduleItemsListComponent, { static: false }) scheduleItemsListComponent;
+  @ViewChild(ScheduleItemsListComponent) scheduleItemsListComponent;
 
   showExportOption$: Observable<boolean>;
   nextLocation$: Observable<string[]>;

@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { License, TrimbleLicense } from '@hcworkspace/meplicense';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, Customer, Region } from '@hcworkspace/data-models/estimate-models';
 
 export enum LicenseActionTypes {
   LoadSingleLicense = '[License] Load Single License',
@@ -14,20 +14,23 @@ export enum LicenseActionTypes {
   LicenseSingleLoaded = '[License] Single License Loaded',
   LicenseSingleLoadedError = '[License] License Single Loaded Error',
   MaterialsAndItemsSeededTenant = '[License] Materials and Items Seeded Tenant',
-  CheckoutLicense = "[License] CheckoutLicense",
-  LicenseCheckedOut = "[License] LicenseCheckedOut",
-  LicenseCheckoutError = "[License] LicenseCheckoutError",
-  CustomerClaimAdded = "[License] CustomerClaimAdded",
+  CheckoutLicense = "[License] Checkout License",
+  LicenseCheckedOut = "[License] License Checked Out",
+  LicenseCheckoutError = "[License] License Checkout Error",
+  CustomerClaimAdded = "[License] Customer Claim Added",
   ValidateLicense = "[License] ValidateLicense",
   ValidationError = "[License] ValidationError",
   LicenseValid = "[License] LicenseValid",
-  RequestTrial = "[License] RequestTrial",
-  TrialRequestSuccess = "[License] TrialRequestSuccess",
-  TrialRequestError = "[License] TrialRequestError",
+  RequestTrial = "[License] Request Trial",
+  TrialRequestSuccess = "[License] Trial Request Success",
+  TrialRequestError = "[License] Trial Request Error",
   RequestInitialFeatureFlags = "[License] Request Initial Feature Flags",
-  FeatureFlagSuccess = "[License] FeatureFlagSuccess",
+  FeatureFlagSuccess = "[License] Feature Flag Success",
   InitialFeatureFlagSuccess = "[License] Initial Feature Flags Success",
-  FeatureFlagError = "[License] FeatureFlagError"
+  FeatureFlagError = "[License] Feature Flag Error",
+  SameCustomerSelection = "[License] Same Customer Selection",
+  NewCustomerSelection = "[License] New Customer Selection",
+  LoadFeatureFlagsByGroup = "[License] Load Feature Flags By Group"
 }
 
 export class LoadSingleLicense implements Action {
@@ -100,6 +103,7 @@ export class LicenseCheckoutError implements Action {
 
 export class CustomerClaimAdded implements Action {
   readonly type = LicenseActionTypes.CustomerClaimAdded;
+  constructor(public payload: string) {}
 }
 
 export class ValidateLicense implements Action {
@@ -145,6 +149,20 @@ export class FeatureFlagError implements Action {
   readonly type = LicenseActionTypes.FeatureFlagError;
 }
 
+export class SameCustomerSelection implements Action {
+  readonly type = LicenseActionTypes.SameCustomerSelection;
+}
+
+export class NewCustomerSelection implements Action {
+  readonly type = LicenseActionTypes.NewCustomerSelection;
+  constructor(public payload: Customer) {}
+}
+
+export class LoadFeatureFlagsByGroup implements Action {
+  readonly type = LicenseActionTypes.LoadFeatureFlagsByGroup;
+  constructor(public payload: Region) {}
+}
+
 export type LicenseAction = LoadLicense | LicenseLoaded
 | LicenseLoadError | LicenseSelected
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError
@@ -153,6 +171,7 @@ export type LicenseAction = LoadLicense | LicenseLoaded
 | ValidateLicense | ValidationError | LicenseValid | RequestTrial
 | TrialRequestSuccess | TrialRequestError | RequestInitialFeatureFlags
 | FeatureFlagSuccess | InitialFeatureFlagSuccess | FeatureFlagError
+| SameCustomerSelection | NewCustomerSelection | LoadFeatureFlagsByGroup
 
 
 export const fromLicenseActions = {
@@ -179,5 +198,9 @@ export const fromLicenseActions = {
   TrialRequestError,
   RequestInitialFeatureFlags,
   InitialFeatureFlagSuccess,
-  FeatureFlagError
+  FeatureFlagError,
+  SameCustomerSelection,
+  NewCustomerSelection,
+  LoadFeatureFlagsByGroup,
+  FeatureFlagSuccess
 };

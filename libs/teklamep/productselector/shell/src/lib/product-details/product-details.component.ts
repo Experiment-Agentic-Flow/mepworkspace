@@ -53,7 +53,7 @@ export class ProductDetailsComponent implements OnInit {
     pumpDisplayed: boolean;
   }[][];
 
-  @ViewChild('viewerParent', { static: false }) viewerParent: ElementRef;
+  @ViewChild('viewerParent') viewerParent: ElementRef;
   viewer: WebglViewer;
   hideWebGlViewer = false;
 

@@ -1,43 +1,76 @@
-
-import { Router } from "@angular/router";
-import { TestBed, inject } from "@angular/core/testing";
-import { OrchestrationEffects } from "./orchestration.effects";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { Observable, of } from "rxjs";
-import { hot, getTestScheduler } from "jasmine-marbles";
-import { LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, CustomerLoadError,
-  CustomerSelectedError, TrialRequestSuccess, TrialRequestError, LicenseFacade, SendGainsightInfo } from "@hcworkspace/persist";
-import { EstimateSelected, EstimateCreated, LoadEstimate, ApiErrorEstimates, EstimateDuplicated } from '@hcworkspace/hcui/estimates/data-access';
+import { Router } from '@angular/router';
+import { TestBed, inject } from '@angular/core/testing';
+import { OrchestrationEffects } from './orchestration.effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Observable, of } from 'rxjs';
+import { hot, getTestScheduler } from 'jasmine-marbles';
+import {
+  LogoutSuccess,
+  AuthFacade,
+  LicenseLoadError,
+  CustomerSelected,
+  CustomerLoadError,
+  CustomerSelectedError,
+  TrialRequestSuccess,
+  TrialRequestError,
+  LicenseFacade,
+  SendGainsightInfo,
+  SameCustomerSelection,
+  NewCustomerSelection,
+  RequestTrial,
+  NoCustomerAvailable,
+  CheckoutLicense,
+  CustomerClaimAdded,
+  LicenseCheckedOut,
+  GetSession,
+  RequestInitialFeatureFlags,
+  SessionAcquired,
+  InitialFeatureFlagSuccess,
+  FeatureFlagSuccess,
+  LoadFeatureFlagsByGroup,
+  FeatureFlagError
+} from '@hcworkspace/persist';
+import {
+  EstimateSelected,
+  EstimateCreated,
+  LoadEstimate,
+  ApiErrorEstimates,
+  EstimateDuplicated
+} from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
-import { MepCredentialService } from "@hcworkspace/mepauthenticate";
-import { Customer } from "@hcworkspace/data-models/estimate-models";
+import { ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
+import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/takeoff";
-import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
-import { CustomSizeAdded } from "@hcworkspace/hcui/picklist/data-access";
-
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
+import {
+  ClearCompanySettings,
+  LoadCompanySettings,
+  SelectRegionForCompanySettings,
+  CompanySettingsLoaded,
+  CompanySettingsSaved,
+  ApplicationSettingsError
+} from '@hcworkspace/application-settings';
+import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('Orchestration effects', () => {
-
-  let subject: OrchestrationEffects;
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
-
     const router: Router = <any>{
-      navigate() { }
+      navigate() {}
     };
     const credentialsService = {
-      get logoutUrl() { return ''; }
-    }
+      get logoutUrl() {
+        return '';
+      }
+    };
 
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
         { provide: MepCredentialService, useFactory: () => credentialsService },
-        { provide: AuthFacade, useValue: <any>{}},
+        { provide: AuthFacade, useValue: <any>{} },
         { provide: LicenseFacade, useValue: <any>{} },
         provideMockActions(() => actions$)
       ]
@@ -91,7 +124,7 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(true);
 
       const model = new EstimateViewModel('test');
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user','en');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user', 'en');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -113,7 +146,7 @@ describe('Orchestration effects', () => {
 
       const model = new EstimateViewModel('test');
 
-      const duplicateModel = new DuplicateEstimateViewModel('test', 'user','en');
+      const duplicateModel = new DuplicateEstimateViewModel('test', 'user', 'en');
 
       const estimateDuplicated: EstimateDuplicated = new EstimateDuplicated(duplicateModel, model);
       actions$ = hot('--a', { a: estimateDuplicated });
@@ -166,18 +199,16 @@ describe('Orchestration effects', () => {
   });
 
   describe('Redirects', () => {
-    it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
-
+    it('should redirect to the logout page when LogoutSuccess action is dispatched', done => {
       const authFacade = TestBed.get(AuthFacade);
       authFacade.isAuthenticated$ = of(false);
 
       const credentialsServiceStub = TestBed.get(MepCredentialService);
-      spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url')
+      spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
 
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.get(OrchestrationEffects);
-
 
       actions$ = hot('a', { a: new LogoutSuccess() });
 
@@ -188,31 +219,7 @@ describe('Orchestration effects', () => {
       getTestScheduler().flush();
     });
 
-    it('should redirect to estimates on customer selected', () => {
-
-      const customer: Customer = {
-        accountId: '123',
-        accountName: 'foo',
-        expiration: null,
-        licenseState: 123,
-        sku: 'sku',
-        uuid: 'uuid'
-      };
-
-
-      const router = TestBed.get(Router);
-      const routerSpy = spyOn(router, 'navigate');
-
-      const customerSelected: CustomerSelected = new CustomerSelected(customer);
-      actions$ = hot('a', { a: customerSelected });
-      const subject = TestBed.get(OrchestrationEffects);
-
-      expect(subject.navigateToEstimates$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['estimates'], { state: { from: 'customers' } });
-
-    });
-
-    it('should redirect to license error on customer load error', () => {
+    it('should redirect to api error on customer load error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -221,11 +228,11 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.get(OrchestrationEffects);
 
-      expect(subject.customerLoadError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
-    it('should redirect to license error on customer select error', () => {
+    it('should redirect to api error on customer select error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -233,11 +240,11 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: customerSelectError });
 
       const subject = TestBed.get(OrchestrationEffects);
-      expect(subject.customerSelectError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
-    it('should redirect to the login page on license load error', () => {
+    it('should redirect to api error page on license load error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
@@ -245,20 +252,32 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: licenseLoadError });
 
       const subject = TestBed.get(OrchestrationEffects);
-      expect(subject.licenseLoadError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['login']);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
-    it('should redirect to estimate on request trial success', () => {
+    it('should redirect to api error page on feature flag error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      const trialSuccess: TrialRequestSuccess = new TrialRequestSuccess();
-      actions$ = hot('a', { a: trialSuccess });
+      const featureFlagError: FeatureFlagError = new FeatureFlagError();
+      actions$ = hot('a', { a: featureFlagError });
 
       const subject = TestBed.get(OrchestrationEffects);
-      expect(subject.trialRequestSucess$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+    });
+
+    it('should redirect to api error page on application settings error', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const applicationSettingsError: ApplicationSettingsError = new ApplicationSettingsError('');
+      actions$ = hot('a', { a: applicationSettingsError });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
     it('should redirect to license error on trial request error', () => {
@@ -275,35 +294,20 @@ describe('Orchestration effects', () => {
     });
 
     it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
-
       actions$ = hot('a', { a: new ApplyPricingUpdateSuccess('estimate-id') });
       const subject = TestBed.get(OrchestrationEffects);
-      expect(subject.priceUpdateApplied$).toBeObservable(
-        hot('a', { a: new LoadEstimate('estimate-id') })
-      );
+      expect(subject.priceUpdateApplied$).toBeObservable(hot('a', { a: new LoadEstimate('estimate-id') }));
     });
-
-  });
-
-  it('should disptach an action to send gainsight info after the Company and Industry Settings are loaded', () => {
-    actions$ = hot('a', { a: new ReadyForGainsightCall()  });
-    const subject = TestBed.get(OrchestrationEffects);
-    expect(subject.sendGainsightInfo$).toBeObservable(
-      hot('a', { a: new SendGainsightInfo() })
-    );
   });
 
   it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
-    const  sizes = ["1", "2", "3"];
-    actions$ = hot('a', { a: new CustomSizeAdded(sizes, "1","7")  });
+    const sizes = ['1', '2', '3'];
+    actions$ = hot('a', { a: new CustomSizeAdded(sizes, '1', '7') });
     const subject = TestBed.get(OrchestrationEffects);
-    expect(subject.customSizeAdded$).toBeObservable(
-      hot('a', { a: new TakeoffSetCustomSize("7") })
-    );
+    expect(subject.customSizeAdded$).toBeObservable(hot('a', { a: new TakeoffSetCustomSize('7') }));
   });
 
   describe('api errors', () => {
-
     it('should redirect to api error on estimates api error', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
@@ -326,7 +330,10 @@ describe('Orchestration effects', () => {
       subject.navigateApiError({ test: 'test' });
       expect(subject.navigateApiError).toHaveBeenCalled();
 
-      expect(router.navigate).toHaveBeenCalledWith(['apiError'], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Estimates"}' }) }));
+      expect(router.navigate).toHaveBeenCalledWith(
+        ['apiError'],
+        Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Estimates"}' }) })
+      );
     });
 
     it('should redirect to api error on closeout api error', () => {
@@ -350,7 +357,10 @@ describe('Orchestration effects', () => {
       subject.navigateApiError({});
       expect(subject.navigateApiError).toHaveBeenCalled();
 
-      expect(router.navigate).toHaveBeenCalledWith(['apiError'], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) }));
+      expect(router.navigate).toHaveBeenCalledWith(
+        ['apiError'],
+        Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) })
+      );
     });
 
     it('should redirect to api error on takeoff api error', () => {
@@ -374,10 +384,133 @@ describe('Orchestration effects', () => {
       subject.navigateApiError({});
       expect(subject.navigateApiError).toHaveBeenCalled();
 
-      expect(router.navigate).toHaveBeenCalledWith(['apiError'], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) }));
+      expect(router.navigate).toHaveBeenCalledWith(
+        ['apiError'],
+        Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) })
+      );
     });
+  });
 
+  it('should redirect to estimates page on SameCustomerSelection action', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new SameCustomerSelection() });
+
+    expect(subject.sameCustomerSelection$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+  });
+
+  it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
+    const customer = <any>{ accountId: '1234' };
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new NewCustomerSelection(customer) });
+
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
+  });
+
+  it('should dispatch RequestTrial on NoCustomerAvailable action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new NoCustomerAvailable() });
+
+    expect(subject.requestTrial$).toBeObservable(hot('a', { a: new RequestTrial() }));
+  });
+
+  it('should redirect to customers page on request trial success', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new TrialRequestSuccess() });
+
+    expect(subject.trialRequestSuccess$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['customers']);
+  });
+
+  it('should dispatch CheckoutLicense on CustomerClaimAdded action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new CustomerClaimAdded('sku') });
+
+    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
+  });
+
+  it('should dispatch ClearCompanySettings on LicenseCheckedOut action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new LicenseCheckedOut(<any>{}) });
+
+    expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
+  });
+
+  it('should dispatch GetSession on ClearCompanySettings action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new ClearCompanySettings() });
+
+    expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
+  });
+
+  it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new SessionAcquired() });
+
+    expect(subject.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialFeatureFlags() }));
+  });
+
+  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
+
+    expect(subject.loadAppSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
+  });
+
+  it('should redirect to region page on SelectRegionForCompanySettings action', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new SelectRegionForCompanySettings() });
+
+    expect(subject.selectRegion$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['region']);
+  });
+
+  it('should dispatch SendGainsightInfo and LoadFeatureFlagsByGroup on CompanySettingsLoaded action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    const payload = 'UK';
+    actions$ = hot('a', { a: new CompanySettingsLoaded(<any>{ region: payload }) });
+
+    expect(subject.fetchFlagsByRegion$).toBeObservable(
+      hot('(ab)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload) })
+    );
+  });
+
+  it('should dispatch SendGainsightInfo and LoadFeatureFlagsByGroup on CompanySettingsSaved action', () => {
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    const payload = 'UK';
+    actions$ = hot('a', { a: new CompanySettingsSaved(<any>{ region: payload }) });
+
+    expect(subject.fetchFlagsByRegion$).toBeObservable(
+      hot('(ab)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload) })
+    );
+  });
+
+  it('should redirect to estimates page on FeatureFlagSuccess action', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new FeatureFlagSuccess(<any>{}) });
+
+    expect(subject.navigateToEstimate$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 });
-
-

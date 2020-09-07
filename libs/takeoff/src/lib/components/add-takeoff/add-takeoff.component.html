@@ -22,18 +22,43 @@
   <div [hidden]="!showNewTakeoffForm">
     <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
-        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
+        <div #drawTakeoffSection id="drawTakeoffSection" *ngIf="(showCountLengthColumn$ | async)" class="grid-takeoff-draw-header grid-takeoff  grid-takeoff-draw">{{ t('grid.draw') }}</div>
+        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
         <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr">{{ t('catalogueNumber') }}</div>
-        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item'">{{ t('grid.itemDescription') }}</div>
-        <div *ngIf="!(isCHLicense$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
+        <div
+          class="add-takeoff-section grid-takeoff"
+          [ngClass]="[
+            (isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item',
+            (showCountLengthColumn$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : ''
+          ]"
+        >
+          {{ t('grid.itemDescription') }}
+        </div>
+        <div *ngIf="!(isCHLicense$ | async)" [ngClass]="{'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async)}" class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
-        <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
+        <div id="gridTakeOffDrawContainer" *ngIf="(showCountLengthColumn$ | async)" class="grid-takeoff grid-takeoff-draw-input nopad grid-takeoff-draw">
+          <ng-select
+          *ngIf="newTakeoff.draws"
+          [clearable]="false"
+          [searchable]="false"
+          name="addNewTakeoffDrawSelect"
+          id="addNewTakeoffDrawSelect"
+          [(ngModel)]="newTakeoff.selectedDraw">
+          <ng-option [value]="draw" *ngFor="let draw of newTakeoff.draws">
+            <i class="{{draw.iconClass}}"></i>  <span class="ng-option-text"> {{draw.text}} </span>
+          </ng-option>
+        </ng-select>
+
+        </div>
+        <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
           <dx-select-box
             #addNewTakeoffSystemSelect
             class="grid-takeoff"
-            [ngClass]="(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'"
+            [ngClass]="[(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist',
+                        (showCountLengthColumn$ | async) ? 'decouple-color' : '']"
+
             id="addNewTakeoffSystemSelect"
             [dataSource]="groupedSystems"
             [value]="newTakeoff.flatId"
@@ -53,12 +78,12 @@
             <!-- edit mode primary field -->
             <div style="padding-left: 5px; width:140px;overflow:hidden;" *dxTemplate="let data of 'field'">
               <div *ngIf="data">
-                <i style="display:inline;" [ngStyle]="{ color: data.color }" class="fas fa-circle"></i> &nbsp;
-                <div style="display:inline;" title="{{ data.picklistName + '-' + data.systemName }}">
+                <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)"><i [ngStyle]="{ color: data.color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
+                <div class="d-inline" title="{{ data.picklistName + '-' + data.systemName }}">
                   {{ data.picklistName }}
                 </div>
               </div>
-              <div *ngIf="!data" style="display:inline;">
+              <div *ngIf="!data" class="d-inline">
                 {{ t('enterSystem') }}
               </div>
               <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
@@ -66,12 +91,12 @@
             </div>
             <!-- group section header -->
             <div *dxTemplate="let data of 'group'">
-              <i style="display:inline;" [ngStyle]="{ color: data.items[0].color }" class="fas fa-circle"></i> &nbsp;
+              <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)"><i [ngStyle]="{ color: data.items[0].color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
               <span class="systemHeader">{{ data.key }}</span>
             </div>
             <!-- individual list item-->
             <div style="padding-left: 30px;" *dxTemplate="let data of 'item'">
-              <div title="{{ data.picklistName + '-' + data.systemName }}" style="display:inline-block">
+              <div title="{{ data.picklistName + '-' + data.systemName }}" class="d-inline-block">
                 {{ data.picklistName }}
               </div>
             </div>
@@ -109,7 +134,12 @@
             </ng-template>
           </ng-select>
         </div>
-        <div class="grid-takeoff nopad" [class]="(isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item'">
+        <div class="grid-takeoff nopad" [class]="(isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item'"
+        [ngClass]="[
+            (showCountLengthColumn$ | async) && (isUKLicense$ | async)  ? 'grid-takeoff-item-with-draw-uk' : '',
+            (showCountLengthColumn$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : ''
+          ]"
+        >
           <ng-select
             class="ticksheetItemSelect"
             name="itemSelectNewTakeoff"
@@ -142,12 +172,14 @@
             </ng-template>
           </ng-select>
         </div>
-        <div *ngIf="!(isCHLicense$ | async)" class="grid-takeoff grid-takeoff-size nopad" id="gridTakeOffSizeContainer">
+        <div *ngIf="!(isCHLicense$ | async)"
+             [ngClass]="{'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async)}"
+             class="grid-takeoff grid-takeoff-size nopad" id="gridTakeOffSizeContainer">
           <div *ngIf="!(newTakeoff.catalog == 'Custom')">
             <ng-select
               id="newTakeoffSizeId"
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
-              [ngClass]="sizeWarningVisible ? 'show-tooltip' : ''"
+              [ngClass]="{'show-tooltip': sizeWarningVisible, 'grid-takeoff-size-with-draw': (showCountLengthColumn$ | async), 'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async)}"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
               [items]="sizes"
