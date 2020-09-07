@@ -6,7 +6,8 @@
 
 #header-container {
   display: flex;
-  height: 55px;
+  max-height: 55px;
+  flex: 1;
 
   #search-panel {
     flex: 2;
@@ -18,14 +19,17 @@
 }
 
 #breadcrumb-container {
-  height: 40px;
   border: 1px solid #ddd;
+  max-height: 40px;
+  flex: 1;
+  margin-bottom: -1px;
 }
 
 #main-container {
   display: flex;
   flex-direction: row;
-  height: calc(100% - 55px);
+  flex: 1;
+  overflow-y: hidden; // Required for max-height calc to work
 
   #search-filter-panel {
     flex: 0 0 240px;
