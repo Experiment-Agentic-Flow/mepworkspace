@@ -17,7 +17,7 @@ import { System } from '../../models/system.model';
 })
 export class SystemselectorComponent implements OnInit {
   @ViewChild(NgSelectComponent, { static: true }) selectBox: NgSelectComponent;
-  @ViewChild(DxFormComponent, { static: false }) form: DxFormComponent;
+  @ViewChild(DxFormComponent) form: DxFormComponent;
   @Input() estimateIndustry: DiscriminatorIndustry;
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
 

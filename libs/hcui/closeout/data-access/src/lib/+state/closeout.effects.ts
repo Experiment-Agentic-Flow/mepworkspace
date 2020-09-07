@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
   LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadTotalLabor,

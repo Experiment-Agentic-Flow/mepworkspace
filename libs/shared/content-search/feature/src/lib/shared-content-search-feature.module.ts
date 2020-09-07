@@ -34,8 +34,7 @@ import { ContentSearchTestDoubleComponent } from './doubles/content-search.test-
     ResultsPanelComponent,
     ActionPanelComponent,
     ContentHostDirective
-  ],
-  entryComponents: []
+  ]
 })
 export class SharedContentSearchFeatureModule {}
 

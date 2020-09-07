@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
-import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { EulaGuardService } from '@hcworkspace/authenticate';
@@ -44,7 +43,6 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UiCommonModule,
-    AngularFontAwesomeModule,
     StoreModule.forFeature(ESTIMATE_FEATURE_KEY, estimatesReducer, {
       initialState: initialStateEst
     }),

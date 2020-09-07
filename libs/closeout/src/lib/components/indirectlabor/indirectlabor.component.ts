@@ -17,7 +17,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class IndirectlaborComponent implements AfterViewInit {
 
-  @ViewChild('indirectLaborGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('indirectLaborGrid') dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
 

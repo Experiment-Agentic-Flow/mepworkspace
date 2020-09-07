@@ -20,8 +20,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     FormsModule,
     SharedUiModule
   ],
-  exports: [SearchBarComponent, SearchFilterComponent, SearchBreadcrumbComponent, ResultsGridComponent, CategorySelectorComponent],
-  declarations: [SearchBarComponent, SearchFilterComponent, SearchBreadcrumbComponent, ResultsGridComponent, CategorySelectorComponent],
-  entryComponents: [SearchBarComponent, SearchFilterComponent, SearchBreadcrumbComponent, ResultsGridComponent, CategorySelectorComponent]
+  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent],
+  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent]
 })
 export class SharedContentSearchUiModule { }

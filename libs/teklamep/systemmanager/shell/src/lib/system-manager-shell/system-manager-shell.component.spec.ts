@@ -565,7 +565,7 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(nameInput.nativeElement.disabled).toBe(true);
     expect(codeInput.nativeElement.disabled).toBe(true);
     expect(preselectedDicipline).not.toBe(undefined);
-    expect(systemTypePlaceholder).toBe(undefined);
+    expect(systemTypePlaceholder).not.toBe(undefined);
     expect(systemNameCodePlaceholder).not.toBe(undefined);
     expect(saveButton).toBe(undefined);
     expect(cancelButton).toBe(undefined);
