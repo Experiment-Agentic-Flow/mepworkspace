@@ -33,7 +33,6 @@ export class TopazElectricalProviderConfig extends ContentProviderConfig {
   }
 
   private getGridColumns() {
-    console.log('getGridColumnsCalled');
     return <any>[
       {
         dataField: 'catalogueNumber',
