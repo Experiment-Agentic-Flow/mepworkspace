@@ -4,6 +4,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
 import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
+import { take, filter, tap } from 'rxjs/operators';
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsProviderConfig extends ContentProviderConfig {
@@ -11,7 +12,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
     super();
     this.providerName = 'Luckins';
     this.searchProvider = searchProvider;
-
+    
     this.components = {
       searchComponent: {},
 
@@ -22,7 +23,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
           columnDefinitions: this.getGridColumns()
         }
       }
-    };
+    }
   }
 
   private getGridColumns(): GridColumn[] {

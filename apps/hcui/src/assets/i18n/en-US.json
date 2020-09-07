@@ -778,9 +778,8 @@
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
+    "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
-    "pricePer": "Price per",
-    "laborHours": "Labor (Hours)",
-    "laborPer": "Labor per"
+    "laborHours": "Labor (Hours)"
   }
 }
