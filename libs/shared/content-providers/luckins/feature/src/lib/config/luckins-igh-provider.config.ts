@@ -4,12 +4,13 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
 import { LuckinsIghSearchProvider } from '../adapters/luckins-igh-search-provider.adapter';
+import { filter, take, tap } from 'rxjs/operators';
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsIghProviderConfig extends ContentProviderConfig {
   constructor(searchProvider: LuckinsIghSearchProvider, private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Luckins Igh';
+    this.providerName = 'Luckins IGH';
     this.searchProvider = searchProvider;
 
     this.components = {
