@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { ContentSearchPartialState } from '../+state/content-search.reducer';
 import * as ContentSearchActions from '../+state/content-search.actions';
@@ -16,19 +15,7 @@ export class ContentSearchFacade {
   pageNumber$ = this.store.select(contentSearchQuery.getPageNumber);
   filterCategories$ = this.store.select(contentSearchQuery.getFilterCategories);
   selectedFilterCategories$ = this.store.select(contentSearchQuery.getSelectedFilterCategories);
-
-  //!!!Dummy breadcrumbs will be replaced later...
-  // breadcrumbList$ = of([]);
-  breadcrumbList$ = of([{ name: 'One', path: '' }, { name: 'Two', path: '' }, { name: 'Three', path: '' }]);
-  // breadcrumbList$ = of([
-  //   { name: 'One', path: '' },
-  //   { name: 'Two', path: '' },
-  //   { name: 'Three', path: '' },
-  //   { name: 'Four', path: '' },
-  //   { name: 'Five', path: '' },
-  //   { name: 'Six', path: '' },
-  //   { name: 'Seven', path: '' },
-  // ]);
+  breadcrumbList$ = this.store.select(contentSearchQuery.getFilterBreadcrumbList);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 

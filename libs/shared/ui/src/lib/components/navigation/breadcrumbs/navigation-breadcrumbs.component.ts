@@ -21,8 +21,6 @@ export class NavigationBreadcrumbsComponent {
   itemClicked(index) {
     const item = this.breadcrumbList[index];
 
-    console.log('index =', index); //!!!
-
     this.itemSelected.emit(index);
 
     if (item.path) {

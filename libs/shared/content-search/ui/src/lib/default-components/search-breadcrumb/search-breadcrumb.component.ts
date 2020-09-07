@@ -8,8 +8,12 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
   styleUrls: ['./search-breadcrumb.component.scss']
 })
 export class SearchBreadcrumbComponent implements IBreadcrumbPanelComponent {
-  @Input() breadcrumbList: Breadcrumb[];
-  @Output() itemSelected: EventEmitter<number>;
+  @Input() breadcrumbList: Breadcrumb[] = [];
+  @Output() itemSelected = new EventEmitter<number>();
 
   constructor() { }
+
+  selected(e) {
+    this.itemSelected.emit(e);
+  }
 }
