@@ -2035,6 +2035,31 @@
                 }
               ]
             },
+            "production-eu": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/elementselector/src/environments/environment.ts",
+                  "with": "apps/elementselector/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/elementselector/src/index/prod/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
+                }
+              ]
+            },
             "dev": {
               "fileReplacements": [
                 {
@@ -2122,6 +2147,31 @@
                 }
               ]
             },
+            "production-eu-e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/elementselector/src/environments/environment.ts",
+                  "with": "apps/elementselector/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/elementselector/src/index/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
+                }
+              ]
+            },
             "dev-e2e": {
               "fileReplacements": [
                 {
@@ -2191,6 +2241,9 @@
             "production": {
               "browserTarget": "elementselector:build:production"
             },
+            "production-eu": {
+              "browserTarget": "elementselector:build:production-eu"
+            },
             "dev": {
               "browserTarget": "elementselector:build:dev"
             },
@@ -2199,6 +2252,9 @@
             },
             "production-e2e": {
               "browserTarget": "elementselector:build:production-e2e"
+            },
+            "production-eu-e2e": {
+              "browserTarget": "elementselector:build:production-eu-e2e"
             },
             "dev-e2e": {
               "browserTarget": "elementselector:build:dev-e2e"
@@ -2259,6 +2315,10 @@
             "production": {
               "protractorConfig": "apps/elementselector-e2e/protractor-prod.conf.js",
               "devServerTarget": "elementselector:serve:production-e2e"
+            },
+            "production-eu": {
+              "protractorConfig": "apps/elementselector-e2e/protractor-prod.conf.js",
+              "devServerTarget": "elementselector:serve:production-eu-e2e"
             },
             "dev": {
               "protractorConfig": "apps/elementselector-e2e/protractor-dev.conf.js",
@@ -2364,6 +2424,31 @@
                 }
               ]
             },
+            "production-eu": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/productselector/src/environments/environment.ts",
+                  "with": "apps/productselector/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/productselector/src/index/prod/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
+                }
+              ]
+            },
             "dev": {
               "fileReplacements": [
                 {
@@ -2451,6 +2536,31 @@
                 }
               ]
             },
+            "production-eu-e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/productselector/src/environments/environment.ts",
+                  "with": "apps/productselector/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/productselector/src/index/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "7mb",
+                  "maximumError": "8mb"
+                }
+              ]
+            },
             "dev-e2e": {
               "fileReplacements": [
                 {
@@ -2520,6 +2630,9 @@
             "production": {
               "browserTarget": "productselector:build:production"
             },
+            "production-eu": {
+              "browserTarget": "productselector:build:production-eu"
+            },
             "dev": {
               "browserTarget": "productselector:build:dev"
             },
@@ -2527,13 +2640,16 @@
               "browserTarget": "productselector:build:stg"
             },
             "production-e2e": {
-              "browserTarget": "productselector:build:dev-e2e"
+              "browserTarget": "productselector:build:production-e2e"
+            },
+            "production-eu-e2e": {
+              "browserTarget": "productselector:build:production-eu-e2e"
             },
             "dev-e2e": {
               "browserTarget": "productselector:build:dev-e2e"
             },
             "stg-e2e": {
-              "browserTarget": "productselector:build:dev-e2e"
+              "browserTarget": "productselector:build:stg-e2e"
             }
           }
         },
@@ -2588,6 +2704,10 @@
             "production": {
               "protractorConfig": "apps/productselector-e2e/protractor-prod.conf.js",
               "devServerTarget": "productselector:serve:production-e2e"
+            },
+            "production-eu": {
+              "protractorConfig": "apps/productselector-e2e/protractor-prod.conf.js",
+              "devServerTarget": "productselector:serve:production-eu-e2e"
             },
             "dev": {
               "protractorConfig": "apps/productselector-e2e/protractor-dev.conf.js",
@@ -3243,6 +3363,36 @@
                 }
               ]
             },
+            "production-eu": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/systemmanager/src/environments/environment.ts",
+                  "with": "apps/systemmanager/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/systemmanager/src/index/prod/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
             "dev": {
               "fileReplacements": [
                 {
@@ -3332,6 +3482,31 @@
                 }
               ]
             },
+            "production-eu-e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/systemmanager/src/environments/environment.ts",
+                  "with": "apps/systemmanager/src/environments/environment.prod.ts"
+                }
+              ],
+              "index": "apps/systemmanager/src/index/index.html",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "6mb"
+                }
+              ]
+            },
             "dev-e2e": {
               "fileReplacements": [
                 {
@@ -3407,8 +3582,14 @@
             "production": {
               "browserTarget": "systemmanager:build:production"
             },
+            "production-eu": {
+              "browserTarget": "systemmanager:build:production-eu"
+            },
             "production-e2e": {
               "browserTarget": "systemmanager:build:production-e2e"
+            },
+            "production-eu-e2e": {
+              "browserTarget": "systemmanager:build:production-eu-e2e"
             },
             "dev-e2e": {
               "browserTarget": "systemmanager:build:dev-e2e"
@@ -3470,6 +3651,10 @@
             "production": {
               "protractorConfig": "apps/systemmanager-e2e/protractor-prod.conf.js",
               "devServerTarget": "systemmanager:serve:production-e2e"
+            },
+            "production-eu": {
+              "protractorConfig": "apps/systemmanager-e2e/protractor-prod.conf.js",
+              "devServerTarget": "systemmanager:serve:production-eu-e2e"
             },
             "dev": {
               "protractorConfig": "apps/systemmanager-e2e/protractor-dev.conf.js",
