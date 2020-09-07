@@ -1,10 +1,10 @@
 import {AreaType} from '../models/area-type';
 import {TakeoffList} from '../models/takeoff-list.model';
-import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
+import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
-import { Breadcrumb } from 'libs/share/src/lib/models/breadcrumb.model';
+import { Breadcrumb } from '../models/breadcrumb.model';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;

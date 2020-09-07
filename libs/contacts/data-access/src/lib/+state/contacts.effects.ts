@@ -25,20 +25,31 @@ export class ContactsEffects {
         ))
     ));
 
-  createContact$ = createEffect(() =>
+  saveContact$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContactsActions.createContact),
+      ofType(ContactsActions.saveContact),
       exhaustMap((action) => {
-        return this.contactsService.createContact(action.payload).pipe(
-          map((createdContact: Contact) => ContactsActions.createContactSuccess({ payload: createdContact })),
-          catchError(() => of(ContactsActions.createContactFailure()))
+        return this.contactsService.saveContact(action.payload).pipe(
+          map((savedContact: Contact) => ContactsActions.saveContactSuccess({ payload: savedContact })),
+          catchError(() => of(ContactsActions.saveContactFailure()))
         )
       })
     ));
 
+    deleteContact$ = createEffect(() =>
+      this.actions$.pipe(
+        ofType(ContactsActions.deleteContact),
+        switchMap((action) => {
+          return this.contactsService.deleteContact(action.payload).pipe(
+            map(() => ContactsActions.deleteContactSuccess({ payload: action.payload })),
+            catchError(() => of(ContactsActions.deleteContactFailure()))
+          )
+        })
+      ));
+
   operationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContactsActions.createContactSuccess),
+      ofType(ContactsActions.saveContactSuccess, ContactsActions.deleteContactSuccess),
       tap(() => this.router.navigate(['/contacts']))
     ), { dispatch: false });
 }

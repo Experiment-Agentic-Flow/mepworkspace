@@ -16,7 +16,7 @@ import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
   providers: [GridRowManagerService]
 })
 export class GetabComponent {
-  @ViewChild('generalExpenseGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('generalExpenseGrid') dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();

@@ -1828,10 +1828,9 @@ describe('Priced items component', () => {
     const stateService: StateService = TestBed.get(StateService);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
-    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     stateService.currency$ = of(expectedCurrency);
-    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1856,7 +1855,6 @@ describe('Priced items component', () => {
 
     expect(emitsSymbol.length).toBe(1);
     expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
-    expect(helper.getCurrencySymbol).toHaveBeenCalled();
   });
 
   it('should set the countryCode for US', () => {
