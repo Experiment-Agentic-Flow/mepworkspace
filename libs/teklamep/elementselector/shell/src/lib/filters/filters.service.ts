@@ -33,32 +33,4 @@ export class FiltersService {
     const categoriesList = Array.from(fittingsMap.keys());
     return of({ categoriesList, defaultFitting });
   }
-
-  translateCategories(rawCategories: Array<string>): Observable<any> {
-    let categoriesList = new Array<FilterItem>();
-    if (!rawCategories || rawCategories.length === 0) {
-      return EMPTY;
-    }
-    const subject = new Subject<any>();
-
-    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
-      const mergedLists = translatedCategories.reduce((result, field, index) => {
-        result[rawCategories[index]] = field;
-        return result;
-      }, {});
-
-      rawCategories.forEach(categoryKey => {
-        const category: FilterItem = {
-          id: categoryKey,
-          name: mergedLists[categoryKey]
-        };
-        categoriesList.push(category);
-      });
-
-      categoriesList = sortObjectsArrayByProperties(categoriesList, nameof<FilterItem>('name'));
-      subject.next(categoriesList);
-    });
-
-    return subject.asObservable();
-  }
 }
