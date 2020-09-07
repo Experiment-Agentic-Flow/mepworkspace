@@ -13,17 +13,24 @@ export class LuckinsIghProviderConfig extends ContentProviderConfig {
     this.providerName = 'Luckins IGH';
     this.searchProvider = searchProvider;
 
-    this.components = {
-      searchComponent: {},
+    this.translocoService.events$
+      .pipe(
+        filter(event => event.type === 'translationLoadSuccess'),
+        take(1)
+      )
+      .subscribe(() => {
+        this.components = {
+          searchComponent: {},
 
-      filterComponent: {},
+          filterComponent: {},
 
-      resultsComponent: {
-        componentConfig: {
-          columnDefinitions: this.getGridColumns()
-        }
-      }
-    };
+          resultsComponent: {
+            componentConfig: {
+              columnDefinitions: this.getGridColumns()
+            }
+          }
+        };
+      });
   }
 
   private getGridColumns(): GridColumn[] {

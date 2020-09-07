@@ -12,18 +12,25 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
     super();
     this.providerName = 'Luckins';
     this.searchProvider = searchProvider;
-    
-    this.components = {
-      searchComponent: {},
 
-      filterComponent: {},
+    this.translocoService.events$
+      .pipe(
+        filter(event => event.type === 'translationLoadSuccess'),
+        take(1)
+      )
+      .subscribe(() => {
+        this.components = {
+          searchComponent: {},
 
-      resultsComponent: {
-        componentConfig: {
-          columnDefinitions: this.getGridColumns()
-        }
-      }
-    }
+          filterComponent: {},
+
+          resultsComponent: {
+            componentConfig: {
+              columnDefinitions: this.getGridColumns()
+            }
+          }
+        };
+      });
   }
 
   private getGridColumns(): GridColumn[] {

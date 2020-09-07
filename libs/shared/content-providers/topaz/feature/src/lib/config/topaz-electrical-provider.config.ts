@@ -12,21 +12,28 @@ export class TopazElectricalProviderConfig extends ContentProviderConfig {
     this.providerName = 'Topaz Electrical';
     this.searchProvider = searchProvider;
 
-    this.components = {
-      searchComponent: {},
+    this.translocoService.events$
+      .pipe(
+        filter(event => event.type === 'translationLoadSuccess'),
+        take(1)
+      )
+      .subscribe(() => {
+        this.components = {
+          searchComponent: {},
 
-      filterComponent: {},
+          filterComponent: {},
 
-      resultsComponent: {
-        componentConfig: {
-          columnDefinitions: this.getGridColumns()
-        }
-      }
-    }
+          resultsComponent: {
+            componentConfig: {
+              columnDefinitions: this.getGridColumns()
+            }
+          }
+        };
+      });
   }
 
   private getGridColumns() {
-    console.log("getGridColumnsCalled");
+    console.log('getGridColumnsCalled');
     return <any>[
       {
         dataField: 'catalogueNumber',
@@ -50,7 +57,7 @@ export class TopazElectricalProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'priceLaborUnit',
-        caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
+        caption: this.translocoService.translate('topazProvider.priceLaborUnit')
       },
       {
         dataField: 'price',
