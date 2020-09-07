@@ -1035,7 +1035,6 @@ describe('CloseoutComponent', () => {
     const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
     const fixture = TestBed.createComponent(CloseoutComponent);
     const component = fixture.componentInstance;
@@ -1060,7 +1059,6 @@ describe('CloseoutComponent', () => {
 
     expect(emitsSymbol.length).toBe(1);
     expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
-    expect(helper.getCurrencySymbol).toHaveBeenCalled();
   });
 
   it('ngOnDestroy() should set alive to false and call methods', () => {

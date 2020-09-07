@@ -7,7 +7,7 @@ import { TopazFiqlQueryService } from './services/topaz-fiql-query.service';
   imports: [CommonModule]
 })
 export class SharedContentProvidersTopazDataAccessModule {
-  static forRoot(config: TopazDataAccessConfig): ModuleWithProviders {
+  static forRoot(config: TopazDataAccessConfig): ModuleWithProviders<SharedContentProvidersTopazDataAccessModule> {
     return {
       ngModule: SharedContentProvidersTopazDataAccessModule,
       providers: [{ provide: TopazDataAccessConfig, useValue: config },TopazFiqlQueryService]

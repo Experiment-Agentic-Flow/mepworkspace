@@ -79,7 +79,7 @@ export const summaryRoutes: Route[] =
   providers: [SummaryFacade, SummaryService, SummaryResolverService, PricedItemsOrderService]
 })
 export class SummaryModule {
-  static forRoot(config: SummaryConfig): ModuleWithProviders {
+  static forRoot(config: SummaryConfig): ModuleWithProviders<SummaryModule> {
     return {
       ngModule: SummaryModule,
       providers: [{ provide: SummaryConfig, useValue: config }]
