@@ -49,7 +49,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   bindComponentInputs = (component: ISearchResultsPanelComponent) => {
     combineLatest([
       this.contentSearchFacade.pageNumber$,
-      this.contentSearchFacade.totalCount$,
+      this.contentSearchFacade.totalResultsCount$,
       this.contentSearchFacade.searchResults$
     ])
       .pipe(
@@ -82,6 +82,6 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
     component.selectionChanged
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe(selectedItemKeys => this.contentSearchFacade.searchResultsSelected(selectedItemKeys));
+      .subscribe(selectedItemKeys => this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys));
   }
 }

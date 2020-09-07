@@ -1,6 +1,13 @@
 <div id="categoryFilters">
-  <div class="category-filter" *ngFor="let category of filterCategories">
-    <mep-category-selector id="category-{{category.id}" [heading]="category.filterHeading"></mep-category-selector>
-    <hr class="category-selector-divider" />
+  <div class="category-filter" *ngFor="let filter of filters">
+    <mep-category-selector
+      id="category-{{filter.id}}"
+      [category]="filter"
+      [expanded]="selectedFilterIds.indexOf(filter.id) !== -1"
+      (categoryExpanded)="categoryExpanded($event)"
+      (categoryCollapsed)="categoryCollapsed($event)"
+      (subCategorySelected)="categorySelected($event)"
+    ></mep-category-selector>
+    <hr *ngIf="filters.length > 1" class="category-divider" />
   </div>
 </div>

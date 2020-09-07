@@ -5,6 +5,7 @@ import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { getBrowserCultureLang } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -23,12 +24,14 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
   currentColumnWidths;
   systemBreakColumnWidths = {
-    en: { name: 150, initialHours: 90, systemFactor: 95, adjHours: 120, globalAdjHours: 130, totalHours: 130 }, 
-    de: { name: 150, initialHours: 111, systemFactor: 94, adjHours: 145, globalAdjHours: 144, totalHours: 150 }, 
-    fr: { name: 150, initialHours: 107, systemFactor: 112, adjHours: 156, globalAdjHours: 133, totalHours: 171 } 
+    en: { name: 150, initialHours: 90, systemFactor: 95, adjHours: 120, globalAdjHours: 130, totalHours: 130 },
+    de: { name: 150, initialHours: 111, systemFactor: 94, adjHours: 145, globalAdjHours: 144, totalHours: 150 },
+    fr: { name: 150, initialHours: 107, systemFactor: 112, adjHours: 156, globalAdjHours: 133, totalHours: 171 }
   }
+  systemAdjHours: string;
+  globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) { }
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
@@ -46,6 +49,7 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.updatedBreakdownPayload = _.cloneDeep(data);
     });
+
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {

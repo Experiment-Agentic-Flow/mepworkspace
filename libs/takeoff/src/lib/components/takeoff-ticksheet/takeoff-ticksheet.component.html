@@ -161,6 +161,21 @@
                 <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="sortOrder" dataType="datetime">
                 </dxi-column>
                 <dxi-column dataField="version" [visible]="false"></dxi-column>
+                <dxi-column [visible]="showCountLengthColumn$ | async"
+                dataField="drawOption"
+                [caption]="t('grid.draw')"
+                cellTemplate="drawTemplate"
+                [width]=45
+                [allowEditing]="false"
+                >
+                <div
+                  class="draw-column"
+                  *dxTemplate="let sys of 'drawTemplate'"
+                >
+                <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
+                </div>
+              </dxi-column>
+
                 <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
                 <dxi-column
                   dataField="flatId"
@@ -169,14 +184,20 @@
                   cellTemplate="systemsTemplate"
                   [minWidth]="!enableOST ? '235' : ''"
                   [allowEditing]="false"
-                  [width]="enableOST ? (isUKLicense ? '90' : '140') : null"
+                  [width]="enableOST ? (isUKLicense || (showCountLengthColumn$ | async) ? '90' : '140') : null"
                 >
                   <div
-                    style="padding-left: 8px;padding-right: 8px;overflow: hidden; position: relative;"
+                    [ngStyle]="{'padding-left': !(showCountLengthColumn$ | async) ? '8px' : '0',
+                                'padding-right': '8px',
+                                'overflow': 'hidden',
+                                'position': 'relative'
+                              }"
                     *dxTemplate="let sys of 'systemsTemplate'"
                   >
-                    <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
-                    <div style="display:inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
+                    <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)">
+                      <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
+                    </div>
+                    <div class="d-inline-block" title="{{ sys.data.picklistName + '-' + sys.data.systemName }}">
                       {{ sys.data.picklistName }}
                     </div>
                   </div>
@@ -204,9 +225,15 @@
                     <label title="{{ pkp.data.itemName }}">{{ pkp.data.itemName }}</label>
                   </div>
                 </dxi-column>
-                <dxi-column dataField="sizeId" [caption]="t('grid.size')" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
-                  editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''"
-                  [width]="enableOST ? '90' : null">
+
+                <dxi-column dataField="sizeId"
+                            [caption]="t('grid.size')" [setCellValue]="setSizeValue"
+                            cellTemplate="barTemplate"
+                            editCellTemplate="barEditTemplate"
+                            [cssClass]="'editable-cell'"
+                            [minWidth]="!enableOST ? '100' : ''"
+                            [width]="enableOST ? (isUKLicense && (showCountLengthColumn$ | async)) ? '45' : '90' : null"
+                >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div *dxTemplate="let pkp of 'barTemplate'" style="margin-right: 8px; overflow: hidden;">
                     <label>{{ pkp.data.sizeId }}</label>
@@ -234,9 +261,10 @@
                     </div>
                   </div>
                 </dxi-column>
+
                 <dxi-column dataField="quantity" [caption]="enableOST ? ('takeoff.grid.qty' | transloco) : t('grid.quantity')"
                   cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'"
-                  [width]="enableOST ? '67' : null">
+                  [width]="enableOST ? '73' : null">
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
                     <label
@@ -271,7 +299,7 @@
                 <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
                 </dxi-column>
 
-                <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit">
+                <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit" [visible]="!enableOST">
                 </dxi-column>
 
                 <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"

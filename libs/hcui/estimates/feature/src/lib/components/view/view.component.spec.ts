@@ -93,7 +93,7 @@ describe('ViewComponent', () => {
 
     const stateServiceStub: StateService = <any> {
       get featureScheduleItems$() { return of(true) },
-      get isUkLicense$() { return of(false) }
+      get isEUContent$() { return of(false) }
     }
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -430,9 +430,9 @@ describe('ViewComponent', () => {
     expect(spyOnEditEstimate).not.toHaveBeenCalled();
   });
 
-  it('should show pop-up transfer window and check the final pricing when there is a UK license and Won status', () => {
+  it('should show pop-up transfer window and check the final pricing when there is EU Content and Won status', () => {
     const stateService: StateService = TestBed.get(StateService);
-    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const estimateId = 'e123g5';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
@@ -453,14 +453,14 @@ describe('ViewComponent', () => {
     expect(loadEstimateFinalPricingSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not show pop-up transfer window when there is Won status but no UK license', () => {
+  it('should not show pop-up transfer window when there is Won status but no EU Content', () => {
     const stateService: StateService = TestBed.get(StateService);
     const estimateId = 'e123g5';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
-    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(false));
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
 
     const testFixture = TestBed.createComponent(ViewComponent);
     const component = testFixture.componentInstance;
@@ -472,9 +472,9 @@ describe('ViewComponent', () => {
     expect(spyOn(estimateFacade, 'loadEstimateFinalPricing')).not.toHaveBeenCalled();
   });
 
-  it('should not show pop-up transfer window when there is a UK license but no Won status', () => {
+  it('should not show pop-up transfer window when there is EU Content but no Won status', () => {
     const stateService: StateService = TestBed.get(StateService);
-    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const estimateId = 'e123g5';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
@@ -493,7 +493,7 @@ describe('ViewComponent', () => {
 
   it('should call estimateFacade.transferWonEstimate and set status to Won on transferAndSetWonStatus', () => {
     const stateService: StateService = TestBed.get(StateService);
-    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const previousStatus = 'Draft'
     const estimateId = 'e123g5'
@@ -516,7 +516,7 @@ describe('ViewComponent', () => {
 
   it('should set isPopupTransferVisible false and isFinalPricing undefined on doNotTransfer', () => {
     const stateService: StateService = TestBed.get(StateService);
-    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const estimateId = 'e123g5';
     const status = 'Draft'
@@ -549,9 +549,9 @@ describe('ViewComponent', () => {
     expect(estimate.isCardClicked).toEqual(true);
   });
 
-  it('should set isEstimateTransferred to true when status is Won and is a UK license on ngOnInit', () => {
+  it('should set isEstimateTransferred to true when status is Won and is EU Content on ngOnInit', () => {
     const stateService: StateService = TestBed.get(StateService);
-    spyOnProperty(stateService, 'isUkLicense$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
@@ -697,7 +697,7 @@ describe('ViewComponent', () => {
         [
           <any>{ createdDate: "2020-07-10T08:16:22.164Z", isValid: true },
           <any>{ createdDate: "2020-07-20T08:16:22.164Z", isValid: true }
-        ], 
+        ],
         [
           <any>{ createdDate: "2020-07-20T08:16:22.164Z" },
           <any>{ createdDate: "2020-07-10T08:16:22.164Z" }
@@ -707,9 +707,9 @@ describe('ViewComponent', () => {
         [
           <any>{ createdDate: undefined, isValid: false },
           <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
-        ], 
+        ],
         [
-          <any>{ createdDate: "2020-07-30T08:16:22.164Z" }, 
+          <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
           <any>{ createdDate: undefined }
         ]
       ],
@@ -717,7 +717,7 @@ describe('ViewComponent', () => {
         [
           <any>{ createdDate: "", isValid: false },
           <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
-        ], 
+        ],
         [
           <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
           <any>{ createdDate: "" }
@@ -727,27 +727,27 @@ describe('ViewComponent', () => {
         [
           <any>{ createdDate: "2020-07-4008:16:22.164Z", isValid: false }, // invalid date
           <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true }
-        ], 
+        ],
         [
           <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
           <any>{ createdDate: "2020-07-4008:16:22.164Z" }
         ]
       ],
-      [        
+      [
         [
           <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
           <any>{ createdDate: null, isValid: false },
-        ],         
+        ],
         [
           <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
           <any>{ createdDate: null }
         ]
       ],
-      [        
+      [
         [
           <any>{ createdDate: null, isValid: false },
           <any>{ createdDate: "2020-07-30T08:16:22.164Z", isValid: true },
-        ],         
+        ],
         [
           <any>{ createdDate: "2020-07-30T08:16:22.164Z" },
           <any>{ createdDate: null }

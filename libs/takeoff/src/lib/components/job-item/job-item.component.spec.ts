@@ -1,21 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
+import { StateService, CreateJobItemMultiSizeViewModel } from '@hcworkspace/hcui/takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
-
+import { By } from '@angular/platform-browser';
 
 describe('JobItemComponent', () => {
   let component: JobItemComponent;
   let fixture: ComponentFixture<JobItemComponent>;
 
-  const picklistFacadeStub = <any> {
+  const picklistFacadeStub = <any>{
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
@@ -23,22 +22,21 @@ describe('JobItemComponent', () => {
     loadedFlatSystems$: of([])
   };
 
-  const takeoffStateServiceStub = <any> {
+  const takeoffStateServiceStub = <any>{
     isCHLicense$: of()
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
-      declarations: [ JobItemComponent ],
+      declarations: [JobItemComponent],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: PersistConfigService, useValue: {} },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         { provide: StateService, useFactory: () => takeoffStateServiceStub }
       ]
-    })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -64,7 +62,14 @@ describe('JobItemComponent', () => {
   it('should emit cancel on cancel', () => {
     component.isSizeTwoDisabled = false;
     component.isSizeThreeDisabled = false;
-    component.jobItemForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    component.jobItemForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
     spyOn(component.cancelItem, 'emit');
     component.onCancel();
     fixture.detectChanges();
@@ -74,7 +79,14 @@ describe('JobItemComponent', () => {
   });
 
   it('should emit on form submit', () => {
-    component.jobItemForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    component.jobItemForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
     const spy = spyOn(component.createItem, 'emit');
 
     const job = new CreateJobItemMultiSizeViewModel();
@@ -95,9 +107,25 @@ describe('JobItemComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.sizeOneCb.visible).toBe(false);
-    expect(component.sizeTwoCb.visible).toBe(false);
-    expect(component.sizeThreeCb.visible).toBe(false);
-  });
+    const fieldSizeOne = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'sizeOne');
 
+    expect(fieldSizeOne.visible).toBeFalsy();
+
+    const fieldSizeTwo = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'sizeTwo');
+
+    expect(fieldSizeTwo.visible).toBeFalsy();
+
+    const fieldSizeThree = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'sizeThree');
+
+    expect(fieldSizeThree.visible).toBeFalsy();
+  });
 });

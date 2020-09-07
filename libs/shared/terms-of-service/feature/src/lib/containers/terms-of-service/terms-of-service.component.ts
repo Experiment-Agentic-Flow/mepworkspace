@@ -17,7 +17,7 @@ export class TermsOfServiceComponent implements OnInit {
     'https://do-ro-us1.dev.dataocean.trimblecloud.com/e/b9c61642-c5b0-4058-a8bc-eb25e1872f35.1?response-content-disposition=attachment%3B+filename%3D%22your_filename1.pdf%22%3B+filename%2A%3Dutf-8%27%27your_filename1.pdf&response-content-type=application%2Fpdf';
   isTosViewAvailable$: Observable<boolean>;
 
-  @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent;
+  @ViewChild(DxPopupComponent) popup: DxPopupComponent;
 
   constructor(
     private cookieService: CookieService,

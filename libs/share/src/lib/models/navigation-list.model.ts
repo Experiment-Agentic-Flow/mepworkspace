@@ -5,4 +5,5 @@ export class NavigationElement {
   path: string;
   area: AreaType;
   childElements: NavigationElement[];
+  identifier?: string;
 }
