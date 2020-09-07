@@ -76,7 +76,6 @@ export class ItemManagerEffects {
   deleteFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.deleteFolder),
     withLatestFrom(this.itemManagerFacade.selectedItemId$),
-    tap(x => console.log(x)),
     concatMap(([action, selectedId]) => {
       return this.itemManagerService.deleteFolder(selectedId).pipe(
         map( _ => ItemManagerActions.deleteFolderSuccess(selectedId)),
