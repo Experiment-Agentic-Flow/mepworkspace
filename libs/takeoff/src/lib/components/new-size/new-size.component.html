@@ -1,40 +1,85 @@
-<form (submit)="onFormSubmit()">
-  <dx-form id="newSizeForm" #newSizeForm [formData]="sizeData" [showColonAfterLabel]="false" labelLocation="top"
-    [showValidationSummary]="true" validationGroup="sizeData" [colCount]="5">
-
+<form (submit)="onFormSubmit()" *transloco="let t; read: 'ticksheet.customItem'">
+  <dx-form
+    id="newSizeForm"
+    #newSizeForm
+    [formData]="sizeData"
+    [showColonAfterLabel]="false"
+    labelLocation="top"
+    [showValidationSummary]="true"
+    validationGroup="sizeData"
+    [colCount]="5"
+  >
     <!-- <dxi-item dataField="size" [label]="{text: 'Size'}">
       <dxi-validation-rule type="required" message="Size is required"></dxi-validation-rule>
     </dxi-item> -->
-    <dxi-item dataField="sizeOne" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeOne' | transloco}"
-      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }">
-      <dxi-validation-rule type="required" message="{{'ticksheet.customItem.sizeRequired' | transloco}}"></dxi-validation-rule>
+    <dxi-item
+      dataField="sizeOne"
+      cssClass="form-row"
+      editorType="dxSelectBox"
+      [label]="{ text: t('sizeOne') }"
+      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width: '90', onValueChanged: sizeOneChanged }"
+    >
+      <dxi-validation-rule type="required" message="{{ t('sizeRequired') }}"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
-    <dxi-item dataField="sizeTwo" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeTwo' | transloco}" #sizeTwoDDL
-      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged, disabled: isSizeTwoDisabled }">
+    <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width: '0' }"></dxi-item>
+    <dxi-item
+      dataField="sizeTwo"
+      cssClass="form-row"
+      editorType="dxSelectBox"
+      [label]="{ text: t('sizeTwo') }"
+      [editorOptions]="{
+        dataSource: sizeLov,
+        placeholder: '',
+        width: '90',
+        onValueChanged: sizeTwoChanged,
+        disabled: isSizeTwoDisabled
+      }"
+    >
     </dxi-item>
-    <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
-    <dxi-item dataField="sizeThree" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'ticksheet.customItem.sizeThree' | transloco}"
-      #sizeThreeDDL [editorOptions]="{ dataSource: sizeLov, placeholder: '', width:'90', disabled: isSizeThreeDisabled }"></dxi-item>
-    <div *transloco="let t; read:'ticksheet.customItem'">
-      <dxi-item dataField="unitPrice" [label]="{text: t('price')}" editorType="dxNumberBox"
-        [editorOptions]="{ format:{ style: 'currency', currency: currencySymbol$ | async, useGrouping: true}, placeholder: t('enterPrice'), onFocusIn: onFocusInAction, step:0 }"
-        colSpan="5">
-      </dxi-item>
-      <dxi-item dataField="laborHours" [label]="{text: t('labor')}" editorType="dxNumberBox"
-        [editorOptions]="{  format: '#,##0.000', placeholder: t('enterLaborHours'), onFocusIn: onFocusInAction, step:0 }" colSpan="5">
-      </dxi-item>
-      <div *dxTemplate="let data of 'sizeOneTemplate'" id="labelX1" class="labelX">
-        <p>x</p>
-      </div>
-      <div *dxTemplate="let data of 'sizeTwoTemplate'" id="labelX2" class="labelX">
-        <p>x</p>
-      </div>
+    <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width: '0' }"></dxi-item>
+    <dxi-item
+      dataField="sizeThree"
+      cssClass="form-row"
+      editorType="dxSelectBox"
+      [label]="{ text: t('sizeThree') }"
+      [editorOptions]="{ dataSource: sizeLov, placeholder: '', width: '90', disabled: isSizeThreeDisabled }"
+    ></dxi-item>
+    <dxi-item
+      dataField="unitPrice"
+      [label]="{ text: t('price') }"
+      editorType="dxNumberBox"
+      [editorOptions]="{
+        format: { style: 'currency', currency: currencySymbol$ | async, useGrouping: true },
+        placeholder: t('enterPrice'),
+        onFocusIn: onFocusInAction,
+        step: 0
+      }"
+      colSpan="5"
+    >
+    </dxi-item>
+    <dxi-item
+      dataField="laborHours"
+      [label]="{ text: t('labor') }"
+      editorType="dxNumberBox"
+      [editorOptions]="{ format: '#,##0.000', placeholder: t('enterLaborHours'), onFocusIn: onFocusInAction, step: 0 }"
+      colSpan="5"
+    >
+    </dxi-item>
+    <div *dxTemplate="let data of 'sizeOneTemplate'" id="labelX1" class="labelX">
+      <p>x</p>
+    </div>
+    <div *dxTemplate="let data of 'sizeTwoTemplate'" id="labelX2" class="labelX">
+      <p>x</p>
     </div>
   </dx-form>
   <div class="create-size-buttons">
-    <dx-button text="{{'cancel' | transloco}}" (onClick)="onCancel()" id="buttonCancelSizeItem"></dx-button>
-    <dx-button [useSubmitBehavior]="true" text="{{'ticksheet.customItem.createNewSize' | transloco}}" type="default" id="buttonSizeSave"
-      validationGroup="sizeData"></dx-button>
+    <dx-button text="{{ 'cancel' | transloco }}" (onClick)="onCancel()" id="buttonCancelSizeItem"></dx-button>
+    <dx-button
+      [useSubmitBehavior]="true"
+      text="{{ t('createNewSize') }}"
+      type="default"
+      id="buttonSizeSave"
+      validationGroup="sizeData"
+    ></dx-button>
   </div>
 </form>

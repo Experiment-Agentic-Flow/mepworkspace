@@ -46,7 +46,7 @@ describe('ApplicationSettings Facade', () => {
       ]
     });
 
-    store = TestBed.get(Store);
+    store = TestBed.get(Store) as MockStore<ApplicationSettingsPartialState>;
   });
 
   it('companySettings$ should return the company settings provided by selector from store', () => {

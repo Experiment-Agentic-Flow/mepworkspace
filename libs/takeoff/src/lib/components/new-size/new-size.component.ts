@@ -18,9 +18,7 @@ export class NewSizeComponent implements OnInit {
 
   sizeDataCopy: CustomSizeDataViewModel;
 
-  @ViewChild(DxFormComponent, { static: true }) newSizeForm: DxFormComponent;
-  @ViewChild('sizeTwoDDL', { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
-  @ViewChild('sizeThreeDDL', { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
+  @ViewChild(DxFormComponent) newSizeForm: DxFormComponent;
 
   isSizeTwoDisabled: boolean;
   isSizeThreeDisabled: boolean;
