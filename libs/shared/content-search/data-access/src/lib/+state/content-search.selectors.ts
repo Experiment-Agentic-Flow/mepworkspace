@@ -91,9 +91,7 @@ const getFilterBreadcrumbList = createSelector(
     const breadcrumbs = [];
     state.selectedFilterKeys.forEach(key => {
       const filterCategory = findFilter(key, state.filterCategories);
-      if (filterCategory) {
-        breadcrumbs.push({ name: filterCategory.filterHeading });
-      }
+      breadcrumbs.push({ name: filterCategory.filterHeading });
     });
     return breadcrumbs;
   }

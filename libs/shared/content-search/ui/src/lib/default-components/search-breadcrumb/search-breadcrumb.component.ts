@@ -13,7 +13,7 @@ export class SearchBreadcrumbComponent implements IBreadcrumbPanelComponent {
 
   constructor() { }
 
-  selected(e) {
+  onItemSelected(e) {
     this.itemSelected.emit(e);
   }
 }
