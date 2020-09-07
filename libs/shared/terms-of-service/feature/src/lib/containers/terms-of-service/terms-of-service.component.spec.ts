@@ -48,7 +48,7 @@ describe('TermsOfServiceComponent', () => {
   };
 
   const licenseFacadeStub: LicenseFacade = <any>{
-    isTosViewAvailable$: EMPTY
+    featureTerms$: EMPTY
   };
 
   beforeEach(async(() => {
