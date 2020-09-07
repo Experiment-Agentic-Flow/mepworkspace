@@ -81,7 +81,6 @@ export class CreateNewItemPopUpPage {
 
   async enterLabour(labour: string): Promise<void> {
     switch (browser.params.login.region) {
-      case 'CH':
       case 'UK':
         await this.enterFieldValue(CreateNewItemFormFields.Labour, labour);
         break;
