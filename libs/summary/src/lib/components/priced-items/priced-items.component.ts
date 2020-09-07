@@ -21,8 +21,9 @@ import SelectBox from "devextreme/ui/select_box";
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
-import { CompanySettings, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Contact } from '@hcworkspace/contacts/data-access';
 
 interface GroupRowInfo {
   key: string[],
@@ -235,6 +236,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
   isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
 
+  contacts$: Observable<Contact[]> = this.stateService.contacts$;
+
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
   @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
   private vendorQuoteList: Set<string> = new Set();
@@ -253,6 +256,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.summaryFacade.loadContacts();
+    
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map(data => {

@@ -197,7 +197,8 @@
       "additionalAttachments": "Pièces jointes supplémentaires",
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
-      "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes"
+      "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
+      "contacts":"Contacts"
     },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",

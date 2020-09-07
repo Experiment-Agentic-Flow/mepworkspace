@@ -197,7 +197,8 @@
       "additionalAttachments": "Zusätzliche Anhänge",
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
-      "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch"
+      "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
+      "contacts":"Kontakte"
     },
     "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
     "requestVendorQuote": "Angebotsanfrage gesendet.",

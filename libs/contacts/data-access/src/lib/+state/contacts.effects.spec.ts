@@ -8,19 +8,29 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { StoreModule } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { ContactsState } from './contacts.reducer';
 
 describe('Contacts effects', () => {
   let actions$: Observable<any>;
   let effects: ContactsEffects;
   let contactsService: jasmine.SpyObj<ContactsService>;
 
+  const initialState:ContactsState = { 
+    contacts:[],
+    loadedContactsStatus:true
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule
+        RouterTestingModule,
+        StoreModule.forRoot({})
       ],
       providers: [
         ContactsEffects,
+        provideMockStore({initialState}),
         provideMockActions(() => actions$), {
           provide: ContactsService,
           useValue: {
