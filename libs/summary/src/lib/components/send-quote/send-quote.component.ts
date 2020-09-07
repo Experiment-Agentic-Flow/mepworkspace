@@ -1,8 +1,9 @@
 import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { MantaEmailRequest, AttachedFile } from '../../models/send-quote.model';
-import { VendorInfo } from "../../models/vendor-info.model";
 import { NgForm } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
+import { Contact } from '@hcworkspace/contacts/data-access';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-send-quote',
@@ -16,6 +17,7 @@ export class SendQuoteComponent implements OnInit {
   @Input() showSendQuotePanel: boolean;
   @Input() sendQuoteModel: MantaEmailRequest;
   @Input() numSelected: number;
+  @Input() contacts$: Observable<Contact[]>;
 
   @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
   @ViewChild('additionalAttachmentUpload', {static:false}) additionalAttachmentUpload: ElementRef;
@@ -222,6 +224,18 @@ export class SendQuoteComponent implements OnInit {
       this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.email, this.sendQuoteModel.fromAddress);
     }
     this.sender.email = this.sendQuoteModel.fromAddress;
+  }
+
+  contactsChanged(event){
+    const contacts = event.map(contact => {
+      const name = contact.company ? `${contact.firstName} ${contact.lastName} (${contact.company})` : `${contact.firstName} ${contact.lastName}`;
+      return {
+        vendorName : name.trim(),
+        vendorEmail: contact.email
+      }
+    });
+
+    this.sendQuoteModel.vendors = contacts;
   }
 
   // Helper function to work around JS not having a replace all function (yet)

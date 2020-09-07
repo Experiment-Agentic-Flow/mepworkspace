@@ -44,7 +44,7 @@ subject, enforcing unuiqueness w/directive-->
       </div>
     </div>
 
-    <div class="vendor-info">
+    <div *featureToggleWhenDisabled="'TruEst_Contacts'" class="vendor-info">
       <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index; trackBy:indexTracker" class="single-vendor">
         <div class="single-vendor-fields">
           <div class="field-label">{{t('vendor')}} {{i + 1}} {{t('company')}}</div>
@@ -79,6 +79,14 @@ subject, enforcing unuiqueness w/directive-->
             {{t('addAnotherVendor')}}
         </div>
       </div>
+    </div>
+
+    <div *featureToggle="'TruEst_Contacts'" class="contacts-selector">
+      <div class="field-label">{{ t('contacts') }}</div>
+      <mep-contact-select
+        [contacts$]="contacts$"
+        (contactsChanged)="contactsChanged($event)"
+      ></mep-contact-select>
     </div>
 
     <div class="send-options">

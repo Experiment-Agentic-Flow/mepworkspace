@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, combineLatest, switchMap } from 'rxjs/operators';
 import { AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LicenseFacade, SendGainsightInfo } from '@hcworkspace/persist';
@@ -12,6 +12,7 @@ import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from
 import { of } from 'rxjs';
 import { AppSettingsActionTypes } from '@hcworkspace/application-settings';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
+import { loadContacts } from '@hcworkspace/contacts/data-access';
 
 
 @Injectable()
@@ -128,6 +129,12 @@ export class OrchestrationEffects {
   sendGainsightInfo$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.ReadyForGainsightCall),
     map(() => new SendGainsightInfo()))
+
+  loadContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.LoadContacts),
+      map(() => loadContacts())
+  ));
 
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);

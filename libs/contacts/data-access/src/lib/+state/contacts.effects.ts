@@ -3,21 +3,27 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
 import * as ContactsActions from './contacts.actions';
-import { switchMap, map, catchError, tap, exhaustMap } from 'rxjs/operators';
+import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { ContactsPartialState } from './contacts.reducer';
+import { contactsQuery } from './contacts.selectors';
 
 @Injectable()
 export class ContactsEffects {
   constructor(
     private actions$: Actions,
     private contactsService: ContactsService,
-    private router: Router
+    private router: Router,
+    private store: Store<ContactsPartialState>
   ) { }
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContactsActions.ContactsActionTypes.LoadContacts),
+      withLatestFrom(this.store.select(contactsQuery.getLoadedContactsStatus)),
+      filter(([_,loadedStatus]) => !loadedStatus),
       switchMap(() =>
         this.contactsService.getContacts().pipe(
           map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
