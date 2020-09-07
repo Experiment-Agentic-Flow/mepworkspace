@@ -12,7 +12,7 @@ import { BehaviorSubject, of } from 'rxjs';
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
 
-  allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
+  allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
 
@@ -36,7 +36,6 @@ export class EstimatesFacade {
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
-
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
@@ -51,6 +50,8 @@ export class EstimatesFacade {
 
   private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
+  selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
+  selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
 
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 

@@ -33,7 +33,6 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
 
     it('Test01 ensure that add new takeoff button is grayed out when no systems are added', async () => {
         await estimateSetupPage.clickSystemsLink();
-
         expect(await systemsPage.isBeginTakeoffButtonEnabled()).toBeFalsy();
     });
 

@@ -9,7 +9,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
   styleUrls: ['./results-grid.component.scss']
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
-  @ViewChild('resultsGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('resultsGrid') dataGrid: DxDataGridComponent;
 
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';

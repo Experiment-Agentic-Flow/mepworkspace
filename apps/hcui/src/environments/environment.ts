@@ -10,7 +10,7 @@ export const environment = {
     consumerKey: "YVVr5F41kDheOVVQ1g4wjwhUjbAa",
     productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
     aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
-    
+
     logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin",
     closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
     authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
@@ -36,7 +36,16 @@ export const environment = {
     loggerURI: "",
     topazURI: "https://topaz-dev.mepdevops.com/v2.0",
     topazDB: "pocbd",
-
+    luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
+    luckinsURIv2: "https://dev-services.trimbleplatform.ninja/luckinsservice/v2",
+    trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
+    ipServiceURI: "https://api.ipify.org?format=json",
+    ampURI: "https://ecom-stg.trimblepaas.com/account",
+    companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
+    applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
+    contractManagementAppURI: "https://dev.mep-jasper.com",
+    contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
+    itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
 
     //local
     //closeoutURI: "http://localhost:49792/closeouts",
@@ -59,7 +68,7 @@ export const environment = {
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
     //itemManagerURI: "http://localhost:5025/inventories/folder",
     //pricingUpdateURI: "http://localhost:49769/priceupdates",
-	
+
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
@@ -74,15 +83,4 @@ export const environment = {
     // trialproductSKU : "HNYCMB-01-TRIAL",
     authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
     featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
-
-    luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
-    luckinsURIv2: "https://dev-services.trimbleplatform.ninja/luckinsservice/v2",
-    trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
-    ipServiceURI: "https://api.ipify.org?format=json",
-    ampURI: "https://ecom-stg.trimblepaas.com/account",
-    companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
-    applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
-    contractManagementAppURI: "https://dev.mep-jasper.com",
-    contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
-    itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
 };

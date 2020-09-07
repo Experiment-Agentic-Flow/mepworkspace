@@ -1,9 +1,8 @@
-import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
-import { NxModule } from '@nrwl/nx';
+import { NxModule } from '@nrwl/angular';
 import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
@@ -59,7 +58,7 @@ import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MepLicenseApi, MeplicenseModule } from '@hcworkspace/meplicense';
-import { MepLicenseApiService } from './module-services/MepLicenseApi.service';
+import { MepLicenseApiService } from './module-services/mep-license-api.service';
 import { mepLicenseConfig } from './module-configs/mepLicenseConfig';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
@@ -80,7 +79,7 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
-import { StateService as TakeoffStateServiceInterface } from '@hcworkspace/takeoff';
+import { StateService as TakeoffStateServiceInterface, HcuiTakeoffDataAccessModule } from '@hcworkspace/hcui/takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
@@ -91,20 +90,22 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
-import { StateService as ContactsStateServiceInterface} from  '@hcworkspace/contacts/feature';
+import { StateService as ContactsStateServiceInterface } from '@hcworkspace/contacts/feature';
 import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateTakeoffDataAccessModule } from "@hcworkspace/hcui/estimate-takeoff/data-access";
-import { HcuiEstimateTakeoffFeatureModule } from "@hcworkspace/hcui/estimate-takeoff/feature";
-
+import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import * as env from '../environments/environment';
 import { luckinsConfig } from './module-configs/luckins.config';
-import { SharedContentProvidersLuckinsDataAccessModule } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import {
+  SharedContentProvidersLuckinsDataAccessModule,
+  StateService as LuckinsDataAccessStateServiceInterface
+} from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
@@ -113,7 +114,11 @@ import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
-
+import { takeoffConfig } from './module-configs/takeoff.config';
+import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
+import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
+import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -131,12 +136,17 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
+    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService},
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
+    },
+    {
+      provide: LuckinsDataAccessStateServiceInterface,
+      useExisting: LuckinsDataAccessStateService
     },
     { provide: WindowToken, useFactory: windowProvider },
     {
@@ -158,6 +168,7 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
     HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
     TakeoffModule,
+    HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
@@ -214,6 +225,5 @@ import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspa
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() {
-  }
+  constructor() {}
 }

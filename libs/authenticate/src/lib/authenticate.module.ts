@@ -43,7 +43,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
   ]
 })
 export class AuthenticateModule {
-  static forRoot(config: AuthConfig): ModuleWithProviders {
+  static forRoot(config: AuthConfig): ModuleWithProviders<AuthenticateModule> {
     return {
       ngModule: AuthenticateModule,
       providers: [

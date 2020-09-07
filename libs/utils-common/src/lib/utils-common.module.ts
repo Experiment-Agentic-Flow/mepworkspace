@@ -19,7 +19,7 @@ import { CookieService } from 'ngx-cookie-service';
     ]
 })
 export class UtilsCommonModule {
-  public static forRoot(config: UtilsConfig): ModuleWithProviders {
+  public static forRoot(config: UtilsConfig): ModuleWithProviders<UtilsCommonModule> {
     return {
       ngModule: UtilsCommonModule,
       providers: [

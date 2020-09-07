@@ -11,7 +11,7 @@ import { StoreModule } from '@ngrx/store';
 import { PersistConfigService, LicenseFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfigService } from '@hcworkspace/logger';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
@@ -164,7 +164,7 @@ describe('EstimateSetupComponent', () => {
     tick();
   }));
 
-  it('Should have the css class "card-xlarge-no-background" applied if the route contains "drawings"', fakeAsync(async () => {
+  it('Should have the css class "card-drawings" applied if the route contains "drawings"', fakeAsync(async () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
@@ -173,7 +173,7 @@ describe('EstimateSetupComponent', () => {
     fixture.detectChanges();
 
     expect(location.path()).toBe('/drawings');
-    expect(flexContainer.classList.contains('card-xlarge-no-background')).toBeTruthy();
+    expect(flexContainer.classList.contains('card-drawings')).toBeTruthy();
     tick();
   }));
 

@@ -33,14 +33,14 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [      
-  ],
+  specs: [],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
     CloseoutFinalPricingMaterial: './src/**/material-specs/*.e2e-spec.ts',
+    CloseoutFinalPricingGeneralExpenses: './src/**/general-expenses-specs/*.e2e-spec.ts',
     CloseoutFinalPricingSubContractor: './src/**/sub-contractors-specs/*.e2e-spec.ts',
     CloseoutGeneralExpenses: './src/**/closeout/general-expenses/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborAverageCrewRate: './src/**/closeout/**/average-crew-rate/specs/*.e2e-spec.ts',

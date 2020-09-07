@@ -14,6 +14,18 @@ export class SystemsHelper {
   EstimatesHelper: EstimatesHelper;
   SystemsPage: SystemsPage;
 
+  public async AddAnySystem(system) {
+    await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
+    await this.SystemsPage.ClickAddNewSystemButton();
+    await browser.sleep(1000);
+    await this.SystemsPage.ClickSpecificSystem(system);
+    await this.SystemsPage.ClickCreateNewSystemButton();
+    await this.SystemsPage.ClickAddThisSystemButton();
+    await browser.sleep(1000);
+    await this.SystemsPage.ClickNextBeginTakeoffButton();
+    await browser.sleep(3000);
+  }
+
   public async AddNewSystem(region: string, industry: string, estimate: Estimate, system: any) {
     await this.AddSystemSanitaryVent(region, industry, estimate, system);
     await this.SystemsPage.ClickAllItemListsDropdownEditorIcons(0);

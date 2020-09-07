@@ -1,419 +1,175 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/nx/testing';
-import { of } from 'rxjs';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { of, EMPTY } from 'rxjs';
 
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
+import { CustomerFacade } from './customer.facade';
 
-import { NxModule } from '@nrwl/nx';
+import {
+  LoadCustomer,
+  SaveCustomer,
+  CustomerSelected,
+  SelectCurrentCustomer,
+  CustomerSelectedError
+} from './customer.actions';
+import { CustomerPartialState } from './customer.reducer';
+import { customerQuery } from './customer.selectors';
+import { CustomerState, Customer } from '@hcworkspace/data-models/estimate-models';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
 
-import { LicenseFacade } from './license.facade';
+describe('CustomerFacade', () => {
+  const customer: Customer = {
+    accountId: '123',
+    accountName: 'foo',
+    expiration: null,
+    licenseState: 123,
+    sku: 'SUB-TRIMMET-BR-12M',
+    uuid: 'uuid'
+  };
 
-import { License } from '@hcworkspace/meplicense';
-import { LicenseLoaded, RequestInitialFeatureFlags } from './license.actions';
-import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
-import { RestLicenseService } from '@hcworkspace/meplicense';
-import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
-import { PersistConfigService } from '../../config/services/persist-config.service';
-import { LogsFacade } from '@hcworkspace/logger';
-import { licenseQuery } from './license.selectors';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+  const initialState: CustomerState = {
+    list: [],
+    loaded: false,
+    deletedUserIndex: -1,
+    selectedId: null,
+    customer: null,
+    showCustomerSelection: false
+  };
 
-interface TestSchema {
-  license: LicenseState;
-}
-
-describe('LicenseFacade', () => {
-  let facade: LicenseFacade;
-  let store: Store<TestSchema>;
-  let createLicense;
-
-  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
-  mockRestLicenseService.getLicense.and.returnValue(of({}));
-
-  const mockRestEstimateService = jasmine.createSpyObj('RestEstimateService', ['getEstimates']);
-  mockRestEstimateService.getEstimates.and.returnValue(of({}));
+  let store: MockStore<CustomerPartialState>;
+  let facade: CustomerFacade;
+  let createCustomer;
 
   beforeEach(() => {
-    createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
-      licenseId: id,
-      userId: uid,
-      email: email,
-      customerId: cid,
-      sku: sku
+    createCustomer = (accountId: string, accountName = ''): Customer => ({
+      accountId,
+      accountName: accountName || `name-${accountId}`,
+      expiration: '',
+      licenseState: 1,
+      sku: '',
+      uuid: ''
     });
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        CustomerFacade,
+        provideMockStore({
+          initialState
+        })
+      ]
+    });
+
+    store = TestBed.get(Store);
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      const logsFacade: LogsFacade = <any>{
-        get allLogs$() { return; },
-        loadUserLogs() { },
-        saveLog(op, msg) { }
+  it('allCustomer$ should return the loaded list', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === customerQuery.getAllCustomer) {
+        return of([createCustomer('AAA')]);
       }
+      return EMPTY;
+    });
 
-      const featureAPI: MepFeatureService = <any>{
-        get mepFeatureFlags$() {
-          return of(['priceSummary', 'indirectLabor', 'breakdownFactor', 'truEst_UKLicense', 'truEst_MCAA_Labor',
-            'truEst_Schedule_Items', 'truest_SwissLicense', 'truest_ContentSearch']);
-        }
+    facade = new CustomerFacade(store);
+
+    expect(facade.allCustomer$).toBeDefined;
+    expect(facade.allCustomer$).toBeObservable;
+
+    const emits = [];
+    facade.allCustomer$.subscribe(customers => {
+      emits.push(customers);
+    });
+
+    expect(emits).not.toBeNull();
+    expect(emits.length).toEqual(1);
+  });
+
+  it('loadAll() should dispatch a LoadCustomer action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.loadAll();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(LoadCustomer));
+  });
+
+  it('sku$ should return the sku provided by selector from store', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === customerQuery.getSku) {
+        return of(customer.sku);
       }
-
-      @NgModule({
-        imports: [
-          HttpClientTestingModule,
-          StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
-          HttpClientTestingModule
-        ],
-        providers: [
-          LicenseFacade,
-          { provide: RestLicenseService, useValue: mockRestLicenseService },
-          { provide: RestEstimateService, useValue: mockRestEstimateService },
-          { provide: LogsFacade, useFactory: () => logsFacade },
-          { provide: MepFeatureService, useFactory: () => featureAPI },
-          { provide: PersistConfigService, useValue: {} },
-        ]
-      })
-      class CustomFeatureModule { }
-
-      @NgModule({
-        imports: [
-          NxModule.forRoot(),
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule,
-          HttpClientTestingModule
-        ],
-        providers: [
-          LicenseFacade,
-          { provide: RestLicenseService, useValue: mockRestLicenseService },
-          { provide: RestEstimateService, useValue: mockRestEstimateService },
-        ]
-      })
-      class RootModule { }
-      TestBed.configureTestingModule({ imports: [RootModule] });
+      return EMPTY;
     });
 
-    it('featureFlagData$ should return an observable of the feature flags for the current user', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of({ feature_flag: true });
-        }
-      });
+    facade = new CustomerFacade(store);
 
-      facade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.featureFlagData$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([{ feature_flag: true }]);
+    const emits = [];
+    facade.sku$.subscribe(sku => {
+      emits.push(sku);
     });
 
-    it('isCHLicenseFlag$ should return whether the current user has the TruEst_SwissLicense feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData><unknown>{ TruEst_SwissLicense: true });
-        }
-      });
-      const facade = TestBed.get(LicenseFacade);
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(customer.sku);
+  });
 
-      const emits = [];
-      facade.isCHLicenseFlag$.subscribe(data => emits.push(data));
+  it('saveCustomer() should dispatch a SaveCustomer action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      expect(emits).toEqual([true]);
-    });
+    facade = new CustomerFacade(store);
+    facade.saveCustomer(createCustomer, '12');
 
-    it('showSwissRegion$ should return whether the current user has the TruEst_Dev_ShowSwissRegion feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData><unknown>{ TruEst_Dev_ShowSwissRegion: true });
-        }
-      });
-      const facade = TestBed.get(LicenseFacade);
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SaveCustomer));
+  });
 
-      const emits = [];
-      facade.showSwissRegion$.subscribe(data => emits.push(data));
+  it('selectCustomer() should dispatch a CustomerSelected action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      expect(emits).toEqual([true]);
-    });
+    facade = new CustomerFacade(store);
+    facade.selectCustomer(createCustomer);
 
-    it('featureIndustrySetting$ should return whether the current user has the TruEst_IndustrySetting feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData><unknown>{ TruEst_IndustrySetting: true });
-        }
-      });
-      const facade = TestBed.get(LicenseFacade);
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(CustomerSelected));
+  });
 
-      const emits = [];
-      facade.featureIndustrySetting$.subscribe(data => emits.push(data));
+  it('selectCurrentCustomer() should dispatch a SelectCurrentCustomer action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      expect(emits).toEqual([true]);
-    });
+    facade = new CustomerFacade(store);
+    facade.selectCurrentCustomer(createCustomer);
 
-    it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData><unknown>{ TruEst_MCAA_Labor: true });
-        }
-      });
-      const facade = TestBed.get(LicenseFacade);
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(SelectCurrentCustomer));
+  });
 
-      const emits = [];
-      facade.featureMCAALabor$.subscribe(data => emits.push(data));
+  it('selectCurrentCustomer() should dispatch a CustomerSelectedError action when customer is null', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      expect(emits).toEqual([true]);
-    });
+    facade = new CustomerFacade(store);
+    facade.selectCurrentCustomer(null);
 
-    it('featureScheduleItems$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData><unknown>{ TruEst_Schedule_Items: true });
-        }
-      });
-      const facade = TestBed.get(LicenseFacade);
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(CustomerSelectedError));
+  });
 
-      const emits = [];
-      facade.featureScheduleItems$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureFlagContentSearch$ should return whether the current user has the TruEst_ContentSearch feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData><unknown>{ TruEst_ContentSearch: true });
-        }
-      });
-      const facade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.featureFlagContentSearch$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureAppSettings$ should return true when current user has the TruEst_Application_Settings feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
-        }
-      });
-      const facade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.featureAppSettings$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('flagsLoaded$ should return true when a FeatureFlagSuccess action was dipatched', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Application_Settings: true });
-        }
-        if (selector === licenseQuery.getFlagsLoaded) {
-          return of(true);
-        };
-      });
-      const facade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.flagsLoaded$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async done => {
-      try {
-        store = TestBed.get(Store);
-        facade = TestBed.get(LicenseFacade);
-
-        let list = await readFirst(facade.allLicense$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list).toBeNull();
-        expect(isLoaded).toBe(false);
-
-        facade.loadAll();
-
-        list = await readFirst(facade.allLicense$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list).toBeNull();
-        // expect(list.length).toBe(0);
-        // expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
+  it('showCustomerSelection$ should return the value for showCustomerSelection provided by selector from store', () => {
+    const showCustomerSelection = true;
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === customerQuery.getShowCustomerSelection) {
+        return of(showCustomerSelection);
       }
+      return EMPTY;
     });
 
-    /**
-     * Use `LicenseLoaded` to manually submit list for state management
-     */
-    it('allLicense$ should return the loaded list; and loaded flag == true', async done => {
-      try {
-        store = TestBed.get(Store);
-        facade = TestBed.get(LicenseFacade);
+    facade = new CustomerFacade(store);
 
-        let list = await readFirst(facade.allLicense$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list).toBeNull();
-        // expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        store.dispatch(
-          new LicenseLoaded([createLicense('AAA'), createLicense('BBB')])
-        );
-
-        list = await readFirst(facade.allLicense$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list).toBeDefined();
-        // expect(list.length).toBe(2);
-        // expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+    const emits = [];
+    facade.showCustomerSelection$.subscribe(result => {
+      emits.push(result);
     });
 
-    it('isUkLicenseFlag$ should return whether the current user has the TruEst_UKLicense feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_UKLicense: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.isUkLicenseFlag$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('isEUContent$ should return whether the current user has the TruEst_UKLicense or TruEst_SwissLicense feature flags', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
-        }
-      });
-      const facade: LicenseFacade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.isEUContent$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('fetchInitialFeatureFlags() should dispatch a RequestInitialFeatureFlags action', () => {
-      facade = TestBed.get(LicenseFacade);
-      store = TestBed.get(Store);
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-      facade.fetchInitialFeatureFlags();
-
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(RequestInitialFeatureFlags));
-    });
-
-    it('featureNewTakeoff$ should return whether the current user has the TruEst_NewTakeoff feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_NewTakeoff: true});
-        }
-      });
-      const facade: LicenseFacade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.featureNewTakeoff$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureTerms$ should return whether the current user has the TruEst_Terms feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        };
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Terms: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.featureTerms$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureCountLength$ should return whether the current user has the TruEst_Dev_SetCountLength feature flag', () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        }
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Dev_SetCountLength: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.get(LicenseFacade);
-
-      const emits = [];
-      facade.featureCountLength$.subscribe(data => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(showCustomerSelection);
   });
 });
