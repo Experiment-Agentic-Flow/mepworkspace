@@ -32,4 +32,11 @@ describe('SearchBreadcrumbComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit selected breadcrumb', () => {
+    spyOn(component.itemSelected, 'emit');
+    component.onItemSelected(0);
+    fixture.detectChanges();
+    expect(component.itemSelected.emit).toHaveBeenCalled();
+  });
 });
