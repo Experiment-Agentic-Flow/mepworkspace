@@ -18,6 +18,7 @@ import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
+import { EstimateSetupPage } from '../../../src/libs/estimate-setup/pages/estimate-setup.page';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
@@ -33,6 +34,7 @@ describe('Verify Swiss Login', () => {
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
   const estimatesPage = new EstimatesPage();
+  const estimateSetupPage = new EstimateSetupPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const duplicateEstimatePopUpPage = new DuplicateEstimatePopUpPage();
   
@@ -43,7 +45,8 @@ describe('Verify Swiss Login', () => {
   });
 
   it('Test01 Ensure Schedule Items is not displayed', async () => {
-    expect(await drawingsPage.selectScheduledItemsButton.isPresent()).toBe(false);
+    expect(await estimateSetupPage.estimateSetUpLink.isPresent()).toBe(false);
+    expect(await estimateSetupPage.scheduleItemsLink.isPresent()).toBe(false);
   });
 
   it('Test02 Ensure default US Systems are not displayed in Systems screen (for time being)', async () => {
