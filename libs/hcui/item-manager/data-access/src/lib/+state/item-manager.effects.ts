@@ -81,8 +81,8 @@ export class ItemManagerEffects {
       return this.itemManagerService.deleteFolder(selectedId).pipe(
         map( _ => ItemManagerActions.deleteFolderSuccess(selectedId)),
         catchError(_ => {
-          this.toastService.error(this.translocoService.translate('region.industryResetError'));
-          return of(ItemManagerActions.deleteFolderError(this.translocoService.translateObject('itemManager.editError')));
+          this.toastService.error(this.translocoService.translate('itemManager.deleteFolderDialog.deleteFolderErrorMessage'));
+          return of(ItemManagerActions.deleteFolderError(this.translocoService.translateObject('itemManager.deleteFolderDialog.deleteFolderErrorMessage')));
         }))
       }
     )
