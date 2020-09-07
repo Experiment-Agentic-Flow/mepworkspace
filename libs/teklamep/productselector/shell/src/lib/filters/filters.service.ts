@@ -12,6 +12,7 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { findArrayInAnotherArray, sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import * as _ from 'lodash';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -74,21 +75,24 @@ export class FiltersService {
       return [];
     }
 
-    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
-      const mergedLists = translatedCategories.reduce((result, field, index) => {
-        result[rawCategories[index]] = field;
-        return result;
-      }, {});
+    this.translateService
+      .selectTranslate(rawCategories)
+      .pipe(take(1))
+      .subscribe((translatedCategories: Array<string>) => {
+        const mergedLists = translatedCategories.reduce((result, field, index) => {
+          result[rawCategories[index]] = field;
+          return result;
+        }, {});
 
-      rawCategories.forEach(categoryKey => {
-        const category: FilterItem = {
-          id: categoryKey,
-          name: mergedLists[categoryKey]
-        };
-        categories.push(category);
+        rawCategories.forEach(categoryKey => {
+          const category: FilterItem = {
+            id: categoryKey,
+            name: mergedLists[categoryKey]
+          };
+          categories.push(category);
+        });
+        sortObjectsArrayByProperties(categories, nameof<FilterItem>('name'));
       });
-      sortObjectsArrayByProperties(categories, nameof<FilterItem>('name'));
-    });
 
     return categories;
   }
