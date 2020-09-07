@@ -10,6 +10,6 @@ export class EstimateTakeoffStateService extends StateService {
 
   constructor(private contentProviderFactory: ContentProviderFactory) {
     super();
-    this.contentProvider$ = this.contentProviderFactory.getContentProvider();
+    this.contentProvider$ = this.contentProviderFactory.contentProvider$;
   }
 }
