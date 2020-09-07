@@ -329,7 +329,7 @@ describe('Product Selector', () => {
         await selectedBoxInput.sendKeys(wrongString);
         await browser.driver.sleep(sleepTime);
 
-        const noResultMessage = page.getEmptyMessages().get(i);
+        const noResultMessage = page.getEmptyMessages().get(0);
         await browserWaitHelper.verifyElementVisibility(noResultMessage);
       }
     });
