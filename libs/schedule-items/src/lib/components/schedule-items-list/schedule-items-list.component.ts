@@ -32,7 +32,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   rowToFocus;
   columnToFocus;
 
-  @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
+  @ViewChild('scheduleItemsGrid') scheduleItemsGrid: DxDataGridComponent;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
     private stateService: StateService) {

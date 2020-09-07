@@ -30,4 +30,22 @@ export class AnnotationHelper {
           )
       );
   }
+
+  public async MoveMouseToXYCoordsArrayClick(xCoordsArray, yCoordsArray) {
+    for (let i = 0; i < xCoordsArray.length; i++) {
+      await browser
+        .actions()
+        .mouseMove(this.annotationCanvas, {
+          x: xCoordsArray[i],
+          y: yCoordsArray[i]
+        })
+        .perform()
+        .then(() =>
+          browser
+            .actions()
+            .click()
+            .perform()
+        );
+    }
+  }
 } // end AnnotationHelper

@@ -6,7 +6,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from "@hcworkspace/drawings";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { TakeoffService } from "@hcworkspace/takeoff";
+import { TakeoffService } from "@hcworkspace/hcui/takeoff/data-access";
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {

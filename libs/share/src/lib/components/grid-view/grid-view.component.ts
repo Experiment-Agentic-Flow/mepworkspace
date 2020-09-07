@@ -26,7 +26,7 @@ export class GridViewComponent implements OnInit {
   @Input() displayName: string;
   @Input() scrollToSelectedElement: boolean = true;
   @Output() selectedItemChanged = new EventEmitter();
-  @ContentChild('itemIcon', { static: false }) iconTemplateRef: TemplateRef<any>; // look for a custom icon element provided by <ng-Template #itemIcon></ng-template>
+  @ContentChild('itemIcon') iconTemplateRef: TemplateRef<any>; // look for a custom icon element provided by <ng-Template #itemIcon></ng-template>
 
   constructor() {
   }

@@ -32,8 +32,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   @Output() saveSystemWithPicklist: EventEmitter<PickList> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() reorderPicklists: EventEmitter<PickList[]> = new EventEmitter();
-  @ViewChild(DxFormComponent, { static: false }) newPicklistForm: DxFormComponent;
-  @ViewChild(DxFormComponent, { static: false }) importPicklistForm: DxFormComponent;
+  @ViewChild(DxFormComponent) newPicklistForm: DxFormComponent;
+  @ViewChild(DxFormComponent) importPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   addPicklistPopupVisible: boolean;
   importPicklistPopupVisible: boolean;
