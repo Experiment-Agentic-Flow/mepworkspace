@@ -671,6 +671,7 @@
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "takeoffLists": "Listes de saisie",
     "takeoffListsDuplicateNameMessage": "Cette liste de saisie existe déjà. Veuillez entrer un nouveau nom.",
+    "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles"
   },
