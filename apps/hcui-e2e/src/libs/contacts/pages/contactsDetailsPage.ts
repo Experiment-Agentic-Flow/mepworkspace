@@ -5,8 +5,11 @@ export class ContactsDetailsPage {
   createButton = element(by.id('okContactButton'));
   cancelButton = element(by.id('cancelContactButton'));
   backToContactsButton = element(by.id('backToContacts'));
+  saveButton = element(by.id('okContactButton'));
+  deleteButton = element(by.id('deleteAnchor'));
 
   contactsPageTitle = element(by.id('contactsPageTitle'));
+  editContactPageTitle = element(by.id('contactsPageTitle'));
 
   tableContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
   tableContactsItems = element.all(by.className('dx-row dx-data-row dx-row-lines'));
@@ -23,9 +26,11 @@ export class ContactsDetailsPage {
   formEmail = element(by.css("[name='email']"));
   formCompany = element(by.css("[name='company']"));
 
+  alertDialog = element(by.className('dx-dialog dx-overlay dx-popup dx-widget dx-visibility-change-handler'));
+  alertButtons = element.all(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
 
   //Methods to check elements are displayed
-  
+
   async isCreateNewContactTitleDisplayed(): Promise<boolean> {
     return await this.contactsPageTitle.isDisplayed().then(
       () => {
@@ -38,6 +43,16 @@ export class ContactsDetailsPage {
   }
   async isDetailsTitleDisplayed(): Promise<boolean> {
     return await this.titleDetails.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+  async isEditContactTitleDisplayed(): Promise<boolean> {
+    return await this.editContactPageTitle.isDisplayed().then(
       () => {
         return true;
       },
@@ -86,7 +101,7 @@ export class ContactsDetailsPage {
       }
     );
   }
-  async isSaveButtonDisplayed(): Promise<boolean> {
+  async isCreateButtonDisplayed(): Promise<boolean> {
     return await this.createButton.isDisplayed().then(
       () => {
         return true;
@@ -116,6 +131,36 @@ export class ContactsDetailsPage {
       }
     );
   }
+  async isSaveButtonDisplayed(): Promise<boolean> {
+    return await this.saveButton.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+  async isDeleteButtonDisplayed(): Promise<boolean> {
+    return await this.deleteButton.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
+  async isAlertDialogDisplayed(): Promise<boolean> {
+    return await this.alertDialog.isDisplayed().then(
+      () => {
+        return true;
+      },
+      () => {
+        return false;
+      }
+    );
+  }
 
   //Methods to check texts are correct
   async getCreateNewContactTitleText(): Promise<string> {
@@ -123,6 +168,9 @@ export class ContactsDetailsPage {
   }
   async getDetailsTitleText(): Promise<string> {
     return await this.titleDetails.getText();
+  }
+  async getEditContactTitleText(): Promise<string> {
+    return await this.editContactPageTitle.getText();
   }
   async getLableFirstNameText(): Promise<string> {
     return await this.labelFirstName.getText();
@@ -136,7 +184,7 @@ export class ContactsDetailsPage {
   async getLableCompanyText(): Promise<string> {
     return await this.labelCompany.getText();
   }
-  async getSaveButtonText(): Promise<string> {
+  async getCreateButtonText(): Promise<string> {
     return await this.createButton.getText();
   }
   async getCancelButtonText(): Promise<string> {
@@ -145,11 +193,13 @@ export class ContactsDetailsPage {
   async getBackToContactsButtonText(): Promise<string> {
     return await this.backToContactsButton.getText();
   }
-  
- 
+  async getDeleteButtonText(): Promise<string> {
+    return await this.deleteButton.getText();
+  }
+
   //Method to check button is enabled or disabled
-  async isSaveButtonDisabled(): Promise<string> {
-    return await this.createButton.getAttribute('disabled');   
+  async isCreateButtonDisabled(): Promise<string> {
+    return await this.createButton.getAttribute('disabled');
   }
 
   async isCancelButtonEnabled(): Promise<boolean> {
@@ -163,9 +213,63 @@ export class ContactsDetailsPage {
     );
   }
 
-  //Method to count elements in respective fields
+  //Method to click buttons
+  async clickSaveButton(): Promise<void> {
+    return await this.createButton.click();
+  }
+  async clickCancelButton(): Promise<void> {
+    return await this.cancelButton.click();
+  }
+  async clickDeleteButton(): Promise<void> {
+    return await this.deleteButton.click();
+  }
+
+  //Method to add values in respective fields
   async enterValueInLastNameField(value: string): Promise<void> {
     await this.formLastName.sendKeys(value);
   }
+  async enterValueInFirstNameField(value: string): Promise<void> {
+    await this.formFirstName.sendKeys(value);
+  }
+  async enterValueInEmailField(value: string): Promise<void> {
+    await this.formEmail.sendKeys(value);
+  }
+  async enterValueInCompanyField(value: string): Promise<void> {
+    await this.formCompany.sendKeys(value);
+  }
 
+  //Method to get the all the items in Contacts Overview Table
+  async getContactsTableItems(): Promise<string> {
+    return await this.tableContactsItems.getText();
+  }
+  async getContactsTableFirstItem(): Promise<string> {
+    return await this.tableContactsItems.get(0).getText();
+  }
+
+  //Method to ckicl on the first contact of the list
+  async clickFirstContact(): Promise<void> {
+    return await this.tableContactsItems.get(0).click();
+  }
+
+  //Method to delete created contact
+  async deleteContact(): Promise<void> {
+    return await this.clickDeleteButton();
+  }
+
+  //Method to empty forms before editing
+  async emptyAllForms(): Promise<void> {
+    await this.formFirstName.clear();
+    await this.formLastName.clear();
+    await this.formEmail.clear();
+    await this.formCompany.clear();
+  }
+
+  //Method to accept alert
+  async acceptAlert(): Promise<void> {
+    return await this.alertButtons.get(1).click();
+  }
+  //Method to dismiss alert
+  async cancelAlert(): Promise<void> {
+    return await this.alertButtons.get(0).click();
+  }
 }
