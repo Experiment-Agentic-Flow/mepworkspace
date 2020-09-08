@@ -96,7 +96,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
+      component.header$ = of('');
 
       fixture.detectChanges();
       tick(10);
@@ -111,7 +111,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
+      component.header$ = of('');
 
       fixture.detectChanges();
       tick(10);
@@ -126,6 +126,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
+      component.header$ = of('');
       component._navDataItems = [
         {
           path: '/itemmanager',
@@ -168,6 +169,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
+      component.header$ = of('');
       component._navDataItems = [
         {
           path: '/itemmanager',
@@ -210,7 +212,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
+      component.header$ = of('');
 
       fixture.detectChanges();
       tick(10);
@@ -225,7 +227,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
+      component.header$ = of('');
 
       fixture.detectChanges();
       tick(10);
@@ -240,7 +242,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-
+      component.header$ = of('');
 
       fixture.detectChanges();
       tick(10);
@@ -256,7 +258,8 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
-
+      const component = fixture.componentInstance;
+      component.header$ = of('');
       fixture.detectChanges();
       tick(10);
       fixture.detectChanges();
@@ -270,7 +273,8 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLibrary });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
-
+      const component = fixture.componentInstance;
+      component.header$ = of('');
       fixture.detectChanges();
       tick(10);
       fixture.detectChanges();
@@ -286,6 +290,7 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ addItem() { } }
+      component.header$ = of('');
 
       fixture.detectChanges();
       tick(10);
@@ -301,6 +306,7 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
+      component.header$ = of('');
       component.activeComponent = <any>{
         clearSelectedItem() { },
         addItem: jasmine.createSpy('addItem')
@@ -324,6 +330,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
+      component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
         clearSelectedItem() { }
@@ -347,6 +354,7 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
+      component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
         clearSelectedItem() { }
