@@ -65,7 +65,7 @@ const estimateSetupRoutes: Route[] = [
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, TermsGuardService], resolve: { CustomerResolverService } },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard], resolve: { CustomerResolverService } },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     {
