@@ -68,9 +68,6 @@ const appRoutes: Routes = [
     { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, TermsGuardService], resolve: { CustomerResolverService } },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard], resolve: { CustomerResolverService } },
-    { path: '', children: [...estimatesRoutes] },
-    { path: 'login', component: LoginComponent },
     {
       path: 'eula',
       canActivate: [AccessGuard],
