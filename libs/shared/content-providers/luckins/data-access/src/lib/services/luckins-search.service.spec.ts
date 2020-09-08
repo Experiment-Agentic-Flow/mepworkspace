@@ -323,6 +323,40 @@ describe('LuckinsSearchService', () => {
     });
   });
 
+  describe('getProductCategories', () => {
+    it('should return major range information from the Luckins API for the specified manufacturer', () => {
+      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const filterPairs = <any>[
+        { TSIUniqueIdentifier: '1234', TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
+        { TSIUniqueIdentifier: '4567', TSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR }
+      ];
+      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      luckinsHttpMock.post = jasmine
+        .createSpy('post')
+        .withArgs(config.luckinsURI + '/luckins/getProductCategories', filterPairs)
+        .and.returnValue(
+          of([
+            {
+              code: '8900',
+              description: 'minor-range-1'
+            }
+          ])
+        );
+      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+
+      let ranges: any;
+      subject.getProductCategories(filterPairs).subscribe(result => (ranges = result));
+
+      expect(ranges).toEqual([
+        {
+          code: '8900',
+          description: 'minor-range-1'
+        }
+      ]);
+    });
+  });
+
   describe('searchByCategoryFilters', () => {
     it('should return search results for the category ranges', () => {
       const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
