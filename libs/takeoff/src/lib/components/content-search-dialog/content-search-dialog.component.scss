@@ -25,24 +25,30 @@
 }
 
 // Overriding application wide styles for dx grid as they don't appear to work well on read only grid.
-// Row 
-::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td { // Cell
+// Row
+:host ::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td {
+  // Cell
   background-color: white;
 }
-::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td .grid-cell { // Content
+:host ::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td .grid-cell {
+  // Content
   background-color: white;
 }
-::ng-deep #contentSearchResultsGrid tr.dx-row.dx-data-row.dx-state-hover td {  // Hover
-  background: $col_yellow_pale_darkened !important;  
+:host ::ng-deep #contentSearchResultsGrid tr.dx-row.dx-data-row.dx-state-hover td {
+  // Hover
+  background: $col_yellow_pale_darkened !important;
 }
 
 // Row Selected
-::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td { // Cell 
+:host ::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td {
+  // Cell
   background-color: $col_yellow_pale_darkened !important;
 }
-::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td .grid-cell { // Content
+:host ::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection td .grid-cell {
+  // Content
   background-color: $col_yellow_pale_darkened !important;
 }
-::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection.dx-state-hover td .grid-cell { // Hover
+:host ::ng-deep #contentSearchResultsGrid tr.dx-data-row.dx-selection.dx-state-hover td .grid-cell {
+  // Hover
   background-color: $col_yellow_pale_darkened !important;
 }

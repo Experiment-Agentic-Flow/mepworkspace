@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchComponent } from './content-search.component';
 import { MockComponent } from 'ng-mocks';
@@ -11,17 +12,13 @@ import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
-import { of } from 'rxjs';
+import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
   let fixture: ComponentFixture<ContentSearchComponent>;
 
   beforeEach(async(() => {
-    const contentSearchFacadeStub = <any>{
-      cancelSearch() { }
-    };
-
     const eventPublisherServiceStub = {
       publishEvent() { },
       completeEventStreams() { }
@@ -34,8 +31,13 @@ describe('ContentSearchComponent', () => {
     }
 
     const contentProviderFacadeStub = {
-      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } })
+      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } }),
     }
+
+    const contentSearchFacadeStub = <any>{
+      cancelSearch() { },
+      breadcrumbList$: of([])
+    };
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
@@ -260,5 +262,70 @@ describe('ContentSearchComponent', () => {
       // Assert
       expect(eventService.completeEventStreams).toHaveBeenCalled();
     })
+  });
+
+  describe('Breadcrumbs', () => {
+    it('should show breadcrumb panel when filter panel is visible and there are breadcrumbs to show', () => {
+      const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        showFilterPanel: true
+      });
+
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.breadcrumbList$ = <any>of([{ name: 'test' }]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const emits = [];
+      component.showBreadcrumb$.subscribe(value => emits.push(value));
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  it('should hide breadcrumb panel when filter panel is hidden', () => {
+    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+      showFilterPanel: false
+    });
+
+    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+
+    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.breadcrumbList$ = <any>of([{ name: 'test' }]);
+
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    const emits = [];
+    component.showBreadcrumb$.subscribe(value => emits.push(value));
+    expect(emits[0]).toEqual(false);
+  });
+
+  it('should hide breadcrumb panel when there are no breadcrumbs to show', () => {
+    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+      showFilterPanel: true
+    });
+
+    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+
+    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.breadcrumbList$ = <any>of([]);
+
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    const emits = [];
+    component.showBreadcrumb$.subscribe(value => emits.push(value));
+    expect(emits[0]).toEqual(false);
   });
 });

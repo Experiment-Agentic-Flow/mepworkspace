@@ -671,6 +671,8 @@
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "takeoffLists": "Listes de saisie",
     "takeoffListsDuplicateNameMessage": "Cette liste de saisie existe déjà. Veuillez entrer un nouveau nom.",
+    "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
+    "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles"
   },
@@ -694,7 +696,7 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "takeoffLists": "Listes de saisie"
+    "takeoffLists": "Favoris"
   },
   "eula": {
     "decline": "Refuser",
