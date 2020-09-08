@@ -31,11 +31,21 @@ describe('NavigationBreadcrumbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should route to the provided path', () => {
+  it('should route to the provided path when specified', () => {
     const routerSpy = spyOn(routerStub, 'navigate');
 
-    component.navigateToPath('test');
+    component.breadcrumbList = [{ name: 'test', path: '/test' }]
+    component.itemClicked(0);
 
-    expect(routerSpy).toHaveBeenCalledWith(['test']);
+    expect(routerSpy).toHaveBeenCalledWith(['/test']);
+  });
+
+  it('should not route to the provided path when path is not specified', () => {
+    const routerSpy = spyOn(routerStub, 'navigate');
+
+    component.breadcrumbList = [{ name: 'test', path: '' }]
+    component.itemClicked(0);
+
+    expect(routerSpy).not.toHaveBeenCalled();
   });
 });

@@ -69,15 +69,15 @@ export const itemManagerRoutes: Routes = [
     TranslocoModule,
     DxPopupModule,
     DxTreeListModule,
-    DxFormModule, 
-    DxButtonModule, 
+    DxFormModule,
+    DxButtonModule,
     DxTextBoxModule,
     DxValidatorModule,
     DxValidationSummaryModule,
     DxValidationGroupModule,
     DxButtonModule,
-    DxListModule, 
-    DxDataGridModule, 
+    DxListModule,
+    DxDataGridModule,
     DxSelectBoxModule,
     TranslocoLocaleModule.init(),
     FormsModule,
@@ -98,4 +98,4 @@ export const itemManagerRoutes: Routes = [
     UniqueItemNameDirective
   ]
 })
-export class HcuiItemManagerFeatureModule {}
+export class HcuiItemManagerFeatureModule { }
