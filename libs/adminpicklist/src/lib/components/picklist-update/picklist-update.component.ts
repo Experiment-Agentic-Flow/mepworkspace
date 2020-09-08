@@ -35,6 +35,7 @@ export class PicklistUpdateComponent implements OnInit, OnDestroy {
     return 0;
   }
 
+   //Called from ngOnInit
   monitorAllPicklistsSentToUpdate() {
     this.adminPicklistService.allPicklistsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklistsReverted => {
       if (picklistsReverted) {
