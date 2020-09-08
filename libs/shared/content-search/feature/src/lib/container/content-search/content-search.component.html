@@ -1,7 +1,7 @@
 <div id="content-search-view">
   <div id="header-container">
     <div id="search-panel">
-      <mep-content-search-search-panel> </mep-content-search-search-panel>
+      <mep-content-search-search-panel></mep-content-search-search-panel>
     </div>
     <div id="action-panel">
       <mep-content-search-action-panel
@@ -10,6 +10,10 @@
       >
       </mep-content-search-action-panel>
     </div>
+  </div>
+
+  <div id="breadcrumb-container" *ngIf="showBreadcrumb$ | async">
+    <mep-content-search-breadcrumb-panel></mep-content-search-breadcrumb-panel>
   </div>
 
   <div id="main-container">

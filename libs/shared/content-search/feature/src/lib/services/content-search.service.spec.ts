@@ -52,7 +52,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   pageSize: number;
   selectionChanged: EventEmitter<string[]>;
   pageNumber: number;
-  paginationMode: 'client'|'server';
+  paginationMode: 'client' | 'server';
   totalCount: number;
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => void;
@@ -73,11 +73,11 @@ describe('ContentSearchService', () => {
       registerComponent() { }
     };
 
-    const eventPublisherServiceStub = { }
+    const eventPublisherServiceStub = {}
 
     const configurationServiceStub = {
       get options() { return undefined; },
-      validateProviderConfig() { } 
+      validateProviderConfig() { }
     }
 
     TestBed.configureTestingModule({
@@ -232,6 +232,7 @@ describe('ContentSearchService', () => {
           components: {
             searchComponent: {},
             filterComponent: {},
+            breadcrumbComponent: {},
             resultsComponent: {
               componentOverride: MockSearchResultsComponent
             }
@@ -239,7 +240,7 @@ describe('ContentSearchService', () => {
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[2].args).toEqual([
+        expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           MockSearchResultsComponent,
@@ -265,12 +266,13 @@ describe('ContentSearchService', () => {
           components: {
             searchComponent: {},
             filterComponent: {},
+            breadcrumbComponent: {},
             resultsComponent: {}
           }
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[2].args).toEqual([
+        expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           ResultsGridComponent,
@@ -296,6 +298,7 @@ describe('ContentSearchService', () => {
           components: {
             searchComponent: {},
             filterComponent: {},
+            breadcrumbComponent: {},
             resultsComponent: {
               componentConfig: { type: 'results-config' }
             }
@@ -303,7 +306,7 @@ describe('ContentSearchService', () => {
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[2].args).toEqual([
+        expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           jasmine.anything(),
@@ -328,13 +331,13 @@ describe('ContentSearchService', () => {
       const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
       eventService.getEventObservable = jasmine.createSpy('getEventObservable')
         .withArgs(ContentSearchEventKeys.actions.addSearchItem)
-        .and.returnValue(of({ id: '1'}));
+        .and.returnValue(of({ id: '1' }));
 
       const subject = TestBed.get(ContentSearchService) as ContentSearchService;
       let addedItem;
       subject.events.searchItemAdded$.subscribe(data => addedItem = data);
 
-      expect(addedItem).toEqual({ id: '1'});
+      expect(addedItem).toEqual({ id: '1' });
     });
 
     it('should expose an event stream that requests a new item be created', () => {

@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { takeWhile, map, withLatestFrom, tap, take } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -50,28 +50,18 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   bindComponentInputs = (component: ISearchFilterPanelComponent) => {
 
     combineLatest([this.contentSearchFacade.filterCategories$, this.contentSearchFacade.selectedFilterCategories$])
-    .pipe(
-      takeWhile(() => this.isAlive)
-    )
-    .subscribe(([filterCategories, selectedFilterCategories]) => {
-      component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
-      component.filters = filterCategories;
-    });
-
-    // this.contentSearchFacade.filterCategories$
-    //   .pipe(
-    //     withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
-    //     takeWhile(() => this.isAlive)
-    //   )
-    //   .subscribe(([filterCategories, selectedFilterCategories]) => {
-    //     component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
-    //     component.filters = filterCategories;
-    //   });
+      .pipe(
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(([filterCategories, selectedFilterCategories]) => {
+        component.selectedFilterIds = selectedFilterCategories.map(filter => filter.id);
+        component.filters = filterCategories;
+      });
   };
 
   bindComponentOutputs(component: ISearchFilterPanelComponent) {
     component.itemExpanded.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
-        this.contentSearchFacade.updateSelectedFilters([filterId]);
+      this.contentSearchFacade.updateSelectedFilters([filterId]);
     });
 
     component.itemCollapsed.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
