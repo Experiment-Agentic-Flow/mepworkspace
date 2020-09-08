@@ -29,6 +29,7 @@ export const environment = {
     summaryV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
+    termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
 
     scheduleItemsURI : "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
     contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contacts",
