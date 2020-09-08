@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { PickList, SystemOrder, Hardware } from '@hcworkspace/hcui/picklist/data-access';
+import { PickList, SystemOrder, Hardware, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
 
@@ -127,7 +127,7 @@ describe('ManagePartsComponent', () => {
 
   it('should emit on delete', () => {
     spyOn(subject.deleteSelectedPicklist, 'emit');
-    this.system = { id: 1 };
+    subject.system = <SystemViewModel>{ id: '1' };
     subject.selectedPicklist = <any>{
       systemOrder: [{ id: 1 }]
     };
