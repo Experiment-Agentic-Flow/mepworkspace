@@ -140,12 +140,12 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  startRun(drawingId: string, estimateId: string, options?: any) {
-    this.store.dispatch(new StartNewRun(drawingId, estimateId, options));
+  startRun(drawingId: string, estimateId: string, isHideSystems?: boolean, options?: any) {
+    this.store.dispatch(new StartNewRun(drawingId, estimateId, isHideSystems, options));
   }
 
-  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) {
-    this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense));
+  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean, isHideSystems: boolean){
+    this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense, isHideSystems));
   }
 
   updateNewRunQuantity(quantity: number, isUkLicense: boolean) {
