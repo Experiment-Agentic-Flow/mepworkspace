@@ -54,22 +54,4 @@ describe('FiltersService', () => {
         expect(loadedCategories.defaultFitting).toBe(setUserCategory);
       });
     });
-
-  using
-    .cases(
-      [
-        ['Bend', 'Connection piece'],
-        ['bend', 'connection'],
-        [{ id: 'bend', name: 'Bend' }, { id: 'connection', name: 'Connection piece' }]
-      ],
-      [undefined, undefined, undefined],
-      [[], [], undefined]
-    )
-    .it('translate categories', (translateResult, categoriesKey, translateCategoriesResult) => {
-      spyOn((service as any).translateService, 'selectTranslateObject').and.returnValue(of(translateResult));
-
-      service.translateCategories(categoriesKey).subscribe(translatedCategories => {
-        expect(translatedCategories).toEqual(translateCategoriesResult);
-      });
-    });
 });
