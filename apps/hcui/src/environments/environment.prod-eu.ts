@@ -41,6 +41,7 @@ export const environment = {
   scheduleItemsURI: 'https://euservices.trimbleplatform.com/estimates/scheduleitem',
   socketsURI: 'wss://euservices.trimbleplatform.com/sockets/ws',
   itemManagerURI: 'https://euservices.trimbleplatform.com/inventories/folder',
+  termsURI: "https://euservices.trimbleplatform.com/termsofservices",
 
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
