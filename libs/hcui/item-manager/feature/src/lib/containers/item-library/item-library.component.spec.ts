@@ -406,7 +406,7 @@ describe('ItemLibraryComponent', () => {
         visible: false
       }
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
-
+      component.isCustomModalVisible = jasmine.createSpy('isCustomModalVisible').and.returnValue(false);
       component.handleWindowClick(eventSub);
 
       expect(component.isWindowClick).toEqual(true);
@@ -421,6 +421,7 @@ describe('ItemLibraryComponent', () => {
       component.modal = <any>{
         visible: false
       }
+      component.isCustomModalVisible = jasmine.createSpy('isCustomModalVisible').and.returnValue(false);
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
       component.handleWindowClick(eventSub);
@@ -1330,8 +1331,19 @@ describe('ItemLibraryComponent', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.deleteItem();
-      const dialogButtons = document.querySelectorAll('.dx-overlay-wrapper .dx-button');
-      expect(dialogButtons.length).toBe(2);
+      const dialog = document.querySelector('.dx-overlay-wrapper');
+      expect(dialog).toBeTruthy();
+    });
+
+    it('should dismiss the confirmation modal when cancel button is clicked', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.deleteItem();
+      const cancelButton = document.querySelector('.modal-cancel-button');
+      //@ts-ignore
+      cancelButton.click();
+      const dialog = document.querySelector('.dx-overlay-wrapper');
+      expect(dialog).toBeFalsy();
     });
   });
 
