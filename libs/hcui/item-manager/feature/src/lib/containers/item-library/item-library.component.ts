@@ -389,13 +389,16 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     const itemType = this.getActiveElementType();
     this.isBenignClick = true;
     let elementName = this.getActiveElementName();
-    const result = this.showDeleteConfirmationDialog(itemType, elementName).show();
+    const result = this.showDeleteConfirmationDialog(itemType, elementName);
+    console.log(111111,itemType);
+    if (result) {
+      result.show().then((dialogResult: any) =>{
+        if (dialogResult) {
+          this.itemManagerFacade.deleteFolder();
+        }
+      });
+    }
 
-    result.then((dialogResult: any) =>{
-      if (dialogResult) {
-        this.itemManagerFacade.deleteFolder();
-      }
-    });
   }
 
   showDeleteConfirmationDialog(itemType: string , folderName: string) {
@@ -423,7 +426,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       });
     }
 
-    if ( itemType === 'list') {
+    if ( itemType === 'itemList') {
       return null; //Todo
 
     }
