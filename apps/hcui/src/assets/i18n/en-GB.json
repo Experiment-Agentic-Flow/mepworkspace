@@ -671,6 +671,7 @@
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+    "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
     "deleteFolderDialog": {

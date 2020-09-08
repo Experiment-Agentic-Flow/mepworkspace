@@ -16,6 +16,8 @@ export class MockContentProviderConfig extends ContentProviderConfig {
 
       filterComponent: {},
 
+      breadcrumbComponent: {},
+
       resultsComponent: {
         componentConfig: {
           columnDefinitions: this.getGridColumns()

@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
+import { Observable, of } from 'rxjs';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
-import { Observable } from 'rxjs';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -43,7 +43,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   listIdFromRoute: string = null;
   region: string;
   currentFolderInfo$: Observable<ItemManagerObject>;
-  isSelectedItemList: boolean;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -63,10 +62,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
           previous.name === current.name && previous.childFolders === current.childFolders &&
           previous.id === current.id
         }));
-
-    this.itemManagerFacade.isSelectedItemList$.pipe(
-        takeWhile(_ => this.alive)
-    ).subscribe(value => this.isSelectedItemList = value);
   }
 
   ngOnInit() {
@@ -323,7 +318,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.folders),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")
       };
 
     }
@@ -363,7 +360,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.folders),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")
       };
 
     }
