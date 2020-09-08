@@ -280,7 +280,7 @@ describe('Navigation service', () => {
       ]);
     });
 
-    it('should not include the Systems link when featureScheduleItems is false and checkHideSystems() returns true ', () => {
+    it('should not include the Systems link when featureScheduleItems$ is false and checkHideSystems() returns true ', () => {
       const setupTranslationsMenu = <any>{ takeoff: 'Takeoff', drawings: 'Drawings', scheduleItems: 'Schedule Items' };
       const subject = new NavigationService(
         <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
