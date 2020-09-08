@@ -3,7 +3,9 @@
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/apps/hcui",
     "types": [],
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "module": "ESNext",
+    "target": "ESNext"
   },
   "exclude": [
     "src/test.ts",
