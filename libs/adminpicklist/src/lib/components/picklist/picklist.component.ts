@@ -164,6 +164,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.revertNUD.instance.option('disabled', false);
   }
 
+   //Called from ngOnInit
   monitorNewSystems() {
     this.adminPicklistService.systemsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
       if (systemRecs) {
