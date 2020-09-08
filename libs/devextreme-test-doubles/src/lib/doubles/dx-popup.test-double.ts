@@ -1,4 +1,4 @@
-import { Component, Input, TemplateRef, ContentChildren, QueryList } from '@angular/core';
+import { Component, Input, TemplateRef, ContentChildren, QueryList, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'dx-popup',
@@ -22,6 +22,7 @@ export class DxPopupTestDoubleComponent {
   @Input() deferRendering;
   @Input() contentTemplate = 'content';
   @Input() elementAttr;
+  @Output() onInitialized = new EventEmitter();
 
   @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }

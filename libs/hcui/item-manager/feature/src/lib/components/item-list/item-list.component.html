@@ -1,0 +1,40 @@
+<div class="item-grid-holder" *transloco="let il; read:'itemList'" >
+  <dx-data-grid
+  *transloco="let t; read:'summary.grid'"
+  id="item-list"
+  [dataSource]="data"
+  [showBorders]="true"
+  (onCellPrepared)="onCellPrepared($event)"
+  >
+    <dxo-load-panel [enabled]="true"></dxo-load-panel>
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+
+    <div *ngFor="let column of visibleColumns">
+      <dxi-column *ngIf="column.template !== 'dropdownCell'" cellTemplate="{{column.template}}" 
+      dataField="{{column.name}}" caption="{{ il(column.name) }}"></dxi-column>
+      <dxi-column *ngIf="column.template === 'dropdownCell'" cellTemplate="{{column.template}}" 
+      dataField="{{column.name}}" caption="{{ il(column.name) }}">
+        <dxo-lookup [dataSource]="column.source" displayExpr="name" valueExpr="id"></dxo-lookup>
+      </dxi-column>
+    </div>
+
+    <div *dxTemplate="let cell of 'defaultCell'">
+      {{cell.text}}
+    </div>
+
+    <div *dxTemplate="let cell of 'precisionTwoCell'">
+      {{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+    </div>
+
+    <div *dxTemplate="let cell of 'precisionThreeCell'">
+      {{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
+    </div>
+
+    <div *dxTemplate="let cell of 'dropdownCell'" class="dropdown-cell">
+      {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
+    </div>
+
+    
+  </dx-data-grid>
+</div>

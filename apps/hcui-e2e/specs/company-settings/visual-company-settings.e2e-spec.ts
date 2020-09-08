@@ -7,7 +7,7 @@ import * as CompanySettingsResources from '../../common/resources/company-settin
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
 
-describe('Visual Elements: Company Settings', () => {
+xdescribe('Visual Elements: Company Settings', () => {
   const _companySettingsHelper = new CompanySettingsHelper();
   const _navigationHelper = new NavigationHelper();
 

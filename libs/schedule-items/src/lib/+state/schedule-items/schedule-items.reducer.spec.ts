@@ -1,8 +1,7 @@
 import { ScheduleItemsState, scheduleItemsReducer, OptimisticUpdateStatus } from "./schedule-items.reducer";
 import * as ScheduleItemActions from './schedule-items.actions';
 import { QuantityType } from "../../models/schedule-item.model";
-import { Discriminator } from "../../models/discriminator.model";
-import { optimisticUpdate } from "@nrwl/nx";
+import { Discriminator } from "@hcworkspace/data-models/estimate-models";
 
 describe('Schedule Items Reducer', () => {
 
@@ -20,6 +19,16 @@ describe('Schedule Items Reducer', () => {
 
         expect(newState.unassignedScheduleItems).not.toBe(payload);
         expect(newState.unassignedScheduleItems).toEqual([{ id: "abc-123", context: 2, name: "Equipment", used: false, tid: null, imageBase64: null, estimateId: "abc-123", parts: [], systemOrder: [], createdDate: "date123", modifiedDate: null, jobItem: true, discriminator: Discriminator.UK }]);
+      });
+    })
+
+    describe('resetUnassignedScheduleItems', () => {
+      it('should reset the unassigned schedule items in the payload', () => {
+        const initialState: ScheduleItemsState = <any>{};
+        const action = ScheduleItemActions.resetUnassignedScheduleItems();
+        const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
+
+        expect(newState.unassignedScheduleItems).toEqual([]);
       });
     })
 

@@ -1,0 +1,21 @@
+{
+    "$schema": "./../../node_modules/ng-packagr/package.schema.json",
+    "name": "@mep/web-browser-bridge",
+    "description": "Package for communicating between Angular and .NET",
+    "version": "0.0.1",
+    "ngPackage": {
+      "lib": {
+          "entryFile": "./src/index.ts"
+      },
+      "dest": "./../../dist/libs/web-browser-bridge"
+  },
+
+    "peerDependencies": {
+      "@angular/common": "^8.2.3",
+      "@angular/core": "^8.2.3"
+    },
+    "scripts": {
+        "packagr": "ng-packagr -p package.json"
+        
+    }
+  }

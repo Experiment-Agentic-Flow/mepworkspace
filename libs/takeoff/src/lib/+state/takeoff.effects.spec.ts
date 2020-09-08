@@ -46,7 +46,7 @@ describe('TakeoffEffects', () => {
   const initialState = {
     takeoff: {
       list: [
-        <any>{ itemId: 'item1', groupOrder: 2,  primaryPayload: null, secondaryPayload: null }
+        <any>{ itemId: 'item1', groupOrder: 2,  primaryPayload: null, secondaryPayload: null, customSize: null }
       ],
       auditTrail: [ <any>{ id: 'item1'} ],
       uniqueLuckinsTakeoffItems: [
@@ -95,6 +95,22 @@ describe('TakeoffEffects', () => {
         hot('-a-|', { a: new TakeoffRecordsLoaded(takeoffViewMock)})
       );
     });
+
+    it('should emit TakeoffLoadError when an error occurs', () => {
+      actions$ = hot('-a-|', { a: new LoadTakeoff('abc') });
+
+      const takeoffService = TestBed.get(TakeoffService);
+      spyOn(takeoffService, 'getAllTakeoffRecordsByDrawingId').and.returnValue(cold('#', {}, 'error!'));
+
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.loadTakeoff$).toBeObservable(
+        hot('-a-|', {
+          a: new TakeoffLoadError('error!')
+        })
+      );
+    });
+
   });
 
   describe('runStarted$', () => {
@@ -106,6 +122,20 @@ describe('TakeoffEffects', () => {
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
       );
     });
+
+    it('should emit TakeoffLoadError when an error occurs', () => {
+      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
+      mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.runStarted$).toBeObservable(
+        hot('-a-|', {
+          a: new TakeoffLoadError('error!')
+        })
+      );
+    });
+
+
   });
 
   xdescribe('runUpdated$', () => {
@@ -128,6 +158,19 @@ describe('TakeoffEffects', () => {
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand)})
       );
     });
+
+    it('should emit TakeoffLoadError when an error occurs', () => {
+      actions$ = hot('-a-|', { a: new NewRunEnded(null, true, null) });
+      mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.runEnded$).toBeObservable(
+        hot('-a-|', {
+          a: new TakeoffLoadError('error!')
+        })
+      );
+    });
+
   });
 
   describe('runCancelled$', () => {
@@ -139,6 +182,19 @@ describe('TakeoffEffects', () => {
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand)})
       );
     });
+
+    it('should emit TakeoffLoadError when an error occurs', () => {
+      actions$ = hot('-a-|', { a: new NewRunCancelled() });
+      mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
+      effects = TestBed.get(TakeoffEffects);
+
+      expect(effects.runCancelled$).toBeObservable(
+        hot('-a-|', {
+          a: new TakeoffLoadError('error!')
+        })
+      );
+    });
+
   });
 
   describe('saveTakeoff$', () => {

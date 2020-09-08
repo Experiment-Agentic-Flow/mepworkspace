@@ -1,0 +1,13 @@
+export class DotNetRequestMessageServiceMock {
+  public sendRequest(message: string) {
+    return 'test';
+  }
+}
+
+export class ReceiveMessageHandlerMock {
+  public registerController(controller: any) {}
+}
+
+export class SystemManagerRequestControllerMock {
+  public getSystemProperties() {}
+}

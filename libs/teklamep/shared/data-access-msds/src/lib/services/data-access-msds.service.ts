@@ -117,7 +117,7 @@ export class DataAccessMsdsService {
     });
 
     list.forEach(diam => {
-      diameterSet.addValue(diam);
+      diameterSet.addUnique(diam, (item1, item2) => item1.value === item2.value);
     });
 
     diameterSet.forEach(diameter => {

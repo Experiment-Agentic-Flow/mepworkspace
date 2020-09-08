@@ -10,3 +10,4 @@ export * from './lib/models/grid-column.model';
 export * from './lib/services/content-data.service';
 export * from './lib/application-services/state.service';
 export * from './lib/models/data-filter.model';
+export * from './lib/containers/search-item/search-item.component';

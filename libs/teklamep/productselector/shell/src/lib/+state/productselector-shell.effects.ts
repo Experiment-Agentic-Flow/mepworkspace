@@ -136,7 +136,7 @@ export class ProductSelectorEffects {
    */
   setDisablePropertyOnManufacturersSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.changeCategory),
+      ofType(actions.changeCategory, actions.filterManufacturersDisabledStatus),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService.setDisableManufacturers(store.manufacturers, store.selectedCategory).pipe(
@@ -158,7 +158,7 @@ export class ProductSelectorEffects {
    */
   setDisablePropertyOnDiametersSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.changeCategory, actions.changeManufacturers),
+      ofType(actions.changeCategory, actions.changeManufacturers, actions.filterDiametersDisabledStatus),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.filtersService
@@ -297,10 +297,27 @@ export class ProductSelectorEffects {
       ofType(actions.loadManufacturersSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
+        if (store.selectedCategory) {
+          return actions.filterManufacturersDisabledStatus();
+        }
         return actions.showHideManufacturersLoadingScreen({
           showManufacturersLoadingScreen: false
         });
       })
+    )
+  );
+
+  /**
+   * Hide loading screen on manufacturers after filtering them
+   */
+  manufacturersHideLoadingScreenAfterFilter$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.filterManufacturersDisabledStatus),
+      map(() =>
+        actions.showHideManufacturersLoadingScreen({
+          showManufacturersLoadingScreen: false
+        })
+      )
     )
   );
 
@@ -327,10 +344,21 @@ export class ProductSelectorEffects {
       ofType(actions.loadDiametersSuccess),
       withLatestFrom(this.store$.select(store => store.Filters)),
       map(([action, store]) => {
-        return actions.showHideDiametersLoadingScreen({
-          showDiametersLoadingScreen: false
-        });
+        if (store.selectedCategory || (store.selectedManufacturers && store.selectedManufacturers.length !== 0)) {
+          return actions.filterDiametersDisabledStatus();
+        }
+        return actions.showHideDiametersLoadingScreen({ showDiametersLoadingScreen: false });
       })
+    )
+  );
+
+  /**
+   * Hide loading screen on diamters after filtering them
+   */
+  diametersHideLoadingScreenAfterFilter$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.filterDiametersDisabledStatus),
+      map(() => actions.showHideDiametersLoadingScreen({ showDiametersLoadingScreen: false }))
     )
   );
 

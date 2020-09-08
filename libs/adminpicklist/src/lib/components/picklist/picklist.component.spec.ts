@@ -1,21 +1,27 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component } from '@angular/core';
-import { ItemService, PersistConfigService, } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/content-data';
-import { PickListViewModel, ContextSetting, SystemViewModel, SystemOrder, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import {
+  SystemViewModel,
+  ContextSetting,
+  SystemOrder,
+  PickList
+} from '@hcworkspace/hcui/picklist/data-access';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
   @Input() system;
   @Input() allpicklists;
-
 }
 @Component({ selector: 'mep-picklist-part', template: '' })
 class MepMangePicklistPartDoubleComponent {
@@ -27,29 +33,26 @@ class MepMangePicklistPartDoubleComponent {
 @Component({ selector: 'mep-colorselector', template: '' })
 class MepColorSelectortDoubleComponent {
   @Input() systemColor;
-
 }
 
 describe('PicklistComponent', () => {
   let component: PicklistComponent;
   let fixture: ComponentFixture<PicklistComponent>;
   let storeStub: Store<any>;
-  let itemStub: ItemService;
+  let adminPicklistServiceStub: AdminPicklistService;
   let contentDataStateServiceStub: StateService;
 
   beforeEach(async(() => {
-    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-    itemStub = <any> {
-      saveSeedSystems() {},
-      publishPicklists() {},
-      saveSeedPicklists() {},
-      discardDirtyPicklists() {},
-      getFittingDetail() {},
-      partCheckUnique() {},
-      picklistNameCheckUnique() {},
-      picklistSentToUpdate() {},
-      systemsSentToUpdate() {},
-      get onSystemsToUpdate() {return of() ;},
+    storeStub = <any>{
+      select() {
+        return of();
+      },
+      dispatch() {},
+      pipe() {}
+    };
+    adminPicklistServiceStub = <AdminPicklistService>{
+      systemsToUpdate$: of([]),
+      systemsReordered$: of(false)
     };
 
     contentDataStateServiceStub = <any>{
@@ -57,26 +60,24 @@ describe('PicklistComponent', () => {
       isCHLicense$: of()
     };
 
-
     TestBed.configureTestingModule({
-      imports: [
-        DevextremeTestDoublesModule,
-        HttpClientTestingModule
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
+      declarations: [
+        PicklistComponent,
+        MepMangePicklistUpdateDoubleComponent,
+        MepMangePicklistPartDoubleComponent,
+        MepColorSelectortDoubleComponent
       ],
-      declarations: [PicklistComponent, MepMangePicklistUpdateDoubleComponent,
-        MepMangePicklistPartDoubleComponent, MepColorSelectortDoubleComponent],
-        providers: [
-          { provide: Store, useFactory: () => storeStub },
-          { provide: PersistConfigService, useValue: {}},
-          { provide: ItemService, useFactory: () => itemStub },
-          { provide: StateService, useValue: contentDataStateServiceStub }
-        ]
-    })
-      .compileComponents();
+      providers: [
+        { provide: Store, useFactory: () => storeStub },
+        { provide: PersistConfigService, useValue: {} },
+        { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub },
+        { provide: StateService, useValue: contentDataStateServiceStub }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
-
     fixture = TestBed.createComponent(PicklistComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -103,14 +104,16 @@ describe('PicklistComponent', () => {
     spyOn(component.discardDirtyPicklists, 'emit');
 
     component.selectedDiscriminator = {
-      name: "US: Mechanical",
+      name: 'US: Mechanical',
       region: Discriminator.US,
       industry: DiscriminatorIndustry.Mechanical
     };
     component.onDiscarWIP();
     fixture.detectChanges();
 
-    expect(component.discardDirtyPicklists.emit).toHaveBeenCalledWith(<any>{ discriminator: component.selectedDiscriminator });
+    expect(component.discardDirtyPicklists.emit).toHaveBeenCalledWith(<any>{
+      discriminator: component.selectedDiscriminator
+    });
   });
 
   it('should emit name unique', () => {
@@ -131,7 +134,8 @@ describe('PicklistComponent', () => {
     spyOn(component.deleteSystemSelected, 'emit');
 
     class FakeSystemDef implements SystemViewModel {
-      id: string; context: ContextSetting;
+      id: string;
+      context: ContextSetting;
       estimateId: string;
       name: string;
       color: string;
@@ -146,17 +150,17 @@ describe('PicklistComponent', () => {
     }
 
     const fakeSystemModel = new FakeSystemDef();
-      fakeSystemModel.id = '123',
-      fakeSystemModel.estimateId = '123',
-      fakeSystemModel.name = '123',
-      fakeSystemModel.color = '#ffffff',
-      fakeSystemModel.measurementSystem = MeasurementSystem.MetricScale;
-      fakeSystemModel.createdDate = null,
-      fakeSystemModel.modifiedDate = null,
-      fakeSystemModel.delete = true,
-      fakeSystemModel.jobItem = true,
-      fakeSystemModel.originalSeedSystemId = '123',
-      fakeSystemModel.discriminator = Discriminator.US
+    (fakeSystemModel.id = '123'),
+      (fakeSystemModel.estimateId = '123'),
+      (fakeSystemModel.name = '123'),
+      (fakeSystemModel.color = '#ffffff'),
+      (fakeSystemModel.measurementSystem = MeasurementSystem.MetricScale);
+    (fakeSystemModel.createdDate = null),
+      (fakeSystemModel.modifiedDate = null),
+      (fakeSystemModel.delete = true),
+      (fakeSystemModel.jobItem = true),
+      (fakeSystemModel.originalSeedSystemId = '123'),
+      (fakeSystemModel.discriminator = Discriminator.US);
 
     const fakeSystemModelList = new Array<SystemViewModel>();
     fakeSystemModelList.push(fakeSystemModel);
@@ -173,10 +177,7 @@ describe('PicklistComponent', () => {
     expect(component.selectedPicklistEmit.emit).toHaveBeenCalled();
   });
 
-
   it('should emit on publish nud', () => {
-
-
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
 
     class FakeSystemOrderDef implements SystemOrder {
@@ -203,11 +204,11 @@ describe('PicklistComponent', () => {
       jobItem: false,
       discriminator: Discriminator.US,
       industry: DiscriminatorIndustry.Mechanical
-    }
-    component.allpicklists = new Array<PickListViewModel>();
+    };
+    component.allpicklists = new Array<PickList>();
     component.allpicklists.push(foo);
     component.selectedDiscriminator = {
-      name: "US: Mechanical",
+      name: 'US: Mechanical',
       region: Discriminator.US,
       industry: DiscriminatorIndustry.Mechanical
     };
@@ -216,11 +217,20 @@ describe('PicklistComponent', () => {
     component.onPublishNUD();
 
     fixture.detectChanges();
-    expect(component.publishPicklists.emit).toHaveBeenCalledWith(<any>{ discriminator: component.selectedDiscriminator });
-  })
+    expect(component.publishPicklists.emit).toHaveBeenCalledWith(<any>{
+      discriminator: component.selectedDiscriminator
+    });
+  });
 
   it('should emit on form submit', () => {
-    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.newSystemForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
     spyOn(component.saveSystems, 'emit');
     component.onFormSubmit(null);
     fixture.detectChanges();
@@ -228,14 +238,13 @@ describe('PicklistComponent', () => {
   });
 
   it('should emit on form submit', () => {
-
     const test = {
       itemData: 'data',
       itemElement: {
         style: {
           border: '',
           borderColor: '',
-          marginBottom: '',
+          marginBottom: ''
         },
         parentElement: {
           style: {
@@ -244,7 +253,7 @@ describe('PicklistComponent', () => {
           }
         }
       }
-    }
+    };
 
     const result = component.onItemRendered(test);
     fixture.detectChanges();
@@ -253,7 +262,14 @@ describe('PicklistComponent', () => {
 
   it('cancel sets visible false', () => {
     component.isPopupVisible = true;
-    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.newSystemForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
     component.onCancel({});
     fixture.detectChanges();
     expect(component.isPopupVisible).toBe(false);
@@ -267,30 +283,28 @@ describe('PicklistComponent', () => {
 
   it('should set color', () => {
     component.currentColor = null;
-    component.onColorChange( {name: 'red'});
+    component.onColorChange({ name: 'red' });
     expect(component.currentColor).toBeTruthy();
   });
 
   it('publish should show error', () => {
     const toast = TestBed.get(ToastService);
-    const spy = spyOn(toast, 'error').and.callFake( () => {});
+    const spy = spyOn(toast, 'error').and.callFake(() => {});
     component.allpicklists = [];
     component.onPublishNUD();
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('it should emit on add bd item', () => {
     const spy = spyOn(component.addNewBDItem, 'emit');
-    component.onAddNewBDItem( {});
+    component.onAddNewBDItem({});
     expect(spy).toHaveBeenCalled();
   });
 
   it('should emit on save system', () => {
     const spy = spyOn(component.saveSystemWithPicklist, 'emit');
-    component.onSaveSystemWithPicklist( {});
+    component.onSaveSystemWithPicklist({});
     expect(spy).toHaveBeenCalled();
-
   });
 
   it('should set the discriminator to US based on the feature flag for a new system created', () => {
@@ -298,7 +312,14 @@ describe('PicklistComponent', () => {
     stateService.isUkLicense$ = of(false);
     stateService.isCHLicense$ = of(false);
 
-    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.newSystemForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
 
     component.onFormSubmit(null);
 
@@ -310,7 +331,14 @@ describe('PicklistComponent', () => {
     stateService.isUkLicense$ = of(true);
     stateService.isCHLicense$ = of(false);
 
-    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.newSystemForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
 
     component.onFormSubmit(null);
 
@@ -322,7 +350,14 @@ describe('PicklistComponent', () => {
     stateService.isUkLicense$ = of(false);
     stateService.isCHLicense$ = of(true);
 
-    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.newSystemForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
 
     component.onFormSubmit(null);
 

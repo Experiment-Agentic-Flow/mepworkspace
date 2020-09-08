@@ -1,6 +1,6 @@
-import { by, element } from 'protractor/built';
-import { EventHandler } from '../../../common/handlers/event-handler';
+import { browser, by, element } from 'protractor/built';
 import { protractor } from 'protractor/built/ptor';
+import { EventHandler } from '../../../common/handlers/event-handler';
 
 export class TicksheetPage {
   constructor() {
@@ -8,9 +8,9 @@ export class TicksheetPage {
   }
 
   EventHandler: EventHandler;
-  
+
   CreateNewItemButtonOnPopup = element(by.id('buttonJobItemSave'));
-  CopperTakeoffList = element(by.css('[title="Copper, DWV, Type L, 50/50 Solder-Sanitary Vent"]'));  
+  CopperTakeoffList = element(by.css('[title="Copper, DWV, Type L, 50/50 Solder-Sanitary Vent"]'));
   CreateNewItemButton = element(by.id('btnCreateItem'));
   DoneButton = element(by.id('btnCancelNewTakeoff'));
   ItemNameTextbox = element(by.css('[name="itemName"]'));
@@ -20,8 +20,12 @@ export class TicksheetPage {
   SearchAndCreateItemLink = element(by.id('createNewItemDivNewTakeoff'));
   Size = element.all(by.css('[class="ng-option-label"]'));
   StartTakeoffButton = element(by.id('btnAddNewTakeoff'));
-  Quantity = element(by.css('[class="grid-takeoff grid-takeoff-quantity dx-show-invalid-badge dx-numberbox dx-texteditor dx-editor-outlined dx-widget"]'));
-  
+  Quantity = element(
+    by.css(
+      '[class="grid-takeoff grid-takeoff-quantity dx-show-invalid-badge dx-numberbox dx-texteditor dx-editor-outlined dx-widget"]'
+    )
+  );
+
   public async ClickCreateNewItemButton() {
     await this.EventHandler.Click(this.CreateNewItemButton);
   }
@@ -57,9 +61,11 @@ export class TicksheetPage {
   }
 
   public async SelectCopperTakeoffList() {
-    await this.EventHandler.Click(this.CopperTakeoffList);
+    await browser.sleep(5000);
+    await this.EventHandler.Click(this.CopperTakeoffList, null, 10000);
+    await browser.sleep(5000);
   }
-  
+
   public async EnterValueInPriceTextbox(value) {
     // TODO: need better way to do this
     await this.EventHandler.SendKeys(protractor.Key.TAB);
@@ -85,5 +91,4 @@ export class TicksheetPage {
     await this.ItemNameTextbox.sendKeys(protractor.Key.TAB);
     await this.EventHandler.SendKeys(protractor.Key.ARROW_DOWN);
   }
-  
 } // end TicksheetPage

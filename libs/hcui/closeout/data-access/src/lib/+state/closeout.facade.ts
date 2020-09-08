@@ -4,10 +4,10 @@ import { select, Store } from '@ngrx/store';
 
 import { CloseoutPartialState, LaborSection } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, 
-  LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, 
-  CreateFinalPricingPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, 
-  UpdateGeneralExpensePricingModel, 
+import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel,
+  LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel,
+  CreateFinalPricingPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel,
+  UpdateGeneralExpensePricingModel,
   StartLabor,
   UpdateSubContractorsPricingModel,
   LoadBreakdown,
@@ -21,10 +21,10 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   LoadTotalLabor,
   ResetFinalPricing} from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
-  SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, 
-  RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown, 
-  BreakdownPayloadModel, GlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
+  SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
+  RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown,
+  BreakdownPayloadModel, GlobalFactors } from  '../models';
 
 @Injectable({
   providedIn: 'root'
@@ -112,7 +112,7 @@ export class CloseoutFacade {
   loadEquipment() {
     this.store.dispatch(new LoadEquipment());
   }
-  
+
   equipmentLoadErrorDispatch(error: string){
     this.store.dispatch(new EquipmentLoadError(error));
   }
@@ -133,7 +133,7 @@ export class CloseoutFacade {
 
   //END GENERAL EXPENSE
 
- 
+
 
   //BEGIN SUBCONTRACTORS
   loadSub() {
@@ -152,7 +152,7 @@ export class CloseoutFacade {
     this.store.dispatch(new UpdateQuoteSubPayloadModel(subContractor));
   }
   //END SUBCONTRACTORS
- 
+
 
   //BEGIN FINAL PRICING
   loadFinalPricing() {

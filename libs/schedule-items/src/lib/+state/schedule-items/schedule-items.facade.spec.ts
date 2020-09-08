@@ -5,9 +5,9 @@ import { TestBed } from '@angular/core/testing';
 import { OptimisticUpdateStatus } from './schedule-items.reducer';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { scheduleItemsQuery } from './schedule-items.selectors';
 
 describe('ScheduleItemsFacade', () => {
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -15,6 +15,16 @@ describe('ScheduleItemsFacade', () => {
         provideMockStore()
       ]
     });
+  });
+
+  it('should issue selected items when set', () => {
+    const subject = TestBed.get(ScheduleItemsFacade);
+    const emits = [];
+    subject.SelectedScheduleItems$.subscribe(s => emits.push(s));
+
+    subject.setSelectedScheduleItems([]);
+
+    expect(emits[0]).toEqual([]);
   });
 
   it('loadAll() should dispatch an action for both load schedule items and schedule item types', () => {
@@ -37,6 +47,18 @@ describe('ScheduleItemsFacade', () => {
       subject.loadUnassignedScheduleItems();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(ScheduleItemActions.loadUnassignedScheduleItems());
+    });
+  });
+
+  describe('resetUnassignedScheduleItems', () => {
+    it('should dispatch an action to load unassigned schedule items', () => {
+      const mockStore = TestBed.get(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.get(ScheduleItemsFacade);
+
+      subject.resetUnassignedScheduleItems();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ScheduleItemActions.resetUnassignedScheduleItems());
     });
   });
 

@@ -45,14 +45,52 @@ describe('Set extensions', () => {
     }
   ]);
 
+  const addUniqueSet: Set<TestObject> = new Set<TestObject>([
+    {
+      testProperty1: 'test1',
+      testProperty2: 2
+    },
+    {
+      testProperty1: 'test2',
+      testProperty2: 2
+    },
+    {
+      testProperty1: 'test3',
+      testProperty2: 2
+    },
+    {
+      testProperty1: 'test4',
+      testProperty2: 2
+    }
+  ]);
+
   using
     .cases([{ value: '15' }, 0, false], [{ value: 'DN500', sortingValue: '500' }, 1, true])
     .it('addValueTest', (toAddValue, expectedAddCalledTimes, expectedHasValue) => {
       spyOn(Set.prototype, 'add').and.callThrough();
 
-      addvalueSet.addValue(toAddValue);
+      addvalueSet.addUnique<Value>(toAddValue, (item1, item2) => item1.value === item2.value);
 
       expect(Set.prototype.add).toHaveBeenCalledTimes(expectedAddCalledTimes);
       expect(addvalueSet.has(toAddValue)).toBe(expectedHasValue);
     });
+
+  using
+    .cases(
+      [{ testProperty1: 'test1', testProperty2: 2 }, 0, false],
+      [{ testProperty1: 'test1', testProperty2: 3 }, 1, true],
+      [{ testProperty1: 'test5', testProperty2: 2 }, 1, true]
+    )
+    .it('addValueTest', (toAddValue, expectedAddCalledTimes, expectedHasValue) => {
+      spyOn(Set.prototype, 'add').and.callThrough();
+
+      addUniqueSet.addUnique(toAddValue);
+
+      expect(Set.prototype.add).toHaveBeenCalledTimes(expectedAddCalledTimes);
+      expect(addUniqueSet.has(toAddValue)).toBe(expectedHasValue);
+    });
 });
+class TestObject {
+  testProperty1: string;
+  testProperty2: number;
+}

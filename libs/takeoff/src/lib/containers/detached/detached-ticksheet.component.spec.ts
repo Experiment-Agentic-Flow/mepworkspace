@@ -2,7 +2,7 @@ import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, PicklistsFacade } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { of, BehaviorSubject } from 'rxjs';
@@ -15,12 +15,22 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService, TakeoffFacade } from '@hcworkspace/takeoff';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION, TakeoffDataModel, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  TOOL_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  KEY_BINDING_ACTION,
+  TakeoffDataModel,
+  CANVAS_OBJECT_TYPE,
+  CanvasCommandRequest
+} from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
 import { InstructionsService } from '../../services/instructions.service';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
-class MepDrawingSelectTestDoubleComponent { }
+class MepDrawingSelectTestDoubleComponent {}
 
 @Component({ selector: 'mep-ticksheet-totals', template: '' })
 class MepTicksheetTotalsTestDoubleComponent {
@@ -30,7 +40,7 @@ class MepTicksheetTotalsTestDoubleComponent {
 }
 
 @Component({ template: '' })
-class FakeComponent { }
+class FakeComponent {}
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -39,16 +49,14 @@ class BusyStubDirective {
   @Input() mepBusyPosition;
 }
 
-class SanitizerStub {
-
-}
+class SanitizerStub {}
 
 class ToolsStub {
-  buildSimpleCommand() { };
-  buildAddTakeoffCommand() { };
-  buildDeleteTakeoffCommand() {};
+  buildSimpleCommand() {}
+  buildAddTakeoffCommand() {}
+  buildDeleteTakeoffCommand() {}
   getTools(licenseType, detached) {
-    let tools: Array<CanvasCommand> = [
+    const tools: Array<CanvasCommand> = [
       // View Tools
       {
         // Select Mode (default)
@@ -83,7 +91,8 @@ class ToolsStub {
         allowAnnotations: false,
         hotkey: KEY_BINDING_ACTION.pan,
         order: 2
-      }]
+      }
+    ];
     return tools;
   }
 }
@@ -95,41 +104,42 @@ describe('DetachedTicksheetComponent', () => {
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
 
-
   takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
     canvasMetrics$: of([]),
     auditTrail$: of([]),
-    loadAll(id: any) { },
-    deleteAllTakeoffByIds(id: any, ids: any) { },
-    saveTakeoff(id: any, model: TakeoffDataModel) { },
-    drawingSelected() { },
-    unloadTakeoff() { },
+    loadAll(id: any) {},
+    deleteAllTakeoffByIds(id: any, ids: any) {},
+    saveTakeoff(id: any, model: TakeoffDataModel) {},
+    drawingSelected() {},
+    unloadTakeoff() {},
     runCancelled() {},
     startRun() {},
     updateRun(options, metrics) {},
     endNewRun() {},
     deleteTakeoff() {},
     addCanvasCommand() {}
-  }
+  };
 
   drawingFacadeStub = <any>{
     loaded$: of([]),
-    loadAll() { },
+    loadAll() {},
     allDrawingScales$: of([]),
     selectedDrawing$: of(),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     isDigitalDrawing$: of({}),
-    loadAllScales() { },
-    editDrawingScale(drawingId: string, newScale: any, oldScale: any) { }
-  }
+    loadAllScales() {},
+    editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
+  };
 
   instructionsServiceStub = <any>{
-    showTakeoffInstructions$() { },
-    showScaleInstructions$(show: boolean) { return of({}) }
-  }
+    showTakeoffInstructions$() {},
+    showScaleInstructions$(show: boolean) {
+      return of({});
+    }
+  };
 
   picklistsStub = <any>{
     isCreatingJobItem$: of(),
@@ -142,16 +152,14 @@ describe('DetachedTicksheetComponent', () => {
   };
 
   beforeEach(async(() => {
-    const routes: Routes = [
-      { path: 'summary', component: FakeComponent }
-    ];
+    const routes: Routes = [{ path: 'summary', component: FakeComponent }];
 
     const estimatesFacadeStub = <any>{
       selectedEstimateId$: of(),
       selectedEstimates$: of(['123']),
       selectedPhysicalDrawing$: of(),
       currency$: of(null)
-    }
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -160,13 +168,16 @@ describe('DetachedTicksheetComponent', () => {
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],
-      declarations: [DetachedTicksheetComponent,
+      declarations: [
+        DetachedTicksheetComponent,
         MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent,
         MockComponent(TakeoffTicksheetComponent),
-        FakeComponent, BusyStubDirective],
+        FakeComponent,
+        BusyStubDirective
+      ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
@@ -178,12 +189,10 @@ describe('DetachedTicksheetComponent', () => {
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: StateService, useValue: takeoffStateServiceStub }
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
-  beforeEach(() => {
-  });
+  beforeEach(() => {});
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
@@ -192,7 +201,6 @@ describe('DetachedTicksheetComponent', () => {
   });
 
   it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
-
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const subject = fixture.componentInstance;
 
@@ -205,10 +213,9 @@ describe('DetachedTicksheetComponent', () => {
   });
 
   describe('Load takeoff', () => {
-
     it('should reload take off for the selected digital drawing', fakeAsync(() => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      takeoffFacade.runCancelled = ()=>{}
+      takeoffFacade.runCancelled = () => {};
       const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
       const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
 
@@ -224,15 +231,15 @@ describe('DetachedTicksheetComponent', () => {
 
       subject.ngOnInit();
 
-      (drawingFacade.selectedDrawing$ as BehaviorSubject<any>).next({id: 'digital-drawing'});
+      (drawingFacade.selectedDrawing$ as BehaviorSubject<any>).next({ id: 'digital-drawing' });
       tick(100);
-      expect(unloadSpy).toHaveBeenCalled()
+      expect(unloadSpy).toHaveBeenCalled();
       expect(loadAllSpy).toHaveBeenCalledWith('digital-drawing');
     }));
 
     it('should reload take off for the selected physical drawing', fakeAsync(() => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      takeoffFacade.runCancelled = ()=>{}
+      takeoffFacade.runCancelled = () => {};
       const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
       const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
 
@@ -248,7 +255,7 @@ describe('DetachedTicksheetComponent', () => {
 
       subject.ngOnInit();
 
-      (estimatesFacade.selectedPhysicalDrawing$ as BehaviorSubject<any>).next({id: 'physical-drawing'});
+      (estimatesFacade.selectedPhysicalDrawing$ as BehaviorSubject<any>).next({ id: 'physical-drawing' });
       tick(100);
 
       expect(unloadSpy).toHaveBeenCalled();
@@ -257,12 +264,12 @@ describe('DetachedTicksheetComponent', () => {
 
     it('should reload take off for the estimate when "No Drawing" is selected', fakeAsync(() => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      takeoffFacade.runCancelled = ()=>{}
+      takeoffFacade.runCancelled = () => {};
       const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
       const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
 
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-      estimatesFacade.selectedPhysicalDrawing$ = of(null)
+      estimatesFacade.selectedPhysicalDrawing$ = of(null);
       estimatesFacade.selectedEstimateId$ = of('estimate-id');
 
       const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
@@ -280,7 +287,6 @@ describe('DetachedTicksheetComponent', () => {
   });
 
   it('should display the USD currency symbol when the currency has been defined as US Dollars', () => {
-
     const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     estimatesFacade.currency$ = of(Currency.USD);
 
@@ -288,7 +294,8 @@ describe('DetachedTicksheetComponent', () => {
     fixture.detectChanges();
 
     const takeoffTicksheetStub: TakeoffTicksheetComponent = fixture.debugElement
-    .query(By.directive(TakeoffTicksheetComponent)).injector.get(TakeoffTicksheetComponent);
+      .query(By.directive(TakeoffTicksheetComponent))
+      .injector.get(TakeoffTicksheetComponent);
 
     const emits = [];
     takeoffTicksheetStub.currencySymbol$.subscribe(symbol => emits.push(symbol));
@@ -297,14 +304,14 @@ describe('DetachedTicksheetComponent', () => {
   });
 
   it('should display the GBP currency symbol when the currency has been defined as GBP', () => {
-
     const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
     estimatesFacade.currency$ = of(Currency.GBP);
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     fixture.detectChanges();
 
     const takeoffTicksheetStub: TakeoffTicksheetComponent = fixture.debugElement
-    .query(By.directive(TakeoffTicksheetComponent)).injector.get(TakeoffTicksheetComponent);
+      .query(By.directive(TakeoffTicksheetComponent))
+      .injector.get(TakeoffTicksheetComponent);
 
     const emits = [];
     takeoffTicksheetStub.currencySymbol$.subscribe(symbol => emits.push(symbol));
@@ -316,11 +323,10 @@ describe('DetachedTicksheetComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const component = fixture.componentInstance;
-    const objects =
-      [
-        { rawShape: JSON.stringify({ type: CANVAS_OBJECT_TYPE.circle, id: 'abc' }) },
-        { rawShape: JSON.stringify({ type: CANVAS_OBJECT_TYPE.line, id: 'def' }) }
-      ]
+    const objects = [
+      { rawShape: JSON.stringify({ type: CANVAS_OBJECT_TYPE.circle, id: 'abc' }) },
+      { rawShape: JSON.stringify({ type: CANVAS_OBJECT_TYPE.line, id: 'def' }) }
+    ];
 
     // Act
     const result = component.extractRawShape(objects);
@@ -328,18 +334,17 @@ describe('DetachedTicksheetComponent', () => {
 
     // Assert
     expect(result.length).toEqual(2);
-    expect(result.find(obj=>obj.id === 'abc')).toBeTruthy();
-    expect(result.find(obj=>obj.type === CANVAS_OBJECT_TYPE.line)).toBeTruthy();
-  })
+    expect(result.find(obj => obj.id === 'abc')).toBeTruthy();
+    expect(result.find(obj => obj.type === CANVAS_OBJECT_TYPE.line)).toBeTruthy();
+  });
 
   describe('processCommandRequest()', () => {
-
     it('should call startRun()', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.startRun, commandArgs: null, message: '' }
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.startRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'startRun');
 
       // Act
@@ -348,14 +353,14 @@ describe('DetachedTicksheetComponent', () => {
 
       // Assert
       expect(facadeSpy).toHaveBeenCalled();
-    })
+    });
 
     it('should call updateRun()', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.updateRun, commandArgs: null, message: '' }
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.updateRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'updateRun');
 
       // Act
@@ -364,7 +369,7 @@ describe('DetachedTicksheetComponent', () => {
 
       // Assert
       expect(facadeSpy).toHaveBeenCalled();
-    })
+    });
 
     it('should call endNewRun()', () => {
       // Arrange
@@ -372,7 +377,7 @@ describe('DetachedTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.activeDrawing = { id: 1 };
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.endRun, commandArgs: null, message: '' }
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.endRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'endNewRun');
 
       // Act
@@ -381,14 +386,14 @@ describe('DetachedTicksheetComponent', () => {
 
       // Assert
       expect(facadeSpy).toHaveBeenCalled();
-    })
+    });
 
     it('should call runCancelled()', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.cancelRun, commandArgs: null, message: '' }
+      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.cancelRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'runCancelled');
 
       // Act
@@ -397,14 +402,18 @@ describe('DetachedTicksheetComponent', () => {
 
       // Assert
       expect(facadeSpy).toHaveBeenCalled();
-    })
+    });
 
     it('should call addCanvasCommand()', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.deleteByTakeoffId, commandArgs: null, message: '' }
+      const cmdRequestStub: CanvasCommandRequest = {
+        command: COMMAND.deleteByTakeoffId,
+        commandArgs: null,
+        message: ''
+      };
       const facadeSpy = spyOn(takeoffFacade, 'addCanvasCommand');
 
       // Act
@@ -413,9 +422,8 @@ describe('DetachedTicksheetComponent', () => {
 
       // Assert
       expect(facadeSpy).toHaveBeenCalled();
-    })
-
-  })
+    });
+  });
 
   it('navigateSummary() should route to /summary ', () => {
     // Arrange
@@ -430,13 +438,13 @@ describe('DetachedTicksheetComponent', () => {
 
     // Assert
     expect(routerSpy).toHaveBeenCalledWith(['summary']);
-  })
+  });
 
   it('onTicksheetCanvasEvent() should call processCommandRequest()', () => {
     // Arrange
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const component = fixture.componentInstance;
-    const cmdRequestStub: CanvasCommandRequest = { command: '', commandArgs: null, message: '' }
+    const cmdRequestStub: CanvasCommandRequest = { command: '', commandArgs: null, message: '' };
     const processSpy = spyOn(component, 'processCommandRequest');
 
     // Act
@@ -445,6 +453,5 @@ describe('DetachedTicksheetComponent', () => {
 
     // Assert
     expect(processSpy).toHaveBeenCalled();
-  })
-
+  });
 });

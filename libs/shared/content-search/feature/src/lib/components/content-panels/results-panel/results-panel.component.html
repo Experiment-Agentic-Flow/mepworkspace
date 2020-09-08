@@ -1,5 +1,12 @@
 <div id="results-panel-view">
-  <div id="searchSpinner" data-test="search-spinner" [mepBusy]="isSearching$ | async" mepBusySize="medium" mepBusyPosition="centre">
+  <div
+    id="searchSpinner"
+    class="panel-content"
+    data-test="search-spinner"
+    [mepBusy]="isSearching$ | async"
+    mepBusySize="medium"
+    mepBusyPosition="centre"
+  >
     <ng-template content-host></ng-template>
   </div>
 </div>

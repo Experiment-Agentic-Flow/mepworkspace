@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>webgl-viewer demo</title>
+        <meta charset="utf-8">
+        <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+        <link rel="stylesheet" type="text/css" href="../../../demo/styles.css">
+    </head>
+    <body>
+        <div class="controls">
+            <button type="button" onclick="viewer.activeTool = 'clipPlanes'">Add Clip plane</button>
+            <button type="button" onclick="viewer.tools.clipPlanes.intersectingClipPlanes = !viewer.tools.clipPlanes.intersectingClipPlanes">Toggle Intersection</button>
+            <button type="button" onclick="getLastPlane().invert()">Invert</button>
+            <button type="button" onclick="getLastPlane().makeVertical()">Make vertical</button>
+            <button type="button" onclick="getLastPlane().makeHorizontal()">Make horizontal</button>
+            <button type="button" onclick="viewer.tools.clipPlanes.clear()">Clear</button>
+        </div>
+        <script type="module">
+            import { WebglViewer } from "../../Viewer/dist/es/WebglViewer.js";
+            import { TrimbimPlugin } from "../dist/es/TrimbimPlugin.js";
+
+            window.viewer = new WebglViewer()
+                .addPlugin(new TrimbimPlugin());
+            document.body.appendChild(viewer);
+
+            viewer.load("../../../demo/Full_structural.trb");
+
+            window.getLastPlane = () => {
+                for (const p of viewer.tools.clipPlanes)
+                    return p;
+            };
+
+            viewer.addEventListener("clipplaneadded" /* ClipPlaneEventName.Added */, e => console.log("Added clip plane", e.detail));
+        </script>
+    </body>
+</html>

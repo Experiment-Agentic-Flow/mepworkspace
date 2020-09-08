@@ -1,4 +1,4 @@
-import { luckinsReducer, LuckinsState } from './luckins.reducer';
+import { luckinsReducer, LuckinsState, reducer, initialState } from './luckins.reducer';
 import * as LuckinsActions from './luckins.actions';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { PriceUpdateStatus } from '../models/price-update-status';
@@ -77,5 +77,12 @@ describe('Luckins Reducer', () => {
     const result: LuckinsState = luckinsReducer(previousState, action);
 
     expect(result.priceUpdateStatus).toEqual(PriceUpdateStatus.Undefined);
+  });
+
+  it('should return the previous state', () => {
+    const action = {} as any;
+    const result = reducer(undefined, action);
+
+    expect(result).toBe(initialState);
   });
 });

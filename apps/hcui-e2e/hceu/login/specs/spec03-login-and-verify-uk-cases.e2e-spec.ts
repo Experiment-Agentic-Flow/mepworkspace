@@ -3,8 +3,9 @@ import { UserSettingsPage } from '../../../src/libs/authenticate/pages/user-sett
 import { HoneycombIndexPage } from '../../../src/app/pages/honeycomb-index.page';
 import { navigateToEstimatesPage, navigateToCustomerPage, navigateToEULAPage, navigateToRegionPage } from "../../../src/libs/common/utils/navigation-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
-import { stringLocalisationData } from "../../../test-data/localisation/string-localisation-data";
 import { RegionPage } from '../../region-selection/pages/region.page';
+import { getCustomerSKU } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
+import { browser } from 'protractor';
 
 
 describe('Verify UK Login in EULA, Cusotmers, Region and Contract Management Link', () => {
@@ -34,31 +35,25 @@ describe('Verify UK Login in EULA, Cusotmers, Region and Contract Management Lin
     await navigateToRegionPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
-    //expect(await regionPage.getRegionDescriptionTextMessage()).toEqual(stringLocalisationData.en_GB.region.description);
   });
 
   it('Test004 Ensure TruEst Logo and browser title are not removed in Estimates page', async () => {
     await navigateToEstimatesPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(true);
-    expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("TruEst");
+    const sku = getCustomerSKU(browser.params.login.customerName);
+    if((await sku).includes("TRUEST"))
+    {
+        expect(secondaryNavigationPage.getBrowserTitle()).toEqual("TruEst");
+    }
+    else if((await sku).includes("TRIMMET"))
+    {
+        expect(secondaryNavigationPage.getBrowserTitle()).toEqual("Estimation");
+    }
   });
 
   it('Test005 Ensure Contract Management Link is available for UK user', async () => {
     await honeycombIndexPage.clickUserSettingsButton();
     expect(await userSettingsPage.isContractManagementDisplayed()).toBe(true);
   });
-
-  /* Commenting this case as Contract Management site is not completely up and running
-  it('Test006 Ensure Contract Management Link takes us to respective URL', async () => {
-    await userSettingsPage.clickContractManagementLink();
-    expect(await userSettingsPage.verifyContractManagementLink()).toBe(true);
-  });  
-
-  afterAll(async (done) => {
-    await browser.refresh();
-    await logout();
-    await login();
-    done();
-  }); */
 
 }); 

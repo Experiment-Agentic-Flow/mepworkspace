@@ -1,0 +1,10 @@
+@import '../colors.scss';
+
+.dropdown-item.active,
+.dropdown-item:active,
+.dropdown-item:focus,
+.dropdown-item:hover {
+  font-weight: 600;
+  background-color: $col_blue_pale_2;
+  cursor: pointer;
+}

@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
-import { CustomSizeViewModel, CustomSizeViewModelCopy } from '@hcworkspace/data-models/estimate-models';
+import { CustomSizeDataViewModel, CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
 
 @Component({
   selector: 'mep-new-size',
@@ -10,12 +10,12 @@ import { CustomSizeViewModel, CustomSizeViewModelCopy } from '@hcworkspace/data-
 })
 export class NewSizeComponent implements OnInit {
 
-  @Input() sizeData: CustomSizeViewModel;
+  @Input() sizeData: CustomMultiSizeDataViewModel;
   @Input() sizeLov: [];
   @Input() currencySymbol$: Observable<string>;
-  @Output() createCustomSize: EventEmitter<CustomSizeViewModelCopy> = new EventEmitter();
+  @Output() createCustomSize: EventEmitter<CustomSizeDataViewModel> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
-  sizeDataCopy: CustomSizeViewModelCopy;
+  sizeDataCopy: CustomSizeDataViewModel;
   @ViewChild(DxFormComponent, { static: true }) newSizeForm: DxFormComponent;
   @ViewChild("sizeTwoDDL", { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
   @ViewChild("sizeThreeDDL", { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
@@ -34,7 +34,7 @@ export class NewSizeComponent implements OnInit {
   }
 
   onFormSubmit() {
-    this.sizeDataCopy = new CustomSizeViewModelCopy();
+    this.sizeDataCopy = new CustomSizeDataViewModel();
     this.sizeDataCopy.itemId = this.sizeData.itemId;
     this.sizeDataCopy.laborHours = this.sizeData.laborHours ? this.sizeData.laborHours : 0.000 ;
     this.sizeDataCopy.unitPrice = this.sizeData.unitPrice ? this.sizeData.unitPrice : 0.00;

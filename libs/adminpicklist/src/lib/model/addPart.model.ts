@@ -1,4 +1,3 @@
-
 export interface AddPartModel
 {
     systemid: string;

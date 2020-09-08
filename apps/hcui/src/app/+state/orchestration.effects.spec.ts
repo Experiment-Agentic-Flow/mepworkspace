@@ -13,8 +13,9 @@ import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 import { Customer } from "@hcworkspace/data-models/estimate-models";
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff } from "@hcworkspace/takeoff";
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/takeoff";
 import { ReadyForGainsightCall } from "@hcworkspace/application-settings";
+import { CustomSizeAdded } from "@hcworkspace/hcui/picklist/data-access";
 
 
 describe('Orchestration effects', () => {
@@ -289,6 +290,15 @@ describe('Orchestration effects', () => {
     const subject = TestBed.get(OrchestrationEffects);
     expect(subject.sendGainsightInfo$).toBeObservable(
       hot('a', { a: new SendGainsightInfo() })
+    );
+  });
+
+  it('should dispatch an action to add in state the new custom size added after new size is created in takeoff', () => {
+    const  sizes = ["1", "2", "3"];
+    actions$ = hot('a', { a: new CustomSizeAdded(sizes, "1","7")  });
+    const subject = TestBed.get(OrchestrationEffects);
+    expect(subject.customSizeAdded$).toBeObservable(
+      hot('a', { a: new TakeoffSetCustomSize("7") })
     );
   });
 

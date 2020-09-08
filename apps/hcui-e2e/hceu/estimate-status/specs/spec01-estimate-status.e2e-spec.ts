@@ -1,10 +1,11 @@
 //Test cases to verify estimate status
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
-import { createNewEstimate, deleteEstimate, openDuplicateEstimate, duplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate, duplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
+import { DeselectOptions } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 
 describe('Verify Estimate Status for UK specific user', () => {
   const estimateName = generateUniqueName('UK Estimate Status');
@@ -50,8 +51,7 @@ describe('Verify Estimate Status for UK specific user', () => {
   });
 
   it('Test 006 Ensure UK user is able to Duplicate Estimate with Statuses as same (i.e) Draft to Draft', async () => {
-    await openDuplicateEstimate(estimateName);
-    await duplicateEstimate(duplicateestimateName);
+    await duplicateEstimate(estimateName, duplicateestimateName, [DeselectOptions.All]);
     await secondaryNavigationPage.clickEstimateLink(duplicateestimateName);
     expect(await estimatesPage.getEstimateStatusValue(duplicateestimateName)).toContain("Draft");
     await deleteEstimate(duplicateestimateName);
@@ -61,8 +61,7 @@ describe('Verify Estimate Status for UK specific user', () => {
     await estimatesPage.clickEstimateStatusOptions(estimateName);
     await estimatesPage.setEstimateStatusOptions("Lost");
     expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Lost");
-    await openDuplicateEstimate(estimateName);
-    await duplicateEstimate(duplicateestimateName);
+    await duplicateEstimate(estimateName, duplicateestimateName, [DeselectOptions.All]);
     await secondaryNavigationPage.clickEstimateLink(duplicateestimateName);
     expect(await estimatesPage.getEstimateStatusValue(duplicateestimateName)).toContain("Draft");
   });

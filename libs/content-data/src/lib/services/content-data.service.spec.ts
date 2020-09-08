@@ -8,12 +8,17 @@ import { StateService } from '../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
+import { TopazSearchService, TopazFiqlQueryService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
   let luckinsSearchServiceStub: LuckinsSearchService;
+  let topazSearchServiceStub: TopazSearchService;
   let logsFacadeStub: LogsFacade;
   let contentDataStateServiceStub: StateService;
+  let topazFiqlQueryServiceStub: TopazFiqlQueryService;
+  let estimatesFacadeStub: EstimatesFacade
 
   beforeEach(() => {
     logsFacadeStub = <any>{
@@ -31,7 +36,7 @@ describe('ContentDataService', () => {
       getContentData() {
         return of();
       },
-      addBDItem() {},
+      addBDItem() { },
       getColumns() {
         return of();
       }
@@ -58,13 +63,42 @@ describe('ContentDataService', () => {
       }
     };
 
+    topazSearchServiceStub = <any>{
+      search() {
+        return of();
+      },
+      getItemDetails() {
+        return of();
+      },
+      getAllManufacturersForElectricalContent() {
+        return of();
+      },
+      getManufacturerDetails() {
+        return of();
+      }
+    };
+
+    topazFiqlQueryServiceStub = <any>{
+      getTopazSearchString() {
+        return "";
+      }
+    }
+
+    estimatesFacadeStub = <any>{
+      selectedEstimates$: of()
+    }
+
+
     TestBed.configureTestingModule({
       providers: [
         ContentDataService,
         { provide: LogsFacade, useValue: logsFacadeStub },
         { provide: TicksheetService, useValue: ticksheetServiceStub },
         { provide: LuckinsSearchService, useValue: luckinsSearchServiceStub },
-        { provide: StateService, useValue: contentDataStateServiceStub }
+        { provide: StateService, useValue: contentDataStateServiceStub },
+        { provide: TopazSearchService, useValue: topazSearchServiceStub },
+        { provide: TopazFiqlQueryService, useValue: topazFiqlQueryServiceStub },
+        { provide: EstimatesFacade, useValue: estimatesFacadeStub }
       ]
     }).compileComponents();
   });
@@ -74,40 +108,126 @@ describe('ContentDataService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should getContentData() from TicksheetService when NOT using a UK/CH license', () => {
-    const ticksheetService = TestBed.get(TicksheetService);
+  describe('getContentData()', () => {
 
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isEUContent$ = of(false);
+    it('should getContentData() from LuckinsSearchService when using a UK/CH license', () => {
+      const luckinsSearch = TestBed.get(LuckinsSearchService);
 
-    const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
-    const emits = [];
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(true);
+      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
+      const emits = [];
 
-    const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.get(ContentDataService);
+      service.getContentData((<any>{}) as LuckinsDataFilter).subscribe(value => {
+        emits.push(value);
+        expect(luckinsSearchSpy).toHaveBeenCalled();
+      });
 
-    service.getContentData((<any>{}) as FittingDataFilter).subscribe(value => {
-      emits.push(value);
-      expect(ticksheetServiceSpy).toHaveBeenCalled();
+      expect(emits).toEqual([true]);
     });
 
-    expect(emits).toEqual([true]);
-  });
+    it('should get Content Data from TicksheetService when NOT using a UK/CH license and industry is mechanical', () => {
+      const ticksheetService = TestBed.get(TicksheetService);
 
-  it('should getContentData() from LuckinsSearchService when using a UK/CH license', () => {
-    const luckinsSearch = TestBed.get(LuckinsSearchService);
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(false);
 
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isEUContent$ = of(true);
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
-    const emits = [];
+      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
+      const emits = [];
 
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    service.getContentData((<any>{}) as LuckinsDataFilter).subscribe(value => {
-      emits.push(value);
-      expect(luckinsSearchSpy).toHaveBeenCalled();
+      const service: ContentDataService = TestBed.get(ContentDataService);
+
+      service.getContentData((<any>{
+        industry: "Mechanical"
+      }) as FittingDataFilter).subscribe(value => {
+        emits.push(value);
+        expect(ticksheetServiceSpy).toHaveBeenCalled();
+      });
+
+      expect(emits).toEqual([true]);
     });
 
-    expect(emits).toEqual([true]);
+    it('should get Content Data from TopazSearchService when NOT using a UK/CH license and industry is Electrical and search team is not blank', () => {
+      const ticksheetService = TestBed.get(TicksheetService);
+      const topazSearch = TestBed.get(TopazSearchService);
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(false);
+
+      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of(true));
+   
+      const emits = [];
+
+      const service: ContentDataService = TestBed.get(ContentDataService);
+
+      service.getContentData((<any>{
+        industry: "Electrical",
+        searchWords: "Test topaz"
+      }) as FittingDataFilter).subscribe(value => {
+        emits.push(value);
+        expect(topazSearchSpy).toHaveBeenCalled();
+      });
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('should return an empty array and not call a search service when NOT using a UK/CH license and industry is Electrical and search team is blank', () => {
+      const ticksheetService = TestBed.get(TicksheetService);
+      const topazSearch = TestBed.get(TopazSearchService);
+      const luckinsSearch = TestBed.get(LuckinsSearchService);
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(false);
+
+      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of(true));
+      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
+      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
+      const emits = [];
+
+      const service: ContentDataService = TestBed.get(ContentDataService);
+
+      service.getContentData((<any>{
+        industry: "Electrical",
+        searchWords: ""
+      }) as FittingDataFilter).subscribe(value => {
+        emits.push(value);
+        expect(topazSearchSpy).not.toHaveBeenCalled();
+        expect(luckinsSearchSpy).not.toHaveBeenCalled();
+        expect(ticksheetServiceSpy).not.toHaveBeenCalled();
+      });
+
+      expect(emits).toEqual([[]]);
+    });
+
+    it('should return an empty array and not call a search service when NOT using a UK/CH license and industry is Electrical and search team is white space', () => {
+      const ticksheetService = TestBed.get(TicksheetService);
+      const topazSearch = TestBed.get(TopazSearchService);
+      const luckinsSearch = TestBed.get(LuckinsSearchService);
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(false);
+
+      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of(true));
+      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
+      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
+      const emits = [];
+
+      const service: ContentDataService = TestBed.get(ContentDataService);
+
+      service.getContentData((<any>{
+        industry: "Electrical",
+        searchWords: "                "
+      }) as FittingDataFilter).subscribe(value => {
+        emits.push(value);
+        expect(topazSearchSpy).not.toHaveBeenCalled();
+        expect(luckinsSearchSpy).not.toHaveBeenCalled();
+        expect(ticksheetServiceSpy).not.toHaveBeenCalled();
+      });
+
+      expect(emits).toEqual([[]]);
+    });
+
+
+
   });
 
   it('should getGridColumns() from LuckinsSearchService when using a UK/CH license', () => {
@@ -150,65 +270,98 @@ describe('ContentDataService', () => {
     expect(columns.length).toBe(1);
   });
 
-  it('should getItemDetails() from LuckinsSearchService when using a UK/CH license', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
+  describe('getItemDetails()', () => {
 
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isEUContent$ = of(true);
-    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(of(true));
+    it('should getItemDetails from LuckinsSearchService when using a UK/CH license', () => {
+      const luckinsService = TestBed.get(LuckinsSearchService);
+      const stateService: StateService = TestBed.get(StateService);
+      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
 
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const emits = [];
+      stateService.isEUContent$ = of(true);
+      estimatesFacade.selectedEstimates$ = of({ industry: 'Electrical' });
+      const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(of(true));
 
-    service.getItemDetails('1234').subscribe(value => {
-      emits.push(value);
+      const service: ContentDataService = TestBed.get(ContentDataService);
+      const emits = [];
+
+      service.getItemDetails('1234').subscribe(value => {
+        emits.push(value);
+        expect(luckinsServiceSpy).toHaveBeenCalled();
+      });
+
+      expect(emits.length).toBe(1);
+      expect(emits).toEqual([true]);
+    });
+
+    it('should return EMPTY when using a US license and Mechanical Industry', () => {
+      const luckinsService = TestBed.get(LuckinsSearchService);
+      const service: ContentDataService = TestBed.get(ContentDataService);
+      const stateService: StateService = TestBed.get(StateService);
+      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
+
+      stateService.isEUContent$ = of(false);
+      const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
+      estimatesFacade.selectedEstimates$ = of({ industry: 'Mechanical' });
+
+      const emits = [];
+      service.getItemDetails('1234').subscribe(item => {
+        emits.push(item);
+      });
+
+      expect(emits.length).toBe(0);
+      expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
+    });
+
+    it('should return a Topaz item when using a US license and Electrical Industry', () => {
+      const topazService = TestBed.get(TopazSearchService);
+      const stateService: StateService = TestBed.get(StateService);
+      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
+
+      stateService.isEUContent$ = of(false);
+      estimatesFacade.selectedEstimates$ = of({ industry: 'Electrical' });
+      const topazServiceSpy = spyOn(topazService, 'getItemDetails').and.returnValue(of('987654'));
+
+      const service: ContentDataService = TestBed.get(ContentDataService);
+      const emits = [];
+
+      service.getItemDetails('1234').subscribe(value => {
+        emits.push(value);
+        expect(topazServiceSpy).toHaveBeenCalled();
+      });
+
+      expect(emits.length).toBe(1);
+      expect(emits).toEqual(['987654']);
+
+
+    });
+
+
+    it('should catchError when trying to getItemDetails() from LuckinsSearchService', () => {
+      const luckinsService = TestBed.get(LuckinsSearchService);
+      const logsFacade = TestBed.get(LogsFacade);
+      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(true);
+      estimatesFacade.selectedEstimates$ = of({ industry: 'Electrical' });
+
+      const errorMessage = { message: 'Server error' };
+      const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(throwError(errorMessage));
+
+      const service: ContentDataService = TestBed.get(ContentDataService);
+
+      const errors = [];
+      service.getItemDetails('1234').subscribe({
+        error: value => {
+          errors.push(true);
+        }
+      });
+
+      expect(errors).toEqual([true]);
       expect(luckinsServiceSpy).toHaveBeenCalled();
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get Item Details failed: ${errorMessage.message}`, 'error');
     });
-
-    expect(emits.length).toBe(1);
-    expect(emits).toEqual([true]);
-  });
-
-  it('getItemDetails() should return EMPTY when using a US license ', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
-
-    stateService.isEUContent$ = of(false);
-    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
-
-    const emits = [];
-    service.getItemDetails('1234').subscribe(item => {
-      emits.push(item);
-    });
-
-    expect(emits.length).toBe(0);
-    expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should catchError when trying to getItemDetails() from LuckinsSearchService', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const logsFacade = TestBed.get(LogsFacade);
-    const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isEUContent$ = of(true);
-
-    const errorMessage = { message: 'Server error' };
-    const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(throwError(errorMessage));
-
-    const service: ContentDataService = TestBed.get(ContentDataService);
-
-    const errors = [];
-    service.getItemDetails('1234').subscribe({
-      error: value => {
-        errors.push(true);
-      }
-    });
-
-    expect(errors).toEqual([true]);
-    expect(luckinsServiceSpy).toHaveBeenCalled();
-    expect(handleErrorSpy).toHaveBeenCalledWith(`get Item Details failed: ${errorMessage.message}`, 'error');
   });
 
   it('should catchError when trying to getGridColumns() from LuckinsSearchService', () => {
@@ -366,6 +519,24 @@ describe('ContentDataService', () => {
     });
   });
 
+  it('should NOT emit null values for fittingId$ if not EU and industry is mechanical', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(false);
+    stateService.selectedEstimates$ = of({
+      industry: "Mechanical"
+    });
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.fittingId$.subscribe(result => emits.push(result));
+
+    // Act
+    service.setItemEntryId(null);
+
+    // Assert
+    expect(emits.length).toEqual(0);
+  });
+
   it('should emit a new value for tsiItemCodeSource when there is a UK/CH license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const stateService: StateService = TestBed.get(StateService);
@@ -379,6 +550,21 @@ describe('ContentDataService', () => {
     service.tsiItemCode$.pipe(take(1)).subscribe(result => {
       expect(result).toBe(id);
     });
+  });
+
+  it('should NOT emit null values for tsiItemCode$', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isEUContent$ = of(true);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.tsiItemCode$.subscribe(result => emits.push(result));
+
+    // Act
+    service.setItemEntryId(null);
+
+    // Assert
+    expect(emits.length).toEqual(0);
   });
 
   it('should getDataSourceItems() when using a UK/CH license', () => {

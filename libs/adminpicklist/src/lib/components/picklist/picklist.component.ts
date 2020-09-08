@@ -1,15 +1,21 @@
-import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild, OnDestroy } from '@angular/core';
-import { ItemService } from '@hcworkspace/persist';
 import { DxFormComponent, DxButtonComponent } from 'devextreme-angular';
 import { ToastService } from '@hcworkspace/utils-common';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/content-data';
-import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, Discriminator, RegionIndustryOption, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, RegionIndustryOption, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
+import {
+  SystemViewModel,
+  ManufacturerViewModel,
+  ContextSetting,
+  PickList
+} from '@hcworkspace/hcui/picklist/data-access';
+import { AddPartModel } from '../../model/addPart.model';
+import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 class SystemData implements SystemViewModel {
   id: string;
@@ -35,32 +41,35 @@ class SystemData implements SystemViewModel {
 export class PicklistComponent implements OnInit, OnDestroy {
   @Input() systems: SystemViewModel[];
   @Input() manufacturers: ManufacturerViewModel[];
-  @Input() allpicklists: PickListViewModel[];
+  @Input() allpicklists: PickList[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
-  @Output() beforeSavingPicklist: EventEmitter<{ picklistName: string, id: string }> = new EventEmitter();
-  @Output() beforeSavingPart: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
+  @Output() beforeSavingPicklist: EventEmitter<{ picklistName: string; id: string }> = new EventEmitter();
+  @Output() beforeSavingPart: EventEmitter<{
+    fittingEntryIdVal: string;
+    selectedPicklistId: string;
+  }> = new EventEmitter();
   @Output() picklistPartShown: EventEmitter<boolean> = new EventEmitter();
   @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
-  @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
+  @Output() saveSystemWithPicklist: EventEmitter<PickList[]> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() deleteSystemSelected: EventEmitter<SystemViewModel> = new EventEmitter();
-  @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() reorderParts: EventEmitter<PickListViewModel> = new EventEmitter();
-  @Output() reorderPicklists: EventEmitter<PickListViewModel[]> = new EventEmitter();
-  @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() editSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
+  @Output() reorderParts: EventEmitter<PickList> = new EventEmitter();
+  @Output() reorderPicklists: EventEmitter<PickList[]> = new EventEmitter();
+  @Output() deleteSelectedPicklist: EventEmitter<PickList> = new EventEmitter();
   @Output() publishPicklists: EventEmitter<any> = new EventEmitter();
   @Output() discardDirtyPicklists: EventEmitter<any> = new EventEmitter();
-  @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() selectedPicklistEmit: EventEmitter<PickList> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent, { static: false }) newSystemForm: DxFormComponent;
-  @ViewChild("publishNUD", { static: false }) publishNUD: DxButtonComponent;
-  @ViewChild("revertNUD", { static: false }) revertNUD: DxButtonComponent;
+  @ViewChild('publishNUD', { static: false }) publishNUD: DxButtonComponent;
+  @ViewChild('revertNUD', { static: false }) revertNUD: DxButtonComponent;
 
   systemsDataSource: DataSource;
 
-  currentColor = "#ffc0cb";
-  uoms: string[]  = [...Object.values(MeasurementSystem)];
-  onSystemsReorderd$ = this.picklistService.onSystemsReorderd;
+  currentColor = '#ffc0cb';
+  uoms: string[] = [...Object.values(MeasurementSystem)];
+  onSystemsReorderd$ = this.adminPicklistService.systemsReordered$;
   newSystem: SystemViewModel = {
     id: '',
     estimateId: '',
@@ -75,13 +84,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
     originalSeedSystemId: null,
     discriminator: null,
     industry: null
-  }
+  };
 
   buttonOptionsCreateNewSystem: any = {
     text: 'Save',
     type: 'default',
     useSubmitBehavior: true,
-    elementAttr: { id: "btnSaveNewSystem" },
+    elementAttr: { id: 'btnSaveNewSystem' },
     width: '100px'
   };
 
@@ -90,19 +99,19 @@ export class PicklistComponent implements OnInit, OnDestroy {
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
   selectedSystem: SystemViewModel;
-  selected: PickListViewModel;
+  selected: PickList;
   picklistNameUniqueVal: boolean;
-  alive=true;
+  alive = true;
 
   //discriminators = [Discriminator.UK, Discriminator.US];
   discriminatorsNew: Array<RegionIndustryOption> = [
     {
-      name: "UK",
+      name: 'UK',
       region: Discriminator.UK,
       industry: DiscriminatorIndustry.Mechanical
     },
     {
-      name: "US: Mechanical",
+      name: 'US: Mechanical',
       region: Discriminator.US,
       industry: DiscriminatorIndustry.Mechanical
     },
@@ -113,19 +122,25 @@ export class PicklistComponent implements OnInit, OnDestroy {
     //   industry: DiscriminatorIndustry.Electrical
     // },
     {
-      name: "US: Electrical",
+      name: 'US: Electrical',
       region: Discriminator.US,
       industry: DiscriminatorIndustry.Electrical
     },
     {
-      name: "CH",
+      name: 'CH',
       region: Discriminator.CH,
       industry: DiscriminatorIndustry.Mechanical
     }
   ];
   selectedDiscriminator: RegionIndustryOption;
 
-  constructor(private toastService: ToastService, private picklistService: ItemService, private contentDataStateService: StateService) { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
+  constructor(
+    private toastService: ToastService,
+    private contentDataStateService: StateService,
+    private adminPicklistService: AdminPicklistService
+  ) {
+    this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
+  }
 
   ngOnInit() {
     this.monitorNewSystems();
@@ -139,7 +154,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.selectedDiscriminator = event.value;
     this.systemsDataSource.filter([
       ['discriminator', '=', this.selectedDiscriminator.region],
-      "and",
+      'and',
       ['industry', '=', this.selectedDiscriminator.industry]
     ]);
     this.systemsDataSource.load();
@@ -149,34 +164,37 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.revertNUD.instance.option('disabled', false);
   }
 
-  monitorNewSystems(){
-    this.picklistService.onSystemsToUpdate.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
+  monitorNewSystems() {
+    this.adminPicklistService.systemsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
       if (systemRecs) {
         this.systems = systemRecs;
-         this.setDataSource();
+        this.setDataSource();
       }
     });
   }
 
   setDataSource() {
-    const filterExpression = this.selectedDiscriminator ?
-      ([ ['discriminator', '=', this.selectedDiscriminator.region],
-        "and", ['industry', '=', this.selectedDiscriminator.industry] ])
+    const filterExpression = this.selectedDiscriminator
+      ? [
+          ['discriminator', '=', this.selectedDiscriminator.region],
+          'and',
+          ['industry', '=', this.selectedDiscriminator.industry]
+        ]
       : undefined;
     this.systemsDataSource = new DataSource({
       store: new ArrayStore({
-        data: this.systems,
+        data: this.systems
       }),
-      filter : filterExpression
+      filter: filterExpression
     });
   }
 
   onItemRendered(e) {
-    e.itemElement.style.border = "solid"
-    e.itemElement.style.borderColor = "black"
-    e.itemElement.style.marginBottom = "15px"
-    e.itemElement.parentElement.style.marginBottom = "15px"
-    e.itemElement.parentElement.style.marginTop = "15px"
+    e.itemElement.style.border = 'solid';
+    e.itemElement.style.borderColor = 'black';
+    e.itemElement.style.marginBottom = '15px';
+    e.itemElement.parentElement.style.marginBottom = '15px';
+    e.itemElement.parentElement.style.marginTop = '15px';
     return e.itemData;
   }
 
@@ -198,18 +216,24 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onPublishNUD() {
-    const filteredPicklist = this.allpicklists.filter(item => item.discriminator === this.selectedDiscriminator.region
-      && item.industry == this.selectedDiscriminator.industry);
+    const filteredPicklist = this.allpicklists.filter(
+      item =>
+        item.discriminator === this.selectedDiscriminator.region &&
+        item.industry === this.selectedDiscriminator.industry
+    );
 
     if (filteredPicklist.length === 0) {
-      this.toastService.error("At least one picklist is required per system.");
+      this.toastService.error('At least one picklist is required per system.');
       return;
     }
 
-    const systemMissingPickllist = filteredPicklist.find(x => x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
+    const systemMissingPickllist = filteredPicklist.find(
+      x =>
+        x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish)
+    );
 
     if (systemMissingPickllist) {
-      this.toastService.error("At least one picklist is required per system.");
+      this.toastService.error('At least one picklist is required per system.');
       return;
     }
 
@@ -227,7 +251,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistPartVisible = false;
     this.picklistUpdateVisible = true;
   }
-
 
   onAddNewBDItem(e) {
     this.addNewBDItem.emit(e);
@@ -250,8 +273,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
       .pipe(
         take(1),
         map(([isUkLicense, isChLicense]) => {
-          data.discriminator = isUkLicense ? Discriminator.UK : (isChLicense ? Discriminator.CH : Discriminator.US);
-    })).subscribe();
+          data.discriminator = isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;
+        })
+      )
+      .subscribe();
 
     this.isPopupVisible = false;
     if (!this.systems) {
@@ -274,16 +299,17 @@ export class PicklistComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
-  onPicklistNameUniqueEmit(e) //pickListUniqueModel
-  {
+  onPicklistNameUniqueEmit(
+    e //pickListUniqueModel
+  ) {
     this.beforeSavingPicklist.emit(e);
   }
 
-  onBDPartUniqueEmit(e) //partUniqueModel
-  {
+  onBDPartUniqueEmit(
+    e //partUniqueModel
+  ) {
     this.beforeSavingPart.emit(e);
   }
-
 
   onDeleteSystemSelected(e: SystemViewModel, index: number) {
     e.delete = true;
@@ -291,12 +317,12 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.setDataSource();
   }
 
-  onEditSelectedPicklist(e: PickListViewModel) {
+  onEditSelectedPicklist(e: PickList) {
     this.editSelectedPicklist.emit(e);
     this.setDataSource();
   }
 
-  onDeleteSelectedPicklist(e: PickListViewModel) {
+  onDeleteSelectedPicklist(e: PickList) {
     this.deleteSelectedPicklist.emit(e);
   }
 
@@ -305,39 +331,34 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.setDataSource();
   }
 
-  onReorderParts(e: PickListViewModel) {
+  onReorderParts(e: PickList) {
     this.reorderParts.emit(e);
   }
 
-  onReorderPicklists(e){
+  onReorderPicklists(e) {
     this.reorderPicklists.emit(this.allpicklists);
   }
 
-  onEditSingleSystem(e: SystemViewModel){
+  onEditSingleSystem(e: SystemViewModel) {
     this.editSingleSystem.emit(e);
   }
 
-  itemReordered(e: { fromIndex: number, toIndex: number }) {
+  itemReordered(e: { fromIndex: number; toIndex: number }) {
     const originalSystems = this.systems;
     this.systems = this.reorderSystemsArray(e, originalSystems);
     this.saveSystems.emit(this.systems);
     this.setDataSource();
   }
 
-  reorderSystemsArray(e, originalArray: SystemViewModel[] ){
+  reorderSystemsArray(e, originalArray: SystemViewModel[]) {
     const movedItem = originalArray.find((item, index) => index === e.fromIndex);
     const remainingItems = originalArray.filter((item, index) => index !== e.fromIndex);
 
-    const reorderedItems = [
-        ...remainingItems.slice(0, e.toIndex),
-        movedItem,
-        ...remainingItems.slice(e.toIndex)
-    ];
+    const reorderedItems = [...remainingItems.slice(0, e.toIndex), movedItem, ...remainingItems.slice(e.toIndex)];
     return reorderedItems;
   }
 
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

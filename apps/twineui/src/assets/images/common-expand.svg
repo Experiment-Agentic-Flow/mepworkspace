@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="14" height="8" viewBox="0 0 14 8">
-  <defs>
-    <path id="collapse-control-a" d="M9.475,13.41225 L15.475,19.41225 C15.77475,19.71225 16.225,19.71225 16.52475,19.41225 L22.52475,13.41225 L21.475,12.3625 L16,17.8375 L10.525,12.3625 L9.475,13.41225 Z"/>
-  </defs>
-  <g fill="none" fill-rule="evenodd" transform="translate(-9 -12)">
-    <rect width="32" height="33"/>
-    <use fill="#353545" fill-rule="nonzero" xlink:href="#collapse-control-a"/>
-  </g>
-</svg>

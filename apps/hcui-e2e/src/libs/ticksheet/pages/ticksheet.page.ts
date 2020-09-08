@@ -66,8 +66,7 @@ export class TicksheetPage {
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid = browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
-  deleteTakeoffItemImage = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
-  checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
+  //checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   itemGridRow = element.all(by.css('.dx-data-row'));
   sizeGridColumn = element(by.css('[aria-label="Column Size"]'));
@@ -98,11 +97,11 @@ export class TicksheetPage {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(2);
     } else if (gridCell === TicksheetGridColumns.Quantity) {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(3);
-    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="UK") {
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region === "UK") {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(12);
-    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="US") {
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region === "US") {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(11);
-    } 
+    }
   }
 
   getAllColumnsInADataRow(rowNumber: number): ElementArrayFinder {
@@ -207,11 +206,11 @@ export class TicksheetPage {
     await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
     await this.selectSize(newSize);
 
-    await browser.wait(ExpectedConditions.or(
-      // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
-      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
+    // await browser.wait(ExpectedConditions.or(
+    //   // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
+    //    //ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
 
-    await this.checkButtonToAcceptTakeoffItem.click();
+    // await this.checkButtonToAcceptTakeoffItem.click();
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
@@ -326,14 +325,14 @@ export class TicksheetPage {
   async verifyAddedItemToTakeoffInGrid(rowFlag: number, dataArray) {
     const itemContent: ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
     await expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
-    await expect(itemContent.get(1).getText()).toContain(dataArray.searchKey);
+    await expect((itemContent.get(1).getText())).toEqual(dataArray.searchKey);
     await expect(itemContent.get(2).getText()).toContain(dataArray.itemName);
     await expect(itemContent.get(3).getText()).toContain(dataArray.size);
     await expect(itemContent.get(4).getText()).toContain(dataArray.quanValidate);
     await expect(itemContent.get(5).getText()).toContain(dataArray.priceValidate);
     await expect(itemContent.get(6).getText()).toContain(dataArray.discountMultiplier);
     await expect(itemContent.get(7).getText()).toContain(dataArray.netPrice);
-    await expect(itemContent.get(8).getText()).toContain(dataArray.priceper);
+    await expect(itemContent.get(8).getText()).toContain(dataArray.pricePer);
     await expect(itemContent.get(9).getText()).toContain(dataArray.labourHrs);
     await expect(itemContent.get(10).getText()).toContain(dataArray.totalPrice);
     await expect(itemContent.get(11).getText()).toContain(dataArray.totalLabourHrs);
@@ -359,7 +358,7 @@ export class TicksheetPage {
     await openContentSearchPopUp();
   }
 
-  async clickQuantityTab(): Promise<void> { 
+  async clickQuantityTab(): Promise<void> {
     const addTakeoffPage = new AddTakeoffPage();
     await addTakeoffPage.clickQuantityTab();
   }

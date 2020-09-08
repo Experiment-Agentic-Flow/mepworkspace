@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="24px" height="24px" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-    <!-- Generator: Sketch 53 (72520) - https://sketchapp.com -->
-    <title>material/toggle/ic_check_box_checked</title>
-    <desc>Created with Sketch.</desc>
-    <g id="material/toggle/ic_check_box_checked" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-        <path d="M19,2.99999996 L4.99999997,2.99999996 C3.88999997,2.99999996 2.99999996,3.89999997 2.99999996,4.99999997 L2.99999996,19 C2.99999996,20.1 3.88999997,21 4.99999997,21 L19,21 C20.11,21 21,20.1 21,19 L21,4.99999997 C21,3.89999997 20.11,2.99999996 19,2.99999996 Z M9.99999999,17 L4.99999997,12 L6.40999998,10.59 L9.99999999,14.17 L17.59,6.57999998 L19,7.99999998 L9.99999999,17 Z" id="Shape" fill="#000000" fill-rule="nonzero"></path>
-    </g>
-</svg>

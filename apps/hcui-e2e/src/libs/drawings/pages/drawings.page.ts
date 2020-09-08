@@ -1,4 +1,4 @@
-import { browser, by, protractor, ElementFinder } from 'protractor';
+import { browser, by, protractor, ElementFinder, ExpectedConditions } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilExpression, browserWaitUntilUrlIs, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
@@ -18,7 +18,7 @@ export class DrawingsPage {
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
     //selectSystemsButton = browser.element(by.id('select-systems-button'));  This refers to Next:Systems button
     selectDrawingsLink = browser.element(by.id('drawings-link'));
-    selectScheduledItemsButton = browser.element(by.id('scheduleitems-link'));
+    selectScheduledItemsButton = browser.element(by.id('select-systems-button'));
     selectSystemsLink = browser.element(by.id('systems-link'));
     nextScheduleItemsButton = browser.element(by.id('select-systems-button'));  // This id does not seem to be relevant in naming, need to ask developer to get this rectified ASAP
     nextSystemsButton = browser.element(by.id('btnNextSystems'));
@@ -26,7 +26,8 @@ export class DrawingsPage {
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text', 'Browse files'));
     allDrawingRows = this.drawingList.element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-container"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]')).all(by.css('div[class="dx-item dx-list-item"]'));
     allReorderDrawingHandles = browser.element.all(by.className('dx-list-reorder-handle'));
-    continueWithoutDrawingsLink = browser.element(by.id('no-drawings-systems-link'));
+    continueWithoutDrawingsLinkUK = browser.element(by.id('btnNavigateSystems'));
+    continueWithoutDrawingsLink = browser.element(by.id('btnNavigateScheduledItems'));
     drawingEditor = browser.element(by.id('drawingEditor'));
     editDrawingInput = browser.element(by.css('[data-test="drawing-name-input"]'));
     allUploadedDrawings = browser.element.all(by.css('[data-test="drawing-upload-date"]'));
@@ -49,7 +50,9 @@ export class DrawingsPage {
 
     async clickContinueWithoutDrawingLink(): Promise<void> {
         await this.continueWithoutDrawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 120000);
+        await browser.wait(ExpectedConditions.or(
+            ExpectedConditions.urlIs(browser.baseUrl + '/estimate-setup/scheduleitems'),
+            ExpectedConditions.urlIs(browser.baseUrl + '/systems')), 120000);
     }
 
     async hasPageLoaded() {
@@ -108,11 +111,6 @@ export class DrawingsPage {
         },()=>{
             return false;
         })
-    }
-
-    async clickContinueWithoutDrawingsLink(): Promise<void> {
-        await this.continueWithoutDrawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl +'/estimate-setup/scheduleitems', 120000);
     }
 
     async getContinueWithoutDrawingsLinkText(): Promise<string> {

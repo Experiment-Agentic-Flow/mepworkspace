@@ -1,7 +1,0 @@
-<div [id]="id" class="cb-div centerVertical" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
-    <div *ngIf="showCircle" class="hover-circle" [style.background-color]="circleColor" [style.opacity]="circleOpacity"></div>
-    <input type="checkbox" #cb [value]="value" [checked]="checked" [disabled]="disabled" [tabindex]="noFocus? -1 : 0"
-           (focus)="onFocus()" (focusout)="onFocusOut()" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" />
-    <!-- This handles click since checkbox is 'hidden' -->
-    <span class="checkmark" (mousedown)="onMouseDown(cb)" (mouseup)="onMouseUp()"></span>
-</div>

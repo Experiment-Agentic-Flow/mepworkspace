@@ -47,12 +47,12 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
 
   it('Test01 ensure that uploaded takeoff items are linked to correct physical drawing - TestDrawing1', async () => {  
     await ticksheetPage.selectDrawing(drawingsResources.Drawing1);
-    expect(await ticksheetPage.getAllValuesForATakeoffItem()).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '237.50', '1.000','237.50','0.398', '18,525.00', '31.044'])
+    expect(await ticksheetPage.getAllValuesForATakeoffItem()).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '237.50', '1.000','237.50','E','0.398', '18,525.00', '31.044'])
   })
 
   it('Test02 ensure that uploaded takeoff items are linked to correct physical drawing - TestDrawing2', async () => {   
     await ticksheetPage.selectDrawing(drawingsResources.Drawing2);
-    expect(await ticksheetPage.getAllValuesForATakeoffItem()).toEqual([ '  Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', '45.00', '6.29', '1.000','6.29','0.053', '283.05', '2.385' ])
+    expect(await ticksheetPage.getAllValuesForATakeoffItem()).toEqual([ '  Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', '45.00', '6.29', '1.000','6.29','Ft','0.053', '283.05', '2.385' ])
   })
 
   it('Test03 ensure that correct takeoff items are linked to correct renamed drawing', async () => { 
@@ -62,7 +62,7 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
     await ticksheetPage.clickBackToEstimateButton(estimateName);
     await estimatesPage.clickOnEstimate(estimateName);
     await ticksheetPage.selectDrawing('NewTestDrawing1');
-    expect(await ticksheetPage.getAllValuesForATakeoffItem()).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '237.50', '1.000','237.50','0.398', '18,525.00', '31.044']);
+    expect(await ticksheetPage.getAllValuesForATakeoffItem()).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '237.50', '1.000','237.50','E','0.398', '18,525.00', '31.044']);
   })
 })
 

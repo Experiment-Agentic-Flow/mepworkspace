@@ -10,7 +10,15 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/luckinsmodule')
+      dir: join(__dirname, '../../coverage/libs/luckinsmodule'),
+      thresholds: {
+        global: {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        }
+      }
     }
   });
 };

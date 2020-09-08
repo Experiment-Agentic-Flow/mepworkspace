@@ -14,10 +14,10 @@ module.exports = function(config) {
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 72,
-          branches: 38,
-          functions: 52,
-          lines: 69,
+          statements: 75,
+          branches: 44,
+          functions: 64,
+          lines: 76,
         }
       }
     }
