@@ -17,6 +17,13 @@ describe('LuckinsDataAccessStateService', () => {
   });
 
   it('should be created', () => {
+    const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+    appSettingsFacadeStub.companySettings$ = of(<any>{
+      regionSettings: { luckinsIdentifier: 'uk-luckins-identifier' }
+    });
+    const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+    estimatesFacadeStub.selectedEstimates$ = of(<any>{});
+
     const subject = TestBed.inject(LuckinsDataAccessStateService);
     expect(subject).toBeDefined();
   });
@@ -26,8 +33,8 @@ describe('LuckinsDataAccessStateService', () => {
       const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
       appSettingsFacadeStub.companySettings$ = of(<any>{
          regionSettings: { luckinsIdentifier: 'uk-luckins-identifier' }
-       });
-       const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      });
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade) as EstimatesFacade;
       estimatesFacadeStub.selectedEstimates$ = of(<any>{});
 
       const subject = TestBed.inject(LuckinsDataAccessStateService);
