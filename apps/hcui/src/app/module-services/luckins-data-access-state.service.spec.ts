@@ -21,7 +21,7 @@ describe('LuckinsDataAccessStateService', () => {
     expect(subject).toBeDefined();
   });
 
-  fdescribe('customerIdentifier', ()=> {
+  describe('customerIdentifier', ()=> {
     it('should generate a customerIdentifier that for a company in the UK region', () => {
       const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
       appSettingsFacadeStub.companySettings$ = of(<any>{
@@ -87,9 +87,5 @@ describe('LuckinsDataAccessStateService', () => {
 
       expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);  
     });  
-
-  });
-
-
-  
+  });  
 });
