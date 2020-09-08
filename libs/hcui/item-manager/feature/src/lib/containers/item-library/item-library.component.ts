@@ -1,12 +1,12 @@
 import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
-import {dxButtonOptions} from 'devextreme/ui/button';
-import {custom} from 'devextreme/ui/dialog';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { custom } from 'devextreme/ui/dialog';
 import { Observable } from 'rxjs';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
-import { takeWhile, take, distinctUntilChanged } from 'rxjs/operators';
+import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
@@ -78,6 +78,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       this.populateNavItems(folderData);
     });
 
+
      this.regionService.region$
       .pipe(takeWhile( () => this.alive))
       .subscribe(region => {
@@ -113,13 +114,14 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   handleWindowClick = (event) => {
-    const customModal = document.querySelector('.dx-overlay-wrapper');
-    if (this.modal && !this.modal.visible && !customModal) {
+    if (this.modal && !this.modal.visible && !this.isCustomModalVisible()) {
       this.isWindowClick = true;
       this.resetActiveElement();
     }
     event.stopPropagation();
   };
+
+  isCustomModalVisible = () => !!document.querySelector('.dx-overlay-wrapper');
 
   populateNavItems(folderInfo: ItemManagerObject) {
     let crumbs = [];
@@ -386,10 +388,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
 
   deleteItem() {
     const itemType = this.getActiveElementType();
-    this.modalParameters = null;
     this.isBenignClick = true;
     let elementName = this.getActiveElementName();
-    console.log(elementName);
     const result = this.showDeleteConfirmationDialog(itemType, elementName).show();
 
     result.then((dialogResult: any) =>{
@@ -400,11 +400,10 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   showDeleteConfirmationDialog(itemType: string , folderName: string) {
-    if (true || itemType === 'folder') {
-    //if (itemType === 'folder') {
+    if (itemType === 'folder') {
       return custom({
         title: this.translocoService.translate('itemManager.deleteFolderDialog.Title'),
-        message: this.translocoService.translate('itemManager.deleteFolderDialog.Message', {folderName}),
+        messageHtml: this.translocoService.translate('itemManager.deleteFolderDialog.Message', {folderName}),
         buttons: [
           <dxButtonOptions>{
             text: this.translocoService.translate('itemManager.deleteFolderDialog.CancelButton'),
@@ -424,11 +423,14 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         showTitle: true
       });
     }
-    return null; //to be implemented separately
+
+    if ( itemType === 'list') {
+      return null; //Todo
+
+    }
   }
 
   clearSelectedItem() {
-    console.log('clearing selection');
     this.resetActiveElement(true);
   }
 }
