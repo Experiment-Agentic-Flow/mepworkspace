@@ -74,7 +74,6 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
         await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
-        await browser.sleep(500);
         expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '434.91');
         expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '438.17');
         expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '434.91');

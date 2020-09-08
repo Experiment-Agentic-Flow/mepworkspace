@@ -1,0 +1,78 @@
+import { Injectable } from '@angular/core';
+import { select, Store } from '@ngrx/store';
+import { ItemManagerPartialState } from './item-manager.reducer';
+import { itemManagerQuery } from './item-manager.selectors';
+import * as ItemManagerActions from './item-manager.actions';
+import { ItemManagerObject, BreadCrumb } from '../models/item-manager.model';
+import { ActiveArea } from '../models/active-area';
+import { TakeoffList } from '../models/takeoff-list.model';
+
+@Injectable()
+export class ItemManagerFacade {
+
+  childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
+  parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
+  currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
+  partList$ = this.store.pipe(select(itemManagerQuery.getPartList));
+  selectedItemFilters$ = this.store.pipe(select(itemManagerQuery.getPartFilters));
+  selectedItemFilter$ = this.store.pipe(select(itemManagerQuery.getSelectedPartFilter));
+  activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
+  selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
+  breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
+  header$ = this.store.pipe(select(itemManagerQuery.getHeader));
+  takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
+
+  constructor(private store: Store<ItemManagerPartialState>) {}
+
+  public get takeoffLists$() {
+    return this.store.pipe(select(itemManagerQuery.getTakeoffLists));
+  }
+
+  loadFolder(parentId, origin, region) {
+    this.store.dispatch(ItemManagerActions.loadFolder(parentId, origin, region));
+  }
+
+  saveFolder(saveFolder: ItemManagerObject) {
+    this.store.dispatch(ItemManagerActions.saveFolder(saveFolder));
+  }
+
+  editFolder(editFolder: ItemManagerObject) {
+    this.store.dispatch(ItemManagerActions.editFolder(editFolder));
+  }
+
+  loadItemList(listId, origin, region) {
+    this.store.dispatch(ItemManagerActions.loadItemList(listId, origin, region));
+  }
+
+  setSelectedItemFilter(filter: string) {
+    this.store.dispatch(ItemManagerActions.setSelectedItemFilter(filter));
+  }
+
+  loadTakeoffLists() {
+   this.store.dispatch(ItemManagerActions.loadTakeoffLists());
+  }
+
+  setSelectedArea(area: ActiveArea) {
+    this.store.dispatch(ItemManagerActions.setActiveArea(area));
+  }
+
+  setSelectedItem(itemId: string) {
+    this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));
+  }
+
+  setBreadcrumbs(breadCrumbs: BreadCrumb[]) {
+    this.store.dispatch(ItemManagerActions.setBreadCrumbs(breadCrumbs));
+  }
+
+  setHeader(header: string) {
+    this.store.dispatch(ItemManagerActions.setHeader(header));
+  }
+
+  //editTakeoffList(takeoffList: TakeoffList){
+    //todo
+  //}
+  
+  addTakeoffList(takeoffList: string) {
+    this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
+  }
+}

@@ -7,6 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContentHostDirective } from './directives/content-host.directive';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { SearchPanelComponent } from './components/content-panels/search-panel/search-panel.component';
+import { FilterPanelComponent } from './components/content-panels/filter-panel/filter-panel.component';
 import { ResultsPanelComponent } from './components/content-panels/results-panel/results-panel.component';
 import { ActionPanelComponent } from './components/content-panels/action-panel/action-panel.component';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
@@ -28,6 +29,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
   declarations: [
     ContentSearchComponent,
     SearchPanelComponent,
+    FilterPanelComponent,
     ResultsPanelComponent,
     ActionPanelComponent,
     ContentHostDirective

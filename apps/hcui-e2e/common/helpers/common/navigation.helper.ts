@@ -1,15 +1,13 @@
-import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { browser } from 'protractor/built';
-import * as LogonResources from '../../../common/resources/authentication/valid-logon.resources.json';
+import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
 import { HeaderPage } from '../../../page-models/common/header.page';
-import { RegionPage } from '../../../page-models/common/region.page';
-import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
-import { resetRegionSettings } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
-import { LogonHelper } from '../authentication/logon.helper';
-import { StateHandler } from '../../handlers/state-handler';
 import { CompanySettingsPage } from '../../../page-models/company-settings/company-settings.page';
+import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
+import { StateHandler } from '../../handlers/state-handler';
+import { LogonHelper } from '../authentication/logon.helper';
+import { CustomerHelper } from './customer.helper';
 
 export class NavigationHelper {
   constructor() {
@@ -17,7 +15,6 @@ export class NavigationHelper {
     this.EstimatesPage = new EstimatesPage();
     this.HeaderPage = new HeaderPage();
     this.LogonHelper = new LogonHelper();
-    this.RegionPage = new RegionPage();
     this.StateHandler = new StateHandler();
   }
 
@@ -25,7 +22,6 @@ export class NavigationHelper {
   EstimatesPage: EstimatesPage;
   HeaderPage: HeaderPage;
   LogonHelper: LogonHelper;
-  RegionPage: RegionPage;
   StateHandler: StateHandler;
 
   public async DirectlyTo(page: string) {
@@ -59,6 +55,7 @@ export class NavigationHelper {
     await this.Logon();
     await this.LogonHelper.Logon(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await this.StateHandler.SetEULACookie();
+    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
   }
 
   public async EstimatesViaRegion(email: string, password: string, region: string, industry: string) {
@@ -78,6 +75,17 @@ export class NavigationHelper {
 
   public async Logon() {
     await new LogonPage().GetPage(await browser.baseUrl);
+  }
+
+  public async LogonAndSetEulaCookie(email: string, password: string) {
+    try {
+      await this.Logon();
+      await this.LogonHelper.Logon(email, password);
+      await this.StateHandler.SetEULACookie();
+      await browser.sleep(5000);
+    } catch (e) {
+      console.log('ERROR: ', e);
+    }
   }
 
   public async Logout() {

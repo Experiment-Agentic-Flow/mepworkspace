@@ -1,36 +1,14 @@
 import { HttpService } from "./http.service";
-import { UserService } from "./user.service";
 import { Drawing } from "./models/drawing.model";
-import { AuditView, Takeoff } from "./models/takeoff.model";
+import { AuditView } from "./models/takeoff.model";
+import { browser } from "protractor";
 
 export class PriceUpdateUtils {
-  private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
-  private drawingsUrl = 'https://dev-services.trimbleplatform.ninja/drawings/drawing/list';
-  private takeoffUrl = 'https://dev-services.trimbleplatform.ninja/takeoffs/takeoff';
+  private estimatesUrl = browser.params.baseWSUrl+'/estimates/estimate';
+  private drawingsUrl = browser.params.baseWSUrl+'/drawings/drawing/list';
+  private takeoffUrl = browser.params.baseWSUrl+'/takeoffs/takeoff';
 
   private http = new HttpService();
-  private user = new UserService();
-
-  async markForPriceUpdate(estimateId: string) {
-    try {
-      const authInfo = await this.user.getAuthInfo();
-      this.http.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
-
-      await this.flagEstimate(estimateId);
-      const takeoff = await this.getEstimateTakeOff(estimateId);
-      
-      for (let i = 0; i < takeoff.length; i++) {
-        const item = takeoff[i];
-        const payload: Takeoff = JSON.parse(item.secondaryPayload);
-        payload.unitPrice++;
-        item.secondaryPayload = JSON.stringify(payload);
-        await this.http.put(`${this.takeoffUrl}`, item);
-      }
-    }
-    catch(e) {
-      console.log(e);
-    }
-  }
 
   async flagEstimate(estimateId: string) {
     await this.http.post(`${this.estimatesUrl}/setpriceupdate`, [estimateId]);

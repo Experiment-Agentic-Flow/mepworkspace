@@ -1,8 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HotkeyModule } from 'angular2-hotkeys';
-
-import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToolsService, ToolbarComponent } from '@hcworkspace/canvas';
 import {
   CanvasCommand,
   MEPCanvas,
@@ -11,9 +11,24 @@ import {
   TOOL_CATEGORY,
   CANVAS_CALLBACK,
   CanvasCommandRequest,
+  CanvasCallback,
 } from '@hcworkspace/data-models/estimate-models';
 
 import { SymbolPointsComponent } from './symbol-points.component';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+
+@Component({ selector: 'mep-canvas', template: '' })
+class MepCanvasTestDoubleComponent {
+  @Input() userSettings;
+  @Input() appSettings;
+  @Input() activeAnnotations;
+  @Input() activeDrawing;
+  @Input() rotationChange;
+  @Input() canvasCommand;
+  @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
+  @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
+  @Output() notificationEvent = new EventEmitter<CanvasCallback>();
+}
 
 describe('SymbolPointsComponent', () => {
   let component: SymbolPointsComponent;
@@ -53,13 +68,18 @@ describe('SymbolPointsComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        CanvasModule,
         HotkeyModule.forRoot(),
+        TranslocoTestingModule
       ],
-      declarations: [SymbolPointsComponent],
+      declarations: [
+        SymbolPointsComponent,
+        ToolbarComponent,
+        MepCanvasTestDoubleComponent
+      ],
       providers: [
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
       ]
     }).compileComponents();
   }));

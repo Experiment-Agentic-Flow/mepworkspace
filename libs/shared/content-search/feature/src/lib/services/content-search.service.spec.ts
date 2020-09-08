@@ -30,6 +30,8 @@ class MockContentSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
 
+  filterCategoriesSupported = true;
+
   runSearchQuery(searchparams: SearchParams) {
     return new Observable<any[]>();
   }
@@ -229,6 +231,7 @@ describe('ContentSearchService', () => {
           searchProvider: mockContentSearchProvider,
           components: {
             searchComponent: {},
+            filterComponent: {},
             resultsComponent: {
               componentOverride: MockSearchResultsComponent
             }
@@ -236,7 +239,7 @@ describe('ContentSearchService', () => {
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
+        expect(registerSpy.calls.all()[2].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           MockSearchResultsComponent,
@@ -261,12 +264,13 @@ describe('ContentSearchService', () => {
           searchProvider: mockContentSearchProvider,
           components: {
             searchComponent: {},
+            filterComponent: {},
             resultsComponent: {}
           }
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
+        expect(registerSpy.calls.all()[2].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           ResultsGridComponent,
@@ -291,6 +295,7 @@ describe('ContentSearchService', () => {
           searchProvider: mockContentSearchProvider,
           components: {
             searchComponent: {},
+            filterComponent: {},
             resultsComponent: {
               componentConfig: { type: 'results-config' }
             }
@@ -298,7 +303,7 @@ describe('ContentSearchService', () => {
         };
         subject.addContentProvider(<any>providerConfig);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
+        expect(registerSpy.calls.all()[2].args).toEqual([
           jasmine.any(String),
           ContentPanelComponentKey.searchResults,
           jasmine.anything(),

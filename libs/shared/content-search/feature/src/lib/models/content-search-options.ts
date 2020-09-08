@@ -6,6 +6,8 @@ import { ActionsOptions } from "../components/content-panels/action-panel/action
 export class ContentSearchOptions {
   constructor() { }
 
+  showFilterPanel = true;
+
   private _searchTerm = '';
   get searchTerm() {
     return this._searchTerm

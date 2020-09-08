@@ -221,7 +221,13 @@ describe('SearchItemComponent', () => {
       base64Image: '',
       textMatchScore: 1,
       componentGroup: '',
-      subProductName: ''
+      subProductName: '',
+      itemType: '',
+      measureType: '',
+      trimbleLabor: '',
+      price: '',
+      priceUnit: '',
+      size: ''      
     };
 
     const list: Array<SearchResultsViewModel> = new Array<SearchResultsViewModel>();

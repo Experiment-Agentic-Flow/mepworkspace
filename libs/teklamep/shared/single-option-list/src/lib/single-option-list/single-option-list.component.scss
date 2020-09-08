@@ -16,6 +16,7 @@
     line-height: 16px;
     text-overflow: ellipsis;
     color: $col_trimble_gray;
+    cursor: default;
   }
 
   .selectable-list {
@@ -47,6 +48,7 @@
       grid-auto-columns: 1fr;
       grid-auto-flow: column;
       grid-column-gap: 35px;
+      cursor: default;
       &:hover {
         background: $col_trimble_blue_light;
         border: none;
@@ -68,5 +70,18 @@
         text-overflow: ellipsis;
       }
     }
+    .empty-list-placeholder {
+      text-align: center;
+      font-style: italic;
+      padding: 0px 30px;
+      color: $col_gray_3;
+      cursor: default;
+    }
+  }
+
+  .empty {
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
 }

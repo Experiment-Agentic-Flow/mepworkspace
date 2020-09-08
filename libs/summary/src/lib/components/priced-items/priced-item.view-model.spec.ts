@@ -1,4 +1,4 @@
-import { VendorQuoteViewModel } from './../../../../../share/src/lib/models/priced-item.model';
+import { VendorQuoteViewModel } from "../../models/priced-item.model";
 import { PricedItemViewModel, round, calculateTotalPrice } from "./priced-item.view-model";
 
 describe('Priced Item View Model', () => {

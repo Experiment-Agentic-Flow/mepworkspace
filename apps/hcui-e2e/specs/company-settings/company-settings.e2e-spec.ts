@@ -1,120 +1,91 @@
 import { browser } from 'protractor';
-import { CompanySettings } from '../../common/data-setup/company-settings/company-settings';
-import { StateHandler } from '../../common/handlers/state-handler';
+import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import { CompanySettingsHelper } from '../../common/helpers/company-settings/company-settings.helper';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
+import { CompanySettingsPage } from '../../page-models/company-settings/company-settings.page';
 
-xdescribe('Set Company Settings', () => {
+describe('Change Company Settings', () => {
   const _companySettingsHelper = new CompanySettingsHelper();
   const _navigationHelper = new NavigationHelper();
-
-  const ResetRegion = async function() {
-    await new StateHandler().ResetRegionSettings(browser.params.regionLogin.customerName);
-    await _navigationHelper.DirectlyTo(PagesResources.Region);
-  };
+  const _companySettingsPage = new CompanySettingsPage();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.CompanySettings(browser.params.regionLogin.email, browser.params.regionLogin.password);
+      await _navigationHelper.LogonAndSetEulaCookie(
+        browser.params.regionLogin.email,
+        browser.params.regionLogin.password
+      );
     } else {
-      await ResetRegion();
+      await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     }
   });
 
-  afterEach(async () => {
-    await ResetRegion();
+  beforeEach(async () => {
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
+    await browser.sleep(5000);
   });
 
-  afterAll(async () => {
-    await ResetRegion();
-    await _companySettingsHelper.SetCompanySettings(
-      new CompanySettings(
-        CompanySettingsResources.UnitedStates,
+  describe('Canada Electrical change industry to Mechanical', () => {
+    it('should enable the save button', async () => {
+      await _companySettingsHelper.ChangeIndustry(
+        CompanySettingsResources.CanadaCompanyElectrical,
         CompanySettingsResources.Mechanical
-      )
-    );
-  });
-
-  describe('Canada', () => {
-    it('Electrical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.Canada,
-        CompanySettingsResources.Electrical,
-        CompanySettingsResources.CC_CA
       );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
-    });
-
-    it('Mechanical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.Canada,
-        CompanySettingsResources.Mechanical,
-        CompanySettingsResources.CC_CA
-      );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
+      expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
   });
-
-  describe('Switzerland', () => {
-    it('Electrical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.Switzerland,
-        CompanySettingsResources.Electrical,
-        CompanySettingsResources.CC_CH
+  
+  describe('Canada Mechanical change industry to Electrical', () => {
+    it('should enable the save button', async () => {
+      await _companySettingsHelper.ChangeIndustry(
+        CompanySettingsResources.CanadaCompanyMechanical,
+        CompanySettingsResources.Electrical
       );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
+      expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
+  });  
 
-    it('Mechanical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.Switzerland,
-        CompanySettingsResources.Mechanical,
-        CompanySettingsResources.CC_CH
+  describe('Switzerland Electrical change industry to Mechanical', () => {
+    it('should enable the save button', async () => {
+      await _companySettingsHelper.ChangeIndustry(
+        CompanySettingsResources.SwitzerlandCompanyElectrical,
+        CompanySettingsResources.Mechanical
       );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
+      expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
   });
-
-  describe('United Kingdom', () => {
-    xit('Electrical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.UnitedKingdom,
-        CompanySettingsResources.Electrical,
-        CompanySettingsResources.CC_UK
+  
+  describe('Switzerland Mechanical change industry to Electrical', () => {
+    it('should enable the save button', async () => {
+      await _companySettingsHelper.ChangeIndustry(
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
+        CompanySettingsResources.Electrical
       );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
+      expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
+  });  
 
-    xit('Mechanical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.UnitedKingdom,
-        CompanySettingsResources.Mechanical,
-        CompanySettingsResources.CC_UK
+  describe('US Electrical change industry to Mechanical', () => {
+    it('should enable the save button', async () => {
+      await _companySettingsHelper.ChangeIndustry(
+        CompanySettingsResources.UnitedStatesCompanyElectrical,
+        CompanySettingsResources.Mechanical
       );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
+      expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
   });
 
-  describe('United States', () => {
-    it('Electrical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.UnitedStates,
-        CompanySettingsResources.Electrical,
-        CompanySettingsResources.CC_US
+  describe('US Mechanical change industry to Electrical', () => {
+    it('should enable the save button', async () => {
+      await _companySettingsHelper.ChangeIndustry(
+        CompanySettingsResources.UnitedStatesCompanyMechanical,
+        CompanySettingsResources.Electrical
       );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
+      expect(await _companySettingsPage.IsSaveButtonEnabled()).toBe(true);
     });
-
-    it('Mechanical', async () => {
-      const companySettings = new CompanySettings(
-        CompanySettingsResources.UnitedStates,
-        CompanySettingsResources.Mechanical,
-        CompanySettingsResources.CC_US
-      );
-      await _companySettingsHelper.SetCompanySettingsTest(companySettings);
-    });
-  });
+  });  
 });

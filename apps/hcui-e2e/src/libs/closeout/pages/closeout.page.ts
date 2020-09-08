@@ -1,9 +1,13 @@
 import { browser, by, element, $, $$ } from 'protractor/built';
 import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
- 
+import { CloseoutLaborPage } from '../labor/pages/closeout-labor.page';
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { CloseoutGeneralExpensesPage } from '../general-expenses/pages/closeout-general-expenses.page';
+import { CloseoutRentalEquipmentPage } from '../rental-equipment/pages/closeout-rental-equipment.page';
+
 export class CloseoutPage {
     static timeout = 5000;
-    
+
     laborTab = element(by.id('btnShowLaborPanel'));
     rentalEquipmentTab = element(by.id('btnShowEquipmentPanel'));
     generalExpensesTab = element(by.id('btnShowGEPanel'));
@@ -22,24 +26,40 @@ export class CloseoutPage {
     totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
     estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
 
-   
-    async clickLaborTab(){
+    totalLaborHours = browser.element.all(by.css('.total-value')).first();
+    projectTotal = browser.element.all(by.css('.total-value')).last();
+
+    async getTotalLaborHours(): Promise<string> {
+        return await this.totalLaborHours.getText();
+    }
+
+    async getProjectTotal(): Promise<string> {
+        return await this.projectTotal.getText();
+    }
+
+    async clickLaborTab() {
         await this.laborTab.click();
     }
 
-    async clickRentalEquipmentTab(){
+    async clickRentalEquipmentTab() {
+        const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
+
         await this.rentalEquipmentTab.click();
+        await browserWaitUntilElementIsClickable(closeoutRentalEquipmentPage.addRentalEquipmentButton, 5000);
     }
 
-    async clickGeneralExpensesTab(){
+    async clickGeneralExpensesTab() {
+        const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
+
         await this.generalExpensesTab.click();
+        await browserWaitUntilElementIsClickable(closeoutGeneralExpensesPage.addGeneralExpensesButton, 5000);
     }
 
-    async clickSubContractorsTab(){
+    async clickSubContractorsTab() {
         await this.subContractorsTab.click();
     }
 
-    async clickFinalPricingTab(){
+    async clickFinalPricingTab() {
         await this.finalPricingTab.click();
     }
 
@@ -62,7 +82,7 @@ export class CloseoutPage {
     async getEstimateTotalTitle(): Promise<string> {
         return await this.estimateTotalTitle.getText();
     }
-    
+
     public async returnLaborTabName(): Promise<any> {
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.laborTab);

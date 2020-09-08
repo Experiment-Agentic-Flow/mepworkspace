@@ -9,6 +9,8 @@ export const environment = {
     clientIdQ : "&client_id=",
     consumerKey : "GyGa0ALlYBdCQcORFi14S3hJ_LYa",
     productId : "5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549",
+    aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
+    
     logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftruest.trimble.com%3A%2Flogin",
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     licenseURI : "https://services.trimbleplatform.com/licenses",
@@ -33,6 +35,8 @@ export const environment = {
 
     socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",	
     loggerURI : "",
+    topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+    topazDB: "pocbd",
 
     licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
@@ -49,6 +53,7 @@ export const environment = {
     regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
+    luckinsURIv2 : "https://services.trimbleplatform.com/luckinsservice/v2",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-prd.trimblepaas.com/account",

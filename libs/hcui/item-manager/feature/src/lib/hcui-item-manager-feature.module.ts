@@ -1,0 +1,99 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
+import { ContentPaneComponent } from './components/content-pane/content-pane.component';
+import { ShareModule } from '@hcworkspace/share';
+import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
+import { AuthenticateModule } from '@hcworkspace/authenticate';
+import { FormsModule } from '@angular/forms';
+import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
+import { ItemLibraryComponent } from './containers/item-library/item-library.component';
+import { RouterModule, Routes } from '@angular/router';
+import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
+import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
+import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
+import { ItemManagerListComponent } from './components/item-list/item-list.component';
+import { ItemFilterComponent } from './components/item-filter/item-filter.component';
+import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
+import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
+
+export const itemManagerRoutes: Routes = [
+  {
+    path: '',
+    data: { itemManagerRouteEnabled: true },
+    component: ItemManagerComponent,
+    children: [
+      {
+        path: 'takeofflists/:id',
+        pathMatch: 'full',
+        component: TakeoffListComponent,
+        canActivate: [TakeoffListManagementGuard],
+        resolve: [TakeoffListsResolverService]
+      },
+      {
+        path: 'takeofflists',
+        component: TakeoffListsComponent,
+        data: { itemSelected: 'false' },
+        canActivate: [TakeoffListManagementGuard],
+        resolve: [TakeoffListsResolverService]
+      },
+
+      {
+        path: ':folderId',
+        pathMatch: 'full',
+        component: ItemLibraryComponent
+      },
+      {
+        path: 'lists/:listId',
+        pathMatch: 'full',
+        component: ItemManagerListComponent
+      },
+
+      {
+        path: '',
+        component: ItemLibraryComponent,
+        data: { itemSelected: 'false' }
+      },
+    ]
+  }
+];
+@NgModule({
+  imports: [
+    CommonModule,
+    ShareModule,
+    AuthenticateModule,
+    TranslocoModule,
+    DxPopupModule,
+    DxTreeListModule,
+    DxFormModule, 
+    DxButtonModule, 
+    DxTextBoxModule,
+    DxValidatorModule,
+    DxValidationSummaryModule,
+    DxValidationGroupModule,
+    DxButtonModule,
+    DxListModule, 
+    DxDataGridModule, 
+    DxSelectBoxModule,
+    TranslocoLocaleModule.init(),
+    FormsModule,
+    RouterModule,
+    DxTextBoxModule
+  ],
+  providers: [TakeoffListsResolverService],
+  declarations: [
+    ItemManagerComponent,
+    ContentPaneComponent,
+    ItemManagerListComponent,
+    ItemManagerModalComponent,
+    ItemLibraryComponent,
+    TakeoffListsComponent,
+    TakeoffListComponent,
+    ItemFilterComponent,
+    UniqueItemNameDirective
+  ]
+})
+export class HcuiItemManagerFeatureModule {}

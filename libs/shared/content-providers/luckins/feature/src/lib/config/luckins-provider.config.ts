@@ -15,12 +15,14 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
     this.components = {
       searchComponent: {},
 
+      filterComponent: {},
+
       resultsComponent: {
         componentConfig: {
-          columnDefinitions: this.getGridColumns(),
+          columnDefinitions: this.getGridColumns()
         }
       }
-    }
+    };
   }
 
   private getGridColumns(): GridColumn[] {
@@ -48,7 +50,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'per',
-        caption: this.translocoService.translate('luckinsProvider.pricePer'),
+        caption: this.translocoService.translate('luckinsProvider.pricePer')
       }
     ];
   }

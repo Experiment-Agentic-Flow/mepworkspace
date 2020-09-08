@@ -25,12 +25,11 @@ export class ComponentRegistrationService {
     this.componentMap[parentId][componentKey] = { component, componentConfig }
   }
 
-  getComponentRegistration<T, U>(parentId: string, commponentKey: string): ComponentRegistration<T, U> {
-    if (!this.componentMap[parentId] || !this.componentMap[parentId][commponentKey]) {
+  getComponentRegistration<T, U>(parentId: string, componentKey: string): ComponentRegistration<T, U> {
+    if (!this.componentMap[parentId] || !this.componentMap[parentId][componentKey]) {
       throw new Error("No component has been registered for the specified key.");
     }
 
-    return this.componentMap[parentId][commponentKey];
-    
+    return this.componentMap[parentId][componentKey];
   }
 }

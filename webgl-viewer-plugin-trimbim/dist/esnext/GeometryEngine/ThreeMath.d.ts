@@ -1,0 +1,32 @@
+import { Vector3 } from "three/src/math/Vector3";
+export { Triangle } from "three/src/math/Triangle";
+export { _Math } from "three/src/math/Math";
+export { Spherical } from "three/src/math/Spherical";
+export { Cylindrical } from "three/src/math/Cylindrical";
+export { Plane } from "three/src/math/Plane";
+export { Frustum } from "three/src/math/Frustum";
+export { Sphere } from "three/src/math/Sphere";
+export { Ray } from "three/src/math/Ray";
+export { Matrix4 } from "three/src/math/Matrix4";
+export { Matrix3 } from "three/src/math/Matrix3";
+export { Box3 } from "three/src/math/Box3";
+export { Box2 } from "three/src/math/Box2";
+export { Line3 } from "three/src/math/Line3";
+export { Euler } from "three/src/math/Euler";
+export { Vector4 } from "three/src/math/Vector4";
+export { Vector3 } from "three/src/math/Vector3";
+export { Vector2 } from "three/src/math/Vector2";
+export { Quaternion } from "three/src/math/Quaternion";
+export { Color } from "three/src/math/Color";
+export { Face3 } from "three/src/core/Face3";
+export { TypedArray } from "three/src/polyfills";
+export declare class Vector3Const {
+    static zero: Readonly<Vector3>;
+    static one: Readonly<Vector3>;
+    static up: Readonly<Vector3>;
+    static down: Readonly<Vector3>;
+    static forward: Readonly<Vector3>;
+    static back: Readonly<Vector3>;
+    static right: Readonly<Vector3>;
+    static left: Readonly<Vector3>;
+}

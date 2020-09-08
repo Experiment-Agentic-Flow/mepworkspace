@@ -25,7 +25,18 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./drawing-scale.component.scss']
 })
 export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() activeDrawing: any;
+  private _activeDrawing: any;
+    
+  @Input() set activeDrawing(value: any) {
+      this._activeDrawing = value;
+      this.drawingsFacade.loadAllScales();
+  }
+    
+  get activeDrawing(): any {
+      return this._activeDrawing;
+  }
+
+
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
   scales$: Observable<Scale[]>;
@@ -70,7 +81,6 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnInit() {
     this.streamSelectedEstimateMeasurementSystem();
-    this.drawingsFacade.loadAllScales();
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(selectedScale => {
       if (selectedScale) {
@@ -176,7 +186,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   setCalibratedScale() {
     if (this.calculatedScale) {
       if(this.calculatedScale.drawingUoM.isMetric){
-        this.calculatedScale.name = (this.calculatedScale.drawingLength / 1.00).toFixed(2) + " cm = 1 m";
+        this.calculatedScale.name = (this.calculatedScale.screenLength /1.00).toFixed(2) + "cm = " + (this.calculatedScale.drawingLength/1.00).toFixed(2) + "m";
       }
       else if(!this.calculatedScale.drawingUoM.isMetric){
         this.calculatedScale.name = (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + "\" = 1'";

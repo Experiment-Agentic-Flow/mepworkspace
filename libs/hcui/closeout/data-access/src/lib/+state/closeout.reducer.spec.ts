@@ -1,6 +1,6 @@
 import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing, LaborStarted, LaborStartedError, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved, CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, GeneralExpenseLoaded, GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError, CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
-import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel } from  '../models';
 
 describe('Closeout Reducer', () => {
   let createLabor;
@@ -300,44 +300,68 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update state after adjusting rental equipment', () => {
+      const mockState = { 
+        ...initialCloseoutState, 
+        finalPricing: {} as FinalPricingPayloadModel
+      };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
       const action = new RentalEquipmentUpdated(payload);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.rentalEquipmentPricing.adjustment).toEqual(1);
     });
 
     it('should update state after adjusting general expense', () => {
+      const mockState = { 
+        ...initialCloseoutState, 
+        finalPricing: {} as FinalPricingPayloadModel
+      };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
       const action = new GeneralExpenseUpdated(payload);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.generalExpensePricing.adjustment).toEqual(1);
     });
 
     it('should update state after adjusting subcontractor', () => {
+      const mockState = { 
+        ...initialCloseoutState, 
+        finalPricing: {} as FinalPricingPayloadModel
+      };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
       const action = new SubContractorUpdated(payload);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.subContractorsPricing.adjustment).toEqual(1);
     });
 
     it('should update state after adjusting final material', () => {
+      const mockState = { 
+        ...initialCloseoutState, 
+        finalPricing: {} as FinalPricingPayloadModel
+      };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
       const action = new MaterialPricingUpdated(payload);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.materialPricing.total).toEqual(10);
     });
 
     it('should update state after adjusting final labor', () => {
+      const mockState = { 
+        ...initialCloseoutState, 
+        finalPricing: {} as FinalPricingPayloadModel
+      };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
       const action = new LaborPricingUpdated(payload);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.laborPricing.total).toEqual(10);
     });
 
     it('should update state after adjusting final totals', () => {
+      const mockState = { 
+        ...initialCloseoutState, 
+        finalPricing: {} as FinalPricingPayloadModel
+      };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
       const action = new FinalPricingTotalsUpdated(payload);
-      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.footerProjectTotal).toEqual(100);
     });
 

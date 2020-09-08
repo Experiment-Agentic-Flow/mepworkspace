@@ -59,15 +59,14 @@ export class TicksheetPage {
   itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
   itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
 
-  sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ticksheetItemSelect grid-takeoff grid-takeoff-size"]'));
+  sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ng-select ticksheetItemSelect grid-takeoff"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="ng-option"]'));
   itemDropDownListOption = element.all(by.css('.ng-dropdown-panel-items .ng-option'));
 
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid = browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
-  deleteTakeoffItemImage = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
-  checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
+  //checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   itemGridRow = element.all(by.css('.dx-data-row'));
   sizeGridColumn = element(by.css('[aria-label="Column Size"]'));
@@ -98,11 +97,11 @@ export class TicksheetPage {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(2);
     } else if (gridCell === TicksheetGridColumns.Quantity) {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(3);
-    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="UK") {
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region === "UK") {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(12);
-    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region==="US") {
+    } else if (gridCell === TicksheetGridColumns.DeleteRow && browser.params.login.region === "US") {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(11);
-    } 
+    }
   }
 
   getAllColumnsInADataRow(rowNumber: number): ElementArrayFinder {
@@ -207,11 +206,11 @@ export class TicksheetPage {
     await this.getGridCell(rowNumber, TicksheetGridColumns.Size).click();
     await this.selectSize(newSize);
 
-    await browser.wait(ExpectedConditions.or(
-      // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
-      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
+    // await browser.wait(ExpectedConditions.or(
+    //   // ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
+    //    //ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
 
-    await this.checkButtonToAcceptTakeoffItem.click();
+    // await this.checkButtonToAcceptTakeoffItem.click();
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
@@ -359,7 +358,7 @@ export class TicksheetPage {
     await openContentSearchPopUp();
   }
 
-  async clickQuantityTab(): Promise<void> { 
+  async clickQuantityTab(): Promise<void> {
     const addTakeoffPage = new AddTakeoffPage();
     await addTakeoffPage.clickQuantityTab();
   }
