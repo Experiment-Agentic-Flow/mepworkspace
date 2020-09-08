@@ -9,7 +9,7 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { PicklistsEffects } from './picklists.effects';
 import * as PicklistsActions from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/logger';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ScheduleItemsFacade, loadUnassignedScheduleItems } from '@hcworkspace/schedule-items';
 import { PicklistsFacade } from './picklists.facade';
@@ -483,7 +483,9 @@ describe('PicklistsEffects', () => {
         shortDescription: 'shortDescription',
         fittingEntryId: 'fittingEntryId',
         luckinsManufacturerName: 'luckinsManufacturerName',
-        catalogueNumber: 'catalogueNumber'
+        catalogueNumber: 'catalogueNumber',
+        catalog: Catalog.Topaz
+        
       };
 
       store.setState({
@@ -533,7 +535,8 @@ describe('PicklistsEffects', () => {
         shortDescription: 'shortDescription',
         fittingEntryId: 'fittingEntryId',
         luckinsManufacturerName: 'luckinsManufacturerName',
-        catalogueNumber: 'catalogueNumber'
+        catalogueNumber: 'catalogueNumber',
+        catalog: Catalog.Custom
       };
 
       store.setState({

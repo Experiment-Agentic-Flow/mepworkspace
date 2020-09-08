@@ -3,17 +3,18 @@ import { Store } from '@ngrx/store';
 import { ContentSearchPartialState } from '../+state/content-search.reducer';
 import * as ContentSearchActions from '../+state/content-search.actions';
 import { contentSearchQuery } from '../+state/content-search.selectors';
-import { of, EMPTY } from 'rxjs';
-import { withLatestFrom, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchFacade {
   searchTerm$ = this.store.select(contentSearchQuery.getSearchTerm);
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
   isSearching$ = this.store.select(contentSearchQuery.getIsSearching);
+  isLoadingfilters$ = this.store.select(contentSearchQuery.getIsLoadingFilters);
   selectedSearchResults$ = this.store.select(contentSearchQuery.getSelectedSearchResults);
-  totalCount$ = this.store.select(contentSearchQuery.getTotalCount);
+  totalResultsCount$ = this.store.select(contentSearchQuery.getTotalResultsCount);
   pageNumber$ = this.store.select(contentSearchQuery.getPageNumber);
+  filterCategories$ = this.store.select(contentSearchQuery.getFilterCategories);
+  selectedFilterCategories$ = this.store.select(contentSearchQuery.getSelectedFilterCategories);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
@@ -29,7 +30,15 @@ export class ContentSearchFacade {
     this.store.dispatch(ContentSearchActions.cancelSearch());
   }
 
-  searchResultsSelected(itemKeys: any[]) {
+  updateSelectedSearchResults(itemKeys: any[]) {
     this.store.dispatch(ContentSearchActions.searchResultsSelected(itemKeys));
+  }
+
+  loadFilterCategories() {
+    this.store.dispatch(ContentSearchActions.loadFilterCategories());
+  }
+
+  updateSelectedFilters(filterIds: string[]) {
+    this.store.dispatch(ContentSearchActions.updatedSelectedFilters(filterIds));
   }
 }

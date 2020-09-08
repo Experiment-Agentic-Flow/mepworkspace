@@ -33,7 +33,7 @@
     <div class="col-4">
       <!-- <router-outlet name="nav-center"></router-outlet> -->
     </div>
-    <div class="col-2"></div>
+    <!--    <div class="col-2"></div>-->
     <!-- Leaving these commented in case logs/socket info would help development
           <div class="col-1 text-right">
             <mep-socket></mep-socket>
@@ -41,8 +41,11 @@
         <div class="col-1 text-right">
           <mep-logs></mep-logs>
         </div> -->
-    <div class="col-1 text-right">
-      <mep-settings-menu></mep-settings-menu>
+    <div class="col-3 text-right">
+      <mep-settings-menu
+        [isGainsightIconHidden]="isGainsightIconHidden"
+        [isSettingsCogHidden]="isSettingsCogHidden">
+      </mep-settings-menu>
       <!-- <mep-eula></mep-eula> -->
     </div>
   </div>
@@ -50,7 +53,7 @@
   <div *ngIf="itemManager" class="item-manager-navigation-bar fixed-top">
     <a class="return-container" href="/estimates">
       <div class="return-button">
-        <i  class="ticons ticons-home"></i>
+        <i class="ticons ticons-home home-padding"></i>
       </div>
       <div class="transition-shadow"></div>
     </a>
@@ -60,7 +63,11 @@
         {{ t('itemManager') }}
       </div>
     </div>
-    <mep-settings-menu class="account-menu"></mep-settings-menu>
+    <mep-settings-menu
+      class="account-menu"
+      [isGainsightIconHidden]="isGainsightIconHidden"
+      [isSettingsCogHidden]="isSettingsCogHidden">
+    </mep-settings-menu>
   </div>
 
   <mep-parentnav [menuData$]="menuItems$" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>

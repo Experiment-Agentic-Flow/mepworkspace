@@ -4,9 +4,10 @@
   height: 100%;
 }
 
-#searchSpinner {
-  width: 100%;
+.panel-content {
+  flex: 1;
   max-height: 100%;
+  width: 100%;
   position: relative;
 }
 

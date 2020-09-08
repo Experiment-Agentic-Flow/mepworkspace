@@ -11,6 +11,15 @@ export enum UKGridColumns {
   "Per" = "per",
 }
 
+export enum SwissGridColumns {
+  "CatalogueNumber" = "catalogueNumber",
+  "Description" = "description",
+  "Finish" = "finish",
+  "Manufacturer" = "manufacturer",  
+  "Price(CHF)" = "price",
+  "Per" = "per",
+}
+
 export enum USGridColumns {
 }
 
@@ -23,17 +32,22 @@ export class ContentSearchResultsGrid extends CommonGridsPage {
 export class ContentSearchPage {
   get grid(): ContentSearchResultsGrid {
     let contentSearchResultsGrid;
-    if (browser.params.login.region === "UK") {
-      contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', UKGridColumns, '', '');
-    }
-    else {
-      contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', USGridColumns, '', '');
+    switch(browser.params.login.region){
+      case 'Swiss':
+        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', SwissGridColumns, '', '');
+        break;
+      case 'UK':
+        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', UKGridColumns, '', '');
+        break;
+      case 'US':
+        contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', USGridColumns, '', '');
+        break;
     }
     return contentSearchResultsGrid;
   }
 
   searchAndCreateNewItemPopUp = browser.element(by.cssContainingText("div.popup-center-title","Let's see if this item already exists"));
-  busyindicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
+  busyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
   searchInputBox = browser.element(by.id('contentSearchInput'));
   clearButton = browser.element(by.id('btnClear'));
   searchButton = browser.element(by.id('btnSearch'));
@@ -57,7 +71,7 @@ export class ContentSearchPage {
   async clickTakeoffItemButton(): Promise<void> {
     await this.takeoffItemButton.click();
     await browserWaitUntilInvisibilityOf(this.searchAndCreateNewItemPopUp, 1500);
-    await browserWaitUntilInvisibilityOf(this.busyindicator, 12000);
+    await browserWaitUntilInvisibilityOf(this.busyIndicator, 12000);
   }
 
   async clickCreateNewItemButton(): Promise<void> {

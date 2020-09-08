@@ -14,7 +14,8 @@ import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
-import { MantaEmailRequestModel, SendQuoteComponent } from "@hcworkspace/share";
+import { SendQuoteComponent } from "../send-quote/send-quote.component";
+import { MantaEmailRequestModel } from "../../models/send-quote.model"
 import SelectBox from "devextreme/ui/select_box";
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';

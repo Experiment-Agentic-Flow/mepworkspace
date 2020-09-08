@@ -1,8 +1,9 @@
 import { browser, by } from 'protractor/built';
 import { formatNumber } from '@angular/common';
 import { CommonGridsPage } from '../../../common/pages/common-grids.page';
+import { CloseoutPage } from '../../pages/closeout.page';
 
-export class GridColumns {
+export class RentalEquipmentGridColumns {
   static Description = "equipment";
   static Quantity = "quantity";
   static Duration = "rentalLength";
@@ -12,7 +13,7 @@ export class GridColumns {
   static Markup = "markup";
   static Total = "adjustedTotal";
 }
-export enum UKGridColumns {
+export enum RentalEquipmentUKGridColumns {
   Description = "equipment",
   Quantity = "quantity",
   Duration = "rentalLength",
@@ -22,7 +23,7 @@ export enum UKGridColumns {
   Markup = "markup",
   Total = "adjustedTotal",
 }
-export enum USGridColumns {
+export enum RentalEquipmentUSGridColumns {
   Description = "equipment",
   Quantity = "quantity",
   Duration = "rentalLength",
@@ -42,9 +43,9 @@ export class RentalEquipmentGrid extends CommonGridsPage {
   async addNewRow(...values): Promise<void> {
     switch (browser.params.login.region) {
       case 'UK':
-        return super.addNewRow(values, [UKGridColumns.RentalRate]);
+        return super.addNewRow(values, [RentalEquipmentUKGridColumns.RentalRate]);
       case 'US':
-        return super.addNewRow(values, [USGridColumns.RentalRate, USGridColumns.Markup]);
+        return super.addNewRow(values, [RentalEquipmentUSGridColumns.RentalRate, RentalEquipmentUSGridColumns.Markup]);
     }
   }
 
@@ -72,17 +73,16 @@ export class CloseoutRentalEquipmentPage {
   get grid(): RentalEquipmentGrid {
     let rentalEquipmentGrid;
     if (browser.params.login.region === "UK") {
-      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', UKGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
+      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', RentalEquipmentUKGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
     }
     else {
-      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', USGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
+      rentalEquipmentGrid = new RentalEquipmentGrid('gridRentalEquipment', RentalEquipmentUSGridColumns, 'btnAddEquipment', 'deleteEquipmentImage');
     }
     return rentalEquipmentGrid;
   }
 
   equipmentInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
-  projectTotal = browser.element.all(by.css('.total-value')).last();
   addRentalEquipmentButton = browser.element(by.id('btnAddEquipment'));
   generalExpensesButton = browser.element(by.id('btnNext'));
 
@@ -94,8 +94,18 @@ export class CloseoutRentalEquipmentPage {
     return await this.totalEquipmentCost.getText();
   }
 
+  async getTotalLaborHours(): Promise<string> {
+    const closeoutPage = new CloseoutPage();
+
+    const totalLaborHours = await closeoutPage.getTotalLaborHours();
+    return totalLaborHours;
+  }
+
   async getProjectTotal(): Promise<string> {
-    return await this.projectTotal.getText();
+    const closeoutPage = new CloseoutPage();
+    
+    const projectTotal = await closeoutPage.getProjectTotal();
+    return projectTotal;
   }
 
   async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {

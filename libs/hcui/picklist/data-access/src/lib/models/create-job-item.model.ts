@@ -1,3 +1,5 @@
+import { Catalog } from "@hcworkspace/data-models/estimate-models";
+
 export interface CreateJobItemModel {
   estimateId: string;
   picklistId: string;
@@ -9,4 +11,5 @@ export interface CreateJobItemModel {
   fittingEntryId?: string;
   luckinsManufacturerName?: string;
   catalogueNumber: string;
+  catalog?: Catalog
 }

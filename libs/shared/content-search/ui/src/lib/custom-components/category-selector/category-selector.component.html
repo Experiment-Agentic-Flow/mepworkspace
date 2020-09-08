@@ -1,0 +1,15 @@
+<div id="category-search-view">
+  <div class="category-header" (click)="toggleExpanded()">
+    <div class="category-text">{{ category.filterHeading }}</div>
+    <i 
+      class="category-toggle-arrow"
+      [ngClass]="expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+    ></i>
+  </div>
+  
+  <div id="subCategories" class="category-children" *ngIf="expanded && category.children">
+    <div class="category-child" (click)="subCategoryClicked(subCategory)" *ngFor="let subCategory of category.children">
+      {{ subCategory.filterHeading }}
+    </div>
+  </div>
+</div>

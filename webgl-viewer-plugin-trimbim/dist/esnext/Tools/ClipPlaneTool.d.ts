@@ -1,0 +1,38 @@
+import { InputHandler } from "@technology/webgl-viewer/dist/esnext/Viewer/InputHandler";
+import { ClipPlane } from "./ClipPlane";
+import { ModelBuilder } from "../Model/ModelBuilder";
+import { Plane, ToolName } from "@technology/webgl-viewer/dist/esnext/interfaces";
+import { Api } from "@technology/webgl-viewer/dist/esnext/Viewer/Api";
+import { ClipPlaneTool as IClipPlaneTool } from "../interfaces";
+export declare class ClipPlaneTool implements IClipPlaneTool {
+    private _inputs;
+    private _api;
+    private _modelBuilder;
+    private readonly _scissorBw;
+    private readonly _clipPlanes;
+    private _tapsHandle;
+    private _intersectionPoint;
+    private _rayCaster;
+    private _selectedClipPlane;
+    private _cursor3D;
+    onFinished: () => void;
+    get name(): ToolName;
+    set intersectingClipPlanes(value: boolean);
+    get intersectingClipPlanes(): boolean;
+    get length(): number;
+    [Symbol.iterator]: () => Iterator<ClipPlane, any, undefined>;
+    constructor(_inputs: InputHandler, _api: Api, _modelBuilder: ModelBuilder);
+    set enabled(enabled: boolean);
+    get enabled(): boolean;
+    private getClipPlane;
+    add(plane: Plane): void;
+    remove(plane: Plane): void;
+    removeById(id: number): void;
+    private _remove;
+    private _isClipPlane;
+    private _addClipPlane;
+    clear(): void;
+    private _selectCliplane;
+    private _translateClipPlane;
+    private set clipPlaneHighLight(value);
+}

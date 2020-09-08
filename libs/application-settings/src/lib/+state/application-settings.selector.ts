@@ -9,6 +9,11 @@ const getCompanySettings = createSelector(
   (state: ApplicationSettingsState) => state.companySettings
 );
 
+const getRegionSettings = createSelector(
+    getAppSettingsState,
+    (state: ApplicationSettingsState) => state.companySettings.regionSettings
+);
+
 const getCompanySettingsPending = createSelector(
   getAppSettingsState,
   (state: ApplicationSettingsState) => state.isCompanySettingsPending
@@ -31,6 +36,7 @@ const getUserAppData = createSelector(
 
 export const applicationSettingsQuery = {
   getCompanySettings,
+  getRegionSettings,
   getCompanySettingsPending,
   getRegion,
   getUserAppDataLoaded,

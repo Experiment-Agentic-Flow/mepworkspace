@@ -24,10 +24,10 @@ describe('ContentSearchConfigurationService', () => {
     it('should allow content search options to be reset to default', () => {
       const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
       subject.options.searchTerm = 'updated'
-      
+
       //Act
       subject.resetContentSearchOptions();
-      
+
       // Assert
       expect(subject.options).toEqual(new ContentSearchOptions());
     });
@@ -75,7 +75,8 @@ describe('ContentSearchConfigurationService', () => {
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
       providerConfig.searchProvider = {
-        paginationMode: 'client'
+        paginationMode: 'client',
+        filterCategoriesSupported: true
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
@@ -89,7 +90,8 @@ describe('ContentSearchConfigurationService', () => {
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
       providerConfig.searchProvider = {
-        paginationMode: 'server'
+        paginationMode: 'server',
+        filterCategoriesSupported: true
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(

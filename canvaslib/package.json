@@ -1,0 +1,17 @@
+{
+  "name": "mep.canvas",
+  "version": "1.0.0",
+  "description": "Trimble MEP canvas manager",
+  "scripts": {
+    "build": "webpack --config webpack.config.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "globby": "^11.0.1",
+    "remove-files-webpack-plugin": "^1.4.3",
+    "webpack": "^4.44.1",
+    "webpack-cli": "^3.3.12",
+    "webpack-merge-and-include-globally": "^2.1.25"
+  }
+}

@@ -1,4 +1,6 @@
 export interface GainsightConfig {
+  productKey: string;
+  
   CL_ChangeDirectLaborType: string;
   NewType: string;
   WasOldFilledIn: string;

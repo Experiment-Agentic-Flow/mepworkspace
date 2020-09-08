@@ -28,7 +28,7 @@ describe('Duplicate Estimate Tests', () => {
     done();
   });
   it('Test01 Verify items added to takeoff available in duplicate estimate', async () => {
-    await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.All]);
+    await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.None]);
     await drawingsPage.clickSelectSystemButton();
     await systemsPage.clickBeginTakeoffButton();
     await takeoffPage.hasPageLoaded();

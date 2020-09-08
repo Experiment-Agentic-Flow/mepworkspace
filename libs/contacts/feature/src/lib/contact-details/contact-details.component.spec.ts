@@ -31,7 +31,6 @@ describe('ContactDetailsComponent', () => {
         TranslocoTestingModule,
         FormsModule,
         ReactiveFormsModule,
-        DxButtonModule,
         RouterTestingModule,
       ],
       declarations: [

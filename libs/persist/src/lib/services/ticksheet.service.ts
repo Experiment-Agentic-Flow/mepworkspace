@@ -105,6 +105,6 @@ export class TicksheetService {
       this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
       // Let the app keep running by returning an empty result.
       return of(result as T);
-    };
+          };
   }
 }

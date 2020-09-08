@@ -3,9 +3,11 @@ import { Estimate } from '../../common/data-setup/estimates/estimate';
 import { ResultType } from '../../common/enums/result-type';
 import { DateHandler } from '../../common/handlers/date-handler';
 import { EventHandler } from '../../common/handlers/event-handler';
+import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
 import { EstimatesHelper } from '../../common/helpers/estimates/estimates.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
+import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import * as EstimatesResources from '../../common/resources/estimates/estimates.resources.json';
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
@@ -21,7 +23,7 @@ describe('Edit Estimate', () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.Estimates();
     } else {
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     }
     _estimate = await _estimatesHelper.InitializeEstimate();
     await _estimatesHelper.CreateFirstEstimate(_estimate);

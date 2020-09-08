@@ -34,12 +34,20 @@
         <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="defaultCell"
-        [allowEditing]="false" [width]="currentColumnWidths.adjHours" alignment="right">
+      <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="adjHrs"
+      [allowEditing]="false" [width]="currentColumnWidths.adjHours" alignment="right">
+        <div *dxTemplate="let mkc of 'adjHrs'" [attr.data-test-row]="mkc.rowIndex"
+        [attr.data-test-field]="mkc.column.dataField">
+          <label>{{ mkc.data.adjHoursDisplay | signedDecimal }} </label>
+        </div>
       </dxi-column>
 
-      <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader"
-        cellTemplate="defaultCell" [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
+      <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="globalAdjHrs"
+      [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
+        <div *dxTemplate="let mkc of 'globalAdjHrs'" [attr.data-test-row]="mkc.rowIndex"
+        [attr.data-test-field]="mkc.column.dataField">
+          <label>{{ mkc.data.globalAdjHoursDisplay | signedDecimal }}</label>
+        </div>
       </dxi-column>
 
       <dxi-column dataField="totalHours" headerCellTemplate="totalHoursHeader" cellTemplate="defaultCell"

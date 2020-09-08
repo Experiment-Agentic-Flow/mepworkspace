@@ -430,4 +430,9 @@ label.quantity-label {
   border-bottom-width: 1px; // Fix double borders while focused
 }
 
-
+.draw-column {
+  padding-left: 8px;
+  padding-right: 8px;
+  overflow: hidden;
+  position: relative;
+}

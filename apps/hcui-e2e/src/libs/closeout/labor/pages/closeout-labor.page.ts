@@ -12,7 +12,7 @@ export class CloseoutLaborPage {
     totalLaborCostDirectLaborFooter = element(by.css('[class="closeout-footer-labor"]')).element(by.css('[class="closeout-footer-value"]'));
     totalHoursDirectLabor = element(by.id('main-content')).all(by.css('[class="row"]')).first().all(by.css('[class="col-2"]')).get(0).all(by.tagName('strong')).first();
     totalCostDirectLabor = element(by.id('main-content')).all(by.css('[class="row"]')).first().all(by.css('[class="col-2"]')).get(1).all(by.tagName('strong')).last();
-
+    
     async startOrReviewDirectLabor(): Promise<void> {
         await this.directLaborStartReviewButton.click();
         await browserWaitUntilElementIsClickable(closeoutDirectLaborPage.rateTableDropdown, 1000);

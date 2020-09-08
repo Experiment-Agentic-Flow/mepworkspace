@@ -1,0 +1,31 @@
+import { Model, PickableModel } from "@technology/webgl-viewer/dist/esnext/Viewer/Model";
+import { Plane, Vector3, Box3, Texture } from "three";
+import { IIntersection } from "@technology/webgl-viewer/dist/esnext/Viewer/Picker/IIntersection";
+import { Caster } from "@technology/webgl-viewer/dist/esnext/Viewer/Picker/Caster";
+import { CameraSubject } from "@technology/webgl-viewer/dist/esnext/Viewer/CameraSubject";
+import { Settings } from "@technology/webgl-viewer/dist/esnext/Viewer/Settings";
+import { RenderingManager } from "@technology/webgl-viewer/dist/esnext/Viewer/Rendering/RenderingManager";
+export declare class ClipPlane extends Model implements PickableModel {
+    private modelBoundingBox;
+    private _scissorBw;
+    private _settings;
+    private renderingManager;
+    plane: Plane;
+    private visualPlane;
+    private handle;
+    get coplanarPoint(): Vector3;
+    set coplanarPoint(value: Vector3);
+    get normal(): Vector3;
+    set normal(value: Vector3);
+    get constant(): number;
+    set constant(v: number);
+    invert(): void;
+    makeVertical(): void;
+    makeHorizontal(): void;
+    private updateVisual;
+    constructor(coplanarPoint: Vector3, normal: Vector3, modelBoundingBox: Box3, _scissorBw: Texture, container: HTMLElement, camera: CameraSubject, _settings: Settings, renderingManager: RenderingManager);
+    clear: () => void;
+    private getDirectionalOutline;
+    private createPlane;
+    pick(caster: Caster): Promise<IIntersection>;
+}

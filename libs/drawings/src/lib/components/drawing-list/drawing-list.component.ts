@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
@@ -18,6 +18,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 export class DrawingListComponent implements OnInit {
 
+  @Output() deleteClicked = new EventEmitter<void>();
   showBusy$ = new BehaviorSubject(false);
   currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
   private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
@@ -155,7 +156,11 @@ export class DrawingListComponent implements OnInit {
         showTitle: true
       }).show();
 
-      if (await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
+      this.deleteClicked.emit();
+
+      if (await confirmDelete) { 
+        this.drawingsFacade.deleteDrawing(drawing.id); 
+      }
     }
   }
 }

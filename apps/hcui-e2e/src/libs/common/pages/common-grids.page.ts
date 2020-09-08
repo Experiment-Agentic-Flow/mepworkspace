@@ -1,5 +1,5 @@
 import { by, ElementFinder, browser, ElementArrayFinder, protractor } from "protractor";
-import { formatNumber } from "@angular/common";
+import * as webdriver from 'selenium-webdriver';
 
 export class CommonGridsPage {
     private grid;
@@ -54,13 +54,13 @@ export class CommonGridsPage {
         await this.getGridCell(rowNumber, column).click();
     }
 
-    async enterNewValueInGridCell(rowNumber: number, column, value: string): Promise<void> {
+    async enterNewValueInGridCell(rowNumber: number, column, value: string , keyToAccept: string): Promise<void> {
         const gridInputBoxDisplayed = await this.isGridCellInputBoxDisplayed(rowNumber, column);
 
         if (gridInputBoxDisplayed === false) {
             await this.clickGridCell(rowNumber, column);
         }
-        await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',',''));
+        await this.getGridCellInputBox(rowNumber, column).sendKeys(value.replace(',','')+keyToAccept);
     }
 
     async tabToNextCell(rowNumber: number, column): Promise<void> {
@@ -73,11 +73,10 @@ export class CommonGridsPage {
     
     async enterNewVaueInMultipleGridCells(rowNumber: number, columns: string[], values: string[]): Promise<void> {
         for (let i = 0; i <= columns.length-1; i++) {
-            await this.enterNewValueInGridCell(rowNumber, columns[i], values[i]);
             if (i === values.length - 1) {
-                await this.acceptNewGridValueUsingEnterKey(rowNumber, columns[i]);
+                await this.enterNewValueInGridCell(rowNumber, columns[i], values[i], protractor.Key.ENTER);
             } else {
-                await this.tabToNextCell(rowNumber, columns[i]);
+                await this.enterNewValueInGridCell(rowNumber, columns[i], values[i], protractor.Key.TAB);
             }
         }
     }
@@ -91,12 +90,11 @@ export class CommonGridsPage {
         await this.addButton.click();
         const keys = Object.keys(this.columns);
 
-        for (let i = 0, colNumber = 0; i <= values.length - 1; i++, colNumber++) {
-            await this.enterNewValueInGridCell(1, this.columns[keys[colNumber]], values[i]);
+        for (let i = 0, colNumber = 0; i <= values.length - 1; i++, colNumber++) { 
             if (i === values.length - 1) {
-                await this.acceptNewGridValueUsingEnterKey(1, this.columns[keys[colNumber]]);
+                await this.enterNewValueInGridCell(1, this.columns[keys[colNumber]], values[i], protractor.Key.ENTER);
             } else {
-                await this.tabToNextCell(1, this.columns[keys[colNumber]]);
+                await this.enterNewValueInGridCell(1, this.columns[keys[colNumber]], values[i], protractor.Key.TAB);
             }
             if (readOnlyColumns.includes(this.columns[keys[colNumber]])) {
                 colNumber = colNumber + 1;

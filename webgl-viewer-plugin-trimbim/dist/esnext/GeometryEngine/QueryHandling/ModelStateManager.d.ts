@@ -1,0 +1,31 @@
+import { MaterialManager } from "../MaterialManager";
+import { ClusterManager } from "../ClusterManager";
+import { InstanceManager } from "../InstanceManager";
+import { IMetaMaterial } from "../../Model/ModelBuilderTypes";
+import { ModelState } from "../ModelState";
+import { TrimbimPickPriority } from "../../interfaces";
+import { LodManager } from "../LodManager";
+export declare class ModelStateManager {
+    private modelId;
+    private materialManager;
+    private clusterManager;
+    private instanceManager;
+    private lodManager;
+    private state;
+    private hoveredInstanceIds;
+    constructor(modelId: string, materialManager: MaterialManager, clusterManager: ClusterManager, instanceManager: InstanceManager, lodManager: LodManager, state: ModelState);
+    resetMaterials(entityIds: number[]): void;
+    getMaterials(entityIds: number[]): IMetaMaterial[];
+    setMaterial(entityIds: number[], material: IMetaMaterial): void;
+    clearSelection(): void;
+    private postSetStateMessage;
+    resetVisibility(): void;
+    setSelection(entityIds: number[]): void;
+    setHovered(entityIds: number[]): void;
+    private clearHovered;
+    private setSelectionByIntanceIds;
+    setVisibility(entityIds: number[], visible: boolean): void;
+    setPickPriority(entityIds: number[], pickPriority: TrimbimPickPriority): void;
+    resetPickPriority(): void;
+    private entityIdsToInstanceIds;
+}

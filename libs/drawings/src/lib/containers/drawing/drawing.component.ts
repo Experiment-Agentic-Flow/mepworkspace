@@ -1,8 +1,8 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, delay, tap } from 'rxjs/operators';
+import { map, tap, take } from 'rxjs/operators';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent, FileUploadInvalidEvent } from '../../components/file-upload/file-upload.component';
@@ -17,36 +17,39 @@ import { AuthState } from '@hcworkspace/data-models/estimate-models';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
-  
-  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
-    
+  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade,
+    private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
   }
+
+  get headers$(): Observable<{ Authorization: string }> {
+    return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
+  }
+  get drawings$(): Observable<Drawing[]> {
+    return this._drawings$;
+  }
+
+  get showSelectSystems$(): Observable<boolean> {
+    return this.drawingsFacade.allDrawings$.pipe(
+      map(drawings => drawings.filter(x => x.isDigitalDrawing).length > 0)
+    );
+  }
+
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   loadDrawingsBusy$: Observable<boolean>;
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
 
-  get headers$(): Observable<{ Authorization: string }> { 
-    return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
-  }
-
   private _drawings$: Observable<Drawing[]>;
-  get drawings$(): Observable<Drawing[]> {
-    return this._drawings$;
-  }
 
   public uploadingDrawings$ = new BehaviorSubject<number>(0);
-  
-  public showContinueWithoutDrawings$: Observable<boolean>;
-  
-  get showSelectSystems$(): Observable<boolean> {
-    return this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => drawings.filter(x=> x.isDigitalDrawing).length > 0), tap((val) => "can select systems is: " + val));
-  }
 
-  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
+  public showContinueWithoutDrawings$: Observable<boolean>;
+
+  hasUploadedFile = false;
 
   fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
     this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
   }
 
@@ -54,21 +57,26 @@ export class DrawingComponent implements OnInit {
     if (event.httpStatus === 401) {
       this.store.dispatch(new ClearToken());
     }
-    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
   }
 
   fileUploadAborted() {
-    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
   }
 
   fileUploadStarted() {
-    this.uploadingDrawings$.next(this.uploadingDrawings$.value +1);
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value + 1);
+    this.hasUploadedFile = true;
   }
 
   fileUploadInvalidType(event: FileUploadInvalidEvent) {
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, {[this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim()});
+    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, { [this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim() });
   }
-  
+
+  onDeleteDrawing() {
+    this.hasUploadedFile = false;
+  }
+
   ngOnInit() {
     this.scheduleItemsFeatureFlag$ = this.licenseFacade.featureScheduleItems$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
@@ -76,11 +84,13 @@ export class DrawingComponent implements OnInit {
       map(([all, converting]) => [...all.filter(d => d.isDigitalDrawing), ...converting])
     );
 
-    this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(map(([drawings, uploading]) => {
-      if (drawings.length > 0 || uploading > 0) {
+    this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(
+      map(([drawings, uploading]) => {
+        if (drawings.length === 0 && uploading === 0 && !this.hasUploadedFile) {
+          return true;
+        }
         return false;
-      }
-      return true;
-    }));
+      })
+    );
   }
 }
