@@ -46,7 +46,7 @@ export const loadFilterSubCategories = createAction('[Content Search] LOAD_FILTE
 
 export const loadFilterSubCategoriesSuccess = createAction(
   '[Content Search] LOAD_FILTER_SUB_CATEGORIES_SUCCESS',
-  (payload: { parentFilterId: string; filters: SearchFilterCategory[] }) => ({ payload })
+  (payload: { filters: SearchFilterCategory[] }) => ({ payload })
 );
 
 export const loadFilterSubCategoriesFailed = createAction('[Content Search] LOAD_FILTER_SUB_CATEGORIES_FAILED');
