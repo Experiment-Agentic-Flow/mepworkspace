@@ -62,11 +62,11 @@ describe('FiltersService', () => {
       [[], [], [], 0]
     )
     .it('translate categories', (translateResult, categoriesKey, translateCategoriesResult, noOfCalls) => {
-      spyOn((service as any).translateService, 'selectTranslateObject').and.returnValue(of(translateResult));
+      spyOn((service as any).translateService, 'selectTranslate').and.returnValue(of(translateResult));
 
       const categories = service.translateCategories(categoriesKey);
 
-      expect((service as any).translateService.selectTranslateObject).toHaveBeenCalledTimes(noOfCalls);
+      expect((service as any).translateService.selectTranslate).toHaveBeenCalledTimes(noOfCalls);
       expect(categories).toEqual(translateCategoriesResult);
     });
 
