@@ -33,7 +33,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     this.showBreadcrumb$ = contentSearchFacade.breadcrumbList$
       .pipe(
         withLatestFrom(this.showFilterPanel$),
-        map(([bc, sfp]) => bc && bc.length > 0 && sfp)
+        map(([breadcrumbList, showFilterPanel]) => breadcrumbList && breadcrumbList.length > 0 && showFilterPanel)
       );
   }
 
