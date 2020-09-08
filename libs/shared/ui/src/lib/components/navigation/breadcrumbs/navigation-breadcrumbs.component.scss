@@ -19,10 +19,11 @@
   color: $col_gray_dark_2;
   font-family: $primary-font;
   font-size: 14px;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .breadcrumb-inactive {
+  font-size: 14px;
   display: flex;
   cursor: pointer;
   &:hover {

@@ -64,10 +64,10 @@ const estimateSetupRoutes: Route[] = [
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService], resolve: { CustomerResolverService } },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard], resolve: { CustomerResolverService } },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
-    { path: 'eula', component: EulaComponent },
+    { path: 'eula', component: EulaComponent, canActivate: [AccessGuard] },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
