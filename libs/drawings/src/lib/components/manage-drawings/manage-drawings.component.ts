@@ -27,7 +27,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   private newDrawingIds: string[] = [];
   private deletedDrawings: PhysicalDrawing[] = [];
 
-  @ViewChild('physicalDrawingsGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('physicalDrawingsGrid') dataGrid: DxDataGridComponent;
 
   @Output() onSave = new EventEmitter<PhysicalDrawing[]>();
   @Output() onClose = new EventEmitter<void>();

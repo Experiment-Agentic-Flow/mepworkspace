@@ -10,7 +10,7 @@ import { EstimateModelsModule, PersistConfig } from '@hcworkspace/data-models/es
   ]
 })
 export class PersistModule {
-    public static forRoot(config: PersistConfig): ModuleWithProviders {
+    public static forRoot(config: PersistConfig): ModuleWithProviders<PersistModule> {
       return {
         ngModule: PersistModule,
         providers: [

@@ -19,7 +19,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   @Output() showBreakdownType: EventEmitter<string> = new EventEmitter();
   @Output() hideBreakdownType: EventEmitter<string> = new EventEmitter();
   breakdownType: LocalizedBreakdownType[] = []
-  @ViewChild(DxFormComponent, { static: false }) panelform: DxFormComponent;
+  @ViewChild(DxFormComponent) panelform: DxFormComponent;
   breakdownTypeSelected: string;
   translator: any;
   alive = true;

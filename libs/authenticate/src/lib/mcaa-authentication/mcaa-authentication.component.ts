@@ -18,7 +18,7 @@ type WizardState =
   styleUrls: ['./mcaa-authentication.component.scss']
 })
 export class McaaAuthenticationComponent implements AfterViewInit, OnDestroy {
-  @ViewChild("authenticationCodeTextBoxRef", {static:false}) authenticationCodeTextBox: DxTextBoxComponent;
+  @ViewChild("authenticationCodeTextBoxRef") authenticationCodeTextBox: DxTextBoxComponent;
 
   validMcaaTokenFormat = false;
   authenticationCode = "";

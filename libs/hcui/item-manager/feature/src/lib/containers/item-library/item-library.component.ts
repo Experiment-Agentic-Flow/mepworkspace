@@ -18,7 +18,7 @@ import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
   styleUrls: ['./item-library.component.scss']
 })
 export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
-  @ViewChild("ItemLibraryModal", { static: false }) modal: DxPopupComponent;
+  @ViewChild("ItemLibraryModal") modal: DxPopupComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
   activeElement$ : Observable<string>;
@@ -314,7 +314,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.folders),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")  
       };
 
     }
@@ -356,7 +358,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.folders),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")  
       };
 
     }
