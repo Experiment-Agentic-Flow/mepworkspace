@@ -9,4 +9,5 @@ export abstract class StateService {
   abstract isCHLicense$: Observable<boolean>;
   abstract contentProvider$: Observable<ContentProviderConfig>;
   abstract isCountLengthEnabled$: Observable<boolean>;
+  abstract isHideSystems$: Observable<boolean>;
 }

@@ -72,8 +72,7 @@
 <div class="footer">
   <div class="next-button" *transloco="let t; read:'systems'">
     <dx-button #btnBeginTakeoff text="{{ t('nextTakeOff') }}" [routerLink]="nextLocation$ | async" type="default"
-      class="btn float-right" id="btnBeginTakeoff"
-      [disabled]="hasUnassignedScheduleItems || systemSetupViewModelsForEstimateCopy.length === 0 || ( canAddNewSystem$ | async ) === false">
+      class="btn float-right" id="btnBeginTakeoff">
     </dx-button>
   </div>
 </div>

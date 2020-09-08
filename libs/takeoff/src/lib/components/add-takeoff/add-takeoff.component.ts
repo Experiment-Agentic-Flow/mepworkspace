@@ -111,6 +111,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
+  checkHideSystems$: Observable<boolean>;
   private alive = true;
   constructor(
     private config: NgSelectConfig,
@@ -131,6 +132,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
         return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
       })
     );
+    this.checkHideSystems$ = this.stateService.isHideSystems$;
   }
 
   ngOnInit() {
