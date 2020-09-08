@@ -20,7 +20,7 @@ describe('Navigation service', () => {
       expect(emissions).toEqual([]);
     });
 
-    it('should display the systems link if checkHideSystems() returns false. ', () => {
+    it('should display the systems link if featureScheduleItems$ is false or checkHideSystems() returns false. ', () => {
       const setupTranslationsMenu = <any>{ systems: 'Systems' };
       const subject = new NavigationService(
         <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
