@@ -9,7 +9,7 @@ import { of, EMPTY } from 'rxjs';
 import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -28,7 +28,7 @@ class MepParentNavStubComponent {
 }
 
 @Component({ selector: 'mep-settings-menu', template: '' })
-class SettingsMenuStubComponent { 
+class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;
 }
@@ -92,9 +92,7 @@ describe('AppComponent', () => {
       region$: EMPTY,
       get companySettings$() {
         return of(<any>{ region: null });
-      },
-      saveCompanySettings(companySettings: any){}
-
+      }
     };
     const productSetupStub: ProductSetupService = <any>{
       setFavicon() { },
@@ -156,64 +154,34 @@ describe('AppComponent', () => {
   });
 
   describe('Constructor', () => {
-
-    it('should call saveCompanySettings and set the industry to "Mechanical" if one is not set and the region is already set', () => {
-      // tslint:disable-next-line: no-shadowed-variable
-      const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK', industry: '' }));
-      const saveCompanySettingsSpy = spyOn(applicationSettingsFacade, 'saveCompanySettings');
-      
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-  
-
-      expect(saveCompanySettingsSpy).toHaveBeenCalledWith(<any>{ region: 'UK', industry: 'Mechanical' });
-          
-    });
-
-    it('should not call saveCompanySettings and not set the industry to "Mechanical" if the industry and region have already been set', () => {
-      // tslint:disable-next-line: no-shadowed-variable
-      const applicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      spyOnProperty(applicationSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK', industry: 'Electrical' }));
-      const saveCompanySettingsSpy = spyOn(applicationSettingsFacade, 'saveCompanySettings');
-      
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-  
-      expect(saveCompanySettingsSpy).not.toHaveBeenCalled();
-          
-    });
-
     it('should set locale according to the current region', () => {
       const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.region$ = of('US');
-  
+      spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
+
       const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
-  
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
-  
-      expect(localeSpy).toHaveBeenCalledWith('en-US');
+
+      expect(localeSpy).toHaveBeenCalledWith('en-GB');
     });
-  
+
     it('should set locale to en-US when region is undefined', () => {
       const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
       spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: undefined, industry: '' }));
-     
+
       const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
-  
+
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
-  
+
       expect(localeSpy).toHaveBeenCalledWith('en-US');
     });
-});
+  });
 
   it('should set isMenuHidden false when route url is /takeoff', async done => {
     const router: Router = TestBed.get(Router);
@@ -370,7 +338,7 @@ describe('AppComponent', () => {
     expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
 
   });
-  
+
   it('should disable gainsight tracking when logging is disabled', () => {
     const authFacade = TestBed.get(AuthFacade) as AuthFacade;
     spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
@@ -384,5 +352,5 @@ describe('AppComponent', () => {
 
     expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
   });
-  
+
 });

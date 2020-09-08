@@ -8,7 +8,7 @@ import { GainsightConfigService } from './services/GainsightConfigService';
 })
 export class GainsightModule {
 
-  static forRoot(config: GainsightConfig): ModuleWithProviders {
+  static forRoot(config: GainsightConfig): ModuleWithProviders<GainsightModule> {
     return {
       ngModule: GainsightModule,
       providers: [{ provide: GainsightConfigService, useValue: config }]

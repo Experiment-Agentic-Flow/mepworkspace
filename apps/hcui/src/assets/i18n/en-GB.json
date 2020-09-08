@@ -469,7 +469,9 @@
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
       "hrs": "Hrs",
-      "draw": "Draw"
+      "draw": "Draw",
+      "count":"Count",
+      "length":"Length"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
@@ -669,6 +671,7 @@
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+    "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },
@@ -747,13 +750,20 @@
     "category": "Category",
     "details": "Details",
     "createNewContact": "Create New Contact",
+    "editContact": "Edit Contact",
     "firstName": "First Name",
     "lastName": "Last Name",
     "create": "Create",
+    "save":"Save",
     "cancel": "Cancel",
-    "discardChanges": "Are you sure you want to discard the changes?",
+    "discard": "Discard",
+    "discardChanges": "Discard Changes",
+    "discardChangesWarningMessage": "Are you sure you want to discard the changes?",
     "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
-    "backToContacts": "Go To Contacts",
+    "backToContacts": "Back To Contacts",
+    "delete": "Delete",
+    "deleteContact": "Delete Contact",
+    "warningDelete": "Are you sure you want to delete this contact?",
     "typeToFilter":"Type to filter",
     "noContactsFound":"No contacts found"
   },
@@ -772,5 +782,16 @@
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
     "pricePer": "Price per"
+  },
+  "topazProvider": {
+    "catalogueNumber": "Catalogue Number",
+    "description": "Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "pricePer": "Price per",
+    "laborHours": "Labour (Hours)",
+    "laborPer": "Labour per"
   }
 }
