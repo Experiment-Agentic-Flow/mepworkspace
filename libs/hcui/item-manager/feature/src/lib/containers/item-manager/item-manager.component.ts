@@ -33,6 +33,7 @@ export class ItemManagerComponent implements OnInit {
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   selectedFilter: string;
+  header : string;
   _navDataItems: NavigationElement[] = [
     {
       path: '/itemmanager',
@@ -99,6 +100,8 @@ export class ItemManagerComponent implements OnInit {
       .subscribe(selectedItemFilter => {
         this.selectedFilter = selectedItemFilter;
       });
+
+    this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
 
     this.browserLang = getBrowserCultureLang();
   }
