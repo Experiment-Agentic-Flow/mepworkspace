@@ -34,11 +34,11 @@ describe('Verify contacts details page', () => {
   });
   it('Verify Save button in add contact screen', async () => {
     expect(await contactsDetailsPage.isSaveButtonDisplayed()).toBe(true);
-    expect(await contactsDetailsPage.getSaveButtonText()).toEqual('Create');
+    expect(await contactsDetailsPage.getCreateButtonText()).toEqual('Create');
     await contactsDetailsPage.enterValueInLastNameField('');
-    expect(await contactsDetailsPage.isSaveButtonDisabled()).toEqual('true');
+    expect(await contactsDetailsPage.isCreateButtonDisabled()).toEqual('true');
     await contactsDetailsPage.enterValueInLastNameField('__test__');
-    expect(await contactsDetailsPage.isSaveButtonDisabled()).toBeFalsy();
+    expect(await contactsDetailsPage.isCreateButtonDisabled()).toBeFalsy();
   });
   it('Verify Cancel button in add contact screen', async () => {
     expect(await contactsDetailsPage.isCancelButtonDisplayed()).toBe(true);
