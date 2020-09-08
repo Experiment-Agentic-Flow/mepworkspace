@@ -142,7 +142,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.NewRunStarted: {
-      const valid = validateRun(action.payload.secondaryPayload);
+      const valid = validateRun(action.payload.secondaryPayload, true, action.isHideSystems);
       state = {
         ...state,
         newRun: action.payload,
@@ -160,7 +160,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const newRun = { ...state.newRun };
         newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
         newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
-        const valid = validateRun(newRun.secondaryPayload, action.isUkLicense);
+        const valid = validateRun(newRun.secondaryPayload, action.isUkLicense, action.isHideSystems);
 
         state = {
           ...state,
@@ -247,10 +247,14 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
   return state;
 }
 
-function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false) {
+function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false, isHideSystems: boolean = false) {
   let valid = false;
-  const isItemValid =
-    run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
+  let isItemValid;
+  if(isHideSystems) {
+    isItemValid = run.takeoffId && run.quantity > 0 && run.picklistId && run.sizeId && run.fittingEntryId;
+  } else {
+    isItemValid = run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
+  }
 
   if (isUkLicense && isItemValid) {
     //Luckins items are valid only after the price is fetched and unitPrice is not null or undefined

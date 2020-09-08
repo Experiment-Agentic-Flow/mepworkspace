@@ -23,12 +23,12 @@
     <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
         <div #drawTakeoffSection id="drawTakeoffSection" *ngIf="(showCountLengthColumn$ | async)" class="grid-takeoff-draw-header grid-takeoff  grid-takeoff-draw">{{ t('grid.draw') }}</div>
-        <div class="add-takeoff-section grid-takeoff" [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
-        <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr">{{ t('catalogueNumber') }}</div>
+        <div *ngIf="!(checkHideSystems$ | async)" class="add-takeoff-section grid-takeoff" [ngClass]="(showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
+        <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff" [ngClass]="(isEUContent$ | async) ? 'grid-takeoff-catalogNr-ch' : 'grid-takeoff-catalogNr'">{{ t('catalogueNumber') }}</div>
         <div
           class="add-takeoff-section grid-takeoff"
           [ngClass]="[
-            (isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item',
+            (isEUContent$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item',
             (showCountLengthColumn$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : ''
           ]"
         >
@@ -52,11 +52,11 @@
         </ng-select>
 
         </div>
-        <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
+        <div *ngIf="!(checkHideSystems$ | async)" class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
           <dx-select-box
             #addNewTakeoffSystemSelect
             class="grid-takeoff"
-            [ngClass]="[(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist',
+            [ngClass]="[(checkHideSystems$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist',
                         (showCountLengthColumn$ | async) ? 'decouple-color' : '']"
 
             id="addNewTakeoffSystemSelect"
@@ -102,9 +102,9 @@
             </div>
           </dx-select-box>
         </div>
-        <div *ngIf="(isEUContent$ | async)" class="grid-takeoff grid-takeoff-catalogNr nopad">
+        <div *ngIf="(isEUContent$ | async)" class="grid-takeoff nopad">
           <ng-select
-            class="grid-takeoff grid-takeoff-catalogNr"
+            class="grid-takeoff"
             name="catalogueNrSelectNewTakeoff"
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             #addNewTakeoffCatalogueNrSelect
@@ -117,6 +117,7 @@
             (change)="addNewTakeoffItemChanged($event)"
             [searchFn]="itemCustomSearch"
             (keydown.enter)="catalogSearchEnterClick()"
+            [ngClass]="(isEUContent$ | async) ? 'grid-takeoff-catalogNr-ch' : 'grid-takeoff-catalogNr'"
           >
             <ng-template ng-option-tmp let-item="item">
                 {{ item.catalogueNumber }}
@@ -238,7 +239,7 @@
           </div>
         </div>
 
-        <div class="grid-takeoff grid-takeoff-quantity nopad">
+        <div class="grid-takeoff nopad">
           <dx-number-box
             *ngIf="newRun?.secondaryPayload?.userQuantityEdit || !newRun?.secondaryPayload?.quantity || manualEdit"
             #tbNewTakeoffQuantity
@@ -246,11 +247,12 @@
             [value]="newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
             (onValueChanged)="addNewTakeoffQuantityChanged($event)"
             valueChangeEvent="change"
-            class="grid-takeoff grid-takeoff-quantity"
+            class="grid-takeoff"
             [step]="0"
             dataType="number"
             (onFocusIn)="onFocusInAction($event)"
             [disabled]="!newTakeoff.flatId || !newTakeoff.itemId"
+            [ngClass]="(isCHLicense$ | async) ? 'grid-takeoff-quantity-ch' : 'grid-takeoff-quantity'"
           >
           </dx-number-box>
           <label
