@@ -18,7 +18,6 @@ import { estimatesReducer, initialStateEst, EstimatesEffects, ESTIMATE_FEATURE_K
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { AccessGuard } from '@hcworkspace/meplicense';
