@@ -1,3 +1,4 @@
+import { HideSystemsService } from './hide-systems.service';
 import { Injectable } from "@angular/core";
 import { DrawingsFacade } from "@hcworkspace/drawings";
 import { Observable, combineLatest } from "rxjs";
@@ -10,8 +11,10 @@ import { TranslocoService } from "@ngneat/transloco";
 export class NavigationService {
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
   menuEstimateSetupItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
+  hideSystems$: Observable<boolean>;
 
-  constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {
+  constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService, private hideSystemsService: HideSystemsService) {
+    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.buildMainMenu();
     this.buildEstimateSetupMenu();
   }
@@ -33,9 +36,9 @@ export class NavigationService {
         return entry;
       })
     );
-    const systemsLink$ = combineLatest([menuText$, this.licenseFacade.featureScheduleItems$]).pipe(
-      map(([menuText, featureScheduleItems]) => {
-        return featureScheduleItems ? [] : [{ text: menuText.systems, link: '/systems', dataTest: 'systems-link' }]
+    const systemsLink$ = combineLatest([menuText$, this.licenseFacade.featureScheduleItems$, this.hideSystems$]).pipe(
+      map(([menuText, featureScheduleItems, hideSystems]) => {
+        return (featureScheduleItems || hideSystems) ? [] : [{ text: menuText.systems, link: '/systems', dataTest: 'systems-link' }]
       })
     );
     const takeOffLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
@@ -61,15 +64,17 @@ export class NavigationService {
   buildEstimateSetupMenu() {
     const menuText$ = this.translocoService.selectTranslateObject('menu');
 
-    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$]).pipe(
-      map(([menuText, estimate]) => {
+    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.hideSystems$]).pipe(
+      map(([menuText, estimate, hideSystems]) => {
         const estimateSetupMenu = [];
 
         if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
           estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
         }
         estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
-        estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
+        if (!hideSystems){
+          estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
+        }
         return estimateSetupMenu;
       })
     );
