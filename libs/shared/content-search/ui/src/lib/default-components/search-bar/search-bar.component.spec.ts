@@ -119,6 +119,38 @@ describe('SearchBarComponent', () => {
   });
 
   describe('clear search', () => {
+
+    it('should show the clear option when there is an inputted search term', () => {
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      
+      // Act
+      searchInput.value = 'sample search item';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+  
+      // Assert
+      const clearButton = fixture.debugElement.query(By.css('#btnClear'));
+      fixture.detectChanges();
+      expect(clearButton).not.toBeNull();
+    });
+
+    it('should NOT show the clear option when the inputted search term is cleared', () => {
+      const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
+      searchInput.value = 'sample search item';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      
+      // Act
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      // Assert
+      const clearButton = fixture.debugElement.query(By.css('#btnClear'));
+      fixture.detectChanges();
+      expect(clearButton).toBeNull();
+    });
+
     it('should clear the inputted search term', () => {
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
       searchInput.value = 'sample search item';

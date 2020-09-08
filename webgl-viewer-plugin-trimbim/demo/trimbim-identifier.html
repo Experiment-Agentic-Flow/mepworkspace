@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>Trimbim identifier demo</title>
+    <meta charset="utf-8">
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="stylesheet" type="text/css" href="/demo/styles.css">
+</head>
+<body>
+<script type="module">
+    import { WebglViewer } from "../../Viewer/dist/es/WebglViewer.js";
+    import { TrimbimPlugin } from "../dist/es/TrimbimPlugin.js";
+    import { ConnectIdentifierBuilder, ConnectIdentifierResolver } from "../dist/es/ConnectIdentifier.js";
+
+    const viewer = new WebglViewer()
+        .addPlugin(new TrimbimPlugin());
+    document.body.appendChild(viewer);
+
+    (async () => {
+        await viewer.load("./identifier.skp.trb");
+        const model = viewer.plugins.trimbim.getModel("./identifier.skp.trb");
+
+        const entityIds = (await model.query({find:{}})).output.find.entityIds;
+        const entities = await model.getEntities(entityIds);
+        const boundingBoxes = await model.getUntransformedBoundingBoxes(entityIds);
+
+        console.log("\n\nBuilding identifiers");
+
+        // Builder is stateless, can be reused for different models
+        const builder = new ConnectIdentifierBuilder();
+        for (let i = 0; i < entityIds.length; i++) {
+            let id = builder.tryGetPersistentIdentifier(entities[i]);
+            if (id === undefined) {
+                // no persistent ID
+                try {
+                    console.log(`${entities[i].id} -> ${builder.tryGetNonPersistentIdentifier(entities[i], boundingBoxes[i])}`);
+                } catch (error) {
+                    console.log(`${entities[i].id} -> ${error}`);
+                }
+            }
+        }
+
+        console.log("\n\nResolving identifiers");
+
+        // One Resolver should be initialized for each model, can not be reused among models. Initialization is slow, so better initialize lazily
+        const tolerance = 1e-03;    // fixed or adjustable?
+        const modelScaling = 1.0;   // should come from Connect?
+        const resolver = new ConnectIdentifierResolver(entities, boundingBoxes, tolerance, modelScaling);
+        const ids = ['zAUJPs+Waz4AAAAAXZHOPxd9tD8Uroc/', 'vAWtPvEEiT4AAAAA4khMPxoIEz/gLNU/', "ZZZ"];
+        for (const id of ids) {
+            let entityId = resolver.tryGetEntityFromPersistentIdentifier(id);
+            if (entityId) console.log(`${id} -> ${entityId}`);
+            // no persistent ID
+            else console.log(`${id} -> ${resolver.tryGetEntityFromNonPersistentIdentifier(id)}`);
+        }
+    })();
+</script>
+</body>
+</html>

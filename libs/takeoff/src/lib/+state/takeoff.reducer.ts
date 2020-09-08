@@ -1,5 +1,6 @@
+
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
-import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel, CanvasObject } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel, CanvasObject, CustomSize } from '@hcworkspace/data-models/estimate-models';
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
@@ -16,7 +17,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
         loaded: true,
-        runActive: false
+        runActive: false,
       };
 
       break;
@@ -72,6 +73,37 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       state = {
         ...state,
         takeoffSaving: true
+      };
+
+      break;
+    }
+    case TakeoffActionTypes.TakeoffSetCustomSize: {
+      if (state.newRun) {
+       const customSizeNew : CustomSize ={
+        customSize :action.payload
+       };
+
+      state = {
+        ...state,
+        customSize: customSizeNew
+      };
+    }
+
+      break;
+    }
+
+    case TakeoffActionTypes.UpdateNewRunSize: {
+      const updatedRun = {...state.newRun};
+      updatedRun.secondaryPayload={...state.newRun.secondaryPayload}
+
+      if (updatedRun && updatedRun.secondaryPayload) {
+        updatedRun.secondaryPayload.sizeId = action.newCustomSize;
+      }
+
+      state = {
+        ...state,
+        newRun: updatedRun,
+        customSize: null
       };
 
       break;

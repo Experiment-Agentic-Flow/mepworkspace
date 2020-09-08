@@ -24,7 +24,7 @@ import {
   LoadUniqueLuckinsTakeoffItems,
   UniqueLuckinsTakeoffItemsLoaded,
   AddNewLuckinsTakeoffItem,
-  NewLuckinsTakeoffItemAdded
+  NewLuckinsTakeoffItemAdded,
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';

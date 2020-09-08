@@ -1,3 +1,0 @@
-<div *ngIf="waitingTextLogic.waiting" [ngClass]="[(isCssMedium)?'waiting-text-div-medium':'waiting-text-div', (isCssNoBorder)?'waiting-text-div-noborder':'waiting-text-div-border', (isflatBorder)? 'waiting-text-flat': '',(isTextAlign)? 'text-align': '']" [style.backgroundColor]="getBackgroundColor" id="{{id}}">
-    <span [ngClass]="(isCssMedium)?'waiting-text-medium':'waiting-text'" >{{waitingTextLogic.message}}</span>
-</div>

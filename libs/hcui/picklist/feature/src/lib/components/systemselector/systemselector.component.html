@@ -1,0 +1,18 @@
+<ng-select id="systemSelect"
+  class="ignore-overrides"
+  [items]="systems$ | async" 
+  placeholder="{{ translationSystems.selectSystem }}" 
+  bindLabel="name" bindValue="id" 
+  [addTag]="onAddNewItem" addTagText="{{ translationSystems.addSystem }}"
+  (search)="onSearch($event)" (change)="onChange($event)" >
+  <ng-template ng-option-tmp let-item="item">
+    <div class="system-select-option">
+      <span class="system-select-name">{{item.name}}</span>
+      <span class="system-select-color" [ngStyle]="{'background-color': item.color }"></span>
+    </div>
+  </ng-template>
+
+  <ng-template ng-footer-tmp let-search="searchTerm">
+    
+  </ng-template>
+</ng-select>

@@ -1,6 +1,6 @@
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { takeWhile, filter, first } from 'rxjs/operators';
+import { takeWhile, filter, first, take } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 
@@ -11,9 +11,13 @@ import { Customer } from '@hcworkspace/data-models/estimate-models';
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {
   alive = true;
+  selectedCustomer: Customer;
   customers: Customer[];
   customers$ = this.mepLicenseApi.allCustomer$;
   selectedCustomer$ = this.mepLicenseApi.selectedCustomer$;
+  showBusy: boolean = false;
+
+  mousedownEvent = new Event("mousedown");
 
   constructor(private mepLicenseApi: MepLicenseApi) {
     this.onValueChanged = this.onValueChanged.bind(this);
@@ -30,22 +34,43 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       });
   }
 
+
   onValueChanged(e) {
-    const customer: Customer = e.value;
-    this.mepLicenseApi.selectCustomer(customer);
+    this.selectedCustomer = e;
   }
 
   ngOnInit() {
-    this.mepLicenseApi.customerCount$
-      .pipe(
-        watch('customer component checking count', 360),
-        takeWhile(() => this.alive)
-      )
-      .subscribe(count => {
-        if (count === 0) {
-          this.mepLicenseApi.requestTrial();
-        }
-      });
+    if(this.mepLicenseApi.customerCount$) {
+      this.mepLicenseApi.customerCount$
+        .pipe(
+          watch('customer component checking count', 360),
+          takeWhile(() => this.alive)
+        )
+        .subscribe(count => {
+          if (count === 0) {
+            this.mepLicenseApi.requestTrial();
+          }
+        });
+    }
+
+    if(this.customers) {
+      this.customers = this.customers.sort((a, b) => (a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1));
+      
+      if(!this.selectedCustomer) {
+        this.selectedCustomer = this.customers[0];
+      }
+    }
+  }
+
+  // Added to simplify testing by providing a means of opening the select elements
+  onSelectClicked(e) {
+    if(e.target.localName === "ng-select") {
+      e.target.firstElementChild.dispatchEvent(this.mousedownEvent);
+    }
+  }
+
+  onCompanySelectionFormSubmit(e) {
+    this.mepLicenseApi.selectCustomer(this.selectedCustomer);
   }
 
   ngOnDestroy() {

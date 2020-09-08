@@ -1,22 +1,25 @@
-import { Component, OnInit } from '@angular/core';
-import { take } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
+import {take, takeWhile} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { CompanySettings, RegionRecord, IndustryRecord, Customer } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
+import { LicenseFacade } from 'libs/persist/src/lib/+state/license/license.facade';
 
 @Component({
   selector: 'mep-region-selection',
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss']
 })
-export class RegionSelectionComponent implements OnInit {
+export class RegionSelectionComponent implements OnInit, OnDestroy {
   companySettingsModel: CompanySettings = {
     region: null,
     industry: null,
     tenant: null,
-    regionSettings: null
+    regionSettings: null,
+    isEditMode: false
   };
 
   mousedownEvent = new Event("mousedown");
@@ -27,6 +30,13 @@ export class RegionSelectionComponent implements OnInit {
     'CA',
     'CH',
   ];
+
+  skuRegionMappings = {
+    "SOF-TRIMMET-BR-TRIAL": [ 'UK', 'CH' ],
+    "SUB-TRIMMET-BR-12M": [ 'UK', 'CH' ],
+    "SOF-TRUEST-TRIAL": [ 'US', 'CA' ],
+    "SUB-TRUEST-12M": [ 'US', 'CA' ]
+  };
 
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),
@@ -44,37 +54,73 @@ export class RegionSelectionComponent implements OnInit {
   industries = Object.entries(this.industriesRecord).map(([industryKey, industryValue]) => {
     return { industry: industryKey, localisedIndustry: industryValue };
   });
+
   isRegionSaved: boolean = false;
+  isIndustrySaved: boolean = false;
   isIndustryRequired: boolean = false;
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
-  showBusy: boolean = false;
+  isEditOrReset: boolean = false;
+  isCompanySettingsPending$: Observable<boolean>;
+  productSKU: string;
+  allowedRegions: string[] = null;
+  destroyed = false;
+
   constructor(
     private appSettingsStateService: AppSettingsStateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private licenseFacade: LicenseFacade
+  ) {
+    this.isEditOrReset = this.router.url === '/companysettings';
+    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(_ => this.destroyed));
+  }
 
   ngOnInit() {
     this.appSettingsStateService.isIndustryRequired$.pipe(take(1)).subscribe((isIndustryRequired: boolean) => {
       this.isIndustryRequired = isIndustryRequired;
     });
-
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
       }
     });
-
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
-      if (companySettings.region && companySettings.region.length > 0) {
-        this.isRegionSaved = true;
-      }
+      this.companySettingsModel.industry = companySettings.industry;
+      this.companySettingsModel.region = companySettings.region;
+      this.isRegionSaved = !!companySettings.region;
+      this.isIndustrySaved = !!companySettings.industry;
     });
 
-    this.appSettingsStateService.showSwissRegion$.pipe(take(1)).subscribe((showSwissRegion: boolean) => {
-      if (!showSwissRegion) {
+    // Filter region options by SKU and Swiss region feature flag
+    combineLatest([this.licenseFacade.license$, this.appSettingsStateService.showSwissRegion$]).pipe(take(1)).subscribe(([license, showSwiss]) => {
+      this.productSKU = license.productSku;
+      // Restrict region options by product SKU
+      let regionsMatched = this.skuRegionMappings[this.productSKU];
+      if(regionsMatched) {
+        this.allowedRegions = regionsMatched;
+
+        // If a region is already selected outside of the "allowed" regions, let it appear in the list of options
+        if(this.companySettingsModel && this.companySettingsModel.region && this.allowedRegions.indexOf(this.companySettingsModel.region) < 0){
+          this.allowedRegions.push(this.companySettingsModel.region);
+        }
+
+        this.regions = Object.entries(this.regionsRecord)
+          .filter((key) => { return regionsMatched.indexOf(key[0]) >= 0 })
+          .map(([regionKey, regionValue]) => {
+            return { region: regionKey, localisedRegion: regionValue };
+          });
+      }
+      else {
+        this.regions = Object.entries(this.regionsRecord)
+        .map(([regionKey, regionValue]) => {
+          return { region: regionKey, localisedRegion: regionValue };
+        });
+      }
+
+      // Filter out swiss if the feature flag is not enabled
+      if (!showSwiss) {
         const chRegionIndex = this.regions.findIndex(option => option.region === 'CH');
         if (chRegionIndex !== -1) {
           this.regions.splice(chRegionIndex, 1);
@@ -106,20 +152,20 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onIndustryChanged(e) {
-    this.isSubmitEnabled = false;
-
-    if(this.companySettingsModel.industry) {
-      this.isSubmitEnabled = true;
-    }
+    this.isSubmitEnabled = !!this.companySettingsModel.industry;
   }
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
-    this.showBusy = true;
+    this.companySettingsModel.isEditMode = this.isEditOrReset;
     this.appSettingsFacade.addCompanySettings(this.companySettingsModel);
   }
 
   goToEstimates() {
     this.router.navigate(['estimates']);
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
   }
 }

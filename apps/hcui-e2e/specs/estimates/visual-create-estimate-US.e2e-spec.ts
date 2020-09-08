@@ -1,7 +1,4 @@
-import { browser } from 'protractor/built';
-import { CompanySettings } from '../../common/data-setup/company-settings/company-settings';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
-import { CompanySettingsHelper } from '../../common/helpers/company-settings/company-settings.helper';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
@@ -11,16 +8,9 @@ import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 describe('Default Value', () => {
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().EstimatesViaRegion(
-        browser.params.regionLogin.email,
-        browser.params.regionLogin.password,
-        CompanySettingsResources.UnitedStates,
-        CompanySettingsResources.Mechanical
-      );
+      await new NavigationHelper().Estimates();
     } else {
-      await new CompanySettingsHelper().ResetAndSetCompanySettings(
-        new CompanySettings(CompanySettingsResources.UnitedStates, CompanySettingsResources.Mechanical)
-      );
+      await this.CustomerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     }
   });
 

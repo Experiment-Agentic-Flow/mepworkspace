@@ -1,0 +1,45 @@
+@import '../../../styles.scss';
+
+.item-grid-holder {
+  height: 100%;
+  width: 100%;
+  line-height: 0;
+}
+
+.grid-actions-pane {
+  border-top: 1px solid $col_gray_2;
+  height: 40px;
+  line-height: initial;
+  display: flex;
+}
+
+:host ::ng-deep .dx-datagrid-nowrap .dx-header-row>td>.dx-datagrid-text-content {
+  white-space: pre-wrap !important;
+}
+
+#item-list {
+  height: 100%;
+}
+
+.dropdown-cell i {
+  margin-left: auto;
+  font-size: 24px;
+  margin-top: 8px;
+  margin-right: -3px;
+}
+
+:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
+  background-color: $col_white;
+  & div.dx-template-wrapper {
+    background-color: $col_white;
+    display: flex;
+  }
+}
+
+:host ::ng-deep .dx-datagrid-rowsview .dx-row {
+  border-top: none;
+}
+
+:host ::ng-deep .dx-datagrid div.dx-datagrid-headers {
+  border-top: none;
+}

@@ -6,9 +6,10 @@
 /dest
 /tmp
 /out-tsc
+.npmrc
 
 # dependencies
-/node_modules
+**/node_modules
 
 # IDEs and editors
 /.idea
@@ -64,18 +65,6 @@ apps/hcui-e2e/Retry1/
 apps/hcui-e2e/Retry0/
 .vscode/settings.json
 /.vs
-
-apps/twineui-e2e/retryTests.bat
-
-apps/twineui-e2e/Retry0/
-
-apps/twineui-e2e/Retry1/
-
-apps/twineui-e2e/Retry2/
-
-apps/twineui-e2e/retryRanTests.bat
-
-apps/twineui-e2e/retryRanTestsTwo.bat
 
 htmlReport.html
 screenshots

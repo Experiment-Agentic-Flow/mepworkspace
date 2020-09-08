@@ -32,7 +32,7 @@ export async function getAuthInfo(): Promise<{ accessToken: string }> {
 
 export async function resetRegionSettings(customerName: string): Promise<void> {
   const httpService = new HttpService();
-  const companySettingsUrl = "https://dev-services.trimbleplatform.ninja/companysettings";
+  const companySettingsUrl = browser.params.baseWSUrl+"/companysettings";
 
   const authInfo = await getAuthInfo();
   httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
@@ -102,6 +102,12 @@ export async function getEstimateStatus(estimateName: string): Promise<string> {
     return estimate.name === estimateName;
   })
   return requiredEstimate.status;
+}
+
+export async function getCustomerSKU(customerName: string): Promise<string> {
+  const customerInfo = await this.getCustomersInfo();
+  const customerSKU = customerInfo.customer;
+  return customerSKU.sku;
 }
 
 export async function getLicenseInfo(): Promise<Licenses> {

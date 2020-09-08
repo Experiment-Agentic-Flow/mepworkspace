@@ -153,9 +153,9 @@
           <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column name="pricePer" caption="{{ t('pricePer') }}"  [allowSorting]="true"
+        <dxi-column dataField="pricePerUnit" name="pricePer" caption="{{ t('pricePer') }}"  [allowSorting]="true"
           cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="80" width="80"
-          [allowEditing]="false" [calculateCellValue]="getPricePerValue">
+          [allowEditing]="false">
         </dxi-column>
 
         <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell"

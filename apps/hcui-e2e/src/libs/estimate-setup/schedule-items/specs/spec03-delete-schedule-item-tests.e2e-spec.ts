@@ -3,7 +3,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
-import { ScheduleItemsPage } from "../../schedule-items/pages/schedule-items.page";
+import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
 import { addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 import { addSystem } from "../../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
@@ -81,7 +81,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
     await ticksheetPage.clickMenuButton();
     await ticksheetPage.clickEstimateSetUpLink();
     await estimateSetUpPage.clickScheduleItemsLink();
-    expect(await scheduleItemsPage.isDeleteButtonEnabled(0)).toBeFalsy();
+    expect(await scheduleItemsPage.canDeleteRow(0)).toBeFalsy();
   })
 
   it('Test07 ensure that schedule item can be deleted when takeoff associated with the item is deleted', async () => {

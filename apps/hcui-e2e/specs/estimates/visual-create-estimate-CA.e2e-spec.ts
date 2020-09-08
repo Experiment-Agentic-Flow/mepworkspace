@@ -1,25 +1,23 @@
 import { browser } from 'protractor/built';
-import { CompanySettings } from '../../common/data-setup/company-settings/company-settings';
+import { CustomerHelper } from '../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../common/helpers/common/navigation.helper';
-import { CompanySettingsHelper } from '../../common/helpers/company-settings/company-settings.helper';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
 import { HeaderPage } from '../../page-models/common/header.page';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
 
 describe('Default Value', () => {
+  const _customerHelper = new CustomerHelper();
+
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().EstimatesViaRegion(
+      await new NavigationHelper().LogonAndSetEulaCookie(
         browser.params.regionLogin.email,
-        browser.params.regionLogin.password,
-        CompanySettingsResources.Canada,
-        CompanySettingsResources.Mechanical
+        browser.params.regionLogin.password
       );
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
     } else {
-      await new CompanySettingsHelper().ResetAndSetCompanySettings(
-        new CompanySettings(CompanySettingsResources.Canada, CompanySettingsResources.Mechanical)
-      );
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
     }
   });
 

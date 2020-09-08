@@ -17,10 +17,10 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 export class UtilsService {
   private readonly noPropValue = '-';
   private readonly measureUnitRegExMap: Map<MeasureUnit, RegExp> = new Map<MeasureUnit, RegExp>([
-    [MeasureUnit.DN, /^(?<![wd])DN[0-9]+/im],
-    [MeasureUnit.mm, /^(?<![wd])[0-9](([,|.][0-9])?)+MM/im],
-    [MeasureUnit.inch, /^(?<![wd])[0-9]([0-9])?(([" "][0-9])?([\/][0-9])?)+''/im],
-    [MeasureUnit.m, /^(?<![wd])[0-9](([,|.][0-9])?)+M[^M]*$/im]
+    [MeasureUnit.DN, /^(?<![wd])DN[0-9]+$/im],
+    [MeasureUnit.mm, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+MM$/im],
+    [MeasureUnit.inch, /^(?<![wd])[0-9]([0-9])?(([" "][0-9])?([\/][0-9])?)+''$/im],
+    [MeasureUnit.m, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+M[^M]*$/im]
   ]);
 
   constructor(private readonly service: DataAccessMsdsService) {}
@@ -150,12 +150,11 @@ export class UtilsService {
    * @returns measure unit
    */
   private determineMeasureUnit(value: string): MeasureUnit {
-    let measureUnit = MeasureUnit.none;
     for (const key of Array.from(this.measureUnitRegExMap.keys())) {
       if (value.match(this.measureUnitRegExMap.get(key))) {
-        measureUnit = key;
+        return key;
       }
     }
-    return measureUnit;
+    return MeasureUnit.none;
   }
 }

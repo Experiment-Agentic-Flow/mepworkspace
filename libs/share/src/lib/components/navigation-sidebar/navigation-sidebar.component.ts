@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { AreaType } from '../../../../../item-manager/src/lib/models/area-type';
+import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { NavigationElement } from '../../models/navigation-list.model';
 
 @Component({
@@ -9,6 +9,7 @@ import { NavigationElement } from '../../models/navigation-list.model';
 })
 export class NavigationSidebarComponent implements OnInit {
   @Input() navData: NavigationElement[];
+  @Input() browserLang: string;
   @Output() itemSelected = new EventEmitter<AreaType>();
 
   constructor() { }

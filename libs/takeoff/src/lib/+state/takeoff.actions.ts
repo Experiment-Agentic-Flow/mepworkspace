@@ -1,5 +1,5 @@
 import {Action} from '@ngrx/store';
-import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord, CanvasCommand, CanvasObject, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord, CanvasCommand, CanvasObject, UniqueTakeoffs, CustomSize } from '@hcworkspace/data-models/estimate-models';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',
@@ -11,6 +11,8 @@ export enum TakeoffActionTypes {
 
   SaveTakeoff = "[Takeoff] Save Takeoff",
   TakeoffSaved = "[Takeoff] Takeoff Saved",
+  TakeoffSetCustomSize ="[Takeoff] Takeoff Set CustomSize",
+  UpdateNewRunSize = "[Takeoff] New Run SizeId Updated",
   TakeoffSaveError = "[Takeoff] Takeoff Save Error",
 
   UpdateTakeoff = "[Takeoff] Update Takeoff",
@@ -87,6 +89,16 @@ export class SaveTakeoff implements Action {
 export class TakeoffSaved implements Action {
   readonly type = TakeoffActionTypes.TakeoffSaved;
   constructor( public payload: TakeoffView, public counts: any) {}
+}
+
+export class TakeoffSetCustomSize  implements Action {
+  readonly type = TakeoffActionTypes.TakeoffSetCustomSize ;
+  constructor( public payload: string) {}
+}
+
+export class UpdateNewRunSize  implements Action {
+  readonly type = TakeoffActionTypes.UpdateNewRunSize ;
+  constructor( public newCustomSize :string ) {}
 }
 
 export class TakeoffUpdated implements Action {
@@ -196,7 +208,7 @@ export class NewLuckinsTakeoffItemAdded implements Action {
 
 export type TakeoffAction = ApiErrorTakeoff |
 LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
-TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
+TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |  TakeoffSetCustomSize  |UpdateNewRunSize|
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
 ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale | StartNewRun |
 NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity | CollapseTicksheetPanel

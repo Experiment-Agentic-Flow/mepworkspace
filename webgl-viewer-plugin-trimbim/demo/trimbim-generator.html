@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <title>webgl-viewer demo</title>
+    <meta charset="utf-8">
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="stylesheet" type="text/css" href="../../../demo/styles.css">
+</head>
+<body>
+<div class="controls">
+</div>
+<script type="module">
+    import { WebglViewer } from "../../Viewer/dist/es/WebglViewer.js";
+    import { TrimbimPlugin } from "../dist/es/TrimbimPlugin.js";
+    import { Generator } from "../dist/es/Generator.js";
+    //import { UUID } from "../dist/es/UUID.js";
+
+    const viewer = new WebglViewer()
+        .addPlugin(new TrimbimPlugin());
+    document.body.appendChild(viewer);
+
+    (async () => {
+        const generator = new Generator();
+
+        const textureAsBytes = await Generator.loadBinaryFile("../../../demo/images/todo.png");
+        const textureId = generator.addTexture({ bytes: textureAsBytes, type: 1 /* TextureType.Png */ });
+
+        const pointMaterial = generator.addMaterial({ textureId: textureId });
+        const redMaterial = generator.addMaterial({ color: { r: 255, g: 0, b: 0, a: 255 } });
+        const blackMaterial = generator.addMaterial({ color: { r: 0, g: 0, b: 0, a: 255 } });
+        const labelMaterial = generator.addMaterial({ color: { r: 123, g: 32, b: 32, a: 180 } });
+
+        const textStyle = generator.addTextStyle({
+            size: 16,
+            font: "times",
+            alignment: 1, /* AlignmentType.TopLeft */
+            horizontalAlign: 0,
+            verticalAlign: 0,
+        });
+        const labelTextStyle = generator.addTextStyle({ size: 24, font: "arial", });
+
+        // Non-attenuated points:
+        const attenuatedPointDef = generator.addBillboardDefinition(2, 2, true);
+        generator.addInstance(attenuatedPointDef, pointMaterial, { x: -100, y: 0, z: 10 });
+        generator.addInstance(attenuatedPointDef, pointMaterial, { x: -90, y: 10, z: 0 });
+        generator.addInstance(attenuatedPointDef, pointMaterial, { x: -110, y: -10, z: 10 });
+
+        // Attenuated points:
+        const nonAttenuatedPointDef = generator.addBillboardDefinition(64, 64);
+        generator.addInstance(nonAttenuatedPointDef, pointMaterial, { x: 5, y: 0, z: 10 });
+        generator.addInstance(nonAttenuatedPointDef, pointMaterial, { x: 10, y: 10, z: 0 }, "optionalStringId");
+        generator.addInstance(nonAttenuatedPointDef, pointMaterial, { x: 15, y: -10, z: 10 }, /*new UUID({"msGuid": "93a93ce0-a54c-404b-97cf-5bcafa2706fe"})*/);
+
+        // Texts:
+        const textDef = generator.addBillboardTextDefinition("Example Text", textStyle);
+        const textDef2 = generator.addBillboardTextDefinition("ABCDEFGHI\nJKLMNOPQR\nSTUVWXYZ\nabcdefghi\njklmnopqr\nstuvwxyz\n01234567890123456789", textStyle);
+        generator.addInstance(textDef, blackMaterial,  { x: -100, y: 0, z: -50 });
+        generator.addInstance(textDef, blackMaterial,    { x: -90, y: 10, z: -60 });
+        generator.addInstance(textDef2, blackMaterial, { x: -110, y: -10, z: -55 });
+
+        // Triangle meshes:
+        const triangleDef1 = generator.addTriangleDefinition(
+            { x: 0, y: 0, z: 0 },
+            { x: 5, y: 0, z: 0 },
+            { x: 10, y: 10, z: 0 },
+        );
+        const triangleDef2 = generator.addTriangleDefinition(
+            { x: 0, y: 0, z: 0 },
+            { x: 0, y: -25, z: 0 },
+            { x: 10, y: 0, z: -5 },
+        );
+        generator.addInstance(triangleDef1, redMaterial, { x: 5, y: 20, z: -50 });
+        generator.addInstance(triangleDef1, redMaterial, { x: 15, y: 10, z: -60 });
+        generator.addInstance(triangleDef2, redMaterial, { x: 20, y: 10, z: -55 });
+        {   // Sphere mesh:
+            const positions = [], normals = [], vertices = [], indices = [];
+            const r = 10, n = 10, EPSILON = 0.000001;
+            const m = (2*n)*(n+1); let i=0;
+            for (let phi=0; phi<Math.PI*2; phi+=Math.PI/n)
+                for (let theta=0; theta<Math.PI+EPSILON; theta+=Math.PI/n) {
+                    const x = Math.sin(theta)*Math.cos(phi);
+                    const y = Math.sin(theta)*Math.sin(phi);
+                    const z = Math.cos(theta);
+                    positions.push({x: r*x, y: r*y, z: r*z});
+                    normals.push({x: x, y: y, z: z});
+                    vertices.push({positionIndex: i, normalIndex: i});
+                    indices.push(i, (m+i-n-1)%m, (m+i-n)%m);
+                    if (i%(n+1)) indices.push(i, i-1, (m+i-n-1)%m);
+                    ++i;
+                }
+            const meshDef = generator.addTriangleMeshDefinition(positions, normals, vertices, indices);
+            generator.addInstance(meshDef, redMaterial, {x: -5, y: 0, z: -50});
+        }
+
+        // Demo labels:
+        generator.addInstance(
+            generator.addBillboardTextDefinition("Attenuated points", labelTextStyle),
+            labelMaterial, { x: -110, y: 0, z: 30 }
+        );
+        generator.addInstance(
+            generator.addBillboardTextDefinition("Non-attenuated points", labelTextStyle),
+            labelMaterial, {  x: -5, y: 0, z: 30 }
+        );
+        generator.addInstance(
+            generator.addBillboardTextDefinition("Texts", labelTextStyle),
+            labelMaterial, {  x: -100, y: 0, z: -35 }
+        );
+        generator.addInstance(
+            generator.addBillboardTextDefinition("Triangle meshes", labelTextStyle),
+            labelMaterial, {  x: -5, y: 5, z: -35 }
+        );
+
+        const buffer = generator.generate();
+        await viewer.load(buffer, { modelId: "generated.trb", });
+    })();
+
+</script>
+</body>
+</html>

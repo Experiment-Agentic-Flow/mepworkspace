@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError} from 'rxjs';
 import { catchError, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
@@ -17,7 +17,7 @@ export class CompanySettingsService {
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade,
-    private appSettingsStateService: AppSettingsStateService
+    private appSettingsStateService: AppSettingsStateService,
   ) {
     this.serviceURI = this.env.companySettingsURI + '/companysettings/';
   }
@@ -39,14 +39,19 @@ export class CompanySettingsService {
         this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
       }
     });
+
+    const headers = settings.isEditMode ? { headers: { "No-Toast-On-Error" : "true" }} : {} ;
+
     return this.httpClient
-      .post<CompanySettings>(this.serviceURI, settings)
-      .pipe(catchError(error => this.handleError('save Company Settings', error)));
+      .post<CompanySettings>(this.serviceURI, settings, headers)
+      .pipe(catchError(error => this.handleError('save Company Settings', error, !settings.isEditMode)));
   }
 
-  private handleError(operation, error): Observable<any> {
+  private handleError(operation, error, displayToast = true): Observable<any> {
     console.error(error);
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+    if (displayToast) {
+      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+    }
     return throwError(error);
   }
 }

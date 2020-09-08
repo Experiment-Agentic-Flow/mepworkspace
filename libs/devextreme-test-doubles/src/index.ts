@@ -18,3 +18,4 @@ export * from './lib/doubles/dx-list.test-double';
 export * from './lib/doubles/dx-menu.test-double';
 export * from './lib/doubles/dxo-search-editor-options';
 export * from './lib/doubles/dx-tree-view.test-double';
+export * from './lib/doubles/dx-check-box.test-double';

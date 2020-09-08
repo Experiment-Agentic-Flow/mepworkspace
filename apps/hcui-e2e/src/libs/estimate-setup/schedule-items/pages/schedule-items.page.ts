@@ -193,7 +193,7 @@ export class ScheduleItemsPage {
   }
 
   async deleteScheduleItem(itemName: string): Promise<void> {
-    let rowNumber: number = 0;
+    let rowNumber = 0;
 
     const noOfRows = await this.allDataRows.count();
     for(let i=0; i<=noOfRows-1; i++){
@@ -212,5 +212,14 @@ export class ScheduleItemsPage {
     },()=>{
       return false;
     })
+  }
+
+  async canDeleteRow(rowNumber: number): Promise<boolean> {
+    const className = await  this.getRequiredRow(rowNumber).getAttribute('class');
+    if(className.includes('disabledTrashCan')){
+      return false;
+    }else{
+      return true;
+    }
   }
 }

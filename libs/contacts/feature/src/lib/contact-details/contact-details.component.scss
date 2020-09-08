@@ -1,0 +1,63 @@
+@import 'libs/ui-common/src/lib/styles/colors.scss';
+@import 'libs/ui-common/src/lib/styles/font.scss';
+
+#contactContainer{
+  background-color: $col_gray_half;
+  width: 376px;
+}  
+
+#contactsPageTitle{
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+  
+#contactDetailsWrapper{
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+
+#contactForm{
+  width: 344px;
+}
+  
+#contactDetailsGroupTitle{
+  margin-bottom: 8px; 
+}
+  
+.contact-form-input{
+  font-size: $font-size-small;
+  margin-bottom: 2px;
+  &:focus{
+    border-bottom: 1px solid $col_gray_1;
+  }
+}
+  
+.contact-form-input-half{
+  width: 164px;
+}
+  
+#contactFormButtons{
+  margin-top: 8px;
+}
+
+.contact-form-button { 
+  height: 32px; 
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#cancelContactButton {
+  margin-right: 8px; 
+  min-width: 77px;
+}
+
+#okContactButton {  
+  min-width: 77px;
+}
+
+#backToContacts { 
+  margin-top: 6px;
+  &:hover{
+    color: $col_blue;
+  }
+}

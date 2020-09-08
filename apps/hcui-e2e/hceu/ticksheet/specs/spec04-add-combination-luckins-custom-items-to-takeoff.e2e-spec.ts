@@ -59,9 +59,9 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await summaryPage.validateTotalPriceLabourInSummary('£417.61','400.150 hrs');
   });
   it('Test07 Verify grid in summary screen',async()=>{
-    await summaryPage.validateSummaryGrid(0,countBasedItemData.combinedSearch);
-    await summaryPage.validateSummaryGrid(1,customItemData.combinedSearch,true);
-    await summaryPage.validateSummaryGrid(2,lengthBasedItemData.combinedSearch);
+    await summaryPage.validateSummaryGrid(0,customItemData.combinedSearch,true);
+    await summaryPage.validateSummaryGrid(1,lengthBasedItemData.combinedSearch);
+    await summaryPage.validateSummaryGrid(2,countBasedItemData.combinedSearch);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName);

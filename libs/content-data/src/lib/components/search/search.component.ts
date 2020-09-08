@@ -3,7 +3,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -65,7 +65,14 @@ export class SearchComponent implements OnInit {
       unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
       manufacturerID: this.searchItem.manufacturerID
     };
-    this.facade.loadAll(catalogBody);
+
+    this.contentDataStateService.selectedEstimates$.pipe(
+      take(1)).subscribe((estimate) => {
+      catalogBody.industry = estimate.industry;
+      this.facade.loadAll(catalogBody);
+    });
+
+   
   }
 
   triggerClickOnSearchBtn() {

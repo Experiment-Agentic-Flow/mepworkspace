@@ -2,19 +2,19 @@ import { browser, by, element } from 'protractor/built';
 import { CommonGridsPage } from '../../../../common/pages/common-grids.page';
 import { formatNumber } from '@angular/common';
 
-export class GridColumns {
+export class IndirectLaborGridColumns {
     static Description = "description";
     static Hours = "hours";
     static Cost = "cost";
     static Total = "total";
 }
-export enum UKGridColumns {
+export enum IndirectLaborUKGridColumns {
     Description = "description",
     Hours = "hours",
     Cost = "cost",
     Total = "total",
 }
-export enum USGridColumns {
+export enum IndirectLaborUSGridColumns {
     Description = "description",
     Hours = "hours",
     Cost = "cost",
@@ -31,9 +31,9 @@ export class IndirectLaborGrid extends CommonGridsPage {
     async addNewRow(...values): Promise<void> {
         switch (browser.params.login.region) {
           case 'UK':
-            return super.addNewRow(values, [GridColumns.Cost]);
+            return super.addNewRow(values, [IndirectLaborGridColumns.Cost]);
           case 'US':
-            return super.addNewRow(values, [USGridColumns.Fringe, USGridColumns.HourlyCost]);
+            return super.addNewRow(values, [IndirectLaborUSGridColumns.Fringe, IndirectLaborUSGridColumns.HourlyCost]);
         }
       }
 
@@ -42,7 +42,7 @@ export class IndirectLaborGrid extends CommonGridsPage {
         const noOfRows = await this.getNumberOfAllDataRows();
 
         for (let rowNumber = 1; rowNumber <= noOfRows; rowNumber++) {
-            const rowHours = await this.getValueInGridCell(rowNumber, GridColumns.Hours);
+            const rowHours = await this.getValueInGridCell(rowNumber, IndirectLaborGridColumns.Hours);
             totalHours = parseFloat(rowHours) + totalHours;
         }
 
@@ -71,10 +71,10 @@ export class CloseoutIndirectLaborPage {
     get grid(): IndirectLaborGrid {
         let rentalEquipmentGrid;
         if (browser.params.login.region === "UK") {
-            rentalEquipmentGrid = new IndirectLaborGrid('gridIndirectLabor', GridColumns, 'btnAddLabor', 'deleteIndirectLaborImage');
+            rentalEquipmentGrid = new IndirectLaborGrid('gridIndirectLabor', IndirectLaborGridColumns, 'btnAddLabor', 'deleteIndirectLaborImage');
         }
         else {
-            rentalEquipmentGrid = new IndirectLaborGrid('gridIndirectLabor', USGridColumns, 'btnAddLabor', 'deleteIndirectLaborImage');
+            rentalEquipmentGrid = new IndirectLaborGrid('gridIndirectLabor', IndirectLaborUSGridColumns, 'btnAddLabor', 'deleteIndirectLaborImage');
         }
         return rentalEquipmentGrid;
     }
@@ -84,6 +84,7 @@ export class CloseoutIndirectLaborPage {
     totalIndirectLabourHours = element.all(by.css('.closeout-footer-value')).first();
     totalIndirectLabourCost = element.all(by.css('.closeout-footer-value')).last();
     laborButton = element(by.id('btnNext'));
+    addIndirectLaborButton = element(by.id('btnAddLabor'));
 
     async getProjectTotal(): Promise<string> {
         return await this.projectTotal.getText();

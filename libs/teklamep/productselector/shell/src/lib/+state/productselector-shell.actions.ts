@@ -169,5 +169,11 @@ export const showHideProductListLoadingScreen = createAction(
   props<{ showProductListLoadingScreen: boolean }>()
 );
 
+/** Filter Diameters Disabled Status Action */
+export const filterDiametersDisabledStatus = createAction('[Filters] Filter diameters disabled status');
+
+/** Filter Manufacturers Disabled Status Action */
+export const filterManufacturersDisabledStatus = createAction('[Filters] Filter manufacturers disabled status');
+
 /** No operation Action */
 export const noOpAction = createAction('[General] No Operation Action');

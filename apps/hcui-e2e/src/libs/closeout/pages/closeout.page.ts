@@ -1,5 +1,9 @@
 import { browser, by, element, $, $$ } from 'protractor/built';
 import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
+import { CloseoutLaborPage } from '../labor/pages/closeout-labor.page';
+import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { CloseoutGeneralExpensesPage } from '../general-expenses/pages/closeout-general-expenses.page';
+import { CloseoutRentalEquipmentPage } from '../rental-equipment/pages/closeout-rental-equipment.page';
  
 export class CloseoutPage {
     static timeout = 5000;
@@ -28,11 +32,17 @@ export class CloseoutPage {
     }
 
     async clickRentalEquipmentTab(){
+        const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
+
         await this.rentalEquipmentTab.click();
+        await browserWaitUntilElementIsClickable(closeoutRentalEquipmentPage.addRentalEquipmentButton, 5000);
     }
 
     async clickGeneralExpensesTab(){
+        const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
+
         await this.generalExpensesTab.click();
+        await browserWaitUntilElementIsClickable(closeoutGeneralExpensesPage.addGeneralExpensesButton, 5000);
     }
 
     async clickSubContractorsTab(){

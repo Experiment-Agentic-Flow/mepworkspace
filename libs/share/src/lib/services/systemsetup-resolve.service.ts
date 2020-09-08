@@ -1,17 +1,16 @@
-import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { Injectable } from '@angular/core';
-import { SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
+import { Resolve } from '@angular/router';
  
-
 @Injectable({
   providedIn: 'root'
 })
 export class SystemsetupResolveService implements Resolve<SystemSetupViewModel[]> {
 
-  constructor(private itemsService: ItemService) { }
+  constructor(private picklistService: PicklistService) { }
 
   resolve() {
-    return this.itemsService.getEstimateSystemSetup();//our tenant NUD systems
+    return this.picklistService.getEstimateSystemSetup();//our tenant NUD systems
   }
 
 }

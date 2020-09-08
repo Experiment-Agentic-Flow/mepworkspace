@@ -17,7 +17,7 @@ import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngn
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import { SendQuoteComponent } from "@hcworkspace/share";
+import { SendQuoteComponent } from "../send-quote/send-quote.component";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
 import { Discriminator, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
 
@@ -1590,48 +1590,6 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('getPricePerValue()', () => {
-    it('should return a value if CH||UK and Mechanical||Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(PricedItemsComponent)
-      const component = fixture.componentInstance;
-      const mockRowData = {};
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
-
-      expect(result).toEqual("");
-    });
-
-    it('should return a value if CA||US and Mechanical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(PricedItemsComponent)
-      const component = fixture.componentInstance;
-
-      const mockRowData = {};
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
-
-      expect(result).toEqual("");
-    });
-
-    it('should return a value if CA||US and Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
-      const fixture = TestBed.createComponent(PricedItemsComponent)
-      const component = fixture.componentInstance;
-      const mockRowData = {};
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockRowData);
-
-      expect(result).toEqual("");
-    });
-  });
-
   describe('apply Missing QuoteRequest Filter', () => {
     it('should filter the grid to show only rows that have a vendor quote', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
@@ -1728,13 +1686,13 @@ describe('Priced items component', () => {
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
 
-      const returnedState = `{ 
+      const returnedState = `{
         "otherState": "other",
         "columns": [
           {
             "name": "otherColumn"
           }
-        ] 
+        ]
       }`
 
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);
@@ -1750,13 +1708,13 @@ describe('Priced items component', () => {
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
 
-      const returnedState = `{ 
+      const returnedState = `{
         "otherState": "other",
         "columns": [
           {
             "name": "pricePer"
           }
-        ] 
+        ]
       }`
 
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(returnedState);

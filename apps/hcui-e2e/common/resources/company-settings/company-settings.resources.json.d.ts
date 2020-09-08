@@ -1,5 +1,7 @@
 interface CompanySettings {
   Canada: string;
+  CanadaCompanyElectrical: string;
+  CanadaCompanyMechanical: string;
   CC_CA: string;
   CC_CH: string;
   CC_UK: string;
@@ -13,9 +15,15 @@ interface CompanySettings {
   RegionDefault: string;
   RegionLabel: string;
   Switzerland: string;
+  SwitzerlandCompanyElectrical: string;
+  SwitzerlandCompanyMechanical: string;
   Title: string;
   UnitedKingdom: string;
+  UnitedKingdomCompanyElectrical: string;
+  UnitedKingdomCompanyMechanical: string;
   UnitedStates: string;
+  UnitedStatesCompanyElectrical: string;
+  UnitedStatesCompanyMechanical: string;
 }
 declare const value: CompanySettings;
 export = value;

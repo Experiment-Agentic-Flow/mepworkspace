@@ -28,7 +28,6 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
 
     it('Test01 ensure that construction helmet is displayed on an empty estimate', async()=> {
         await drawingsPage.clickBackToEstimatesLink(estimateName);
-        
         expect(await estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(true);
     });
 
@@ -36,7 +35,6 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickEstimateSetupLink();
-        await estimateSetupPage.clickDrawingsLink();
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         await drawingsPage.clickBackToEstimatesLink(estimateName);

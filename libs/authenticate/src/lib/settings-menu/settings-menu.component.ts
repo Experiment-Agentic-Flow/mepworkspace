@@ -1,12 +1,12 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 import { AuthConfig } from '../config/auth.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { Industry } from '@hcworkspace/data-models/estimate-models';
-import { take } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
@@ -15,8 +15,13 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
   styleUrls: ['./settings-menu.component.scss']
 })
 export class SettingsMenuComponent {
-  popupVisible = false;
-  selectedCustomer$ = this.customerService.selectedCustomer$
+  @Input() isGainsightIconHidden: boolean;
+  @Input() isSettingsCogHidden: boolean;
+  isGainsightBotStarted = false;
+  isGainsightBotShown = false;
+  settingsPopupVisible = false;
+  userSettingsPopupVisible = false;
+  selectedCustomer$ = this.customerService.selectedCustomer$;
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
   clickedInside = false;
@@ -38,6 +43,7 @@ export class SettingsMenuComponent {
     private router: Router,
     private authConfig: AuthConfig,
     private translocoService: TranslocoService,
+    private aptrinsicService: AptrinsicService,
     private appSettingsFacade: ApplicationSettingsFacade
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
@@ -68,7 +74,7 @@ export class SettingsMenuComponent {
     else {
       this.router.navigate(['/' + relativePath]);
     }
-    this.popupVisible = false;
+    this.userSettingsPopupVisible = false;
   }
 
   logout() {
@@ -99,7 +105,7 @@ export class SettingsMenuComponent {
   }
 
   clickItemManagerLink(e: Event) {
-    this.closePopover();
+    this.closeSettingsPopover();
 
     // Avoid the clickInside/clickOut HostListeners
     e.stopImmediatePropagation();
@@ -117,11 +123,70 @@ export class SettingsMenuComponent {
   }
 
   openPopover() {
-    this.popupVisible = true;
+    const temp = this.userSettingsPopupVisible;
+    this.closeAllPopups();
+    this.userSettingsPopupVisible = !temp;
   }
 
   closePopover() {
-    this.popupVisible = false;
+    this.userSettingsPopupVisible = false;
+  }
+
+  openSettingsPopover() {
+    const temp = this.settingsPopupVisible;
+    this.closeAllPopups();
+    this.settingsPopupVisible = !temp;
+  }
+
+  closeSettingsPopover() {
+    this.settingsPopupVisible = false;
+  }
+
+  toggleGainsightBot() {
+    if(!this.isGainsightBotStarted) {
+      this.startGainsightBot();
+    }
+    else if (!this.isGainsightBotShown) {
+      this.getGainsightBot();
+    }
+    else { // must be started and shown, so only remaining intention is to hide
+      this.hideGainsightBot();
+    }
+  }
+
+  startGainsightBot() {
+    this.closeAllPopups();
+    this.aptrinsicService.aptrinsicBot('start', { 
+      id: this.aptrinsicService.ID_KnowledgeBot,
+      fetchDefault: true,
+      onDone: this.startGainsightBotDone(), // will be called after bot is shown 
+      onError: console.error // will be called on any error
+    });
+  }
+
+  getGainsightBot() {
+    this.closeAllPopups();
+    this.aptrinsicService.aptrinsicBot('get', { 
+      fetchDefault: true,
+      id: this.aptrinsicService.ID_KnowledgeBot,
+      onDone: this.getGainsightBotDone(),
+      onError: console.error 
+    });
+  }
+
+  hideGainsightBot() {
+    this.aptrinsicService.aptrinsicBot('hide');
+    this.isGainsightBotShown = false;
+  }
+
+  startGainsightBotDone() {
+    this.isGainsightBotStarted = true;
+    this.isGainsightBotShown = true;
+  }
+
+  getGainsightBotDone() {
+    this.isGainsightBotShown = true;
+    this.aptrinsicService.aptrinsicBot('show');
   }
 
   @HostListener("click")
@@ -132,8 +197,14 @@ export class SettingsMenuComponent {
   @HostListener("document:click", ["$event"])
   clickout(event) {
     if (!this.clickedInside) {
-      this.closePopover();
+      this.closeAllPopups();
     }
     this.clickedInside = false;
+  }
+
+  closeAllPopups(){
+    this.closePopover();
+    this.closeSettingsPopover();
+    this.hideGainsightBot();
   }
 }

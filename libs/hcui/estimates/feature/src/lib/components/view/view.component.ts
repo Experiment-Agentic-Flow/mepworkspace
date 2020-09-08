@@ -9,8 +9,13 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
+import compareDesc from 'date-fns/compareDesc';
+import parseJSON from 'date-fns/parseJSON';
+import isValid from 'date-fns/isValid';
+
+type dateFnsType = { isValid: Function, parseJSON: Function, compareDesc: Function };
 
 @Component({
   selector: 'mep-view',
@@ -18,6 +23,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
+  dateFns : dateFnsType = { isValid, parseJSON, compareDesc };
 
   searchTerm = '';
   estimatesFilter: { name: string };
@@ -51,7 +57,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') }
   ];
 
-  isUKLicense = false;
+  isEUContent = false;
   isPopupTransferVisible = false;
   wonStatus: estimateStatus = 'Won';
 
@@ -78,7 +84,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
 
-    this.stateService.isUkLicense$.pipe(take(1)).subscribe(result => (this.isUKLicense = result));
+    this.stateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
 
     this.estimatesFacade.allEstimates$
     .pipe(
@@ -96,10 +102,8 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   setupEstimateCardList() {
     //create a deep copy of the estimate list in order to not refresh the entire DOM every time an estimate changes
-    const updatedEstimateList = [...this.allEstimatesCopy];
-    updatedEstimateList.sort((a, b) => {
-      return a.createdDate === b.createdDate ? 0 : a.createdDate > b.createdDate ? -1 : 1;
-    });
+    let updatedEstimateList = [...this.allEstimatesCopy];
+    updatedEstimateList = this.sortByDate(updatedEstimateList);
 
     //this goes first because we want to remove any deleted estimates so the copy array for displaying card estimates is updated in the same session
     if (this.allEstimatesCards && this.allEstimatesCards.length != updatedEstimateList.length) {
@@ -116,7 +120,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.allEstimatesCards = Object.assign([], this.allEstimatesCards, updatedEstimateList);
 
     this.allEstimatesCards.forEach(item => {
-      if (item.status === this.wonStatus && this.isUKLicense) {
+      if (item.status === this.wonStatus && this.isEUContent) {
         item.isEstimateTransferred = true;
       }
     });
@@ -228,8 +232,8 @@ export class ViewComponent implements OnInit, OnDestroy {
   onStatusChanged(statusKey, estimateId: string) {
     this.editedEstimateId = estimateId;
     const estimate = this.allEstimatesCopy.find(item => item.id === estimateId);
-    //if status is Won and is UK license, show transfer popup
-    if (statusKey === this.wonStatus && this.isUKLicense) {
+    //if status is Won and is EU content, show transfer popup
+    if (statusKey === this.wonStatus && this.isEUContent) {
       this.estimatesFacade.loadEstimateFinalPricing(estimateId);
       this.isPopupTransferVisible = true;
     }
@@ -273,6 +277,32 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   openStatusDropDown(estimate: EstimateCard) {
     estimate.isCardClicked = true;
+  }
+
+  sortByDate(data) {
+    return this.sortDates(data, this.dateFns);
+  }
+
+  sortDates(data: any[], dateFns: dateFnsType) {
+    const sortFn=(a, b)=> {
+      const date1 = dateFns.parseJSON(a.createdDate);
+      const date2 = dateFns.parseJSON(b.createdDate);
+
+      const isValidDate1 = dateFns.isValid(date1);
+      const isValidDate2 = dateFns.isValid(date2);
+
+      if (!isValidDate1 && !isValidDate2) {
+        return 0;
+      }
+      if (!isValidDate1) {
+        return -1;
+      }
+      if (!isValidDate2) {
+        return 1;
+      }
+      return dateFns.compareDesc(date1, date2);
+    }
+    return data.sort(sortFn);
   }
 
   ngOnDestroy() {

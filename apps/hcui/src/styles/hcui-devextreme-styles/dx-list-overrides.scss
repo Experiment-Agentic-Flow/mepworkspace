@@ -203,3 +203,11 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
   pointer-events: auto;
   cursor: pointer;
 }
+
+// disabling native dx revert feature across application
+.dx-datagrid-revert-tooltip {  
+  display: none;  
+} 
+.dx-revert-button{  
+  display: none;  
+} 

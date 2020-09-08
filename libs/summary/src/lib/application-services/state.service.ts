@@ -2,7 +2,6 @@ import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
 import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
-
 export abstract class StateService {
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;

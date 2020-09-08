@@ -2,47 +2,26 @@ import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
-import { openSearchWindow, addSystemAndNavigateToTakeOff, createNewCustomItem, addCustomItemToTakeoff,addExistingCustomItemToTakeoff, openSwissSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
+import { addSystemAndNavigateToTakeOff, createNewCustomItem, addCustomItemToTakeoff, openSwissSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
-import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
-import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeout-direct-labor.page";
-import { CloseoutIndirectLaborPage } from "../../../src/libs/closeout/pages/closeout-indirect-labor.page";
-import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/closeout-rental-equipment.page";
-import { CloseoutGeneralExpensesPage } from "../../../src/libs/closeout/pages/closeout-general-expenses.page";
-import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/closeout-subcontractors.page";
 import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
-import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
-import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/searchAndCreateNewItemPopUp.page';
-import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
-import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { searchData } from "../../../test-data/search-data/search-data";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
-import { browser } from 'protractor';
 
 describe('Verify Swiss Currency Format Separator', () => {
   const estimateName = generateUniqueName('Swiss currency format e2e');
   const drawingsPage = new DrawingsPage();
-  const systemsPage = new SystemsPage();
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
-  const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
-  const closeoutIndirectLabourPage = new CloseoutIndirectLaborPage();
-  const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
-  const closeoutGeneralExpensesPage = new CloseoutGeneralExpensesPage();
-  const closeoutSubcontractorsPage = new CloseoutSubcontractorsPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
   const tickSheetPage = new TicksheetPage();
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
-  const groupingDropDownList = new GroupingDropDownList();
-  const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
-  const createNewItemPopUpPage = new CreateNewItemPopUpPage();
-  const searchPage = new SearchPage();
   
   beforeAll(async (done) => {
     await login();

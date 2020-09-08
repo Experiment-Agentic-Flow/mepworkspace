@@ -26,7 +26,7 @@ export class CreateEstimatePopUpPage {
     metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
     laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
-    cancelDuplicateEstimateButton = browser.element(by.css('[ng-reflect-text="Cancel"]'));
+    cancelDuplicateEstimateButton = browser.element(by.css("[aria-label='Cancel']"));
     measurementUnitsText = browser.element(by.cssContainingText('span.dx-field-item-label-text', 'Measurement Units'));
     submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(2);
     submitByDateAndTimeInput = browser.element(by.css("input[id$='_dueDate']"));

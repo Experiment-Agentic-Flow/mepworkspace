@@ -10,7 +10,7 @@ export enum Region {
 
 export class RegionPage {
 
-  regionDropDown = browser.element(by.css('[role="combobox"]'));
+  regionDropDown = browser.element(by.id('region-select-input'));
   continueButton = browser.element(by.id("btnSelectRegion"));
   regionPlaceholder = browser.element(by.css(".dx-placeholder"));
   regionDescriptionTextMessage = browser.element(by.css("#region h5"));

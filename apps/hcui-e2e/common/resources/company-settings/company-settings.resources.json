@@ -1,5 +1,7 @@
 {
   "Canada": "Canada",
+  "CanadaCompanyElectrical": "Canada Electrical Full License",
+  "CanadaCompanyMechanical": "Canada Mechanical Full License",
   "CC_CA": "CA",
   "CC_CH": "CH",
   "CC_UK": "UK",
@@ -13,7 +15,13 @@
   "RegionDefault": "Choose your country",
   "RegionLabel": "Select Region",
   "Switzerland": "Switzerland",
+  "SwitzerlandCompanyElectrical": "Switzerland Electrical Full License",
+  "SwitzerlandCompanyMechanical": "Switzerland Mechanical Full License",
   "Title": "Company Settings",
   "UnitedKingdom": "United Kingdom",
-  "UnitedStates": "United States"
+  "UnitedKingdomCompanyElectrical": "United Kingdom Electrical Full License",
+  "UnitedKingdomCompanyMechanical": "United Kingdom Mechanical Full License",
+  "UnitedStates": "United States",  
+  "UnitedStatesCompanyElectrical": "United States Electrical Full License",
+  "UnitedStatesCompanyMechanical": "United States Mechanical Full License"
 }

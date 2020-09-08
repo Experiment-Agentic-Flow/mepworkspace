@@ -2,19 +2,20 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
-import { PicklistsFacade, PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NewJobItemViewModel } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
 
 
 describe('JobItemComponent', () => {
   let component: JobItemComponent;
   let fixture: ComponentFixture<JobItemComponent>;
 
-  let picklistFacadeStub = <any> {
+  const picklistFacadeStub = <any> {
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
@@ -22,7 +23,7 @@ describe('JobItemComponent', () => {
     loadedFlatSystems$: of([])
   };
 
-  let takeoffStateServiceStub = <any> {
+  const takeoffStateServiceStub = <any> {
     isCHLicense$: of()
   }
 
@@ -76,7 +77,7 @@ describe('JobItemComponent', () => {
     component.jobItemForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
     const spy = spyOn(component.createItem, 'emit');
 
-    const job = new NewJobItemViewModel();
+    const job = new CreateJobItemMultiSizeViewModel();
     job.estimateId = '1';
     job.itemType = true;
     component.jobItem = job;

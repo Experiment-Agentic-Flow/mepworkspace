@@ -1,9 +1,0 @@
-li {
-  cursor: default;
-}
-
-ul {
-  /* 2em per item = 6 items, plus .5 for some padding. */
-  max-height: 12.5em;
-  overflow-y: auto;
-}

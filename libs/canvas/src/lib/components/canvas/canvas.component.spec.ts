@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
 import { IMEPCanvas, MEPCanvas, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange } from '@angular/core';
@@ -13,7 +13,8 @@ describe('CanvasComponent', () => {
   let canvas: any;
   let initSpy: any;
   let resizeSpy: any;
-  let calculateCanvasSizeSpy: any;
+  let calcCanvasSizeSpy: any;
+  let canvasResizedSpy: any;
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -115,11 +116,14 @@ describe('CanvasComponent', () => {
     };
 
     component.activeAnnotations = {};
+    component.currentViewport = {};
+    component.masterContainerElement = {};
 
     canvas = TestBed.get(MEPCanvas);
     initSpy = spyOn(canvas, 'init').and.returnValue(true);
     resizeSpy = spyOn(canvas,'setViewport').and.returnValue(true);
-    calculateCanvasSizeSpy = spyOn(component, 'calculateCanvasSize').and.returnValue({width:1000, height:1000});
+    canvasResizedSpy = spyOn(component, 'canvasResized');
+    calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
     spyOn(component.inputRequiredEvent, 'emit');
     spyOn(component.notificationEvent, 'emit');
@@ -214,11 +218,54 @@ describe('CanvasComponent', () => {
     expect(component.MEPCanvas.setRunValid).toHaveBeenCalled();
   });
 
-  it('should respond to window resize events and call the canvas setViewport method', ()=>{
+  it('ngAfterViewInit() should establish the reference container for calculating canvas size', ()=>{
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
+    let masterContainerStub = { id: "takeoffMasterContainer", offsetWidth: 4242, offsetHeight: 42 };
+    document.getElementById = jasmine.createSpy().and.returnValue(masterContainerStub);
+
+    component.ngAfterViewInit();
+
+    expect(calcCanvasSizeSpy).toHaveBeenCalled();
+    expect(document.getElementById).toHaveBeenCalledWith("takeoffMasterContainer");
+    expect(component.masterContainerElement.offsetHeight).toEqual(42);
+    expect(component.masterContainerElement.offsetWidth).toEqual(4242);
+    expect(component.currentViewport.height).toEqual(42);
+    expect(component.currentViewport.width).toEqual(4242);
+  });
+
+  it('onCanvasResize() should respond to window resize events and call the canvasResized method', fakeAsync( ()=>{
     component.onCanvasResize(null);
-    expect(resizeSpy).toHaveBeenCalled();
-    expect(calculateCanvasSizeSpy).toHaveBeenCalled();
-  })
+
+    flush();
+    fixture.detectChanges();
+
+    expect(canvasResizedSpy).toHaveBeenCalled();
+    expect(calcCanvasSizeSpy).toHaveBeenCalled();
+  }));
+
+  it('calculateCanvasSize() should return height and width values', ()=>{
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
+    component.masterContainerElement = { id: "takeoffMasterContainer", offsetWidth: 4242, offsetHeight: 42 };
+
+    const result = component.calculateCanvasSize();
+
+    expect(result.height).toEqual(42);
+    expect(result.width).toEqual(4242);
+  });
+
+  it('canvasResized() should get a viewport value and call setViewport()', ()=>{
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
+    component.masterContainerElement = { id: "takeoffMasterContainer", offsetWidth: 4242, offsetHeight: 42 };
+
+    component.canvasResized();
+
+    expect(component.currentViewport.height).toEqual(42);
+    expect(component.currentViewport.width).toEqual(4242);
+    expect(component.MEPCanvas.setViewport).toHaveBeenCalled();
+  });
 
   it('should emit data callbacks from the canvas with a dataChangedEvent', ()=>{
     const callback :CanvasCallback = {

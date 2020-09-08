@@ -364,5 +364,56 @@ describe('LicenseFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(RequestInitialFeatureFlags));
     });
+
+    it('featureNewTakeoff$ should return whether the current user has the TruEst_NewTakeoff feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_NewTakeoff: true});
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureNewTakeoff$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureTerms$ should return whether the current user has the TruEst_Terms feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        };
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Terms: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureTerms$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
+
+    it('featureCountLength$ should return whether the current user has the TruEst_Dev_SetCountLength feature flag', () => {
+      const mockStore = TestBed.get(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === licenseQuery.featureFlagsAcquired) {
+          return of(true);
+        }
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_Dev_SetCountLength: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.get(LicenseFacade);
+
+      const emits = [];
+      facade.featureCountLength$.subscribe(data => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
   });
 });

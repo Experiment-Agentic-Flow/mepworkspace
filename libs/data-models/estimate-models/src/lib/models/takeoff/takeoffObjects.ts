@@ -1,5 +1,4 @@
-import { Catalog } from "@hcworkspace/data-models/estimate-models";
-import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { Catalog } from '../ticksheet/catalog';
 
 export interface AuditTrailRecord {
   takeoffId?: string;
@@ -39,7 +38,7 @@ export interface AuditTrailRecord {
   catalog?: Catalog;
   laborUnits?: LaborUnits;
   catalogueNumber?: string;
-  priceUnit?: string;
+  pricePerUnit?: string;
 }
 
 export interface RunIncludes {
@@ -47,4 +46,13 @@ export interface RunIncludes {
   system: boolean;
   item: boolean;
   size: boolean;
+}
+
+// Duplicated to remove a circular dependency. Need to resolve at later date by moving the audit trail model into takeoff data-access library.
+// Also need to identify if AuditTrail model is true data model or a combination of data model and view model that should be split out.
+export enum LaborUnits {
+  MCAALabor = "MCAA Labor",
+  TrimbleLabor = "Trimble Labor",
+  UKLabour = "UK Labour",
+  CHLabour = "CH Labour"
 }

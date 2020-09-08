@@ -1,0 +1,14 @@
+{
+  "Drawing": "No drawing",
+  "DrawingAdjHours": "0.00",
+  "DrawingBreakdownText": "Drawing Breakdown",
+  "DrawingFactor": "1.000",
+  "DrawingGlobalAdjHours": "0.000",
+  "DrawingInitialHours": "100.000",
+  "TotalDrawingHours": "100.000",
+  "UpdatedDrawingAdjHours": "+900.000",
+  "UpdatedDrawingFactor": "10",
+  "UpdatedDrawingGlobalAdjHours": "+900.000",
+  "UpdatedTotalDrawingHours": "1,000.000",
+  "UpdatedTotalDrawingHoursWithGlobal": "1,900.000"
+}

@@ -1,1 +1,20 @@
 /* You can add global styles to this file, and also import other style files */
+@import '../../../libs/teklamep/shared/styles/colors.scss';
+
+* {
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0;
+  line-height: 16px;
+  text-align: left;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  background-color: $col_gray_light;
+  height: 100%;
+  margin: 0;
+}

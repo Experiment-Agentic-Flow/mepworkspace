@@ -1,47 +1,34 @@
 import { by, element } from 'protractor/built';
 import { BrowserWaitHelper } from '../../../../common/helpers/common/browser-wait.helper';
+import { EventHandler } from '../../../../common/handlers/event-handler';
 
-export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
-export var _timeout = 60000;
 
 export class LaborPage {
-  // titles
-  DirectLaborTitle = element.all(by.css('[class="col-6"]')).get(0);
-  BreakdownFactoringTitle = element.all(by.css('[class="col-6"]')).get(1);
-  IndirectLaborTitle = element.all(by.css('[class="col-6"]')).get(2);
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
 
-  // buttons
-  DirectLaborStartButton = element(by.id('crewRateBtn'));
-  IndirectLaborStartButton = element(by.id('btnIndirectLaborStart'));
+  EventHandler: EventHandler;
+  
+  BreakdownFactoringFactoredHours = element.all(by.tagName('strong')).get(2);  
   BreakdownFactoringStartButton = element(by.id('breakBtn'));
+  BreakdownFactoringTotalCost = element.all(by.tagName('strong')).get(3);
+  DirectLaborStartButton = element(by.id('crewRateBtn'));
 
-  public async ReturnDirectLaborTitleName(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DirectLaborTitle);
-    return await this.DirectLaborTitle.getText();
-  }
-
-  public async ReturnBreakdownFactoringTitleName(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.BreakdownFactoringTitle);
-    return await this.BreakdownFactoringTitle.getText();
-  }
-
-  public async ReturnIndirectLaborTitleName(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.IndirectLaborTitle);
-    return await this.IndirectLaborTitle.getText();
+  public async ClickBreakdownFactoringStartButton(): Promise<any> {
+    await this.EventHandler.Click(this.BreakdownFactoringStartButton);
   }
 
   public async ClickDirectLaborStartButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DirectLaborStartButton);
-    await this.DirectLaborStartButton.click();
+    await this.EventHandler.Click(this.DirectLaborStartButton);
   }
 
-  public async ClickIndirectLaborStartButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.IndirectLaborStartButton);
-    await this.IndirectLaborStartButton.click();
+  public async ReturnBreakdownFactoringFactoredHoursValue() {
+    return await this.EventHandler.GetElementText(this.BreakdownFactoringFactoredHours);
   }
 
-  public async ClickBreakdownFactoringStartButton(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.BreakdownFactoringStartButton);
-    await this.BreakdownFactoringStartButton.click();
+  public async ReturnBreakdownFactoringTotalCostValue() {
+    return await this.EventHandler.GetElementText(this.BreakdownFactoringTotalCost);
   }
+  
 } // end LaborPage
