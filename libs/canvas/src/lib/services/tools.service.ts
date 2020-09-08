@@ -1,9 +1,11 @@
+import { HideSystemsService } from './../../../../../apps/hcui/src/app/services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+import { take } from 'rxjs/operators';
 
 
 
@@ -12,8 +14,13 @@ import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
   providedIn: 'root'
 })
 export class ToolsService {
+  isHideSystems: boolean;
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService, private hideSystemsService: HideSystemsService) {
+    this.hideSystemsService.checkHideSystems().pipe(take(1)).subscribe(result => {
+      this.isHideSystems = result;
+    });
+  }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
     let command = null;
@@ -121,7 +128,11 @@ export class ToolsService {
   }
 
   validateTakeoffArgs(data) {
-    return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
+    if(this.isHideSystems) {
+      return data.id && data.takeoffId && data.sizeId && data.type;
+    } else {
+      return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
+    }
   }
 
  createTakeoffArgs(data, style) {

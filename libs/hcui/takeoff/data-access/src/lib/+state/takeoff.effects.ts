@@ -118,7 +118,7 @@ export class TakeoffEffects {
   startRun$ = this.dataPersistence.fetch(TakeoffActionTypes.StartNewRun, {
     run: (action: StartNewRun, state: TakeoffState) => {
       const newRun = this.takeoffService.createNewRun(action.drawingId, action.estimateId, action.options);
-      return new NewRunStarted(newRun);
+      return new NewRunStarted(newRun, action.isHideSystems);
     },
     onError: (action: StartNewRun, error) => {
       console.error('Error', error);

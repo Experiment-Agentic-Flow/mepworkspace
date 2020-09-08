@@ -136,12 +136,12 @@ export class ChangeTakeoffScale implements Action {
 
 export class StartNewRun implements Action {
   readonly type = TakeoffActionTypes.StartNewRun;
-  constructor(public drawingId: string, public estimateId, public options: any) {}
+  constructor(public drawingId: string, public estimateId, public options: any, public isHideSystems: boolean) {}
 }
 
 export class NewRunStarted implements Action {
   readonly type = TakeoffActionTypes.NewRunStarted;
-  constructor(public payload: TakeoffViewModel) {}
+  constructor(public payload: TakeoffViewModel, public isHideSystems: boolean) {}
 }
 
 export class UpdateNewRun implements Action {
@@ -151,7 +151,7 @@ export class UpdateNewRun implements Action {
 
 export class NewRunUpdated implements Action {
   readonly type = TakeoffActionTypes.NewRunUpdated;
-  constructor(public options: AuditTrailRecord, public canvasMetrics: CanvasObject[], public isUkLicense: boolean) {}
+  constructor(public options: AuditTrailRecord, public canvasMetrics: CanvasObject[], public isUkLicense: boolean, public isHideSystems: boolean) {}
 }
 
 export class EndNewRun implements Action {
