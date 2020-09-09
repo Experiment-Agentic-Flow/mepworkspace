@@ -216,18 +216,12 @@ export class SettingsMenuComponent {
 
     // Timeout allows the dropdown to actually close (render on screen)
     setTimeout(() => {
-      if (this.router.url.toLowerCase().includes("contacts")) {
-        if(this.router.url.toLowerCase().includes("contacts/")){
-          this.router.navigateByUrl("/contacts");
-          this.closePopover();
-        }
-        else{
-          window.location.reload();
-        }
-      }
-      else {
+      if (!this.router.url.toLowerCase().includes("contacts") || this.router.url.toLowerCase().includes("contacts/")) {
         this.router.navigateByUrl("/contacts");
         this.closePopover();
+      }
+      else {
+        window.location.reload();
       }
     });
   }
