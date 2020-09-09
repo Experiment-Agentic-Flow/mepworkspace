@@ -672,6 +672,8 @@
     "loadItemListError": "loadItemListError",
     "takeoffLists": "Takeoff Lists",
     "takeoffListsDuplicateNameMessage": "Takeoff list already exists. Please enter a new name.",
+    "itemListDuplicateNameMessage": "Please enter a unique item list name.",
+    "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List"
   },
@@ -695,7 +697,7 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
-    "takeoffLists": "Takeoff Lists"
+    "takeoffLists": "Favorites"
   },
   "eula": {
     "decline": "Decline",
@@ -789,9 +791,8 @@
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
+    "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
-    "pricePer": "Price per",
-    "laborHours": "Labor (Hours)",
-    "laborPer": "Labor per"
+    "laborHours": "Labor (Hours)"
   }
 }
