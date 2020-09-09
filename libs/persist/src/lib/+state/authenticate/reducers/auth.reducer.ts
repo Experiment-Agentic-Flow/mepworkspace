@@ -7,15 +7,10 @@ export function authreducer(
 ): AuthState {
   switch (action.type) {
     case AuthActions.AuthActionTypes.SetToken: {
-      const now = new Date();
-      const expiration = now.setTime(now.getTime() + (14 * 60 * 60 * 1000));  // TID access tokens live for 14 hours
-      const xpDate = new Date(expiration);
       return {
         ...state,
         token: action.payload,
-        authenticated: true,
-        accessToken: action.payload.accessToken,
-        accessTokenExpiration: xpDate
+        authenticated: true       
       }
     };
 
