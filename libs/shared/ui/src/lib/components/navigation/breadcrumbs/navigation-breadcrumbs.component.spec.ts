@@ -7,18 +7,18 @@ describe('NavigationBreadcrumbsComponent', () => {
   let component: NavigationBreadcrumbsComponent;
   let fixture: ComponentFixture<NavigationBreadcrumbsComponent>;
   const routerStub: Router = <any>{
-    navigate: () => {}
+    navigate: () => { }
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule ],
-      declarations: [ NavigationBreadcrumbsComponent ],
+      imports: [RouterTestingModule],
+      declarations: [NavigationBreadcrumbsComponent],
       providers: [
         { provide: Router, useFactory: () => routerStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -31,11 +31,21 @@ describe('NavigationBreadcrumbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should route to the provided path', () => {
-    let routerSpy = spyOn(routerStub, 'navigate');
+  it('should route to the provided path when specified', () => {
+    const routerSpy = spyOn(routerStub, 'navigate');
 
-    component.navigateToPath('test');
+    component.breadcrumbList = [{ name: 'test', path: '/test' }]
+    component.itemClicked(0);
 
-    expect(routerSpy).toHaveBeenCalledWith(['test']);
+    expect(routerSpy).toHaveBeenCalledWith(['/test']);
+  });
+
+  it('should not route to the provided path when path is not specified', () => {
+    const routerSpy = spyOn(routerStub, 'navigate');
+
+    component.breadcrumbList = [{ name: 'test', path: '' }]
+    component.itemClicked(0);
+
+    expect(routerSpy).not.toHaveBeenCalled();
   });
 });

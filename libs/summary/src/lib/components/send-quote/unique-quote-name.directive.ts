@@ -1,8 +1,8 @@
+import { SummaryFacade } from '../../+state/summary.facade';
 import { AsyncValidator, AbstractControl, NG_ASYNC_VALIDATORS } from "@angular/forms";
 import { Injectable, Directive, forwardRef, Input } from "@angular/core";
 import { of } from "rxjs";
 import { takeWhile, } from "rxjs/operators";
-import { StateService } from '../../application-services/state.service'
 @Directive({
   // tslint:disable-next-line: directive-selector
   selector: '[uniqueQuoteName]',
@@ -23,8 +23,8 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator {
 
   alive = true;
 
-  constructor(private stateService: StateService) {
-    this.stateService.summary$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+  constructor(private summaryFacade: SummaryFacade) {
+    this.summaryFacade.summary$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.pricedItems = x.pricedItems;
     })
   }

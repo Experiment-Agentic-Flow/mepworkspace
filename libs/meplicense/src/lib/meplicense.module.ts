@@ -26,7 +26,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
   exports: [MepCustomerComponent, LicenseErrorsComponent]
 })
 export class MeplicenseModule {
-  static forRoot(config: MepLicenseConfig): ModuleWithProviders {
+  static forRoot(config: MepLicenseConfig): ModuleWithProviders<MeplicenseModule> {
     return {
       ngModule: MeplicenseModule,
       providers: [{ provide: MepLicenseConfigService, useValue: config }]

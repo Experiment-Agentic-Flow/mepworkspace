@@ -9,7 +9,7 @@
     "experimentalDecorators": true,
     "downlevelIteration": true,
     "skipLibCheck": true,
-    "target": "es5",
+    "target": "es2015",
     "typeRoots": ["node_modules/@types"],
     "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
     "baseUrl": ".",
@@ -109,7 +109,8 @@
       "@hcworkspace/contacts/ui": ["libs/contacts/ui/src/index.ts"],
       "@hcworkspace/shared/content-providers/topaz/feature": [
         "libs/shared/content-providers/topaz/feature/src/index.ts"
-      ]
+      ],
+      "@hcworkspace/shared/ui": ["libs/shared/ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

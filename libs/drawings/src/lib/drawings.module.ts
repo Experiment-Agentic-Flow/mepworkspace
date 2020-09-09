@@ -89,7 +89,7 @@ export const drawingRoutes: Route[] = [
 
 })
 export class DrawingsModule {
-  static forRoot(config: DrawingsConfig): ModuleWithProviders {
+  static forRoot(config: DrawingsConfig): ModuleWithProviders<DrawingsModule> {
     return {
       ngModule: DrawingsModule,
       providers: [{ provide: DrawingsConfig, useValue: config }]

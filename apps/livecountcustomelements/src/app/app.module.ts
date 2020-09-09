@@ -9,9 +9,6 @@ import {
 } from "@hcworkspace/symbol-points";
 
 @NgModule({
-  entryComponents: [
-    SymbolPointsComponent,
-  ],
   imports: [
     BrowserModule,
     HotkeyModule.forRoot(),
