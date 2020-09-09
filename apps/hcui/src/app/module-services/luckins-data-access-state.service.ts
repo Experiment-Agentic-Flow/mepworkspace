@@ -1,14 +1,39 @@
 import { StateService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
+import { withLatestFrom, take, map } from 'rxjs/operators';
+import { CHSettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class LuckinsDataAccessStateService extends StateService {
-  selectedEstimate$: Observable<Estimate>;
+  customerIdentifier$: Observable<string>;
 
-  constructor(private estimateFacade: EstimatesFacade) {
+  constructor(private estimateFacade: EstimatesFacade,
+              private appSettingsFacade: ApplicationSettingsFacade) {
     super();
-    this.selectedEstimate$ = this.estimateFacade.selectedEstimates$;
+
+    this.customerIdentifier$ = this.appSettingsFacade.companySettings$.pipe(      
+        withLatestFrom(this.estimateFacade.selectedEstimates$),
+        take(1),
+        map(([companySettings, selectedEstimate]) => {
+          let customerIdentifier = '';
+
+          if (companySettings.region === 'CH' && Object.keys(companySettings.regionSettings).every(key => key === 'DECH' || key === 'FRCH')) {            
+            const settings = companySettings.regionSettings as CHSettings;
+            const estimateLanguage = selectedEstimate.contentLanguage === 'fr-CH' ? 'FRCH' : 'DECH';
+            if (settings && !!settings[estimateLanguage].luckinsIdentifier) {
+              customerIdentifier = settings[estimateLanguage].luckinsIdentifier;
+            }
+          } else {
+            const settings = companySettings.regionSettings as EUSettings;
+            if (settings && settings.luckinsIdentifier && settings.luckinsIdentifier.length > 0) {
+              customerIdentifier = settings.luckinsIdentifier;
+            }
+          }
+          return `CustomerIdentifier ${customerIdentifier}`;
+        })
+    );
   }
 }
