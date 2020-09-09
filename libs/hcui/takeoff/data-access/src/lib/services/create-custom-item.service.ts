@@ -74,19 +74,31 @@ export class CreateCustomItemService {
     this.topazSearchService.getItemDetails(id).pipe(
       filter(details => !!details),
       map(topazFitting => {
+        
+        const { 
+          longDescription: itemName, 
+          size, 
+          measureType: shortDescription,
+          trimbleLabor: laborHours,
+          usPrice: unitPrice,
+          manufacturerName: luckinsManufacturerName,
+          usCatalogueNumber: catalogueNumber,
+          product
+        } = topazFitting;
+
         const item: CreateJobItemModel = <any>{
-          itemName: topazFitting.longDescription,
-          size: topazFitting.size,
-          shortDescription: topazFitting.measureType || undefined,
-          laborHours: topazFitting.trimbleLabor,
-          unitPrice: topazFitting.usPrice,
+          itemName,
+          size,
+          shortDescription: shortDescription || undefined,
+          laborHours,
+          unitPrice,
           fittingEntryId: id,
-          luckinsManufacturerName: topazFitting.manufacturerName,
-          catalogueNumber: topazFitting.usCatalogueNumber,
-          catalog: Catalog.Topaz
+          luckinsManufacturerName,
+          catalogueNumber,
+          catalog: Catalog.Topaz,
+          product
         };
         return item;
-
       })
     )
     .subscribe(item => {
