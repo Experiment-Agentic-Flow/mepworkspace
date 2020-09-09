@@ -1,5 +1,5 @@
 import { Type } from '@angular/core';
-import { ISearchPanelComponent, ISearchFilterPanelComponent, ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { ISearchPanelComponent, ISearchFilterPanelComponent, IBreadcrumbPanelComponent, ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-access';
 
@@ -19,6 +19,10 @@ export abstract class ContentProviderConfig {
       componentOverride?: Type<ISearchFilterPanelComponent>;
     },
 
+    breadcrumbComponent: {
+      componentOverride?: Type<IBreadcrumbPanelComponent>;
+    }
+
     resultsComponent: {
       componentOverride?: Type<ISearchResultsPanelComponent>;
       componentConfig: ResultsComponentConfig;
@@ -26,6 +30,7 @@ export abstract class ContentProviderConfig {
   } = {
       searchComponent: {},
       filterComponent: {},
+      breadcrumbComponent: {},
       resultsComponent: {
         componentConfig: undefined
       }
