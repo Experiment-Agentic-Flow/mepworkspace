@@ -4,7 +4,7 @@ import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
 import * as ContactsActions from './contacts.actions';
 import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom, filter } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { of } from 'rxjs/observable/of';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { ContactsPartialState } from './contacts.reducer';
@@ -22,14 +22,18 @@ export class ContactsEffects {
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContactsActions.ContactsActionTypes.LoadContacts),
-      withLatestFrom(this.store.select(contactsQuery.getLoadedContactsStatus)),
-      filter(([_,loadedStatus]) => !loadedStatus),
-      switchMap(() =>
-        this.contactsService.getContacts().pipe(
-          map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
-          catchError(() => of(ContactsActions.loadContactsFailure()))
-        ))
-    ));
+      withLatestFrom(
+        this.store.select(contactsQuery.getLoadedContactsStatus),
+        this.store.select(contactsQuery.getContacts)
+      ),
+      switchMap(([_,loadedContactsStatus,contacts]) => loadedContactsStatus ?
+          of(ContactsActions.loadContactsSuccess({payload:contacts})) :
+          this.contactsService.getContacts().pipe(
+            map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
+            catchError(() => of(ContactsActions.loadContactsFailure()))
+          )
+    )));
+
 
   createContact$ = createEffect(() =>
     this.actions$.pipe(

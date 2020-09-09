@@ -3,10 +3,13 @@ import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
-import { Directive, forwardRef, Input, ElementRef } from '@angular/core';
-import { By } from '@angular/platform-browser';
+import { Directive, forwardRef, Input, ElementRef, Component } from '@angular/core';
 import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { SummaryFacade } from '../../+state/summary.facade';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -42,13 +45,35 @@ describe('SendQuoteComponent', () => {
     langChanges$: of()
   };
 
+  const summaryFacadeStub = <any>{
+    loadContacts() {}
+  }
+
+  @Component({ selector: 'mep-contact-select', template: '' })
+  class ContactSelectStubComponent {
+    @Input() contacts$
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SendQuoteComponent, UniqueQuoteNameValidatorStubDirective ],
-      imports: [ FormsModule, TranslocoModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      declarations: [ 
+        SendQuoteComponent,
+        UniqueQuoteNameValidatorStubDirective,
+        ContactSelectStubComponent
+      ],
+      imports: [ 
+        FormsModule,
+        TranslocoModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        FeatureToggleModule,
+        NgSelectModule,
+        NgOptionHighlightModule
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: SummaryFacade, useFactory: () => summaryFacadeStub}
       ]
     })
     .compileComponents();
@@ -221,6 +246,21 @@ describe('SendQuoteComponent', () => {
     component.translateTemplate();
     expect(component.sender.name).toBeFalsy();
     expect(component.sender.email).toBeFalsy();
+  });
+
+  it('contactsChanged should set vendors in send quote model',() => {
+    const contacts = [
+      {id:'1',firstName:'Alan',lastName:'Harper',email:'alan.harper@trimble.com',company:'Trimble'},
+      {id:'2',firstName:'Mike',lastName:'Ralph',email:'mike.ralph@gmail.com',company:''},
+    ];
+    const vendors = [
+      { vendorName: 'Alan Harper (Trimble)',vendorEmail:'alan.harper@trimble.com'},
+      { vendorName: 'Mike Ralph',vendorEmail:'mike.ralph@gmail.com'}
+    ]
+
+    component.contactsChanged(contacts);
+
+    expect(component.sendQuoteModel.vendors).toEqual(vendors);
   });
 
   it('replaceAll should replace lowercase values with uppercase values', () => {

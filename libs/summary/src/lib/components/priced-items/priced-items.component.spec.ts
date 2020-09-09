@@ -19,7 +19,11 @@ import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { SendQuoteComponent } from "../send-quote/send-quote.component";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { Discriminator, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
+import { FeatureToggleModule } from "ngx-feature-toggle";
+import { ContactSelectComponent } from "libs/contacts/ui/src/lib/shared/contact-select/contact-select.component";
+import { CommonModule } from "@angular/common";
+import { NgSelectModule } from "@ng-select/ng-select";
+import { NgOptionHighlightModule } from "@ng-select/ng-option-highlight";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -90,7 +94,8 @@ describe('Priced items component', () => {
       updateSelectedPricedItems() { },
       saveSummary() { },
       saveAndRefreshPage() { },
-      sendQuoteRequest() { }
+      sendQuoteRequest() { },
+      loadContacts() {}
     };
 
     const pricedItemsOrderServiceFacade = <any>{
@@ -129,9 +134,19 @@ describe('Priced items component', () => {
         PriceUpdateTestDoubleComponent,
         BusyStubDirective,
         SendQuoteComponent,
+        ContactSelectComponent,
         UniqueQuoteNameValidatorStubDirective
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [
+        DevextremeTestDoublesModule,
+        UiCommonTestDoublesModule,
+        FormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        FeatureToggleModule,
+        NgSelectModule,
+        NgOptionHighlightModule
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         PricedItemsComponent,
