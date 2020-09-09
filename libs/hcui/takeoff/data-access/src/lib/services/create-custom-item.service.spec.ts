@@ -71,7 +71,9 @@ describe('CreateCustomItemService', () => {
       usPrice: "123.89",
       priceUnit: "each",
       trimbleLabor: "test labor",
-      measureType: "Length"
+      measureType: "Length",
+      product: "Test Type"
+                
     }));
     const subject = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
 
@@ -88,7 +90,8 @@ describe('CreateCustomItemService', () => {
       fittingEntryId: '12344567',
       luckinsManufacturerName: 'test manufacturer',
       catalogueNumber: "123446556",
-      catalog: Catalog.Topaz
+      catalog: Catalog.Topaz,
+      product: "Test Type"
     });
   });
 

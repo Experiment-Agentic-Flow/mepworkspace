@@ -85,8 +85,8 @@ describe('PicklistComponent', () => {
     { path: 'scheduleitems', component: FakeComponent },
     { path: 'drawings', component: FakeComponent },
     { path: 'takeoff-link', component: FakeComponent },
-    { path: 'takeoff', component: FakeComponent },
-    { path: 'ticksheet', component: FakeComponent }
+    { path: 'ticksheet', component: FakeComponent },
+    { path: 'takeoff', component: FakeComponent }
   ];
 
   beforeEach(async(() => {
@@ -137,7 +137,7 @@ describe('PicklistComponent', () => {
       ]
     }).compileComponents();
 
-    router = TestBed.get(Router);
+    router = TestBed.inject(Router);
     router.initialNavigation();
   }));
 
@@ -165,7 +165,7 @@ describe('PicklistComponent', () => {
   });
 
   it('should delete system for estimate', () => {
-    const pickListFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
+    const pickListFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
     pickListFacade.deleteSystem = jasmine.createSpy('deleteSystem');
     pickListFacade.allPicklists$ = of(undefined)
     const fixture = TestBed.createComponent(PicklistComponent);
@@ -183,7 +183,7 @@ describe('PicklistComponent', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const pickListFacade = TestBed.get(PicklistsFacade);
+      const pickListFacade = TestBed.inject(PicklistsFacade);
       pickListFacade.createSystem = jasmine.createSpy('createSystem');
       component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: '1' }];
 
@@ -200,7 +200,7 @@ describe('PicklistComponent', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const pickListFacade = TestBed.get(PicklistsFacade);
+      const pickListFacade = TestBed.inject(PicklistsFacade);
       pickListFacade.createSystem = jasmine.createSpy('createSystem');
       component.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{ id: '1' }];
 
@@ -214,7 +214,7 @@ describe('PicklistComponent', () => {
   describe('Begin Takeoff Button', () => {
     it('should be enabled if the estimate has systems, is not saving/deleting, and has no unassigned schedule items', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
       schedItemsFacade.unassignedScheduleItems$ = of([]); // no unassigned schedule items
       fixture.detectChanges();
       fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}]; // has system
@@ -230,8 +230,8 @@ describe('PicklistComponent', () => {
 
     it('should be disabled if the estimate has unassigned schedule items', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of([{}]); // HAS unassigned schedule items
+      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of(<any>[{}]); // HAS unassigned schedule items
       fixture.detectChanges();
       fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
       fixture.componentInstance.canAddNewSystem$ = of(true);
@@ -246,7 +246,7 @@ describe('PicklistComponent', () => {
 
     it('should be disabled if the estimate has no system(s)', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
       schedItemsFacade.unassignedScheduleItems$ = of([]);
       fixture.detectChanges();
       fixture.componentInstance.systemSetupViewModelsForEstimateCopy = []; // has NO system(s)
@@ -262,7 +262,7 @@ describe('PicklistComponent', () => {
 
     it('should be disabled if the estimate is saving/deleting', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
       schedItemsFacade.unassignedScheduleItems$ = of([]);
       fixture.detectChanges();
       fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
@@ -279,7 +279,7 @@ describe('PicklistComponent', () => {
 
   describe('Card Body Text Visibility', () => {
     it('should set isRegionUSCA to true if the region is in North America', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: 'US' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
@@ -290,7 +290,7 @@ describe('PicklistComponent', () => {
     });
 
     it('should set isRegionUSCA to false if the region is NOT in North America', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
@@ -301,7 +301,7 @@ describe('PicklistComponent', () => {
     });
 
     it('should not show Card Body Text if isRegionUSCA is true', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: 'US' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
@@ -315,7 +315,7 @@ describe('PicklistComponent', () => {
     });
 
     it('should show Card Body Text if isRegionUSCA is false', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
@@ -429,8 +429,9 @@ describe('PicklistComponent', () => {
     });
 
     it('should be enabled after a system has been saved', () => {
-      const pickListFacade = TestBed.get(PicklistsFacade);
-      pickListFacade.creating$ = new BehaviorSubject(false);
+      const pickListFacade = TestBed.inject(PicklistsFacade);
+      const creatingSource = new BehaviorSubject(false);
+      pickListFacade.creating$ = creatingSource.asObservable();
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
@@ -440,8 +441,8 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       // Act
-      pickListFacade.creating$.next(true);
-      pickListFacade.creating$.next(false);
+      creatingSource.next(true);
+      creatingSource.next(false);
       fixture.detectChanges();
 
       // Assert
@@ -452,15 +453,16 @@ describe('PicklistComponent', () => {
     });
 
     it('should be enabled after a system has been deleted', () => {
-      const pickListFacade = TestBed.get(PicklistsFacade);
-      pickListFacade.allPicklists$ = new BehaviorSubject([]);
+      const pickListFacade = TestBed.inject(PicklistsFacade);
+      const allPicklistSource = new BehaviorSubject([]);
+      pickListFacade.allPicklists$ = allPicklistSource.asObservable();
 
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
 
       // Act
-      pickListFacade.allPicklists$.next([{}, {}]);
-      pickListFacade.allPicklists$.next([{}]);
+      allPicklistSource.next([{}, {}]);
+      allPicklistSource.next([{}]);
       fixture.detectChanges();
 
       // Assert
@@ -523,7 +525,7 @@ describe('PicklistComponent', () => {
 
   describe('getNextAvailableColor', () => {
     it('should call colorSelectorService.getNextAvailableColor and return the next available color ', () => {
-      const colorSelectorService = TestBed.get(ColorSelectorService);
+      const colorSelectorService = TestBed.inject(ColorSelectorService);
       colorSelectorService.getNextAvailableColor = () => {
         return 'indigo';
       };
@@ -599,7 +601,7 @@ describe('PicklistComponent', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const pickListsFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
+      const pickListsFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       pickListsFacade.setIsModifyingSystem = jasmine.createSpy('setIsModifyingSystem');
 
       fixture.destroy();
