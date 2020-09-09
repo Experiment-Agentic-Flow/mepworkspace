@@ -243,7 +243,8 @@
     "amp": "Account Management",
     "contractManagement": "Contract Management",
     "itemManager": "Item Manager",
-    "companySettings": "Company Settings"
+    "companySettings": "Company Settings",
+    "contacts": "Contacts"
   },
   "systems": {
     "title": "Define your systems",

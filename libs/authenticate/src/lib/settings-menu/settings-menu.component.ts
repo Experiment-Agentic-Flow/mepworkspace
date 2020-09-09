@@ -156,21 +156,21 @@ export class SettingsMenuComponent {
 
   startGainsightBot() {
     this.closeAllPopups();
-    this.aptrinsicService.aptrinsicBot('start', { 
+    this.aptrinsicService.aptrinsicBot('start', {
       id: this.aptrinsicService.ID_KnowledgeBot,
       fetchDefault: true,
-      onDone: this.startGainsightBotDone(), // will be called after bot is shown 
+      onDone: this.startGainsightBotDone(), // will be called after bot is shown
       onError: console.error // will be called on any error
     });
   }
 
   getGainsightBot() {
     this.closeAllPopups();
-    this.aptrinsicService.aptrinsicBot('get', { 
+    this.aptrinsicService.aptrinsicBot('get', {
       fetchDefault: true,
       id: this.aptrinsicService.ID_KnowledgeBot,
       onDone: this.getGainsightBotDone(),
-      onError: console.error 
+      onError: console.error
     });
   }
 
@@ -206,5 +206,29 @@ export class SettingsMenuComponent {
     this.closePopover();
     this.closeSettingsPopover();
     this.hideGainsightBot();
+  }
+
+  clickContactsLink(e: Event) {
+    this.closeSettingsPopover();
+
+    // Avoid the clickInside/clickOut HostListeners
+    e.stopImmediatePropagation();
+
+    // Timeout allows the dropdown to actually close (render on screen)
+    setTimeout(() => {
+      if (this.router.url.toLowerCase().includes("contacts")) {
+        if(this.router.url.toLowerCase().includes("contacts/")){
+          this.router.navigateByUrl("/contacts");
+          this.closePopover();
+        }
+        else{
+          window.location.reload();
+        }
+      }
+      else {
+        this.router.navigateByUrl("/contacts");
+        this.closePopover();
+      }
+    });
   }
 }
