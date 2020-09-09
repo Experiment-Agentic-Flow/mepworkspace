@@ -13,13 +13,14 @@ import {
   NewLuckinsTakeoffItemAdded,
   TakeoffSetCustomSize,
   UpdateNewRunSize,
+  UpdateNewRunDrawType,
   DeleteTakeoff,
   EndNewRun,
   SaveTakeoff
 } from './takeoff.actions';
 import { takeoffReducer } from './takeoff.reducer';
 import { TakeoffViewModel, TakeoffDataModel, AuditTrailRecord, TakeoffState, TakeoffView, initialTakeoffState, CanvasCommand,
-  COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+  COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, UniqueTakeoffs, DrawSelect } from '@hcworkspace/data-models/estimate-models';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
@@ -468,6 +469,18 @@ describe('Takeoff Reducer', () => {
       expect(newResult.newRun.secondaryPayload.sizeId).toBe(size);
     });
 
+
+    it('should update newRun secondaryPayload type and selectedDraw when a draw type  is selected', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const newRunStartedAction = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
+
+      const type: DrawSelect ={value :'count', text:'count', iconClass:''};
+      const updateAction = new UpdateNewRunDrawType(type);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+      expect(newResult.newRun.secondaryPayload.type).toBe(type.value);
+      expect(newResult.newRun.secondaryPayload.selectedDraw).toBe(type);
+    });
 
   });
 

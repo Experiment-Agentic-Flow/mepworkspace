@@ -5,7 +5,7 @@ import { PersistConfigService } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel, TakeoffPartialState, TAKEOFF_FEATURE_KEY, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffDataModel, TakeoffView, TakeoffViewModel, TakeoffPartialState, TAKEOFF_FEATURE_KEY, UniqueTakeoffs, DrawSelect } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { takeoffQuery } from './takeoff.selectors';
 import { DateutilsService } from '@hcworkspace/utils-common';
@@ -168,6 +168,15 @@ describe('TakeoffFacade', () => {
     expect(action).toEqual(jasmine.any(UpdateNewRunSize));
   });
 
+  it('updateNewRunDrawType should dispatch a UpdateNewRunDrawType action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const type: DrawSelect =null;
+    const facade = new TakeoffFacade(store, dateutilsService);
+    facade.updateNewRunDrawType(type);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(TakeoffActions.UpdateNewRunDrawType));
+  });
 
   it('runCancelled should dispatch a RunCancelled action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();

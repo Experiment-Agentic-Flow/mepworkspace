@@ -21,7 +21,8 @@ import {
   Catalog,
   AuditTrailRecord,
   Discriminator,
-  DiscriminatorIndustry
+  DiscriminatorIndustry,
+  DrawSelect
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService, TakeoffService, TakeoffFacade } from '@hcworkspace/takeoff';
@@ -171,7 +172,8 @@ describe('TakeoffTicksheetComponent', () => {
         return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
       },
       loadUniqueLuckinsTakeoffItems() {},
-      addUniqueLuckinsTakeoffItem() {}
+      addUniqueLuckinsTakeoffItem() {},
+      updateNewRunDrawType() {}
     };
 
     const logsFacadeStub = <any>{
@@ -1387,6 +1389,23 @@ describe('TakeoffTicksheetComponent', () => {
       subject.cancelNewTakeoff();
       expect(spyCancelRun).toHaveBeenCalled();
     });
+
+    it('should set draw type of takeoff if addNewTakeoffDrawTypeChanged is executed', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      subject.enableOST = true;
+      subject.activeDrawing = { id: '123456' };
+      subject.ngOnInit();
+
+      const spyUpdateNewRunDrawType = spyOn(subject.takeoffFacade, 'updateNewRunDrawType');
+      const type: DrawSelect ={value :'count', text:'count', iconClass:''};
+      subject.addNewTakeoffDrawTypeChanged(type);
+
+      expect(spyUpdateNewRunDrawType).toHaveBeenCalled();
+    });
+
+
+
 
     //per HON-3037 size reset on end run was breaking auto size detection for next run
     it('should end takeoff and reset selectd size if endNewTakeoff is executed', () => {

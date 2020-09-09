@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { takeoffQuery } from './takeoff.selectors';
 import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff,
-   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, UpdateNewRunSize } from './takeoff.actions';
+   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun, CollapseTicksheetPanel, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, UpdateNewRunSize, UpdateNewRunDrawType } from './takeoff.actions';
 import { DateutilsService } from '@hcworkspace/utils-common';
-import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject, UniqueTakeoffs, DrawSelect } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -82,6 +82,10 @@ export class TakeoffFacade {
 
   updateNewRunSize(newCustomSize: string) {
     this.store.dispatch(new UpdateNewRunSize(newCustomSize));
+  }
+
+  updateNewRunDrawType(type: DrawSelect) {
+    this.store.dispatch(new UpdateNewRunDrawType(type));
   }
 
   roundTo(n, digits) {

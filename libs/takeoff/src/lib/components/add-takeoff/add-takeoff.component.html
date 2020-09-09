@@ -42,6 +42,7 @@
           <ng-select
           *ngIf="newTakeoff.draws"
           [clearable]="false"
+          (change)="addNewTakeoffDrawTypeChanged($event)"
           [searchable]="false"
           name="addNewTakeoffDrawSelect"
           id="addNewTakeoffDrawSelect"

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { DrawingsFacade, Drawing } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
@@ -18,12 +19,16 @@ describe('TakeoffStateService', () => {
     const drawingsFacadeStub: DrawingsFacade = <any>{
       allDrawings$: EMPTY
     };
+    const picklistsFacadeStub: PicklistsFacade = <any>{
+      customItem$: EMPTY
+    };
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub }
       ]
     });
   });
@@ -79,6 +84,17 @@ describe('TakeoffStateService', () => {
     subject.isCHLicense$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "customItem$" to value of "customItem$" observable from the picklists facade', () => {
+    const picklistsFacadeFacade = TestBed.get(PicklistsFacade);
+    picklistsFacadeFacade.customItem$ = of({});
+
+    const emits = [];
+    const subject = TestBed.get(TakeoffStateService);
+    subject.customItem$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual({});
   });
 
   it('should set "showCountLengthColumn$" to true when there is a drawing of the currently selected estimate in state that is digital', () => {
