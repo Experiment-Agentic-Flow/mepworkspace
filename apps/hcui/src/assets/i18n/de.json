@@ -672,6 +672,8 @@
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Artikellisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
+    "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen"
   },
@@ -695,7 +697,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Artikellisten"
+    "takeoffLists": "Favoriten"
   },
   "eula": {
     "decline": "Ablehnen",
@@ -773,7 +775,7 @@
     "size": "Abmessung",
     "finish": "Ausführung",
     "price": "Preis",
-    "pricePer": "Preis Pro"
+    "pricePer": "Preis pro"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Katalognummer",
@@ -781,7 +783,7 @@
     "finish": "Ausführung",
     "manufacturer": "Hersteller",
     "price": "Preis (CHF)",
-    "pricePer": "Preis Pro"
+    "pricePer": "Preis pro"
   },
   "topazProvider": {
     "catalogueNumber": "Katalognummer",
@@ -789,9 +791,8 @@
     "size": "Abmessung",
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller",
+    "priceLaborUnit": "Preis / Arbeit pro",
     "price": "Preis",
-    "pricePer": "Preis Pro",
-    "laborHours": "Arbeit (Std)",
-    "laborPer": "[Arbeit Pro]"
+    "laborHours": "Arbeit (Std)"
   }
 }

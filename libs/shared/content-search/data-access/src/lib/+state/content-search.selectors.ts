@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CONTENTSEARCH_FEATURE_KEY, ContentSearchState } from './content-search.reducer';
-import { find } from 'rxjs/operators';
 import { SearchFilterCategory } from '../models/search-filter-category';
+import { __core_private_testing_placeholder__ } from '@angular/core/testing';
 
 const getfeatureState = createFeatureSelector<ContentSearchState>(CONTENTSEARCH_FEATURE_KEY);
 
@@ -85,6 +85,18 @@ const getIsLoadingFilters = createSelector(
   (state: ContentSearchState) => state.isLoadingFilters
 );
 
+const getFilterBreadcrumbList = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => {
+    const breadcrumbs = [];
+    state.selectedFilterKeys.forEach(key => {
+      const filterCategory = findFilter(key, state.filterCategories);
+      breadcrumbs.push({ name: filterCategory.filterHeading });
+    });
+    return breadcrumbs;
+  }
+);
+
 export const contentSearchQuery = {
   getSearchTerm,
   getIsSearching,
@@ -96,5 +108,6 @@ export const contentSearchQuery = {
   getPageNumber,
   getFilterCategories,
   getSelectedFilterCategories,
-  getIsLoadingFilters
+  getIsLoadingFilters,
+  getFilterBreadcrumbList
 };

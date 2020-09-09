@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -314,7 +314,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.folders),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")  
       };
 
     }
@@ -330,7 +332,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.itemLists),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.itemListDuplicateNameMessage")
       };
     }
     else
@@ -354,7 +358,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.folders),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")  
       };
 
     }
@@ -370,7 +376,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.itemLists),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.itemListDuplicateNameMessage")
       };
     }
     else
