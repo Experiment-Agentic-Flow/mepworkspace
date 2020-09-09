@@ -1,13 +1,12 @@
-<dx-data-grid id="gridContainerGlobalFactor" [dataSource]="dataSource$ | async" showRowLines="true"
-  [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
+<div *transloco="let t; read:'closeout'">
+  <dx-data-grid id="gridContainerGlobalFactor" [dataSource]="dataSource$ | async" showRowLines="true"
+    [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
 
-  <dxo-filter-row [visible]="false">
-  </dxo-filter-row>
-  <dxo-scrolling mode="virtual"></dxo-scrolling>
-  <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+    <dxo-filter-row [visible]="false"></dxo-filter-row>
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
-  <!-- Column Definitions-->
-  <div *transloco="let t; read:'closeout'">
+    <!-- Column Definitions-->
     <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="precisionTwoCell"
       [allowEditing]="true" [cssClass]="'editable-cell'"
       [setCellValue]="ensureValidCost">
@@ -44,22 +43,21 @@
     <div *dxTemplate="let cell of 'globalAdjHoursDisplayHeader'" [attr.data-test-header]="cell.column.dataField"
       class="gridHeaderBorder">{{t('laborTab.fringe')}} ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'totalGlobalHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{'total' | transloco}} ({{currencySymbol$ | async}})</div>
-  </div>
 
-  <!-- Cell Templates-->
-  <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField">
-    {{cell.text | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
-  </div>
+    <!-- Cell Templates-->
+    <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField">
+      {{cell.text | translocoCurrency:"symbol":{ minimumFractionDigits: 2 , maximumFractionDigits: 2 }:(currency$ | async)}}
+    </div>
 
-  <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField">
-    {{cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-  </div>
+    <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField">
+      {{cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+    </div>
 
-  <div *dxTemplate="let cell of 'percentCell'" [attr.data-test-row]="cell.rowIndex"
-    [attr.data-test-field]="cell.column.dataField">
-    {{cell.text | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}%
-  </div>
-
-</dx-data-grid>
+    <div *dxTemplate="let cell of 'percentCell'" [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField">
+      {{cell.text | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}%
+    </div>
+  </dx-data-grid>
+</div>
