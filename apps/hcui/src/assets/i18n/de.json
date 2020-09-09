@@ -671,6 +671,8 @@
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Artikellisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
+    "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen"
   },
@@ -694,7 +696,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Artikellisten"
+    "takeoffLists": "Favoriten"
   },
   "eula": {
     "decline": "Ablehnen",

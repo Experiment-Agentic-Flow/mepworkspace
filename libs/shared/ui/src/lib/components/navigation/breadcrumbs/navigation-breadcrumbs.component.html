@@ -3,7 +3,7 @@
   <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
 
     <div *ngIf="i < (breadcrumbList.length - 1)" class="breadcrumb-inactive">
-      <a (click)="navigateToPath(crumb.path)">{{crumb.name}}</a>
+      <a (click)="itemClicked(i)">{{crumb.name}}</a>
       <div class="breadcrumb-separator">
         <i class="ticons ticons-chevron_right"></i>
       </div>
@@ -20,7 +20,7 @@
   <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
 
     <div *ngIf="i === 0 || ((i > breadcrumbList.length - maxItemsShown) && (i != breadcrumbList.length - 1))" class="breadcrumb-inactive">
-      <a (click)="navigateToPath(crumb.path)">{{crumb.name}}</a>
+      <a (click)="itemClicked(i)">{{crumb.name}}</a>
       <div class="breadcrumb-separator">
         <i class="ticons ticons-chevron_right"></i>
       </div>
@@ -31,8 +31,8 @@
         ...
         <div class="breadcrumb-ellipsis-dropdown">
           <!-- Slice and dice! Cool angular default pipe https://angular.io/api/common/SlicePipe -->
-          <div class="breadcrumb-ellipsis-item" *ngFor="let hiddenItem of breadcrumbList | slice:1:(breadcrumbList.length - maxItemsShown + 1)">
-            <a (click)="navigateToPath(hiddenItem.path)">{{hiddenItem.name}}</a>
+          <div class="breadcrumb-ellipsis-item" *ngFor="let hiddenItem of breadcrumbList | slice:1:(breadcrumbList.length - maxItemsShown + 1); let j = index">
+            <a (click)="itemClicked(j + 1)">{{hiddenItem.name}}</a>
           </div>
         </div>
       </div>
