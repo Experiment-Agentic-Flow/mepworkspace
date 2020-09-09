@@ -50,7 +50,7 @@
     </dxi-item>
 
     <dxi-item
-      *ngIf="isCHLicense"
+      [visible]="isCHLicense"
       dataField="contentLanguage"
       cssClass="form-row"
       editorType="dxSelectBox"
@@ -93,7 +93,7 @@
       cssClass="form-row"
       editorType="dxSelectBox"
       [label]="{ text: t('laborUnits') }"
-      *ngIf="!(this.isUkLicense || this.isCHLicense)"
+      [visible]="!(this.isUkLicense || this.isCHLicense)"
       [editorOptions]="{ items: allowedLaborUnits$ | async }"
     >
     </dxi-item>
@@ -120,7 +120,7 @@
       editorType="dxRadioGroup"
       [editorOptions]="{ items: uoms, layout: 'vertical' }"
       [label]="{ text: t('measurementUnits') }"
-      *ngIf="!(this.isUkLicense || this.isCHLicense)"
+      [visible]="!(this.isUkLicense || this.isCHLicense)"
     >
       <dxi-validation-rule type="required" message="{{ t('unitsRequired') }}"></dxi-validation-rule>
     </dxi-item>
