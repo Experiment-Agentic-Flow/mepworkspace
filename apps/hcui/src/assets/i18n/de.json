@@ -764,7 +764,9 @@
     "deleteContact": "Kontakt Löschen",
     "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
     "typeToFilter":"Filterbegriff eingeben",
-    "noContactsFound":"Keine Kontakte gefunden"
+    "noContactsFound":"Keine Kontakte gefunden",
+    "failedDeleteContact": "[Failed to delete the contact]",
+    "failedSaveContact": "[Failed to save the contact]"
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",

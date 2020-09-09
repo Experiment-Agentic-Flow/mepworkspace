@@ -6,14 +6,18 @@ import * as ContactsActions from './contacts.actions';
 import { switchMap, map, catchError, tap, exhaustMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class ContactsEffects {
   constructor(
     private actions$: Actions,
     private contactsService: ContactsService,
-    private router: Router
-  ) { }
+    private router: Router,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+  ) {}
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -22,34 +26,47 @@ export class ContactsEffects {
         this.contactsService.getContacts().pipe(
           map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
           catchError(() => of(ContactsActions.loadContactsFailure()))
-        ))
-    ));
+        )
+      )
+    )
+  );
 
   saveContact$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContactsActions.saveContact),
-      exhaustMap((action) => {
+      exhaustMap(action => {
         return this.contactsService.saveContact(action.payload).pipe(
           map((savedContact: Contact) => ContactsActions.saveContactSuccess({ payload: savedContact })),
-          catchError(() => of(ContactsActions.saveContactFailure()))
-        )
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('contacts.failedSaveContact'));
+            return of(ContactsActions.saveContactFailure());
+          })
+        );
       })
-    ));
+    )
+  );
 
-    deleteContact$ = createEffect(() =>
-      this.actions$.pipe(
-        ofType(ContactsActions.deleteContact),
-        switchMap((action) => {
-          return this.contactsService.deleteContact(action.payload).pipe(
-            map(() => ContactsActions.deleteContactSuccess({ payload: action.payload })),
-            catchError(() => of(ContactsActions.deleteContactFailure()))
-          )
-        })
-      ));
-
-  operationSuccess$ = createEffect(() =>
+  deleteContact$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContactsActions.saveContactSuccess, ContactsActions.deleteContactSuccess),
-      tap(() => this.router.navigate(['/contacts']))
-    ), { dispatch: false });
+      ofType(ContactsActions.deleteContact),
+      switchMap(action => {
+        return this.contactsService.deleteContact(action.payload).pipe(
+          map(() => ContactsActions.deleteContactSuccess({ payload: action.payload })),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('contacts.failedDeleteContact'));
+            return of(ContactsActions.deleteContactFailure());
+          })
+        );
+      })
+    )
+  );
+
+  operationSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ContactsActions.saveContactSuccess, ContactsActions.deleteContactSuccess),
+        tap(() => this.router.navigate(['/contacts']))
+      ),
+    { dispatch: false }
+  );
 }

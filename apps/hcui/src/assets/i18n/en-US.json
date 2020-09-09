@@ -764,7 +764,9 @@
     "deleteContact": "Delete Contact",
     "warningDelete": "Are you sure you want to delete this contact?",
     "typeToFilter":"Type to filter",
-    "noContactsFound":"No contacts found"
+    "noContactsFound":"No contacts found",
+    "failedDeleteContact":"Failed to delete the contact",
+    "failedSaveContact":"Failed to save the contact"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
