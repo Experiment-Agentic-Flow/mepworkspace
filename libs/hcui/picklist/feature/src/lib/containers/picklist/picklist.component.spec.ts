@@ -84,7 +84,9 @@ describe('PicklistComponent', () => {
     { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
     { path: 'scheduleitems', component: FakeComponent },
     { path: 'drawings', component: FakeComponent },
-    { path: 'takeoff-link', component: FakeComponent }
+    { path: 'takeoff-link', component: FakeComponent },
+    { path: 'takeoff', component: FakeComponent },
+    { path: 'ticksheet', component: FakeComponent }
   ];
 
   beforeEach(async(() => {
@@ -470,35 +472,37 @@ describe('PicklistComponent', () => {
   });
 
   describe('Next Button', () => {
-    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', () => {
-      const navService: PicklistNavigationService = TestBed.get(PicklistNavigationService);
+    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', async(() => {
+      const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
 
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
 
       clickButton(fixture, '#btnBeginTakeoff');
+      fixture.whenStable().then(() => {
+        const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
+        const stub = link.injector.get(RouterLinkDirectiveStub);
 
-      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
+        expect(stub.navigatedTo).toEqual(['/takeoff']);
+      });
+    }));
 
-      expect(stub.navigatedTo).toEqual(['/takeoff']);
-    });
-
-    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', () => {
-      const navService: PicklistNavigationService = TestBed.get(PicklistNavigationService);
+    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', async(() => {
+      const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
 
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
 
       clickButton(fixture, '#btnBeginTakeoff');
+      fixture.whenStable().then(() => {
+        const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
+        const stub = link.injector.get(RouterLinkDirectiveStub);
 
-      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
-
-      expect(stub.navigatedTo).toEqual(['/ticksheet']);
-    });
+        expect(stub.navigatedTo).toEqual(['/ticksheet']);
+      });
+    }));
   });
 
   describe('getUsedColors', () => {
