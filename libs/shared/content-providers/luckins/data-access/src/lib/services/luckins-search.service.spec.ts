@@ -23,13 +23,13 @@ describe('LuckinsSearchService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+    const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
     expect(subject).toBeTruthy();
   });
 
   // Remove once the old content search is retired.
   it('should provide columns to be displayed when searching luckins', () => {
-    const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+    const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
     const result = subject.getColumns();
     expect(result).toBeTruthy();
@@ -61,9 +61,9 @@ describe('LuckinsSearchService', () => {
 
   describe('search', () => {
     it('should search the Luckins API for items matching the provided search term', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.inject(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
       luckinsHttpMock.post = jasmine
         .createSpy('post')
         .withArgs(config.luckinsURI + '/luckins', { searchWords: 'search-term' })
@@ -76,7 +76,7 @@ describe('LuckinsSearchService', () => {
             }
           ])
         );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+      const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
       // Act
       let searchData: LuckinsSearchResultsViewModel[];
@@ -93,9 +93,9 @@ describe('LuckinsSearchService', () => {
     });
 
     it('should search the Luckins API for items matching the provided search term', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.inject(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
       luckinsHttpMock.post = jasmine
         .createSpy('post')
         .withArgs(config.luckinsURI + '/luckins', { searchWords: 'search-term' })
@@ -108,7 +108,7 @@ describe('LuckinsSearchService', () => {
             }
           ])
         );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+      const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
       // Act
       let searchData: LuckinsSearchResultsViewModel[];
@@ -127,11 +127,11 @@ describe('LuckinsSearchService', () => {
 
   describe('lookupItems', () => {
     it('should search the Luckins API for items that match the provided lookup details', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.inject(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       const lookupItems = <any>[{ tsiItemCode: '123', catalogueNumber: 'catalog-number' }];
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
       luckinsHttpMock.post = jasmine
         .createSpy('post')
         .withArgs(config.luckinsURI + '/luckins/moreResults', lookupItems)
@@ -144,7 +144,7 @@ describe('LuckinsSearchService', () => {
             }
           ])
         );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+      const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
       // Act
       let searchResults: any;
@@ -163,9 +163,9 @@ describe('LuckinsSearchService', () => {
 
   describe('getItemDetails', () => {
     it('should return additional details from the Luckins API for the specified item id', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.inject(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
       luckinsHttpMock.get = jasmine
         .createSpy('get')
         .withArgs(config.luckinsURI + '/luckins/itemdetail/' + '1234')
@@ -177,7 +177,7 @@ describe('LuckinsSearchService', () => {
             tSIItemCode: 'tsi-code'
           })
         );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+      const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
       // Act
       let itemDetails;
@@ -195,9 +195,9 @@ describe('LuckinsSearchService', () => {
 
   describe('getItemPrice', () => {
     it('should return the pricing information from the Luckins API for the specified item Id', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.inject(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
       luckinsHttpMock.get = jasmine
         .createSpy('get')
         .withArgs(config.luckinsURI + '/luckins/fetchDataPrice/' + '1234')
@@ -209,7 +209,7 @@ describe('LuckinsSearchService', () => {
             itemSize: '29mm'
           })
         );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+      const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
       let priceResult: any;
       subject.getItemPrice('1234').subscribe(result => (priceResult = result));
@@ -223,115 +223,15 @@ describe('LuckinsSearchService', () => {
     });
   });
 
-  describe('getManufacturers', () => {
-    it('should return manufacturers information from the Luckins API', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
-      config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const filterPairs = <any>[
-        { TSIUniqueIdentifier: '', TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }
-      ];
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
-      luckinsHttpMock.post = jasmine
-        .createSpy('post')
-        .withArgs(config.luckinsURI + '/luckins/getProductCategories', filterPairs)
-        .and.returnValue(
-          of([
-            {
-              code: '1234',
-              description: 'manufacturer-name'
-            }
-          ])
-        );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-
-      let manufacturers: any;
-      subject.getManufacturers().subscribe(result => (manufacturers = result));
-
-      expect(manufacturers).toEqual([
-        {
-          code: '1234',
-          description: 'manufacturer-name'
-        }
-      ]);
-    });
-  });
-
-  describe('getMajorRanges', () => {
-    it('should return major range information from the Luckins API for the specified manufacturer', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
-      config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const filterPairs = <any>[
-        { TSIUniqueIdentifier: '1234', TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }
-      ];
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
-      luckinsHttpMock.post = jasmine
-        .createSpy('post')
-        .withArgs(config.luckinsURI + '/luckins/getProductCategories', filterPairs)
-        .and.returnValue(
-          of([
-            {
-              code: '4567',
-              description: 'major-range-1'
-            }
-          ])
-        );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-
-      let ranges: any;
-      subject.getMajorRanges('1234').subscribe(result => (ranges = result));
-
-      expect(ranges).toEqual([
-        {
-          code: '4567',
-          description: 'major-range-1'
-        }
-      ]);
-    });
-  });
-
-  describe('getMinorRanges', () => {
-    it('should return major range information from the Luckins API for the specified manufacturer', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
-      config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const filterPairs = <any>[
-        { TSIUniqueIdentifier: '1234', TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
-        { TSIUniqueIdentifier: '4567', TSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR }
-      ];
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
-      luckinsHttpMock.post = jasmine
-        .createSpy('post')
-        .withArgs(config.luckinsURI + '/luckins/getProductCategories', filterPairs)
-        .and.returnValue(
-          of([
-            {
-              code: '8900',
-              description: 'minor-range-1'
-            }
-          ])
-        );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
-
-      let ranges: any;
-      subject.getMinorRanges('1234', '4567').subscribe(result => (ranges = result));
-
-      expect(ranges).toEqual([
-        {
-          code: '8900',
-          description: 'minor-range-1'
-        }
-      ]);
-    });
-  });
-
   describe('getProductCategories', () => {
     it('should return major range information from the Luckins API for the specified manufacturer', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.inject(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const filterPairs = <any>[
         { TSIUniqueIdentifier: '1234', TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
         { TSIUniqueIdentifier: '4567', TSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR }
       ];
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
       luckinsHttpMock.post = jasmine
         .createSpy('post')
         .withArgs(config.luckinsURI + '/luckins/getProductCategories', filterPairs)
@@ -343,7 +243,7 @@ describe('LuckinsSearchService', () => {
             }
           ])
         );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+      const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
       let ranges: any;
       subject.getProductCategories(filterPairs).subscribe(result => (ranges = result));
@@ -359,7 +259,7 @@ describe('LuckinsSearchService', () => {
 
   describe('searchByCategoryFilters', () => {
     it('should return search results for the category ranges', () => {
-      const config = TestBed.get(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
+      const config = TestBed.inject(LuckinsDataAccessConfig) as LuckinsDataAccessConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
       const requestParams = {
         searchWords: '',
@@ -369,7 +269,7 @@ describe('LuckinsSearchService', () => {
           { tSIUniqueIdentifier: '4567', tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR }
         ]
       };
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService;
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
       luckinsHttpMock.post = jasmine
         .createSpy('post')
         .withArgs(config.luckinsURI + '/luckins/ItemDetailsPicklist', requestParams)
@@ -382,7 +282,7 @@ describe('LuckinsSearchService', () => {
             }
           ])
         );
-      const subject = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+      const subject = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
 
       let products: any;
       subject

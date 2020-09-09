@@ -52,26 +52,6 @@ export class LuckinsSearchService {
     );
   }
 
-  getManufacturers(): Observable<any> {
-    const body = [{ TSIUniqueIdentifier: '', TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }];
-    return this.luckinsHttpClient.post(this.config.luckinsURI + '/luckins/getProductCategories', body);
-  }
-
-  getMajorRanges(manufacturerCode: string): Observable<any> {
-    const body = [
-      { TSIUniqueIdentifier: manufacturerCode, TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }
-    ];
-    return this.luckinsHttpClient.post(this.config.luckinsURI + '/luckins/getProductCategories', body);
-  }
-
-  getMinorRanges(manufacturerCode: string, majorRangeCode: string): Observable<any> {
-    const body: any = [
-      { TSIUniqueIdentifier: manufacturerCode, TSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
-      { TSIUniqueIdentifier: majorRangeCode, TSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR }
-    ];
-    return this.luckinsHttpClient.post(this.config.luckinsURI + '/luckins/getProductCategories', body);
-  }
-
   getProductCategories(tsiUniqueIdentifierPairs: TSIUniqueIdentifierPair[]): Observable<any> {
     return this.luckinsHttpClient.post(
       this.config.luckinsURI + '/luckins/getProductCategories',
