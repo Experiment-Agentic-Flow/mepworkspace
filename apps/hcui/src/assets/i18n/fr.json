@@ -680,6 +680,13 @@
       "ConfirmButton": "Supprimer le dossier",
       "CancelButton": "Annuler",
       "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression du dossier."
+    },
+    "deleteItemListDialog": {
+      "Title": "Supprimer la liste d'éléments?",
+      "Message": "Voulez-vous vraiment supprimer {{itemListName}}? Tous les éléments de la liste d'éléments seront supprimés du gestionnaire d'éléments. Les éléments personnalisés intégrés ne pourront pas être retirés lors de futures estimations.",
+      "ConfirmButton": "Supprimer",
+      "CancelButton": "Annuler",
+      "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
     }
   },
   "itemList": {
@@ -749,7 +756,7 @@
   },
   "contacts": {
     "title": "Contacts",
-    "createNew": "Créer",   
+    "createNew": "Créer",
     "person": "Personne",
     "company": "Société",
     "name": "Nom",
