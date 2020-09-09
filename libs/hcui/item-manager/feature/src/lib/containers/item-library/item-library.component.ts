@@ -386,8 +386,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   deleteItem() {
-    const itemType = this.getActiveElementType();
     this.isBenignClick = true;
+    const itemType = this.getActiveElementType();
     let elementName = this.getActiveElementName();
     const result = this.showDeleteConfirmationDialog(itemType, elementName);
     if (result) {
@@ -397,38 +397,47 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         }
       });
     }
-
   }
 
   showDeleteConfirmationDialog(itemType: string , folderName: string) {
-    if (itemType === 'folder') {
-      return custom({
-        title: this.translocoService.translate('itemManager.deleteFolderDialog.Title'),
-        messageHtml: this.translocoService.translate('itemManager.deleteFolderDialog.Message', {folderName}),
-        buttons: [
-          <dxButtonOptions>{
-            text: this.translocoService.translate('itemManager.deleteFolderDialog.CancelButton'),
-            elementAttr: { class: 'modal-cancel-button' },
-            onClick: e => {
-              return false;
-            },
-          },
-          <dxButtonOptions>{
-            text: this.translocoService.translate('itemManager.deleteFolderDialog.ConfirmButton'),
-            elementAttr: { class: 'modal-delete-button' },
-            onClick: e => {
-              return true;
-            },
-          }
-        ],
-        showTitle: true
-      });
+    let title, message, confirmButtonLabel, cancelButtonLabel;
+    switch (itemType) {
+      case 'folder':{
+        title = this.translocoService.translate('itemManager.deleteFolderDialog.Title');
+        message = this.translocoService.translate('itemManager.deleteFolderDialog.Message', { folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.CancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.ConfirmButton');
+        break;
+      }
+      case 'itemList': {
+        title = this.translocoService.translate('itemManager.deleteItemListDialog.Title');
+        message = this.translocoService.translate('itemManager.deleteItemListDialog.Message', { itemListName: folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.CancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.ConfirmButton');
+        break;
+      }
+      default:
+        return;
     }
 
-    if ( itemType === 'itemList') {
-      return null; //Todo
+    return custom({
+      title,
+      messageHtml: message,
+      buttons: [
+        <dxButtonOptions>{
+          text: cancelButtonLabel,
+          elementAttr: { class: 'modal-cancel-button' },
+          onClick: e =>  false
+        },
+        <dxButtonOptions>{
+          text: confirmButtonLabel,
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => true
+        }
+      ],
+      showTitle: true
+    });
 
-    }
   }
 
   clearSelectedItem() {

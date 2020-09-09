@@ -8,8 +8,8 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import {map, catchError, concatMap, withLatestFrom, tap, switchMap, mergeMap} from 'rxjs/operators';
-import {EMPTY, of} from 'rxjs';
+import { map, catchError, concatMap, withLatestFrom, switchMap} from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ItemManagerEffects {

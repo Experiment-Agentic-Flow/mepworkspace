@@ -680,6 +680,13 @@
       "ConfirmButton": "Delete Folder",
       "CancelButton": "Cancel",
       "deleteFolderErrorMessage": "Error with folder deletion"
+    },
+    "deleteItemListDialog": {
+      "Title": "Delete Item List?",
+      "Message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from Item Manager, and any custom items will not be able to be taken off in future estimates.",
+      "ConfirmButton": "Delete",
+      "CancelButton": "Cancel",
+      "deleteFolderErrorMessage": "Error with item list deletion"
     }
   },
   "itemList": {

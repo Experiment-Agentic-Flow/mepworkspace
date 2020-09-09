@@ -680,6 +680,13 @@
       "ConfirmButton": "Verzeichnis löschen",
       "CancelButton": "Abbrechen",
       "deleteFolderErrorMessage": "Fehler beim Löschen des Verzeichnisses"
+    },
+    "deleteItemListDialog": {
+      "Title": "Artikelliste löschen?",
+      "Message": "Wollen Sie {{itemListName}} wirklich löschen? Alle Artikel in der Artikelliste werden aus dem Artikelmanager gelöscht und alle benutzerdefinierten Artikel darin können bei künftigen Voranschlägen nicht verwendet werden.",
+      "ConfirmButton": "Löschen",
+      "CancelButton": "Abbrechen",
+      "deleteFolderErrorMessage": "Fehler beim Löschen der Artikelliste"
     }
   },
   "itemList": {
