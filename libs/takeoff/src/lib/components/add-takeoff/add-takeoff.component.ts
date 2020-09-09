@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 
 import DataSource from 'devextreme/data/data_source';
-import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
@@ -54,6 +54,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   @Output() onAddNewTakeoffItemChanged = new EventEmitter();
   @Output() onAddNewTakeoffSizeChanged = new EventEmitter();
   @Output() onAddNewTakeoffQuantityChanged = new EventEmitter();
+  @Output() onAddNewTakeoffDrawTypeChanged = new EventEmitter();
 
   @Output() onCreateCustomItem = new EventEmitter();
   @Output() onCreateNewSize = new EventEmitter();
@@ -98,7 +99,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     version: 0,
     catalog: null,
     catalogueNumber: '',
-    selectedDraw: '',
     draws :[]
   };
 
@@ -116,13 +116,17 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
+  drawCountOption: DrawSelect;
+  drawLengthOption: DrawSelect;
+
   private alive = true;
-  constructor(private config: NgSelectConfig, public translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade) {
+  constructor(private config: NgSelectConfig, public translation: TranslocoService, private stateService: StateService,  public takeoffFacade: TakeoffFacade ) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.isUKLicense$ = this.stateService.isUkLicense$;
     this.showCountLengthColumn$ = this.stateService.showCountLengthColumn$;
+
   }
 
   ngOnInit() {
@@ -134,13 +138,33 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
           }
       }
     });
-    const count= this.translation.translate<string>('ticksheet.grid.count')
-    const length= this.translation.translate('ticksheet.grid.length')
+    const count = this.translation.translate<string>('ticksheet.grid.count');
+    const length = this.translation.translate('ticksheet.grid.length');
+    this.drawCountOption = { text: count, value: 'count', iconClass: 'ticons ticons-circle' };
+    this.drawLengthOption = { text: length, value: 'length', iconClass: 'ticons ticons-close' };
 
-    this.newTakeoff.draws.push({text:count, iconClass:'ticons ticons-circle'});
-    this.newTakeoff.draws.push({text:length, iconClass:'ticons ticons-close'});
-
+    this.newTakeoff.draws.push(this.drawCountOption, this.drawLengthOption);
+    this.spyCustomItemAvailable();
   }
+
+  setSelectedDraw(type: string, isCustomItem: boolean) {
+    if (!this.newTakeoff.selectedDraw || isCustomItem) {
+      if (type === 'count') {
+        this.newTakeoff.selectedDraw = this.drawCountOption;
+      } else if (type === 'length') {
+        this.newTakeoff.selectedDraw = this.drawLengthOption;
+      }
+      this.addNewTakeoffDrawTypeChanged({ value: type });
+    }
+  }
+  spyCustomItemAvailable() {
+    this.stateService.customItem$.pipe(takeWhile(() => this.alive)).subscribe(customItem => {
+      if (customItem) {
+        this.setSelectedDraw(customItem.type, customItem.catalog === Catalog.Custom);
+      }
+    });
+  }
+
 
   ngOnDestroy() {
     this.alive =false;
@@ -156,6 +180,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
               //user updated quantity manually and hit enter
               this.endNewTakeoff();
               this.newTakeoff.quantity = 0;
+              this.newTakeoff.selectedDraw = null;
+              this.newTakeoff.type = '';
               this.tbNewTakeoffQuantity.value = 0;
             }
           } else if (!this.newRun) {
@@ -300,7 +326,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
     this.newTakeoff.catalogueNumber = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
-    this.newTakeoff.selectedDraw ='';
+    this.newTakeoff.selectedDraw =null;
   }
 
   addNewTakeoffSystemChanged(event) {
@@ -312,6 +338,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
   addNewTakeoffItemChanged(event) {
     if (event) {
       this.sizeWarningVisible = false;
+      if (this.newTakeoff.type !== '' && this.newTakeoff.type !== null) {
+        event.type = this.newTakeoff.type;
+      } else {
+        this.setSelectedDraw(event.type, false);
+      }
+
       this.onAddNewTakeoffItemChanged.emit(event);
     }
   }
@@ -339,6 +371,17 @@ export class AddTakeoffComponent implements OnInit, OnChanges,OnDestroy {
 
   addNewTakeoffQuantityChanged(event) {
     this.onAddNewTakeoffQuantityChanged.emit(event ? event.value : 0);
+  }
+
+  addNewTakeoffDrawTypeChanged(event) {
+    const valueEmit = event ? event.value : 'count';
+    this.newTakeoff.type=valueEmit;
+    if(valueEmit ==='count'){
+      this.onAddNewTakeoffDrawTypeChanged.emit(this.drawCountOption);
+    }
+    if(valueEmit ==='length'){
+      this.onAddNewTakeoffDrawTypeChanged.emit(this.drawLengthOption);
+    }
   }
 
   quantityEnter(event) {

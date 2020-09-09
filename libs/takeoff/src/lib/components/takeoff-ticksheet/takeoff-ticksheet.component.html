@@ -51,7 +51,7 @@
                        (onAddNewTakeoffItemChanged)="addNewTakeoffItemChanged($event)"
                        (onAddNewTakeoffSizeChanged)="addNewTakeoffSizeChanged($event)"
                        (onAddNewTakeoffQuantityChanged)="addNewTakeoffQuantityChanged($event)"
-
+                       (onAddNewTakeoffDrawTypeChanged)="addNewTakeoffDrawTypeChanged($event)"
                        (onCreateCustomItem)="searchAndCreateCustomItem($event)"
                        (onCreateNewSize)="showCreateNewSize()"
 
@@ -108,7 +108,7 @@
                      (onAddNewTakeoffItemChanged)="addNewTakeoffItemChanged($event)"
                      (onAddNewTakeoffSizeChanged)="addNewTakeoffSizeChanged($event)"
                      (onAddNewTakeoffQuantityChanged)="addNewTakeoffQuantityChanged($event)"
-
+                     (onAddNewTakeoffDrawTypeChanged)="addNewTakeoffDrawTypeChanged($event)"
                      (onCreateCustomItem)="searchAndCreateCustomItem($event)"
                      (onCreateNewSize)="showCreateNewSize()"
 
@@ -173,7 +173,7 @@
                   class="draw-column"
                   *dxTemplate="let sys of 'drawTemplate'"
                 >
-                  <i [ngStyle]="{ color: sys.data.systemColor }" class="fas fa-circle"></i> &nbsp;
+                <i [ngStyle]="{ color: sys.data.systemColor }" [ngClass]="['fas',sys.data.type=='length'? 'fa-minus': 'fa-circle']"></i> &nbsp;
                 </div>
               </dxi-column>
 

@@ -107,6 +107,25 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       };
 
       break;
+
+    }
+    case TakeoffActionTypes.UpdateNewRunDrawType: {
+
+      const updatedRun = {...state.newRun};
+      updatedRun.secondaryPayload={...state.newRun.secondaryPayload}
+
+      if (updatedRun && updatedRun.secondaryPayload) {
+        updatedRun.secondaryPayload.type = action.drawType.value;
+        updatedRun.secondaryPayload.selectedDraw =  action.drawType;
+
+      }
+
+      state = {
+        ...state,
+        newRun: updatedRun,
+      };
+
+      break;
     }
     case TakeoffActionTypes.DeleteTakeoff: {
       state = {
@@ -153,8 +172,11 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const newRun = {...state.newRun};
         newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
         newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
-        const valid = validateRun(newRun.secondaryPayload, action.isUkLicense);
 
+        if(newRun.secondaryPayload.selectedDraw){
+          newRun.secondaryPayload.type = newRun.secondaryPayload.selectedDraw.value;
+        }
+        const valid = validateRun(newRun.secondaryPayload, action.isUkLicense);
         state = {
           ...state,
           newRun: newRun,

@@ -5,7 +5,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, AuditTrailRecord, DrawSelect } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -57,7 +57,10 @@ const mockNewRun: TakeoffViewModel = {
 };
 
 const stateServiceStub = <any>{
-  isCHLicense$: of(false)
+  isCHLicense$: of(false),
+  get customItem$() {
+    return of(null);
+  },
 };
 
 const takeoffFacadeStub: TakeoffFacade = <any>{
@@ -369,6 +372,17 @@ describe('AddTakeoffComponent', () => {
       expect(spyCancelEvent).toHaveBeenCalled();
     });
 
+    it('should emit a draw type changed event if addNewTakeoffDrawTypeChanged is executed', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type: DrawSelect ={value :'count', text:'count', iconClass:''};
+      subject.addNewTakeoffDrawTypeChanged(type);
+
+      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
+
+
     describe('filterMaterialPartsForCatalogNr() ', () => {
       it('should filter parts with null, undefined or whitespace catalogueNumber', () => {
         const materialParts: TakeoffPartView[] = [
@@ -494,6 +508,49 @@ describe('AddTakeoffComponent', () => {
     expect(createCatalogDiv.click).toHaveBeenCalled();
   });
 
+  describe('setSelectedDraw()', () => {
+    it('should selectedDraw  to be length if setSelectedDraw is executed with isCustomItem on true', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type='length';
+      subject.setSelectedDraw(type, true);
+      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
+      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
 
+    it('should selectedDraw  to be count if setSelectedDraw is executed with type count ', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type='count';
+      subject.setSelectedDraw(type, false);
+      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
+      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
+
+    it('should selectedDraw  to be length if setSelectedDraw is executed with type length ', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type='length';
+      subject.setSelectedDraw(type, false);
+      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
+      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
+
+    it('should not change selectedDraw if setSelectedDraw is executed when selectedDraw has value ', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type='count';
+      const selectedDraw: DrawSelect ={value :'count', text:'count', iconClass:''};
+      subject.newTakeoff.selectedDraw =selectedDraw;
+
+      subject.setSelectedDraw(type, false);
+      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
+      expect(spyTakeoffDrawTypeChanged).not.toHaveBeenCalled();
+    });
+  });
 
 });
