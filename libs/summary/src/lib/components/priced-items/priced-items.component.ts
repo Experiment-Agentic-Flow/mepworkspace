@@ -256,8 +256,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.summaryFacade.loadContacts();
-    
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map(data => {

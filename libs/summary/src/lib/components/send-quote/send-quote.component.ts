@@ -4,6 +4,7 @@ import { NgForm } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
+import { SummaryFacade } from '../../+state/summary.facade';
 
 @Component({
   selector: 'mep-send-quote',
@@ -34,9 +35,13 @@ export class SendQuoteComponent implements OnInit {
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
 
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(
+    private translocoService: TranslocoService,
+    private summaryFacade:SummaryFacade
+  ) {}
 
   ngOnInit() {
+    this.summaryFacade.loadContacts();
     this.translateTemplate();
   }
 
