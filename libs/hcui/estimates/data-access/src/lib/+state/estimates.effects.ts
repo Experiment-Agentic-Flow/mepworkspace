@@ -253,10 +253,11 @@ export class EstimatesEffects {
     run: (action: LoadEstimateFinalPricing) => {
       return this.persistStateService.getFinalPricing(action.payload).pipe(
         map(data => {
+          this.estimatseFacade.setFinalPricingCheckInProgress(false);
           if(data && data.footerProjectTotal > 0) {
             return new EstimateFinalPricingLoaded(true, action.payload);
           }
-          else {
+          else {            
             return new EstimateFinalPricingLoaded(false, action.payload);
           }
         })
