@@ -16,7 +16,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
 import { TranslocoModule } from '@ngneat/transloco';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @NgModule({
   imports: [
@@ -32,8 +31,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
     StoreModule.forFeature('auth', authreducer),
     EffectsModule.forFeature([AuthEffects]),
     TranslocoModule,
-    EstimateModelsModule,
-    PdfViewerModule
+    EstimateModelsModule
   ],
   declarations: [SettingsMenuComponent, McaaAuthenticationComponent, LoginComponent],
   exports: [SettingsMenuComponent, LoginComponent]
@@ -43,7 +41,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
   ]
 })
 export class AuthenticateModule {
-  static forRoot(config: AuthConfig): ModuleWithProviders {
+  static forRoot(config: AuthConfig): ModuleWithProviders<AuthenticateModule> {
     return {
       ngModule: AuthenticateModule,
       providers: [

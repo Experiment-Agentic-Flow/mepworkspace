@@ -1,6 +1,7 @@
 #filter-panel-view {
   display: flex;
   height: 100%;
+  font-family: "Open Sans", Arial, sans-serif;
 }
 
 .panel-content {
@@ -8,6 +9,7 @@
   width: 100%;
   position: relative;
 }
+
 .mep-busy-background {
   position: absolute;
 }

@@ -12,6 +12,7 @@ import { AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/pe
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '../../application-services/state.service';
+import { By } from '@angular/platform-browser';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -19,47 +20,52 @@ describe('DupestimateComponent', () => {
 
   beforeEach(async(() => {
     const storeStub = {
-      select() { return of(); },
-      pipe() { },
-      dispatch() { }
-    }
+      select() {
+        return of();
+      },
+      pipe() {},
+      dispatch() {}
+    };
 
     const estimateFacadeStub = {
       allEstimates$: of([]),
       loaded$: of(),
-      get estimateDuplicatePopupVisibleStatus$() { return of(false); },
-      createEstimate: () => { },
-      editEstimate: () => { }
+      get estimateDuplicatePopupVisibleStatus$() {
+        return of(false);
+      },
+      createEstimate: () => {},
+      editEstimate: () => {}
     };
 
     const authFacadeStub = {
       mcaaAuthDetails$: of({})
-    }
+    };
 
     const licenseFacadeStub = {
       featureMCAALabor$: EMPTY,
-      get featureFlagData$() { return of( {TruEst_Schedule_Items: true}  )}
-    }
+      get featureFlagData$() {
+        return of({ TruEst_Schedule_Items: true });
+      }
+    };
 
     const estimateStateServiceStub = {
       isEUContent$: EMPTY
-    }
+    };
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, FeatureToggleModule],
       declarations: [DupestimateComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useValue: {} },
-        { provide: StateService, useFactory: () => estimateStateServiceStub },
+        { provide: StateService, useFactory: () => estimateStateServiceStub }
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -75,22 +81,36 @@ describe('DupestimateComponent', () => {
   it('should emit on submit', () => {
     spyOn(component.duplicateComplete, 'emit');
     component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
-    component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.duplicateForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
 
-    component.onFormSubmit({ preventDefault() { } });
+    component.onFormSubmit({ preventDefault() {} });
     fixture.detectChanges();
     expect(component.duplicateComplete.emit).toHaveBeenCalled();
-  })
+  });
 
   it('shouid emit on cancel', () => {
     spyOn(component.duplicateComplete, 'emit');
     component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
-    component.duplicateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.duplicateForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
 
     component.onCancel();
     fixture.detectChanges();
     expect(component.duplicateComplete.emit).toHaveBeenCalled();
-  })
+  });
 
   it('should validate CallBack Estimate name Not Taken', async(() => {
     const est: Estimate = {
@@ -98,7 +118,7 @@ describe('DupestimateComponent', () => {
       name: 'def',
       isDeleted: false,
       projectId: '',
-      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: null,
       createdDate: null,
@@ -139,7 +159,7 @@ describe('DupestimateComponent', () => {
       name: 'string',
       isDeleted: false,
       projectId: '',
-      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: null,
       createdDate: null,
@@ -186,8 +206,10 @@ describe('DupestimateComponent', () => {
     licenseFacade.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.get(EstimatesFacade);
-    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
-                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+    facadeStub.allEstimates$ = of([
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
 
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
@@ -212,8 +234,10 @@ describe('DupestimateComponent', () => {
     licenseFacade.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.get(EstimatesFacade);
-    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
-                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+    facadeStub.allEstimates$ = of([
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
 
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
@@ -221,7 +245,9 @@ describe('DupestimateComponent', () => {
     fixture.detectChanges();
 
     component.ngOnInit();
-    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = fixture.debugElement
+      .query(By.css('#mcaaExpiredWarning'))
+      .injector.get(DxiItemTestDoubleComponent);
     expect(mcaaExpiredWarning.visible).toBe(true);
   });
 
@@ -237,8 +263,10 @@ describe('DupestimateComponent', () => {
     licenseFacade.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.get(EstimatesFacade);
-    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
-                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+    facadeStub.allEstimates$ = of([
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
 
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
@@ -263,8 +291,10 @@ describe('DupestimateComponent', () => {
     licenseFacade.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.get(EstimatesFacade);
-    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
-                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+    facadeStub.allEstimates$ = of([
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
 
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
@@ -272,9 +302,10 @@ describe('DupestimateComponent', () => {
     fixture.detectChanges();
 
     component.ngOnInit();
-    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = fixture.debugElement
+      .query(By.css('#mcaaExpiredWarning'))
+      .injector.get(DxiItemTestDoubleComponent);
     expect(mcaaExpiredWarning.visible).toBe(false);
-
   });
 
   it('should not disable labor option when labor units are MCAA labor and MCAA token has not expired', () => {
@@ -289,8 +320,10 @@ describe('DupestimateComponent', () => {
     licenseFacade.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.get(EstimatesFacade);
-    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
-                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+    facadeStub.allEstimates$ = of([
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
 
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
@@ -315,8 +348,10 @@ describe('DupestimateComponent', () => {
     licenseFacade.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.get(EstimatesFacade);
-    facadeStub.allEstimates$ = of([{ id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
-                                   { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }]);
+    facadeStub.allEstimates$ = of([
+      { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
+      { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
+    ]);
 
     fixture = TestBed.createComponent(DupestimateComponent);
     component = fixture.componentInstance;
@@ -324,7 +359,9 @@ describe('DupestimateComponent', () => {
     fixture.detectChanges();
 
     component.ngOnInit();
-    const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
+    const mcaaExpiredWarning: DxiItemTestDoubleComponent = fixture.debugElement
+      .query(By.css('#mcaaExpiredWarning'))
+      .injector.get(DxiItemTestDoubleComponent);
     expect(mcaaExpiredWarning.visible).toBe(false);
   });
 
@@ -333,16 +370,14 @@ describe('DupestimateComponent', () => {
     stateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(DupestimateComponent);
-    const component = fixture.componentInstance;
-    component.duplicateForm = <any>{
-      instance: {
-        itemOption: jasmine.createSpy('itemOption')
-      }
-    }
     fixture.detectChanges();
 
-    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledTimes(1);
-    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledWith("checkboxGroup.laborColumn", "visible", false);
+    const fieldLabourColumn = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'laborColumn');
+
+    expect(fieldLabourColumn.visible).toBeFalsy();
   });
 
   it('should display Labour Units checkbox for non EU license', () => {
@@ -350,14 +385,13 @@ describe('DupestimateComponent', () => {
     stateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(DupestimateComponent);
-    const component = fixture.componentInstance;
-    component.duplicateForm = <any>{
-      instance: {
-        itemOption: jasmine.createSpy('itemOption')
-      }
-    }
     fixture.detectChanges();
 
-    expect(component.duplicateForm.instance.itemOption).toHaveBeenCalledTimes(0);
+    const fieldLabourColumn = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'laborColumn');
+
+    expect(fieldLabourColumn.visible).toBeTruthy();
   });
 });

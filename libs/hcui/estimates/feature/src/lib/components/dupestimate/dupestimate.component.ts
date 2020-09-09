@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy, AfterViewInit } from '@angular/core';
 import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
@@ -17,9 +17,8 @@ import { StateService } from '../../application-services/state.service';
 export class DupestimateComponent implements OnInit, OnDestroy {
   alive = true;
   estimates: Estimate[];
-  @ViewChild(DxFormComponent, { static: true }) duplicateForm: DxFormComponent;
-  @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
-  @ViewChild("mcaaExpiredWarning", { static: true }) mcaaExpiredWarning;
+  @ViewChild(DxFormComponent) duplicateForm: DxFormComponent;
+  @ViewChild("nameTextBox") nameTextBoxInstance: DxSelectBoxComponent;
   @Input() model: DuplicateEstimateViewModel;
   @Output() duplicateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
 
@@ -60,7 +59,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       this.estimates = data;
       const originalEstimate = data.find(e => e.id === this.model.originalId);
 
-      this.disableLabor$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$).pipe(
+      this.disableLabor$ = combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$]).pipe(
         map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
           this.hasMcaaMcaaToken$.next(mcaaAuthDetails.mcaaToken !== undefined);
           return originalEstimate.laborUnits === LaborUnits.MCAALabor &&
@@ -128,12 +127,6 @@ export class DupestimateComponent implements OnInit, OnDestroy {
         }, 1000);
       }
     })
-  }
-
-  ngAfterViewInit() {
-    if (this.isEUContent) {
-      this.duplicateForm.instance.itemOption('checkboxGroup.laborColumn', 'visible', false);
-    }
   }
 
   ngOnDestroy() {

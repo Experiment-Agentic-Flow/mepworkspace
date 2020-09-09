@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
-import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
@@ -18,7 +17,6 @@ import { estimatesReducer, initialStateEst, EstimatesEffects, ESTIMATE_FEATURE_K
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { AccessGuard } from '@hcworkspace/meplicense';
@@ -29,7 +27,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, AccessGuard, TermsGuardService],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -44,7 +42,6 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UiCommonModule,
-    AngularFontAwesomeModule,
     StoreModule.forFeature(ESTIMATE_FEATURE_KEY, estimatesReducer, {
       initialState: initialStateEst
     }),

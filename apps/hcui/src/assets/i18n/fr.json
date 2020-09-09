@@ -469,7 +469,9 @@
       "sizeRequired": "Veuillez entrer une dimension",
       "pricePer": "Prix par",
       "hrs": "hrs",
-      "draw": "Dessiner"
+      "draw": "Dessiner",
+      "count":"Nombre",
+      "length":"Longueur"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
@@ -669,6 +671,8 @@
     "loadItemListError": "Erreur lors du chargement de la liste des articles",
     "takeoffLists": "Listes de saisie",
     "takeoffListsDuplicateNameMessage": "Cette liste de saisie existe déjà. Veuillez entrer un nouveau nom.",
+    "itemListDuplicateNameMessage": "Veuillez entrer un nom de liste d'éléments unique.",
+    "folderDuplicateNameMessage": "Veuillez entrer un nom de dossier unique.",
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles"
   },
@@ -692,7 +696,7 @@
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque d'assemblages",
-    "takeoffLists": "Listes de saisie"
+    "takeoffLists": "Favoris"
   },
   "eula": {
     "decline": "Refuser",
@@ -739,7 +743,7 @@
   },
   "contacts": {
     "title": "Contacts",
-    "createNew": "Créer",
+    "createNew": "Créer",   
     "person": "Personne",
     "company": "Société",
     "name": "Nom",
@@ -747,13 +751,20 @@
     "category": "Catégorie",
     "details": "Détails",
     "createNewContact": "Nouveau Contact",
+    "editContact": "Modifier le contact",
     "firstName": "Prénom",
     "lastName": "Nom de Famille",
     "create": "Créer",
+    "save":"Enregistrer",
     "cancel": "Annuler",
-    "discardChanges": "[Êtes-vous sûr de vouloir rejeter les changements?]",
+    "discard": "[Discard]",
+    "discardChanges": "[Rejeter les Modifications]",
+    "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications?",
     "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton 'Nouveau contact'.",
     "backToContacts": "Retour aux Contacts",
+    "delete": "Supprimer",
+    "deleteContact": "Supprimer le Contact",
+    "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact?",
     "typeToFilter":"Taper pour filter",
     "noContactsFound":"Aucun contact trouvé"
   },

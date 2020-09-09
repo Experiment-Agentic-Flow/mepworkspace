@@ -18,7 +18,7 @@ import { WindowToken, windowProvider } from './window';
   ]
 })
 export class IpaddressModule {
-  public static forRoot(config: IpAddressConfig): ModuleWithProviders {
+  public static forRoot(config: IpAddressConfig): ModuleWithProviders<IpaddressModule> {
     return {
       ngModule: IpaddressModule,
       providers: [

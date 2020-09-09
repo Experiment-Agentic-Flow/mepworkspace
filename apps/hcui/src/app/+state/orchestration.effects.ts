@@ -23,7 +23,7 @@ import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/takeoff';
+import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import {

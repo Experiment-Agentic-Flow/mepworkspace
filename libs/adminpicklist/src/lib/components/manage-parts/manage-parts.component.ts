@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } 
 import { AddPartModel } from '../../model/addPart.model';
 import { DxFormComponent } from 'devextreme-angular';
 import { DomSanitizer } from '@angular/platform-browser';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import {
@@ -35,7 +35,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     id: string;
     systemId: string;
   }> = new EventEmitter();
-  @ViewChild(DxFormComponent, { static: false }) editPicklistForm: DxFormComponent;
+  @ViewChild(DxFormComponent) editPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   alive = true;
   showButtonsId = null;
@@ -84,6 +84,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     }
   }
 
+  //Called from ngOnInit
   initSystemUpdate() {
     //beh subject that wakes up when picklist is updated
     this.adminPicklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
@@ -111,6 +112,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
   }
 
   //beh subject that wakes up when picklist is deleted
+  //Called from ngOnInit
   initPicklistDeleted() {
     this.adminPicklistService.picklistToDelete$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
@@ -134,7 +136,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.selectedPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
-    this.adminPicklistService.picklistNameUnique$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.adminPicklistService.picklistNameUnique$.pipe(take(1)).subscribe(picklist => {
       result = picklist;
       e.isValid = result;
     });

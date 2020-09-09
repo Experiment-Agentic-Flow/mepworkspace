@@ -15,6 +15,7 @@ export class ContentSearchFacade {
   pageNumber$ = this.store.select(contentSearchQuery.getPageNumber);
   filterCategories$ = this.store.select(contentSearchQuery.getFilterCategories);
   selectedFilterCategories$ = this.store.select(contentSearchQuery.getSelectedFilterCategories);
+  breadcrumbList$ = this.store.select(contentSearchQuery.getFilterBreadcrumbList);
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
