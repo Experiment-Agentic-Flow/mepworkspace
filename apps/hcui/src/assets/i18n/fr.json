@@ -769,7 +769,7 @@
     "noContactsFound":"Aucun contact trouvé"
   },
   "luckinsProvider": {
-    "catalogueNumber": "Référence catalogue",
+    "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "size": "Dimension",
     "finish": "Finition",
@@ -777,7 +777,7 @@
     "pricePer": "Prix Par"
   },
   "luckinsIghProvider": {
-    "catalogueNumber": "Référence catalogue",
+    "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "finish": "Finition",
     "manufacturer": "Fabricant",
@@ -790,9 +790,8 @@
     "size": "Taille",
     "itemType": "Type d'article",
     "manufacturer": "Fabricant",
+    "priceLaborUnit": "Prix / Main d'œuvre par",
     "price": "Prix",
-    "pricePer": "Prix Par",
-    "laborHours": "Main d'oeuvre (Heures)",
-    "laborPer": "[Main d'oeuvre Par]"
+    "laborHours": "Main d'oeuvre (Heures)"
   }
 }
