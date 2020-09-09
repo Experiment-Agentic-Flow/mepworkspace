@@ -243,7 +243,8 @@
     "amp": "Gestion des comptes",
     "contractManagement": "Gestion du contrat",
     "itemManager": "Gestionnaire d'articles",
-    "companySettings": "Paramètres de l'enterprise"
+    "companySettings": "Paramètres de l'enterprise",
+    "contacts": "Contacts"
   },
   "systems": {
     "title": "Définir vos systèmes",
@@ -741,7 +742,7 @@
   },
   "contacts": {
     "title": "Contacts",
-    "createNew": "Créer",   
+    "createNew": "Créer",
     "person": "Personne",
     "company": "Société",
     "name": "Nom",
