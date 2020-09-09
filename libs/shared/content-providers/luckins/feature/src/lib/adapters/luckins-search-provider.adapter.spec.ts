@@ -21,15 +21,15 @@ describe('LuckinsSearchProvider', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(LuckinsSearchProvider);
+    const subject = TestBed.inject(LuckinsSearchProvider);
     expect(subject).toBeDefined();
   });
 
   describe('Paged Search', () => {
     describe('First Page search', () => {
       it('should perform a keyword search using the specified page size', () => {
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = jasmine
           .createSpy('search')
           .withArgs({ searchWords: 'search-term', pageSize: 1 })
@@ -46,8 +46,8 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should transform the keyword search results into the expected paged results format', () => {
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = jasmine
           .createSpy('search')
           .withArgs({ searchWords: 'search-term', pageSize: 1 })
@@ -71,8 +71,8 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Subsequent Pages Search', () => {
       it('should perform a lookup for the correct number of items based on the specified page size', () => {
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = () =>
           of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
         subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
@@ -86,8 +86,8 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should transform the lookup results into the expected paged results format', () => {
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
-        const mockLuckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = () =>
           of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
         subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
@@ -108,13 +108,13 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Search With Filters', () => {
       it('should ONLY perform a category filter search when the last selected filter was minor range', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.lookupItems = () => EMPTY;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
           .and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
@@ -148,12 +148,12 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should perform a category filter search ignoring filters that have no value', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
           .and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
@@ -177,7 +177,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map filter category search results to paged result format', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
           .and.returnValue(
@@ -187,7 +187,7 @@ describe('LuckinsSearchProvider', () => {
             ])
           );
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
         let pagedresults;
         subject
           .runPagedSearchQuery(<any>{
@@ -212,7 +212,7 @@ describe('LuckinsSearchProvider', () => {
 
   describe('loadFilterCategories', () => {
     it('should provide manufacturer filter categories', () => {
-      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+      const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
       // Act
       const emits = [];
@@ -227,7 +227,7 @@ describe('LuckinsSearchProvider', () => {
     });
 
     it('should provide commodities filter categories', () => {
-      const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+      const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
       // Act
       const emits = [];
@@ -245,10 +245,10 @@ describe('LuckinsSearchProvider', () => {
   describe('loadFilterSubCategories', () => {
     describe('Commodities', () => {
       it('should retrieve a list of commodities', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         subject
           .loadFilterSubCategories(CategoryFilterKeys.commodities, {
@@ -263,7 +263,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodities to be a SearchFilterCategory with a key of "commodity"', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -271,7 +271,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'commodity-1' }, { description: 'commodity-2' }]]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -285,7 +285,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodities to be a SearchFilterCategory with a value made up of the commodity code and luckinsIdentifierType', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -293,7 +293,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'commodity-code-1' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -310,7 +310,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodities to be a SearchFilterCategory with a heading', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -318,7 +318,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -332,7 +332,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodities to be a SearchFilterCategory with children', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -340,7 +340,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -354,7 +354,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodities to be a SearchFilterCategory with id', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -362,7 +362,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -378,10 +378,10 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Commondity', () => {
       it('should retrieve a list of commondity major ranges for the commodity identifier', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         subject
           .loadFilterSubCategories(
@@ -410,7 +410,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodity major ranges to be a SearchFilterCategory with a key of "commodity-major-range"', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -423,7 +423,7 @@ describe('LuckinsSearchProvider', () => {
             of([[{ description: 'commodity-major-range-1' }, { description: 'commodity-major-range-2' }]])
           );
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -448,7 +448,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodity major ranges to be a SearchFilterCategory with a value made up of the commodity code and luckinsIdentifierType', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -459,7 +459,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'commodity-major-range-code-1' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -487,7 +487,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodity major ranges to be a SearchFilterCategory with a heading', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -498,7 +498,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-major-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -523,7 +523,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodity major ranges to be a SearchFilterCategory with children', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -534,7 +534,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-major-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -559,7 +559,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodity major ranges to be a SearchFilterCategory with id', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -570,7 +570,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-major-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -597,10 +597,10 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Commodity Major Range', () => {
       it('should retrieve a list of commodity minor ranges for the commodity major range and parent commodity identifier', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         subject
           .loadFilterSubCategories(
@@ -633,7 +633,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved commodity minor ranges to be a SearchFilterCategory with a key of "commodity-minor-range"', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -650,7 +650,7 @@ describe('LuckinsSearchProvider', () => {
             of([[{ description: 'commodity-minor-range-1' }, { description: 'commodity-miror-range-2' }]])
           );
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -675,7 +675,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with a value made up of the minor range code and luckinsIdentifierType', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -690,7 +690,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'commodity-minor-range-code-1' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -718,7 +718,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with a heading', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -733,7 +733,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-minor-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -758,7 +758,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with children', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -773,7 +773,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-minor-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -798,7 +798,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with id', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -813,7 +813,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-minor-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -840,10 +840,10 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Commodity Minor Range', () => {
       it('should retrieve a list of manufacturers', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         subject
           .loadFilterSubCategories(
@@ -886,7 +886,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with a key of "manufacturer"', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -905,7 +905,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'manufacturer-1' }, { description: 'manufacturer-2' }]]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -936,7 +936,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with a value made up of the manufacturer code and luckinsIdentifierType', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -955,7 +955,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'manufacturer-code-1' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -989,7 +989,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with a heading', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1008,7 +1008,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1039,7 +1039,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with children', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1058,7 +1058,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1089,7 +1089,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with id', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1108,7 +1108,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1141,10 +1141,10 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Manufacturers', () => {
       it('should retrieve a list of manufacturers', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         subject
           .loadFilterSubCategories(CategoryFilterKeys.manufacturers, {
@@ -1159,13 +1159,13 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with a key of "manufacturer"', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([[{ description: 'manufacturer-1' }, { description: 'manufacturer-2' }]]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1180,13 +1180,13 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with a value made up of the manufacturer code and luckinsIdentifierType', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ code: 'manufacturer-code-1' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1203,13 +1203,13 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with a heading', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1223,13 +1223,13 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with children', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1243,13 +1243,13 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with id', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1265,10 +1265,10 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Manufacturer', () => {
       it('should retrieve a list of major ranges for the manufacturer identifier', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         subject
           .loadFilterSubCategories(
@@ -1291,7 +1291,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved major ranges to be a SearchFilterCategory with a key of "major-range"', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1299,7 +1299,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'major-range-1' }, { description: 'major-range-2' }]]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1321,7 +1321,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved manufacturers to be a SearchFilterCategory with a value made up of the manufacturer code and luckinsIdentifierType', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1329,7 +1329,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'major-range-code-1' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1354,7 +1354,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved major ranges to be a SearchFilterCategory with a heading', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1362,7 +1362,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'major-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1384,7 +1384,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved major ranges to be a SearchFilterCategory with children', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1392,7 +1392,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'major-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1414,7 +1414,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved major ranges to be a SearchFilterCategory with id', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1422,7 +1422,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'major-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1446,10 +1446,10 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Major Range', () => {
       it('should retrieve a list of minor ranges for the major range and parent manufacturer identifier', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         subject
           .loadFilterSubCategories(
@@ -1482,7 +1482,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with a key of "minor-range"', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1497,7 +1497,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'major-range-1' }, { description: 'major-range-2' }]]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1522,7 +1522,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with a value made up of the minor range code and luckinsIdentifierType', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1537,7 +1537,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'minor-range-code-1' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1565,7 +1565,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with a heading', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1580,7 +1580,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'minor-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1605,7 +1605,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should map the retrieved minor ranges to be a SearchFilterCategory with no children', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1620,7 +1620,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'minor-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1645,7 +1645,7 @@ describe('LuckinsSearchProvider', () => {
       });
       
       it('should map the retrieved minor ranges to be a SearchFilterCategory with id', () => {
-        const luckinsSearchService = TestBed.get(LuckinsSearchService) as LuckinsSearchService;
+        const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine
           .createSpy('getProductCategories')
           .withArgs([
@@ -1660,7 +1660,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'minor-range-description' }]));
 
-        const subject = TestBed.get(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
 
         let filters: SearchFilterCategory[];
         subject
