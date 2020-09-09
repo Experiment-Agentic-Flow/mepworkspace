@@ -11,7 +11,8 @@ describe('Navigation service', () => {
         <any>{ selectedEstimates$: of(), estimateSetupUrlForEstimate$: of(undefined) },
         <any>{ allDrawings$: of([]) },
         <any>{ featureScheduleItems$: of(false) },
-        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(false) } }
       );
 
       const emissions = [];
@@ -19,13 +20,14 @@ describe('Navigation service', () => {
       expect(emissions).toEqual([]);
     });
 
-    it('should ALWAYS display the systems link', () => {
+    it('should display the systems link if featureScheduleItems$ is false or checkHideSystems() returns false. ', () => {
       const setupTranslationsMenu = <any>{ systems: 'Systems' };
       const subject = new NavigationService(
         <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
         <any>{ allDrawings$: of([]) },
         <any>{ featureScheduleItems$: of(false) },
-        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(false) } }
       );
 
       const emissions = [];
@@ -34,13 +36,31 @@ describe('Navigation service', () => {
       expect(systemLink).toEqual({ text: 'Systems', link: '/systems', dataTest: 'systems-link' });
     });
 
+    it('should not display the systems link if checkHideSystems() returns true. ', () => {
+      const SYSTEMS_TEXT = 'Systems';
+      const setupTranslationsMenu = <any>{ systems: SYSTEMS_TEXT };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(false) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(true) } }
+      );
+
+      const emissions = [];
+      subject.menuItems$.subscribe(v => emissions.push(v));
+      const systemLink = emissions[0].find(link => link.text === SYSTEMS_TEXT);
+      expect(systemLink).toBeUndefined();
+    });
+
     it('should ALWAYS display the summary link', () => {
       const setupTranslationsMenu = <any>{ summary: 'Summary' };
       const subject = new NavigationService(
         <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
         <any>{ allDrawings$: of([]) },
         <any>{ featureScheduleItems$: of(false) },
-        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(false) } }
       );
 
       const emissions = [];
@@ -55,7 +75,8 @@ describe('Navigation service', () => {
         <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
         <any>{ allDrawings$: of([]) },
         <any>{ featureScheduleItems$: of(false) },
-        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(false) } }
       );
 
       const emissions = [];
@@ -71,7 +92,8 @@ describe('Navigation service', () => {
           <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of(undefined) },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(true) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
         );
 
         const emissions = [];
@@ -87,7 +109,8 @@ describe('Navigation service', () => {
           <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(false) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
         );
 
         const emissions = [];
@@ -106,7 +129,8 @@ describe('Navigation service', () => {
           <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(true) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
         );
         const emissions = [];
         subject.menuItems$.subscribe(v => emissions.push(v));
@@ -123,7 +147,8 @@ describe('Navigation service', () => {
           <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
           <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) },
           <any>{ featureScheduleItems$: of(true) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
         );
 
         const emissions = [];
@@ -141,7 +166,8 @@ describe('Navigation service', () => {
           <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of(undefined) },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(true) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
         );
 
         const emissions = [];
@@ -161,7 +187,8 @@ describe('Navigation service', () => {
           <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of('/estimate-setup/test-link') },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(true) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
         );
 
         const emissions = [];
@@ -179,7 +206,8 @@ describe('Navigation service', () => {
           <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of('/estimate-setup/test-link') },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(false) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
         );
 
         const emissions = [];
@@ -198,7 +226,8 @@ describe('Navigation service', () => {
         <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
         <any>{ allDrawings$: of([]) },
         <any>{ featureScheduleItems$: of(true) },
-        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(false) } }
       );
 
       const emissions = [];
@@ -218,7 +247,8 @@ describe('Navigation service', () => {
         <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of(undefined) },
         <any>{ allDrawings$: of([]) },
         <any>{ featureScheduleItems$: of(true) },
-        <any>{ selectTranslateObject() { return of({}) } }
+        <any>{ selectTranslateObject() { return of({}) } },
+        <any>{ checkHideSystems() { return of(false) } }
       );
 
       const emissions = [];
@@ -227,6 +257,48 @@ describe('Navigation service', () => {
       });
 
       expect(emissions[0].find(x => x.dataTest === 'drawings-link')).toBeUndefined();
+    });
+
+    it('should not include the Systems link when featureScheduleItems$ is true and checkHideSystems() returns true ', () => {
+      const setupTranslationsMenu = <any>{ takeoff: 'Takeoff', drawings: 'Drawings', scheduleItems: 'Schedule Items' };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(true) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(true) } }
+      );
+
+      const emissions = [];
+      subject.menuEstimateSetupItems$.subscribe(v => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0]).toEqual([
+        { text: "Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link' },
+        { text: "Schedule Items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }
+      ]);
+    });
+
+    it('should not include the Systems link when featureScheduleItems$ is false and checkHideSystems() returns true ', () => {
+      const setupTranslationsMenu = <any>{ takeoff: 'Takeoff', drawings: 'Drawings', scheduleItems: 'Schedule Items' };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(false) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+        <any>{ checkHideSystems() { return of(true) } }
+      );
+
+      const emissions = [];
+      subject.menuEstimateSetupItems$.subscribe(v => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0]).toEqual([
+        { text: "Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link' },
+        { text: "Schedule Items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }
+      ]);
     });
   });
 });

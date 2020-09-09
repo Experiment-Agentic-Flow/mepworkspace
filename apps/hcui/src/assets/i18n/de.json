@@ -774,7 +774,7 @@
     "size": "Abmessung",
     "finish": "Ausführung",
     "price": "Preis",
-    "pricePer": "Preis Pro"
+    "pricePer": "Preis pro"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Katalognummer",
@@ -782,7 +782,7 @@
     "finish": "Ausführung",
     "manufacturer": "Hersteller",
     "price": "Preis (CHF)",
-    "pricePer": "Preis Pro"
+    "pricePer": "Preis pro"
   },
   "topazProvider": {
     "catalogueNumber": "Katalognummer",
@@ -790,9 +790,8 @@
     "size": "Abmessung",
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller",
+    "priceLaborUnit": "Preis / Arbeit pro",
     "price": "Preis",
-    "pricePer": "Preis Pro",
-    "laborHours": "Arbeit (Std)",
-    "laborPer": "[Arbeit Pro]"
+    "laborHours": "Arbeit (Std)"
   }
 }
