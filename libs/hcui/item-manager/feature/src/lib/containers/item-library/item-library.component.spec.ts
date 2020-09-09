@@ -1346,8 +1346,11 @@ describe('ItemLibraryComponent', () => {
       const cancelButton = document.querySelector('.modal-cancel-button');
       //@ts-ignore
       cancelButton.click();
-      const dialog = document.querySelector('.dx-overlay-wrapper');
-      expect(dialog).toBeFalsy();
+      let dialog;
+      setTimeout(() => {
+        dialog = document.querySelector('.dx-overlay-wrapper');
+        expect(dialog).toBeFalsy();
+      }, 1000);
     });
   });
 
