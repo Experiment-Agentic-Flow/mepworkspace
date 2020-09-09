@@ -403,17 +403,17 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     let title, message, confirmButtonLabel, cancelButtonLabel;
     switch (itemType) {
       case 'folder':{
-        title = this.translocoService.translate('itemManager.deleteFolderDialog.Title');
-        message = this.translocoService.translate('itemManager.deleteFolderDialog.Message', { folderName });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.CancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.ConfirmButton');
+        title = this.translocoService.translate('itemManager.deleteFolderDialog.title');
+        message = this.translocoService.translate('itemManager.deleteFolderDialog.message', { folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.confirmButton');
         break;
       }
       case 'itemList': {
-        title = this.translocoService.translate('itemManager.deleteItemListDialog.Title');
-        message = this.translocoService.translate('itemManager.deleteItemListDialog.Message', { itemListName: folderName });
-        cancelButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.CancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.ConfirmButton');
+        title = this.translocoService.translate('itemManager.deleteItemListDialog.title');
+        message = this.translocoService.translate('itemManager.deleteItemListDialog.message', { itemListName: folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.confirmButton');
         break;
       }
       default:
