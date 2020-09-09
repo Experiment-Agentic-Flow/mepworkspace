@@ -1,6 +1,6 @@
-import { Injectable } from "@angular/core";
+import { Injectable, OnDestroy } from "@angular/core";
 import { Store } from "@ngrx/store";
-import { tap, take, throttleTime, debounceTime, delay } from "rxjs/operators";
+import { tap, take, takeWhile } from "rxjs/operators";
 import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
 import { AuthState, SessionToken, McaaAuthDetails } from "@hcworkspace/data-models/estimate-models";
@@ -8,7 +8,9 @@ import { AuthState, SessionToken, McaaAuthDetails } from "@hcworkspace/data-mode
 @Injectable({
   providedIn: 'root'
 })
-export class AuthFacade {
+export class AuthFacade implements OnDestroy {
+  alive = true;
+
   isAuthenticated$ = this.store.select(authQuery.getAuthenticated);
   userName$ = this.store.select(authQuery.getUserName);
   userEmail$ = this.store.select(authQuery.getUserEmail);
@@ -24,6 +26,7 @@ export class AuthFacade {
   expiration$ = this.store.select(authQuery.expiration);
   validAuthentication$ = this.store.select(authQuery.validAuthentication);
   mcaaAuthDetails$ = this.store.select(authQuery.getMcaaAuthDetails);
+  existingMcaaAuthDetails: McaaAuthDetails;
 
   logout() {
     this.store.select(authQuery.getSessionToken).pipe(
@@ -45,12 +48,19 @@ export class AuthFacade {
   }
 
   authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
-    this.store.select(authQuery.getMcaaAuthDetails).pipe(
-      take(1),
-    ).subscribe((existingMcaaAuthDetails: McaaAuthDetails) => {
-      this.store.dispatch(new AuthenticateMcaaToken(mcaaAuthDetails, authenticationCheck, existingMcaaAuthDetails));
-    });
+    this.store.dispatch(new AuthenticateMcaaToken(mcaaAuthDetails, authenticationCheck, this.existingMcaaAuthDetails));
   }
 
-  constructor(private store: Store<{ auth: AuthState }>) { }
+  constructor(private store: Store<{ auth: AuthState }>) {
+    this.mcaaAuthDetails$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((existingMcaaAuthDetails: McaaAuthDetails) => {
+        this.existingMcaaAuthDetails = existingMcaaAuthDetails;
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
+  }
+
 }
