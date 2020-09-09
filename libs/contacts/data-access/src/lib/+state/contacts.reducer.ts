@@ -7,11 +7,13 @@ export const CONTACTS_FEATURE_KEY = 'contacts';
 export interface ContactsState {
   contacts: Contact[];
   loadedContactsStatus: boolean;
+  isBusy: boolean; // used for busy spinner
 }
 
 export const initialContactsState: ContactsState = {
   contacts: [],
-  loadedContactsStatus: false
+  loadedContactsStatus: false,
+  isBusy: false
 };
 
 export interface ContactsPartialState {
@@ -29,21 +31,45 @@ const reducer = createReducer(
     ...state,
     loadedContactsStatus: false
   })),
+  on(ContactsActions.saveContact, (state) => {
+    return {
+      ...state,
+      isBusy: true
+    };
+  }),
   on(ContactsActions.saveContactSuccess, (state, action) => {
     let updatedContacts: Contact[];
-    if(state.contacts.findIndex(item => item.id === action.payload.id) > -1) {
+    if (state.contacts.findIndex(item => item.id === action.payload.id) > -1) {
       updatedContacts = state.contacts.map(item => (item.id === action.payload.id ? action.payload : item));
     } else {
       updatedContacts = [...state.contacts, action.payload];
     }
     return {
       ...state,
-      contacts: updatedContacts
-    }
+      contacts: updatedContacts,
+      isBusy: false
+    };
+  }),
+  on(ContactsActions.saveContactFailure, (state) => {
+    return {
+      ...state,
+      isBusy: false
+    };
+  }),  
+  on(ContactsActions.deleteContact, (state) => {
+    return {
+      ...state,
+      isBusy: true
+    };
   }),
   on(ContactsActions.deleteContactSuccess, (state, action) => ({
-      ...state,
-      contacts: state.contacts.filter(c => c.id !== action.payload)
+    ...state,
+    contacts: state.contacts.filter(c => c.id !== action.payload),
+    isBusy: false
+  })),
+  on(ContactsActions.deleteContactFailure, (state) => ({
+    ...state,
+    isBusy: false
   }))
 );
 
