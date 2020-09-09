@@ -43,6 +43,12 @@
             </span>
           </div>
         </div>
+
+        <div *ngIf="!collapseVisible" class="expand-list text-primary">
+          <span id="expand-ticksheet-link" (click)="expandPanel()" class="sidebar-controls" *transloco="let t; read: 'takeoff.footer'">
+            {{ t('expand') }} <i class="fas fa-caret-up" title="Expand panel"></i>
+          </span>
+        </div>
       </div>
       <!-- Canvas -->
       <mep-canvas [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
@@ -51,12 +57,6 @@
         (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
         [isListExpanded]="collapseVisible">
       </mep-canvas>
-    </div>
-
-    <div *ngIf="!collapseVisible" class="expand-list text-primary">
-      <span id="expand-ticksheet-link" (click)="expandPanel()" class="sidebar-controls" style="float:left;" *transloco="let t; read: 'takeoff.footer'">
-        {{ t('expand') }} <i class="fas fa-caret-up" title="Expand panel"></i>
-      </span>
     </div>
   </div>
 </div>
