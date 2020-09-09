@@ -1330,6 +1330,8 @@ describe('ItemLibraryComponent', () => {
     it('should display a confirmation modal when delete button is clicked', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
+      component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
+      component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
       component.deleteItem();
       const dialog = document.querySelector('.dx-overlay-wrapper');
       expect(dialog).toBeTruthy();
@@ -1338,6 +1340,8 @@ describe('ItemLibraryComponent', () => {
     it('should dismiss the confirmation modal when cancel button is clicked', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
+      component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
+      component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
       component.deleteItem();
       const cancelButton = document.querySelector('.modal-cancel-button');
       //@ts-ignore

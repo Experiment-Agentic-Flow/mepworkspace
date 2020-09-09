@@ -390,7 +390,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     this.isBenignClick = true;
     let elementName = this.getActiveElementName();
     const result = this.showDeleteConfirmationDialog(itemType, elementName);
-    console.log(111111,itemType);
     if (result) {
       result.show().then((dialogResult: any) =>{
         if (dialogResult) {
