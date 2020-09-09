@@ -65,12 +65,13 @@ const estimateSetupRoutes: Route[] = [
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, TermsGuardService], resolve: { CustomerResolverService } },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard], resolve: { CustomerResolverService } },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     {
-        path: 'eula',
-        loadChildren: 'libs/shared/terms-of-service/feature/src/lib/shared-terms-of-service-feature.module#SharedTermsOfServiceFeatureModule'
+      path: 'eula',
+      canActivate: [AccessGuard],
+      loadChildren: () => import('@hcworkspace/shared/terms-of-service/feature').then(m=> m.SharedTermsOfServiceFeatureModule)
     },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},

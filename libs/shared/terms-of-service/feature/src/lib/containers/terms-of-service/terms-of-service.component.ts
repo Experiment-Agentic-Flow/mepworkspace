@@ -17,7 +17,7 @@ export class TermsOfServiceComponent implements OnInit {
   showTermsView$ = this.stateService.featureTerms$;
   isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
 
-  @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent;
+  @ViewChild(DxPopupComponent) popup: DxPopupComponent;
 
   constructor(
     private cookieService: CookieService,

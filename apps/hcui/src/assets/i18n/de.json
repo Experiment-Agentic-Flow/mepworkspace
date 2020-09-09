@@ -469,7 +469,9 @@
       "sizeRequired": "Bitte geben Sie eine Abmessung ein",
       "pricePer": "Preis pro",
       "hrs": "Std",
-      "draw": "Zeichnen"
+      "draw": "Zeichnen",
+      "count":"Anzahl",
+      "length":"Länge"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",
@@ -669,6 +671,8 @@
     "loadItemListError": "Fehler beim Laden der Artikelliste",
     "takeoffLists": "Artikellisten",
     "takeoffListsDuplicateNameMessage": "Die Artikelliste ist bereits vorhanden. Bitte geben Sie einen neuen Namen ein.",
+    "itemListDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Artikelliste ein.",
+    "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen"
   },
@@ -692,7 +696,7 @@
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
-    "takeoffLists": "Artikellisten"
+    "takeoffLists": "Favoriten"
   },
   "eula": {
     "decline": "Ablehnen",
@@ -747,13 +751,20 @@
     "category": "Kategorie",
     "details": "Details",
     "createNewContact": "Neuen Kontakt Erstellen",
+    "editContact": "Kontakt Bearbeiten",
     "firstName": "Vorname",
     "lastName": "Nachname",
     "create": "Erstellen",
+    "save":"Speichern",
     "cancel": "Abbrechen",
-    "discardChanges": "Wollen Sie die Änderungen wirklich verwerfen?",
+    "discard": "[Verwerfen]",
+    "discardChanges": "[Änderungen Verwerfen]",
+    "discardChangesWarningMessage": "Wollen Sie die Änderungen wirklich verwerfen?",
     "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche 'Neu erstellen‘ einen Kontakt an.",
     "backToContacts": "Zurück zu den Kontakte",
+    "delete": "Löschen",
+    "deleteContact": "Kontakt Löschen",
+    "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
     "typeToFilter":"Filterbegriff eingeben",
     "noContactsFound":"Keine Kontakte gefunden"
   },

@@ -24,9 +24,9 @@ import { ApplicationSettingsConfigService } from 'libs/application-settings/src/
 })
 export class NewestimateComponent implements OnInit, OnDestroy {
 
-  @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
-  @ViewChild("nameTextBox", { static: true }) nameTextBoxInstance: DxSelectBoxComponent;
-  @ViewChild("mcaaExpiredWarning", { static: true }) mcaaExpiredWarning;
+  @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
+  @ViewChild("nameTextBox") nameTextBoxInstance: DxSelectBoxComponent;
+  @ViewChild("mcaaExpiredWarning") mcaaExpiredWarning;
 
   alive = true;
   authState: Observable<AuthState>;
@@ -359,12 +359,5 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     // moved this line from resetLocale to be able to test the default case
     const language = this.appSettingsConfig.regionLocales[this.region] || 'en-US';
     this.resetLocale(language);
-  }
-
-  ngAfterViewInit() {
-    if (this.isUkLicense || this.isCHLicense) {
-      this.estimateForm.instance.itemOption("laborUnits", "visible", false);
-      this.estimateForm.instance.itemOption("measurementSystem", "visible", false);
-    }
   }
 }

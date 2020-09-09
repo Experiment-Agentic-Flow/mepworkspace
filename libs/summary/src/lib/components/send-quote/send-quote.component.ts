@@ -17,8 +17,8 @@ export class SendQuoteComponent implements OnInit {
   @Input() sendQuoteModel: MantaEmailRequest;
   @Input() numSelected: number;
 
-  @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
-  @ViewChild('additionalAttachmentUpload', {static:false}) additionalAttachmentUpload: ElementRef;
+  @ViewChild('sendQuoteTitle') titleEdit: ElementRef;
+  @ViewChild('additionalAttachmentUpload') additionalAttachmentUpload: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
   isTranslationNeeded: boolean = true;

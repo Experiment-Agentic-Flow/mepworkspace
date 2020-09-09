@@ -15,7 +15,7 @@ describe('ContentProviderFactory', () => {
     const luckinsIghProviderConfig = {};
     const mockProviderConfig = {};
     const topazProviderConfig = {};
-    const estimateFacade = { 
+    const estimateFacade = {
       selectedEstimates$: of(<any>{})
     }
 
@@ -91,10 +91,10 @@ describe('ContentProviderFactory', () => {
     const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.isCHLicenseFlag$ = of(false);
-    
+
     const estimateFacade = TestBed.get(EstimatesFacade) as EstimatesFacade;
     estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});
-    
+
     const topazElecProviderConfig = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
     topazElecProviderConfig.providerName = 'Topaz Electrical';
 

@@ -1,20 +1,32 @@
-import { Injectable } from "@angular/core";
+import { Injectable, OnDestroy } from "@angular/core";
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { ContactsFacade } from "./+state/contacts.facade";
 import { Actions, ofType } from "@ngrx/effects";
 import { ContactsActionTypes } from "./+state/contacts.actions";
-import { switchMapTo, filter, take, switchMap } from "rxjs/operators";
-import { merge, throwError, Observable } from "rxjs";
+import { switchMapTo, filter, take, switchMap, map, takeWhile } from "rxjs/operators";
+import { merge, throwError, Observable, of } from "rxjs";
 
 @Injectable()
-export class ContactsResolverService implements Resolve<boolean> {
+export class ContactsResolverService implements Resolve<boolean>, OnDestroy {
+
+  alive = true;
 
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) { }
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-    this.contactsFacade.loadContacts();
+  ngOnDestroy(): void {
+    this.alive = false;
+  }
 
-    const success$ = this.actions$.pipe(
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
+
+    this.contactsFacade.loadedContactsStatus$
+      .pipe(filter(loaded => !loaded), takeWhile(() => this.alive)).subscribe(() =>  this.contactsFacade.loadContacts());
+
+    const successAlreadyLoaded$ = this.contactsFacade.loadedContactsStatus$.pipe(
+      filter(loaded => loaded)
+    );
+
+    const successLoad$ = this.actions$.pipe(
       ofType(ContactsActionTypes.LoadContactsSuccess),
       switchMapTo(this.contactsFacade.loadedContactsStatus$),
       filter(loaded => loaded === true)
@@ -25,6 +37,6 @@ export class ContactsResolverService implements Resolve<boolean> {
       switchMap((error) => throwError(error))
     );
 
-    return merge(success$, error$).pipe(take(1));
+    return merge(successLoad$, successAlreadyLoaded$, error$).pipe(take(1));
   }
 }

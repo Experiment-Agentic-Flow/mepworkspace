@@ -61,9 +61,9 @@ export class PicklistComponent implements OnInit, OnDestroy {
   @Output() discardDirtyPicklists: EventEmitter<any> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickList> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
-  @ViewChild(DxFormComponent, { static: false }) newSystemForm: DxFormComponent;
-  @ViewChild('publishNUD', { static: false }) publishNUD: DxButtonComponent;
-  @ViewChild('revertNUD', { static: false }) revertNUD: DxButtonComponent;
+  @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
+  @ViewChild('publishNUD') publishNUD: DxButtonComponent;
+  @ViewChild('revertNUD') revertNUD: DxButtonComponent;
 
   systemsDataSource: DataSource;
 
@@ -164,6 +164,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.revertNUD.instance.option('disabled', false);
   }
 
+   //Called from ngOnInit
   monitorNewSystems() {
     this.adminPicklistService.systemsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
       if (systemRecs) {

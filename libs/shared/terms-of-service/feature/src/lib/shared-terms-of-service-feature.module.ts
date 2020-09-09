@@ -5,7 +5,6 @@ import { DxButtonModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TermsOfServiceRoutingModule } from './terms-of-service-routing.module';
 import { SharedTermsOfServiceUiModule } from '@hcworkspace/shared/terms-of-service/ui';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @NgModule({
   imports: [
@@ -13,8 +12,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
     TermsOfServiceRoutingModule,
     DxButtonModule,
     TranslocoModule,
-    SharedTermsOfServiceUiModule,
-    PdfViewerModule
+    SharedTermsOfServiceUiModule
   ],
   declarations: [TermsOfServiceComponent]
 })
