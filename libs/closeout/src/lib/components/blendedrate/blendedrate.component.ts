@@ -28,7 +28,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
 
   disabledOpacity = {'opacity': '0.5'};
   enabledOpacity = {'opacity': '1.0'};
-Direct Labo  currentOpacity = {'opacity': '1.0'};
+  currentOpacity = {'opacity': '1.0'};
   isUkLicense: boolean;
   isChLicense: boolean;
 
