@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
@@ -32,8 +32,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   @Output() saveSystemWithPicklist: EventEmitter<PickList> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() reorderPicklists: EventEmitter<PickList[]> = new EventEmitter();
-  @ViewChild(DxFormComponent, { static: false }) newPicklistForm: DxFormComponent;
-  @ViewChild(DxFormComponent, { static: false }) importPicklistForm: DxFormComponent;
+  @ViewChild(DxFormComponent) newPicklistForm: DxFormComponent;
+  @ViewChild(DxFormComponent) importPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
   addPicklistPopupVisible: boolean;
   importPicklistPopupVisible: boolean;
@@ -124,6 +124,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   }
 
   //make sure we get the parts as they are added to picklists
+  //Called from ngOnInit
   initSystemUpdate() {
     this.adminPicklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
@@ -136,6 +137,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   }
 
   //beh subject that wakes up when picklist is deleted
+  //Called from ngOnInit
   initPicklistDeleted() {
     this.adminPicklistService.picklistToDelete$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
@@ -196,7 +198,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.newPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
-    this.adminPicklistService.picklistNameUnique$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
+    this.adminPicklistService.picklistNameUnique$.pipe(take(1)).subscribe(picklist => {
       result = picklist;
       e.isValid = result;
     });

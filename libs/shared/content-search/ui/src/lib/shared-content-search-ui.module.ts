@@ -6,8 +6,10 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
 import { SearchFilterComponent } from './default-components/search-filter/search-filter.component';
+import { SearchBreadcrumbComponent } from './default-components/search-breadcrumb/search-breadcrumb.component';
 import { ResultsGridComponent } from './default-components/search-results/results-grid.component';
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -15,10 +17,10 @@ import { CategorySelectorComponent } from './custom-components/category-selector
     DxDataGridModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    FormsModule
+    FormsModule,
+    SharedUiModule
   ],
-  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent],
-  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent],
-  entryComponents: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent]
+  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent],
+  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent]
 })
 export class SharedContentSearchUiModule { }

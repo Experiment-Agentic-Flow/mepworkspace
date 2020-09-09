@@ -39,7 +39,7 @@ export const scheduleItemsRoutes: Route[] = [
   providers: [ScheduleItemsFacade, ScheduleItemsService, ScheduleItemsResolverService]
 })
 export class ScheduleItemsModule {
-  static forRoot(config: ScheduleItemsConfig): ModuleWithProviders {
+  static forRoot(config: ScheduleItemsConfig): ModuleWithProviders<ScheduleItemsModule> {
     return {
       ngModule: ScheduleItemsModule,
       providers: [{ provide: ScheduleItemsConfig, useValue: config }]

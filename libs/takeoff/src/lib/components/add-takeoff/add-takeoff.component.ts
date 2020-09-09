@@ -16,11 +16,12 @@ import DataSource from 'devextreme/data/data_source';
 import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { takeWhile, map } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -97,13 +98,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     draws :[]
   };
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
-
-  @ViewChild('addNewTakeoffSystemSelect', { static: false }) addNewTakeoffSystemSelect;
-  @ViewChild('tbNewTakeoffQuantity', { static: false }) tbNewTakeoffQuantity;
-  @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
-  @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
-  @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
-  @ViewChild('addNewTakeoffCatalogueNrSelect', { static: false }) addNewTakeoffCatalogueNrSelect;
+  @ViewChild('addNewTakeoffSystemSelect') addNewTakeoffSystemSelect;
+  @ViewChild('tbNewTakeoffQuantity') tbNewTakeoffQuantity;
+  @ViewChild('addNewTakeoffItemSelect') addNewTakeoffItemSelect;
+  @ViewChild('sizesSelectBoxNewTakeoff') sizesSelectBoxNewTakeoff;
+  @ViewChild('sizesSelectBoxNgNewTakeoff') sizesSelectBoxNgNewTakeoff;
+  @ViewChild('addNewTakeoffCatalogueNrSelect') addNewTakeoffCatalogueNrSelect;
 
   isCHLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -116,13 +116,21 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     private config: NgSelectConfig,
     private translation: TranslocoService,
     private stateService: StateService,
-    public takeoffFacade: TakeoffFacade
+    public takeoffFacade: TakeoffFacade,
+    private drawingsFacade: DrawingsFacade,
   ) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.isUKLicense$ = this.stateService.isUkLicense$;
-    this.showCountLengthColumn$ = this.stateService.showCountLengthColumn$;
+    this.showCountLengthColumn$ = combineLatest([
+      this.drawingsFacade.allDrawings$,
+      this.stateService.isCountLengthEnabled$
+    ]).pipe(
+      map(([allDrawings, isCountLengthEnabled]) => {
+        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
+      })
+    );
   }
 
   ngOnInit() {

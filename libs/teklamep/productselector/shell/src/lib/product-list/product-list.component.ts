@@ -26,7 +26,7 @@ export class ProductListComponent implements OnInit {
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
   ) {}
-  @ViewChild('gridContainer', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
   readonly availableElementsDisplayedNumber = 7;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();

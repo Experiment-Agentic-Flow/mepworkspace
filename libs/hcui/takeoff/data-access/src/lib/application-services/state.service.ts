@@ -8,5 +8,5 @@ export abstract class StateService {
   abstract isEUContent$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
   abstract contentProvider$: Observable<ContentProviderConfig>;
-  abstract showCountLengthColumn$: Observable<boolean>;
+  abstract isCountLengthEnabled$: Observable<boolean>;
 }
