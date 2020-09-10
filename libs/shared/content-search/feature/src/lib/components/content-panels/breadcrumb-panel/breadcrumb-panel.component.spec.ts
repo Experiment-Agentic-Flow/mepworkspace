@@ -69,7 +69,7 @@ describe('BreadcrumbPanelComponent', () => {
   });
 
   describe('Breadcrumb Panel Component Inputs', () => {
-    it('should set the breadcrumb list', () => {
+    it('should set the breadcrumb list to be a list of selected filter category headings', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
 
@@ -77,14 +77,14 @@ describe('BreadcrumbPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.breadcrumbList$ = of(<any>[{ name: '1' }]);
+      contentSearchFacade.selectedFilterCategories$ = of(<any>[{ filterHeading: 'filter-heading' }]);
 
       // Act
       const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
       fixture.detectChanges();
 
       // Assert
-      expect(breadcrumbComponentMock.breadcrumbList).toEqual(<any>[{ name: '1' }]);
+      expect(breadcrumbComponentMock.breadcrumbList).toEqual(<any>[{ name: 'filter-heading' }]);
     });
   });
 
