@@ -33,9 +33,7 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [
-    './src/**/spec08-duplicate-estimate-copy-all-tests.e2e-spec.ts'
-  ],
+  specs: [],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
@@ -85,7 +83,7 @@ exports.config = {
 
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 250000,
+    defaultTimeoutInterval: 300000,
     print: function () {
 
     }
