@@ -2,7 +2,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { custom } from 'devextreme/ui/dialog';
 import {
   PicklistService,
@@ -86,7 +86,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.adminPicklistService.setSystemsIsReordered(true);
     this.picklistService
       .saveSeedSystems(e)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(
         succ => {
           if (succ !== null) {
@@ -107,7 +107,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.allpicklists[allPicklistIndex].parts = e.parts;
     this.picklistService
       .saveSeedPicklists(this.allpicklists)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(
         succ => {
           this.allpicklists = succ;
@@ -124,7 +124,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.adminPicklistService.setPicklistsIsReordered(true);
     this.picklistService
       .saveSeedPicklists(this.allpicklists)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(
         succ => {
           this.allpicklists = succ;
@@ -145,7 +145,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.adminPicklistService.setPicklistsIsPublished(true);
     this.picklistService
       .publishPicklists(e.discriminator.region)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(
         data => {
           this.systems = data.systems;
@@ -163,7 +163,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.adminPicklistService.setPicklistsIsRevertChanges(true);
     this.picklistService
       .discardDirtyPicklists(ContextSetting.Seed, e.discriminator.region)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(
         data => {
           this.systems = data.systems;
@@ -187,7 +187,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.selectedtextMatchScore = e.textMatchScore;
     this.picklistService
       .getFittingDetail(this.selectedfittingEntryID)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(fittingDetail => {
         if (fittingDetail) {
           this.onAddItemToCatalog(fittingDetail);
@@ -293,7 +293,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.adminPicklistService.setPartCurdProgress(true);
     this.picklistService
       .saveSeedPicklists(this.allpicklists)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(
         succ => {
           this.allpicklists = succ;
@@ -345,7 +345,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
         this.allpicklists[picklistDeleteIndex] = e;
         this.picklistService
           .saveSeedPicklists(this.allpicklists)
-          .pipe(takeWhile(() => this.alive))
+          .pipe(take(1))
           .subscribe(
             succ => {
               this.allpicklists = succ;

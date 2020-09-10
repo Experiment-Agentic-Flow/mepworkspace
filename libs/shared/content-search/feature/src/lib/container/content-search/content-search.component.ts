@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
@@ -15,6 +15,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions: ContentSearchOptions;
   providerSupportsFiltering = false;
   showFilterPanel$: Observable<boolean>;
+  showBreadcrumb$: Observable<boolean>;
 
   constructor(
     private contentSearchFacade: ContentSearchFacade,
@@ -24,9 +25,16 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   ) {
     this.contentSearchOptions = this.configurationService.options;
 
-    this.showFilterPanel$ = contentProviderFacade.selectedContentProvider$.pipe(
-      map(provider => this.contentSearchOptions.showFilterPanel && provider.searchProvider.filterCategoriesSupported)
-    );
+    this.showFilterPanel$ = contentProviderFacade.selectedContentProvider$
+      .pipe(
+        map(provider => this.contentSearchOptions.showFilterPanel && provider.searchProvider.filterCategoriesSupported)
+      );
+
+    this.showBreadcrumb$ = contentSearchFacade.breadcrumbList$
+      .pipe(
+        withLatestFrom(this.showFilterPanel$),
+        map(([breadcrumbList, showFilterPanel]) => breadcrumbList && breadcrumbList.length > 0 && showFilterPanel)
+      );
   }
 
   ngOnInit() {

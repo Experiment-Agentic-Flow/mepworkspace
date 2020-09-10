@@ -12,6 +12,7 @@ export class CloseoutDirectLaborPage {
     totalHours = element.all(by.css('[class="closeout-footer-labor"]')).get(0).element(by.css('[class="closeout-footer-value"]'));
     totalLaborCost = element.all(by.css('[class="closeout-footer-labor"]')).get(1).element(by.css('[class="closeout-footer-value"]'));
     projectTotal = element.all(by.css('.total-value')).last();
+    averageCrewRateCostTextBox = browser.element(by.css('[data-test-field="cost"]'));
 
     getRateTableDropDownOption(rateTable: RateTables): ElementFinder {
         return browser.element(by.cssContainingText('span.ng-option-label', '' + rateTable));
@@ -51,5 +52,9 @@ export class CloseoutDirectLaborPage {
 
     async getProjectTotal(): Promise<string> {
         return this.projectTotal.getText();
+    }
+
+    async getAvgCrewRateCostColumnTextboxesvalue(): Promise<string> {
+        return this.averageCrewRateCostTextBox.getText();
     }
 }

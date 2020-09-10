@@ -17,7 +17,7 @@ import { PicklistsFacade } from './+state/picklists.facade';
   ]
 })
 export class HcuiPicklistDataAccessModule {
-  static forRoot(config: PicklistDataAccessConfig): ModuleWithProviders {
+  static forRoot(config: PicklistDataAccessConfig): ModuleWithProviders<HcuiPicklistDataAccessModule> {
     return {
       ngModule: HcuiPicklistDataAccessModule,
       providers: [PicklistsFacade, { provide: PicklistDataAccessConfig, useValue: config }]

@@ -15,12 +15,11 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 })
 export class MepauthenticateModule { 
 
-  static forRoot(config: MepAuthConfig): ModuleWithProviders {
+  static forRoot(config: MepAuthConfig): ModuleWithProviders<MepauthenticateModule> {
     return {
       ngModule: MepauthenticateModule,
       providers: [
         { provide: MepAuthConfigService, useValue: config }
-
       ]
     };
   }

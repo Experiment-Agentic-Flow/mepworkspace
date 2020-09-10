@@ -290,6 +290,9 @@
     & .dx-template-wrapper {
       padding-left: 16px !important;
     }
+    &.decouple-color .dx-template-wrapper {
+      padding-left: 5px !important;
+    }
   }
 
   & .grid-takeoff-picklist-uk {
@@ -302,6 +305,9 @@
     & .dx-template-wrapper {
       padding-left: 16px !important;
     }
+    &.decouple-color .dx-template-wrapper {
+      padding-left: 5px !important;
+    }
   }
 
   & .grid-takeoff-item {
@@ -311,9 +317,6 @@
       padding-left: 8px !important;
     }
   }
-  // & .grid-takeoff-draw {
-  //   width: 140px!important;
-  // }
 
   & .grid-takeoff-item-with-draw {
     width: 140px;
@@ -451,11 +454,11 @@
 
   ::ng-deep .ng-select-container {
     width: 51px;
-    color: $col_blue !important;
+    color: $col_blue;
     .ng-input {
-      color: $col_blue !important;
+      color: $col_blue;
       input {
-        color: $col_blue !important;
+        color: $col_blue;
       }
     }
 
