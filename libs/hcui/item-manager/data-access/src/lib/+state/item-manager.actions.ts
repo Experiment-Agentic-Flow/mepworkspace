@@ -47,6 +47,20 @@ export const editFolderError = createAction (
   (payload: any) => ({payload})
 );
 
+export const deleteFolder = createAction (
+    '[Item Manager] Delete Folder'
+);
+
+export const deleteFolderSuccess = createAction (
+    '[Item Manager] Folder Delete Success',
+    (payload: string) => ({payload})
+);
+
+export const deleteFolderError = createAction (
+    '[Item Manager] Folder Delete Error',
+    (payload: any) => ({payload})
+);
+
 export const loadItemList = createAction(
   '[Item Manager] Item List Load',
   (listId: string, origin: Origin, discriminator: Discriminator) => ({listId, origin, discriminator}),
@@ -141,6 +155,9 @@ const allItemManagerActions = union({
   editFolder,
   editFolderSuccess,
   editFolderError,
+  deleteFolder,
+  deleteFolderSuccess,
+  deleteFolderError,
   loadItemList,
   loadItemListSuccess,
   loadItemListError,
