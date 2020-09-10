@@ -484,8 +484,8 @@ describe('PicklistsEffects', () => {
         fittingEntryId: 'fittingEntryId',
         luckinsManufacturerName: 'luckinsManufacturerName',
         catalogueNumber: 'catalogueNumber',
-        catalog: Catalog.Topaz
-        
+        catalog: Catalog.Topaz,
+        product: "test"        
       };
 
       store.setState({
@@ -536,7 +536,8 @@ describe('PicklistsEffects', () => {
         fittingEntryId: 'fittingEntryId',
         luckinsManufacturerName: 'luckinsManufacturerName',
         catalogueNumber: 'catalogueNumber',
-        catalog: Catalog.Custom
+        catalog: Catalog.Custom,
+        product: "test product"
       };
 
       store.setState({

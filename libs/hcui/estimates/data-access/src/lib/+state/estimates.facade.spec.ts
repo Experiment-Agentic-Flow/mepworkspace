@@ -456,4 +456,18 @@ describe('EstimatesFacade', () => {
 
       expect(emit).toBeTruthy();
     });
+
+    it('should set final pricing check in progress status in estimate status change popup', () => {
+      let emit;
+      facade.finalPricingCheckInProgress$.subscribe(status => (emit = status));
+
+      facade.setFinalPricingCheckInProgress(true);
+
+      expect(emit).toBeTruthy();
+
+      facade.setFinalPricingCheckInProgress(false);
+
+      expect(emit).toBeFalsy();
+
+    });
 });
