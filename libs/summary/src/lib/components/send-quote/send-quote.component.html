@@ -81,17 +81,16 @@ subject, enforcing unuiqueness w/directive-->
       </div>
     </div>
 
-    <div *featureToggle="'TruEst_Contacts'" class="contacts-selector">
-      <div class="field-label">{{ t('contacts') }}</div>
-      <mep-contact-select
-        [contacts$]="contacts$"
-        (contactsChanged)="contactsChanged($event)"
-      ></mep-contact-select>
-    </div>
-
     <div class="send-options">
-      <div class="field-label">{{t('send')}}</div>
+      <div *featureToggle="'TruEst_Contacts'" class="contacts-selector">
+        <div class="field-label">{{ t('contacts') }}</div>
+        <mep-contact-select
+          [contacts$]="contacts$"
+          (contactsChanged)="contactsChanged($event)"
+        ></mep-contact-select>
+      </div>
 
+      <div class="field-label">{{t('send')}}</div>
       <div class="selected-items-count">
         <div class="num-items">{{numSelected == 1 ? "1 " + t('item') : numSelected + " " + t('items')}}</div>
         <div class="num-items-wording">{{t('selectedForQuote')}}</div>
