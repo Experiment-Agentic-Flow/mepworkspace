@@ -1315,14 +1315,14 @@ describe('NewestimateComponent', () => {
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'laborUnits');
 
-      expect(fieldLabourUnits).toBeUndefined();
+      expect(fieldLabourUnits.visible).toBeFalsy();
 
       const fieldMeasurementSystem = fixture.debugElement
         .queryAll(By.directive(DxiItemTestDoubleComponent))
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'measurementSystem');
 
-      expect(fieldMeasurementSystem).toBeUndefined();
+      expect(fieldMeasurementSystem.visible).toBeFalsy();
     });
 
     it('should show Labour Units and Measurement Units option for US license', () => {
@@ -1338,14 +1338,14 @@ describe('NewestimateComponent', () => {
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'laborUnits');
 
-      expect(fieldLabourUnits).toBeDefined();
+      expect(fieldLabourUnits.visible).toBeTruthy();
 
       const fieldMeasurementSystem = fixture.debugElement
         .queryAll(By.directive(DxiItemTestDoubleComponent))
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'measurementSystem');
 
-      expect(fieldMeasurementSystem).toBeDefined();
+      expect(fieldMeasurementSystem.visible).toBeTruthy();
     });
 
     it('should NOT show a MCAA warning if the user has UK license and MCAA Labor token is expired', () => {
@@ -1441,14 +1441,14 @@ describe('NewestimateComponent', () => {
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'laborUnits');
 
-      expect(fieldLabourUnits).toBeUndefined();
+      expect(fieldLabourUnits.visible).toBeFalsy();
 
       const fieldMeasurementSystem = fixture.debugElement
         .queryAll(By.directive(DxiItemTestDoubleComponent))
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'measurementSystem');
 
-      expect(fieldMeasurementSystem).toBeUndefined();
+      expect(fieldMeasurementSystem.visible).toBeFalsy();
     });
 
     it('should set "CH Labour" and "Metric scale" when CH Feature Flag is set on create estimate', () => {
