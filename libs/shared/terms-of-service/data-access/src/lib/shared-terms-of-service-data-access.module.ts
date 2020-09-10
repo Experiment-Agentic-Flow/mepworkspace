@@ -5,8 +5,6 @@ import * as fromTerms from './+state/terms-of-service.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { TermsOfServiceEffects } from './+state/terms-of-service.effects';
 import { TermsConfig } from './config/termsConfig';
-import { TermsOfServiceFacade } from './+state/terms-of-service.facade';
-import { TermsService } from './services/terms.service';
 
 @NgModule({
   imports: [
@@ -15,8 +13,7 @@ import { TermsService } from './services/terms.service';
       initialState: fromTerms.initialState
     }),
     EffectsModule.forFeature([TermsOfServiceEffects])
-  ],
-  providers: [TermsOfServiceFacade, TermsService]
+  ]
 })
 export class SharedTermsOfServiceDataAccessModule {
   static forRoot(config: TermsConfig): ModuleWithProviders {
