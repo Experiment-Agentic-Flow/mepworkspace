@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/terms-of-service/feature';
+import { StateService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { Observable } from 'rxjs';
 import { LicenseFacade, AuthFacade } from '@hcworkspace/persist';
 

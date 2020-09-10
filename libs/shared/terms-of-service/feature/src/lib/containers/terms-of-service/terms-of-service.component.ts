@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-terms-of-service',
@@ -14,7 +13,7 @@ export class TermsOfServiceComponent implements OnInit {
   termsOfServiceAccepted = 'no';
   displayTermsOfService = false;
   pdfUrl$ = this.termsFacade.termsDownloadUrl$;
-  showTermsView$ = this.stateService.featureTerms$;
+  showTermsView$ = this.termsFacade.featureTerms$;
   isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
 
   @ViewChild(DxPopupComponent) popup: DxPopupComponent;
@@ -22,7 +21,6 @@ export class TermsOfServiceComponent implements OnInit {
   constructor(
     private cookieService: CookieService,
     private router: Router,
-    private stateService: StateService,
     private termsFacade: TermsOfServiceFacade
   ) {}
 
@@ -40,6 +38,6 @@ export class TermsOfServiceComponent implements OnInit {
   }
 
   decline() {
-    this.stateService.logout();
+    this.termsFacade.logout();
   }
 }

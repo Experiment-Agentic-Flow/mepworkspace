@@ -1,4 +1,3 @@
-import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/feature';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
@@ -122,7 +121,7 @@ import { takeoffConfig } from './module-configs/takeoff.config';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
-import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/terms-of-service/data-access';
+import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
 import { termsConfig } from './module-configs/termsConfig';
 import { TermsStateService } from './module-services/terms-state.service';
 
