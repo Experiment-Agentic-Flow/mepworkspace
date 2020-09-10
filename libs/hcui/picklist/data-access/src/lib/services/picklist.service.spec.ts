@@ -1,7 +1,7 @@
 import { TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LogsFacade } from '@hcworkspace/logger';
-import { NxModule } from '@nrwl/nx';
+import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -20,20 +20,19 @@ import { CustomSizeData } from '../models/custom-size-data.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
 import { CreateCustomBDItemModel } from '../models/customer-building-data-item.model';
 
-const config: PicklistDataAccessConfig = <any>{};
-
-const logsFacade: LogsFacade = <any>{
-  saveLog() {}
-};
-
-const licenseFacadeStub: LicenseFacade = <any>{
-  isCHLicenseFlag$: of(),
-  isUkLicenseFlag$: of(),
-  featureIndustrySetting$: of(false)
-};
-
 describe('PicklistService', () => {
+  const config: PicklistDataAccessConfig = <any>{};
+  
   beforeEach(() => {
+    const logsFacade: LogsFacade = <any>{
+      saveLog() {}
+    };
+    const licenseFacadeStub: LicenseFacade = <any>{
+      isCHLicenseFlag$: of(),
+      isUkLicenseFlag$: of(),
+      featureIndustrySetting$: of(false)
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [

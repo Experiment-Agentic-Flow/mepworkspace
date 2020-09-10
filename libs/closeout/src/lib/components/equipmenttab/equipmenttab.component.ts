@@ -17,7 +17,7 @@ import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 })
 export class EquipmenttabComponent implements OnInit {
 
-  @ViewChild('equipmentGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('equipmentGrid') dataGrid: DxDataGridComponent;
   @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;

@@ -19,6 +19,7 @@ import { ItemManagerListComponent } from './components/item-list/item-list.compo
 import { ItemFilterComponent } from './components/item-filter/item-filter.component';
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -68,20 +69,21 @@ export const itemManagerRoutes: Routes = [
     TranslocoModule,
     DxPopupModule,
     DxTreeListModule,
-    DxFormModule, 
-    DxButtonModule, 
+    DxFormModule,
+    DxButtonModule,
     DxTextBoxModule,
     DxValidatorModule,
     DxValidationSummaryModule,
     DxValidationGroupModule,
     DxButtonModule,
-    DxListModule, 
-    DxDataGridModule, 
+    DxListModule,
+    DxDataGridModule,
     DxSelectBoxModule,
     TranslocoLocaleModule.init(),
     FormsModule,
     RouterModule,
-    DxTextBoxModule
+    DxTextBoxModule,
+    SharedUiModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [
@@ -96,4 +98,4 @@ export const itemManagerRoutes: Routes = [
     UniqueItemNameDirective
   ]
 })
-export class HcuiItemManagerFeatureModule {}
+export class HcuiItemManagerFeatureModule { }

@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
-import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { EulaGuardService } from '@hcworkspace/authenticate';
@@ -18,20 +17,17 @@ import { estimatesReducer, initialStateEst, EstimatesEffects, ESTIMATE_FEATURE_K
 import { EffectsModule } from '@ngrx/effects';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
+import { AccessGuard } from '@hcworkspace/meplicense';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
-import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { RegionGuardService } from '@hcworkspace/application-settings';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, RegionGuardService],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, AccessGuard, EulaGuardService],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -46,7 +42,6 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UiCommonModule,
-    AngularFontAwesomeModule,
     StoreModule.forFeature(ESTIMATE_FEATURE_KEY, estimatesReducer, {
       initialState: initialStateEst
     }),
