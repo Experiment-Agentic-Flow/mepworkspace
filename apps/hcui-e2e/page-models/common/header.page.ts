@@ -17,6 +17,7 @@ export class HeaderPage {
   SignOutPopupButton = element(by.css('[aria-label="Sign Out"]'));
   UserName = element(by.css('[class="user-name"]'));
   UserSettings = element(by.id('userSettings'));
+  ContantactsLink = element(by.id('contactsMenuLink'));
 
   public async GetEstimateName() {
     await this.EventHandler.GetElementText(this.EstimateName);
@@ -65,5 +66,9 @@ export class HeaderPage {
         return false;
       }
     );
+  }
+
+  public async ClickContactsLink() {
+    await this.EventHandler.Click(this.ContantactsLink);
   }
 } // end HeaderPage
