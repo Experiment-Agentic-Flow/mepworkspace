@@ -33,6 +33,7 @@ export class ItemManagerComponent implements OnInit {
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   selectedFilter: string;
+  header : string;
   _navDataItems: NavigationElement[] = [
     {
       path: '/itemmanager',
@@ -57,7 +58,7 @@ export class ItemManagerComponent implements OnInit {
     // The reason looks to be transloco delaying the initilization process until the translations are loaded. It then kicks of the change detection cycle itself.
     // This differs from the default angular initalization process where all child components are constructed before the change detection cycle is kicked off.
     //
-    // The delay added below works around this by allowing the cycle to have completed before propgating additional updates. 
+    // The delay added below works around this by allowing the cycle to have completed before propgating additional updates.
     // To avoid having to do this we would need to move the setting of the active area out of the child constructor and base it on the route instead so it feeds in from the top level.
     this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
       filter(activeArea => !!activeArea),
@@ -79,7 +80,7 @@ export class ItemManagerComponent implements OnInit {
     this.header$ = itemManagerFacade.header$;
   }
 
-  ngOnInit() {  
+  ngOnInit() {
 
     this.itemManagerFacade.selectedItemFilters$
       .pipe(takeWhile(() => this.alive))
@@ -99,7 +100,9 @@ export class ItemManagerComponent implements OnInit {
       .subscribe(selectedItemFilter => {
         this.selectedFilter = selectedItemFilter;
       });
-    
+
+    this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
+
     this.browserLang = getBrowserCultureLang();
   }
 
