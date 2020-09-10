@@ -148,16 +148,16 @@ export class TakeoffFacade {
     this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense, isHideSystems));
   }
 
-  updateNewRunQuantity(quantity: number, isUkLicense: boolean) {
-    this.store.dispatch(new UpdateNewRunQuantity(quantity, isUkLicense));
+  updateNewRunQuantity(quantity: number, isUkLicense: boolean, isHideSystems: boolean) {
+    this.store.dispatch(new UpdateNewRunQuantity(quantity, isUkLicense, isHideSystems));
   }
 
   endRun() {
-    this.store.dispatch(new EndNewRun(false, null));
+    this.store.dispatch(new EndNewRun(false, null, false));
   }
 
-  endNewRun(autoRun: boolean, includes?: RunIncludes) {
-    this.store.dispatch(new EndNewRun(autoRun, includes));
+  endNewRun(autoRun: boolean, includes?: RunIncludes, isHideSystems?: boolean) {
+    this.store.dispatch(new EndNewRun(autoRun, includes, isHideSystems));
   }
 
   cancelNewRun() {

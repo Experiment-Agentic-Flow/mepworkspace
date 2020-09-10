@@ -463,7 +463,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
         const count = this.countRun(event.data.currentRun);
-        this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent);
+        this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent, this.isHideSystems);
         const rawShapes = this.extractRawShape(this.activeRun);
         this.takeoffFacade.updateRun(null, rawShapes, this.isEUContent, this.isHideSystems);
         break;

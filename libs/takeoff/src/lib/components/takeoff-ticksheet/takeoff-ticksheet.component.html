@@ -205,7 +205,7 @@
 
                 <dxi-column dataField="catalogueNumber" [visible]="false" [caption]="t('catalogueNumber')"
                   cellTemplate="catalogueNrTemplate" editCellTemplate="catalogueNrEditTemplate"
-                  [allowEditing]="false" [width]="enableOST ? '90' : null">
+                  [allowEditing]="false" [width]="enableOST ? '130' : null">
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'catalogueNrTemplate'">
                     <!-- READ ONLY -->
                     <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
@@ -218,7 +218,7 @@
                   [setCellValue]="setItemValue"
                   cellTemplate="fooTemplate"
                   [allowEditing]="false"
-                  [width]="enableOST ? (isUKLicense ? '110' : '150') : null"
+                  [width]="enableOST ? '150' : null"
                 >
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
                     <!-- READ ONLY -->
@@ -232,7 +232,7 @@
                             editCellTemplate="barEditTemplate"
                             [cssClass]="'editable-cell'"
                             [minWidth]="!enableOST ? '100' : ''"
-                            [width]="enableOST ? (isUKLicense && (showCountLengthColumn$ | async)) ? '45' : '90' : null"
+                            [width]="enableOST ? (isUKLicense && (showCountLengthColumn$ | async)) ? '50' : '90' : null"
                 >
                   <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                   <div *dxTemplate="let pkp of 'barTemplate'" style="margin-right: 8px; overflow: hidden;">
@@ -264,7 +264,7 @@
 
                 <dxi-column dataField="quantity" [caption]="enableOST ? ('takeoff.grid.qty' | transloco) : t('grid.quantity')"
                   cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'"
-                  [width]="enableOST ? '73' : null">
+                  [width]="enableOST ? '73' : (isUKLicense ? '76' : null)">
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
                     <label
