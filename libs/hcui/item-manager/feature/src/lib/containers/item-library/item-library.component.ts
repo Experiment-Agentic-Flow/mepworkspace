@@ -332,7 +332,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.itemLists),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.itemListDuplicateNameMessage")
       };
     }
     else
@@ -374,7 +376,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         submitButtonIsEnabled: this.submitButtonIsEnabled,
         primaryCallback: this.modalCallback.bind(this),
         secondaryCallback: this.modalHide.bind(this),
-        sender: this
+        sender: this,
+        list$: of(this.itemLists),
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.itemListDuplicateNameMessage")
       };
     }
     else

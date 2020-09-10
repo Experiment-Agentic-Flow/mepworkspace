@@ -13,4 +13,5 @@ export interface SearchFilterCategory {
   /** Internal property for loadeded sub categories */
   children?: SearchFilterCategory[];
   
+  expanded?: boolean;
 }

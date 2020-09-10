@@ -8,6 +8,7 @@ import { EventPublisherService } from './event-publisher.service';
 import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
+import { take } from 'rxjs/operators';
 
 /**
  * Service that provides all interactions with Content Search
@@ -18,7 +19,7 @@ export class ContentSearchService {
 
   /**
    * Options to customize the look and functionality of content search.
-   * 
+   *
    * All options will be defaulted when the component is destroyed.
    **/
   get options() {
@@ -26,8 +27,8 @@ export class ContentSearchService {
   }
 
   /**
-   * Events that are published by content search. 
-   * 
+   * Events that are published by content search.
+   *
    * All streams will be completed when the component is destroyed resulting in any subscribers being automatically unsubscribed.
    **/
   get events() {
@@ -39,15 +40,15 @@ export class ContentSearchService {
       get createNewItem$(): Observable<any> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.createNewItem);
       }
-    }
+    };
   }
 
   constructor(
     private eventPublisherService: EventPublisherService,
     private contentProviderFacade: ContentProviderFacade,
     private componentRegistrationService: ComponentRegistrationService,
-    private configurationService: ContentSearchConfigurationService) {
-  }
+    private configurationService: ContentSearchConfigurationService
+  ) {}
 
   /**
    * Register search providers that should be available to content search to perform searches against.
@@ -55,37 +56,49 @@ export class ContentSearchService {
   addContentProvider(providerConfig: ContentProviderConfig): void {
     this.configurationService.validateProviderConfig(providerConfig);
 
-    const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.searchProvider);
+    this.contentProviderFacade.contentProviders$.pipe(
+      take(1)
+    ).subscribe(providers => {
+      const provider = providers.find(provider => provider.name === providerConfig.providerName);
+      if (provider) {
+        this.contentProviderFacade.selectContentProvider(provider.id);
+      } else {
+        const providerId = this.contentProviderFacade.addContentProvider(
+          providerConfig.providerName,
+          providerConfig.searchProvider
+        );
 
-    this.componentRegistrationService.registerComponent(
-      providerId,
-      ContentPanelComponentKey.searchBar,
-      providerConfig.components.searchComponent.componentOverride || SearchBarComponent
-    );
+        this.componentRegistrationService.registerComponent(
+          providerId,
+          ContentPanelComponentKey.searchBar,
+          providerConfig.components.searchComponent.componentOverride || SearchBarComponent
+        );
 
-    this.componentRegistrationService.registerComponent(
-      providerId,
-      ContentPanelComponentKey.searchFilter,
-      providerConfig.components.filterComponent.componentOverride || SearchFilterComponent
-    );
+        this.componentRegistrationService.registerComponent(
+          providerId,
+          ContentPanelComponentKey.searchFilter,
+          providerConfig.components.filterComponent.componentOverride || SearchFilterComponent
+        );
 
-    this.componentRegistrationService.registerComponent(
-      providerId,
-      ContentPanelComponentKey.searchBreadcrumb,
-      providerConfig.components.breadcrumbComponent.componentOverride || SearchBreadcrumbComponent
-    );
+        this.componentRegistrationService.registerComponent(
+          providerId,
+          ContentPanelComponentKey.searchBreadcrumb,
+          providerConfig.components.breadcrumbComponent.componentOverride || SearchBreadcrumbComponent
+        );
 
-    this.componentRegistrationService.registerComponent(
-      providerId,
-      ContentPanelComponentKey.searchResults,
-      providerConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
-      providerConfig.components.resultsComponent.componentConfig
-    );
+        this.componentRegistrationService.registerComponent(
+          providerId,
+          ContentPanelComponentKey.searchResults,
+          providerConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
+          providerConfig.components.resultsComponent.componentConfig
+        );
 
-    // First content added is selected by default.
-    if (!this.defaultSelected) {
-      this.contentProviderFacade.selectContentProvider(providerId);
-      this.defaultSelected = true;
-    }
+        // First content added is selected by default.
+        if (!this.defaultSelected) {
+          this.contentProviderFacade.selectContentProvider(providerId);
+          this.defaultSelected = true;
+        }
+      }
+    });
   }
 }

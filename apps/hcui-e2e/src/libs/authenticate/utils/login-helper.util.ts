@@ -32,8 +32,8 @@ async function loginHoneyComb() {
 
 export async function login() {
     await loginHoneyComb();
-    await acceptEula();
     await selectCustomer();
+    await acceptEula();
     await browserWaitUntilUrlIs(EstimatesPage.pageUrl, 60000);
 }
 
