@@ -5,11 +5,12 @@ import { TermsOfServiceFacade } from '../..';
 import * as TermsActions from './terms-of-service.actions';
 import { termsQuery } from './terms-of-service.selectors';
 import { of, EMPTY } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 
 describe('TermsOfServiceFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [TermsOfServiceFacade, provideMockStore()]
+      providers: [TermsOfServiceFacade, StateService, provideMockStore()]
     });
   });
 
