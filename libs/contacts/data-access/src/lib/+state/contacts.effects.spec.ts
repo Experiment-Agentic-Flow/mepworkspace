@@ -59,7 +59,7 @@ describe('Contacts effects', () => {
       expect(effects.loadContacts$).toBeObservable(expected);
     });
 
-    it('should dispatch a load contacts failure action when the service returns an error', () => {
+    it('should dispatch a load contacts failure action when the service returns an error and notify the user', () => {
       const error = 'Network communication error';
       const action = ContactsActions.loadContacts();
       const outcome = ContactsActions.loadContactsFailure();
@@ -68,8 +68,16 @@ describe('Contacts effects', () => {
       const response = cold('-#|', {}, error);
       contactsService.getContacts.and.returnValue(response);
 
+      const toastServiceStub = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       const expected = cold('--b', { b: outcome });
       expect(effects.loadContacts$).toBeObservable(expected);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 

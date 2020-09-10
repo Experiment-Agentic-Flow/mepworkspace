@@ -766,7 +766,8 @@
     "typeToFilter":"Filterbegriff eingeben",
     "noContactsFound":"Keine Kontakte gefunden",
     "failedDeleteContact": "[Failed to delete the contact]",
-    "failedSaveContact": "[Failed to save the contact]"
+    "failedSaveContact": "[Failed to save the contact]",
+    "failedLoadContacts": "[Failed to load contacts]"
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",
