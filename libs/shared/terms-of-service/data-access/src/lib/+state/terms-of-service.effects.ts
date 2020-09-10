@@ -16,7 +16,7 @@ export class TermsOfServiceEffects {
 
   loadTermsOfService$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.getTermsOfServiceUrl.type),
+      ofType(TermsActions.getTermsOfServiceUrl),
       switchMap(action =>
         this.termsService.getTermsOfService(action.sku).pipe(
           map(result => {

@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import * as TermsActions from './terms-of-service.actions';
 import { termsQuery } from './terms-of-service.selectors';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class TermsOfServiceFacade {
   termsDownloadUrl$ = this.store.select(termsQuery.getTermsDownloadUrl);
   isTermsLoaded$ = this.store.select(termsQuery.isTermsLoaded);

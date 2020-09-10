@@ -30,9 +30,6 @@ export class TermsOfServiceComponent implements OnInit {
     this.displayTermsOfService = false;
     this.termsOfServiceAccepted = this.cookieService.get('MEPEula');
     this.displayTermsOfService = this.termsOfServiceAccepted === 'yes' ? false : true;
-
-    const sku = 'test-sku';
-    this.termsFacade.getTermsOfService(sku);
   }
 
   accept() {

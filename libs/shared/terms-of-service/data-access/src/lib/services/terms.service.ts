@@ -5,7 +5,7 @@ import { Terms } from '../models/terms.model';
 import { Observable } from 'rxjs';
 import { TermsConfig } from '../config/termsConfig';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class TermsService {
   constructor(@Inject(TermsConfig) private config: TermsConfig, private httpClient: HttpClient) {}
 

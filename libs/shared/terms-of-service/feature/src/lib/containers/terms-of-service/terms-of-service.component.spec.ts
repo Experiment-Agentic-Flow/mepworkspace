@@ -2,10 +2,8 @@ import { EMPTY } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TermsOfServiceComponent } from './terms-of-service.component';
-import { Store } from '@ngrx/store';
-import { AuthState } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CookieService } from 'ngx-cookie-service';
 import { DxPopupModule } from 'devextreme-angular';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -23,13 +21,6 @@ class TermsViewComponent {
 describe('TermsOfServiceComponent', () => {
   let component: TermsOfServiceComponent;
   let fixture: ComponentFixture<TermsOfServiceComponent>;
-  let storeStub: Store<{ auth: AuthState }>;
-  const authState: AuthState = <any>{
-    token: null,
-    accessToken: null,
-    authenticated: true,
-    selectedCustomer: null
-  };
 
   const cookieStub = {
     get() {
@@ -54,19 +45,11 @@ describe('TermsOfServiceComponent', () => {
   };
 
   beforeEach(async(() => {
-    storeStub = <any>{
-      select() {
-        return of(authState);
-      },
-      dispatch() {}
-    };
     TestBed.configureTestingModule({
       imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       declarations: [TermsOfServiceComponent, TermsViewComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CookieService, useFactory: () => cookieStub },
-        { provide: Store, useFactory: () => storeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useValue: routerStub },
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub }
@@ -91,7 +74,7 @@ describe('TermsOfServiceComponent', () => {
   });
 
   it('should log out on decline', () => {
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     const spy = spyOn(stateService, 'logout');
 
     component.decline();
@@ -99,7 +82,7 @@ describe('TermsOfServiceComponent', () => {
   });
 
   it('should display eula text when isTosViewAvailable$ (TruEst_Terms flag) is false', () => {
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     stateService.featureTerms$ = of(false);
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
@@ -111,7 +94,7 @@ describe('TermsOfServiceComponent', () => {
   });
 
   it('should display ToS Pdf when isTosViewAvailable$ (TruEst_Terms flag) is true', () => {
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     stateService.featureTerms$ = of(true);
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);

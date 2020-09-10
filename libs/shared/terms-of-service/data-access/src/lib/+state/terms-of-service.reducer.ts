@@ -24,7 +24,6 @@ export const termsReducer = createReducer(
   }))
 );
 
-//NgRx 8 syntax for creating reducers: https://ngrx.io/guide/store/reducers#creating-the-reducer-function
 export function reducer(state: TermsState | undefined, action: Action) {
   return termsReducer(state, action);
 }
