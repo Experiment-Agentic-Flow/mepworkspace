@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -53,11 +53,14 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
   bindComponentOutputs(component: IBreadcrumbPanelComponent) {
     component.itemSelected
       .pipe(
-        takeWhile(() => this.isAlive)
+        takeWhile(() => this.isAlive),
+        withLatestFrom(this.contentSearchFacade.selectedFilterCategories$)
       )
-      .subscribe(index => {
-        // Selected filter change will be instigated here...
-        console.log('Breadcrumb index selected :', index);
+      .subscribe(([index, selectedFilterCategories]) => {
+        const selectedFilterCategoryIds = selectedFilterCategories.map(c => c.id);
+        const prunedIds = selectedFilterCategoryIds.slice(0, index + 1);
+
+        this.contentSearchFacade.updateSelectedFilters(prunedIds);
       });
   }
 }
