@@ -85,7 +85,7 @@ exports.config = {
 
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 2500000,
+    defaultTimeoutInterval: 250000,
     print: function () {
 
     }
