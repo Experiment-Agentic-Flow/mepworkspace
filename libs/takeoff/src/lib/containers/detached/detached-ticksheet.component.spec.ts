@@ -5,7 +5,7 @@ import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DomSanitizer, By } from '@angular/platform-browser';
-import { of, BehaviorSubject } from 'rxjs';
+import { of, BehaviorSubject, EMPTY } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input, Directive } from '@angular/core';
 import { Routes, Router } from '@angular/router';
@@ -147,7 +147,8 @@ describe('DetachedTicksheetComponent', () => {
 
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
-    isEUContent$: of(false)
+    isEUContent$: of(false),
+    isHideSystems$: EMPTY
   };
 
   beforeEach(async(() => {
@@ -343,6 +344,8 @@ describe('DetachedTicksheetComponent', () => {
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffStateService: StateService = TestBed.get(StateService);
+      takeoffStateService.isHideSystems$ = of(true);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.startRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'startRun');
 
@@ -359,6 +362,8 @@ describe('DetachedTicksheetComponent', () => {
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffStateService: StateService = TestBed.get(StateService);
+        takeoffStateService.isHideSystems$ = of(true);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.updateRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'updateRun');
 

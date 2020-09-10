@@ -22,7 +22,8 @@ import {
   AddNewLuckinsTakeoffItem,
   NewLuckinsTakeoffItemAdded,
   UniqueLuckinsTakeoffItemsLoaded,
-  TakeoffLoadError
+  TakeoffLoadError,
+  StartNewRun
 } from './takeoff.actions';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { TakeoffService } from '../services/takeoff.service';
@@ -74,7 +75,10 @@ describe('TakeoffEffects', () => {
     getAllTakeoffRecordsByDrawingId() {
       return of(takeoffViewMock);
     },
-    getUniqueTakeoffForUkEstimate() {}
+    getUniqueTakeoffForUkEstimate() {},
+    createNewRun() {
+      return;
+    }
   };
 
   const initialState = {
@@ -142,12 +146,12 @@ describe('TakeoffEffects', () => {
   describe('runStarted$', () => {
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
+      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM(), true) });
       expect(effects.runStarted$).toBeObservable(hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand) }));
     });
 
     it('should emit TakeoffLoadError when an error occurs', () => {
-      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
+      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM(), true) });
       mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
       effects = TestBed.get(TakeoffEffects);
 
@@ -159,10 +163,28 @@ describe('TakeoffEffects', () => {
     });
   });
 
+  describe('startRun$', () => {
+    it('should work', () => {
+      const newRun: TakeoffViewModel = {
+        groupId: "drawing-id",
+        itemId: "item-id",
+        auditType: 'composite',
+        primaryPayload: null,
+      secondaryPayload: <any> {}
+      };
+
+      const takeoffService = TestBed.get(TakeoffService);
+      spyOn(takeoffService, 'createNewRun').and.returnValue(newRun);
+
+      actions$ = hot('-a-|', { a: new StartNewRun("drawing-id", "estimate-id", true, {}) });
+      expect(effects.startRun$).toBeObservable(hot('-a-|', { a: new NewRunStarted(newRun, true) }));
+    });
+  });
+
   xdescribe('runUpdated$', () => {
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions$ = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false) });
+      actions$ = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false, true) });
       expect(effects.runStarted$).toBeObservable(hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand) }));
     });
   });

@@ -142,7 +142,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.NewRunStarted: {
-      const valid = validateRun(action.payload.secondaryPayload, true, action.isHideSystems);
+      const valid = validateRun(action.payload.secondaryPayload, false, action.isHideSystems);
       state = {
         ...state,
         newRun: action.payload,
@@ -212,7 +212,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         updatedRun.secondaryPayload.quantity = action.quantity;
         updatedRun.secondaryPayload.userQuantityEdit = false;
       }
-      const valid = validateRun(updatedRun.secondaryPayload, action.isUkLicense);
+      const valid = validateRun(updatedRun.secondaryPayload, action.isUkLicense, action.isHideSystems);
       state = {
         ...state,
         newRun: updatedRun,

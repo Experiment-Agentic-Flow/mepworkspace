@@ -18,7 +18,7 @@ import {
 } from 'devextreme-angular';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import {
   DrawingScaleComponent,
   DrawingsFacade,
@@ -338,7 +338,8 @@ describe('TakeoffComponent', () => {
 
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
-    isEUContent$: of(false)
+    isEUContent$: of(false),
+    isHideSystems$: EMPTY
   };
 
   beforeEach(async(() => {
@@ -903,6 +904,8 @@ describe('TakeoffComponent', () => {
       const fixture = TestBed.createComponent(TakeoffComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffStateService: StateService = TestBed.get(StateService);
+      takeoffStateService.isHideSystems$ = of(true);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.startRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'startRun');
 
@@ -919,6 +922,8 @@ describe('TakeoffComponent', () => {
       const fixture = TestBed.createComponent(TakeoffComponent);
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffStateService: StateService = TestBed.get(StateService);
+      takeoffStateService.isHideSystems$ = of(true);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.updateRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'updateRun');
 

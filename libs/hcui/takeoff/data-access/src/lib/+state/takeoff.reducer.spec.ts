@@ -182,21 +182,21 @@ describe('Takeoff Reducer', () => {
 
     it('should create a new takeoff run audit trail object when a run is started', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
       expect(result.newRun).toBeTruthy(true);
     });
 
     it('should update the new takeoff run audit trail object when a run is updated', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
       expect(result.newRun).toBeTruthy(true);
     });
 
     it('should clear the new takeoff audit trail object when a run is cancelled', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
       expect(result.newRun).toBeTruthy(true);
 
@@ -208,7 +208,7 @@ describe('Takeoff Reducer', () => {
     it('should clear the new takeoff audit trail object when a run is ended', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
       const takeoffViewMock = createTakeoffViewMock();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
       expect(result.newRun).toBeTruthy(true);
 
@@ -219,19 +219,19 @@ describe('Takeoff Reducer', () => {
 
     it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated and is US license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, false);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       expect(newState.newRun).toBeTruthy(true);
       expect(newState.newRun.secondaryPayload.quantity).toBe(0);
 
-      const updateAction = new UpdateNewRunQuantity(50, false);
+      const updateAction = new UpdateNewRunQuantity(50, false, false);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
       expect(newResult.newRun.secondaryPayload.quantity).toBe(50);
     });
 
     it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated and is UK license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       newState.newRun.secondaryPayload.unitPrice = 12;
 
@@ -239,7 +239,7 @@ describe('Takeoff Reducer', () => {
       expect(newState.newRun.secondaryPayload.quantity).toBe(0);
 
       const toUpdateQuantity = 100;
-      const updateAction = new UpdateNewRunQuantity(toUpdateQuantity, true);
+      const updateAction = new UpdateNewRunQuantity(toUpdateQuantity, true, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.newRun.secondaryPayload.quantity).toBe(toUpdateQuantity);
@@ -248,7 +248,7 @@ describe('Takeoff Reducer', () => {
 
     it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated and is UK license - custom items', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       newState.newRun.secondaryPayload.customItem = true;
 
@@ -256,7 +256,7 @@ describe('Takeoff Reducer', () => {
       expect(newState.newRun.secondaryPayload.quantity).toBe(0);
 
       const toUpdateQuantity = 100;
-      const updateAction = new UpdateNewRunQuantity(toUpdateQuantity, true);
+      const updateAction = new UpdateNewRunQuantity(toUpdateQuantity, true, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.newRun.secondaryPayload.quantity).toBe(toUpdateQuantity);
@@ -322,7 +322,7 @@ describe('Takeoff Reducer', () => {
 
     it('should return runValid true when NewRunUpdated and is US license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, false);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       newState.newRun.secondaryPayload = {
         takeoffId: 'takeoff Id',
@@ -333,7 +333,7 @@ describe('Takeoff Reducer', () => {
         fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, false);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, false, false);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -341,7 +341,7 @@ describe('Takeoff Reducer', () => {
 
     it('should return runValid true when NewRunUpdated and is UK license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       newState.newRun.secondaryPayload = {
         unitPrice: 77,
@@ -353,7 +353,7 @@ describe('Takeoff Reducer', () => {
         fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -361,7 +361,7 @@ describe('Takeoff Reducer', () => {
 
     it('should return runValid true when NewRunUpdated and is customItem and UK license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       newState.newRun.secondaryPayload = {
         customItem: true,
@@ -373,7 +373,7 @@ describe('Takeoff Reducer', () => {
         fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -381,7 +381,7 @@ describe('Takeoff Reducer', () => {
 
     it('should return runValid false for unitPrice set to null when NewRunUpdated and is UK license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       newState.newRun.secondaryPayload = {
         unitPrice: null,
@@ -393,7 +393,7 @@ describe('Takeoff Reducer', () => {
         fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(false);
@@ -401,7 +401,7 @@ describe('Takeoff Reducer', () => {
 
     it('should return runValid true for unitPrice set to 0 when NewRunUpdated and is UK license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const action = new NewRunStarted(newTakeoff);
+      const action = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
       newState.newRun.secondaryPayload = {
         unitPrice: 0,
@@ -413,7 +413,7 @@ describe('Takeoff Reducer', () => {
         fittingEntryId: '123'
       };
 
-      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true);
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics, true, true);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
 
       expect(newResult.runValid).toBe(true);
@@ -435,7 +435,7 @@ describe('Takeoff Reducer', () => {
     });
 
     it('should set  takeoffSaving  on true  when  the item is saved', () => {
-      const endNewRunAction = new EndNewRun(true, null);
+      const endNewRunAction = new EndNewRun(true, null, true);
       const newResult: TakeoffState = takeoffReducer(initialTakeoffState, endNewRunAction);
       expect(newResult.takeoffSaving).toBeTruthy(true);
     });
@@ -449,7 +449,7 @@ describe('Takeoff Reducer', () => {
 
     it('should add customSize object when custom size is added', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const newRunStartedAction = new NewRunStarted(newTakeoff);
+      const newRunStartedAction = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
       newState.newRun.secondaryPayload.unitPrice = 12;
 
@@ -465,7 +465,7 @@ describe('Takeoff Reducer', () => {
 
     it('should update newRun secondaryPayload sizeId an reset custom size when a custom size  is added', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
-      const newRunStartedAction = new NewRunStarted(newTakeoff);
+      const newRunStartedAction = new NewRunStarted(newTakeoff, true);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
       newState.newRun.secondaryPayload.unitPrice = 12;
 

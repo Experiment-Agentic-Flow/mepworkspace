@@ -136,7 +136,7 @@ export class ChangeTakeoffScale implements Action {
 
 export class StartNewRun implements Action {
   readonly type = TakeoffActionTypes.StartNewRun;
-  constructor(public drawingId: string, public estimateId, public options: any, public isHideSystems: boolean) {}
+  constructor(public drawingId: string, public estimateId, public isHideSystems: boolean, public options: any) {}
 }
 
 export class NewRunStarted implements Action {
@@ -156,7 +156,7 @@ export class NewRunUpdated implements Action {
 
 export class EndNewRun implements Action {
   readonly type = TakeoffActionTypes.EndNewRun;
-  constructor(public autoRun: boolean, public includes: any) {}
+  constructor(public autoRun: boolean, public includes: any, public isHideSystems: boolean) {}
 }
 
 export class NewRunEnded implements Action {
@@ -176,7 +176,7 @@ export class NewRunCancelled implements Action {
 
 export class UpdateNewRunQuantity implements Action {
   readonly type = TakeoffActionTypes.UpdateNewRunQuantity;
-  constructor(public quantity: number, public isUkLicense: boolean) {}
+  constructor(public quantity: number, public isUkLicense: boolean, public isHideSystems: boolean) {}
 }
 
 export class CollapseTicksheetPanel implements Action {
