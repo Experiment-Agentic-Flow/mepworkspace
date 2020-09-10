@@ -1,4 +1,3 @@
-import { Directive, Input } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -20,7 +19,7 @@ describe('SearchFilterComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   it('should create', () => {
     fixture = TestBed.createComponent(SearchFilterComponent);
@@ -33,7 +32,7 @@ describe('SearchFilterComponent', () => {
     fixture = TestBed.createComponent(SearchFilterComponent);
     component = fixture.componentInstance;
     component.filters = <any>[
-      { filterHeading: 'category-heading-a' }, 
+      { filterHeading: 'category-heading-a' },
       { filterHeading: 'category-heading-b' }
     ];
     fixture.detectChanges();
@@ -47,11 +46,11 @@ describe('SearchFilterComponent', () => {
     fixture = TestBed.createComponent(SearchFilterComponent);
     component = fixture.componentInstance;
     component.filters = <any>[
-      { filterHeading: 'category-heading-a' }, 
+      { filterHeading: 'category-heading-a' },
       { filterHeading: 'category-heading-b' }
     ];
     fixture.detectChanges();
-    
+
     const categoryDividers = fixture.debugElement.queryAll(By.css('.category-divider'));
 
     expect(categoryDividers.length).toEqual(2);
@@ -61,10 +60,10 @@ describe('SearchFilterComponent', () => {
     fixture = TestBed.createComponent(SearchFilterComponent);
     component = fixture.componentInstance;
     component.filters = <any>[
-      { filterHeading: 'category-heading-a' }, 
+      { filterHeading: 'category-heading-a' },
     ];
     fixture.detectChanges();
-    
+
     const categoryDividers = fixture.debugElement.queryAll(By.css('.category-divider'));
 
     expect(categoryDividers.length).toEqual(0);
@@ -75,65 +74,65 @@ describe('SearchFilterComponent', () => {
       fixture = TestBed.createComponent(SearchFilterComponent);
       component = fixture.componentInstance;
       component.filters = <any>[
-      { 
-        id: 'filter-id-a', 
-        filterHeading: 'category-heading-a', 
-      },
-      {
-        id: 'filter-id-b', 
-        filterHeading: 'category-heading-b',
-      }];
+        {
+          id: 'filter-id-a',
+          filterHeading: 'category-heading-a',
+        },
+        {
+          id: 'filter-id-b',
+          filterHeading: 'category-heading-b',
+        }];
       fixture.detectChanges();
-  
+
       const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
-  
+
       expect(filterCategories.length).toEqual(2);
     });
-  
+
     it('should show the last selected category that has children as the top most category', () => {
       fixture = TestBed.createComponent(SearchFilterComponent);
       component = fixture.componentInstance;
       component.selectedFilterIds = ['parent-filter', 'child-filter-id'];
       component.filters = <any>[
-      { 
-        id: 'parent-filter-id-a', 
-        filterHeading: 'parent-category-heading-a', 
-        children: [
-          { id: 'child-filter-id', filterHeading: 'child-heading', hasChildren: true, children: []}
-        ]
-      },
-      {
-        id: 'parent-filter-id-b', 
-        filterHeading: 'parent-category-heading-b',
-      }];
+        {
+          id: 'parent-filter-id-a',
+          filterHeading: 'parent-category-heading-a',
+          children: [
+            { id: 'child-filter-id', filterHeading: 'child-heading', hasChildren: true, children: [] }
+          ]
+        },
+        {
+          id: 'parent-filter-id-b',
+          filterHeading: 'parent-category-heading-b',
+        }];
       fixture.detectChanges();
-  
+
       const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
-  
+
       expect(filterCategories.length).toEqual(1);
       expect(filterCategories[0].category.id).toEqual('child-filter-id');
     });
-  
+
     it('should NOT show the last selected category as the top most category when the category has no further children', () => {
       fixture = TestBed.createComponent(SearchFilterComponent);
       component = fixture.componentInstance;
       component.selectedFilterIds = ['parent-filter', 'child-filter-id'];
       component.filters = <any>[
-      { 
-        id: 'parent-filter-id-a', 
-        filterHeading: 'parent-category-heading-a', 
-        children: [
-          { id: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }
-        ]
-      },
-      {
-        id: 'parent-filter-id-b', 
-        filterHeading: 'parent-category-heading-b',
-      }];
+        {
+          id: 'parent-filter-id-a',
+          filterHeading: 'parent-category-heading-a',
+          children: [
+            { id: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }
+          ]
+        },
+        {
+          id: 'parent-filter-id-b',
+          filterHeading: 'parent-category-heading-b',
+        }];
       fixture.detectChanges();
-  
+
       const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
-  
+
       expect(filterCategories.length).toEqual(1);
       expect(filterCategories[0].category.id).toEqual('parent-filter-id-a');
     });
@@ -151,6 +150,53 @@ describe('SearchFilterComponent', () => {
       filterCategory.subCategorySelected.emit(<any>mockFilter);
 
       expect(component.selectedFilterIds).toContain('filter-id');
+    });
+
+    it('should replace the last selected filter id in the collection with selected id if both are in the same filter category list', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      component.filters = <any>[
+        {
+          id: 'filter-1', filterHeading: 'category-heading-1', hasChildren: true, children: [
+            { id: 'child-1', filterHeading: 'child-heading-1' },
+            { id: 'child-2', filterHeading: 'child-heading-2' }
+          ]
+        }
+      ];
+      component.selectedFilterIds = ['child-1'];
+      fixture.detectChanges();
+
+      const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
+      const mockFilter = { id: 'child-2', filterHeading: 'child-heading-2' };
+      filterCategory.subCategorySelected.emit(<any>mockFilter);
+
+      expect(component.selectedFilterIds).toEqual(['child-2']);
+    });
+
+    it('should not replace the last selected filter id in the collection with selected id if both are not in the same filter category list', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      component.filters = <any>[
+        {
+          id: 'filter-1', filterHeading: 'category-heading-1', hasChildren: false, children: [
+            { id: 'child-1', filterHeading: 'child-heading-1' }
+          ]
+        },
+        {
+          id: 'filter-2', filterHeading: 'category-heading-2', hasChildren: true, children: [
+            { id: 'child-2', filterHeading: 'child-heading-2' },
+            { id: 'child-3', filterHeading: 'child-heading-3' }
+          ]
+        }
+      ];
+      component.selectedFilterIds = ['child-1'];
+      fixture.detectChanges();
+
+      const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
+      const mockFilter = { id: 'child-2', filterHeading: 'child-heading-2' };
+      filterCategory.subCategorySelected.emit(<any>mockFilter);
+
+      expect(component.selectedFilterIds).toEqual(['child-1', 'child-2']);
     });
 
     it('should emit the currently selected filter keys when the filter selection changes', () => {
