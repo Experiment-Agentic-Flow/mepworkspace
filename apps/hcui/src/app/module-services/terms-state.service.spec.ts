@@ -28,10 +28,10 @@ describe('TermsStateService', () => {
   );
 
   it('should return featureTerms$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureTerms$ = of(<boolean>true);
 
-    const subject: TermsStateService = TestBed.get(TermsStateService);
+    const subject: TermsStateService = TestBed.inject(TermsStateService);
 
     const emit = [];
     subject.featureTerms$.subscribe(result => emit.push(result));
@@ -40,8 +40,8 @@ describe('TermsStateService', () => {
   });
 
   it('should log out on logout', () => {
-    const subject: TermsStateService = TestBed.get(TermsStateService);
-    const auth = TestBed.get(AuthFacade);
+    const subject: TermsStateService = TestBed.inject(TermsStateService);
+    const auth = TestBed.inject(AuthFacade);
     const spy = spyOn(auth, 'logout');
 
     subject.logout();

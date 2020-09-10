@@ -14,14 +14,14 @@ describe('TermsOfServiceFacade', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(TermsOfServiceFacade);
+    const subject = TestBed.inject(TermsOfServiceFacade);
     expect(subject).toBeTruthy();
   });
 
   it('should dispatch an action to get terms of service url', () => {
-    const mockStore = TestBed.get(Store);
+    const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
-    const subject: TermsOfServiceFacade = TestBed.get(TermsOfServiceFacade);
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     subject.getTermsOfService('sku');
 
@@ -29,7 +29,7 @@ describe('TermsOfServiceFacade', () => {
   });
 
   it('should return the current terms of service download url', () => {
-    const mockStore = TestBed.get(Store);
+    const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake(selector => {
       if (selector === termsQuery.getTermsDownloadUrl) {
         return of('http://test-downloadUrl');
@@ -37,7 +37,7 @@ describe('TermsOfServiceFacade', () => {
       return EMPTY;
     });
 
-    const subject: TermsOfServiceFacade = TestBed.get(TermsOfServiceFacade);
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     const emits = [];
     subject.termsDownloadUrl$.subscribe(result => emits.push(result));
@@ -45,7 +45,7 @@ describe('TermsOfServiceFacade', () => {
   });
 
   it('should return if terms of service is loaded', () => {
-    const mockStore = TestBed.get(Store);
+    const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake(selector => {
       if (selector === termsQuery.isTermsLoaded) {
         return of(true);
@@ -53,7 +53,7 @@ describe('TermsOfServiceFacade', () => {
       return EMPTY;
     });
 
-    const subject: TermsOfServiceFacade = TestBed.get(TermsOfServiceFacade);
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     const emits = [];
     subject.isTermsLoaded$.subscribe(result => emits.push(result));

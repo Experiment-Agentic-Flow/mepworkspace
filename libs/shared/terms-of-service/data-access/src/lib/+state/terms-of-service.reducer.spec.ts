@@ -20,12 +20,7 @@ describe('TermsOfService Reducer', () => {
     const action = TermsActions.loadTermsSuccess(terms);
     const result: TermsState = termsReducer(previousState, action);
 
-    expect(result.termsOfService.downloadUrl).toEqual(terms.downloadUrl);
-    expect(result.termsOfService.id).toEqual(terms.id);
-    expect(result.termsOfService.language).toEqual(terms.language);
-    expect(result.termsOfService.majorVersion).toEqual(terms.majorVersion);
-    expect(result.termsOfService.minorVersion).toEqual(terms.minorVersion);
-    expect(result.termsOfService.productSku).toEqual(terms.productSku);
+    expect(result.termsOfService).toEqual(terms);
   });
 
   it('should return the previous state', () => {
