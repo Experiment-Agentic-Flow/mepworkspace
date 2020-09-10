@@ -6,7 +6,14 @@ import {
   ItemManagerActionsUnion,
   loadFolderSuccess,
   loadTakeoffListsSuccess,
-  saveFolderSuccess, setActiveArea, setSelectedItem, loadItemListSuccess, setSelectedItemFilter, setBreadCrumbs, setHeader
+  saveFolderSuccess,
+  setActiveArea,
+  setSelectedItem,
+  loadItemListSuccess,
+  setSelectedItemFilter,
+  setBreadCrumbs,
+  setHeader,
+  deleteFolderSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 
@@ -84,6 +91,15 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         childFolders: [...state.childFolders.filter(f => f.id !== action.payload.id), action.payload]
+      };
+      break;
+    }
+
+    case deleteFolderSuccess.type: {
+      state = {
+        ...state,
+        childFolders: [...state.childFolders.filter(f => f.id !== action.payload)],
+        selectedItemId: null
       };
       break;
     }
