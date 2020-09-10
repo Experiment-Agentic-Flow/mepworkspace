@@ -145,10 +145,10 @@ describe('Spec08 - Duplicate Estimate Copy All  - region ' + browser.params.logi
                 expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual(['Foreman', '0', '299.99']);
 
                 await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
-                expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual('[]');
+                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual(['10.00']);
 
-                expect(await closeoutDirectLaborPage.getTotalLaborHours()).toEqual('');
-                expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '');
+                expect(await closeoutDirectLaborPage.getTotalLaborHours()).toEqual('10.000');
+                expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '8,697.58');
                 break;
             case 'US':
                 expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual([calculatedCrewRateData.USData1.Description, calculatedCrewRateData.USData1.Quantity,
