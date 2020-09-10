@@ -2,7 +2,7 @@ import { browser, by } from "protractor";
 
 export class AssignSchedulePanePage {
   assignSchedulePane = browser.element(by.id('assign-schedule-pane'));
-  allItemsInAssignSchedulePane = this.assignSchedulePane.element(by.css('[class^="assign-schedule-list"]')).all(by.css('[class^="items-list-item"]'));
+  allItemsInAssignSchedulePane = browser.element(by.css('[class="cdk-drop-list assign-schedule-list"]')).all(by.css('[class^="cdk-drag items-list-item"]'));
   selectAllScheduleItemsCheckbox = browser.element(by.id('selectAllScheduleItems'));
 
   async clickSelectAllScheduleItemsCheckbox(): Promise<void> {

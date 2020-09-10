@@ -2,7 +2,6 @@ import { browser, by, ExpectedConditions, protractor, promise } from 'protractor
 import { browserWaitUntilUrlIs, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 
-const drawingsPage = new DrawingsPage();
 export class EstimateSetupPage {
   estimateSetUpLink = browser.element(by.id('estimate-setup-link'));
   drawingsLink = browser.element(by.id('drawings-link'));
@@ -45,6 +44,8 @@ export class EstimateSetupPage {
   }
 
   async clickScheduleItemsLink(): Promise<void> {
+    const drawingsPage = new DrawingsPage();
+
     const scheduleItemsTabDisplayed = await this.isScheduleItemsTabDisplayed();
     if(scheduleItemsTabDisplayed === false){
       await drawingsPage.clickContinueWithoutDrawingLink();
@@ -54,6 +55,8 @@ export class EstimateSetupPage {
   }
 
   async clickSystemsLink(): Promise<void> {
+    const drawingsPage = new DrawingsPage();
+    
     const systemsTabDisplayed = await this.isSystemsTabDisplayed();
     if(systemsTabDisplayed === false){
       await drawingsPage.clickContinueWithoutDrawingLink();

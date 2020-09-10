@@ -1,6 +1,7 @@
 import { browser, by } from 'protractor/built';
 import { formatNumber } from '@angular/common';
 import { CommonGridsPage } from '../../../common/pages/common-grids.page';
+import { CloseoutPage } from '../../pages/closeout.page';
 
 export class GEGridColumns {
   static Description = "generalExpense";
@@ -62,24 +63,23 @@ export class GeneralExpensesGrid extends CommonGridsPage {
     return formatNumber(initialCost, '' + browser.params.login.browserLocale, '1.2-2');
   }
 }
+
 export class CloseoutGeneralExpensesPage {
   get grid(): GeneralExpensesGrid {
     let generalExpensesGrid;
     if (browser.params.login.region === "UK") {
-        generalExpensesGrid = new GeneralExpensesGrid('gridGeneralExpense', GEUKGridColumns, 'btnAddGeneralExpense', 'deleteGEImage');
+      generalExpensesGrid = new GeneralExpensesGrid('gridGeneralExpense', GEUKGridColumns, 'btnAddGeneralExpense', 'deleteGEImage');
     }
     else {
-        generalExpensesGrid = new GeneralExpensesGrid('gridGeneralExpense', GEUSGridColumns, 'btnAddGeneralExpense', 'deleteGEImage');
+      generalExpensesGrid = new GeneralExpensesGrid('gridGeneralExpense', GEUSGridColumns, 'btnAddGeneralExpense', 'deleteGEImage');
     }
     return generalExpensesGrid;
   }
 
   generalExpensesInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
   totalGeneralExpensesCost = browser.element.all(by.css('.closeout-footer-value')).last();
-  projectTotal = browser.element.all(by.css('.total-value')).last();
   addGeneralExpensesButton = browser.element(by.id('btnAddGeneralExpense'));
   subcontractorButton = browser.element(by.id('btnNext'));
- 
 
   async getGeneralExpensesInitialCost(): Promise<string> {
     return await this.generalExpensesInitialCost.getText();
@@ -89,8 +89,18 @@ export class CloseoutGeneralExpensesPage {
     return await this.totalGeneralExpensesCost.getText();
   }
 
+  async getTotalLaborHours(): Promise<string> {
+    const closeoutPage = new CloseoutPage();
+
+    const totalLaborHours = await closeoutPage.getTotalLaborHours();
+    return totalLaborHours;
+  }
+
   async getProjectTotal(): Promise<string> {
-    return await this.projectTotal.getText();
+    const closeoutPage = new CloseoutPage();
+    
+    const projectTotal = await closeoutPage.getProjectTotal();
+    return projectTotal;
   }
 
   async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {
@@ -100,17 +110,17 @@ export class CloseoutGeneralExpensesPage {
 
   async isAddGeneralExpensesButtonDisplayed(): Promise<boolean> {
     return this.addGeneralExpensesButton.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     })
   }
 
   async isSubcontractorsButtonDisplayed(): Promise<boolean> {
     return this.subcontractorButton.isDisplayed().then(() => {
-        return true;
+      return true;
     }, () => {
-        return false;
+      return false;
     })
   }
 

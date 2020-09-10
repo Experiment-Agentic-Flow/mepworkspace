@@ -1,10 +1,11 @@
 import { browser, by, ElementFinder, protractor } from 'protractor/built';
 import { browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../../../common/utils/browser-wait-helper.util';
+import { CloseoutPage } from '../../pages/closeout.page';
 
+const closeoutPage = new CloseoutPage();
 export class CloseoutSubcontractorsPage {
   addSubcontractorGroupButton = browser.element(by.id('btnAddSubContractorGroup'));
   allSubContractorGroups = browser.element(by.id('main-content')).element(by.tagName('mep-subgrouplist')).element(by.tagName('dx-list')).all(by.css('div[class^="dx-item dx-list-item"]'));
-  projectTotal = browser.element.all(by.css('.total-value')).last();
 
   //sub-contractor group element finders 
   private getRequiredSubContractorGroup(groupNumber: number): ElementFinder {
@@ -187,8 +188,14 @@ export class CloseoutSubcontractorsPage {
   }
 
   //project total
+  async getTotalLaborHours(): Promise<string> {
+    const totalLaborHours = await closeoutPage.getTotalLaborHours();
+    return totalLaborHours;
+  }
+
   async getProjectTotal(): Promise<string> {
-    return await this.projectTotal.getText();
+    const projectTotal = await closeoutPage.getProjectTotal();
+    return projectTotal;
   }
 
   //enter values functions
