@@ -522,17 +522,20 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('setHasNewElement', () => {
+    let fixture;
+    let component;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(ItemLibraryComponent);
+      component = fixture.componentInstance;
+    });
+
     it('should set hasNewElement to false if parameter passed is false', () => {
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
       component.hasNewElement = true;
       component.setHasNewElement(false);
       expect(component.hasNewElement).toEqual(false);
     });
 
     it('should set hasNewElement to true if parameter passed is true', () => {
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
       component.hasNewElement = false;
       component.setHasNewElement(true);
       expect(component.hasNewElement).toEqual(true);
