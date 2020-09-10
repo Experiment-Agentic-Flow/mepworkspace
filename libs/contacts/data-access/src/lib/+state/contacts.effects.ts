@@ -25,7 +25,10 @@ export class ContactsEffects {
       switchMap(() =>
         this.contactsService.getContacts().pipe(
           map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
-          catchError(() => of(ContactsActions.loadContactsFailure()))
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('contacts.failedLoadContacts'));
+            return of(ContactsActions.loadContactsFailure())
+          })
         )
       )
     )
