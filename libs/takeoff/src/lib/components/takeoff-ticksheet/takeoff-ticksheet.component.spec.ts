@@ -249,7 +249,8 @@ describe('TakeoffTicksheetComponent', () => {
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
       isCHLicense$: of(false),
-      isCountLengthEnabled: of(false)
+      isCountLengthEnabled: of(false),
+      isHideSystems$: EMPTY
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -1292,6 +1293,26 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spySelectPicklist).toHaveBeenCalled();
     });
 
+    it('startNewTakeoff should start a new run with options and set an EMPTY Guid to picklistId if isHideSystems is true', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      const stateServiceStub: StateService = TestBed.get(StateService);
+      stateServiceStub.isHideSystems$ = of(true);
+      subject.enableOST = true;
+      subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
+
+      const spyStartRun = spyOn(subject.takeoffFacade, 'startRun').and.callFake(function() {
+        expect(arguments[2]).not.toEqual(null);
+      });
+
+      const spyResetPicklist = spyOn(subject.picklistFacade, 'resetSelectedPicklist');
+
+      subject.ngOnInit();
+      subject.startNewTakeoff();
+      expect(spyStartRun).toHaveBeenCalled();
+      expect(spyResetPicklist).toHaveBeenCalled();
+    });
+
     it('should update the newTakeoff object if the addNewTakeoffSystemChanged is changed to a valid value', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
@@ -1590,6 +1611,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isEUContent$ = of(true);
+    ticksheetStateService.isHideSystems$ = of(true);
 
     subject.ngOnInit();
 
@@ -1614,7 +1636,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     subject.addNewTakeoffItemChanged(event);
 
-    expect(spyUpdateRun).toHaveBeenCalledWith(options, null, true);
+    expect(spyUpdateRun).toHaveBeenCalledWith(options, null, true, true);
   });
 
   it('onSearchChanged() should call searchByText()', () => {
@@ -2817,6 +2839,42 @@ describe('TakeoffTicksheetComponent', () => {
         );
       });
 
+      it('should not display Takeoff List column when isHideSystems is true', () => {
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.isHideSystems$ = of(true);
+
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+        component.ngAfterViewInit();
+
+        expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith(
+          'flatId',
+          'visible',
+          false
+        );
+      });
+
+      it('should display Takeoff List column when isHideSystems is false', () => {
+        const stateServiceStub: StateService = TestBed.get(StateService);
+        stateServiceStub.isHideSystems$ = of(false);
+
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+        component.ngAfterViewInit();
+
+        expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith(
+          'flatId',
+          'visible',
+          false
+        );
+      });
+
       it('should be pre-configured to search for the specified item', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
@@ -2927,7 +2985,7 @@ describe('TakeoffTicksheetComponent', () => {
         const searchDialogInitial = fixture.debugElement
           .query(By.directive(ContentSearchDialogComponent))
           .injector.get(ContentSearchDialogComponent);
-          
+
           expect(searchDialogInitial.visible).toBeFalsy();
 
         // Act

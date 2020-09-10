@@ -55,7 +55,8 @@ const mockNewRun: TakeoffViewModel = {
 
 const stateServiceStub = <any>{
   isCHLicense$: of(false),
-  isCountLengthEnabled$: EMPTY
+  isCountLengthEnabled$: EMPTY,
+  isHideSystems$: EMPTY
 };
 
 const takeoffFacadeStub: TakeoffFacade = <any>{
@@ -138,6 +139,8 @@ describe('AddTakeoffComponent', () => {
     describe('setSelectedValues()', () => {
       it('should focus and open addNewTakeoffItemSelect', fakeAsync(() => {
         // Arrange
+        const takeoffStateService: StateService = TestBed.get(StateService);
+        takeoffStateService.isHideSystems$ = of(false);
         const mock = {
           ...mockNewTakeoff,
           flatId: 'abc123', // truthy for this test to work
@@ -161,6 +164,8 @@ describe('AddTakeoffComponent', () => {
 
       it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
         // Arrange
+        const takeoffStateService: StateService = TestBed.get(StateService);
+        takeoffStateService.isHideSystems$ = of(true);
         const mock = {
           ...mockNewTakeoff,
           itemId: 'abc123', // truthy for this test to work
@@ -207,9 +212,10 @@ describe('AddTakeoffComponent', () => {
 
       it('should focus and open addNewTakeoffSystemSelect', fakeAsync(() => {
         // Arrange
+        const takeoffStateService: StateService = TestBed.get(StateService);
+        takeoffStateService.isHideSystems$ = of(false);
         const mock = {
-          ...mockNewTakeoff,
-          flatId: '' // falsy for this test to work
+          ...mockNewTakeoff
         };
         component.newRun = mockNewRun;
         component.addNewTakeoffSystemSelect = {
@@ -545,5 +551,5 @@ describe('AddTakeoffComponent', () => {
       expect(emits[0]).toBeFalsy();
     });
   });
-  
+
 });

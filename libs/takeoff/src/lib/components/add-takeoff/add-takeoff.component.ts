@@ -1,5 +1,3 @@
-import { DrawSelect } from './../../../../../data-models/estimate-models/src/lib/models/takeoff/takeoffObjects';
-
 import {
   Component,
   OnInit,
@@ -16,7 +14,7 @@ import DataSource from 'devextreme/data/data_source';
 import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
@@ -111,14 +109,14 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
-  checkHideSystems$: Observable<boolean>;
+  isHideSystems: boolean;
   private alive = true;
   constructor(
     private config: NgSelectConfig,
     private translation: TranslocoService,
     private stateService: StateService,
     public takeoffFacade: TakeoffFacade,
-    private drawingsFacade: DrawingsFacade,
+    private drawingsFacade: DrawingsFacade
   ) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
@@ -132,24 +130,26 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
         return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
       })
     );
-    this.checkHideSystems$ = this.stateService.isHideSystems$;
   }
 
   ngOnInit() {
-    this.takeoffFacade.customSizeCreated$ .pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
-      if ( customSizeCreated != null) {
-          if(this.newRun!=null){
-            this.newTakeoff.sizeId = customSizeCreated.customSize;
-            this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
-          }
+    this.takeoffFacade.customSizeCreated$.pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
+      if (customSizeCreated != null) {
+        if (this.newRun != null) {
+          this.newTakeoff.sizeId = customSizeCreated.customSize;
+          this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
+        }
       }
     });
-    const count= this.translation.translate<string>('ticksheet.grid.count')
-    const length= this.translation.translate('ticksheet.grid.length')
+    const count = this.translation.translate<string>('ticksheet.grid.count');
+    const length = this.translation.translate('ticksheet.grid.length');
 
-    this.newTakeoff.draws.push({text:count, iconClass:'ticons ticons-circle'});
-    this.newTakeoff.draws.push({text:length, iconClass:'ticons ticons-close'});
+    this.newTakeoff.draws.push({ text: count, iconClass: 'ticons ticons-circle' });
+    this.newTakeoff.draws.push({ text: length, iconClass: 'ticons ticons-close' });
 
+    this.stateService.isHideSystems$.pipe(take(1)).subscribe(result => {
+      this.isHideSystems = result;
+    });
   }
 
   ngOnDestroy() {
@@ -186,7 +186,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.catalogueNumber = newObject.catalogueNumber;
     this.isCatalogListFiltered = false;
 
-    if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
+    if ((this.newTakeoff.flatId && !this.newTakeoff.itemId) || (!this.newTakeoff.itemId && this.isHideSystems)) {
       this.openSystem = false;
       if (this.addNewTakeoffItemSelect) {
         setTimeout(
@@ -312,7 +312,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.catalogueNumber = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
-    this.newTakeoff.selectedDraw ='';
+    this.newTakeoff.selectedDraw = '';
   }
 
   addNewTakeoffSystemChanged(event) {

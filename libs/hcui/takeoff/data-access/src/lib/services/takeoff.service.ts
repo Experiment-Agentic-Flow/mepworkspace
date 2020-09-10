@@ -66,7 +66,7 @@ export class TakeoffService {
       systemColor: null,
       systemId: null,
       systemName: null,
-      picklistId: options.picklistId,
+      picklistId: null,
       picklistName: null,
       jobItem: false,
       itemId: null,
