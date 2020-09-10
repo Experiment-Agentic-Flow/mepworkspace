@@ -1,14 +1,21 @@
 import { async, TestBed } from '@angular/core/testing';
 import { SharedContentProvidersTopazDataAccessModule } from './shared-content-providers-topaz-data-access.module';
+import { TopazDataAccessConfig } from './config/topaz-data-access.config';
 
 describe('SharedContentProvidersTopazDataAccessModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProvidersTopazDataAccessModule]
+      imports: [SharedContentProvidersTopazDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
   it('should create', () => {
     expect(SharedContentProvidersTopazDataAccessModule).toBeDefined();
   });
+
+  it('should provide the configuration file', () => {
+    const config = TestBed.get(TopazDataAccessConfig);
+    expect(config).toBeDefined();
+  });
 });
+

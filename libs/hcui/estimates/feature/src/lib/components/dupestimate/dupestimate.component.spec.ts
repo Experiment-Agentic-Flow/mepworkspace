@@ -43,9 +43,7 @@ describe('DupestimateComponent', () => {
 
     const licenseFacadeStub = {
       featureMCAALabor$: EMPTY,
-      get featureFlagData$() {
-        return of({ TruEst_Schedule_Items: true });
-      }
+      featureFlagData$: of({ TruEst_Schedule_Items: true })
     };
 
     const estimateStateServiceStub = {
@@ -393,5 +391,43 @@ describe('DupestimateComponent', () => {
       .find(c => c.dataField === 'laborColumn');
 
     expect(fieldLabourColumn.visible).toBeTruthy();
+  });
+
+  describe('without schedule items feature flag', () => {
+    it('should not display Labour Units checkbox for EU license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(true);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false })
+  
+      const fixture = TestBed.createComponent(DupestimateComponent);
+      fixture.detectChanges();
+  
+      const fieldLabourColumn = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'laborColumn');
+  
+      expect(fieldLabourColumn.visible).toBeFalsy();
+    });
+  
+    it('should display Labour Units checkbox for non EU license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isEUContent$ = of(false);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
+  
+      const fixture = TestBed.createComponent(DupestimateComponent);
+      fixture.detectChanges();
+  
+      const fieldLabourColumn = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'laborColumn');
+  
+      expect(fieldLabourColumn.visible).toBeTruthy();
+    });
   });
 });
