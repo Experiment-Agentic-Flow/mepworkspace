@@ -76,7 +76,7 @@ describe('TermsOfServiceComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should display eula text when isTosViewAvailable$ (TruEst_Terms flag) is false', () => {
+  it('should display eula text when TruEst_Terms flag is false', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     termsOfServiceFacade.featureTerms$ = of(false);
 
@@ -88,7 +88,7 @@ describe('TermsOfServiceComponent', () => {
     expect(termsTextCard).toBeTruthy();
   });
 
-  it('should display ToS Pdf when isTosViewAvailable$ (TruEst_Terms flag) is true', () => {
+  it('should display Terms of Service Pdf when TruEst_Terms flag is true', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     termsOfServiceFacade.featureTerms$ = of(true);
 
