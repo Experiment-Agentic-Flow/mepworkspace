@@ -28,11 +28,14 @@
     </div>
     <div class="item-header">
       {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}
+      <div class="button-container">
+      </div>
     </div>
 
-    <div class="button-container" *ngIf="selectedItemId$ | async">
-      <button id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>
-      <button id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
+    <div class="button-container">
+      <button *ngIf="isItemListUrl()" id="createCustomItem" class="t-button secondary-color" (click)="createCustomItem()">Create New Item</button>
+      <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>
+      <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
     </div>
   </div>
 

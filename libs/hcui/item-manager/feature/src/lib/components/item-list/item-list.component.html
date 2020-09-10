@@ -1,3 +1,4 @@
+<hcworkspace-create-custom-item [canOpenModal]="itemManagerFacade.createCustomItemModalState$ | async"></hcworkspace-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
   <dx-data-grid
   *transloco="let t; read:'summary.grid'"
@@ -11,9 +12,9 @@
     <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
 
     <div *ngFor="let column of visibleColumns">
-      <dxi-column *ngIf="column.template !== 'dropdownCell'" cellTemplate="{{column.template}}" 
+      <dxi-column *ngIf="column.template !== 'dropdownCell'" cellTemplate="{{column.template}}"
       dataField="{{column.name}}" caption="{{ il(column.name) }}"></dxi-column>
-      <dxi-column *ngIf="column.template === 'dropdownCell'" cellTemplate="{{column.template}}" 
+      <dxi-column *ngIf="column.template === 'dropdownCell'" cellTemplate="{{column.template}}"
       dataField="{{column.name}}" caption="{{ il(column.name) }}">
         <dxo-lookup [dataSource]="column.source" displayExpr="name" valueExpr="id"></dxo-lookup>
       </dxi-column>
@@ -35,6 +36,6 @@
       {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
     </div>
 
-    
+
   </dx-data-grid>
 </div>

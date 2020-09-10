@@ -43,12 +43,17 @@ export const getSelectedPartFilter = createSelector( getItemManagerState, (state
 
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
 
+//For some reason id is set to the value i am interested in.
+export const getId = createSelector(getItemManagerState, (state) => state.id);
+
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
 export const getBreadcrumbs = createSelector(getItemManagerState, (state) => state.breadCrumbs);
 
 export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
 export const getTakeoffListsLoaded = createSelector(getItemManagerState, (state) => state.takeoffListsLoaded);
+
+export const getCreateCustomItemModalState = createSelector(getItemManagerState, (state) => state.createCustomItemModalOpen);
 
 export const itemManagerQuery = {
   getFolders,
@@ -60,8 +65,10 @@ export const itemManagerQuery = {
   getTakeoffLists,
   getSelectedItem,
   getActiveArea,
+  getId,
   getSelectedItemId,
   getBreadcrumbs,
   getHeader,
-  getTakeoffListsLoaded
+  getTakeoffListsLoaded,
+  getCreateCustomItemModalState
 };

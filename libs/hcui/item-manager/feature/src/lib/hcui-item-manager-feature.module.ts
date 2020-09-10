@@ -8,7 +8,7 @@ import { ContentPaneComponent } from './components/content-pane/content-pane.com
 import { ShareModule } from '@hcworkspace/share';
 import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
-import { FormsModule } from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
@@ -20,6 +20,7 @@ import { ItemFilterComponent } from './components/item-filter/item-filter.compon
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -83,7 +84,8 @@ export const itemManagerRoutes: Routes = [
     FormsModule,
     RouterModule,
     DxTextBoxModule,
-    SharedUiModule
+    SharedUiModule,
+    ReactiveFormsModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [
@@ -95,7 +97,8 @@ export const itemManagerRoutes: Routes = [
     TakeoffListsComponent,
     TakeoffListComponent,
     ItemFilterComponent,
-    UniqueItemNameDirective
+    UniqueItemNameDirective,
+    CreateCustomItemComponent
   ]
 })
 export class HcuiItemManagerFeatureModule { }
