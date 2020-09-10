@@ -14,6 +14,9 @@
       <div id='settings-cog-popover' class="settings-popover" [hidden]="!settingsPopupVisible">
         <div class="settings-menu">
           <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()" >{{ t('companySettings') }}</a>
+          <ng-container *featureToggle="'TruEst_Contacts'">
+            <a id="contactsMenuLink" (click)="clickContactsLink($event)">{{ t('contacts') }}</a>
+          </ng-container>
           <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
           </ng-container>
@@ -56,6 +59,9 @@
     <div class="settings-popover" [hidden]="!userSettingsPopupVisible">
         <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
          <div class="settings-menu">
+          <ng-container *featureToggle="'TruEst_Contacts'">
+            <a id="contactsMenuLink" (click)="clickContactsLink($event)">{{ t('contacts') }}</a>
+          </ng-container>
           <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
           </ng-container>
