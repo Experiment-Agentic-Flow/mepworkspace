@@ -1,24 +1,22 @@
-import { TestBed, async } from '@angular/core/testing';
-import { Observable, ReplaySubject, of, throwError } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { ReplaySubject, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule, DataPersistence } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerEffects } from './item-manager.effects';
 import * as ItemManagerActions from './item-manager.actions';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore} from '@ngrx/store/testing';
 import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
 import { StateService } from '@hcworkspace/persist';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { getTestScheduler } from 'jasmine-marbles';
 
 describe('Item Manager Effects', () => {
 
   let actions$: ReplaySubject<any>;
   let subject: ItemManagerEffects;
   let mockFolder: ItemManagerObject;
-
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     mockFolder = {
@@ -41,10 +39,13 @@ describe('Item Manager Effects', () => {
       sortOrder: 0,
       parentFolders: null,
       childFolders:[],
-      takeoffLists: []
+      takeoffLists: [],
+      selectedItemId: null
     }
     const itemManagerService = {};
-    const itemManagerFacade = {};
+    const itemManagerFacade = {
+      selectedItemId$ : of('1234')
+    };
     const stateService = {};
     const translocoService = {
       config: {
@@ -71,11 +72,11 @@ describe('Item Manager Effects', () => {
       ],
     })
 
-    subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
+    subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
   });
 
   it('should make an API request to load a folder view model', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadFolder = jasmine.createSpy('loadFolder').and.returnValue(of(mockFolder));
     let result;
     subject.loadFolder$.subscribe(action => result = action);
@@ -89,7 +90,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should fire a loadFolderError action with loadFolder error', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadFolder = jasmine.createSpy('loadFolder').and.returnValue(throwError("Load folder error"));
     let result;
     subject.loadFolder$.subscribe(action => result = action);
@@ -103,7 +104,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should make an API request to save a folder', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveFolder = jasmine.createSpy('saveFolder').and.returnValue(of(mockFolder));
 
     // Act
@@ -117,7 +118,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should fire a saveFolderError action with saveFolder error', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveFolder = jasmine.createSpy('saveFolder').and.returnValue(throwError("Save folder error"));
     let result;
     subject.saveFolder$.subscribe(action => result = action);
@@ -133,7 +134,7 @@ describe('Item Manager Effects', () => {
   it('should make an API request to save an item list', () => {
     let mockItemList = Object.assign({}, mockFolder);
     mockItemList.isItemList = true;
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveFolder = jasmine.createSpy('saveFolder').and.returnValue(of(mockItemList));
 
     // Act
@@ -147,7 +148,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should make an API request to edit a folder', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.editFolder = jasmine.createSpy('editFolder').and.returnValue(of(mockFolder));
 
     // Act
@@ -161,7 +162,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should fire an editFolderError action with editFolder error', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.editFolder = jasmine.createSpy('editFolder').and.returnValue(throwError("Edit folder error"));
     let result;
     subject.editFolder$.subscribe(action => result = action);
@@ -174,10 +175,24 @@ describe('Item Manager Effects', () => {
     expect(result).toEqual(expectedResult);
   });
 
+  it('should make an API request to delete a folder', () => {
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.deleteFolder = jasmine.createSpy('deleteFolder').and.returnValue(of('1234'));
+
+    // Act
+    actions$.next(ItemManagerActions.deleteFolder());
+    let result;
+    subject.deleteFolder$.subscribe(action => result = action);
+
+    // Assert
+    expect(service.deleteFolder).toHaveBeenCalledWith('1234');
+    expect(result).toEqual(ItemManagerActions.deleteFolderSuccess('1234'));
+  });
+
   it('should make an API request to edit an item list', () => {
     let mockItemList = Object.assign({}, mockFolder);
     mockItemList.isItemList = true;
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.editFolder = jasmine.createSpy('editFolder').and.returnValue(of(mockItemList));
 
     // Act
@@ -192,7 +207,7 @@ describe('Item Manager Effects', () => {
 
   it('should make an API request to load a takeoffList', () => {
     let mockTakeoffList = Object.assign({}, mockFolder);
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
 
     // Act
@@ -207,7 +222,7 @@ describe('Item Manager Effects', () => {
 
   it('should make an API request and fail to load a takeoffList', () => {
     let mockTakeoffList = Object.assign({}, mockFolder);
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadTakeoffLists = jasmine.createSpy('loadedTakeoffList').and.returnValue(of(mockTakeoffList));
 
     // Act
@@ -220,7 +235,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should fire a loadTakeoffListFailed action with loadTakeoffList error', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadTakeoffLists = jasmine.createSpy('loadTakeoffLists').and.returnValue(throwError("Load takeoff list error"));
     let result;
     subject.loadTakeoffLists$.subscribe(action => result = action);
@@ -235,7 +250,7 @@ describe('Item Manager Effects', () => {
 
   it('should make an API request to load an itemList', () => {
     let mockItemList = Object.assign({}, mockFolder);
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadItemList = jasmine.createSpy('loadItemList').and.returnValue(of(mockItemList));
 
     // Act
@@ -249,7 +264,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should fire a loadItemListError action with loadItemList error', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadItemList = jasmine.createSpy('loadItemList').and.returnValue(throwError("Load item list error"));
     let result;
     subject.loadItemList$.subscribe(action => result = action);
@@ -264,7 +279,7 @@ describe('Item Manager Effects', () => {
 
   it('should make an API request and fail to load an itemList', () => {
     let mockItemList = Object.assign({}, mockFolder);
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.loadItemList = jasmine.createSpy('loadItemList').and.returnValue(of(mockItemList));
 
     // Act
@@ -277,13 +292,13 @@ describe('Item Manager Effects', () => {
   });
 
   it('should make an API request to save a takeoffList', () => {
-    const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
+    const featureService: MepFeatureApi = TestBed.inject(MepFeatureApi);
     featureService.region$ = of('region');
 
     let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
-    subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
+    subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
 
     // Act
     actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
@@ -296,7 +311,7 @@ describe('Item Manager Effects', () => {
   });
 
   it('should fire an addTakeoffListFailed action with addTakeoffList error', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveTakeoffList = jasmine.createSpy('saveTakeoffList').and.returnValue(throwError("Add takeoff list error"));
     let result;
     subject.addTakeoffList$.subscribe(action => result = action);
@@ -311,13 +326,13 @@ describe('Item Manager Effects', () => {
 
 
   it('should set the created takeoffList as the currently selected item', () => {
-    const featureService: MepFeatureApi = TestBed.get(MepFeatureApi);
+    const featureService: MepFeatureApi = TestBed.inject(MepFeatureApi);
     featureService.region$ = of('');
 
     let mockTakeoffList = Object.assign({}, {...mockFolder, id: '1'});
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
-    subject = <ItemManagerEffects>TestBed.get(ItemManagerEffects);
+    subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
 
     // Act
     actions$.next(ItemManagerActions.addTakeoffList(<any> mockTakeoffList));
@@ -330,7 +345,7 @@ describe('Item Manager Effects', () => {
 
   it('should make an API request and fail to save a takeoffList', () => {
     let mockTakeoffList = Object.assign({}, mockFolder);
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     service.saveTakeoffList = jasmine.createSpy('savedTakeoffList').and.returnValue(of(mockTakeoffList));
 
     // Act
