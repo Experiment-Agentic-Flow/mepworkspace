@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { BlendedrateComponent } from './blendedrate.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
@@ -10,6 +10,7 @@ import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { By } from '@angular/platform-browser';
 
 
 describe('BlendedrateComponent', () => {
@@ -49,9 +50,7 @@ describe('BlendedrateComponent', () => {
   };
 
   const licenseFacadeStub = <any> {
-    get featureFlagData$() {
-      return of(featureToggleData);
-    }
+    featureFlagData$: of(featureToggleData)
   };
 
   beforeEach(async(() => {
@@ -72,11 +71,6 @@ describe('BlendedrateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(BlendedrateComponent);
     component = fixture.componentInstance;
-    component.dataGrid = <any> {
-      instance: {
-        columnOption: jasmine.createSpy('columnOption')
-      }
-    }
     component.getValidValue = (value: any) => 42;
     fixture.detectChanges();
 
@@ -101,59 +95,164 @@ describe('BlendedrateComponent', () => {
     expect(component.laborModel.blended.burden).toEqual(12);
   });
 
+  describe('Columns', () => {
+    describe('Defaults', () => {
+      it('should show "Burden" column', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'burden');
+  
+        expect(column.visible).toBeTruthy();
+      });
+  
+      it('should show "Fringe" column', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'fringe');
+  
+        expect(column.visible).toBeTruthy();
+      });
+  
+      it('should show "Total" column', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'total');
+  
+        expect(column.visible).toBeTruthy();
+      });
+
+      it('should align the cost column based on data type', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'cost');
+  
+        expect(column.alignment).toBeUndefined();
+      });
+    });
+
+    describe('CH License', () => {
+      it('should hide "Fringe" column', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: true, TruEst_UKLicense: false })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'fringe');
+  
+        expect(column.visible).toBeFalsy();
+      });
+    });
+
+    describe('UK License', () => {
+      it('should hide "Burden" column', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'burden');
+  
+        expect(column.visible).toBeFalsy();
+      });
+  
+      it('should hide "Fringe" column', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'fringe');
+  
+        expect(column.visible).toBeFalsy();
+      });
+  
+      it('should hide "Total" column', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'total');
+  
+        expect(column.visible).toBeFalsy();
+      });
+
+      it('should align the cost column to the left', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: true })
+  
+        fixture = TestBed.createComponent(BlendedrateComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+  
+        const column = fixture.debugElement
+          .queryAll(By.directive(DxiColumnTestDoubleComponent))
+          .map(c => c.injector.get(DxiColumnTestDoubleComponent))
+          .find(c => c.dataField === 'cost');
+  
+        expect(column.alignment).toEqual('left');
+      });
+    });
+  });
+
   describe('ngAfterViewInit', () => {
-    it('should hide "Burden" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
-    });
 
-    it('should hide "Fringe" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
-    });
-
-    it('should hide "Total" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("total", "visible", false);
-    });
-
-    it('should alignment "Cost" column to the left for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("cost", "alignment", 'left');
-    });
-
-    it('should display "Burden", "Fringe" and "Total columns" for US license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: false, TruEst_UKLicense: false }));
-
-      fixture = TestBed.createComponent(BlendedrateComponent);
-      component = fixture.componentInstance;
-      component.dataGrid = <any> {
-        instance: {
-          columnOption: jasmine.createSpy('columnOption')
-        }
-      }
-      fixture.detectChanges();
-
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
-    });
-
-    it('should hide "Fringe" column for CH license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_SwissLicense: true, TruEst_UKLicense: false }));
-
-      fixture = TestBed.createComponent(BlendedrateComponent);
-      component = fixture.componentInstance;
-      component.dataGrid = <any> {
-        instance: {
-          columnOption: jasmine.createSpy('columnOption')
-        }
-      };
-      fixture.detectChanges();
-
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(1);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
-    });
+    // it('should alignment "Cost" column to the left for UK license', () => {
+    //   expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
+    //   expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("cost", "alignment", 'left');
+    // });
   });
 
   it('ensureValidCost() should call getValidValue() and set cost', () => {

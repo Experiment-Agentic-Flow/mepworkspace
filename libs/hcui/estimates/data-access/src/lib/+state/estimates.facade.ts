@@ -132,6 +132,15 @@ export class EstimatesFacade {
   }
 
   loadEstimateFinalPricing(estimateId) {
+    this.setFinalPricingCheckInProgress(true);
     this.store.dispatch(new LoadEstimateFinalPricing(estimateId));
   }
+
+  private FinalPricingCheckInProgress: BehaviorSubject<boolean> = new BehaviorSubject(false);  
+  finalPricingCheckInProgress$ = this.FinalPricingCheckInProgress.asObservable();
+  
+  setFinalPricingCheckInProgress(status: boolean) {
+    this.FinalPricingCheckInProgress.next(status);
+  }
+
 }
