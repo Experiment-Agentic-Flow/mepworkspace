@@ -82,17 +82,17 @@ export const countBasedItemData =
     "size": "50W",
     "manufacturerName":"Ansell Lighting",
     "quanValidate":"2.00",
-    "priceValidate": "11.65",
+    "priceValidate": "12.10",
     "discountMultiplier":"1.000",
-    "netPrice":"11.65",
+    "netPrice":"12.10",
     "pricePer":"EACH",
     "labourHrs":"0.300",
-    "totalPrice":"23.30",         //(quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"24.20",         //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.600",    // (quantity * labourHrs) in take-off grid
     "totQuantity":"2.00",
-    "totPrice":"23.30",
+    "totPrice":"24.20",
     "totLabour":"0.600",
-    "footerMaterial": "£897.50",
+    "footerMaterial": "£898.40",
     "footerLabour": "1.050"
   },
   "combinedSearch": {
