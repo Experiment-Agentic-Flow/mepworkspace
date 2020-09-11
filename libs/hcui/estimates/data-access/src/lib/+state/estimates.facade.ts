@@ -12,7 +12,7 @@ import { BehaviorSubject, of } from 'rxjs';
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
 
-  allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
+  allEstimates$ = this.store.select(estimatesQuery.getAllEstimates);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
 
@@ -132,6 +132,15 @@ export class EstimatesFacade {
   }
 
   loadEstimateFinalPricing(estimateId) {
+    this.setFinalPricingCheckInProgress(true);
     this.store.dispatch(new LoadEstimateFinalPricing(estimateId));
   }
+
+  private FinalPricingCheckInProgress: BehaviorSubject<boolean> = new BehaviorSubject(false);  
+  finalPricingCheckInProgress$ = this.FinalPricingCheckInProgress.asObservable();
+  
+  setFinalPricingCheckInProgress(status: boolean) {
+    this.FinalPricingCheckInProgress.next(status);
+  }
+
 }

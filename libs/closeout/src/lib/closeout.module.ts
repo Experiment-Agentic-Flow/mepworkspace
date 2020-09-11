@@ -8,7 +8,6 @@ import { PersistModule } from '@hcworkspace/persist';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/hcui/closeout/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule, DxFormModule, DxSelectBoxModule } from 'devextreme-angular';
-import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule,ReactiveFormsModule } from '@angular/forms';
 import { GetabComponent } from './components/getab/getab.component';
@@ -69,7 +68,6 @@ export const closeoutRoutes: Route[] = [
     PersistModule,
     StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
-    NgxDatatableModule,
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,

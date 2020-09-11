@@ -16,6 +16,11 @@
 :host ::ng-deep #resultsView .dx-datagrid-pager.dx-pager {
   margin-top: -1px;
   border-style: solid;
-  border-width: 0px 1px 1px 1px;
+  border-width: 0 1px 1px 1px;
   border-color: #ddd;
+}
+
+// HON-5405 Prevent background-color bleed-through on focused row
+:host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
+  background-color: transparent;
 }

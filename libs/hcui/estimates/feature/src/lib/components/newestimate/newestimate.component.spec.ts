@@ -4,90 +4,96 @@ import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, EMPTY } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DevextremeTestDoublesModule,
+  DxiItemTestDoubleComponent,
+  DxFormTestDoubleComponent
+} from '@hcworkspace/devextreme-test-doubles';
 import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguages } from '@hcworkspace/hcui/estimates/data-access';
+import {
+  Estimate,
+  draft,
+  EstimateViewModel,
+  LaborUnits,
+  MeasurementSystem,
+  ContentLanguages
+} from '@hcworkspace/hcui/estimates/data-access';
 import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
-
+import { By } from '@angular/platform-browser';
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {
-
     const estimateFacadeStub = {
       allEstimates$: of([]),
       loaded$: of(),
-      createEstimate: () => { },
-      editEstimate: () => { },
-      get estimateCreatePopupVisibleStatus$() { return of(false); },
-      get estimateEditPopupVisibleStatus$() { return of(false); },
+      createEstimate: () => {},
+      editEstimate: () => {},
+      get estimateCreatePopupVisibleStatus$() {
+        return of(false);
+      },
+      get estimateEditPopupVisibleStatus$() {
+        return of(false);
+      }
     };
 
     const authFacadeStub = {
       mcaaAuthDetails$: of({})
-    }
+    };
 
     const stateServiceStub = {
       featureMCAALabor$: EMPTY,
       isUkLicense$: EMPTY,
       isCHLicense$: EMPTY
-    }
+    };
 
     const logsFacade: LogsFacade = <any>{
-      saveLog() { }
-    }
+      saveLog() {}
+    };
 
     const dateUtilsServiceStub = {
-      compareDate: () => 0,
-    }
-
-    const translocoServiceStub: TranslocoService = <any>{
-      translateObject() { return <any>{createEstimateButton: "Create estimate", saveEstimateButton: "Save estimate"} },
-      getActiveLang() {return "en-US"},
-      translate() {},
-      config: {
-        availableLangs: ['en-GB', 'en-US', 'de-CH', 'fr-CH'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false
-      },
-      langChanges$: of()
-    }
+      compareDate: () => 0
+    };
 
     const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
       companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' })
-    }
+    };
 
-    const appSettingsConfig: ApplicationSettingsConfig = <any> {
-      regionLocales: <LocalesRecord>{US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH'}
+    const appSettingsConfig: ApplicationSettingsConfig = <any>{
+      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule, TranslocoTestingModule],
+      imports: [
+        RouterTestingModule,
+        DevextremeTestDoublesModule,
+        HttpClientTestingModule,
+        UiCommonModule,
+        TranslocoTestingModule
+      ],
       declarations: [NewestimateComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade},
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig }
       ]
     }).compileComponents();
   }));
 
-  beforeEach(() => {
-  });
+  beforeEach(() => {});
 
   it('should create', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
@@ -101,7 +107,7 @@ describe('NewestimateComponent', () => {
       name: 'string',
       isDeleted: false,
       projectId: '',
-      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: null,
       createdDate: null,
@@ -139,14 +145,13 @@ describe('NewestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
-
   it('should validate CallBack Estimate name Not Taken', async(() => {
     const est: Estimate = {
       id: 'abc',
       name: 'def',
       isDeleted: false,
       projectId: '',
-      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: null,
       createdDate: null,
@@ -185,20 +190,19 @@ describe('NewestimateComponent', () => {
   }));
 
   it('should validate CallBack Estimate date is in range when adding a newestimate', async(() => {
-
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
 
     let mindate = new Date();
     mindate.setHours(0, 0, 0, 0); // last midnight
 
-    const minDate = mindate
+    const minDate = mindate;
     const est: Estimate = {
       id: null,
       name: 'def',
       isDeleted: false,
       projectId: '',
-      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: minDate,
       createdDate: null,
@@ -248,7 +252,7 @@ describe('NewestimateComponent', () => {
       name: 'def',
       isDeleted: false,
       projectId: '',
-      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: minDate,
       createdDate: minDate,
@@ -282,14 +286,13 @@ describe('NewestimateComponent', () => {
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
     const dateUiltsStub = TestBed.get(DateutilsService);
-    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => { });
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => {});
 
     const res = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
     fixture.detectChanges();
     expect(dateUtilsSpy).toHaveBeenCalled();
     expect(res).toBeTruthy();
   }));
-
 
   it('should validate CallBack Estimate date is outside range when editing or creating a new estimate', async(() => {
     let mindate = new Date();
@@ -304,7 +307,7 @@ describe('NewestimateComponent', () => {
       name: 'def',
       isDeleted: false,
       projectId: '',
-      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
       estimatorName: 'string',
       dueDate: null,
       createdDate: maxdate,
@@ -337,7 +340,7 @@ describe('NewestimateComponent', () => {
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
     const dateUiltsStub = TestBed.get(DateutilsService);
-    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => { });
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => {});
     let args = { isValid: true, value: maxdate };
     const res = component.validateCallBackDateRangeValid(args);
 
@@ -354,18 +357,25 @@ describe('NewestimateComponent', () => {
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.estimateViewModel.name = ' extraSpacesName   ';
     component.estimateViewModel.estimateid = ' extraSpacesEstimateid   ';
-    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
 
     const logsFacadeStub = TestBed.get(LogsFacade);
-    logsFacadeStub.saveLog = () => { }
+    logsFacadeStub.saveLog = () => {};
 
     const translocoService = TestBed.get(TranslocoService);
     const translocoSpy = spyOn(translocoService, 'translate');
 
-    component.onFormSubmit({ preventDefault: function () { } });
+    component.onFormSubmit({ preventDefault: function() {} });
 
     expect(newEstimateSpy).toHaveBeenCalled();
     component.estimateViewModel = new EstimateViewModel('smokey');
@@ -375,7 +385,7 @@ describe('NewestimateComponent', () => {
     component.estimateViewModel.id = '124';
 
     const createEditEstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
-    component.onFormSubmit({ preventDefault: function () { } });
+    component.onFormSubmit({ preventDefault: function() {} });
 
     expect(component.estimateViewModel.name).toEqual('extraSpacesName');
     expect(component.estimateViewModel.estimateid).toEqual('extraSpacesEstimateid');
@@ -390,17 +400,22 @@ describe('NewestimateComponent', () => {
 
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    component.estimateForm = <any>{
-      instance: {
-        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
-      }
-    }
     fixture.detectChanges();
 
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        },
+        itemOption() {}
+      }
+    };
+
     component.estimateViewModel = new EstimateViewModel('smokey');
-    component.estimateViewModel.name= 'testName';
-    component.estimateViewModel.estimateid ='testId';
-    component.onFormSubmit({ preventDefault: function () { } });
+    component.estimateViewModel.name = 'testName';
+    component.estimateViewModel.estimateid = 'testId';
+    component.onFormSubmit({ preventDefault: function() {} });
 
     expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
     expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.UKLabour);
@@ -416,10 +431,17 @@ describe('NewestimateComponent', () => {
 
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.estimateViewModel.name = 'testName';
-    component.estimateViewModel.estimateid ='testEstimateId';
-    component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    component.estimateViewModel.estimateid = 'testEstimateId';
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        }
+      }
+    };
 
-    component.onFormSubmit({ preventDefault: function () { } });
+    component.onFormSubmit({ preventDefault: function() {} });
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
@@ -441,33 +463,43 @@ describe('NewestimateComponent', () => {
   it('should set Industry on Form Submit', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.estimateForm = <any>{
       instance: {
-        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        },
+        itemOption() {}
       }
-    }
-    fixture.detectChanges();
+    };
 
     component.industry = 'Mechanical';
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.estimateViewModel.industry = 'Electrical';
-    component.onFormSubmit({ preventDefault: function () { } });
+    component.onFormSubmit({ preventDefault: function() {} });
 
     expect(component.estimateViewModel.industry).toEqual('Mechanical');
   });
 
   it('should set Region on Form Submit', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
-     const component = fixture.componentInstance;
-    component.estimateForm = <any>{
-      instance: {
-        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
-      }
-    }
+    const component = fixture.componentInstance;
     fixture.detectChanges();
 
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        },
+        itemOption() {}
+      }
+    };
+
     component.estimateViewModel = new EstimateViewModel('smokey');
-    component.onFormSubmit({ preventDefault: function () { } });
+    component.onFormSubmit({ preventDefault: function() {} });
 
     expect(component.estimateViewModel.region).toEqual('US');
   });
@@ -476,21 +508,23 @@ describe('NewestimateComponent', () => {
     it('should not set the measurement system to the region default on existing estimates', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
-      component.estimateForm = <any>{
-        instance: {
-          resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
-        }
-      };
-
       fixture.detectChanges();
 
+      component.estimateForm = <any>{
+        instance: {
+          resetValues() {},
+          validate() {
+            return { isValid: true };
+          },
+          itemOption() {}
+        }
+      };
       component.region = 'US';
       component.isExistingEstimate = true;
       component.estimateViewModel = new EstimateViewModel('smokey');
-      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
-      component.setEstimateBasedOnRegion()
-
+      component.setEstimateBasedOnRegion();
 
       expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
     });
@@ -501,7 +535,11 @@ describe('NewestimateComponent', () => {
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
       instance: {
-        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        },
+        itemOption() {}
       }
     };
 
@@ -518,7 +556,11 @@ describe('NewestimateComponent', () => {
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
       instance: {
-        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        },
+        itemOption() {}
       }
     };
 
@@ -535,7 +577,11 @@ describe('NewestimateComponent', () => {
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
       instance: {
-        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+        resetValues() {},
+        validate() {
+          return { isValid: true };
+        },
+        itemOption() {}
       }
     };
 
@@ -547,6 +593,10 @@ describe('NewestimateComponent', () => {
   });
 
   it('should display the correct Save/Create button label when editing/creating an estimate', () => {
+    const translocoService = TestBed.get(TranslocoService) as TranslocoService;
+    spyOn(translocoService, 'translateObject')
+      .withArgs('estimates')
+      .and.returnValue(<any>{ createEstimateButton: 'Create estimate', saveEstimateButton: 'Save estimate' });
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -615,8 +665,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = false;
           fixture.detectChanges();
 
@@ -638,8 +688,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = undefined;
           fixture.detectChanges();
 
@@ -647,7 +697,6 @@ describe('NewestimateComponent', () => {
           component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
           expect(emits[0]).not.toContain('MCAA Labor');
         });
-
 
         it('should show MCAA Labor Units as an option where estimateviewmodel.mcaaLaborChosen is set to true', () => {
           const authFacade: AuthFacade = TestBed.get(AuthFacade);
@@ -662,8 +711,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = true;
           fixture.detectChanges();
 
@@ -685,8 +734,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
           fixture.detectChanges();
 
@@ -695,11 +744,10 @@ describe('NewestimateComponent', () => {
           expect(emits[0]).toContain('MCAA Labor');
         });
 
-
         it('should show MCAA Labor Units as an option where user has an invalid mcaa token and expired is false and mcaaLaborChosen is false', () => {
           const authFacade: AuthFacade = TestBed.get(AuthFacade);
           authFacade.mcaaAuthDetails$ = of({
-            mcaaToken: "INVALID",
+            mcaaToken: 'INVALID',
             mcaaLinkDate: undefined,
             mcaaTokenExpired: false
           });
@@ -709,8 +757,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = false;
           fixture.detectChanges();
 
@@ -722,7 +770,7 @@ describe('NewestimateComponent', () => {
         it('should not show MCAA Labor Units as an option where the user has an invalid mcaa token and expired is true and mcaaLaborChosen is false', () => {
           const authFacade: AuthFacade = TestBed.get(AuthFacade);
           authFacade.mcaaAuthDetails$ = of({
-            mcaaToken: "INVALID",
+            mcaaToken: 'INVALID',
             mcaaLinkDate: undefined,
             mcaaTokenExpired: true
           });
@@ -732,8 +780,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = false;
           fixture.detectChanges();
 
@@ -741,7 +789,6 @@ describe('NewestimateComponent', () => {
           component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
           expect(emits[0]).not.toContain('MCAA Labor');
         });
-
       });
 
       it('should NOT show MCAA Labor Units as an option if the user has an MCAA token which has expired and the estimate is a new estimate', () => {
@@ -757,7 +804,7 @@ describe('NewestimateComponent', () => {
         const component = fixture.componentInstance;
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testId';
+        component.estimateViewModel.estimateid = 'testId';
         fixture.detectChanges();
 
         const emits = [];
@@ -786,7 +833,6 @@ describe('NewestimateComponent', () => {
       });
 
       it('should show a warning on a new estimate if MCAA Labor token has expired', async () => {
-
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
         authFacade.mcaaAuthDetails$ = of({
           mcaaToken: 'ABCDE',
@@ -800,11 +846,9 @@ describe('NewestimateComponent', () => {
         fixture.detectChanges();
         const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
         expect(mcaaExpiredWarning.visible).toBe(true);
-
       });
 
       it('should NOT show a warning on an existing estimate if MCAA Labor token has expired', () => {
-
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
         authFacade.mcaaAuthDetails$ = of({
           mcaaToken: 'ABCDE',
@@ -816,10 +860,10 @@ describe('NewestimateComponent', () => {
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
         component.isExistingEstimate = true;
-        component.estimateViewModel = new EstimateViewModel("test");
+        component.estimateViewModel = new EstimateViewModel('test');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testId';
-        component.estimateViewModel.id = "estimate-id";
+        component.estimateViewModel.estimateid = 'testId';
+        component.estimateViewModel.id = 'estimate-id';
         fixture.detectChanges();
 
         const mcaaExpiredWarning: DxiItemTestDoubleComponent = component.mcaaExpiredWarning;
@@ -837,11 +881,11 @@ describe('NewestimateComponent', () => {
         stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
-        component.estimateViewModel = new EstimateViewModel("test");
+        component.estimateViewModel = new EstimateViewModel('test');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testId';
+        component.estimateViewModel.estimateid = 'testId';
         component.ngOnInit();
-        expect(component.estimateViewModel.laborUnits).toEqual("MCAA Labor");
+        expect(component.estimateViewModel.laborUnits).toEqual('MCAA Labor');
       });
 
       it('ngOnInit - should not update the Labor units to MCAA Labor on an existing estimate (with estimate ID)', () => {
@@ -855,20 +899,18 @@ describe('NewestimateComponent', () => {
         stateServiceStub.featureMCAALabor$ = of(true);
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
-        component.estimateViewModel = new EstimateViewModel("test");
+        component.estimateViewModel = new EstimateViewModel('test');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testId';
-        component.estimateViewModel.id = "TEST-ID";
+        component.estimateViewModel.estimateid = 'testId';
+        component.estimateViewModel.id = 'TEST-ID';
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
 
         component.ngOnInit();
-        expect(component.estimateViewModel.laborUnits).toEqual("Trimble Labor");
+        expect(component.estimateViewModel.laborUnits).toEqual('Trimble Labor');
       });
-
     });
     describe('MCAA feature flag disabled', () => {
       describe('Existing estimate', () => {
-
         it('should show MCAA Labor Units as an option where estimateviewmodel.mcaaLaborChosen is set to true', () => {
           const authFacade: AuthFacade = TestBed.get(AuthFacade);
           authFacade.mcaaAuthDetails$ = of({
@@ -882,8 +924,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = true;
           fixture.detectChanges();
 
@@ -905,8 +947,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
           fixture.detectChanges();
 
@@ -928,8 +970,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
           component.estimateViewModel.mcaaLaborChosen = false;
           fixture.detectChanges();
@@ -939,11 +981,10 @@ describe('NewestimateComponent', () => {
           expect(emits[0]).not.toContain('MCAA Labor');
         });
 
-
         it('should NOT show MCAA Labor Units as an option where user has an invalid mcaa token and expired is false and mcaaLaborChosen is false', () => {
           const authFacade: AuthFacade = TestBed.get(AuthFacade);
           authFacade.mcaaAuthDetails$ = of({
-            mcaaToken: "INVALID",
+            mcaaToken: 'INVALID',
             mcaaLinkDate: undefined,
             mcaaTokenExpired: false
           });
@@ -953,8 +994,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = false;
           fixture.detectChanges();
 
@@ -966,7 +1007,7 @@ describe('NewestimateComponent', () => {
         it('should not show MCAA Labor Units as an option where the user has an invalid mcaa token and expired is true and mcaaLaborChosen is false', () => {
           const authFacade: AuthFacade = TestBed.get(AuthFacade);
           authFacade.mcaaAuthDetails$ = of({
-            mcaaToken: "INVALID",
+            mcaaToken: 'INVALID',
             mcaaLinkDate: undefined,
             mcaaTokenExpired: true
           });
@@ -976,8 +1017,8 @@ describe('NewestimateComponent', () => {
           const component = fixture.componentInstance;
           component.estimateViewModel = new EstimateViewModel('smokey');
           component.estimateViewModel.name = 'testName';
-          component.estimateViewModel.estimateid ='testId';
-          component.estimateViewModel.id = "EXISTING";
+          component.estimateViewModel.estimateid = 'testId';
+          component.estimateViewModel.id = 'EXISTING';
           component.estimateViewModel.mcaaLaborChosen = false;
           fixture.detectChanges();
 
@@ -985,9 +1026,7 @@ describe('NewestimateComponent', () => {
           component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
           expect(emits[0]).not.toContain('MCAA Labor');
         });
-
       });
-
 
       it('should not show the MCAA Labor Units option if it is a new estimate', () => {
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
@@ -1022,8 +1061,8 @@ describe('NewestimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('test-user');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
-        component.estimateViewModel.id = "testid";
+        component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateViewModel.id = 'testid';
         component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
         component.isExistingEstimate = true;
         const emits = [];
@@ -1046,8 +1085,8 @@ describe('NewestimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('test-user');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
-        component.estimateViewModel.id = "testid";
+        component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateViewModel.id = 'testid';
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
         component.isExistingEstimate = true;
         const emits = [];
@@ -1058,7 +1097,7 @@ describe('NewestimateComponent', () => {
       it('should NOT show MCAA Labor Units as an option if the estimate is an existing estimate with a valid token and not expired', () => {
         const authFacade: AuthFacade = TestBed.get(AuthFacade);
         authFacade.mcaaAuthDetails$ = of({
-          mcaaToken: "VALID",
+          mcaaToken: 'VALID',
           mcaaLinkDate: undefined,
           mcaaTokenExpired: false
         });
@@ -1070,19 +1109,17 @@ describe('NewestimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('test-user');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
-        component.estimateViewModel.id = "testid";
+        component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateViewModel.id = 'testid';
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
         component.isExistingEstimate = true;
         const emits = [];
         component.allowedLaborUnits$.subscribe(laborUnits => emits.push(laborUnits));
         expect(emits[0]).not.toContain('MCAA Labor');
       });
-
     });
 
     describe('onSubmit', () => {
-
       it('should create estimate on Form Submit', () => {
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
@@ -1090,27 +1127,34 @@ describe('NewestimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
-        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+        component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() {},
+            validate() {
+              return { isValid: true };
+            }
+          }
+        };
 
         const estimateFacadeStub = TestBed.get(EstimatesFacade);
         const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
 
         const logsFacadeStub = TestBed.get(LogsFacade);
-        logsFacadeStub.saveLog = () => { }
+        logsFacadeStub.saveLog = () => {};
 
-        component.onFormSubmit({ preventDefault: function () { } });
+        component.onFormSubmit({ preventDefault: function() {} });
 
-        expect(component.estimateViewModel.status).toEqual("Draft");
+        expect(component.estimateViewModel.status).toEqual('Draft');
         expect(newEstimateSpy).toHaveBeenCalled();
 
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
+        component.estimateViewModel.estimateid = 'testEstimateId';
         component.estimateViewModel.id = '124';
 
         const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
-        component.onFormSubmit({ preventDefault: function () { } });
+        component.onFormSubmit({ preventDefault: function() {} });
 
         expect(editstimateSpy).toHaveBeenCalled();
       });
@@ -1121,16 +1165,25 @@ describe('NewestimateComponent', () => {
 
         const fixture = TestBed.createComponent(NewestimateComponent);
         const component = fixture.componentInstance;
-        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } }, itemOption() { } } };
         fixture.detectChanges();
+
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() {},
+            validate() {
+              return { isValid: true };
+            },
+            itemOption() {}
+          }
+        };
 
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
+        component.estimateViewModel.estimateid = 'testEstimateId';
         component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
         component.region = 'UK';
-        component.onFormSubmit({ preventDefault: function () { } });
+        component.onFormSubmit({ preventDefault: function() {} });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
         expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
@@ -1146,23 +1199,35 @@ describe('NewestimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
-        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+        component.estimateViewModel.estimateid = 'testEstimateId';
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() {},
+            validate() {
+              return { isValid: true };
+            }
+          }
+        };
 
-        component.onFormSubmit({ preventDefault: function () { } });
+        component.onFormSubmit({ preventDefault: function() {} });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
       });
 
       it('should set Status on Form Submit when a new estimate is created', () => {
         const fixture = TestBed.createComponent(NewestimateComponent);
-         const component = fixture.componentInstance;
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
         component.estimateForm = <any>{
           instance: {
-            resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+            resetValues() {},
+            validate() {
+              return { isValid: true };
+            },
+            itemOption() {}
           }
-        }
-        fixture.detectChanges();
+        };
         const estimateFacadeStub = TestBed.get(EstimatesFacade);
         const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
 
@@ -1170,9 +1235,9 @@ describe('NewestimateComponent', () => {
         const logSpy = spyOn(logsFacadeStub, 'saveLog').and.callThrough();
 
         component.estimateViewModel = new EstimateViewModel('smokey');
-        component.onFormSubmit({ preventDefault: function () { } });
+        component.onFormSubmit({ preventDefault: function() {} });
 
-        expect(component.estimateViewModel.status).toEqual("Draft");
+        expect(component.estimateViewModel.status).toEqual('Draft');
         expect(newEstimateSpy).toHaveBeenCalled();
         expect(logSpy).toHaveBeenCalled();
       });
@@ -1187,14 +1252,20 @@ describe('NewestimateComponent', () => {
 
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
-        component.estimateViewModel.estimateid ='testEstimateId';
+        component.estimateViewModel.estimateid = 'testEstimateId';
         component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
-        component.estimateForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() {},
+            validate() {
+              return { isValid: true };
+            }
+          }
+        };
 
-        component.onFormSubmit({ preventDefault: function () { } });
+        component.onFormSubmit({ preventDefault: function() {} });
 
         expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
-
       });
     });
   });
@@ -1207,9 +1278,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'UK';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
@@ -1234,35 +1305,47 @@ describe('NewestimateComponent', () => {
     it('should not show Labour Units and Measurement Units option for UK license', () => {
       const stateServiceStub: StateService = TestBed.get(StateService);
       stateServiceStub.isUkLicense$ = of(true);
+      stateServiceStub.isCHLicense$ = of(false);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
-      const component = fixture.componentInstance;
-      component.estimateForm = <any>{
-        instance: {
-          itemOption: jasmine.createSpy('itemOption')
-        }
-      }
       fixture.detectChanges();
 
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
+      const fieldLabourUnits = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'laborUnits');
+
+      expect(fieldLabourUnits.visible).toBeFalsy();
+
+      const fieldMeasurementSystem = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'measurementSystem');
+
+      expect(fieldMeasurementSystem.visible).toBeFalsy();
     });
 
     it('should show Labour Units and Measurement Units option for US license', () => {
       const stateServiceStub: StateService = TestBed.get(StateService);
       stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
-      const component = fixture.componentInstance;
-      component.estimateForm = <any>{
-        instance: {
-          itemOption: jasmine.createSpy('itemOption')
-        }
-      }
       fixture.detectChanges();
 
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(0);
+      const fieldLabourUnits = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'laborUnits');
+
+      expect(fieldLabourUnits.visible).toBeTruthy();
+
+      const fieldMeasurementSystem = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'measurementSystem');
+
+      expect(fieldMeasurementSystem.visible).toBeTruthy();
     });
 
     it('should NOT show a MCAA warning if the user has UK license and MCAA Labor token is expired', () => {
@@ -1281,7 +1364,7 @@ describe('NewestimateComponent', () => {
         instance: {
           itemOption: jasmine.createSpy('itemOption')
         }
-      }
+      };
       fixture.detectChanges();
 
       const emits = [];
@@ -1305,7 +1388,7 @@ describe('NewestimateComponent', () => {
         instance: {
           itemOption: jasmine.createSpy('itemOption')
         }
-      }
+      };
       fixture.detectChanges();
 
       const emits = [];
@@ -1325,18 +1408,25 @@ describe('NewestimateComponent', () => {
       component.region = 'CH';
       component.estimateViewModel = new EstimateViewModel('swissUser');
       component.estimateViewModel.name = 'swissEstimate';
-      component.estimateViewModel.estimateid ='testEstimateId';
-      component.estimateForm = <any>{ instance: { itemOption() { }, resetValues() { }, validate() { return { isValid: true } } } };
-
+      component.estimateViewModel.estimateid = 'testEstimateId';
       fixture.detectChanges();
 
-      component.onFormSubmit({ preventDefault: function () { } });
+      component.estimateForm = <any>{
+        instance: {
+          itemOption() {},
+          resetValues() {},
+          validate() {
+            return { isValid: true };
+          }
+        }
+      };
+
+      component.onFormSubmit({ preventDefault: function() {} });
 
       expect(component.estimateViewModel.currency).toEqual(Currency.CHF);
       expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
       expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.CHLabour);
     });
-
 
     it('should not show Labour Units and Measurement Units option for CH license', () => {
       const stateServiceStub: StateService = TestBed.get(StateService);
@@ -1344,17 +1434,21 @@ describe('NewestimateComponent', () => {
       stateServiceStub.isCHLicense$ = of(true);
 
       const fixture = TestBed.createComponent(NewestimateComponent);
-      const component = fixture.componentInstance;
-      component.estimateForm = <any>{
-        instance: {
-          itemOption: jasmine.createSpy('itemOption')
-        }
-      }
       fixture.detectChanges();
 
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
+      const fieldLabourUnits = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'laborUnits');
+
+      expect(fieldLabourUnits.visible).toBeFalsy();
+
+      const fieldMeasurementSystem = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'measurementSystem');
+
+      expect(fieldMeasurementSystem.visible).toBeFalsy();
     });
 
     it('should set "CH Labour" and "Metric scale" when CH Feature Flag is set on create estimate', () => {
@@ -1364,9 +1458,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'CH';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
@@ -1382,9 +1476,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'CH';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.isExistingEstimate = false;
       component.localizationLanguage = 'de';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
@@ -1401,9 +1495,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'CH';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.isExistingEstimate = false;
       component.localizationLanguage = 'fr';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
@@ -1420,9 +1514,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'CH';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.isExistingEstimate = false;
       component.localizationLanguage = 'de';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
@@ -1438,9 +1532,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'US';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
@@ -1454,9 +1548,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'UK';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
@@ -1470,9 +1564,9 @@ describe('NewestimateComponent', () => {
       const fixture = TestBed.createComponent(NewestimateComponent);
       const component = fixture.componentInstance;
       component.region = 'CA';
-      component.estimateViewModel = new EstimateViewModel("test");
+      component.estimateViewModel = new EstimateViewModel('test');
       component.estimateViewModel.name = 'testName';
-      component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.estimateid = 'testEstimateId';
       component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
       component.ngOnInit();
@@ -1493,22 +1587,6 @@ describe('NewestimateComponent', () => {
       expect(emits).not.toContain(LaborUnits.CHLabour);
     });
 
-    it('should show Labour Units and Measurement Units option when CH license if false', () => {
-      const stateServiceStub: StateService = TestBed.get(StateService);
-      stateServiceStub.isCHLicense$ = of(false);
-
-      const fixture = TestBed.createComponent(NewestimateComponent);
-      const component = fixture.componentInstance;
-      component.estimateForm = <any>{
-        instance: {
-          itemOption: jasmine.createSpy('itemOption')
-        }
-      }
-      fixture.detectChanges();
-
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(0);
-    });
-
     it('should NOT show a MCAA warning if the user has CH license and MCAA Labor token is expired', () => {
       const authFacade: AuthFacade = TestBed.get(AuthFacade);
       authFacade.mcaaAuthDetails$ = of(<any>{
@@ -1525,7 +1603,7 @@ describe('NewestimateComponent', () => {
         instance: {
           itemOption: jasmine.createSpy('itemOption')
         }
-      }
+      };
       fixture.detectChanges();
 
       const emits = [];
@@ -1549,7 +1627,7 @@ describe('NewestimateComponent', () => {
         instance: {
           itemOption: jasmine.createSpy('itemOption')
         }
-      }
+      };
       fixture.detectChanges();
 
       const emits = [];
@@ -1579,5 +1657,4 @@ describe('NewestimateComponent', () => {
 
     expect(resetLocaleSpy).toHaveBeenCalledWith('en-US');
   });
-
 });

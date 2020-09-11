@@ -42,6 +42,7 @@ exports.config = {
     CloseoutFinalPricingMaterial: './src/**/material-specs/*.e2e-spec.ts',
     CloseoutFinalPricingGeneralExpenses: './src/**/general-expenses-specs/*.e2e-spec.ts',
     CloseoutFinalPricingSubContractor: './src/**/sub-contractors-specs/*.e2e-spec.ts',
+    CloseoutFinalPricingRentalEquipment: './src/**/rental-equipment-specs/*.e2e-spec.ts',
     CloseoutGeneralExpenses: './src/**/closeout/general-expenses/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborAverageCrewRate: './src/**/closeout/**/average-crew-rate/specs/*.e2e-spec.ts',
     CloseoutLaborDirectLaborCalculatedCrewRate: './src/**/closeout/**/calculated-crew-rate/specs/*.e2e-spec.ts',
@@ -82,7 +83,7 @@ exports.config = {
 
   jasmineNodeOpts: {
     showColors: true,
-    defaultTimeoutInterval: 2500000,
+    defaultTimeoutInterval: 300000,
     print: function () {
 
     }

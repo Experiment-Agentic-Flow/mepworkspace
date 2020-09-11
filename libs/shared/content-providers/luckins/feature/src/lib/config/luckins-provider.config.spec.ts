@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
 import { LuckinsProviderConfig } from './luckins-provider.config';
+import { of } from 'rxjs';
 
 describe('LuckinsProviderConfig', () => {
 
@@ -9,6 +10,7 @@ describe('LuckinsProviderConfig', () => {
     const mockLuckinsSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
+      events$: of({ type: 'translationLoadSuccess'  }),
       translate(item) { return item; }
     };
 

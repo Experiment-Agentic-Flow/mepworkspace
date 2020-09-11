@@ -14,6 +14,7 @@ import {
   TSIUniqueIdentifierPair
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { CategoryFilterKeys } from '../models/category-filter-keys';
+import { Guid } from 'guid-typescript';
 
 @Injectable({ providedIn: 'root' })
 export class LuckinsSearchProvider implements ContentSearchProvider {
@@ -26,14 +27,13 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   constructor(private luckinsSearchService: LuckinsSearchService) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-
     if (
       pagedSearchParams.filters &&
       pagedSearchParams.filters.some(f => this.filterSearchKeys.indexOf(f.filterKey) >= 0)
     ) {
       return this.luckinsSearchService
         .searchByCategoryFilters(
-          pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue),
+          pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue.tSIUniqueIdentifier),
           pagedSearchParams.pageSize
         )
         .pipe(
@@ -70,15 +70,23 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
     const drilldownFilters = [
       {
         filterKey: CategoryFilterKeys.manufacturers,
-        filterHeading: 'Manufacturers'
-      },
-      {
-        filterKey: CategoryFilterKeys.ranges,
-        filterHeading: 'Ranges'
+        filterHeading: 'Manufacturers',
+        filterValue: {
+          tSIUniqueIdentifier: '',
+          tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
+        },
+        id: Guid.create().toString(),
+        hasChildren: true
       },
       {
         filterKey: CategoryFilterKeys.commodities,
-        filterHeading: 'Commodities'
+        filterHeading: 'Commodities',
+        filterValue: {
+          tSIUniqueIdentifier: '',
+          tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
+        },
+        id: Guid.create().toString(),
+        hasChildren: true
       }
     ];
     return of(<any>drilldownFilters);
@@ -87,71 +95,65 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   loadFilterSubCategories(
     filterKey: string,
     filterValue: TSIUniqueIdentifierPair,
-    parentCategories: SearchFilterCategory[]
+    parentCategories: SearchFilterCategory[] = []
   ): Observable<SearchFilterCategory[]> {
+    let subCategoryFilterKey: CategoryFilterKeys;
+    let subCategoryIndentifierType: LuckinsIdentifierType;
+    let hasChildren = true;
+    const tSIUniqueIdentifierPairs = [
+      ...parentCategories
+        .map(category => category.filterValue)
+        .filter(filterValue => !!filterValue.tSIUniqueIdentifier),
+      filterValue
+    ];
+
     switch (filterKey) {
-      case CategoryFilterKeys.manufacturers: {
-        return <any>(
-          this.luckinsSearchService
-            .getManufacturers()
-            .pipe(
-              map(manufacturers =>
-                manufacturers.map(manufacturer =>
-                  this.mapToFilterCategory(
-                    manufacturer,
-                    CategoryFilterKeys.manufacturer,
-                    LuckinsIdentifierType.INFORMATION_PROVIDER
-                  )
-                )
-              )
-            )
-        );
-      }
-      case CategoryFilterKeys.manufacturer: {
-        return <any>(
-          this.luckinsSearchService
-            .getMajorRanges(filterValue.tSIUniqueIdentifier)
-            .pipe(
-              map(majorRanges =>
-                majorRanges.map(range =>
-                  this.mapToFilterCategory(
-                    range,
-                    CategoryFilterKeys.majorRange,
-                    LuckinsIdentifierType.PRODUCT_RANGE_MAJOR
-                  )
-                )
-              )
-            )
-        );
-      }
-      case CategoryFilterKeys.majorRange: {
-        const manufacturerCode = parentCategories.find(x => x.filterKey === CategoryFilterKeys.manufacturer).filterValue
-          .tSIUniqueIdentifier;
-        return <any>(
-          this.luckinsSearchService
-            .getMinorRanges(manufacturerCode, filterValue.tSIUniqueIdentifier)
-            .pipe(
-              map(minorRanges =>
-                minorRanges.map(range =>
-                  this.mapToFilterCategory(
-                    range,
-                    CategoryFilterKeys.minorRange,
-                    LuckinsIdentifierType.PRODUCT_RANGE_MINOR,
-                    false
-                  )
-                )
-              )
-            )
-        );
-      }
+      case CategoryFilterKeys.commodities:
+        subCategoryFilterKey = CategoryFilterKeys.commodity;
+        subCategoryIndentifierType = LuckinsIdentifierType.COMMODITY_CODE_GENERAL;
+        break;
+      case CategoryFilterKeys.commodity:
+        subCategoryFilterKey = CategoryFilterKeys.commodityCodeMajor;
+        subCategoryIndentifierType = LuckinsIdentifierType.COMMODITY_CODE_MAJOR;
+        break;
+      case CategoryFilterKeys.commodityCodeMajor:
+        subCategoryFilterKey = CategoryFilterKeys.commodityCodeMinor;
+        subCategoryIndentifierType = LuckinsIdentifierType.COMMODITY_CODE_MINOR;
+        break;
+      case CategoryFilterKeys.manufacturers:
+      case CategoryFilterKeys.commodityCodeMinor:
+        subCategoryFilterKey = CategoryFilterKeys.manufacturer;
+        subCategoryIndentifierType = LuckinsIdentifierType.INFORMATION_PROVIDER;
+        break;
+      case CategoryFilterKeys.manufacturer:
+        subCategoryFilterKey = CategoryFilterKeys.majorRange;
+        subCategoryIndentifierType = LuckinsIdentifierType.PRODUCT_RANGE_MAJOR;
+        break;
+      case CategoryFilterKeys.majorRange:
+        subCategoryFilterKey = CategoryFilterKeys.minorRange;
+        subCategoryIndentifierType = LuckinsIdentifierType.PRODUCT_RANGE_MINOR;
+        hasChildren = false;
+        break;
     }
+
+    return <any>(
+      this.luckinsSearchService
+        .getProductCategories(tSIUniqueIdentifierPairs)
+        .pipe(
+          map(categories =>
+            categories.map(category =>
+              this.mapToFilterCategory(category, subCategoryFilterKey, subCategoryIndentifierType, hasChildren)
+            )
+          )
+        )
+    );
   }
 
   private mapToFilterCategory(
     category: LuckinsProductCategoryResult,
     key: CategoryFilterKeys,
     luckinsIdentifierType: LuckinsIdentifierType,
-    hasChildren = true
+    hasChildren: boolean
   ): SearchFilterCategory {
     return {
       filterKey: key,
@@ -160,7 +162,8 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
         tSIUniqueIdentifier: category.code
       },
       filterHeading: category.description,
-      hasChildren: hasChildren
+      hasChildren: hasChildren,
+      id: Guid.create().toString()
     };
   }
 }

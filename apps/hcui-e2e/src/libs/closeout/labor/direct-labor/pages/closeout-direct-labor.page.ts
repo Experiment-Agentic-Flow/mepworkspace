@@ -1,4 +1,5 @@
 import { element, by, browser, ElementFinder } from "protractor";
+import { CloseoutPage } from "../../../pages/closeout.page";
 
 export enum RateTables {
     AverageCrewRateTable = 'Average crew rate',
@@ -50,9 +51,19 @@ export class CloseoutDirectLaborPage {
         })
     }
 
-    async getProjectTotal(): Promise<string> {
-        return this.projectTotal.getText();
-    }
+    async getTotalLaborHours(): Promise<string> {
+        const closeoutPage = new CloseoutPage();
+    
+        const totalLaborHours = await closeoutPage.getTotalLaborHours();
+        return totalLaborHours;
+      }
+    
+      async getProjectTotal(): Promise<string> {
+        const closeoutPage = new CloseoutPage();
+    
+        const projectTotal = await closeoutPage.getProjectTotal();
+        return projectTotal;
+      }
 
     async getAvgCrewRateCostColumnTextboxesvalue(): Promise<string> {
         return this.averageCrewRateCostTextBox.getText();

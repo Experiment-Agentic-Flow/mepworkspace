@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CONTENTSEARCH_FEATURE_KEY, ContentSearchState } from './content-search.reducer';
-import { find } from 'rxjs/operators';
 import { SearchFilterCategory } from '../models/search-filter-category';
+import { __core_private_testing_placeholder__ } from '@angular/core/testing';
 
 const getfeatureState = createFeatureSelector<ContentSearchState>(CONTENTSEARCH_FEATURE_KEY);
 
@@ -96,5 +96,5 @@ export const contentSearchQuery = {
   getPageNumber,
   getFilterCategories,
   getSelectedFilterCategories,
-  getIsLoadingFilters
+  getIsLoadingFilters,
 };
