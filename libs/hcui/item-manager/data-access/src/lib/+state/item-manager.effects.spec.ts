@@ -1,4 +1,6 @@
+import {HttpErrorResponse} from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import {ToastService} from '@hcworkspace/utils-common';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { DataPersistence } from '@nrwl/angular';
@@ -41,11 +43,11 @@ describe('Item Manager Effects', () => {
       childFolders:[],
       takeoffLists: [],
       selectedItemId: null
-    }
+    };
     const itemManagerService = {};
     const itemManagerFacade = {
       selectedItemId$ : of('1234'),
-      isSelectedItemList$: of(false)
+      isSelectedItemList$: of(true)
     };
     const stateService = {};
     const translocoService = {
@@ -53,11 +55,17 @@ describe('Item Manager Effects', () => {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
       },
-      translateObject() { return "translation" }
+      translateObject() { return "translation" },
+      translate() {return "translation"}
     };
+
     const featureApiService = {
       region$: of('region')
     };
+    const mockToastService = {
+      error: () => {}
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -68,6 +76,7 @@ describe('Item Manager Effects', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: MepFeatureApi, useFactory: () => featureApiService },
+        { provide: ToastService, useFactory: () => mockToastService },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ],
@@ -188,6 +197,19 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(service.deleteFolder).toHaveBeenCalledWith('1234');
     expect(result).toEqual(ItemManagerActions.deleteFolderSuccess('1234'));
+  });
+
+  it('should make an API request and fail delete a folder', () => {
+    const mockService: ItemManagerService = TestBed.inject(ItemManagerService);
+    mockService.deleteFolder = jasmine.createSpy('deleteFolder').and.returnValues(throwError('Delete folder error'));
+    // Act
+    let result;
+    subject.deleteFolder$.subscribe(action => result = action );
+    console.warn(result);
+    actions$.next(ItemManagerActions.deleteFolder());
+    // Assert
+    expect(result).toEqual(ItemManagerActions.deleteFolderError('translation'));
+    expect(mockService.deleteFolder).toHaveBeenCalledWith('1234');
   });
 
   it('should make an API request to edit an item list', () => {
