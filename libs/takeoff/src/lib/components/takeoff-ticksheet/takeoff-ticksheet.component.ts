@@ -449,7 +449,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.createJobItem = new CreateJobItemMultiSizeViewModel();
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
-    
+
     if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
       this.isContentSearchVisible = true;
@@ -1354,7 +1354,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   addNewTakeoffDrawTypeChanged(event) {
-    this.takeoffFacade.updateNewRunDrawType(event);
+    const options: AuditTrailRecord = {
+      type:  event ? event : 'count'
+    };
+
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
   cancelNewTakeoff() {

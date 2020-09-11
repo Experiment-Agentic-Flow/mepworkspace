@@ -6,8 +6,7 @@ import {
   AuditTrailRecord,
   CanvasCommand,
   CanvasObject,
-  UniqueTakeoffs,
-  DrawSelect
+  UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
 
 export enum TakeoffActionTypes {
@@ -207,11 +206,6 @@ export class NewLuckinsTakeoffItemAdded implements Action {
   constructor(public takeoffItem: UniqueTakeoffs) {}
 }
 
-export class UpdateNewRunDrawType  implements Action {
-  readonly type = TakeoffActionTypes.UpdateNewRunDrawType ;
-  constructor( public drawType: DrawSelect ) {}
-}
-
 export type TakeoffAction =
   | ApiErrorTakeoff
   | LoadTakeoff
@@ -242,8 +236,7 @@ export type TakeoffAction =
   | LoadUniqueLuckinsTakeoffItems
   | UniqueLuckinsTakeoffItemsLoaded
   | AddNewLuckinsTakeoffItem
-  | NewLuckinsTakeoffItemAdded
-  | UpdateNewRunDrawType;
+  | NewLuckinsTakeoffItemAdded;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -273,6 +266,5 @@ export const fromTakeoffActions = {
   LoadUniqueLuckinsTakeoffItems,
   UniqueLuckinsTakeoffItemsLoaded,
   AddNewLuckinsTakeoffItem,
-  NewLuckinsTakeoffItemAdded,
-  UpdateNewRunDrawType
+  NewLuckinsTakeoffItemAdded
 };

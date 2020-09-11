@@ -152,27 +152,18 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.drawLengthOption = { text: length, value: 'length', iconClass: 'ticons ticons-close' };
 
     this.newTakeoff.draws.push(this.drawCountOption, this.drawLengthOption);
-    this.spyCustomItemAvailable();
-  }
 
-  setSelectedDraw(type: string, isCustomItem: boolean) {
-    if (!this.newTakeoff.selectedDraw || isCustomItem) {
-      if (type === 'count') {
-        this.newTakeoff.selectedDraw = this.drawCountOption;
-      } else if (type === 'length') {
-        this.newTakeoff.selectedDraw = this.drawLengthOption;
-      }
-      this.addNewTakeoffDrawTypeChanged({ value: type });
-    }
-  }
-  spyCustomItemAvailable() {
     this.stateService.customItem$.pipe(takeWhile(() => this.alive)).subscribe(customItem => {
       if (customItem) {
-        this.setSelectedDraw(customItem.type, customItem.catalog === Catalog.Custom);
+        this.setSelectedDraw(customItem.type as 'count' | 'length');
       }
     });
   }
 
+  setSelectedDraw(type: 'count' | 'length') {
+      this.newTakeoff.selectedDraw = type === 'length' ? this.drawLengthOption : this.drawCountOption;
+      this.addNewTakeoffDrawTypeChanged({ value: type });
+  }
 
   ngOnDestroy() {
     this.alive = false;
@@ -274,6 +265,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   endNewTakeoff() {
+    this.newTakeoff.selectedDraw = null;
+    this.newTakeoff.type = '';
+
     const includes: RunIncludes = {
       drawingId: '',
       system: this.lockSystem,
@@ -348,11 +342,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   addNewTakeoffItemChanged(event) {
     if (event) {
       this.sizeWarningVisible = false;
-      if (this.newTakeoff.type !== '' && this.newTakeoff.type !== null) {
-        event.type = this.newTakeoff.type;
-      } else {
-        this.setSelectedDraw(event.type, false);
-      }
+      this.setSelectedDraw(event.type);
 
       this.onAddNewTakeoffItemChanged.emit(event);
     }
@@ -384,12 +374,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   addNewTakeoffDrawTypeChanged(event) {
     const valueEmit = event ? event.value : 'count';
     this.newTakeoff.type=valueEmit;
-    if(valueEmit ==='count'){
-      this.onAddNewTakeoffDrawTypeChanged.emit(this.drawCountOption);
-    }
-    if(valueEmit ==='length'){
-      this.onAddNewTakeoffDrawTypeChanged.emit(this.drawLengthOption);
-    }
+    this.onAddNewTakeoffDrawTypeChanged.emit(valueEmit);
   }
 
   quantityEnter(event) {

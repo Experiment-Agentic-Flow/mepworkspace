@@ -13,7 +13,6 @@ import {
   NewLuckinsTakeoffItemAdded,
   TakeoffSetCustomSize,
   UpdateNewRunSize,
-  UpdateNewRunDrawType,
   DeleteTakeoff,
   EndNewRun,
   SaveTakeoff
@@ -482,16 +481,18 @@ describe('Takeoff Reducer', () => {
     });
 
 
-    it('should update newRun secondaryPayload type and selectedDraw when a draw type  is selected', () => {
+    it('should update newRun secondaryPayload type when a draw type  is selected', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
       const newRunStartedAction = new NewRunStarted(newTakeoff);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
 
-      const type: DrawSelect ={value :'count', text:'count', iconClass:''};
-      const updateAction = new UpdateNewRunDrawType(type);
+      const options: AuditTrailRecord = {
+        type: 'count'
+      };
+
+      const updateAction = new NewRunUpdated(options, null, false);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
-      expect(newResult.newRun.secondaryPayload.type).toBe(type.value);
-      expect(newResult.newRun.secondaryPayload.selectedDraw).toBe(type);
+      expect(newResult.newRun.secondaryPayload.type).toBe(options.type);
     });
 
   });
