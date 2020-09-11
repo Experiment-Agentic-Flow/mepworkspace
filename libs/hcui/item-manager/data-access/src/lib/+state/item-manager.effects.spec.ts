@@ -44,7 +44,8 @@ describe('Item Manager Effects', () => {
     }
     const itemManagerService = {};
     const itemManagerFacade = {
-      selectedItemId$ : of('1234')
+      selectedItemId$ : of('1234'),
+      isSelectedItemList$: of(false)
     };
     const stateService = {};
     const translocoService = {
