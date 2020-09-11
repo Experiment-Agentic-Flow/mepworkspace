@@ -196,6 +196,9 @@ export class ContactsDetailsPage {
   async getDeleteButtonText(): Promise<string> {
     return await this.deleteButton.getText();
   }
+  async getAlertText(): Promise<string> {
+    return await this.alertDialog.getText();
+  }
 
   //Method to check button is enabled or disabled
   async isCreateButtonDisabled(): Promise<string> {
@@ -223,6 +226,9 @@ export class ContactsDetailsPage {
   async clickDeleteButton(): Promise<void> {
     return await this.deleteButton.click();
   }
+  async clickBackToContactsButton(): Promise<void> {
+    return await this.backToContactsButton.click();
+  }
 
   //Method to add values in respective fields
   async enterValueInLastNameField(value: string): Promise<void> {
@@ -246,7 +252,7 @@ export class ContactsDetailsPage {
     return await this.tableContactsItems.get(0).getText();
   }
 
-  //Method to ckicl on the first contact of the list
+  //Method to ckick on the first contact of the list
   async clickFirstContact(): Promise<void> {
     return await this.tableContactsItems.get(0).click();
   }
@@ -262,7 +268,11 @@ export class ContactsDetailsPage {
     await this.formLastName.clear();
     await this.formEmail.clear();
     await this.formCompany.clear();
+  }  
+  async emptyLastNameForm(): Promise<void> {
+    await this.formLastName.clear();
   }
+
 
   //Method to accept alert
   async acceptAlert(): Promise<void> {
