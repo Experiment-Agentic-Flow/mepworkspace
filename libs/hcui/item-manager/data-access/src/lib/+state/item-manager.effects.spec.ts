@@ -205,7 +205,6 @@ describe('Item Manager Effects', () => {
     // Act
     let result;
     subject.deleteFolder$.subscribe(action => result = action );
-    console.warn(result);
     actions$.next(ItemManagerActions.deleteFolder());
     // Assert
     expect(result).toEqual(ItemManagerActions.deleteFolderError('translation'));
