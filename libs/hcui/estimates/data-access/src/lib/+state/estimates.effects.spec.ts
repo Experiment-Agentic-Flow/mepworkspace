@@ -19,6 +19,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { StateService } from '@hcworkspace/persist';
 import { TranslocoService } from '@ngneat/transloco';
+import { EstimatesFacade } from './estimates.facade';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -39,6 +40,11 @@ describe('EstimatesEffects', () => {
       getFinalPricing: () => {},
       createLuckinsCustomer: () => {},
       createContractManagementDb: () => {}
+    }
+
+    const estimatesFacade: StateService = <any>{
+      setFinalPricingCheckInProgress: () => {},
+      raiseApiError : () => {}
     }
 
     const toastServiceStub = <any>{
@@ -74,6 +80,7 @@ describe('EstimatesEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions$),
@@ -359,5 +366,22 @@ describe('EstimatesEffects', () => {
 
       expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new ApiErrorEstimates('error!') }));
     });
+
+    it('should invoke setFinalPricingCheckInProgress when final price loaded', () => {
+      const data = { footerProjectTotal: 100 };
+      const stateServiceStub = TestBed.get(StateService);
+      spyOn(stateServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
+
+      const estimateFacade = TestBed.get(EstimatesFacade);
+      const setFinalPricingCheckInProgressSpy = spyOn(estimateFacade, 'setFinalPricingCheckInProgress');
+
+      const estimateId = 'estimateId';
+      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
+
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( true, estimateId)}));
+      expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
+
+    });
+    
   });
 });

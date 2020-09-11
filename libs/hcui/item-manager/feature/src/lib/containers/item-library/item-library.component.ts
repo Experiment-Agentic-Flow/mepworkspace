@@ -1,10 +1,12 @@
 import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { custom } from 'devextreme/ui/dialog';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
-import { takeWhile, take, distinctUntilChanged } from 'rxjs/operators';
+import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
@@ -41,7 +43,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   listIdFromRoute: string = null;
   region: string;
   currentFolderInfo$: Observable<ItemManagerObject>;
- 
+
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private translocoService: TranslocoService,
@@ -60,7 +62,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
           previous.name === current.name && previous.childFolders === current.childFolders &&
           previous.id === current.id
         }));
-    }
+  }
 
   ngOnInit() {
 
@@ -71,13 +73,13 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       this.populateNavItems(folderData);
     });
 
- 
+
      this.regionService.region$
       .pipe(takeWhile( () => this.alive))
       .subscribe(region => {
       this.region = region;
     });
-         
+
     this.route.paramMap.subscribe(pMap => {
       this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
       this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
@@ -107,12 +109,14 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   handleWindowClick = (event) => {
-    if (this.modal && !this.modal.visible) {
+    if (this.modal && !this.modal.visible && !this.isCustomModalVisible()) {
       this.isWindowClick = true;
       this.resetActiveElement();
     }
     event.stopPropagation();
   };
+
+  isCustomModalVisible = () => !!document.querySelector('.dx-overlay-wrapper');
 
   populateNavItems(folderInfo: ItemManagerObject) {
     let crumbs = [];
@@ -121,12 +125,12 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       crumbs.push({
         name: folderInfo.parentFolders[i].name,
         path:
-          i == folderInfo.parentFolders.length - 1  
-            ? '/itemmanager/' 
+          i == folderInfo.parentFolders.length - 1
+            ? '/itemmanager/'
             : '/itemmanager/' + folderInfo.parentFolders[i].id // Path to root uses base path instead of id path
       });
     }
-  
+
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
@@ -316,7 +320,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.folders),
-        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")  
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")
       };
 
     }
@@ -342,7 +346,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   editItem() {
-    const itemType = this.getActiveElementType()
+    const itemType = this.getActiveElementType();
     this.modalParameters = null;
     this.isBenignClick = true;
     let elementName = this.getActiveElementName();
@@ -360,7 +364,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.folders),
-        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")  
+        duplicateNameErrorMessage: this.translocoService.translate("itemManager.folderDuplicateNameMessage")
       };
 
     }
@@ -387,6 +391,57 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
 
   deleteItem() {
     this.isBenignClick = true;
+    const itemType = this.getActiveElementType();
+    let elementName = this.getActiveElementName();
+    const result = this.showDeleteConfirmationDialog(itemType, elementName);
+    if (result) {
+      result.show().then((dialogResult: any) =>{
+        if (dialogResult) {
+          this.itemManagerFacade.deleteFolder();
+        }
+      });
+    }
+  }
+
+  showDeleteConfirmationDialog(itemType: string , folderName: string) {
+    let title, message, confirmButtonLabel, cancelButtonLabel;
+    switch (itemType) {
+      case 'folder':{
+        title = this.translocoService.translate('itemManager.deleteFolderDialog.title');
+        message = this.translocoService.translate('itemManager.deleteFolderDialog.message', { folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManager.deleteFolderDialog.confirmButton');
+        break;
+      }
+      case 'itemList': {
+        title = this.translocoService.translate('itemManager.deleteItemListDialog.title');
+        message = this.translocoService.translate('itemManager.deleteItemListDialog.message', { itemListName: folderName });
+        cancelButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.cancelButton');
+        confirmButtonLabel = this.translocoService.translate('itemManager.deleteItemListDialog.confirmButton');
+        break;
+      }
+      default:
+        return;
+    }
+
+    return custom({
+      title,
+      messageHtml: message,
+      buttons: [
+        <dxButtonOptions>{
+          text: cancelButtonLabel,
+          elementAttr: { class: 'modal-cancel-button' },
+          onClick: e =>  false
+        },
+        <dxButtonOptions>{
+          text: confirmButtonLabel,
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => true
+        }
+      ],
+      showTitle: true
+    });
+
   }
 
   clearSelectedItem() {
