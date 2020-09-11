@@ -85,7 +85,6 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
           tSIUniqueIdentifier: '',
           tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
         },
-        expanded: true,
         id: Guid.create().toString(),
         hasChildren: true
       }
