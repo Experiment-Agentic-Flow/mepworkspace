@@ -33,78 +33,85 @@ describe('ContentProviderFactory', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(ContentProviderFactory);
+    const subject = TestBed.inject(ContentProviderFactory);
     expect(subject).toBeTruthy();
   });
 
-  it('should return the Mock provider by default', () => {
-    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
-    licenseFacade.isUkLicenseFlag$ = of(false);
-    licenseFacade.isCHLicenseFlag$ = of(false);
-    const mockProviderConfig = TestBed.get(MockContentProviderConfig) as MockContentProviderConfig;
-    mockProviderConfig.providerName = 'Mock';
-    const subject = TestBed.get(ContentProviderFactory) as ContentProviderFactory;
-
-    // Act
-    let provider;
-    subject.getContentProvider().subscribe(p => (provider = p));
-
-    // Assert
-    expect(provider).toEqual(mockProviderConfig);
-  });
-
-  it('should return the Luckins provider when the license is UK', () => {
-    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+  it('should ALWAYS return the Luckins provider when the license is UK', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
     licenseFacade.isUkLicenseFlag$ = of(true);
     licenseFacade.isCHLicenseFlag$ = of(false);
-    const luckinsProviderConfig = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+    const luckinsProviderConfig = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
     luckinsProviderConfig.providerName = 'Luckins';
 
-    const subject = TestBed.get(ContentProviderFactory) as ContentProviderFactory;
+    const estimateFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});
+
+    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
 
     // Act
     let provider;
-    subject.getContentProvider().subscribe(p => (provider = p));
+    subject.contentProvider$.subscribe(p => (provider = p));
 
     // Assert
     expect(provider).toEqual(luckinsProviderConfig);
   });
 
-  it('should return the Luckins Igh provider when the license is Swiss', () => {
-    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+  it('should ALWAYS return the Luckins IGH provider when the license is Swiss', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.isCHLicenseFlag$ = of(true);
-    const luckinsIghProviderConfig = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+    const luckinsIghProviderConfig = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
     luckinsIghProviderConfig.providerName = 'LuckinsIgh';
 
-    const subject = TestBed.get(ContentProviderFactory) as ContentProviderFactory;
+    const estimateFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+    estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});
+
+    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
 
     // Act
     let provider;
-    subject.getContentProvider().subscribe(p => (provider = p));
+    subject.contentProvider$.subscribe(p => (provider = p));
 
     // Assert
     expect(provider).toEqual(luckinsIghProviderConfig);
   });
 
   it('should return the Topaz Electrical provider when the when the license is non-eu and the estimate industry is Electrical', () => {
-    const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
     licenseFacade.isUkLicenseFlag$ = of(false);
     licenseFacade.isCHLicenseFlag$ = of(false);
 
-    const estimateFacade = TestBed.get(EstimatesFacade) as EstimatesFacade;
+    const estimateFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
     estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});
 
-    const topazElecProviderConfig = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
+    const topazElecProviderConfig = TestBed.inject(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
     topazElecProviderConfig.providerName = 'Topaz Electrical';
 
-    const subject = TestBed.get(ContentProviderFactory) as ContentProviderFactory;
+    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
 
     // Act
     let provider;
-    subject.getContentProvider().subscribe(p => provider = p);
+    subject.contentProvider$.subscribe(p => provider = p);
 
     // Assert
     expect(provider).toEqual(topazElecProviderConfig);
   });
+
+  it('should return the Mock provider when the license is non-eu and the estimate industry is Mechnical', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    licenseFacade.isCHLicenseFlag$ = of(false);
+    const mockProviderConfig = TestBed.inject(MockContentProviderConfig) as MockContentProviderConfig;
+    mockProviderConfig.providerName = 'Mock';
+    const subject = TestBed.inject(ContentProviderFactory) as ContentProviderFactory;
+
+    // Act
+    let provider;
+    subject.contentProvider$.subscribe(p => (provider = p));
+
+    // Assert
+    expect(provider).toEqual(mockProviderConfig);
+  });
+
 });

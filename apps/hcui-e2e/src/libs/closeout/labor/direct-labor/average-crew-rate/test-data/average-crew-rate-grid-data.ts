@@ -1,8 +1,8 @@
 export const averageCrewRateData = {
     "USData1": {
-        Cost: '5',
-        Burden: '15',
-        Fringe: '10',
+        Cost: '5.00',
+        Burden: '15.000',
+        Fringe: '10.00',
         TotalAfterCost: '5.00',  // = cost
         TotalAfterBurden: '5.75',   // = (cost*burden)/100 + cost
         Total: '15.75',

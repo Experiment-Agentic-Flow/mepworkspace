@@ -12,18 +12,17 @@
   margin: 0;
   border: none;
   display: flex;
+  white-space: nowrap;
 }
 
 .breadcrumb-active {
   height: 19px;
   color: $col_gray_dark_2;
   font-family: $primary-font;
-  font-size: 14px;
   font-weight: 600;
 }
 
 .breadcrumb-inactive {
-  font-size: 14px;
   display: flex;
   cursor: pointer;
   &:hover {

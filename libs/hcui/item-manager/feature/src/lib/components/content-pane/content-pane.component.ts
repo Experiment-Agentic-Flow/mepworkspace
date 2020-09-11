@@ -28,7 +28,6 @@ export class ContentPaneComponent implements OnInit, AfterViewChecked {
 
   ngAfterViewChecked(){
     if ( this.hasNewElement ) {
-      console.log("MADE IT TO AFTER VIEW CHECKED")
       const newElement = document.getElementById(this.activeElement);
       if ( newElement ) {
         newElement.scrollIntoView({ behavior: "smooth" });

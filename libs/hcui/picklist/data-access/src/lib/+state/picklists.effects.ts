@@ -124,19 +124,34 @@ export class PicklistsEffects {
   @Effect()
   createNewJobItem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewJobItem, {
     run: (action: PicklistsActions.CreateNewJobItem, state: any) => {
+      const { 
+        itemName, 
+        laborHours, 
+        unitPrice, 
+        size, 
+        shortDescription, 
+        fittingEntryId, 
+        luckinsManufacturerName, 
+        catalogueNumber,
+        catalog, 
+        product 
+      } = action.payload;
+
       const payload: CreateJobItemModel = {
         estimateId: state.estimates.selectedId,
         picklistId: state.picklists.takeoffPicklistId,
-        itemName: action.payload.itemName,
-        laborHours: action.payload.laborHours,
-        unitPrice: action.payload.unitPrice,
-        size: action.payload.size,
-        shortDescription: action.payload.shortDescription,
-        fittingEntryId: action.payload.fittingEntryId,
-        luckinsManufacturerName: action.payload.luckinsManufacturerName,
-        catalogueNumber: action.payload.catalogueNumber,
-        catalog: action.payload.catalog        
+        itemName,
+        laborHours,
+        unitPrice,
+        size,
+        shortDescription,
+        fittingEntryId,
+        luckinsManufacturerName,
+        catalogueNumber,
+        catalog,
+        product
       };
+
       return this.picklistService.addCustomItem(payload).pipe(
         map(customId => {
           this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');
