@@ -31,6 +31,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   lookupColumnOptions;
   rowToFocus;
   columnToFocus;
+  estimateName: string;
 
   @ViewChild('scheduleItemsGrid') scheduleItemsGrid: DxDataGridComponent;
 
@@ -98,6 +99,11 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       });
 
     this.setupItemTypeLookupEditor();
+
+    this.stateService.estimateName$.pipe(
+      takeWhile(() => this.alive)
+    )
+      .subscribe(estName => this.estimateName = estName);
   }
 
   ngOnDestroy() {
@@ -231,15 +237,9 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onExporting(e) {
-    this.stateService.estimateName$.pipe(
-      take(1),
-      map(estName => {
-        const fileName = `${estName} - ${ this.translocoService.translateObject('scheduleitems.scheduleItems') } - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
-        return fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal characters with underscores
-      })
-    )
-      .subscribe(fileName => {
-        e.fileName = fileName;
-      });
+      var fileName = `${this.estimateName} - ${ this.translocoService.translateObject('scheduleitems.scheduleItems') } - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+      fileName = fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal characters with underscores
+      
+      e.fileName = fileName;
   };
 }
