@@ -11,8 +11,7 @@ import {
   TakeoffViewModel,
   TakeoffPartialState,
   TAKEOFF_FEATURE_KEY,
-  UniqueTakeoffs,
-  DrawSelect
+  UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { takeoffQuery } from './takeoff.selectors';

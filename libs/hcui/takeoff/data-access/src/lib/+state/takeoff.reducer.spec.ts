@@ -32,8 +32,7 @@ import {
   CanvasObject,
   CANVAS_OBJECT_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
-  UniqueTakeoffs,
-  DrawSelect
+  UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
 
 describe('Takeoff Reducer', () => {
