@@ -184,7 +184,7 @@
                   cellTemplate="systemsTemplate"
                   [minWidth]="!enableOST ? '235' : ''"
                   [allowEditing]="false"
-                  [width]="enableOST ? (isUKLicense || (showCountLengthColumn$ | async) ? '90' : '140') : null"
+                  [width]="enableOST ? ((showCountLengthColumn$ | async) ? '90' : '140') : null"
                 >
                   <div
                     [ngStyle]="{'padding-left': !(showCountLengthColumn$ | async) ? '8px' : '0',
@@ -205,7 +205,7 @@
 
                 <dxi-column dataField="catalogueNumber" [visible]="false" [caption]="t('catalogueNumber')"
                   cellTemplate="catalogueNrTemplate" editCellTemplate="catalogueNrEditTemplate"
-                  [allowEditing]="false" [width]="enableOST ? '130' : null">
+                  [allowEditing]="false" [width]="enableOST ? '129' : null">
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'catalogueNrTemplate'">
                     <!-- READ ONLY -->
                     <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
@@ -264,7 +264,7 @@
 
                 <dxi-column dataField="quantity" [caption]="enableOST ? ('takeoff.grid.qty' | transloco) : t('grid.quantity')"
                   cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'"
-                  [width]="enableOST ? '73' : (isUKLicense ? '76' : null)">
+                  [width]="enableOST ? '72' : null">
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
                     <label
