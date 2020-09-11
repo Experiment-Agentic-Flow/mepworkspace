@@ -5,18 +5,8 @@ import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
-import {
-  DxDataGridModule,
-  DxColorBoxModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTooltipModule,
-  DxDropDownBoxModule,
-  DxTreeViewModule,
-  DxPopupModule,
-  DxListModule,
-  DxFileUploaderModule
-} from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import * as dxDialog from 'devextreme/ui/dialog';
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
@@ -147,17 +137,7 @@ describe('ItemLibraryComponent', () => {
       imports: [TranslocoTestingModule,
         ShareModule,
         RouterTestingModule,
-        DxDataGridModule,
-        DxColorBoxModule,
-        DxSelectBoxModule,
-        DxFileUploaderModule,
-        DxTextBoxModule,
-        DxTooltipModule,
-        DxDropDownBoxModule,
-        DxPopupModule,
-        DxListModule,
-        DxTreeViewModule,
-        DxPopupModule,
+        DevextremeTestDoublesModule,
         FormsModule,
         UiCommonTestDoublesModule,
         TranslocoLocaleModule.init(),],
@@ -1258,6 +1238,7 @@ describe('ItemLibraryComponent', () => {
       expect(component.modalParameters.sender).toEqual(component);
     });
   });
+
   describe('editItem', () => {
 
     it('should set isBenignClick to true', () => {
@@ -1319,7 +1300,6 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('deleteItem', () => {
-
     it('should set isBenignClick to true', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -1335,23 +1315,24 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
+      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+
       component.deleteItem();
-      const dialog = document.querySelector('.dx-overlay-wrapper');
-      expect(dialog).toBeTruthy();
+
+      expect(dxCustomDialogSpy).toHaveBeenCalled();
     });
 
-    it('should dismiss the confirmation modal when cancel button is clicked', async () => {
+    it('should dismiss the confirmation modal when cancel button is clicked', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
+      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+
       component.deleteItem();
-      const cancelButton = document.querySelector('.modal-cancel-button');
-      //@ts-ignore
-      cancelButton.click();
-      const dialog = document.querySelector('.dx-overlay-wrapper');
-      fixture.detectChanges();
-      expect(dialog).toBeFalsy();
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+
+      expect(cancelButtonResult).toBeFalsy();
     });
   });
 
@@ -1405,7 +1386,4 @@ describe('ItemLibraryComponent', () => {
       ]);
     }));
   });
-
-
-
 });
