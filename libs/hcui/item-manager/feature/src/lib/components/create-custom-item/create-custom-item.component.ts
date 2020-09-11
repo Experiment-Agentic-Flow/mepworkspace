@@ -20,7 +20,8 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   createCustomItemViewModel: CreateCustomItemModel = {
     description: '',
     price: null,
-    pricePer: '',
+    labor: null,
+    quantityPerUnit: null,
     sizeOne:'',
     sizeTwo: '',
     sizeThree: '',

@@ -11,11 +11,13 @@
           labelLocation="top"
           [showValidationSummary]="true"
           (onFieldDataChanged)="formUpdate($event)"
+          [colCount]="1"
+
       >
 
         <dxi-item
                 dataField="description"
-                cssClass="form-row"
+                cssClass="form-row noPadding"
                 [label]="{ text: t('itemDescription') }"
                 [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') }"
                 id="txtItemDescription"
@@ -26,82 +28,97 @@
           <dxi-validation-rule type="stringLength" message="{{ t('itemNameLength') }}" max="100">
           </dxi-validation-rule>
         </dxi-item>
-
         <dxi-item
-                dataField="price"
-                cssClass="form-row"
-                [label]="{ text: t('priceLabel') }"
-                [editorOptions]="{ placeholder: t('pricePlaceholder') }"
-        >
+                itemType="group"
+                caption="Pricing And Labor">
+          <dxi-item
+                  dataField="price"
+                  cssClass="noPadding"
+                  [label]="{ text: t('priceLabel') }"
+                  [editorOptions]="{ placeholder: t('pricePlaceholder') }"
+                  colSpan="4"
+          >
+          </dxi-item>
+          <dxi-item
+                  dataField="labor"
+                  cssClass="noPadding"
+                  [label]="{ text: t('laborLabel') }"
+                  [editorOptions]="{ placeholder: t('laborPlaceholder') }"
+                  colSpan="4"
+          >
+          </dxi-item>
+          <dxi-item
+                  dataField="quantityPerUnit"
+                  cssClass="noPadding"
+                  [label]="{ text: t('quantityPerUnitLabel') }"
+                  [editorOptions]="{ placeholder: t('quantityPerUnitPlaceholder') }"
+                  colSpan="4"
+          >
+          </dxi-item>
+        </dxi-item>
+        <dxi-item
+                itemType="group"
+                caption="Details">
+          <dxi-item
+                  dataField="sizeOne"
+                  class="form-row noPadding"
+                  [label]="{ text: t('sizeOneLabel') }"
+                  [editorOptions]="{ placeholder: t('sizeOnePlaceholder'),  width: '90' }"
+                  [colSpan]="3"
+          >
+          </dxi-item>
+          <dxi-item
+                  dataField="sizeTwo"
+                  class="form-row noPadding"
+                  [label]="{ text: t('sizeTwoLabel') }"
+                  [editorOptions]="{ placeholder: t('sizeOnePlaceholder'),  width: '90' }"
+                  [colSpan]="3"
+          >
+          </dxi-item>
+          <dxi-item
+                  dataField="sizeThree"
+                  class="form-row noPadding"
+                  [label]="{ text: t('sizeThreeLabel') }"
+                  [editorOptions]="{ placeholder: t('sizeThreePlaceholder'),  width: '90' }"
+                  [colSpan]="3"
+          >
+          </dxi-item>
+          <dxi-item
+                  dataField="material"
+                  cssClass="form-row noPadding"
+                  [label]="{ text: t('materialLabel') }"
+                  [editorOptions]="{ placeholder: t('materialPlaceholder') }"
+          >
+          </dxi-item>
+          <dxi-item
+                  dataField="itemType"
+                  cssClass="form-row noPadding"
+                  [label]="{ text: t('itemTypeLabel') }"
+                  [editorOptions]="{ placeholder: t('itemTypePlaceholder') }"
+          >
+          </dxi-item>
+          <dxi-item
+                  dataField="manufacturer"
+                  cssClass="form-row noPadding"
+                  [label]="{ text: t('manufacturerLabel') }"
+                  [editorOptions]="{ placeholder: t('manufacturerPlaceholder') }"
+          >
+          </dxi-item>
         </dxi-item>
 
         <dxi-item
-                dataField="labor"
-                cssClass="form-row"
-                [label]="{ text: t('laborLabel') }"
-                [editorOptions]="{ placeholder: t('laborPlaceholder') }"
-        >
-        </dxi-item>
-        <dxi-item
-                dataField="quantityPerUnit"
-                cssClass="form-row"
-                [label]="{ text: t('quantityPerUnitLabel') }"
-                [editorOptions]="{ placeholder: t('quantityPerUnitPlaceholder') }"
-        >
+                itemType="group"
+                caption="Takeoff">
+          <dxi-item
+                  dataField="quantityIs"
+                  cssClass="form-row"
+                  editorType="dxSelectBox"
+                  [label]="{ text: t('quantityIs') }"
+                  [editorOptions]="{ items: quantityIs }"
+          >
+          </dxi-item>
         </dxi-item>
 
-        <dxi-item
-                dataField="sizeOne"
-                [label]="{ text: t('sizeOneLabel') }"
-                [editorOptions]="{ placeholder: t('sizeOnePlaceholder') }"
-        >
-        </dxi-item>
-        <dxi-item
-                dataField="sizeTwo"
-                [label]="{ text: t('sizeTwoLabel') }"
-                [editorOptions]="{ placeholder: t('sizeOnePlaceholder') }"
-        >
-        </dxi-item>
-        <dxi-item
-                dataField="sizeThree"
-                [label]="{ text: t('sizeThreeLabel') }"
-                [editorOptions]="{ placeholder: t('sizeThreePlaceholder') }"
-        >
-        </dxi-item>
-
-
-        <dxi-item
-                dataField="material"
-                cssClass="form-row"
-                [label]="{ text: t('materialLabel') }"
-                [editorOptions]="{ placeholder: t('materialPlaceholder') }"
-        >
-        </dxi-item>
-
-        <dxi-item
-                dataField="itemType"
-                cssClass="form-row"
-                [label]="{ text: t('itemTypeLabel') }"
-                [editorOptions]="{ placeholder: t('itemTypePlaceholder') }"
-        >
-        </dxi-item>
-
-        <dxi-item
-                dataField="manufacturer"
-                cssClass="form-row"
-                [label]="{ text: t('manufacturerLabel') }"
-                [editorOptions]="{ placeholder: t('manufacturerPlaceholder') }"
-        >
-        </dxi-item>
-
-        <dxi-item
-                dataField="quantityIs"
-                cssClass="form-row"
-                editorType="dxSelectBox"
-                [label]="{ text: t('quantityIs') }"
-                [editorOptions]="{ items: quantityIs }"
-        >
-        </dxi-item>
 
       </dx-form>
       <div class="create-estimate-buttons-container">

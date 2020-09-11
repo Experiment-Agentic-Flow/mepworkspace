@@ -1,10 +1,10 @@
 .sidenav {
   height: 90%;
-  width: 300px;
+  width: 350px;
   position: fixed;
   z-index: 1;
   top: 0;
-  right: -300px;
+  right: -350px;
   background-color: white;
   overflow-x: hidden;
   transition: 0.3s;
@@ -52,18 +52,23 @@
 }
 
 .create-estimate-buttons-container {
-  position: absolute;
-  top: 94%;
+  position: fixed;
+  top: 94.5%;
   padding: 10px;
+  background-color: aliceblue;
+  margin-left: -10px;
+  width: 100%;
 }
 
 .create-estimate-buttons {
   display: flex;
   justify-items: flex-end;
-  width: 100%;
 }
 
 .sizes-container{
   display: flex;
 }
 
+#create-item-form{
+  margin-bottom: 20px;
+}
