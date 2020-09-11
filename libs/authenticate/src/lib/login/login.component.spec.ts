@@ -15,8 +15,16 @@ describe('LoginComponent', () => {
 
   beforeEach(async(() => {
     const authState: AuthState = <any>{
-      token: null,
-      accessToken: null,
+      token: {
+        uuid: '',
+        expires: '',
+        accessToken: '',
+        idToken: '',
+        name: '',
+        email: '',
+        roles: null,
+        jwt: ''
+      },
       authenticated: true,
       selectedCustomer: null
     };
