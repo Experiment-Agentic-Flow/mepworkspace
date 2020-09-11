@@ -41,15 +41,15 @@
         <div id="gridTakeOffDrawContainer" *ngIf="(showCountLengthColumn$ | async)" class="grid-takeoff grid-takeoff-draw-input nopad grid-takeoff-draw">
           <!-- Selection is available only after an item is selected and before the user click in the canvas or updates quantity -->
           <ng-select
-          *ngIf="newTakeoff.draws"
+          *ngIf="draws"
           [clearable]="false"
           (change)="addNewTakeoffDrawTypeChanged($event)"
           [searchable]="false"
           [disabled]="(!newTakeoff.itemId || !newRun?.secondaryPayload?.itemId) || (newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0)"
           name="addNewTakeoffDrawSelect"
           id="addNewTakeoffDrawSelect"
-          [(ngModel)]="newTakeoff.selectedDraw">
-          <ng-option [value]="draw" *ngFor="let draw of newTakeoff.draws">
+          [(ngModel)]="selectedDraw">
+          <ng-option [value]="draw" *ngFor="let draw of draws">
             <i class="{{draw.iconClass}}"></i>  <span class="ng-option-text"> {{draw.text}} </span>
           </ng-option>
         </ng-select>

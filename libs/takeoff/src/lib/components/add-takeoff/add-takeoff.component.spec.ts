@@ -570,7 +570,7 @@ describe('AddTakeoffComponent', () => {
       const fixture = TestBed.createComponent(AddTakeoffComponent);
       const component = fixture.componentInstance;
 
-      component.newTakeoff.draws = [];
+      component.draws = [];
       component.newTakeoff.itemId = undefined;
 
       fixture.detectChanges();
@@ -590,7 +590,7 @@ describe('AddTakeoffComponent', () => {
       const fixture = TestBed.createComponent(AddTakeoffComponent);
       const component = fixture.componentInstance;
 
-      component.newTakeoff.draws = [];
+      component.draws = [];
       component.newTakeoff.quantity = 1;
 
       fixture.detectChanges();
@@ -611,7 +611,7 @@ describe('AddTakeoffComponent', () => {
       const fixture = TestBed.createComponent(AddTakeoffComponent);
       const component = fixture.componentInstance;
 
-      component.newTakeoff.draws = [];
+      component.draws = [];
       component.newTakeoff.itemId = '1';
       component.newTakeoff.quantity = 0;
       component.newRun = {secondaryPayload: {itemId: '1', quantity: 0}};
@@ -633,7 +633,7 @@ describe('AddTakeoffComponent', () => {
       subject.ngOnInit();
       const type = 'count';
       subject.setSelectedDraw(type);
-      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
+      expect(subject.selectedDraw.value).toBe(type);
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
     });
 
@@ -643,7 +643,7 @@ describe('AddTakeoffComponent', () => {
       subject.ngOnInit();
       const type = 'length';
       subject.setSelectedDraw(type);
-      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
+      expect(subject.selectedDraw.value).toBe(type);
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
     });
   });
