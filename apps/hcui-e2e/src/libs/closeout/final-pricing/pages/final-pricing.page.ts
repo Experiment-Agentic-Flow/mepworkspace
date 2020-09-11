@@ -1,4 +1,5 @@
 import { browser, by, ElementFinder, protractor } from 'protractor/built';
+import { CloseoutPage } from '../../pages/closeout.page';
 
 export enum Sections {
     Material = "mep-finalmaterial",
@@ -22,6 +23,7 @@ export enum Fields {
     footerOverhead = "footerOverhead"
 }
 
+const closeoutPage = new CloseoutPage();
 export class CloseoutFinalPricingPage {
     finalPricingForm = browser.element(by.id('main-content')).element(by.tagName('mep-closeout')).element(by.tagName('mep-finalmaster'));
     finalPricingFooter = browser.element(by.id('main-content')).element(by.tagName('mep-closeout')).element(by.css('[class="footer"]'));
@@ -29,8 +31,6 @@ export class CloseoutFinalPricingPage {
     allRowsInLabor = this.getSection(Sections.Labor).all(by.css('[class^="row line-item"]'));
 
     allFooterPricingTotals = this.getSection(Sections.FooterTotals).all(by.css('[class="total-value"]'));
-    totalLaborHoursElement = this.allFooterPricingTotals.get(0);
-    projectTotalElement = this.allFooterPricingTotals.get(1);
     
     directLaborTotalCostElement = this.allRowsInLabor.get(0).element(by.css('[class="' + Fields.TotalCost + '"]'));
     breakdownFactoringTotalCostElement = this.allRowsInLabor.get(1).element(by.css('[class="' + Fields.TotalCost + '"]'));
@@ -204,10 +204,12 @@ export class CloseoutFinalPricingPage {
     }
 
     async getTotalLaborHours(): Promise<string> {
-        return await this.totalLaborHoursElement.getText();
-    }
-
-    async getProjectTotal(): Promise<string> {
-        return await this.projectTotalElement.getText();
-    }
+        const totalLaborHours = await closeoutPage.getTotalLaborHours();
+        return totalLaborHours;
+      }
+    
+      async getProjectTotal(): Promise<string> {
+        const projectTotal = await closeoutPage.getProjectTotal();
+        return projectTotal;
+      }
 }; 

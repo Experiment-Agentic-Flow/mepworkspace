@@ -66,6 +66,15 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('deleteFolder', () => {
+    it('should dispatch an action to delete a folder', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ItemManagerFacade(storeStub);
+      subject.deleteFolder();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.deleteFolder());
+    });
+  });
+
   describe('setBreadcrumbs', () => {
     it('should dispatch an action to set breadcrumbs', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');

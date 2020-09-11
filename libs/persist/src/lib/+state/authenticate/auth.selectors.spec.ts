@@ -64,29 +64,17 @@ describe('Auth Selectors', () => {
     });
 
     it('should return true for a valid auth', () => {
-      const now = new Date();
-      const expiration = now.setTime( now.getTime() + (14 * 60 * 60 * 1000  ) );  // TID access tokens live for 14 hours
-      const xpDate = new Date(expiration);
-
-      storeState.auth.authenticated = true;
-      storeState.auth.accessTokenExpiration = xpDate;
-      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
-      storeState.auth.token.expires = "2199, 1, 1";
-      
+      storeState.auth.authenticated = true;      
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: "2199, 1, 1", accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
+          
       const result = authQuery.validAuthentication(storeState);
       expect(result).toBe(true);
     });
 
     it('should return false for an expired auth', () => {
-      const now = new Date();
-      const expiration = now.setTime( now.getTime() - (1 * 60 * 60 * 1000  ) );  // TID access tokens live for 14 hours
-      const xpDate = new Date(expiration);
-
       storeState.auth.authenticated = true;
-      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
-      storeState.auth.accessTokenExpiration = xpDate;
-      storeState.auth.token.expires = "1990, 1, 1";
-      
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: "1990, 1, 1", accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
+           
       const result = authQuery.validAuthentication(storeState);
       expect(result).toBe(false);
     });
@@ -94,7 +82,6 @@ describe('Auth Selectors', () => {
     it('should return false if not authed', () => {
       storeState.auth.authenticated = false;
       storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
-      storeState.auth.accessTokenExpiration = null;
       const result = authQuery.validAuthentication(storeState);
       expect(result).toBe(false);
 

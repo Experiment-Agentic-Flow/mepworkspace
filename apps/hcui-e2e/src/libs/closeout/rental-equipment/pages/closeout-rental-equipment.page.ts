@@ -1,6 +1,7 @@
 import { browser, by } from 'protractor/built';
 import { formatNumber } from '@angular/common';
 import { CommonGridsPage } from '../../../common/pages/common-grids.page';
+import { CloseoutPage } from '../../pages/closeout.page';
 
 export class RentalEquipmentGridColumns {
   static Description = "equipment";
@@ -82,7 +83,6 @@ export class CloseoutRentalEquipmentPage {
 
   equipmentInitialCost = browser.element.all(by.css('.closeout-footer-value')).first();
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
-  projectTotal = browser.element.all(by.css('.total-value')).last();
   addRentalEquipmentButton = browser.element(by.id('btnAddEquipment'));
   generalExpensesButton = browser.element(by.id('btnNext'));
 
@@ -94,8 +94,18 @@ export class CloseoutRentalEquipmentPage {
     return await this.totalEquipmentCost.getText();
   }
 
+  async getTotalLaborHours(): Promise<string> {
+    const closeoutPage = new CloseoutPage();
+
+    const totalLaborHours = await closeoutPage.getTotalLaborHours();
+    return totalLaborHours;
+  }
+
   async getProjectTotal(): Promise<string> {
-    return await this.projectTotal.getText();
+    const closeoutPage = new CloseoutPage();
+    
+    const projectTotal = await closeoutPage.getProjectTotal();
+    return projectTotal;
   }
 
   async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {

@@ -44,7 +44,8 @@ describe('SettingsMenuComponent', () => {
       { path: 'estimates', component: FakeComponent },
       { path: 'other', component: FakeComponent },
       { path: 'mcaaauthentication', component: FakeComponent },
-      { path: 'itemmanager', component: FakeComponent }
+      { path: 'itemmanager', component: FakeComponent },
+      { path: 'contacts', component: FakeComponent }
     ];
 
     const appSettingsFacadeStub = <any>{
@@ -173,6 +174,24 @@ describe('SettingsMenuComponent', () => {
     expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
+  it('clickContactsLink() should trigger a router navigation to /contacts ', fakeAsync(async () => {
+    // Arrange
+    fixture = TestBed.createComponent(SettingsMenuComponent);
+    component = fixture.componentInstance;
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigateByUrl');
+    const fakeEvent = { stopImmediatePropagation(){} } as Event;
+
+    // Act
+    component.clickContactsLink(fakeEvent);
+    flush();
+    fixture.detectChanges();
+
+    // Assert
+    expect(routerSpy).toHaveBeenCalledWith('/contacts');
+    expect(component.userSettingsPopupVisible).toBeFalsy();
+  }));
+
   it('should set industry', () => {
     const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
     appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical' });
@@ -192,7 +211,8 @@ describe('SettingsMenuComponent', () => {
     component.featureToggleData$ = <Observable<FeatureToggleData>> of({
       TruEst_MCAA_Labor: true,
       TruEst_CompanySetting: true,
-      TRUEST_ITEMMANAGER: true
+      TRUEST_ITEMMANAGER: true,
+      TruEst_Contacts: true
     });
 
     fixture.detectChanges();
@@ -204,10 +224,11 @@ describe('SettingsMenuComponent', () => {
 
     expect(settingsCog).toBeTruthy();
     expect(userSettings).toBeTruthy();
-    expect(menuItemsUnderSettingsCog.length).toBe(3);
+    expect(menuItemsUnderSettingsCog.length).toBe(4);
     expect(menuItemsUnderSettingsCog[0].nativeElement.id).toBe('companySettingsMenuLink');
-    expect(menuItemsUnderSettingsCog[1].nativeElement.id).toBe('itemManagerMenuLink');
-    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('ampMenuLink');
+    expect(menuItemsUnderSettingsCog[1].nativeElement.id).toBe('contactsMenuLink');
+    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('itemManagerMenuLink');
+    expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('ampMenuLink');
   });
 
   it('should render old settings menu when company settings feature flag is switched off', () => {
@@ -242,7 +263,7 @@ describe('SettingsMenuComponent', () => {
 
     it('should call aptrinsicBot with parameter start', () => {
       let aptrinsicSpy = spyOn(mockAptrinsic, 'aptrinsicBot');
-      
+
       component.startGainsightBot();
 
       expect(aptrinsicSpy).toHaveBeenCalled();
@@ -251,7 +272,7 @@ describe('SettingsMenuComponent', () => {
 
     it('should call aptrinsicBot with parameter get', () => {
       let aptrinsicSpy = spyOn(mockAptrinsic, 'aptrinsicBot');
-      
+
       component.getGainsightBot();
 
       expect(aptrinsicSpy).toHaveBeenCalled();
@@ -260,7 +281,7 @@ describe('SettingsMenuComponent', () => {
 
     it('should call aptrinsicBot with parameter hide', () => {
       let aptrinsicSpy = spyOn(mockAptrinsic, 'aptrinsicBot');
-      
+
       component.hideGainsightBot();
 
       expect(aptrinsicSpy).toHaveBeenCalled();
@@ -297,14 +318,14 @@ describe('SettingsMenuComponent', () => {
     it('should start the gainsight bot if it has not already started and should not call getGainsightBot', () => {
       component.isGainsightBotStarted = false;
       component.isGainsightBotShown = false;
-      
+
       fixture.detectChanges();
-  
+
       const gainsightIcon = fixture.debugElement.query(By.css('#gainsight-menu-bot'));
       gainsightIcon.triggerEventHandler('click', null);
 
       fixture.detectChanges();
-  
+
       expect(component.isGainsightBotStarted).toBeTruthy();
       expect(component.isGainsightBotShown).toBeTruthy();
       expect(startSpy).toHaveBeenCalled();
@@ -314,12 +335,12 @@ describe('SettingsMenuComponent', () => {
     it('should get the gainsight bot if it has already started but not shown and should not call startGainsightBot', () => {
       component.isGainsightBotStarted = true;
       component.isGainsightBotShown = false;
-  
+
       fixture.detectChanges();
-  
+
       const gainsightIcon = fixture.debugElement.query(By.css('#gainsight-menu-bot'));
       gainsightIcon.triggerEventHandler('click', null);
-  
+
       expect(component.isGainsightBotStarted).toBeTruthy();
       expect(component.isGainsightBotShown).toBeTruthy();
       expect(startSpy).not.toHaveBeenCalled();
@@ -329,12 +350,12 @@ describe('SettingsMenuComponent', () => {
     it('should hide the gainsight bot if it is started and shown', () => {
       component.isGainsightBotStarted = true;
       component.isGainsightBotShown = true;
-  
+
       fixture.detectChanges();
-  
+
       const gainsightIcon = fixture.debugElement.query(By.css('#gainsight-menu-bot'));
       gainsightIcon.triggerEventHandler('click', null);
-  
+
       expect(component.isGainsightBotStarted).toBeTruthy();
       expect(component.isGainsightBotShown).toBeFalsy();
       expect(startSpy).not.toHaveBeenCalled();
