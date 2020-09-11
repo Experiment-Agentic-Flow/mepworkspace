@@ -21,6 +21,8 @@ export class ItemManagerFacade {
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
   takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
+  selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
+  isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -38,6 +40,10 @@ export class ItemManagerFacade {
 
   editFolder(editFolder: ItemManagerObject) {
     this.store.dispatch(ItemManagerActions.editFolder(editFolder));
+  }
+
+  deleteFolder() {
+    this.store.dispatch(ItemManagerActions.deleteFolder());
   }
 
   loadItemList(listId, origin, region) {
@@ -71,7 +77,7 @@ export class ItemManagerFacade {
   //editTakeoffList(takeoffList: TakeoffList){
     //todo
   //}
-  
+
   addTakeoffList(takeoffList: string) {
     this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
   }
