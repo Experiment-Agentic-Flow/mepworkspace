@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { Injectable, OnDestroy } from "@angular/core";
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { ContactsFacade } from "./+state/contacts.facade";
 import { Actions, ofType } from "@ngrx/effects";
@@ -7,16 +7,20 @@ import { filter, take, switchMap } from "rxjs/operators";
 import { merge, throwError, Observable } from "rxjs";
 
 @Injectable()
-export class ContactsResolverService implements Resolve<boolean> {
+export class ContactsResolverService implements Resolve<boolean>, OnDestroy {
+
+  alive = true;
 
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) { }
 
+  ngOnDestroy(): void {
+    this.alive = false;
+  }
+
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-    this.contactsFacade.loadContacts();
 
     const success$ = this.contactsFacade.loadedContactsStatus$.pipe(
       filter(loaded => loaded),
-      take(1)
     );
 
     const error$ = this.actions$.pipe(

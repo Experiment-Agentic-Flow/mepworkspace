@@ -30,10 +30,10 @@ describe('Content Search Effects', () => {
 
   describe('loadSearchResults$', () => {
     it('should perform a search on the currently selected content provider when the search term is updated', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       subject.loadSearchResults$.subscribe(() => {}, () => {});
 
       // Act
@@ -44,7 +44,7 @@ describe('Content Search Effects', () => {
     });
 
     it('should dispatch an action containing the list of succesfully retrieved search results from the selected content provider', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           runSearchQuery() {
@@ -53,7 +53,7 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
       subject.loadSearchResults$.subscribe(action => emits.push(action), () => {});
 
@@ -65,7 +65,7 @@ describe('Content Search Effects', () => {
     });
 
     it('should dispatch a failure action when there is an error while searching the selected content provider', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           runSearchQuery() {
@@ -75,7 +75,7 @@ describe('Content Search Effects', () => {
       };
 
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
       subject.loadSearchResults$.subscribe(action => emits.push(action), () => {});
 
@@ -87,7 +87,7 @@ describe('Content Search Effects', () => {
     });
 
     it('should cancel the running search and not emit any results', fakeAsync(() => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           runSearchQuery() {
@@ -96,7 +96,7 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const dispatchedActions = [];
       subject.loadSearchResults$.subscribe(action => dispatchedActions.push(action), () => {});
 
@@ -111,7 +111,7 @@ describe('Content Search Effects', () => {
     }));
 
     it('should dispatch a action to perform a inital page search when the paging mode has been configured as "server"', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           paginationMode: 'server',
@@ -120,7 +120,7 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let dispatchedAction;
       subject.loadSearchResults$.subscribe(action => (dispatchedAction = action), () => {});
 
@@ -135,18 +135,18 @@ describe('Content Search Effects', () => {
 
   describe('loadPagedResults$', () => {
     it('should perform a paged search on the currently selected provider', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           runPagedSearchQuery: jasmine.createSpy('runPagedSearchQuery').and.returnValue(of(EMPTY))
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('search-term');
       searchFacade.selectedFilterCategories$ = of([]);
 
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       subject.loadPagedResults$.subscribe(() => {}, () => {});
 
       // Act
@@ -162,7 +162,7 @@ describe('Content Search Effects', () => {
     });
 
     it('should dispatch a success action that contains the paging information and the list of paged results from the selected content provider ', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           runPagedSearchQuery() {
@@ -171,10 +171,10 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('');
       searchFacade.selectedFilterCategories$ = of([]);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
 
       let dispatchedAction;
       subject.loadPagedResults$.subscribe(action => (dispatchedAction = action), () => {});
@@ -193,7 +193,7 @@ describe('Content Search Effects', () => {
     });
 
     it('should dispatch a failure action when there is an error while loading the paged results from the selected content provider', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           runPagedSearchQuery() {
@@ -201,12 +201,12 @@ describe('Content Search Effects', () => {
           }
         }
       };
-      const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('');
       searchFacade.selectedFilterCategories$ = of([]);
 
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
       subject.loadPagedResults$.subscribe(action => emits.push(action), () => {});
 
@@ -218,7 +218,7 @@ describe('Content Search Effects', () => {
     });
 
     it('should cancel the currently running search and not emit any results', fakeAsync(() => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           runPagedSearchQuery() {
@@ -227,11 +227,11 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('');
       searchFacade.selectedFilterCategories$ = of([]);
 
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const dispatchedActions = [];
       subject.loadPagedResults$.subscribe(action => dispatchedActions.push(action), () => {});
 
@@ -249,17 +249,17 @@ describe('Content Search Effects', () => {
   describe('loadFilterCategories$', () => {
     describe('Filter Categories UnLoaded', () => {
       it('should load filter categories for the currently selected provider', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
         const mockProvider = {
           searchProvider: {
             loadFilterCategories: jasmine.createSpy('loadFilterCategories').and.returnValue(of(EMPTY))
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.filterCategories$ = of([]);
 
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         subject.loadFilterCategories$.subscribe(() => {}, () => {});
 
         // Act
@@ -270,31 +270,34 @@ describe('Content Search Effects', () => {
       });
 
       it('should dispatch a success action that contains the filter categories for the selected content provider ', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
         const mockProvider = {
           searchProvider: {
             loadFilterCategories() {
-              return of(['1']);
+              return of([{ id: '1' }, { id: '2', expanded: true }]);
             }
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.filterCategories$ = of([]);
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
 
-        let dispatchedAction;
-        subject.loadFilterCategories$.subscribe(action => (dispatchedAction = action), () => {});
+        const emits = [];
+        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => {});
 
         // Act
         actions$.next(ContentSearchActions.loadFilterCategories());
 
         // Assert
-        expect(dispatchedAction).toEqual(ContentSearchActions.loadFilterCategoriesSuccess(<any>['1']));
+        expect(emits).toEqual([
+          ContentSearchActions.loadFilterCategoriesSuccess(<any>[{ id: '1' }, { id: '2', expanded: true }]),
+          ContentSearchActions.updatedSelectedFilters(['2'])
+        ]);
       });
 
       it('should dispatch a failure action when there is an error while loading the filter categories for the selected content provider', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
         const mockProvider = {
           searchProvider: {
             loadFilterCategories() {
@@ -302,11 +305,11 @@ describe('Content Search Effects', () => {
             }
           }
         };
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.filterCategories$ = of([]);
 
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const emits = [];
         subject.loadFilterCategories$.subscribe(action => emits.push(action), () => {});
 
@@ -320,17 +323,17 @@ describe('Content Search Effects', () => {
 
     describe('Filter Categories Loaded', () => {
       it('should NOT load top level filter categories for the currently selected provider if they have already been loaded', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
         const mockProvider = {
           searchProvider: {
             loadFilterCategories: jasmine.createSpy('loadFilterCategories').and.returnValue(of(EMPTY))
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.filterCategories$ = of(<any>['existing-filter-category']);
 
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         subject.loadFilterCategories$.subscribe(() => {}, () => {});
 
         // Act
@@ -341,33 +344,38 @@ describe('Content Search Effects', () => {
       });
 
       it('should dispatch a filter loading action that sets loading as finished', fakeAsync(() => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
         const mockProvider = {
           searchProvider: {
             loadFilterCategories() {
-              return of([{ id: '1' }]).pipe(delay(5000));
+              return of([{ id: '1', expanded: true }]).pipe(delay(5000));
             }
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
 
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
-        searchFacade.filterCategories$ = of(<any>['1']);
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+        searchFacade.filterCategories$ = of(<any>[{ id: '1', expanded: true }]);
 
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-        let dispatchedAction;
-        subject.loadFilterCategories$.subscribe(action => (dispatchedAction = action), () => {});
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const emits = [];
+        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => {});
 
         // Act
         actions$.next(ContentSearchActions.loadFilterCategories());
 
         // Assert
-        expect(dispatchedAction).toEqual(ContentSearchActions.updateFilterLoading(false));
+        expect(emits.length).toEqual(2);
+        console.log(JSON.stringify(emits));
+        expect(emits).toEqual([
+          ContentSearchActions.updateFilterLoading(false),
+          ContentSearchActions.updatedSelectedFilters(['1'])
+        ]);
       }));
     });
 
     it('should cancel the currently running filter request and dispatch an action to flag filter loading as finished', fakeAsync(() => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           loadFilterCategories() {
@@ -376,11 +384,11 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-      const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.filterCategories$ = of(<any>[]);
 
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-      const dispatchedActions = []
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+      const dispatchedActions = [];
       subject.loadFilterCategories$.subscribe(action => dispatchedActions.push(action), () => {});
 
       // Act
@@ -397,7 +405,7 @@ describe('Content Search Effects', () => {
 
   describe('loadFilterSubCategories$', () => {
     it('should load filter sub categories for the selected provider passing the filter parameters', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           loadFilterSubCategories: jasmine.createSpy('loadFilterSubCategories').and.returnValue(of(EMPTY))
@@ -405,7 +413,7 @@ describe('Content Search Effects', () => {
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
 
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       subject.loadFilterSubCategories$.subscribe(() => {}, () => {});
 
       // Act
@@ -425,7 +433,7 @@ describe('Content Search Effects', () => {
     });
 
     it('should dispatch a success action with the loaded filter categories', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           loadFilterSubCategories: jasmine.createSpy('loadFilterSubCategories').and.returnValue(of(['sub-category']))
@@ -433,7 +441,7 @@ describe('Content Search Effects', () => {
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
 
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let dispatchedAction;
       subject.loadFilterSubCategories$.subscribe(action => (dispatchedAction = action), () => {});
 
@@ -442,12 +450,12 @@ describe('Content Search Effects', () => {
 
       // Assert
       expect(dispatchedAction).toEqual(
-        ContentSearchActions.loadFilterSubCategoriesSuccess({ parentFilterId: 'filter-id', filters: <any>['sub-category'] })
+        ContentSearchActions.loadFilterSubCategoriesSuccess({ filters: <any>['sub-category'] })
       );
     });
 
     it('should dispatch a failure action when there is an error while loading the filter categories', () => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = {
         searchProvider: {
           loadFilterSubCategories() {
@@ -457,7 +465,7 @@ describe('Content Search Effects', () => {
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
 
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let dispatchedAction;
       subject.loadFilterSubCategories$.subscribe(action => (dispatchedAction = action), () => {});
 
@@ -468,120 +476,220 @@ describe('Content Search Effects', () => {
       expect(dispatchedAction).toEqual(ContentSearchActions.loadFilterSubCategoriesFailed());
     });
 
-    it('cancel the currently filter request and dispatch an action to flag filter loading as finished', fakeAsync(() => {
-      const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-      const mockProvider = {
-        searchProvider: {
-          loadFilterSubCategories() {
-            return of([]).pipe(delay(5000));
+    describe('Cancelling', () => {
+      it('should cancel the previous request by not dispatching a load success action when a cancelSearch action is dispatched', fakeAsync(() => {
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        const mockProvider = {
+          searchProvider: {
+            loadFilterSubCategories() {
+              return of([]).pipe(delay(5000));
+            }
           }
-        }
-      };
-      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+        };
+        providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+  
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+  
+        // Act
+        actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
+        tick(3000);
+        actions$.next(ContentSearchActions.cancelSearch());
+        tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
+  
+        // Assert
+        expect(dispatchedActions[0].type).not.toEqual(ContentSearchActions.loadFilterSubCategoriesSuccess.type);
+      }));
 
-      const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-      const dispatchedActions = []
-      subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+      it('should cancel the previous request by not dispatching a load success action when a keyword search is performed', fakeAsync(() => {
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        const mockProvider = {
+          searchProvider: {
+            loadFilterSubCategories() {
+              return of([]).pipe(delay(5000));
+            }
+          }
+        };
+        providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+  
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+  
+        // Act
+        actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
+        tick(3000);
+        actions$.next(ContentSearchActions.updateSearchTerm('keyword-search'));
+        tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
+  
+        // Assert
+        expect(dispatchedActions[0].type).not.toEqual(ContentSearchActions.loadFilterSubCategoriesSuccess.type);
+      }));
 
-      // Act
-      actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{filterId: 'filter-id'}));
-      tick(3000);
-      actions$.next(ContentSearchActions.cancelSearch());
-      tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
+      it('should stop the filter loadinging progress when a cancelSearch action is dispatched', fakeAsync(() => {
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        const mockProvider = {
+          searchProvider: {
+            loadFilterSubCategories() {
+              return of([]).pipe(delay(5000));
+            }
+          }
+        };
+        providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+  
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+  
+        // Act
+        actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
+        tick(3000);
+        actions$.next(ContentSearchActions.cancelSearch());
+        tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
+  
+        // Assert
+        expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(false));
+      }));
 
-      // Assert
-      expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(false));
-      expect(dispatchedActions.length).toEqual(1);
-    }));
+      it('should stop the filter loadinging progress when a keyword search is performed', fakeAsync(() => {
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        const mockProvider = {
+          searchProvider: {
+            loadFilterSubCategories() {
+              return of([]).pipe(delay(5000));
+            }
+          }
+        };
+        providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+  
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+  
+        // Act
+        actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
+        tick(3000);
+        actions$.next(ContentSearchActions.updateSearchTerm('keyword-search'));
+        tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
+  
+        // Assert
+        expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(false));
+      }));
+    });
   });
 
   describe('filterSelection$', () => {
     describe('Filter selection cleared', () => {
-      it('should reload top level filter categories', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: { } })
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      it('should not return any action', () => {
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.selectedFilterCategories$ = of([]);
-  
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-        const dispatchedActions = []
+
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
         subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         actions$.next(ContentSearchActions.updatedSelectedFilters([]));
-  
-        expect(dispatchedActions[0]).toEqual(ContentSearchActions.loadFilterCategories());
-        expect(dispatchedActions.length).toEqual(1);
+
+        expect(dispatchedActions.length).toEqual(0);
       });
     });
 
     describe('Latest selected filter has unloaded child filters', () => {
       it('should dispatch an action that filter loading is in progress', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: { } })
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.selectedFilterCategories$ = of(<any>[
-          { id: 'filter-with-unloaded-children', filterKey: 'filter-key', filterValue: 'filter-value', hasChildren: true }]);
-  
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-        const dispatchedActions = []
+          {
+            id: 'filter-with-unloaded-children',
+            filterKey: 'filter-key',
+            filterValue: 'filter-value',
+            hasChildren: true
+          }
+        ]);
+
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
         subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-unloaded-children']));
-  
+
         expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(true));
       });
 
       it('should load filter sub categories for the given filter', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: { } })
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.selectedFilterCategories$ = of(<any>[
-          { id: 'filter-with-unloaded-children', filterKey: 'filter-key', filterValue: 'filter-value', hasChildren: true }]);
-  
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-        const dispatchedActions = []
+          {
+            id: 'filter-with-unloaded-children',
+            filterKey: 'filter-key',
+            filterValue: 'filter-value',
+            hasChildren: true
+          }
+        ]);
+
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
         subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-unloaded-children']));
-  
-        expect(dispatchedActions[1]).toEqual(ContentSearchActions.loadFilterSubCategories({ 
-          filterId: 'filter-with-unloaded-children', filterKey: 'filter-key', filterValue: 'filter-value', parentFilters: [] })
+
+        expect(dispatchedActions[1]).toEqual(
+          ContentSearchActions.loadFilterSubCategories({
+            filterId: 'filter-with-unloaded-children',
+            filterKey: 'filter-key',
+            filterValue: 'filter-value',
+            parentFilters: []
+          })
         );
       });
     });
 
     describe('Latest selected filter already has child filters loaded', () => {
       it('should NOT reload sub categories', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: { } })
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.selectedFilterCategories$ = of(<any>[
-          { id: 'filter-with-unloaded-children', filterKey: 'filter-key', filterValue: 'filter-value', hasChildren: true, children: ['child-filter'] }]);
-  
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-        const dispatchedActions = []
+          {
+            id: 'filter-with-unloaded-children',
+            filterKey: 'filter-key',
+            filterValue: 'filter-value',
+            hasChildren: true,
+            children: ['child-filter']
+          }
+        ]);
+
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
         subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-unloaded-children']));
-  
+
         expect(dispatchedActions.length).toEqual(0);
       });
     });
 
     describe('Latest selected filter has no further child filters', () => {
       it('should dispatch an action to run a search query', () => {
-        const providerFacade: ContentProviderFacade = TestBed.get(ContentProviderFacade);
-        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: { } })
-        const searchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
         searchFacade.selectedFilterCategories$ = of(<any>[
-          { id: 'filter-with-no-children', filterKey: 'filter-key', filterValue: 'filter-value', hasChildren: false }]);
-  
-        const subject = <ContentSearchEffects>TestBed.get(ContentSearchEffects);
-        const dispatchedActions = []
+          { id: 'filter-with-no-children', filterKey: 'filter-key', filterValue: 'filter-value', hasChildren: false }
+        ]);
+
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
         subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-no-children']));
-  
+
         expect(dispatchedActions[0]).toEqual(ContentSearchActions.loadFilterSearch(''));
       });
     });

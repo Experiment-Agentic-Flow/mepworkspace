@@ -21,8 +21,7 @@ export abstract class StateService {
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  summary$: Observable<TakeoffSummary>;
-  contacts$: Observable<Contact[]>;  
+  contacts$: Observable<Contact[]>;
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();

@@ -1,7 +1,7 @@
 import { EstimatesFacade } from './estimates.facade';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { DataPersistence } from '@nrwl/angular';
 import { combineLatest } from 'rxjs'
 import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
@@ -253,10 +253,11 @@ export class EstimatesEffects {
     run: (action: LoadEstimateFinalPricing) => {
       return this.persistStateService.getFinalPricing(action.payload).pipe(
         map(data => {
+          this.estimatseFacade.setFinalPricingCheckInProgress(false);
           if(data && data.footerProjectTotal > 0) {
             return new EstimateFinalPricingLoaded(true, action.payload);
           }
-          else {
+          else {            
             return new EstimateFinalPricingLoaded(false, action.payload);
           }
         })

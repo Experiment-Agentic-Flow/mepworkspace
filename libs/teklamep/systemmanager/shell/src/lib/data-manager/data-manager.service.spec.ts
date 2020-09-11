@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
+import '@angular/localize/init';
 
 import { TestBed } from '@angular/core/testing';
 import { using } from 'jasmine-test-cases';

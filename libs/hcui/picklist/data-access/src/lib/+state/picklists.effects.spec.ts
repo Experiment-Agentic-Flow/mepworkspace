@@ -3,9 +3,9 @@ import { Observable, of, ReplaySubject } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { NxModule } from '@nrwl/nx';
-import { DataPersistence } from '@nrwl/nx';
-import { hot, cold } from '@nrwl/nx/testing';
+import { NxModule } from '@nrwl/angular';
+import { DataPersistence } from '@nrwl/angular';
+import { hot, cold } from '@nrwl/angular/testing';
 import { PicklistsEffects } from './picklists.effects';
 import * as PicklistsActions from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -484,8 +484,8 @@ describe('PicklistsEffects', () => {
         fittingEntryId: 'fittingEntryId',
         luckinsManufacturerName: 'luckinsManufacturerName',
         catalogueNumber: 'catalogueNumber',
-        catalog: Catalog.Topaz
-        
+        catalog: Catalog.Topaz,
+        product: "test"        
       };
 
       store.setState({
@@ -536,7 +536,8 @@ describe('PicklistsEffects', () => {
         fittingEntryId: 'fittingEntryId',
         luckinsManufacturerName: 'luckinsManufacturerName',
         catalogueNumber: 'catalogueNumber',
-        catalog: Catalog.Custom
+        catalog: Catalog.Custom,
+        product: "test product"
       };
 
       store.setState({

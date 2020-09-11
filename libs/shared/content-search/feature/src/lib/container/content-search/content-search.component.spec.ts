@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ContentSearchComponent } from './content-search.component';
 import { MockComponent } from 'ng-mocks';
@@ -11,31 +12,34 @@ import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
-import { of } from 'rxjs';
+import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
   let fixture: ComponentFixture<ContentSearchComponent>;
 
   beforeEach(async(() => {
-    const contentSearchFacadeStub = <any>{
-      cancelSearch() { }
+    const eventPublisherServiceStub = {
+      publishEvent() {},
+      completeEventStreams() {}
     };
 
-    const eventPublisherServiceStub = {
-      publishEvent() { },
-      completeEventStreams() { }
-    }
-
     const configurationServiceStub = {
-      get options() { return new ContentSearchOptions(); },
-      resetContentSearchOptions() { },
-      validateProviderConfig() { }
-    }
+      get options() {
+        return new ContentSearchOptions();
+      },
+      resetContentSearchOptions() {},
+      validateProviderConfig() {}
+    };
 
     const contentProviderFacadeStub = {
       selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } })
-    }
+    };
+
+    const contentSearchFacadeStub = <any>{
+      cancelSearch() {},
+      selectedFilterCategories$: of([])
+    };
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
@@ -44,7 +48,8 @@ describe('ContentSearchComponent', () => {
         MockComponent(SearchPanelComponent),
         MockComponent(FilterPanelComponent),
         MockComponent(ResultsPanelComponent),
-        MockComponent(ActionPanelComponent)
+        MockComponent(ActionPanelComponent),
+        MockComponent(BreadcrumbPanelComponent)
       ],
       providers: [
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub },
@@ -66,18 +71,22 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should display the search panel', () => {
-    const searchPanelComponent = fixture.debugElement.query(By.directive(SearchPanelComponent)).injector.get(SearchPanelComponent);
+    const searchPanelComponent = fixture.debugElement
+      .query(By.directive(SearchPanelComponent))
+      .injector.get(SearchPanelComponent);
 
     expect(searchPanelComponent).not.toBe(null);
   });
 
   it('should display the filter panel when the option is turned on and provider supports filtering', () => {
-    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
     spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
       showFilterPanel: true
     });
 
-    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
     contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -89,12 +98,14 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should NOT display the filter panel when the option is turned on, but provider does not support filtering', () => {
-    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
     spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
       showFilterPanel: true
     });
 
-    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
     contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -106,12 +117,14 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should NOT display the filter panel when the option is turned off and provider supports filtering', () => {
-    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
     spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
       showFilterPanel: false
     });
 
-    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
     contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -123,12 +136,14 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should NOT display the filter panel when the option is turned off, and provider does not support filtering', () => {
-    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
     spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
       showFilterPanel: false
     });
 
-    const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
     contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -140,19 +155,25 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should display the search results panel', () => {
-    const resultsPanelComponent = fixture.debugElement.query(By.directive(ResultsPanelComponent)).injector.get(ResultsPanelComponent);
+    const resultsPanelComponent = fixture.debugElement
+      .query(By.directive(ResultsPanelComponent))
+      .injector.get(ResultsPanelComponent);
 
     expect(resultsPanelComponent).not.toBe(null);
   });
 
   it('should display the actions panel', () => {
-    const actionPanelComponent = fixture.debugElement.query(By.directive(ActionPanelComponent)).injector.get(ActionPanelComponent);
+    const actionPanelComponent = fixture.debugElement
+      .query(By.directive(ActionPanelComponent))
+      .injector.get(ActionPanelComponent);
 
     expect(actionPanelComponent).not.toBe(null);
   });
 
   it('should provide the actions panel with action items options', () => {
-    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
     spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
       searchTerm: '',
       actions: { option: 'option-1' }
@@ -165,13 +186,15 @@ describe('ContentSearchComponent', () => {
     testFixture.detectChanges();
 
     // Assert
-    const actionPanelComponent = testFixture.debugElement.query(By.directive(ActionPanelComponent)).injector.get(ActionPanelComponent);
+    const actionPanelComponent = testFixture.debugElement
+      .query(By.directive(ActionPanelComponent))
+      .injector.get(ActionPanelComponent);
     expect(actionPanelComponent.actionOptions).toEqual(<any>{ option: 'option-1' });
   });
 
   it('should cancel any running searches when the component is destroyed', () => {
     fixture = TestBed.createComponent(ContentSearchComponent);
-    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.cancelSearch = jasmine.createSpy('cancelSearch');
     fixture.detectChanges();
 
@@ -183,12 +206,14 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should automatically start a search for the specified search term', () => {
-    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
     spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
-      searchTerm: 'search-term',
+      searchTerm: 'search-term'
     });
 
-    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -202,12 +227,14 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should NOT automatically start a search when a search term was not specified', () => {
-    const contentSearchConfigurationService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
     spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
       searchTerm: ''
     });
 
-    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
@@ -221,7 +248,7 @@ describe('ContentSearchComponent', () => {
   });
 
   it('should ensure that the search options are reset to default when the component is destroyed', () => {
-    const configService = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
     configService.resetContentSearchOptions = jasmine.createSpy('resetContentSearchOptions');
     fixture = TestBed.createComponent(ContentSearchComponent);
 
@@ -230,17 +257,19 @@ describe('ContentSearchComponent', () => {
 
     // Assert
     expect(configService.resetContentSearchOptions).toHaveBeenCalled();
-  })
+  });
 
   describe('Event Publishing', () => {
     it('should publish an event reporting the search result item that was selected to be added', () => {
-      const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.publishEvent = jasmine.createSpy('publishEvent');
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      const actionPanelComponent = testFixture.debugElement.query(By.directive(ActionPanelComponent)).injector.get(ActionPanelComponent);
+      const actionPanelComponent = testFixture.debugElement
+        .query(By.directive(ActionPanelComponent))
+        .injector.get(ActionPanelComponent);
 
       // Act
       actionPanelComponent.actionClicked.emit({ actionKey: 'addSearchItem', data: { id: '1' } });
@@ -250,7 +279,7 @@ describe('ContentSearchComponent', () => {
     });
 
     it('should ensure all events are completed when the component is destroyed', () => {
-      const eventService = TestBed.get(EventPublisherService) as EventPublisherService;
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.completeEventStreams = jasmine.createSpy('completeEventStreams');
       fixture = TestBed.createComponent(ContentSearchComponent);
 
@@ -259,6 +288,77 @@ describe('ContentSearchComponent', () => {
 
       // Assert
       expect(eventService.completeEventStreams).toHaveBeenCalled();
-    })
+    });
+  });
+
+  describe('Breadcrumbs', () => {
+    it('should show breadcrumb panel when filter panel is visible and there are filter categories selected', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        showFilterPanel: true
+      });
+
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      testFixture.detectChanges();
+
+      const breadCrumbPanelComponent = testFixture.debugElement
+        .query(By.directive(BreadcrumbPanelComponent));
+
+      expect(breadCrumbPanelComponent).not.toBeNull();
+    });
+
+    it('should hide breadcrumb panel when filter panel is hidden', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        showFilterPanel: false
+      });
+
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.selectedFilterCategories$ = <any>of([{ name: 'filter-heading' }]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
+
+      expect(breadCrumbPanelComponent).toBeNull();
+    });
+
+    it('should hide breadcrumb panel when there are no selected filter categories', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        showFilterPanel: true
+      });
+
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.selectedFilterCategories$ = <any>of([]);
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const breadCrumbPanelComponent = testFixture.debugElement.query(By.directive(BreadcrumbPanelComponent));
+
+      expect(breadCrumbPanelComponent).toBeNull();
+    });
   });
 });

@@ -16,7 +16,7 @@ import { EstimatesConfig } from './config/estimatesConfig';
   ]
 })
 export class HcuiEstimatesDataAccessModule {
-  static forRoot(config: EstimatesConfig): ModuleWithProviders {
+  static forRoot(config: EstimatesConfig): ModuleWithProviders<HcuiEstimatesDataAccessModule> {
     return {
       ngModule: HcuiEstimatesDataAccessModule,
       providers: [{ provide: EstimatesConfig, useValue: config }]
