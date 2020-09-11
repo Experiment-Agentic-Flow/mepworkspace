@@ -6,21 +6,17 @@ import { Terms } from '../models/terms.model';
 
 describe('TermsService', () => {
   const config: TermsConfig = <any>{};
-  let httpTestingController: HttpTestingController;
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [TermsService, { provide: TermsConfig, useFactory: () => config }]
     });
-
-    httpTestingController = TestBed.get(HttpTestingController);
   });
 
   it('should get latest terms by sku', () => {
     config.termsURI = 'https://TermsOfServiceTest';
-    const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
-    const service: TermsService = TestBed.get(TermsService);
+    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const service: TermsService = TestBed.inject(TermsService);
     const languageSpy = spyOn(service, '_getBrowserCultureLang').and.returnValue('en-US');
     const PRODUCT_SKU = 'sku';
     const emissions = [];

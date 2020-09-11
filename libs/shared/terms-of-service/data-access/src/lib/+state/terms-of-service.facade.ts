@@ -10,6 +10,7 @@ export class TermsOfServiceFacade {
   termsDownloadUrl$ = this.store.select(termsQuery.getTermsDownloadUrl);
   isTermsLoaded$ = this.store.select(termsQuery.isTermsLoaded);
   featureTerms$ = this.stateService.featureTerms$;
+  sku$ = this.stateService.sku$;
 
   constructor(private store: Store<TermsPartialState>, private stateService: StateService) {}
 
