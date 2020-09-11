@@ -164,6 +164,8 @@ describe('AddTakeoffComponent', () => {
 
       it('should open sizesSelectBoxNgNewTakeoff', fakeAsync(() => {
         // Arrange
+        const takeoffStateService: StateService = TestBed.get(StateService);
+        takeoffStateService.isHideSystems$ = of(true);
         const mock = {
           ...mockNewTakeoff,
           itemId: 'abc123', // truthy for this test to work
@@ -210,6 +212,8 @@ describe('AddTakeoffComponent', () => {
 
       it('should focus and open addNewTakeoffSystemSelect', fakeAsync(() => {
         // Arrange
+        const takeoffStateService: StateService = TestBed.get(StateService);
+        takeoffStateService.isHideSystems$ = of(false);
         const mock = {
           ...mockNewTakeoff,
           flatId: ''

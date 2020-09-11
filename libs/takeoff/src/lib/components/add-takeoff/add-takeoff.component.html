@@ -130,6 +130,7 @@
             (change)="addNewTakeoffItemChanged($event)"
             [searchFn]="itemCustomSearch"
             (keydown.enter)="catalogSearchEnterClick()"
+            [ngClass]="(isCHLicense$ | async) ? 'grid-takeoff-catalogNr-ch' : 'grid-takeoff-catalogNr'"
           >
             <ng-template ng-option-tmp let-item="item">
                 {{ item.catalogueNumber }}
@@ -274,7 +275,7 @@
             [value]="newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
             (onValueChanged)="addNewTakeoffQuantityChanged($event)"
             valueChangeEvent="change"
-            class="grid-takeoff grid-takeoff-quantity"
+            class="grid-takeoff"
             [step]="0"
             dataType="number"
             (onFocusIn)="onFocusInAction($event)"
