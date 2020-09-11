@@ -11,6 +11,7 @@ import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/drawings';
+import { By } from '@angular/platform-browser';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -558,6 +559,70 @@ describe('AddTakeoffComponent', () => {
 
       expect(emits[0]).toBeFalsy();
     });
+
+    it('should disable the draw selection in the ticksheet when there is no item selected yet', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.newTakeoff.draws = [];
+      component.newTakeoff.itemId = undefined;
+
+      fixture.detectChanges();
+
+      const isSelectionDisabled = fixture.debugElement.query(By.css('#addNewTakeoffDrawSelect')).attributes['ng-reflect-is-disabled'];
+
+      expect(isSelectionDisabled).toEqual('true');
+    });
+
+    it('should disable the draw selection in the ticksheet when the user starting drawing on the canvas or set the quantity manually', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.newTakeoff.draws = [];
+      component.newTakeoff.quantity = 1;
+
+      fixture.detectChanges();
+
+      const isSelectionDisabled = fixture.debugElement.query(By.css('#addNewTakeoffDrawSelect')).attributes['ng-reflect-is-disabled'];
+
+      expect(isSelectionDisabled).toEqual('true');
+    });
+
+
+    it('should enable the draw selection in the ticksheet an item is selected but the user did not update the quantity or started drawing on the canvas', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.newTakeoff.draws = [];
+      component.newTakeoff.itemId = '1';
+      component.newTakeoff.quantity = 0;
+      component.newRun = {secondaryPayload: {itemId: '1', quantity: 0}};
+
+      fixture.detectChanges();
+
+      const isSelectionDisabled = fixture.debugElement.query(By.css('#addNewTakeoffDrawSelect')).attributes['ng-reflect-is-disabled'];
+
+      expect(isSelectionDisabled).toEqual('false');
+    });
+
   });
 
   describe('setSelectedDraw()', () => {
