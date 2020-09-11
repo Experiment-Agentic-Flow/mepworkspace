@@ -14,13 +14,12 @@ module.exports = function(config) {
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 96,
+          statements: 94,
           branches: 84,
           functions: 93,
           lines: 94
         }
       }
-
     }
   });
 };
