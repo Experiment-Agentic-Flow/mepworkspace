@@ -281,7 +281,7 @@
   }
 
   & .grid-takeoff-picklist {
-    width: 140px;
+    width: 90px;
 
     & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
       height: 40px;
@@ -293,6 +293,10 @@
     &.decouple-color .dx-template-wrapper {
       padding-left: 5px !important;
     }
+  }
+
+  & .grid-takeoff-picklist-draw{
+    width: 135px;
   }
 
   & .grid-takeoff-picklist-uk {
@@ -311,7 +315,7 @@
   }
 
   & .grid-takeoff-item {
-    width: 144px;
+    width: 150px;
 
     & .ng-value-container {
       padding-left: 8px !important;
@@ -327,7 +331,7 @@
   }
 
   & .grid-takeoff-item-electrical {
-    width: 195px;
+    width: 240px;
   }
 
   & .grid-takeoff-long-description {
@@ -346,31 +350,25 @@
     width: 50px;
   }
 
-  & .grid-takeoff-size-electrical {
-    width: 134px;
+  & .grid-takeoff-size-uk-without-draw {
+    width: 95px;
   }
 
-  & .grid-takeoff-size-without-draw{
-    width: 164px;
+  & .grid-takeoff-size-electrical {
+    width: 135px;
   }
-  & .grid-takeoff-item-without-draw {
-    width: 210px;
-  }
+
 
   & .grid-takeoff-catalogNr {
     width: 129px;
   }
 
-  & .grid-takeoff-catalogNr-ch {
-    width: 129px;
-  }
-
-  & .grid-takeoff-quantity-ch {
-    width: 123px;
+  & .grid-takeoff-catnr-ch {
+    width: 200px;
   }
 
   & .grid-takeoff-quantity {
-    width: 73px;
+    width: 72px;
 
     & .dx-texteditor-input {
       text-align: center;
@@ -381,6 +379,14 @@
       height: 40px !important;
       margin: 1px 0;
     }
+  }
+
+  & .grid-takeoff-qty-ch-with-draw {
+    width: 123px;
+  }
+
+  & .grid-takeoff-qty-ch-without-draw {
+    width: 97px;
   }
 }
 

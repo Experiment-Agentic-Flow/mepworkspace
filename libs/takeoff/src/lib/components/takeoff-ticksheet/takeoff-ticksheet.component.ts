@@ -186,7 +186,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isCHLicense = false;
   private showNewContentSearchDialog = false;
   isContentSearchFeatureEnabled = false;
-  emptyID;
+  emptyID: string;
 
   constructor(
     private estimatesFacade: EstimatesFacade,

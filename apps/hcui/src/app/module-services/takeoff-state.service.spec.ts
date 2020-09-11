@@ -1,9 +1,10 @@
+import { HideSystemsService } from './../services/hide-systems.service';
 import { ContentProviderFactory } from './../services/factories/content-provider.factory';
 import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { DrawingsFacade, Drawing } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
 
 describe('TakeoffStateService', () => {
@@ -24,12 +25,17 @@ describe('TakeoffStateService', () => {
       contentProvider$: of()
     };
 
+    const hideSystemsServiceStub: HideSystemsService = <any> {
+      checkHideSystems() {}
+    };
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub }
+        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
+        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub }
       ]
     });
   });
