@@ -39,6 +39,14 @@ export class ItemManagerObject implements IItemManagerObject {
   }
 }
 
+export const initFolderInfo = {
+  id: null,
+  name: null,
+  parentFolders: [],
+  childFolders: [],
+  isItemList: false
+}
+
 export interface PartViewModel { //equates to a file...can never be a parent/always a child
   id: string;
   name: string;
