@@ -337,11 +337,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     this.featureFlagData$
       .pipe(
-        withLatestFrom(this.estimatesFacade.selectedEstimates$),
         takeWhile(() => this.alive),
-        map(([flags, estimate])=> {
-          return flags && flags.TruEst_ContentSearch || estimate.industry === DiscriminatorIndustry.Electrical
-        })
+        map(flags => flags && flags.TruEst_ContentSearch)
       )
       .subscribe(showNewSearch => {
         this.showNewContentSearchDialog = showNewSearch;

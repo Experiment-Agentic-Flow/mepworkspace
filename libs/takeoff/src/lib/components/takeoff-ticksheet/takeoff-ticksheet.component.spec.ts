@@ -2865,9 +2865,6 @@ describe('TakeoffTicksheetComponent', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
-
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.componentInstance.tickSheetDataGrid = <any>{
           instance: { height: 0, scrolling: undefined, columnOption: () => {} }
@@ -2891,64 +2888,6 @@ describe('TakeoffTicksheetComponent', () => {
       it('should display the search dialog when the content search feature flag is enabled for graphical takeoff', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => {} }
-        };
-        fixture.componentInstance.enableOST = true;
-        fixture.detectChanges();
-
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffGraphical'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        // Assert
-        const searchDialog = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
-        expect(searchDialog.visible).toBeTruthy();
-      });
-
-      it('should display the search dialog when the estimate industry is electrical for ticksheet', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' , industry: 'Electrical'});
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => {} }
-        };
-        fixture.detectChanges();
-
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffTicksheet'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        // Assert
-        const searchDialog = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
-        expect(searchDialog.visible).toBeTruthy();
-      });
-
-      it('should display the search dialog when estimate industry is electrical for graphical takeoff', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' , industry: 'Electrical'});
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.componentInstance.tickSheetDataGrid = <any>{
@@ -2975,37 +2914,6 @@ describe('TakeoffTicksheetComponent', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id'});
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => {} }
-        };
-        fixture.componentInstance.enableOST = true;
-        fixture.detectChanges();
-
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffGraphical'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        // Assert
-        const searchDialog = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
-        expect(searchDialog.visible).toBeFalsy();
-      });
-
-      it('should NOT display the search dialog when the estimate industry is non-electrical', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id'});
-
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.componentInstance.tickSheetDataGrid = <any>{
           instance: { height: 0, scrolling: undefined, columnOption: () => {} }
@@ -3030,9 +2938,6 @@ describe('TakeoffTicksheetComponent', () => {
       it('should NOT display the search dialog until the user has requested to search for an item', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id'});
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.componentInstance.tickSheetDataGrid = <any>{
@@ -3065,7 +2970,6 @@ describe('TakeoffTicksheetComponent', () => {
       it('should be pre-configured to search for the specified item', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-        //ticksheetStateService.isUkLicense$ = of(true);
 
         const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
         estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
@@ -3089,9 +2993,6 @@ describe('TakeoffTicksheetComponent', () => {
       it('should display the create new item dialog when the create new action is emitted from content search', () => {
         const ticksheetStateService = TestBed.get(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
         const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
         contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus');

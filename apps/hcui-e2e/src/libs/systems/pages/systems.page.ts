@@ -104,7 +104,7 @@ export class SystemsPage {
         const assignScheduleItemsPanePage = new AssignSchedulePanePage();
 
         const requiredSystem = await this.getResuireedSystemForScheduleItems(systemName);
-        await requiredSystem.element(by.tagName('mep-system-update')).element(by.css('div[class="drag-drop-accept"]')).element(by.css('div[class^="click-drag-area"]')).click();
+        await requiredSystem.element(by.tagName('mep-system-update')).element(by.css('div[class="drag-drop-accept"]')).element(by.css('div[class^="cdk-drop-list click-drag-area"]')).click();
 
         if (allItemsSelected === true) {
             await browserWaitUntilInvisibilityOf(assignScheduleItemsPanePage.assignSchedulePane, 120000);
