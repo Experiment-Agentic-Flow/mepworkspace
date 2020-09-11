@@ -3,7 +3,7 @@ import { ContactsPage } from '../pages/contactsPage';
 import { ContactsDetailsPage } from '../pages/contactsDetailsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
 import { navigateToContactsPage } from '../../common/utils/navigation-helper.util';
-import { contactsData } from 'd:/HON-7SEP/mepworkspace/apps/hcui-e2e/test-data/contacts-data/contacts-data';
+import { contactsData } from ' ../../../apps/hcui-e2e/test-data/contacts-data/contacts-data';
 
 describe('Verify delete contact', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
@@ -11,23 +11,23 @@ describe('Verify delete contact', () => {
   beforeAll(async done => {
     await login();
     await navigateToContactsPage();    
+    await createNewContact(
+      contactsData.addContactDetails.firstName,
+      contactsData.addContactDetails.lastName,
+      contactsData.addContactDetails.Email,
+      contactsData.addContactDetails.companyName
+    );
     done();
   });
 
-  it('Add a contact to use it for Delete test', async () => {
-    const firstName  = contactsData.addContactDetails.firstName;
-    const lastName = contactsData.addContactDetails.lastName;
-    const Email = contactsData.addContactDetails.Email;
-    const companyName = contactsData.addContactDetails.companyName;
-    await createNewContact(firstName, lastName,Email, companyName);
+  it('Veirfy the first contact from the list to use it for Delete test', async () => {
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain(
       '  01 FirstName LastName test@test.com Company'
     );
   });
 
-  it('Verify the Delete button on Edit contact page', async () => {
-    expect(await contactsDetailsPage.getContactsTableFirstItem());
+  it('Verify the Delete button is present', async () => {
     await contactsDetailsPage.clickFirstContact();
     expect(await contactsDetailsPage.isDeleteButtonDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getDeleteButtonText()).toEqual('Delete');
@@ -36,7 +36,7 @@ describe('Verify delete contact', () => {
   it('Verify Cancel when delete contact', async () => {
     await contactsDetailsPage.clickDeleteButton();
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
-    expect(await contactsDetailsPage.cancelAlert());
+    await contactsDetailsPage.cancelAlert();
     expect(await contactsDetailsPage.isDeleteButtonDisplayed()).toBe(true);
     await contactsDetailsPage.clickCancelButton();
   });
