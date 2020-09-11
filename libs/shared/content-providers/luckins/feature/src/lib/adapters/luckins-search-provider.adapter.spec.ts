@@ -224,6 +224,7 @@ describe('LuckinsSearchProvider', () => {
       expect(filterCats[0].filterKey).toEqual('manufacturers');
       expect(filterCats[0].filterHeading).toEqual('Manufacturers');
       expect(filterCats[0].hasChildren).toBeTruthy();
+      expect(filterCats[0].expanded).toBeUndefined();
     });
 
     it('should provide commodities filter categories', () => {
@@ -239,6 +240,7 @@ describe('LuckinsSearchProvider', () => {
       expect(filterCats[1].filterKey).toEqual('commodities');
       expect(filterCats[1].filterHeading).toEqual('Commodities');
       expect(filterCats[1].hasChildren).toBeTruthy();
+      expect(filterCats[0].expanded).toBeUndefined();
     });
   });
 
