@@ -1,10 +1,12 @@
+@import '../../../styles.scss';
+
 .sidenav {
   height: 90%;
-  width: 350px;
+  width: 300px;
   position: fixed;
   z-index: 1;
   top: 0;
-  right: -350px;
+  right: -310px;
   background-color: white;
   overflow-x: hidden;
   transition: 0.3s;
@@ -52,23 +54,38 @@
 }
 
 .create-estimate-buttons-container {
+  display: flex;
+  justify-content: flex-end;
   position: fixed;
+  width: 300px;
   top: 94.5%;
   padding: 10px;
-  background-color: aliceblue;
+  background-color: white;
+  border-top: 1px solid lightgrey;
   margin-left: -10px;
-  width: 100%;
 }
-
-.create-estimate-buttons {
-  display: flex;
-  justify-items: flex-end;
+#btnCreateNewCustomItem{
+  margin-left: 10px;
 }
-
 .sizes-container{
   display: flex;
 }
 
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -15px;
+  margin-left: -15px;
+}
 #create-item-form{
   margin-bottom: 20px;
+}
+.btn-light-border{
+  background-color: $col-white;
+  border: 1px solid $col_gray_2;
+  color: $col-trimble_gray;
+}
+::ng-deep .dx-form-group-caption {
+  font-size: 16px;
+  font-weight: 600;
 }
