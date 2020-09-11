@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-send-quote',
@@ -18,7 +19,6 @@ export class SendQuoteComponent implements OnInit {
   @Input() showSendQuotePanel: boolean;
   @Input() sendQuoteModel: MantaEmailRequest;
   @Input() numSelected: number;
-  @Input() contacts$: Observable<Contact[]>;
 
   @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
   @ViewChild('additionalAttachmentUpload', {static:false}) additionalAttachmentUpload: ElementRef;
@@ -34,10 +34,12 @@ export class SendQuoteComponent implements OnInit {
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
 
+  contacts$:Observable<Contact[]> = this.stateService.contacts$;
 
   constructor(
     private translocoService: TranslocoService,
-    private summaryFacade:SummaryFacade
+    private summaryFacade:SummaryFacade,
+    private stateService: StateService
   ) {}
 
   ngOnInit() {

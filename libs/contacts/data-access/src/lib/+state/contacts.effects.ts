@@ -3,7 +3,7 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
 import * as ContactsActions from './contacts.actions';
-import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom, filter } from 'rxjs/operators';
+import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs/observable/of';
 import { Router } from '@angular/router';
 import { ContactsFacade } from './contacts.facade';
@@ -24,15 +24,13 @@ export class ContactsEffects {
         this.contactsFacade.loadedContactsStatus$,
         this.contactsFacade.contacts$
       ),
-      switchMap(([_,loadedContactsStatus,contacts]) =>{
-          console.log(loadedContactsStatus,contacts);
-        return loadedContactsStatus ?
+      switchMap(([_,loadedContactsStatus,contacts]) => loadedContactsStatus ?
           of(ContactsActions.loadContactsSuccess({payload:contacts})) :
           this.contactsService.getContacts().pipe(
             map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
             catchError(() => of(ContactsActions.loadContactsFailure()))
           )
-          })));
+      )));
 
 
   createContact$ = createEffect(() =>

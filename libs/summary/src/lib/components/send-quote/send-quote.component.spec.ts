@@ -10,6 +10,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { SummaryFacade } from '../../+state/summary.facade';
+import { StateService } from '../../application-services/state.service';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -54,6 +55,10 @@ describe('SendQuoteComponent', () => {
     @Input() contacts$
   }
 
+  const stateServiceStub = <any>{
+    get contacts$() {return of([])}
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ 
@@ -73,7 +78,8 @@ describe('SendQuoteComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: SummaryFacade, useFactory: () => summaryFacadeStub}
+        { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub}
       ]
     })
     .compileComponents();
