@@ -165,28 +165,6 @@ describe('content search selectors', () => {
       const result = contentSearchQuery.getSelectedFilterCategories(storeState);
       expect(result).toEqual([]);
     });
-
-    it('should return an empty breadcrumb list when there are no selected filters', () => {
-      const storeState = {
-        contentSearch: {
-          filterCategories: [{ id: 'filter-1' }, { id: 'filter-2' }, { id: 'filter-3' }],
-          selectedFilterKeys: []
-        }
-      };
-      const result = contentSearchQuery.getFilterBreadcrumbList(storeState);
-      expect(result).toEqual([]);
-    });
-
-    it('should return a breadcrumb list when there are selected filters', () => {
-      const storeState = {
-        contentSearch: {
-          filterCategories: [{ id: 'filter-1' }, { id: 'filter-2' }, { id: 'filter-3' }],
-          selectedFilterKeys: ['filter-1']
-        }
-      };
-      const result = contentSearchQuery.getFilterBreadcrumbList(storeState);
-      expect(result.length).toEqual(1);
-    });
   });
 
   describe('getIsLoadingFilters', () => {

@@ -124,6 +124,7 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
 import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
 import { termsConfig } from './module-configs/termsConfig';
 import { TermsStateService } from './module-services/terms-state.service';
+import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -226,7 +227,8 @@ import { TermsStateService } from './module-services/terms-state.service';
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
-    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig)
+    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceFeatureModule
   ],
   bootstrap: [AppComponent]
 })

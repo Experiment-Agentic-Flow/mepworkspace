@@ -128,6 +128,7 @@
           dataField="laborColumn"
           editorType="dxCheckBox"
           cssClass="form-row"
+          [visible]="!isEUContent"
           [editorOptions]="{ text: t('laborUnits'), disabled: disableLabor$ | async }"
         >
           <dxo-label [visible]="false"></dxo-label>
