@@ -689,7 +689,8 @@
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteFolderErrorMessage": "Error with item list deletion"
-    }
+    },
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
   "itemList": {
     "id": "ID",
