@@ -363,7 +363,6 @@
     [showSendQuotePanel]="showSendQuote"
     [sendQuoteModel]="sendQuoteModel"
     [numSelected]="(selectedPricedItems$ | async)?.length"
-    [contacts$]="contacts$"
     (closeSendQuotePanel)="closeSendQuotePanel()"
     (sendQuotePanel)="onSendQuotePanel($event)">
   </mep-send-quote>
