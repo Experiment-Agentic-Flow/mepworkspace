@@ -1,4 +1,4 @@
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import * as ContactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
 import { Contact } from '../models/contact';
@@ -8,37 +8,34 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { StoreModule, Store } from '@ngrx/store';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { ContactsFacade } from './contacts.facade';
 
 describe('Contacts effects', () => {
   let actions$: Observable<any>;
   let effects: ContactsEffects;
   let contactsService: jasmine.SpyObj<ContactsService>;
       
-  const initialState = { 
-    contacts: {
-      contacts:[],
-      loadedContactsStatus:false
-    }
-  }
+
+  const contactsFacadeStub = <any>{
+    get contacts$() { return of([]) },
+    get loadedContactsStatus$() { return of(false) }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule,
-        StoreModule.forRoot({})
+        RouterTestingModule
       ],
       providers: [
         ContactsEffects,
-        provideMockStore({initialState}),
         provideMockActions(() => actions$), {
           provide: ContactsService,
           useValue: {
             getContacts: jasmine.createSpy(),
             createContact: jasmine.createSpy()
           }
-        }
+        },
+        { provide: ContactsFacade, useFactory: () => contactsFacadeStub}
       ]
     });
     effects = TestBed.get(ContactsEffects);
@@ -63,33 +60,27 @@ describe('Contacts effects', () => {
       expect(effects.loadContacts$).toBeObservable(expected);
     });
 
-    it('should dispatch an action which contains a list of contacts as payload when the store has contacts loaded', () => {
-      const dummyContacts: Contact[] =
-      [
+    fit('should dispatch an action which contains a list of contacts as payload when the store has contacts loaded', () => {
+      const dummyContacts: Contact[] = [
         { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
         { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
       ];
+
       const action = ContactsActions.loadContacts();
       const outcome = ContactsActions.loadContactsSuccess({ payload: dummyContacts });
-      const store = TestBed.get<Store<{ contacts: any; loadedContactsStatus: any }>>(Store) as MockStore<{
-        contacts:{
-          contacts: any;
-          loadedContactsStatus: any;
-        }
-      }>;
-      store.setState({
-        ...initialState,
-        contacts:{
-          contacts:dummyContacts,
-          loadedContactsStatus:true
-        }
-      });
 
-      actions$ = hot('-a', { a: action });
-      const expected = cold('-b', { b: outcome });
+      const contactsFacade = TestBed.get(ContactsFacade);
+        spyOnProperty(contactsFacade,'contacts$').and.returnValue(hot('-a', { a: dummyContacts }));
+        spyOnProperty(contactsFacade,'loadedContactsStatus$').and.returnValue(hot('-a', { a: true }));
+
+     
+      
+
+      actions$ = hot('--a', { a: action });
+      const expected = cold('--b', { b: outcome });
 
       expect(effects.loadContacts$).toBeObservable(expected);
-      expect(contactsService.getContacts).not.toHaveBeenCalled();
+      //expect(contactsService.getContacts).not.toHaveBeenCalled();
     });
 
     it('should dispatch a load contacts failure action when the service returns an error', () => {
