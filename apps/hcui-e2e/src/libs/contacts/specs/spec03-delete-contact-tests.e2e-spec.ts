@@ -20,20 +20,20 @@ describe('Verify delete contact', () => {
     done();
   });
 
-  it('Veirfy the first contact from the list to use it for Delete test', async () => {
+  it('Test01 verify the first contact from the list to use it for Delete test', async () => {
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain(
       '  01 FirstName LastName test@test.com Company'
     );
   });
 
-  it('Verify the Delete button is present', async () => {
+  it('Test02 ensure the Delete button is present', async () => {
     await contactsDetailsPage.clickFirstContact();
     expect(await contactsDetailsPage.isDeleteButtonDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getDeleteButtonText()).toEqual('Delete');
   });
 
-  it('Verify Cancel when delete contact', async () => {
+  it('Test03 verify Cancel when delete contact', async () => {
     await contactsDetailsPage.clickDeleteButton();
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
     await contactsDetailsPage.cancelAlert();
@@ -41,7 +41,7 @@ describe('Verify delete contact', () => {
     await contactsDetailsPage.clickCancelButton();
   });
 
-  it('Verify Delete contact', async () => {
+  it('Test04 verify Delete contact', async () => {
     await deleteContact();
     expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain(
       '  01 FirstName LastName test@test.com Company'

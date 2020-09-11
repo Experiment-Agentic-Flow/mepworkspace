@@ -20,20 +20,20 @@ describe('Verify edit contact', () => {
     done();
   });
 
-  it('Verify the first contact from the list', async () => {
+  it('Test01 verify the first contact from the list', async () => {
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain(
       '  01 FirstName LastName test@test.com Company'
     );
   });
 
-  it('Verify click on one contact leads to Edit contact page', async () => {
+  it('Test02 ensure that clicking on one contact leads to Edit contact page', async () => {
     await contactsDetailsPage.clickFirstContact();
     expect(await contactsDetailsPage.isEditContactTitleDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getEditContactTitleText()).toEqual('Edit Contact');
   });
 
-  it('Verify the Alert is opened when press Cancel button when edit a contact', async () => {
+  it('Test03 ensure the Alert is opened when press Cancel button when edit a contact', async () => {
     const firstName = contactsData.editContactDetails.firstName;
     const lastName = contactsData.editContactDetails.lastName;
     const Email = contactsData.editContactDetails.Email;
@@ -43,12 +43,12 @@ describe('Verify edit contact', () => {
     expect(await contactsDetailsPage.getAlertText()).toEqual('Are you sure you want to discard the changes?');
   });
 
-  it('Verify Cancel button when edit contact - dismiss alert', async () => {
+  it('Tes04 verify Cancel button when edit contact - dismiss alert', async () => {
     await contactsDetailsPage.cancelAlert();
     expect(await contactsDetailsPage.isEditContactTitleDisplayed());
   });
 
-  it('Verify Cancel button when edit contact - accept alert', async () => {
+  it('Test05 verify Cancel button when edit contact - accept alert', async () => {
     await contactsDetailsPage.clickCancelButton();
     await contactsDetailsPage.acceptAlert();
     expect(await contactsPage.isTableContactsDisplayed()).toBe(true);
@@ -57,7 +57,7 @@ describe('Verify edit contact', () => {
     );
   });
 
-  it('Verify Edit Mandatory field for the contact', async () => {
+  it('Test06 verify Edit of Mandatory field of the contact', async () => {
     const lastName = contactsData.editContactDetails.lastName;
     await editMandatoryFieldForContact(lastName);
     expect(await contactsPage.isTableContactsDisplayed());
@@ -66,7 +66,7 @@ describe('Verify edit contact', () => {
     );
   });
 
-  it('Verify Edit contact', async () => {
+  it('Test07 verify Edit for all fields of the contact', async () => {
     const firstName = contactsData.editContactDetails.firstName;
     const lastName = contactsData.editContactDetails.lastName;
     const Email = contactsData.editContactDetails.Email;
