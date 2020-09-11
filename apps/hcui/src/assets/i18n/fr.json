@@ -679,7 +679,7 @@
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
       "message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'éléments de ce dossier seront supprimés du gestionnaire d'éléments. Les éléments personnalisés intégrés ne pourront pas être retirés lors de futures estimations.",
-      "confirmButton": "Supprimer le dossier",
+      "confirmButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression du dossier."
     },
@@ -688,7 +688,7 @@
       "message": "Voulez-vous vraiment supprimer {{itemListName}}? Tous les éléments de la liste d'éléments seront supprimés du gestionnaire d'éléments. Les éléments personnalisés intégrés ne pourront pas être retirés lors de futures estimations.",
       "confirmButton": "Supprimer",
       "cancelButton": "Annuler",
-      "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
+      "deleteItemListErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
     }
   },
   "itemList": {
