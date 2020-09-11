@@ -52,7 +52,7 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a GET call to contacts uri', () => {
+    it('should be a GET call to contacts uri with "No-Toast-On-Error" in headers', () => {
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
@@ -60,6 +60,7 @@ describe('ContactsService', () => {
 
       const req = httpTestingController.expectOne(uri);
       expect(req.request.method).toEqual('GET');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true')
       httpTestingController.verify();
     });
 
@@ -109,7 +110,7 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a PUT call to contacts save uri', () => {
+    it('should be a PUT call to contacts save uri with "No-Toast-On-Error" in headers', () => {
       const contact: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
       const contactsService: ContactsService = TestBed.get(ContactsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
@@ -118,6 +119,7 @@ describe('ContactsService', () => {
 
       const saveContactRequest = httpTestingController.expectOne(uri);
       expect(saveContactRequest.request.method).toEqual('PUT');
+      expect(saveContactRequest.request.headers.get('No-Toast-On-Error')).toEqual('true')
       httpTestingController.verify();
     });
 
@@ -199,5 +201,16 @@ describe('ContactsService', () => {
       httpTestingController.verify();
     });
 
+    it('should be a DELETE call to contacts delete uri with "No-Toast-On-Error" in headers', () => {
+      const contactsService: ContactsService = TestBed.get(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      contactsService.deleteContact('id').subscribe();
+      const deleteUri = uri + "/id";
+      const req = httpTestingController.expectOne(deleteUri);
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true')
+      httpTestingController.verify();
+    });
   });
 });
