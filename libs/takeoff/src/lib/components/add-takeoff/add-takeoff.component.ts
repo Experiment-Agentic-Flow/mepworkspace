@@ -61,8 +61,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   showNewTakeoffForm = false;
   openSystem = false;
   sizeWarningVisible = false;
-  selectedDraw: DrawSelect = undefined;
-  draws: DrawSelect[] = [];
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
     id: '',
@@ -113,6 +111,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
 
   drawCountOption: DrawSelect;
   drawLengthOption: DrawSelect;
+  selectedDraw: DrawSelect = undefined;
+  draws: DrawSelect[] = [];
 
   private alive = true;
   constructor(
