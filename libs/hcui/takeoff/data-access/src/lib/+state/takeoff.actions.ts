@@ -42,9 +42,7 @@ export enum TakeoffActionTypes {
   LoadUniqueLuckinsTakeoffItems = '[Takeoff] Load Unique Luckins Takeoff Items',
   UniqueLuckinsTakeoffItemsLoaded = '[Takeoff] Unique Luckins Takeoff Items Loaded',
   AddNewLuckinsTakeoffItem = '[Takeoff] Add New Luckins Takeoff Item',
-  NewLuckinsTakeoffItemAdded = '[Takeoff] New Luckins Takeoff Item Added',
-  UpdateNewRunDrawType ="[Takeoff] New Run Draw type Updated"
-
+  NewLuckinsTakeoffItemAdded = '[Takeoff] New Luckins Takeoff Item Added'
 }
 
 export class ApiErrorTakeoff implements Action {

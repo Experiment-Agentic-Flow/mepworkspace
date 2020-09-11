@@ -114,7 +114,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       };
 
       break;
-
     }
     case TakeoffActionTypes.DeleteTakeoff: {
       state = {
@@ -161,8 +160,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const newRun = { ...state.newRun };
         newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
         newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
-
         const valid = validateRun(newRun.secondaryPayload, action.isUkLicense);
+
         state = {
           ...state,
           newRun: newRun,

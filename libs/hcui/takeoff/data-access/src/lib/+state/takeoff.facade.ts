@@ -30,8 +30,7 @@ import {
   TakeoffDeleteRequest,
   CanvasCommand,
   CanvasObject,
-  UniqueTakeoffs,
-  DrawSelect
+  UniqueTakeoffs
 } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
