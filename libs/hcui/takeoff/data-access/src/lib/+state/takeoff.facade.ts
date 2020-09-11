@@ -19,8 +19,7 @@ import {
   CollapseTicksheetPanel,
   LoadUniqueLuckinsTakeoffItems,
   AddNewLuckinsTakeoffItem,
-  UpdateNewRunSize,
-  UpdateNewRunDrawType
+  UpdateNewRunSize
 } from './takeoff.actions';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import {
@@ -114,10 +113,6 @@ export class TakeoffFacade {
 
   updateNewRunSize(newCustomSize: string) {
     this.store.dispatch(new UpdateNewRunSize(newCustomSize));
-  }
-
-  updateNewRunDrawType(type: DrawSelect) {
-    this.store.dispatch(new UpdateNewRunDrawType(type));
   }
 
   roundTo(n, digits) {

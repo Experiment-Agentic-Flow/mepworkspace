@@ -172,7 +172,6 @@ describe('TakeoffTicksheetComponent', () => {
       },
       loadUniqueLuckinsTakeoffItems() {},
       addUniqueLuckinsTakeoffItem() {},
-      updateNewRunDrawType() {}
     };
 
     const logsFacadeStub = <any>{
@@ -1396,11 +1395,15 @@ describe('TakeoffTicksheetComponent', () => {
       subject.activeDrawing = { id: '123456' };
       subject.ngOnInit();
 
-      const spyUpdateNewRunDrawType = spyOn(subject.takeoffFacade, 'updateNewRunDrawType');
-      const type: DrawSelect ={value :'count', text:'count', iconClass:''};
-      subject.addNewTakeoffDrawTypeChanged(type);
+      const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun');
+      const count ='count';
+      const options: AuditTrailRecord = {
+        type: count
+      };
 
-      expect(spyUpdateNewRunDrawType).toHaveBeenCalled();
+      subject.addNewTakeoffDrawTypeChanged(count);
+
+      expect(spyUpdateRun).toHaveBeenCalledWith(options, null, false);
     });
 
 
@@ -3041,7 +3044,7 @@ describe('TakeoffTicksheetComponent', () => {
         const searchDialogInitial = fixture.debugElement
           .query(By.directive(ContentSearchDialogComponent))
           .injector.get(ContentSearchDialogComponent);
-          
+
           expect(searchDialogInitial.visible).toBeFalsy();
 
         // Act

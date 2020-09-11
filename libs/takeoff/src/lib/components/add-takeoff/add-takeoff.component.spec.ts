@@ -561,22 +561,13 @@ describe('AddTakeoffComponent', () => {
   });
 
   describe('setSelectedDraw()', () => {
-    it('should selectedDraw  to be length if setSelectedDraw is executed with isCustomItem on true', () => {
-      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
-      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
-      subject.ngOnInit();
-      const type = 'length';
-      subject.setSelectedDraw(type, true);
-      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
-      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
-    });
 
     it('should selectedDraw  to be count if setSelectedDraw is executed with type count ', () => {
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
       const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
       subject.ngOnInit();
       const type = 'count';
-      subject.setSelectedDraw(type, false);
+      subject.setSelectedDraw(type);
       expect(subject.newTakeoff.selectedDraw.value).toBe(type);
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
     });
@@ -586,23 +577,10 @@ describe('AddTakeoffComponent', () => {
       const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
       subject.ngOnInit();
       const type = 'length';
-      subject.setSelectedDraw(type, false);
+      subject.setSelectedDraw(type);
       expect(subject.newTakeoff.selectedDraw.value).toBe(type);
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
     });
-
-    it('should not change selectedDraw if setSelectedDraw is executed when selectedDraw has value ', () => {
-      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
-      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
-      subject.ngOnInit();
-      const type = 'count';
-      const selectedDraw: DrawSelect = { value: 'count', text: 'count', iconClass: '' };
-      subject.newTakeoff.selectedDraw = selectedDraw;
-
-      subject.setSelectedDraw(type, false);
-      expect(subject.newTakeoff.selectedDraw.value).toBe(type);
-      expect(spyTakeoffDrawTypeChanged).not.toHaveBeenCalled();
-    });
   });
-  
+
 });

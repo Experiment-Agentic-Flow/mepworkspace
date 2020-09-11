@@ -176,16 +176,6 @@ describe('TakeoffFacade', () => {
     expect(action).toEqual(jasmine.any(UpdateNewRunSize));
   });
 
-  it('updateNewRunDrawType should dispatch a UpdateNewRunDrawType action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const type: DrawSelect =null;
-    const facade = new TakeoffFacade(store, dateutilsService);
-    facade.updateNewRunDrawType(type);
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(jasmine.any(TakeoffActions.UpdateNewRunDrawType));
-  });
-
   it('runCancelled should dispatch a RunCancelled action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new TakeoffFacade(store, dateutilsService);
