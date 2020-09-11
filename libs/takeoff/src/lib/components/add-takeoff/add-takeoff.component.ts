@@ -1,5 +1,3 @@
-import { DrawSelect } from './../../../../../data-models/estimate-models/src/lib/models/takeoff/takeoffObjects';
-
 import {
   Component,
   OnInit,
@@ -13,7 +11,7 @@ import {
   OnDestroy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { AuditTrailRecord, RunIncludes, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes, DrawSelect } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, map } from 'rxjs/operators';
@@ -53,7 +51,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   @Output() onAddNewTakeoffSizeChanged = new EventEmitter();
   @Output() onAddNewTakeoffQuantityChanged = new EventEmitter();
   @Output() onAddNewTakeoffDrawTypeChanged = new EventEmitter();
-
   @Output() onCreateCustomItem = new EventEmitter();
   @Output() onCreateNewSize = new EventEmitter();
 
@@ -64,6 +61,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   showNewTakeoffForm = false;
   openSystem = false;
   sizeWarningVisible = false;
+  selectedDraw: DrawSelect = undefined;
+  draws: DrawSelect[] = [];
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
     id: '',
@@ -96,7 +95,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     version: 0,
     catalog: null,
     catalogueNumber: '',
-    draws :[]
   };
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   @ViewChild('addNewTakeoffSystemSelect') addNewTakeoffSystemSelect;
@@ -112,6 +110,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
+
   drawCountOption: DrawSelect;
   drawLengthOption: DrawSelect;
 
@@ -148,10 +147,11 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     });
     const count = this.translation.translate<string>('ticksheet.grid.count');
     const length = this.translation.translate('ticksheet.grid.length');
+
     this.drawCountOption = { text: count, value: 'count', iconClass: 'ticons ticons-circle' };
     this.drawLengthOption = { text: length, value: 'length', iconClass: 'ticons ticons-close' };
 
-    this.newTakeoff.draws.push(this.drawCountOption, this.drawLengthOption);
+    this.draws.push(this.drawCountOption, this.drawLengthOption);
 
     this.stateService.customItem$.pipe(takeWhile(() => this.alive)).subscribe(customItem => {
       if (customItem) {
@@ -161,7 +161,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setSelectedDraw(type: 'count' | 'length') {
-      this.newTakeoff.selectedDraw = type === 'length' ? this.drawLengthOption : this.drawCountOption;
+      this.selectedDraw = type === 'length' ? this.drawLengthOption : this.drawCountOption;
       this.addNewTakeoffDrawTypeChanged({ value: type });
   }
 
@@ -179,7 +179,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
               //user updated quantity manually and hit enter
               this.endNewTakeoff();
               this.newTakeoff.quantity = 0;
-              this.newTakeoff.selectedDraw = null;
+              this.selectedDraw = null;
               this.newTakeoff.type = '';
               this.tbNewTakeoffQuantity.value = 0;
             }
@@ -265,7 +265,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   endNewTakeoff() {
-    this.newTakeoff.selectedDraw = null;
+    this.selectedDraw = null;
     this.newTakeoff.type = '';
 
     const includes: RunIncludes = {
@@ -330,7 +330,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.catalogueNumber = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
-    this.newTakeoff.selectedDraw =null;
+    this.selectedDraw =null;
   }
 
   addNewTakeoffSystemChanged(event) {

@@ -1352,7 +1352,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
   addNewTakeoffDrawTypeChanged(event) {
     const options: AuditTrailRecord = {
-      type:  event ? event : 'count'
+      type: event
     };
 
     this.takeoffFacade.updateRun(options, null, this.isEUContent);
