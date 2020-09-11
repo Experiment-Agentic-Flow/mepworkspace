@@ -118,6 +118,7 @@ import { takeoffConfig } from './module-configs/takeoff.config';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
+import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -218,7 +219,8 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
     ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
-    HcuiEstimateTakeoffFeatureModule
+    HcuiEstimateTakeoffFeatureModule,
+    SharedTermsOfServiceFeatureModule
   ],
   bootstrap: [AppComponent]
 })
