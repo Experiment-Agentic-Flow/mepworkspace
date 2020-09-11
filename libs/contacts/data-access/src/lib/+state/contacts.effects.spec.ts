@@ -14,7 +14,7 @@ describe('Contacts effects', () => {
   let actions$: Observable<any>;
   let effects: ContactsEffects;
   let contactsService: jasmine.SpyObj<ContactsService>;
-      
+
 
   const contactsFacadeStub = <any>{
     get contacts$() { return of([]) },
@@ -38,12 +38,12 @@ describe('Contacts effects', () => {
         { provide: ContactsFacade, useFactory: () => contactsFacadeStub}
       ]
     });
-    effects = TestBed.get(ContactsEffects);
-    contactsService = TestBed.get(ContactsService);
   });
 
   describe("loadContacts$", () => {
     it('should dispatch an action which contains a list of contacts as payload when the service returns an observable of contacts', () => {
+      effects = TestBed.get(ContactsEffects);
+      contactsService = TestBed.get(ContactsService);
       const dummyContacts: Contact[] = [
         { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
         { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
@@ -60,7 +60,7 @@ describe('Contacts effects', () => {
       expect(effects.loadContacts$).toBeObservable(expected);
     });
 
-    fit('should dispatch an action which contains a list of contacts as payload when the store has contacts loaded', () => {
+    it('should dispatch an action which contains a list of contacts as payload when the store has contacts loaded', () => {
       const dummyContacts: Contact[] = [
         { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
         { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
@@ -70,20 +70,21 @@ describe('Contacts effects', () => {
       const outcome = ContactsActions.loadContactsSuccess({ payload: dummyContacts });
 
       const contactsFacade = TestBed.get(ContactsFacade);
-        spyOnProperty(contactsFacade,'contacts$').and.returnValue(hot('-a', { a: dummyContacts }));
-        spyOnProperty(contactsFacade,'loadedContactsStatus$').and.returnValue(hot('-a', { a: true }));
+      spyOnProperty(contactsFacade,'contacts$').and.returnValue(hot('-a', { a: dummyContacts }));
+      spyOnProperty(contactsFacade,'loadedContactsStatus$').and.returnValue(hot('-a', { a: true }));
 
-     
-      
-
+      effects = TestBed.get(ContactsEffects);
+      contactsService = TestBed.get(ContactsService);
       actions$ = hot('--a', { a: action });
       const expected = cold('--b', { b: outcome });
 
       expect(effects.loadContacts$).toBeObservable(expected);
-      //expect(contactsService.getContacts).not.toHaveBeenCalled();
+      expect(contactsService.getContacts).not.toHaveBeenCalled();
     });
 
     it('should dispatch a load contacts failure action when the service returns an error', () => {
+      effects = TestBed.get(ContactsEffects);
+      contactsService = TestBed.get(ContactsService);
       const error = 'Network communication error';
       const action = ContactsActions.loadContacts();
       const outcome = ContactsActions.loadContactsFailure();
@@ -99,6 +100,8 @@ describe('Contacts effects', () => {
 
   describe("createContact$", () => {
     it('should dispatch a create contact success action when service returns observable of contact', () => {
+      effects = TestBed.get(ContactsEffects);
+      contactsService = TestBed.get(ContactsService);
       const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
       const action = ContactsActions.createContact({ payload: contact });
       const outcome = ContactsActions.createContactSuccess({ payload: contact });
@@ -112,6 +115,8 @@ describe('Contacts effects', () => {
     });
 
     it('should dispatch a create contact failure action when service returns an error', () => {
+      effects = TestBed.get(ContactsEffects);
+      contactsService = TestBed.get(ContactsService);
       const error = 'Network communication error';
       const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
       const action = ContactsActions.createContact({ payload: contact });
@@ -128,6 +133,7 @@ describe('Contacts effects', () => {
 
   describe('operationSuccess$', () => {
     it('should redirect to contacts overview after CreateContactSuccess dispatched', () => {
+      effects = TestBed.get(ContactsEffects);
       const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
       const action = ContactsActions.createContactSuccess({ payload: contact });
 
