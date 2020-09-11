@@ -2,11 +2,11 @@ import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/
 import { Observable, of } from 'rxjs';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
-import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerObject, Origin, initFolderInfo } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
-import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
+import { takeWhile, distinctUntilChanged, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
@@ -33,6 +33,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   currentFolderId: string;
   hasNewElement = false;
   modalParameters: any;
+  isLoadingDone: boolean = false;
 
   childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
@@ -67,6 +68,11 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   ngOnInit() {
 
     this.currentFolderInfo$
+    .pipe(
+      // Initial subscribe here briefly loads empty/initial data for the curent folder. Filter prevents brief display of "no items" view.
+      filter(folderData => !(_.isEqual(folderData, initFolderInfo))),
+      takeWhile(() => this.alive)
+    )
     .subscribe((folderData) => {
       this.currentFolderId = folderData.id;
       this.populateChildFolders(folderData.childFolders);
@@ -161,6 +167,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     else {
       this.setHasNewElement(false);
     }
+
+    this.isLoadingDone = true;
   }
 
   setHasNewElement(hasNewElement: boolean) {

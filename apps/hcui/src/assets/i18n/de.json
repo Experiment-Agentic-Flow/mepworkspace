@@ -689,7 +689,8 @@
       "confirmButton": "Löschen",
       "cancelButton": "Abbrechen",
       "deleteFolderErrorMessage": "Fehler beim Löschen der Artikelliste"
-    }
+    },
+    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
   "itemList": {
     "id": "ID",
