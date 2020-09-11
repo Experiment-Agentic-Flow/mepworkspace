@@ -689,7 +689,8 @@
       "confirmButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
-    }
+    },
+    "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
   },
   "itemList": {
     "id": "ID",
