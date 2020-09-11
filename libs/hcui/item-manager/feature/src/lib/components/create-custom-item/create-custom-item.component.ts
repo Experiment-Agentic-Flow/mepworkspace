@@ -17,22 +17,11 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   contactForm: FormGroup;
   isChanged = false;
   quantityIs: Array<string> = ['Count based', 'Length based'];
-  createCustomItemViewModel: CreateCustomItemModel = {
-    description: '',
-    price: null,
-    labor: null,
-    quantityPerUnit: null,
-    sizeOne:'',
-    sizeTwo: '',
-    sizeThree: '',
-    material: '',
-    itemType: '',
-    manufacturer: '',
-    quantityIs: null
-  };
+  createCustomItemViewModel: CreateCustomItemModel = this.getEmptyCreateCustomItemViewModel();
   selectedItemListId: string;
   buttonText = "Create Item";
   alive = true;
+  
   onFormSubmit($event) {
 
   }
@@ -62,6 +51,26 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
     //this will preserve the the form in the store for the selected item list.
     this.itemManagerFacade.updateCreateItemFormState(this.createCustomItemViewModel, this.selectedItemListId);
     console.log(this.createCustomItemViewModel);
+  }
+
+  clearForm(){
+    this.createCustomItemViewModel = this.getEmptyCreateCustomItemViewModel();
+  }
+
+  private getEmptyCreateCustomItemViewModel() {
+    return <CreateCustomItemModel>{
+      description: '',
+      price: null,
+      labor: null,
+      quantityPerUnit: null,
+      sizeOne:'',
+      sizeTwo: '',
+      sizeThree: '',
+      material: '',
+      itemType: '',
+      manufacturer: '',
+      quantityIs: null
+    };
   }
 }
 
