@@ -5,18 +5,8 @@ import { ShareModule } from '@hcworkspace/share';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
-import {
-  DxDataGridModule,
-  DxColorBoxModule,
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTooltipModule,
-  DxDropDownBoxModule,
-  DxTreeViewModule,
-  DxPopupModule,
-  DxListModule,
-  DxFileUploaderModule
-} from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import * as dxDialog from 'devextreme/ui/dialog';
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
@@ -107,7 +97,7 @@ describe('ItemLibraryComponent', () => {
       ]
     };
 
-    const regionServiceStub = <any> {
+    const regionServiceStub = <any>{
       region$: of()
     };
 
@@ -119,7 +109,7 @@ describe('ItemLibraryComponent', () => {
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return {}; },
-      translate(item){ return item},
+      translate(item) { return item },
       getActiveLang() { return "" },
       config: {
         availableLangs: ['en-GB', 'en-US'],
@@ -135,29 +125,21 @@ describe('ItemLibraryComponent', () => {
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
+      deleteFolder() { },
       setSelectedArea() { },
-      setSelectedItem() {},
-      setHeader(header: string) {},
-      setBreadcrumbs(breadcrumbs: string) { }
+      setSelectedItem() { },
+      setHeader(header: string) { },
+      setBreadcrumbs(breadcrumbs: string) { },
+      isSelectedItemList$: of(false)
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, 
-        ShareModule, 
-        RouterTestingModule, 
-        DxDataGridModule,
-        DxColorBoxModule,
-        DxSelectBoxModule,
-        DxFileUploaderModule,
-        DxTextBoxModule,
-        DxTooltipModule,
-        DxDropDownBoxModule,
-        DxPopupModule,
-        DxListModule,
-        DxTreeViewModule,
-        DxPopupModule, 
-        FormsModule, 
-        UiCommonTestDoublesModule, 
+      imports: [TranslocoTestingModule,
+        ShareModule,
+        RouterTestingModule,
+        DevextremeTestDoublesModule,
+        FormsModule,
+        UiCommonTestDoublesModule,
         TranslocoLocaleModule.init(),],
       declarations: [
         ItemLibraryComponent,
@@ -167,12 +149,12 @@ describe('ItemLibraryComponent', () => {
         UniqueItemNameStubDirective
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: MepFeatureApi, useFactory: () => regionServiceStub}
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
       .compileComponents();
@@ -194,10 +176,10 @@ describe('ItemLibraryComponent', () => {
       itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
       TestBed.createComponent(ItemLibraryComponent);
 
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: '', isItemList: false, type: AreaType.ItemLibrary});
+      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: '', isItemList: false, type: AreaType.ItemLibrary });
     });
 
-   
+
   });
 
   describe('ngOnInit', () => {
@@ -205,7 +187,7 @@ describe('ItemLibraryComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       mockFolderInfo.id = "current folder test";
       mockFolderInfo.name = "Mock Folder";
-      
+
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -216,15 +198,15 @@ describe('ItemLibraryComponent', () => {
 
       fixture.detectChanges();
 
-      component.currentFolderInfo$.subscribe(() =>{
+      component.currentFolderInfo$.subscribe(() => {
         tick(10);
         expect(component.currentFolderId).toEqual('current folder test');
       });
     }));
 
-    it('should call populateChildFolders with childfolders', fakeAsync(()  => {
+    it('should call populateChildFolders with childfolders', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-          
+
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -234,7 +216,7 @@ describe('ItemLibraryComponent', () => {
       component.itemLists = [];
       component.currentFolderId = "";
       fixture.detectChanges();
-      component.currentFolderInfo$.subscribe(() =>{
+      component.currentFolderInfo$.subscribe(() => {
         tick(10);
         expect(component.populateChildFolders).toHaveBeenCalledWith(mockFolderInfo.childFolders);
       });
@@ -254,7 +236,7 @@ describe('ItemLibraryComponent', () => {
         });
 
 
-      
+
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -280,7 +262,7 @@ describe('ItemLibraryComponent', () => {
             return '';
           }
         });
-        
+
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -305,7 +287,7 @@ describe('ItemLibraryComponent', () => {
             return '';
           }
         });
-     
+
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -316,7 +298,7 @@ describe('ItemLibraryComponent', () => {
       component.region = "UK";
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.folderIdFromRoute,Origin.ItemManager, "UK");
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.folderIdFromRoute, Origin.ItemManager, "UK");
     });
 
     it('should call itemManagerFacade.loadFolder with the listId if the folderId is null and listid is not null or empty', () => {
@@ -331,7 +313,7 @@ describe('ItemLibraryComponent', () => {
             return '';
           }
         });
-     
+
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -354,7 +336,7 @@ describe('ItemLibraryComponent', () => {
             return '';
           }
         });
-    
+
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -365,7 +347,7 @@ describe('ItemLibraryComponent', () => {
       component.region = "UK";
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith("",Origin.ItemManager, "UK" );
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith("", Origin.ItemManager, "UK");
     });
   });
 
@@ -404,7 +386,7 @@ describe('ItemLibraryComponent', () => {
         visible: false
       }
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
-
+      component.isCustomModalVisible = jasmine.createSpy('isCustomModalVisible').and.returnValue(false);
       component.handleWindowClick(eventSub);
 
       expect(component.isWindowClick).toEqual(true);
@@ -419,6 +401,7 @@ describe('ItemLibraryComponent', () => {
       component.modal = <any>{
         visible: false
       }
+      component.isCustomModalVisible = jasmine.createSpy('isCustomModalVisible').and.returnValue(false);
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
       component.handleWindowClick(eventSub);
@@ -519,17 +502,20 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('setHasNewElement', () => {
+    let fixture;
+    let component;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(ItemLibraryComponent);
+      component = fixture.componentInstance;
+    });
+
     it('should set hasNewElement to false if parameter passed is false', () => {
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
       component.hasNewElement = true;
       component.setHasNewElement(false);
       expect(component.hasNewElement).toEqual(false);
     });
 
     it('should set hasNewElement to true if parameter passed is true', () => {
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
       component.hasNewElement = false;
       component.setHasNewElement(true);
       expect(component.hasNewElement).toEqual(true);
@@ -690,7 +676,7 @@ describe('ItemLibraryComponent', () => {
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists});
+          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists });
           expect(routerSub.navigate).toHaveBeenCalledWith(['/itemmanager/lists', 'id1']);
         });
 
@@ -971,7 +957,7 @@ describe('ItemLibraryComponent', () => {
     it('should get active element type for folders', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-            component.populateChildFolders(mockFolderInfo.childFolders);
+      component.populateChildFolders(mockFolderInfo.childFolders);
       component.activeElement = 'mockchild1';
       let activeType = component.getActiveElementType();
       expect(activeType).toBe('folder');
@@ -1150,7 +1136,7 @@ describe('ItemLibraryComponent', () => {
       component.upsert = jasmine.createSpy('upsert');
       component.modal = <any>{
         instance: {
-          hide(){}
+          hide() { }
         }
       }
       const dataSub = {
@@ -1161,7 +1147,7 @@ describe('ItemLibraryComponent', () => {
 
       component.modalCallback(dataSub);
 
-      expect(component.upsert).toHaveBeenCalledWith("test type","test Input", true);
+      expect(component.upsert).toHaveBeenCalledWith("test type", "test Input", true);
     });
 
     it('should call upsert with the past in data type, input and action to false if data.action doesnt equal "edit', () => {
@@ -1170,7 +1156,7 @@ describe('ItemLibraryComponent', () => {
       component.upsert = jasmine.createSpy('upsert');
       component.modal = <any>{
         instance: {
-          hide(){}
+          hide() { }
         }
       }
       const dataSub = {
@@ -1181,7 +1167,7 @@ describe('ItemLibraryComponent', () => {
 
       component.modalCallback(dataSub);
 
-      expect(component.upsert).toHaveBeenCalledWith("test type","test Input", false);
+      expect(component.upsert).toHaveBeenCalledWith("test type", "test Input", false);
     });
 
     it('should call the modal instance hide method', () => {
@@ -1189,7 +1175,7 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.modal = <any>{
         instance: {
-          hide(){}
+          hide() { }
         }
       }
       const dataSub = {
@@ -1252,6 +1238,7 @@ describe('ItemLibraryComponent', () => {
       expect(component.modalParameters.sender).toEqual(component);
     });
   });
+
   describe('editItem', () => {
 
     it('should set isBenignClick to true', () => {
@@ -1313,7 +1300,6 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('deleteItem', () => {
-
     it('should set isBenignClick to true', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -1322,6 +1308,31 @@ describe('ItemLibraryComponent', () => {
       component.deleteItem();
 
       expect(component.isBenignClick).toEqual(true);
+    });
+
+    it('should display a confirmation modal when delete button is clicked', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
+      component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
+      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+
+      component.deleteItem();
+
+      expect(dxCustomDialogSpy).toHaveBeenCalled();
+    });
+
+    it('should dismiss the confirmation modal when cancel button is clicked', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
+      component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
+      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+
+      component.deleteItem();
+      const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
+
+      expect(cancelButtonResult).toBeFalsy();
     });
   });
 
@@ -1334,7 +1345,7 @@ describe('ItemLibraryComponent', () => {
 
       component.clearSelectedItem();
       fixture.detectChanges();
-      
+
       const contentComponent = fixture.debugElement.query(By.directive(ContentPaneComponent)).injector.get(ContentPaneComponent);
       expect(contentComponent.activeElement).toBeUndefined();
     });
@@ -1344,38 +1355,35 @@ describe('ItemLibraryComponent', () => {
 
     it('should call itemManagerFacade.setHeader passing an empty string ', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-          
+
       itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
 
-      mockFolderInfo.isItemList = false;   
+      mockFolderInfo.isItemList = false;
 
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('');
-     
-      }));
 
-      it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-            
-        itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
-  
-        const fixture = TestBed.createComponent(ItemLibraryComponent);
-        const component = fixture.componentInstance;
-  
-        component.populateNavItems(mockFolderInfo);
-  
-        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-          { name: 'Mock Root', path: '/itemmanager/' }, 
-          { name: 'Mock Parent', path: '/itemmanager/mock parent' },
-          { name: 'Mock Folder', path: '/itemmanager/mock' },
-        ]);
-      }));
+    }));
+
+    it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+
+      itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
+
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+
+      component.populateNavItems(mockFolderInfo);
+
+      expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
+        { name: 'Mock Root', path: '/itemmanager/' },
+        { name: 'Mock Parent', path: '/itemmanager/mock parent' },
+        { name: 'Mock Folder', path: '/itemmanager/mock' },
+      ]);
+    }));
   });
-
-
-
 });
