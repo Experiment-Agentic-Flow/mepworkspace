@@ -14,13 +14,13 @@ describe('ContentSearchFacade', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(ContentSearchFacade);
+    const subject = TestBed.inject(ContentSearchFacade);
     expect(subject).toBeTruthy();
   });
 
   describe('searchTerm$', () => {
     it('should return the current search term', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === contentSearchQuery.getSearchTerm) {
           return of('search-term');
@@ -29,7 +29,7 @@ describe('ContentSearchFacade', () => {
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade);
+      const subject = TestBed.inject(ContentSearchFacade);
 
       const emits = [];
       subject.searchTerm$.subscribe(result => emits.push(result));
@@ -39,7 +39,7 @@ describe('ContentSearchFacade', () => {
 
   describe('searchResults$', () => {
     it('should return the list of search results', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === contentSearchQuery.getSearchResults) {
           return of(['search-result-1', 'search-result-2']);
@@ -48,7 +48,7 @@ describe('ContentSearchFacade', () => {
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade);
+      const subject = TestBed.inject(ContentSearchFacade);
 
       const emits = [];
       subject.searchResults$.subscribe(result => emits.push(result));
@@ -59,7 +59,7 @@ describe('ContentSearchFacade', () => {
 
   describe('totalResultsCount$', () => {
     it('should return the total count of search results', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === contentSearchQuery.getTotalResultsCount) {
           return of(9);
@@ -68,7 +68,7 @@ describe('ContentSearchFacade', () => {
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const subject = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
 
       const emits = [];
       subject.totalResultsCount$.subscribe(result => emits.push(result));
@@ -79,7 +79,7 @@ describe('ContentSearchFacade', () => {
 
   describe('pageNumber$', () => {
     it('should return the page number of search results paging', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === contentSearchQuery.getPageNumber) {
           return of(2);
@@ -88,7 +88,7 @@ describe('ContentSearchFacade', () => {
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade);
+      const subject = TestBed.inject(ContentSearchFacade);
 
       const emits = [];
       subject.pageNumber$.subscribe(result => emits.push(result));
@@ -99,7 +99,7 @@ describe('ContentSearchFacade', () => {
 
   describe('filterCategories$', () => {
     it('should query state for filter categories', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === contentSearchQuery.getFilterCategories) {
           return of(['filter-1', 'filter-2']);
@@ -107,7 +107,7 @@ describe('ContentSearchFacade', () => {
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade);
+      const subject = TestBed.inject(ContentSearchFacade);
 
       const emits = [];
       subject.filterCategories$.subscribe(result => emits.push(result));
@@ -118,7 +118,7 @@ describe('ContentSearchFacade', () => {
 
   describe('selectedFilterCategories$', () => {
     it('should query state for filter categories', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake(selector => {
         if (selector === contentSearchQuery.getSelectedFilterCategories) {
           return of(['selected-filter-1', 'selected-filter-2']);
@@ -126,7 +126,7 @@ describe('ContentSearchFacade', () => {
         return EMPTY;
       });
 
-      const subject = TestBed.get(ContentSearchFacade);
+      const subject = TestBed.inject(ContentSearchFacade);
 
       const emits = [];
       subject.selectedFilterCategories$.subscribe(result => emits.push(result));
@@ -137,9 +137,9 @@ describe('ContentSearchFacade', () => {
 
   describe('updateSearchTerm', () => {
     it('should dispatch an action to update the search term', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
 
       subject.updateSearchTerm('search-term');
 
@@ -149,9 +149,9 @@ describe('ContentSearchFacade', () => {
 
   describe('loadPagedSearchResults', () => {
     it('should dispatch an action to go to a given page', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
 
       subject.gotoPage(2, 4);
 
@@ -163,9 +163,9 @@ describe('ContentSearchFacade', () => {
 
   describe('cancelSearch', () => {
     it('should dispatch an action to cancel the search', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
 
       subject.cancelSearch();
 
@@ -175,9 +175,9 @@ describe('ContentSearchFacade', () => {
 
   describe('updateSelectedSearchResults', () => {
     it('should dispatch an action to store the list of currently selected item ids', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
 
       subject.updateSelectedSearchResults(['key-1', 'key-2']);
 
@@ -187,9 +187,9 @@ describe('ContentSearchFacade', () => {
 
   describe('loadFilterCategories', () => {
     it('should dispatch an action to load filter categories', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
 
       subject.loadFilterCategories();
 
@@ -199,9 +199,9 @@ describe('ContentSearchFacade', () => {
 
   describe('filterCategorySelected', () => {
     it('should dispatch an action to store the selected filter', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = <ContentSearchFacade>TestBed.get(ContentSearchFacade);
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
 
       subject.updateSelectedFilters(['filter-id-1']);
 

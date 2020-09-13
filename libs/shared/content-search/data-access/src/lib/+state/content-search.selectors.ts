@@ -85,18 +85,6 @@ const getIsLoadingFilters = createSelector(
   (state: ContentSearchState) => state.isLoadingFilters
 );
 
-const getFilterBreadcrumbList = createSelector(
-  getfeatureState,
-  (state: ContentSearchState) => {
-    const breadcrumbs = [];
-    state.selectedFilterKeys.forEach(key => {
-      const filterCategory = findFilter(key, state.filterCategories);
-      breadcrumbs.push({ name: filterCategory.filterHeading });
-    });
-    return breadcrumbs;
-  }
-);
-
 export const contentSearchQuery = {
   getSearchTerm,
   getIsSearching,
@@ -109,5 +97,4 @@ export const contentSearchQuery = {
   getFilterCategories,
   getSelectedFilterCategories,
   getIsLoadingFilters,
-  getFilterBreadcrumbList
 };

@@ -47,13 +47,40 @@ export const getTakeoffLists = createSelector( getItemManagerState, (state) => s
 export const getId = createSelector(getItemManagerState, (state) => state.id);
 
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
+
+export const getSelectedItemName = createSelector(getItemManagerState, getSelectedItemId,
+    (state, selectedItemId) => {
+  const selectedItem = [...state.parentFolders, ...state.childFolders].find(x => x.id == selectedItemId);
+  return selectedItem ? selectedItem.name: '';
+});
+
+export const getSelectedIsItemList = createSelector(getItemManagerState, getSelectedItemId, (state, selectedItemId) => {
+  const selectedItem = [...state.parentFolders, ...state.childFolders].find(x => x.id == selectedItemId);
+  return selectedItem ? selectedItem.isItemList : false;
+});
+
+export const getCachedCreateCustomItemData = createSelector(getItemManagerState, getId, getSelectedIsItemList,
+    (state, selectedItemId, ) => {
+    console.log(selectedItemId, state);
+    const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === selectedItemId);
+  return selectedItemId && cachedForm ?
+      cachedForm.formState
+      : null;
+});
+
 export const getBreadcrumbs = createSelector(getItemManagerState, (state) => state.breadCrumbs);
 
 export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
 export const getTakeoffListsLoaded = createSelector(getItemManagerState, (state) => state.takeoffListsLoaded);
 
-export const getCreateCustomItemModalState = createSelector(getItemManagerState, (state) => state.createCustomItemModalOpen);
+
+/* When you navigate away from Item Manager, say back to Estimates and the come back to Item Manager, the whole Item Manager state is reloaded.
+* So this is reset to false because that is what is its default value. This needs to be persisted*/
+export const getCreateCustomItemModalState = createSelector(getItemManagerState, (state) => {
+  console.log(state.createCustomItemModalOpen);
+  return state.createCustomItemModalOpen
+});
 
 export const itemManagerQuery = {
   getFolders,
@@ -67,6 +94,9 @@ export const itemManagerQuery = {
   getActiveArea,
   getId,
   getSelectedItemId,
+  getSelectedItemName,
+  getSelectedIsItemList,
+  getCachedCreateCustomItemData,
   getBreadcrumbs,
   getHeader,
   getTakeoffListsLoaded,

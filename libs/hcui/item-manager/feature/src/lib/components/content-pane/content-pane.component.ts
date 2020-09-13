@@ -4,7 +4,7 @@ import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'itemmanager-content-pane',
+  selector: 'mep-itemmanager-content-pane',
   templateUrl: './content-pane.component.html',
   styleUrls: ['./content-pane.component.scss']
 })
@@ -28,7 +28,6 @@ export class ContentPaneComponent implements OnInit, AfterViewChecked {
 
   ngAfterViewChecked(){
     if ( this.hasNewElement ) {
-      console.log("MADE IT TO AFTER VIEW CHECKED")
       const newElement = document.getElementById(this.activeElement);
       if ( newElement ) {
         newElement.scrollIntoView({ behavior: "smooth" });

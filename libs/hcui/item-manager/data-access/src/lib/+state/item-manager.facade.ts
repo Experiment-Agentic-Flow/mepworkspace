@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import {CreateCustomItemModel} from '../models/create-custom-item.model';
+import {takeWhile} from 'rxjs/operators';
+import { CreateCustomItemModel } from '../models/create-custom-item.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
@@ -10,7 +11,6 @@ import { TakeoffList } from '../models/takeoff-list.model';
 
 @Injectable()
 export class ItemManagerFacade {
-
   childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
@@ -24,6 +24,9 @@ export class ItemManagerFacade {
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
   takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
+  selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
+  isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
+  selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -41,6 +44,10 @@ export class ItemManagerFacade {
 
   editFolder(editFolder: ItemManagerObject) {
     this.store.dispatch(ItemManagerActions.editFolder(editFolder));
+  }
+
+  deleteFolder() {
+    this.store.dispatch(ItemManagerActions.deleteFolder());
   }
 
   loadItemList(listId, origin, region) {
