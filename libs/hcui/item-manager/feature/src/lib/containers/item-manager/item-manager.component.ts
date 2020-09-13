@@ -1,4 +1,4 @@
-import {Router} from '@angular/router';
+import { Router } from '@angular/router';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerObject, BreadCrumb } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -34,6 +34,7 @@ export class ItemManagerComponent implements OnInit {
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   selectedFilter: string;
+  header : string;
   _navDataItems: NavigationElement[] = [
     {
       path: '/itemmanager',
@@ -104,6 +105,8 @@ export class ItemManagerComponent implements OnInit {
       .subscribe(selectedItemFilter => {
         this.selectedFilter = selectedItemFilter;
       });
+
+    this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
 
     this.browserLang = getBrowserCultureLang();
   }

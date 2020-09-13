@@ -1,5 +1,5 @@
-import {CreateCustomItemModel} from '../models/create-custom-item.model';
-import {TakeoffList} from '../models/takeoff-list.model';
+import { CreateCustomItemModel } from '../models/create-custom-item.model';
+import { TakeoffList } from '../models/takeoff-list.model';
 import {ItemManagerObject, PartViewModel, BreadCrumb} from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
@@ -14,7 +14,10 @@ import {
   setSelectedItemFilter,
   setBreadCrumbs,
   setHeader,
-  openCreateCustomItemModal, closeCreateCustomItemModal, updateCreateItemFormState
+  openCreateCustomItemModal,
+  closeCreateCustomItemModal,
+  updateCreateItemFormState,
+  deleteFolderSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 
@@ -100,6 +103,15 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         childFolders: [...state.childFolders.filter(f => f.id !== action.payload.id), action.payload]
+      };
+      break;
+    }
+
+    case deleteFolderSuccess.type: {
+      state = {
+        ...state,
+        childFolders: [...state.childFolders.filter(f => f.id !== action.payload)],
+        selectedItemId: null
       };
       break;
     }

@@ -1,3 +1,4 @@
+import {A11yModule} from '@angular/cdk/a11y';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -8,7 +9,7 @@ import { ContentPaneComponent } from './components/content-pane/content-pane.com
 import { ShareModule } from '@hcworkspace/share';
 import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
-import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
@@ -21,6 +22,8 @@ import { TakeoffListsResolverService } from './services/takeofflist-resolver.ser
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
+import { NoItemsComponent } from './components/no-items/no-items.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -85,7 +88,9 @@ export const itemManagerRoutes: Routes = [
     RouterModule,
     DxTextBoxModule,
     SharedUiModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    UtilsCommonModule,
+    A11yModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [
@@ -98,7 +103,8 @@ export const itemManagerRoutes: Routes = [
     TakeoffListComponent,
     ItemFilterComponent,
     UniqueItemNameDirective,
-    CreateCustomItemComponent
+    CreateCustomItemComponent,
+    NoItemsComponent
   ]
 })
 export class HcuiItemManagerFeatureModule { }

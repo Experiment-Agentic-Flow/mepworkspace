@@ -21,7 +21,7 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   selectedItemListId: string;
   buttonText = "Create Item";
   alive = true;
-  
+
   onFormSubmit($event) {
 
   }
@@ -30,6 +30,13 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   }
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService,) {
     itemManagerFacade.selectedId$.subscribe(itemListId => this.selectedItemListId = itemListId);
+    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
+        .subscribe(formData => {
+          console.log(formData);
+          if (formData) {
+            this.createCustomItemViewModel = formData
+          }
+        })
   }
 
   ngAfterViewInit(): void {
