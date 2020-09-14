@@ -7,14 +7,13 @@ import {takeWhile} from 'rxjs/operators';
 import {CreateCustomItemModel} from '../../../../../data-access/src/lib/models/create-custom-item.model';
 
 @Component({
-  selector: 'hcworkspace-create-custom-item',
+  selector: 'mep-create-custom-item',
   templateUrl: './create-custom-item.component.html',
   styleUrls: ['./create-custom-item.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() canOpenModal: boolean;
-  contactForm: FormGroup;
   isChanged = false;
   quantityIs: Array<string> = ['Count based', 'Length based'];
   createCustomItemViewModel: CreateCustomItemModel = this.getEmptyCreateCustomItemViewModel();

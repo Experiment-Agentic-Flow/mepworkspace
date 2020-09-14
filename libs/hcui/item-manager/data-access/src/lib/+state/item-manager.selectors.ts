@@ -82,6 +82,10 @@ export const getCreateCustomItemModalState = createSelector(getItemManagerState,
   return state.createCustomItemModalOpen
 });
 
+
+export const getPartListForSelectedItemList = createSelector(getItemManagerState, getId, (state, itemId) =>
+    [...state.childFolders, ...state.parentFolders].find(x => x.id == itemId)?.partList);
+
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
@@ -100,5 +104,6 @@ export const itemManagerQuery = {
   getBreadcrumbs,
   getHeader,
   getTakeoffListsLoaded,
-  getCreateCustomItemModalState
+  getCreateCustomItemModalState,
+  getPartListForSelectedItemList
 };

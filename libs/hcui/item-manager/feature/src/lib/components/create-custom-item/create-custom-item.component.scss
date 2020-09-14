@@ -44,6 +44,7 @@
 
 .title{
   padding: 15px 10px;
+  flex-grow: 2;
 }
 #create-item-form{
   padding: 10px;
@@ -88,4 +89,19 @@
 ::ng-deep .dx-form-group-caption {
   font-size: 16px;
   font-weight: 600;
+}
+
+.header{
+  display: flex;
+  justify-content: flex-start;
+}
+
+.close-button-container{
+  display: flex;
+  justify-content: flex-end;
+}
+.close-icon-holder {
+  font-size: 24px;
+  height: 48px;
+  margin-top: 5px;
 }
