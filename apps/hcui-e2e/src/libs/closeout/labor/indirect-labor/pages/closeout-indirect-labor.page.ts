@@ -1,6 +1,7 @@
 import { browser, by, element } from 'protractor/built';
 import { CommonGridsPage } from '../../../../common/pages/common-grids.page';
 import { formatNumber } from '@angular/common';
+import { CloseoutPage } from '../../../pages/closeout.page';
 
 export class IndirectLaborGridColumns {
     static Description = "description";
@@ -86,9 +87,19 @@ export class CloseoutIndirectLaborPage {
     laborButton = element(by.id('btnNext'));
     addIndirectLaborButton = element(by.id('btnAddLabor'));
 
-    async getProjectTotal(): Promise<string> {
-        return await this.projectTotal.getText();
-    }
+    async getTotalLaborHours(): Promise<string> {
+        const closeoutPage = new CloseoutPage();
+    
+        const totalLaborHours = await closeoutPage.getTotalLaborHours();
+        return totalLaborHours;
+      }
+    
+      async getProjectTotal(): Promise<string> {
+        const closeoutPage = new CloseoutPage();
+    
+        const projectTotal = await closeoutPage.getProjectTotal();
+        return projectTotal;
+      }
 
     async getTotalIndirectLaborCost(): Promise<string> {
         return await this.totalIndirectLabourCost.getText();
@@ -96,10 +107,6 @@ export class CloseoutIndirectLaborPage {
 
     async getTotalIndirectLaborHours(): Promise<string> {
         return await this.totalIndirectLabourHours.getText();
-    }
-
-    async getTotalLaborHours(): Promise<string> {
-        return await this.totalLaborHours.getText();
     }
 
     async calculateProjectTotal(totalCost: string, projectTotal: string): Promise<string> {

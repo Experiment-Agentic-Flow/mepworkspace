@@ -472,12 +472,12 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should sanitize filename when exporting', () => {
+      const stateService = TestBed.get(StateService);
+      stateService.estimateName$ = of('Est|Name');
+      
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
-
-      const stateService = TestBed.get(StateService);
-      stateService.estimateName$ = of('Est|Name');
 
       const event = { fileName: '' };
       subject.onExporting(event);

@@ -19,7 +19,6 @@
 }
 
 #breadcrumb-container {
-  border: 1px solid #ddd;
   max-height: 40px;
   flex: 1;
   margin-bottom: -1px;
@@ -42,5 +41,6 @@
     flex: 0 0 1;
     max-height: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
   }
 }

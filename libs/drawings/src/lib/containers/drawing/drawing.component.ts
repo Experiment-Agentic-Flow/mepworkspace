@@ -22,7 +22,7 @@ export class DrawingComponent implements OnInit {
   }
 
   get headers$(): Observable<{ Authorization: string }> {
-    return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
+    return this.store.select(state => state.auth.token.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
   get drawings$(): Observable<Drawing[]> {
     return this._drawings$;

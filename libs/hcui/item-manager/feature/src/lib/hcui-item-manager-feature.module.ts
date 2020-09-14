@@ -20,6 +20,8 @@ import { ItemFilterComponent } from './components/item-filter/item-filter.compon
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { NoItemsComponent } from './components/no-items/no-items.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -83,7 +85,8 @@ export const itemManagerRoutes: Routes = [
     FormsModule,
     RouterModule,
     DxTextBoxModule,
-    SharedUiModule
+    SharedUiModule,
+    UtilsCommonModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [
@@ -95,7 +98,8 @@ export const itemManagerRoutes: Routes = [
     TakeoffListsComponent,
     TakeoffListComponent,
     ItemFilterComponent,
-    UniqueItemNameDirective
+    UniqueItemNameDirective,
+    NoItemsComponent
   ]
 })
 export class HcuiItemManagerFeatureModule { }
