@@ -450,4 +450,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
       this.isCatalogListFiltered = true;
     }
   }
+
+  disableDrawSelection() {
+    return (!this.newTakeoff.itemId || !this.newRun?.secondaryPayload?.itemId) || (this.newTakeoff.quantity > 0 || this.newRun?.secondaryPayload?.quantity > 0);
+  }
 }

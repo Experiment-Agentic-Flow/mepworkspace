@@ -11,7 +11,6 @@ import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { By } from '@angular/platform-browser';
 import { SimpleChange, SimpleChanges } from '@angular/core';
 
 const mockNewTakeoff: AuditTrailRecord = {
@@ -575,11 +574,7 @@ describe('AddTakeoffComponent', () => {
       component.newRun = {};
       component.newTakeoff.itemId = undefined;
 
-      fixture.detectChanges();
-
-      const isSelectionDisabled = fixture.debugElement.query(By.css('#addNewTakeoffDrawSelect')).attributes['ng-reflect-is-disabled'];
-
-      expect(isSelectionDisabled).toEqual('true');
+      expect(component.disableDrawSelection()).toEqual(true);
     });
 
     it('should disable the draw selection in the ticksheet when the user starting drawing on the canvas or set the quantity manually', () => {
@@ -596,11 +591,7 @@ describe('AddTakeoffComponent', () => {
       component.newRun = {};
       component.newTakeoff.quantity = 1;
 
-      fixture.detectChanges();
-
-      const isSelectionDisabled = fixture.debugElement.query(By.css('#addNewTakeoffDrawSelect')).attributes['ng-reflect-is-disabled'];
-
-      expect(isSelectionDisabled).toEqual('true');
+      expect(component.disableDrawSelection()).toEqual(true);
     });
 
 
@@ -620,11 +611,32 @@ describe('AddTakeoffComponent', () => {
       component.newTakeoff.quantity = 0;
       component.newRun = {secondaryPayload: {itemId: '1', quantity: 0}};
 
-      fixture.detectChanges();
+      expect(component.disableDrawSelection()).toEqual(false);
+    });
 
-      const isSelectionDisabled = fixture.debugElement.query(By.css('#addNewTakeoffDrawSelect')).attributes['ng-reflect-is-disabled'];
 
-      expect(isSelectionDisabled).toEqual('false');
+    it('should toggle when the draw selection is enabled based on quantity', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.draws = [];
+      component.newRun = {};
+      component.newTakeoff.itemId = '1';
+      component.newTakeoff.quantity = 0;
+      component.newRun = {secondaryPayload: {itemId: '1', quantity: 0}};
+
+      expect(component.disableDrawSelection()).toEqual(false);
+
+      component.newTakeoff.quantity = 1;
+      component.newRun = {secondaryPayload: {itemId: '1', quantity: 1}};
+
+      expect(component.disableDrawSelection()).toEqual(true);
     });
   });
 
