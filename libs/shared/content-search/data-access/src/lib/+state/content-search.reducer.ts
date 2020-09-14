@@ -88,6 +88,7 @@ export function contentSearchReducer(
         selectedSearchResultsKeys: [],
         isSearching: false,
         totalResultsCount: 0,
+        selectedFilterKeys: [],
         isLoadingFilters: false
       };
       break;
