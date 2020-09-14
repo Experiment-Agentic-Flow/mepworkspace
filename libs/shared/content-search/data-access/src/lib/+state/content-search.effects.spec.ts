@@ -450,7 +450,10 @@ describe('Content Search Effects', () => {
 
       // Assert
       expect(dispatchedAction).toEqual(
-        ContentSearchActions.loadFilterSubCategoriesSuccess({ filters: <any>['sub-category'] })
+        ContentSearchActions.loadFilterSubCategoriesSuccess({
+          filters: <any>['sub-category'],
+          parentFilterId: 'filter-id'
+        })
       );
     });
 
@@ -487,17 +490,17 @@ describe('Content Search Effects', () => {
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-  
+
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
         subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
         tick(3000);
         actions$.next(ContentSearchActions.cancelSearch());
         tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
-  
+
         // Assert
         expect(dispatchedActions[0].type).not.toEqual(ContentSearchActions.loadFilterSubCategoriesSuccess.type);
       }));
@@ -512,17 +515,17 @@ describe('Content Search Effects', () => {
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-  
+
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
         subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
         tick(3000);
         actions$.next(ContentSearchActions.updateSearchTerm('keyword-search'));
         tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
-  
+
         // Assert
         expect(dispatchedActions[0].type).not.toEqual(ContentSearchActions.loadFilterSubCategoriesSuccess.type);
       }));
@@ -537,22 +540,22 @@ describe('Content Search Effects', () => {
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-  
+
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
         subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
         tick(3000);
         actions$.next(ContentSearchActions.cancelSearch());
         tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
-  
+
         // Assert
         expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(false));
       }));
 
-      it('should stop the filter loadinging progress when a keyword search is performed', fakeAsync(() => {
+      it('should stop the filter loading progress when a keyword search is performed', fakeAsync(() => {
         const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
         const mockProvider = {
           searchProvider: {
@@ -562,17 +565,53 @@ describe('Content Search Effects', () => {
           }
         };
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
-  
+
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
         subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
-  
+
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
         tick(3000);
         actions$.next(ContentSearchActions.updateSearchTerm('keyword-search'));
         tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
-  
+
+        // Assert
+        expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(false));
+      }));
+
+      it('should stop the filter loading progress when cancelLoadSubCategoryFilter is called', fakeAsync(() => {
+        const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+        const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+        searchFacade.selectedFilterCategories$ = of([]);
+        const mockProvider = {
+          searchProvider: {
+            loadFilterSubCategories() {
+              return of([]).pipe(delay(5000));
+            }
+          }
+        };
+        providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+
+        const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+        const dispatchedActions = [];
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+
+        // Act
+        actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
+        tick(3000);
+        searchFacade.selectedFilterCategories$ = of(<any>[
+          {
+            id: 'filter-with-unloaded-children',
+            filterKey: 'filter-key',
+            filterValue: 'filter-value',
+            hasChildren: true,
+            children: ['child-filter']
+          }
+        ]);
+        actions$.next(ContentSearchActions.cancelLoadFilterSubCategories());
+        tick(3000); // tick to 6 seconds total time meaning original filter load would have finished and emitted.
+
         // Assert
         expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(false));
       }));
@@ -593,7 +632,7 @@ describe('Content Search Effects', () => {
 
         actions$.next(ContentSearchActions.updatedSelectedFilters([]));
 
-        expect(dispatchedActions.length).toEqual(0);
+        expect(dispatchedActions[0]).toEqual(ContentSearchActions.cancelLoadFilterSubCategories());
       });
     });
 
@@ -671,7 +710,7 @@ describe('Content Search Effects', () => {
 
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-unloaded-children']));
 
-        expect(dispatchedActions.length).toEqual(0);
+        expect(dispatchedActions[0]).toEqual(ContentSearchActions.cancelLoadFilterSubCategories());
       });
     });
 
