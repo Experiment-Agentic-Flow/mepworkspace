@@ -44,6 +44,7 @@ export interface DrawSelect {
   text: string;
   value: string;
   iconClass:string;
+  color: string;
 }
 export interface RunIncludes {
   drawingId: string;

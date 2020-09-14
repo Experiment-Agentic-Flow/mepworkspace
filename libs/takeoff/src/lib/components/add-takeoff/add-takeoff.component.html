@@ -41,20 +41,28 @@
         <div id="gridTakeOffDrawContainer" *ngIf="(showCountLengthColumn$ | async)" class="grid-takeoff grid-takeoff-draw-input nopad grid-takeoff-draw">
           <!-- Selection is available only after an item is selected and before the user click in the canvas or updates quantity -->
           <ng-select
-          *ngIf="draws"
+          *ngIf="draws && newRun"
           [clearable]="false"
           (change)="addNewTakeoffDrawTypeChanged($event)"
           [searchable]="false"
           [disabled]="(!newTakeoff.itemId || !newRun?.secondaryPayload?.itemId) || (newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0)"
           name="addNewTakeoffDrawSelect"
           id="addNewTakeoffDrawSelect"
-          [(ngModel)]="selectedDraw">
-          <ng-option [value]="draw" *ngFor="let draw of draws">
-            <i class="{{draw.iconClass}}"></i>  <span class="ng-option-text"> {{draw.text}} </span>
-          </ng-option>
+          [(ngModel)]="selectedDraw"
+          [items]="draws | keyvalue"
+          bindLabel="value.text"
+          bindValue="value.value"
+          >
+          <ng-template ng-label-tmp let-item="item">
+            <i [class]="item.value.iconClass" [style.color]="item.value.color"></i>
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item">
+            <i [class]="item.value.iconClass" [style.color]="item.value.color"></i>
+            <span class="ng-option-text">{{ item.value.text }}</span>
+          </ng-template>
         </ng-select>
-
         </div>
+
         <div class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
           <dx-select-box
             #addNewTakeoffSystemSelect

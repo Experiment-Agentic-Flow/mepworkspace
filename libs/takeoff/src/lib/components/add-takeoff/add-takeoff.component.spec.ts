@@ -12,6 +12,7 @@ import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-acce
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { By } from '@angular/platform-browser';
+import { SimpleChange, SimpleChanges } from '@angular/core';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -380,12 +381,11 @@ describe('AddTakeoffComponent', () => {
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
       const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
       subject.ngOnInit();
-      const type: DrawSelect ={value :'count', text:'count', iconClass:''};
+      const type: DrawSelect = {value :'count', text:'count', iconClass:'', color: ''};
       subject.addNewTakeoffDrawTypeChanged(type);
 
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
     });
-
 
     describe('filterMaterialPartsForCatalogNr() ', () => {
       it('should filter parts with null, undefined or whitespace catalogueNumber', () => {
@@ -554,6 +554,7 @@ describe('AddTakeoffComponent', () => {
       const fixture = TestBed.createComponent(AddTakeoffComponent);
       const component = fixture.componentInstance;
       const emits = [];
+      component.newRun = {};
       component.showCountLengthColumn$.subscribe(result => emits.push(result));
       fixture.detectChanges();
 
@@ -571,6 +572,7 @@ describe('AddTakeoffComponent', () => {
       const component = fixture.componentInstance;
 
       component.draws = [];
+      component.newRun = {};
       component.newTakeoff.itemId = undefined;
 
       fixture.detectChanges();
@@ -591,6 +593,7 @@ describe('AddTakeoffComponent', () => {
       const component = fixture.componentInstance;
 
       component.draws = [];
+      component.newRun = {};
       component.newTakeoff.quantity = 1;
 
       fixture.detectChanges();
@@ -612,6 +615,7 @@ describe('AddTakeoffComponent', () => {
       const component = fixture.componentInstance;
 
       component.draws = [];
+      component.newRun = {};
       component.newTakeoff.itemId = '1';
       component.newTakeoff.quantity = 0;
       component.newRun = {secondaryPayload: {itemId: '1', quantity: 0}};
@@ -622,7 +626,6 @@ describe('AddTakeoffComponent', () => {
 
       expect(isSelectionDisabled).toEqual('false');
     });
-
   });
 
   describe('setSelectedDraw()', () => {
@@ -633,7 +636,7 @@ describe('AddTakeoffComponent', () => {
       subject.ngOnInit();
       const type = 'count';
       subject.setSelectedDraw(type);
-      expect(subject.selectedDraw.value).toBe(type);
+      expect(subject.selectedDraw).toBe(type);
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
     });
 
@@ -643,8 +646,40 @@ describe('AddTakeoffComponent', () => {
       subject.ngOnInit();
       const type = 'length';
       subject.setSelectedDraw(type);
-      expect(subject.selectedDraw.value).toBe(type);
+      expect(subject.selectedDraw).toBe(type);
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
+  });
+
+
+  describe('getDrawSelectOptions()', () => {
+    it('should set draws color', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const mockColor = 'green';
+
+      const result = subject.getDrawSelectOptions(mockColor);
+
+      expect(result['count'].color).toEqual(mockColor);
+      expect(result['length'].color).toEqual(mockColor);
+    });
+
+    it('should set draws color from ngOnChanges', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const getDrawSelectOptionSpy = spyOn(subject, 'getDrawSelectOptions');
+      const expectedColor = 'red';
+      const currentValue = { secondaryPayload: { systemId: '1' } };
+      const previousValue = { secondaryPayload: { systemId: '0' } };
+      subject.newRun = mockNewRun;
+      subject.newRun.secondaryPayload.systemColor = expectedColor;
+
+      const changes: SimpleChanges = {
+        newRun: new SimpleChange(previousValue, currentValue, false)
+      };
+
+      subject.ngOnChanges(changes);
+
+      expect(Object.keys(component.draws).length).toEqual(2);
+      expect(getDrawSelectOptionSpy).toHaveBeenCalledWith(expectedColor);
     });
   });
 
