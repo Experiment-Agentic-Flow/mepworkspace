@@ -38,13 +38,7 @@ export class SystemsHelper {
     await browser.sleep(2000);
     const countOfAllSystemsFound = await new SystemsPage().ReturnCountOfAllSystems();
     await browser.sleep(2000);
-    for (let i = 0; i < countOfAllSystemsFound; i++) {
-      const systemNameFound = await new SystemsPage().ReturnSpecificSystemName(i);
-      if (systemNameFound === system) {
-        await this.SystemsPage.ClickSpecificSystem(i);
-        break;
-      }
-    }
+    await this.SystemsPage.ClickSpecificSystem(system);
     await browser.sleep(2000);
     await this.SystemsPage.ClickCreateNewSystemButton();
     await browser.sleep(2000);
