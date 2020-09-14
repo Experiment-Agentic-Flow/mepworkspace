@@ -45,7 +45,7 @@
           [clearable]="false"
           (change)="addNewTakeoffDrawTypeChanged($event)"
           [searchable]="false"
-          [disabled]="(!newTakeoff.itemId || !newRun?.secondaryPayload?.itemId) || (newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0)"
+          [disabled]="disableDrawSelection()"
           name="addNewTakeoffDrawSelect"
           id="addNewTakeoffDrawSelect"
           [(ngModel)]="selectedDraw"
