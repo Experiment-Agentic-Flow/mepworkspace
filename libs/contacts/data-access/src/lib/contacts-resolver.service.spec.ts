@@ -7,7 +7,7 @@ import { Subject, BehaviorSubject, of } from 'rxjs';
 import * as ContactsActions from './+state/contacts.actions';
 
 
-describe('EstimatesResolverService', () => {
+describe('ContactsResolverService', () => {
 
   let actions$: Subject<any>;
 
@@ -47,16 +47,6 @@ describe('EstimatesResolverService', () => {
     expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call loadContacts() if contacts are loaded', () => {
-    const contactsResolverService = TestBed.get(ContactsResolverService);
-    const contactsFacadeStub = TestBed.get(ContactsFacade);
-    (contactsFacadeStub as any).loadedContactsStatus$ = of(true);
-    const contactsFacadeSpy = spyOn(contactsFacadeStub, 'loadContacts').and.callFake(() => {});
-
-    contactsResolverService.resolve();
-
-    expect(contactsFacadeSpy).not.toHaveBeenCalled();
-  });
 
 
   it('should provide true on load contacts successful', () => {

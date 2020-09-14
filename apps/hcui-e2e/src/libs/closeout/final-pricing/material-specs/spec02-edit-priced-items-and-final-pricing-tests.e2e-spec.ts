@@ -69,17 +69,17 @@ describe('Spec02 - edit priced item and material final pricing  tests - region '
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '250.93');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '252.81');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '250.93');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '252.28');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '254.17');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '252.28');
       })
 
       it('Test02 ensure that sub-total, total and total cost is correct when markup is changed', async () => {
         await closeoutFinalPricingPage.enterMaterialMarkup(1);
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '250.93');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '253.44');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '250.93');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '252.28');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '254.80');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '252.28');
       })
       break;
     case 'US':
