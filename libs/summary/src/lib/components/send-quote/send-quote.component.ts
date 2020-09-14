@@ -235,7 +235,10 @@ export class SendQuoteComponent implements OnInit {
 
   contactsChanged(event){
     const contacts = event.map(contact => {
-      const name = contact.company ? `${contact.firstName} ${contact.lastName} (${contact.company})` : `${contact.firstName} ${contact.lastName}`;
+      let name = [contact.firstName,contact.lastName].join(' ');
+      if(contact.company){
+        name = [name,`(${contact.company})`].join(' ');
+      }
       return {
         vendorName : name.trim(),
         vendorEmail: contact.email
