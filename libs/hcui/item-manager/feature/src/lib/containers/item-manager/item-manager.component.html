@@ -33,7 +33,11 @@
     </div>
 
     <div class="button-container">
-      <button *ngIf="isItemListUrl()" id="createCustomItem" class="t-button secondary-color" (click)="createCustomItem()">Create New Item</button>
+      <button class="btn create-custom-item" (click)="createCustomItem()">
+        <i class="ticons ticons-add"></i>
+        <span>{{ t('createCustomItem.createNewItemPanelTitle') }}</span>
+      </button>
+
       <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>
       <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
     </div>

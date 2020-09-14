@@ -1,8 +1,12 @@
 <div id="mySidenav" class="sidenav" [class.open]="canOpenModal"
      mepFocusTrap [canActivate]="canOpenModal"
      *transloco="let t; read: 'itemManager.createCustomItem'">
-  <h1 class="title"> {{ t('createNewItemPanelTitle')}}</h1>
-  <a href="javascript:void(0)" class="closebtn" (click)="closeNav()">&times;</a>
+  <div class="header">
+    <h1 class="title"> {{ t('createNewItemPanelTitle')}}</h1>
+    <button id="closePanel" class="btn close-icon-holder" (click)="closeNav()">
+      <i class="ticons ticons-content_close"></i>
+    </button>
+  </div>
   <div id="create-item-form">
     <form>
       <dx-form

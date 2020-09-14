@@ -27,6 +27,7 @@ export class ItemManagerFacade {
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
+  selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 

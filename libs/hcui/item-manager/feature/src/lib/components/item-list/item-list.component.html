@@ -1,4 +1,4 @@
-<hcworkspace-create-custom-item [canOpenModal]="itemManagerFacade.createCustomItemModalState$ | async"></hcworkspace-create-custom-item>
+<mep-create-custom-item [canOpenModal]="itemManagerFacade.createCustomItemModalState$ | async"></mep-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
   <dx-data-grid
   *transloco="let t; read:'summary.grid'"
@@ -9,7 +9,7 @@
   >
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
     <dxo-scrolling mode="virtual"></dxo-scrolling>
-    <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+    <dxo-editing mode="cell"></dxo-editing>
 
     <div *ngFor="let column of visibleColumns">
       <dxi-column *ngIf="column.template !== 'dropdownCell'" cellTemplate="{{column.template}}"
@@ -20,22 +20,21 @@
       </dxi-column>
     </div>
 
-    <div *dxTemplate="let cell of 'defaultCell'">
+    <ng-template *dxTemplate="let cell of 'defaultCell'">
       {{cell.text}}
-    </div>
+    </ng-template>
 
-    <div *dxTemplate="let cell of 'precisionTwoCell'">
+    <ng-template *dxTemplate="let cell of 'precisionTwoCell'">
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
-    </div>
+    </ng-template>
 
-    <div *dxTemplate="let cell of 'precisionThreeCell'">
+    <ng-template *dxTemplate="let cell of 'precisionThreeCell'">
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
-    </div>
+    </ng-template>
 
-    <div *dxTemplate="let cell of 'dropdownCell'" class="dropdown-cell">
+    <ng-template *dxTemplate="let cell of 'dropdownCell'" class="dropdown-cell">
       {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
-    </div>
-
+    </ng-template>
 
   </dx-data-grid>
 </div>
