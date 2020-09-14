@@ -1,4 +1,4 @@
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
@@ -17,11 +17,11 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   contactForm: FormGroup;
   isChanged = false;
   alive = true;
-  isSubmitted = false;
   contactId = '';
+  isBusy$: Observable<boolean>;
 
-  @ViewChild("okContactButton", { static: false }) okContactButton: ElementRef;
-  @ViewChild("contactsPageTitle", { static: false }) contactsPageTitle: ElementRef;
+  @ViewChild('okContactButton', { static: false }) okContactButton: ElementRef;
+  @ViewChild('contactsPageTitle', { static: false }) contactsPageTitle: ElementRef;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -31,13 +31,12 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     private route: ActivatedRoute
   ) {}
 
-
   ngOnDestroy(): void {
     this.alive = false;
   }
 
   ngAfterViewInit(): void {
-    if(this.contactForm.get('id').value) {
+    if (this.contactForm.get('id').value) {
       this.okContactButton.nativeElement.textContent = this.translocoService.translate('contacts.save');
       this.contactsPageTitle.nativeElement.textContent = this.translocoService.translate('contacts.editContact');
     } else {
@@ -51,13 +50,13 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   ngOnInit() {
-     combineLatest([this.contactsFacade.contacts$, this.contactsFacade.loadedContactsStatus$])
+    combineLatest([this.contactsFacade.contacts$, this.contactsFacade.loadedContactsStatus$])
       .pipe(
         filter(([_, loaded]) => loaded),
         map(([allContacts, _]) => {
           let contact: Contact = { id: '', firstName: '', lastName: '', email: '', company: '' };
           const foundContact = allContacts.find(item => item.id === this.route.snapshot.queryParams.id);
-          if(foundContact) {
+          if (foundContact) {
             contact = foundContact;
           }
 
@@ -69,31 +68,37 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
             company: contact.company
           });
         }),
-        takeWhile(() => this.alive))
-      .subscribe((userForm) => {
+        takeWhile(() => this.alive)
+      )
+      .subscribe(userForm => {
         this.contactForm = userForm;
       });
+
+    this.isBusy$ = this.contactsFacade.isBusy$;
   }
 
   onCancel() {
-    if(this.isChanged === false) {
+    if (this.isChanged === false) {
       this.router.navigate(['contacts']);
     } else {
       const result = custom({
         title: this.translocoService.translate('contacts.discardChanges'),
-        message:  this.translocoService.translate('contacts.discardChangesWarningMessage'),
-        buttons: [{
-          text: this.translocoService.translate('contacts.cancel'),
-          onClick: (e) => {
-            return false;
+        message: this.translocoService.translate('contacts.discardChangesWarningMessage'),
+        buttons: [
+          {
+            text: this.translocoService.translate('contacts.cancel'),
+            onClick: e => {
+              return false;
+            }
+          },
+          {
+            text: this.translocoService.translate('contacts.discard'),
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: e => {
+              return true;
+            }
           }
-        }, {
-          text: this.translocoService.translate('contacts.discard'),
-          elementAttr: { class: 'modal-blue-button' },
-          onClick: (e) => {
-            return true;
-          }
-        }],
+        ],
         showTitle: true
       }).show();
 
@@ -109,18 +114,21 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     const result = custom({
       title: this.translocoService.translate('contacts.deleteContact'),
       messageHtml: this.translocoService.translate('contacts.warningDelete'),
-      buttons: [{
-        text: this.translocoService.translate('contacts.cancel'),
-        onClick: (e) => {
-          return false;
+      buttons: [
+        {
+          text: this.translocoService.translate('contacts.cancel'),
+          onClick: e => {
+            return false;
+          }
+        },
+        {
+          text: this.translocoService.translate('contacts.delete'),
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => {
+            return true;
+          }
         }
-      }, {
-        text: this.translocoService.translate('contacts.delete'),
-        elementAttr: { class: 'modal-delete-button' },
-        onClick: (e) => {
-          return true;
-        }
-      }],
+      ],
       showTitle: true
     }).show();
 
@@ -132,8 +140,6 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   onSubmit() {
-    this.isSubmitted = true;
-
     const contact: Contact = {
       id: this.contactForm.controls['id'].value.trim(),
       firstName: this.contactForm.controls['firstName'].value.trim(),
@@ -146,9 +152,8 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   whitespaceValidator(control: AbstractControl) {
-    const isWhitespace = (control && control.value && control.value.toString() || '').trim().length === 0;
+    const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
 
-    return isWhitespace ? { 'whitespace': true } : null;
+    return isWhitespace ? { whitespace: true } : null;
   }
-
 }
