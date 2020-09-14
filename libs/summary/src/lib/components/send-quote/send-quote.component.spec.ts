@@ -6,9 +6,6 @@ import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder 
 import { Directive, forwardRef, Input, ElementRef, Component } from '@angular/core';
 import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { SummaryFacade } from '../../+state/summary.facade';
 import { StateService } from '../../application-services/state.service';
 
@@ -27,6 +24,17 @@ class UniqueQuoteNameValidatorStubDirective {
   // tslint:disable-next-line: no-input-rename
     @Input('uniqueQuoteName') originalName;
     validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
+  }
+
+
+  @Directive({ selector: '[featureToggle]' })
+  class FeatureToggleStubDirective{
+    @Input() featureToggle;
+  }
+
+  @Directive({ selector: '[featureToggleWhenDisabled]' })
+  class featureToggleWhenDisabledStubDirective{
+    @Input() featureToggleWhenDisabled;
   }
 
 describe('SendQuoteComponent', () => {
@@ -64,16 +72,15 @@ describe('SendQuoteComponent', () => {
       declarations: [ 
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
-        ContactSelectStubComponent
+        ContactSelectStubComponent,
+        FeatureToggleStubDirective,
+        featureToggleWhenDisabledStubDirective
       ],
       imports: [ 
         FormsModule,
         TranslocoModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        FeatureToggleModule,
-        NgSelectModule,
-        NgOptionHighlightModule
+        TranslocoLocaleModule.init()
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
