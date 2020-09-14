@@ -70,9 +70,9 @@ describe('Spec03 - delete priced item and material final pricing  tests - region
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
         await browser.sleep(500);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '11.65');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '11.74');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '11.65');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '12.10');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '12.19');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '12.10');
       })
       break;
     case 'US':
