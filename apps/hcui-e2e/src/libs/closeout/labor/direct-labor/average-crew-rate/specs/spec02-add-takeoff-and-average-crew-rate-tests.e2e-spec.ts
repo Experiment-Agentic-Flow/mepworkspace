@@ -72,13 +72,13 @@ describe('Spec02 - add takeoff and average crew rate tests - region ' + browser.
         await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
         await secondaryNavigationPage.navigateToAverageCrewRatePage();
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '4.50');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '227.78');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '228.23');
       })
 
       it('Test02 ensure that total labor cost and project total are correct when foreman is edited', async () => {
         await addAverageCrewRate(1, averageCrewRateData.UKData4);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '135.90');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '359.18');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '359.63');
       })
       break;
   }
