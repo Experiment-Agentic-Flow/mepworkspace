@@ -679,7 +679,7 @@
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus dem Artikelmanager gelöscht und alle benutzerdefinierten Artikel darin können bei künftigen Voranschlägen nicht verwendet werden.",
-      "confirmButton": "Verzeichnis löschen",
+      "confirmButton": "Löschen",
       "cancelButton": "Abbrechen",
       "deleteFolderErrorMessage": "Fehler beim Löschen des Verzeichnisses"
     },
@@ -688,8 +688,9 @@
       "message": "Wollen Sie {{itemListName}} wirklich löschen? Alle Artikel in der Artikelliste werden aus dem Artikelmanager gelöscht und alle benutzerdefinierten Artikel darin können bei künftigen Voranschlägen nicht verwendet werden.",
       "confirmButton": "Löschen",
       "cancelButton": "Abbrechen",
-      "deleteFolderErrorMessage": "Fehler beim Löschen der Artikelliste"
-    }
+      "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
+    },
+    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
   "itemList": {
     "id": "ID",
@@ -716,8 +717,8 @@
   "eula": {
     "decline": "Ablehnen",
     "accept": "Annehmen",
-    "tosTitle": "Nutzungsbedingungen",
-    "tosSubtitle": "Wenn Sie diese Produkt nutzen wollen, müssen Sie den Nutzungsbedingungen zustimmen.",
+    "termsTitle": "Nutzungsbedingungen",
+    "termsSubtitle": "Wenn Sie diese Produkt nutzen wollen, müssen Sie den Nutzungsbedingungen zustimmen.",
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann."
   },
