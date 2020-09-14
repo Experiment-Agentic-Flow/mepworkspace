@@ -1,6 +1,5 @@
 import * as ContentSearchActions from './content-search.actions';
 import { SearchFilterCategory } from '../models/search-filter-category';
-import { Guid } from 'guid-typescript';
 import { ContentProvider } from '../models/content-provider';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
@@ -89,7 +88,6 @@ export function contentSearchReducer(
         selectedSearchResultsKeys: [],
         isSearching: false,
         totalResultsCount: 0,
-        //selectedFilterKeys: [],
         isLoadingFilters: false
       };
       break;
@@ -197,23 +195,6 @@ export function contentSearchReducer(
 /**
  * Find and replace a filter in the tree with a copy that includes the loaded subcategories.
  * */
-// function updateFilterWithsubcategories(
-//   allFilters: SearchFilterCategory[],
-//   children: SearchFilterCategory[],
-//   selectedFilterKeys: string[]
-// ) {
-//   let categoryFilters = [...allFilters];
-
-//   for (let i = 0; i < selectedFilterKeys.length - 1; i++) {
-//     categoryFilters = [...categoryFilters.find(filter => filter.id === selectedFilterKeys[i]).children];
-//   }
-
-//   const currentFilterIndex = categoryFilters.findIndex(
-//     filter => filter.id === selectedFilterKeys[selectedFilterKeys.length - 1]
-//   );
-//   categoryFilters[currentFilterIndex].children = [...children.map(filter => ({ ...filter }))];
-// }
-
 function updateFilterWithsubcategories(
   allFilters: SearchFilterCategory[],
   children: SearchFilterCategory[],
