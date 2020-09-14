@@ -2840,9 +2840,8 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should not display Takeoff List column when isHideSystems is true', () => {
-        const stateServiceStub: StateService = TestBed.get(StateService);
+        const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isHideSystems$ = of(true);
-
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -2858,9 +2857,8 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should display Takeoff List column when isHideSystems is false', () => {
-        const stateServiceStub: StateService = TestBed.get(StateService);
+        const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isHideSystems$ = of(false);
-
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -2876,10 +2874,10 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should be pre-configured to search for the specified item', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         contentDataService.searchItemProvided = jasmine.createSpy('searchItemProvided');
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2888,37 +2886,13 @@ describe('TakeoffTicksheetComponent', () => {
 
         component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
         component.ngAfterViewInit();
-
-        expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith(
-          'flatId',
-          'visible',
-          false
-        );
-      });
-
-      it('should display Takeoff List column when isHideSystems is false', () => {
-        const stateServiceStub: StateService = TestBed.get(StateService);
-        stateServiceStub.isHideSystems$ = of(false);
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-        component.ngAfterViewInit();
-
-        expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith(
-          'flatId',
-          'visible',
-          false
-        );
       });
 
       it('should be pre-configured to search for the specified item', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         contentDataService.searchItemProvided = jasmine.createSpy('searchItemProvided');
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);

@@ -1220,18 +1220,23 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   addNewTakeoffSystemChanged(event) {
-    if(!this.isHideSystems) {
+    const options: AuditTrailRecord = {
+      systemId: null,
+      systemName: null,
+      systemColor: null,
+      picklistId: null,
+      picklistName: null,
+      jobItem: null,
+      fittingEntryId: null,
+      laborUnits: this.laborUnit
+    };
+
+    if(this.isHideSystems) {
+      this.emptyID = Guid.EMPTY;
+      options.systemId = this.emptyID;
+      options.picklistId = this.emptyID;
+    } else {
       const material = this.getPicklistById(event);
-      const options: AuditTrailRecord = {
-        systemId: null,
-        systemName: null,
-        systemColor: null,
-        picklistId: null,
-        picklistName: null,
-        jobItem: null,
-        fittingEntryId: null,
-        laborUnits: null
-      };
 
       if (material) {
         options.systemId = material.systemId;
@@ -1242,29 +1247,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         options.flatId = event;
         options.jobItem = material.jobItem;
         options.fittingEntryId = '';
-
-        this.picklistFacade.selectTakeoffPicklist(material.picklistId);
       }
-      options.laborUnits = this.laborUnit;
+    }
+    this.picklistFacade.selectTakeoffPicklist(options.picklistId);
 
-      if (options.systemId) {
-        this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
-      }
-    } else {
-      this.emptyID = Guid.EMPTY;
-
-      const options: AuditTrailRecord = {
-        systemId: this.emptyID,
-        systemName: null,
-        systemColor: null,
-        picklistId: this.emptyID,
-        picklistName: null,
-        jobItem: null,
-        fittingEntryId: null,
-        laborUnits: this.laborUnit
-      };
-
-      this.picklistFacade.selectTakeoffPicklist(options.picklistId);
+    if (options.systemId) {
       this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
     }
   }
