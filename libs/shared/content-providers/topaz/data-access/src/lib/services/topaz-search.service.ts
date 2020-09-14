@@ -77,11 +77,6 @@ export class TopazSearchService {
     return this.httpClient.get<any[]>(url)
   }
 
-  getManufacturerDetails(manufacturerId: string): Observable<any> {
-    return this.httpClient
-      .get<any>(`${this.config.topazURI}/Entities/${manufacturerId}?backend=${this.config.topazDB}`);
-  }
-
   getEntityDetails(entityId: string): Observable<any> {
     return this.httpClient
       .get<any>(`${this.config.topazURI}/Entities/${entityId}?backend=${this.config.topazDB}`);
