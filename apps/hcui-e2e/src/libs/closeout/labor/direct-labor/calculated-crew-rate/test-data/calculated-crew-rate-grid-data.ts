@@ -37,6 +37,16 @@ export const calculatedCrewRateData = {
         TotalLaborCost: '587.08',       // = avereageRatePerManHour * totalHours
         ProjectTotal: '1,850.03'
     },
+    "USData11": {
+        Description: 'Foreman',
+        Quantity: '0',
+        Cost: '0.00',
+        TotalAfterCost: '0.00',  // = cost
+        Burden: '0.00',
+        TotalAfterBurden: '0.00',   // = (cost*burden)/100 + cost
+        Fringe: '0.00',
+        Total: '0.00',      // = cost + (cost*burden)/100 + fringe 
+    },
 
     "UKData1": {
         Description: 'Foreman',
