@@ -10,8 +10,14 @@ export class TermsOfServiceResolverService implements Resolve<boolean> {
   constructor(private termsOfServiceFacade: TermsOfServiceFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    const sku = 'test-sku';
-    this.termsOfServiceFacade.getTermsOfService(sku);
+    this.termsOfServiceFacade.sku$
+      .pipe(
+        filter(sku => sku != null),
+        take(1)
+      )
+      .subscribe(sku => {
+        this.termsOfServiceFacade.getTermsOfService(sku);
+      });
 
     const success$ = this.actions$.pipe(
       ofType(loadTermsSuccess),
