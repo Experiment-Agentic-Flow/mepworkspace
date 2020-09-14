@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, of, combineLatest, EMPTY } from 'rxjs';
-import { map, take, switchMap, flatMap, tap, concatMap, expand, toArray } from "rxjs/operators";
+import { Observable, of, combineLatest, EMPTY, iif, BehaviorSubject } from 'rxjs';
+import { map, take, concatMap, expand, toArray, mergeMap, switchMap, tap } from "rxjs/operators";
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
@@ -14,13 +14,36 @@ export class TopazSearchService {
 
   RECORD_COUNT = 500;
 
+  productLines$: Observable<any[]>;
+  productLines: any[];
+  productLinesLoaded: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  productLinesLoaded$ = this.productLinesLoaded.asObservable();
+
   constructor(
     @Inject(TopazDataAccessConfig) private config: TopazDataAccessConfig,
     private httpClient: HttpClient
-  ) { }
+  ) { 
+   
+    this.productLines$  = this.productLinesLoaded$.pipe(   
+      switchMap((loaded) => {
+        if (loaded){
+          return of(this.productLines);
+        }
+        else{
+          return this.getAllEntitiesByType(TOPAZ_STRINGS.PRODUCTLINE).pipe(
+            map((items) => {
+              this.productLines = items;
+              this.productLinesLoaded.next(true);
+              return this.productLines;
+            }));
+        }
+      }));
+
+      this.productLines$.subscribe();             
+  }
 
   search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
-    return combineLatest([this.getAllEntitiesByType(TOPAZ_STRINGS.PRODUCTLINE), this.getAllItemsBySearchTerm(searchTerm)])
+    return combineLatest([this.productLines$, this.getAllItemsBySearchTerm(searchTerm)])
       .pipe(
         take(1),
         map(([productLines, searchResults]) => {
