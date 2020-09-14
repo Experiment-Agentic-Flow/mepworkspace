@@ -10,11 +10,17 @@ import { hot, cold } from '@nrwl/angular/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { ContactsFacade } from './contacts.facade';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('Contacts effects', () => {
   let actions$: Observable<any>;
   let effects: ContactsEffects;
   let contactsService: jasmine.SpyObj<ContactsService>;
+  
+  const toastServiceStub = <any>{
+    error(message: string) {}
+  };
 
   const contactsFacadeStub = <any>{
     get contacts$() { return of([]) },
@@ -23,12 +29,12 @@ describe('Contacts effects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule
-      ],
+      imports: [RouterTestingModule, TranslocoTestingModule],
       providers: [
         ContactsEffects,
-        provideMockActions(() => actions$), {
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        provideMockActions(() => actions$),
+        {
           provide: ContactsService,
           useValue: {
             getContacts: jasmine.createSpy(),
@@ -41,7 +47,7 @@ describe('Contacts effects', () => {
     });
   });
 
-  describe("loadContacts$", () => {
+  describe('loadContacts$', () => {
     it('should dispatch an action which contains a list of contacts as payload when the service returns an observable of contacts', () => {
       effects = TestBed.get(ContactsEffects);
       contactsService = TestBed.get(ContactsService);
@@ -83,7 +89,7 @@ describe('Contacts effects', () => {
       expect(contactsService.getContacts).not.toHaveBeenCalled();
     });
 
-    it('should dispatch a load contacts failure action when the service returns an error', () => {
+    it('should dispatch a load contacts failure action when the service returns an error and notify the user', () => {
       effects = TestBed.get(ContactsEffects);
       contactsService = TestBed.get(ContactsService);
       const error = 'Network communication error';
@@ -94,16 +100,30 @@ describe('Contacts effects', () => {
       const response = cold('-#|', {}, error);
       contactsService.getContacts.and.returnValue(response);
 
+      const toastServiceStub = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       const expected = cold('--b', { b: outcome });
       expect(effects.loadContacts$).toBeObservable(expected);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe("saveContact$", () => {
+  describe('saveContact$', () => {
     it('should dispatch a save contact success action when service returns observable of contact', () => {
       effects = TestBed.get(ContactsEffects);
       contactsService = TestBed.get(ContactsService);
-      const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
+      const contact: Contact = {
+        id: 'a4f9g',
+        firstName: 'Tim',
+        lastName: 'Kevin',
+        company: 'Accenture',
+        email: 'tim.kevin@yahoo.com'
+      };
       const action = ContactsActions.saveContact({ payload: contact });
       const outcome = ContactsActions.saveContactSuccess({ payload: contact });
 
@@ -115,11 +135,17 @@ describe('Contacts effects', () => {
       expect(effects.saveContact$).toBeObservable(expected);
     });
 
-    it('should dispatch a save contact failure action when service returns an error', () => {
+    it('should dispatch a save contact failure action when service returns an error and notify the user', () => {
       effects = TestBed.get(ContactsEffects);
       contactsService = TestBed.get(ContactsService);
       const error = 'Network communication error';
-      const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
+      const contact: Contact = {
+        id: 'a4f9g',
+        firstName: 'Tim',
+        lastName: 'Kevin',
+        company: 'Accenture',
+        email: 'tim.kevin@yahoo.com'
+      };
       const action = ContactsActions.saveContact({ payload: contact });
       const outcome = ContactsActions.saveContactFailure();
 
@@ -127,8 +153,16 @@ describe('Contacts effects', () => {
       const response = cold('-#|', {}, error);
       contactsService.saveContact.and.returnValue(response);
 
+      const toastServiceStub = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       const expected = cold('--b', { b: outcome });
       expect(effects.saveContact$).toBeObservable(expected);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -140,34 +174,48 @@ describe('Contacts effects', () => {
       const action = ContactsActions.deleteContact({ payload: contactId });
       const outcome = ContactsActions.deleteContactSuccess({ payload: contactId });
 
-      actions$ = hot('-a', {a: action});
-      const response = cold('-a|', new HttpResponse({ status: 204, statusText: "No Content" }));
+      actions$ = hot('-a', { a: action });
+      const response = cold('-a|', new HttpResponse({ status: 204, statusText: 'No Content' }));
       contactsService.deleteContact.and.returnValue(response);
 
       const expected = cold('--b', { b: outcome });
       expect(effects.deleteContact$).toBeObservable(expected);
     });
 
-    it('should dispatch a delete contact failure action when service returns an error', () => {
+    it('should dispatch a delete contact failure action when service returns an error and notify the user', () => {
       effects = TestBed.get(ContactsEffects);
       contactsService = TestBed.get(ContactsService);
-      const error = "Not Found";
-      const action = ContactsActions.deleteContact({ payload: "id" });
+      const error = 'Not Found';
+      const action = ContactsActions.deleteContact({ payload: 'id' });
       const outcome = ContactsActions.deleteContactFailure();
 
-      actions$ = hot('-a', {a: action});
+      actions$ = hot('-a', { a: action });
       const response = cold('-#|', {}, error);
       contactsService.deleteContact.and.returnValue(response);
 
+      const toastServiceStub = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.get(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
       const expected = cold('--b', { b: outcome });
       expect(effects.deleteContact$).toBeObservable(expected);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('operationSuccess$', () => {
     it('should redirect to contacts overview after SaveContactSuccess dispatched', () => {
       effects = TestBed.get(ContactsEffects);
-      const contact: Contact = { id: 'a4f9g', firstName: 'Tim', lastName: 'Kevin', company: 'Accenture', email: 'tim.kevin@yahoo.com' };
+      const contact: Contact = {
+        id: 'a4f9g',
+        firstName: 'Tim',
+        lastName: 'Kevin',
+        company: 'Accenture',
+        email: 'tim.kevin@yahoo.com'
+      };
       const action = ContactsActions.saveContactSuccess({ payload: contact });
 
       actions$ = hot('-a', { a: action });
@@ -192,5 +240,4 @@ describe('Contacts effects', () => {
       expect(router.navigate).toHaveBeenCalledWith(['/contacts']);
     });
   });
-
 });
