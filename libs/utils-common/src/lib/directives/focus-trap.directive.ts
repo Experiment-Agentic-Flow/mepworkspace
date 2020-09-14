@@ -55,7 +55,7 @@ export class FocusTrapDirective implements OnInit, OnChanges {
       initialFocus: this.initialFocus,
       fallbackFocus: this.fallbackFocus
     };
-    
+
     const focusTrap: FocusTrap = this._focusTrap = createFocusTrap(this.elementRef.nativeElement, options);
     if (this.canActivate && this.initActivated) {
       focusTrap.activate();

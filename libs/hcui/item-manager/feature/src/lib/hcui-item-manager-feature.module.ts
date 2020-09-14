@@ -1,6 +1,7 @@
 import {A11yModule} from '@angular/cdk/a11y';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {UiCommonModule} from '@hcworkspace/ui-common';
 
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -90,7 +91,8 @@ export const itemManagerRoutes: Routes = [
     SharedUiModule,
     ReactiveFormsModule,
     UtilsCommonModule,
-    A11yModule
+    A11yModule,
+    UiCommonModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [

@@ -27,7 +27,7 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   onValueChanged(data) {
 
   }
-  constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService,) {
+  constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     itemManagerFacade.selectedId$.subscribe(itemListId => this.selectedItemListId = itemListId);
     itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
         .subscribe(formData => {

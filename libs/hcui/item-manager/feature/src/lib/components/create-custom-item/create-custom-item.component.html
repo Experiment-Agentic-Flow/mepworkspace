@@ -1,69 +1,70 @@
-<div id="mySidenav" class="sidenav" [class.open]="canOpenModal"
-     mepFocusTrap [canActivate]="canOpenModal"
-     *transloco="let t; read: 'itemManager.createCustomItem'">
-  <div class="header">
-    <h1 class="title"> {{ t('createNewItemPanelTitle')}}</h1>
-    <button id="closePanel" class="btn close-icon-holder" (click)="closeNav()">
-      <i class="ticons ticons-content_close"></i>
-    </button>
-  </div>
-  <div id="create-item-form">
-    <form>
-      <dx-form
-          #createCustomItemForm
-          [formData]="createCustomItemViewModel"
-          [showColonAfterLabel]="false"
-          labelLocation="top"
-          [showValidationSummary]="true"
-          (onFieldDataChanged)="formUpdate($event)"
-          [colCount]="1"
+<mep-ui-slider-panel
+        [canTrapFocus]="true"
+        [isOpen]="canOpenModal"
+        (close)="this.closeNav()"
+        [headerTitle]="t('createNewItemPanelTitle')"
+        transLocoGroupKey="itemManager.createCustomItem"
+        direction="right"
+        *transloco="let t; read: 'itemManager.createCustomItem'"
+>
+  <ng-template #panelContent>
+    <div id="create-item-form" >
+      <form>
+        <dx-form
+            #createCustomItemForm
+            [formData]="createCustomItemViewModel"
+            [showColonAfterLabel]="false"
+            labelLocation="top"
+            [showValidationSummary]="true"
+            (onFieldDataChanged)="formUpdate($event)"
+            [colCount]="1"
 
-      >
-      <!--Item Description-->
-        <dxi-item
-                dataField="description"
-                cssClass="form-row noPadding"
-                [label]="{ text: t('itemDescription') }"
-                [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') }"
-                id="txtItemDescription"
-                #itemDescriptionTextBox
         >
-          <dxi-validation-rule type="required" message="{{ t('itemNameRequired') }}">
-          </dxi-validation-rule>
-          <dxi-validation-rule type="stringLength" message="{{ t('itemNameLength') }}" max="100">
-          </dxi-validation-rule>
-        </dxi-item>
-      <!--Pricing And Labor-->
-        <dxi-item itemType="group" caption="Pricing And Labor" [colCount]="3">
+          <!--Item Description-->
           <dxi-item
-                  dataField="price"
-                  cssClass="noPadding"
-                  [label]="{ text: t('priceLabel') }"
-                  [editorOptions]="{ placeholder: t('pricePlaceholder') }"
-                  [colSpan]="1"
+                  dataField="description"
+                  cssClass="form-row noPadding"
+                  [label]="{ text: t('itemDescription') }"
+                  [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') }"
+                  id="txtItemDescription"
+                  #itemDescriptionTextBox
           >
+            <dxi-validation-rule type="required" message="{{ t('itemNameRequired') }}">
+            </dxi-validation-rule>
+            <dxi-validation-rule type="stringLength" message="{{ t('itemNameLength') }}" max="100">
+            </dxi-validation-rule>
           </dxi-item>
-          <dxi-item
-                  dataField="pricePer"
-                  cssClass="noPadding"
-                  [label]="{ text: t('pricePerLabel') }"
-                  [editorOptions]="{ placeholder: t('pricePerPlaceholder') }"
-                  [colSpan]="1"
-          >
-          </dxi-item>
-          <dxi-item itemType="empty" [colSpan]="1"></dxi-item>
-          <dxi-item
-                  dataField="labor"
-                  cssClass="noPadding"
-                  [label]="{ text: t('laborLabel') }"
-                  [editorOptions]="{ placeholder: t('laborPlaceholder') }"
-                  [colSpan]="3"
-          >
-          </dxi-item>
+          <!--Pricing And Labor-->
+          <dxi-item itemType="group" caption="Pricing And Labor" [colCount]="3">
+            <dxi-item
+                    dataField="price"
+                    cssClass="noPadding"
+                    [label]="{ text: t('priceLabel') }"
+                    [editorOptions]="{ placeholder: t('pricePlaceholder') }"
+                    [colSpan]="1"
+            >
+            </dxi-item>
+            <dxi-item
+                    dataField="pricePer"
+                    cssClass="noPadding"
+                    [label]="{ text: t('pricePerLabel') }"
+                    [editorOptions]="{ placeholder: t('pricePerPlaceholder') }"
+                    [colSpan]="1"
+            >
+            </dxi-item>
+            <dxi-item itemType="empty" [colSpan]="1"></dxi-item>
+            <dxi-item
+                    dataField="labor"
+                    cssClass="noPadding"
+                    [label]="{ text: t('laborLabel') }"
+                    [editorOptions]="{ placeholder: t('laborPlaceholder') }"
+                    [colSpan]="3"
+            >
+            </dxi-item>
 
-        </dxi-item>
-      <!--Details-->
-        <dxi-item itemType="group" caption="Details" [colCount]="3">
+          </dxi-item>
+          <!--Details-->
+          <dxi-item itemType="group" caption="Details" [colCount]="3">
             <dxi-item
                     dataField="sizeOne"
                     class="noPadding"
@@ -89,67 +90,79 @@
             >
             </dxi-item>
 
-          <dxi-item
-                  dataField="material"
-                  cssClass="noPadding"
-                  [label]="{ text: t('materialLabel') }"
-                  [editorOptions]="{ placeholder: t('materialPlaceholder') }"
-                  [colSpan]="3"
-          >
+            <dxi-item
+                    dataField="material"
+                    cssClass="noPadding"
+                    [label]="{ text: t('materialLabel') }"
+                    [editorOptions]="{ placeholder: t('materialPlaceholder') }"
+                    [colSpan]="3"
+            >
+            </dxi-item>
+            <dxi-item
+                    dataField="itemType"
+                    cssClass="noPadding"
+                    [label]="{ text: t('itemTypeLabel') }"
+                    [editorOptions]="{ placeholder: t('itemTypePlaceholder') }"
+                    [colSpan]="3"
+            >
+            </dxi-item>
+            <dxi-item
+                    dataField="manufacturer"
+                    cssClass="noPadding"
+                    [label]="{ text: t('manufacturerLabel') }"
+                    [editorOptions]="{ placeholder: t('manufacturerPlaceholder') }"
+                    [colSpan]="3"
+            >
+            </dxi-item>
           </dxi-item>
-          <dxi-item
-                  dataField="itemType"
-                  cssClass="noPadding"
-                  [label]="{ text: t('itemTypeLabel') }"
-                  [editorOptions]="{ placeholder: t('itemTypePlaceholder') }"
-                  [colSpan]="3"
-          >
-          </dxi-item>
-          <dxi-item
-                  dataField="manufacturer"
-                  cssClass="noPadding"
-                  [label]="{ text: t('manufacturerLabel') }"
-                  [editorOptions]="{ placeholder: t('manufacturerPlaceholder') }"
-                  [colSpan]="3"
-          >
-          </dxi-item>
-        </dxi-item>
 
-      <!--Takeoff-->
-        <dxi-item itemType="group" caption="Takeoff">
-          <dxi-item
-                  dataField="quantityIs"
-                  cssClass="noPadding"
-                  editorType="dxSelectBox"
-                  [label]="{ text: t('quantityIs') }"
-                  [editorOptions]="{ items: quantityIs }"
-          >
+          <!--Takeoff-->
+          <dxi-item itemType="group" caption="Takeoff">
+            <dxi-item
+                    dataField="quantityIs"
+                    cssClass="noPadding"
+                    editorType="dxSelectBox"
+                    [label]="{ text: t('quantityIs') }"
+                    [editorOptions]="{ items: quantityIs }"
+            >
+            </dxi-item>
           </dxi-item>
-        </dxi-item>
 
-      </dx-form>
-      <div class="create-estimate-buttons-container">
-<!--        <dx-button-->
-<!--                id="btnCancelNewEstimate"-->
-<!--                itemType="button"-->
-<!--                text="{{ 'cancel' | transloco }}"-->
-<!--                [useSubmitBehavior]="false"-->
-<!--                class="btn btn-light &#45;&#45;small"-->
-<!--        >-->
-<!--        </dx-button>-->
-<!--        <dx-button-->
-<!--                id="btnCreateNewCustomItem"-->
-<!--                itemType="button"-->
-<!--                [(text)]="buttonText"-->
-<!--                [useSubmitBehavior]="true"-->
-<!--                class="btn btn-primary &#45;&#45;small"-->
-<!--                (click)="onFormSubmit($event)"-->
-<!--        >-->
-<!--        </dx-button>-->
+        </dx-form>
+        <div class="create-estimate-buttons-container">
+          <!--        <dx-button-->
+          <!--                id="btnCancelNewEstimate"-->
+          <!--                itemType="button"-->
+          <!--                text="{{ 'cancel' | transloco }}"-->
+          <!--                [useSubmitBehavior]="false"-->
+          <!--                class="btn btn-light &#45;&#45;small"-->
+          <!--        >-->
+          <!--        </dx-button>-->
+          <!--        <dx-button-->
+          <!--                id="btnCreateNewCustomItem"-->
+          <!--                itemType="button"-->
+          <!--                [(text)]="buttonText"-->
+          <!--                [useSubmitBehavior]="true"-->
+          <!--                class="btn btn-primary &#45;&#45;small"-->
+          <!--                (click)="onFormSubmit($event)"-->
+          <!--        >-->
+          <!--        </dx-button>-->
 
-        <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
-        <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ buttonText }}</button>
-      </div>
-    </form>
-  </div>
-</div>
+          <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
+          <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ buttonText }}</button>
+        </div>
+      </form>
+    </div>
+  </ng-template>
+ </mep-ui-slider-panel>
+
+<mep-ui-slider-panel
+        [canTrapFocus]="true"
+        [isOpen]="canOpenModal"
+        (close)="this.closeNav()"
+        [headerTitle]="t('createNewItemPanelTitle')"
+        transLocoGroupKey="itemManager.createCustomItem"
+        direction="left"
+        *transloco="let t; read: 'itemManager.createCustomItem'"
+>
+</mep-ui-slider-panel>
