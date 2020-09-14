@@ -1,6 +1,6 @@
 {  
   "System": "Sanitary Vent",
-  "SystemAdjHours": "0.00",
+  "SystemAdjHours": "0.000",
   "SystemBreakdownText": "System Breakdown",
   "SystemFactor": "1.000",
   "SystemGlobalAdjHours": "0.000",
