@@ -14,10 +14,9 @@ export class GraphicalTakeoffPage {
   ItemToSelectInScaleDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInSelectItemDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInItemDropdown = element.all(by.css('.ng-option-child'));
-  PageNumberTwo = element(by.css('[aria-label="Page 2"]'));
   QuantityField = element(by.css('[class="quantity-label"]'));
   SearchAndCreateItemLink = element(by.id('createNewItemDivNewTakeoff'));
-  SearchButton = element(by.css('[aria-label="Search"]'));
+  SearchButton = element(by.id('btnSearchItemDB'));
   SearchTrimbleDatabaseTextbox = element(by.css('[name="searchTerm"]'));
   SetScaleButton = element(by.id('btnSetScale2'));
   SizeInSizeDropdown = element.all(by.css('[class="ng-option-label"]'));
@@ -80,8 +79,19 @@ export class GraphicalTakeoffPage {
     }
   }
 
-  public async ClickPageNumberTwo() {
-    await this.EventHandler.Click(this.PageNumberTwo);
+  public async ClickPageNumber(pageNumber) {
+    await browser.sleep(2000);
+    const PageNumber = element(by.css('[aria-label="Page ' + pageNumber + '"]'));
+    const num = pageNumber as number;
+    if (num > 5) {
+      for (let index = 5; index < num; index++) {
+        await browser.sleep(1000);
+        const PageNumber2 = element(by.css('[aria-label="Page ' + index + '"]'));
+        await this.EventHandler.Click(PageNumber2);
+      }
+    }
+    await browser.sleep(1000);
+    await this.EventHandler.Click(PageNumber);
   }
 
   public async ClickSearchAndCreateItemLink() {
