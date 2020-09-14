@@ -7,6 +7,7 @@ import { StateService } from "@hcworkspace/drawings";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TakeoffService } from "@hcworkspace/hcui/takeoff/data-access";
+import { HideSystemsService } from "../services/hide-systems.service";
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
@@ -19,12 +20,14 @@ export class DrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
+  hideSystems$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private authFacade: AuthFacade,
-    private takeoffService: TakeoffService) {
+    private takeoffService: TakeoffService,
+    private hideSystemsService: HideSystemsService) {
 
     super();
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -36,6 +39,7 @@ export class DrawingsStateService extends StateService {
     this.isSelectedEstimateImperial$ = estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = estimatesFacade.selectedPhysicalDrawingId$;
+    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     }
 
   clearSession() {
