@@ -109,10 +109,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
 
-  drawCountOption: DrawSelect;
-  drawLengthOption: DrawSelect;
-  selectedDraw: DrawSelect = undefined;
-  draws: DrawSelect[] = [];
+  selectedDraw: string = undefined;
+  draws: any;
 
   private alive = true;
   constructor(
@@ -120,7 +118,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     private translation: TranslocoService,
     private stateService: StateService,
     public takeoffFacade: TakeoffFacade,
-    private drawingsFacade: DrawingsFacade,
+    private drawingsFacade: DrawingsFacade
   ) {
     this.config.notFoundText = translation.translate('ticksheet.notFoundText');
     this.isCHLicense$ = this.stateService.isCHLicense$;
@@ -145,13 +143,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
           }
       }
     });
-    const count = this.translation.translate<string>('ticksheet.grid.count');
-    const length = this.translation.translate('ticksheet.grid.length');
 
-    this.drawCountOption = { text: count, value: 'count', iconClass: 'ticons ticons-circle' };
-    this.drawLengthOption = { text: length, value: 'length', iconClass: 'ticons ticons-close' };
-
-    this.draws.push(this.drawCountOption, this.drawLengthOption);
+    this.draws = this.getDrawSelectOptions('');
 
     this.stateService.customItem$.pipe(takeWhile(() => this.alive)).subscribe(customItem => {
       if (customItem) {
@@ -160,9 +153,20 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  getDrawSelectOptions(color: string) {
+    const count = this.translation.translate<string>('ticksheet.grid.count');
+    const length = this.translation.translate<string>('ticksheet.grid.length');
+    const draws: any = {
+      count: { text: count, value: 'count', iconClass: 'ticons ticons-circle', color} as DrawSelect,
+      length: { text: length, value: 'length', iconClass: 'ticons ticons-close', color} as DrawSelect
+    };
+
+    return draws;
+  }
+
   setSelectedDraw(type: 'count' | 'length') {
-      this.selectedDraw = type === 'length' ? this.drawLengthOption : this.drawCountOption;
-      this.addNewTakeoffDrawTypeChanged({ value: type });
+      this.selectedDraw = type === 'length' ? 'length' : 'count';
+      this.addNewTakeoffDrawTypeChanged({ key: type });
   }
 
   ngOnDestroy() {
@@ -175,6 +179,17 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
         if (propName === 'newRun') {
           if (this.newRun && this.newRun.secondaryPayload) {
             this.setSelectedValues(this.newRun.secondaryPayload);
+
+            //When the system is changed so is the color
+            // we need to reintialize the draw column ng-select datasource so it's displayed with the appropiate color
+            if (
+              changes.newRun.previousValue === null ||
+              changes.newRun.currentValue.secondaryPayload.systemId !==
+                changes.newRun.previousValue.secondaryPayload.systemId
+            ) {
+              this.draws = this.getDrawSelectOptions(this.newRun.secondaryPayload.systemColor);
+            }
+
             if (this.newRun.secondaryPayload.userQuantityEdit && this.isRunValid) {
               //user updated quantity manually and hit enter
               this.endNewTakeoff();
@@ -199,6 +214,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.sizeId = newObject.sizeId;
     this.newTakeoff.catalog = newObject.catalog;
     this.newTakeoff.catalogueNumber = newObject.catalogueNumber;
+    this.newTakeoff.systemColor = newObject.systemColor;
     this.isCatalogListFiltered = false;
 
     if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
@@ -330,7 +346,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.catalogueNumber = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
-    this.selectedDraw =null;
+    this.selectedDraw = null;
   }
 
   addNewTakeoffSystemChanged(event) {
@@ -372,8 +388,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   addNewTakeoffDrawTypeChanged(event) {
-    const valueEmit = event ? event.value : 'count';
-    this.newTakeoff.type=valueEmit;
+    const valueEmit = event ? event.key : 'count';
+    this.newTakeoff.type = valueEmit;
     this.onAddNewTakeoffDrawTypeChanged.emit(valueEmit);
   }
 
