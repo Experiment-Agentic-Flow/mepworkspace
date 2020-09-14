@@ -8,9 +8,21 @@ import { of, EMPTY } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 
 describe('TermsOfServiceFacade', () => {
+  const stateServiceStub = <any>{
+    logout() {},
+    featureTerms$: EMPTY,
+    sku$: EMPTY
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [TermsOfServiceFacade, StateService, provideMockStore()]
+      providers: [
+        TermsOfServiceFacade,
+        {
+          provide: StateService,
+          useFactory: () => stateServiceStub
+        },
+        provideMockStore()
+      ]
     });
   });
 
@@ -59,5 +71,38 @@ describe('TermsOfServiceFacade', () => {
     const emits = [];
     subject.isTermsLoaded$.subscribe(result => emits.push(result));
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should return featureTerms$ from StateService', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureTerms$ = of(true);
+
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+
+    const emit = [];
+    subject.featureTerms$.subscribe(result => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return sku$ from StateService', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.sku$ = of('sku');
+
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+
+    const emit = [];
+    subject.sku$.subscribe(result => emit.push(result));
+
+    expect(emit[0]).toEqual('sku');
+  });
+
+  it('should log out on logout', () => {
+    const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    const stateService = TestBed.inject(StateService);
+    const spy = spyOn(stateService, 'logout');
+
+    termsOfServiceFacade.logout();
+    expect(spy).toHaveBeenCalled();
   });
 });

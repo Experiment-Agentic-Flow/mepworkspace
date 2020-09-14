@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TermsStateService } from './terms-state.service';
-import { LicenseFacade, AuthFacade } from '@hcworkspace/persist';
+import { LicenseFacade, AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 
 describe('TermsStateService', () => {
@@ -9,6 +9,9 @@ describe('TermsStateService', () => {
   };
   const authFacadeStub = <any>{
     logout() {}
+  };
+  const customerFacadeStub = <any>{
+    sku$: EMPTY
   };
 
   beforeEach(() =>
@@ -22,6 +25,10 @@ describe('TermsStateService', () => {
         {
           provide: AuthFacade,
           useFactory: () => authFacadeStub
+        },
+        {
+          provide: CustomerFacade,
+          useFactory: () => customerFacadeStub
         }
       ]
     })
@@ -37,6 +44,18 @@ describe('TermsStateService', () => {
     subject.featureTerms$.subscribe(result => emit.push(result));
 
     expect(emit[0]).toEqual(<boolean>true);
+  });
+
+  it('should return sku$ from CustomerFacade', () => {
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.sku$ = of(<string>'sku');
+
+    const subject: TermsStateService = TestBed.inject(TermsStateService);
+
+    const emit = [];
+    subject.sku$.subscribe(result => emit.push(result));
+
+    expect(emit[0]).toEqual(<string>'sku');
   });
 
   it('should log out on logout', () => {
