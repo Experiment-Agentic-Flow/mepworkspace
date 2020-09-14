@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
@@ -474,7 +474,7 @@ describe('PicklistComponent', () => {
   });
 
   describe('Next Button', () => {
-    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', () => {
+    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
       const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
 
@@ -486,10 +486,11 @@ describe('PicklistComponent', () => {
       const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
       const stub = link.injector.get(RouterLinkDirectiveStub);
 
+      flush();
       expect(stub.navigatedTo).toEqual(['/takeoff']);
-    });
+    }));
 
-    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', () => {
+    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
       const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
 
@@ -497,12 +498,12 @@ describe('PicklistComponent', () => {
       fixture.detectChanges();
 
       clickButton(fixture, '#btnBeginTakeoff');
-
       const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
       const stub = link.injector.get(RouterLinkDirectiveStub);
 
+      flush();
       expect(stub.navigatedTo).toEqual(['/ticksheet']);
-    });
+    }));
   });
 
   describe('getUsedColors', () => {
