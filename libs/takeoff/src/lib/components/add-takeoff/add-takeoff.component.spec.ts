@@ -5,7 +5,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { TakeoffViewModel, AuditTrailRecord, DrawSelect } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
@@ -381,7 +381,7 @@ describe('AddTakeoffComponent', () => {
       const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
       const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
       subject.ngOnInit();
-      const type: DrawSelect = {value :'count', text:'count', iconClass:'', color: ''};
+      const type = {value :'count', text:'count', iconClass:'', color: ''};
       subject.addNewTakeoffDrawTypeChanged(type);
 
       expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();

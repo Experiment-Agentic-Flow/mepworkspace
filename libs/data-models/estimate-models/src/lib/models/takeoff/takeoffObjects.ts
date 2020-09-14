@@ -40,12 +40,6 @@ export interface AuditTrailRecord {
   catalogueNumber?: string;
   pricePerUnit?: string;
 }
-export interface DrawSelect {
-  text: string;
-  value: string;
-  iconClass:string;
-  color: string;
-}
 export interface RunIncludes {
   drawingId: string;
   system: boolean;
