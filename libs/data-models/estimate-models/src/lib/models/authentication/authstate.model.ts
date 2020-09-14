@@ -5,17 +5,13 @@ import { McaaAuthDetails } from "./mcaa-auth-details.model";
 export const AUTH_FEATURE_KEY = 'auth';
 
 export interface AuthState {
-  token: SessionToken | null;
-  accessToken: string;
-  accessTokenExpiration: Date | null;
+  token: SessionToken | null; 
   authenticated: boolean;
   sessionAcquired: boolean;
   mcaaAuthDetails: McaaAuthDetails | null;
 }
 
-export const authInitialState: AuthState = {
-  accessToken: null,
-  accessTokenExpiration: null,
+export const authInitialState: AuthState = { 
   token: null,
   authenticated: false,
   sessionAcquired: false,

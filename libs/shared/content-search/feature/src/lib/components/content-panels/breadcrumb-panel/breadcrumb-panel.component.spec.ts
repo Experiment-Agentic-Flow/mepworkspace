@@ -69,7 +69,7 @@ describe('BreadcrumbPanelComponent', () => {
   });
 
   describe('Breadcrumb Panel Component Inputs', () => {
-    it('should set the breadcrumb list', () => {
+    it('should set the breadcrumb list to be a list of selected filter category headings', () => {
       const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
 
@@ -77,14 +77,14 @@ describe('BreadcrumbPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
       const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.breadcrumbList$ = of(<any>[{ name: '1' }]);
+      contentSearchFacade.selectedFilterCategories$ = of(<any>[{ filterHeading: 'filter-heading' }]);
 
       // Act
       const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
       fixture.detectChanges();
 
       // Assert
-      expect(breadcrumbComponentMock.breadcrumbList).toEqual(<any>[{ name: '1' }]);
+      expect(breadcrumbComponentMock.breadcrumbList).toEqual(<any>[{ name: 'filter-heading' }]);
     });
   });
 
@@ -107,6 +107,31 @@ describe('BreadcrumbPanelComponent', () => {
 
       // Assert
       expect(true).toBeTruthy(); // Expectations to be added once breadcrumbs become navigable
+    });
+
+    it('should update the selected filters when breadcrumb item is clicked', () => {
+      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
+
+      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.selectedFilterCategories$ = of(<any>[
+        { id: '1', filterHeading: 'one' },
+        { id: '2', filterHeading: 'two' },
+        { id: '3', filterHeading: 'three' }
+      ]);
+      contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
+
+      const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
+      fixture.detectChanges();
+
+      // Act
+      breadcrumbComponentMock.itemSelected.emit(1);
+
+      // Assert
+      expect(contentSearchFacade.updateSelectedFilters).toHaveBeenCalledWith(['1', '2']);
     });
   });
 });

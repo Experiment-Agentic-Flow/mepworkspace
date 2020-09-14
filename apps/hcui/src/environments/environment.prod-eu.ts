@@ -10,7 +10,7 @@ export const environment = {
   consumerKey: 'usiJoNbIc8_CnT7S98KyIvd5Fska',
   productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-  
+
   logoutUrl:
     'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',
 
@@ -41,6 +41,7 @@ export const environment = {
   scheduleItemsURI: 'https://euservices.trimbleplatform.com/estimates/scheduleitem',
   socketsURI: 'wss://euservices.trimbleplatform.com/sockets/ws',
   itemManagerURI: 'https://euservices.trimbleplatform.com/inventories/folder',
+  termsURI: "https://euservices.trimbleplatform.com/termsofservices",
 
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
@@ -49,6 +50,7 @@ export const environment = {
   applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",
   contractManagementAppURI: 'https://contractmanagement.trimble.com',
   contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
+  contactsURI: "https://euservices.trimbleplatform.com/contacts/contacts",
 
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',

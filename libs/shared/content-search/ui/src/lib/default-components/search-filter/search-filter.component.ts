@@ -26,7 +26,7 @@ export class SearchFilterComponent implements ISearchFilterPanelComponent {
   @Output() itemCollapsed = new EventEmitter<string>();
   @Output() itemSelected = new EventEmitter<string>();
 
-  constructor() {}
+  constructor() { }
 
   categoryExpanded(category: FilterCategory) {
     this.itemExpanded.emit(category.id);
@@ -36,8 +36,16 @@ export class SearchFilterComponent implements ISearchFilterPanelComponent {
     this.itemCollapsed.emit(category.id);
   }
 
-  categorySelected(cateogry: FilterCategory) {
-    this.selectedFilterIds.push(cateogry.id);
+  categorySelected(category: FilterCategory) {
+    if (this.selectedFilterIds.length > 0) {
+      const lastCatId = this.selectedFilterIds[this.selectedFilterIds.length - 1];
+      const lastCat = this.findFilter(lastCatId, this.filterCategories);
+      if (lastCat.hasChildren && lastCat.children.find(item => item.id === lastCatId)) {
+        this.selectedFilterIds.splice(-1, 1);
+      }
+    }
+
+    this.selectedFilterIds.push(category.id);
     this.selectionChanged.emit(this.selectedFilterIds);
   }
 

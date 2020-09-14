@@ -2,12 +2,12 @@ import { browser, by, element } from 'protractor/built';
 import { CommonGridsPage } from '../../../../../common/pages/common-grids.page';
 
 export enum CalculatedCrewRateUKGridColumns {
-    Description = "equipment",
+    Description = "description",
     Quantity = "quantity",
     Cost = "cost",
 }
 export enum CalculatedCrewRateUSGridColumns {
-    Description = "equipment",
+    Description = "description",
     Quantity = "quantity",
     Cost = "cost",
     Burden = "burden",

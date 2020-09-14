@@ -37,6 +37,10 @@ export class ItemManagerService {
     return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, editFolder);
   }
 
+  deleteFolder(folderId: string): Observable<string> {
+    return this.httpClient.delete<string>(`${this.config.itemManagerURI}/${folderId}`, { headers: { "No-Toast-On-Error" : "true" }});
+  }
+
   loadTakeoffLists(): Observable<TakeoffList[]> {
     const url = `${this.config.itemManagerURI}/takeofflists`;
     return this.httpClient.get<any>(url).pipe(

@@ -1,4 +1,4 @@
 export interface Breadcrumb {
   name: string;
-  path: string;
+  path?: string;
 }

@@ -79,7 +79,10 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
-import { StateService as TakeoffStateServiceInterface, HcuiTakeoffDataAccessModule } from '@hcworkspace/hcui/takeoff/data-access';
+import {
+  StateService as TakeoffStateServiceInterface,
+  HcuiTakeoffDataAccessModule
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
@@ -118,6 +121,10 @@ import { takeoffConfig } from './module-configs/takeoff.config';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
+import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
+import { termsConfig } from './module-configs/termsConfig';
+import { TermsStateService } from './module-services/terms-state.service';
+import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -132,10 +139,11 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService},
-    { provide: MepLicenseApi, useExisting: MepLicenseApiService},
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService},
-    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService},
+    { provide: MepAuthApi, useExisting: MepAuthApiService },
+    { provide: MepLicenseApi, useExisting: MepLicenseApiService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
@@ -218,7 +226,9 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
     ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
-    HcuiEstimateTakeoffFeatureModule
+    HcuiEstimateTakeoffFeatureModule,
+    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedTermsOfServiceFeatureModule
   ],
   bootstrap: [AppComponent]
 })

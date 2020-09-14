@@ -1,0 +1,43 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { CookieService } from 'ngx-cookie-service';
+import { DxPopupComponent } from 'devextreme-angular';
+import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+
+@Component({
+  selector: 'mep-terms-of-service',
+  templateUrl: './terms-of-service.component.html',
+  styleUrls: ['./terms-of-service.component.scss']
+})
+export class TermsOfServiceComponent implements OnInit {
+  termsOfServiceAccepted = 'no';
+  displayTermsOfService = false;
+  pdfUrl$ = this.termsFacade.termsDownloadUrl$;
+  showTermsView$ = this.termsFacade.featureTerms$;
+  isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
+
+  @ViewChild(DxPopupComponent) popup: DxPopupComponent;
+
+  constructor(
+    private cookieService: CookieService,
+    private router: Router,
+    private termsFacade: TermsOfServiceFacade
+  ) {}
+
+  ngOnInit() {
+    this.displayTermsOfService = false;
+    this.termsOfServiceAccepted = this.cookieService.get('MEPEula');
+    this.displayTermsOfService = this.termsOfServiceAccepted === 'yes' ? false : true;
+  }
+
+  accept() {
+    this.cookieService.set('MEPEula', 'yes', 1000);
+    this.termsOfServiceAccepted = 'yes';
+    this.displayTermsOfService = false;
+    this.router.navigate(['']);
+  }
+
+  decline() {
+    this.termsFacade.logout();
+  }
+}
