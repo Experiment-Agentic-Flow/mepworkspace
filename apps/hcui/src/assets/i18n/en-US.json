@@ -688,8 +688,9 @@
       "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from Item Manager, and any custom items will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
-      "deleteFolderErrorMessage": "Error with item list deletion"
-    }
+      "deleteItemListErrorMessage": "Error with item list deletion"
+    },
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
   "itemList": {
     "id": "ID",
