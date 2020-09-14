@@ -33,7 +33,7 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [],
+  specs: ['./src/**/estimates/specs/spec09-duplicate-estimate-copy-none-tests.e2e-spec.ts'],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
