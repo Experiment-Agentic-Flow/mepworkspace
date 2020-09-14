@@ -74,7 +74,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
         break;
       case 'UK':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '19.00');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '30.65');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '31.10');
         break;
     }
   })
@@ -95,7 +95,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
           ['2', '301.99']);
         await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '47.64');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '59.29');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '59.74');
         break;
     }
   })
