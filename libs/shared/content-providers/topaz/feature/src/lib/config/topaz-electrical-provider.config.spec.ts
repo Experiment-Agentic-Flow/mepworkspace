@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TopazElectricalProviderConfig } from './topaz-electrical-provider.config';
 import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
+import { of } from 'rxjs';
 
 describe('TopazElectricalProviderConfig', () => {
 
@@ -9,6 +10,7 @@ describe('TopazElectricalProviderConfig', () => {
     const topazSearchProviderStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
+      events$: of({ type: 'translationLoadSuccess'  }),
       translate(item) { return item; }
     };
 
@@ -89,6 +91,17 @@ describe('TopazElectricalProviderConfig', () => {
       ));
     });
 
+    it('should display the Price / Labor Unit column', () => {
+      const subject = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'priceLaborUnit',
+          caption: 'topazProvider.priceLaborUnit'
+        }]
+      ));
+    });
+
     it('should display the Price column', () => {
       const subject = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
 
@@ -101,17 +114,6 @@ describe('TopazElectricalProviderConfig', () => {
       ));
     });
 
-    it('should display the Price Per column', () => {
-      const subject = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'pricePer',
-          caption: 'topazProvider.pricePer'
-        }]
-      ));
-    });
-
     it('should display the Labor Hours column', () => {
       const subject = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
 
@@ -119,17 +121,6 @@ describe('TopazElectricalProviderConfig', () => {
         [{
           dataField: 'laborHours',
           caption: 'topazProvider.laborHours',
-        }]
-      ));
-    });
-
-    it('should display the Labor Per column', () => {
-      const subject = TestBed.get(TopazElectricalProviderConfig) as TopazElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'laborPer',
-          caption: 'topazProvider.laborPer'
         }]
       ));
     });

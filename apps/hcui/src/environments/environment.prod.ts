@@ -10,7 +10,7 @@ export const environment = {
     consumerKey : "GyGa0ALlYBdCQcORFi14S3hJ_LYa",
     productId : "5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549",
     aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-    
+
     logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftruest.trimble.com%3A%2Flogin",
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     licenseURI : "https://services.trimbleplatform.com/licenses",
@@ -31,9 +31,9 @@ export const environment = {
     mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
 
     scheduleItemsURI : "https://services.trimbleplatform.com/estimates/scheduleitem",
-    contactsURI: "https://services.trimbleplatform.ninja/contacts/contacts",
+    contactsURI: "https://services.trimbleplatform.com/contacts/contacts",
 
-    socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",	
+    socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
     topazURI: "https://topaz-dev.mepdevops.com/v2.0",
     topazDB: "pocbd",
@@ -59,8 +59,9 @@ export const environment = {
     ampURI: "https://ecom-prd.trimblepaas.com/account",
     companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
     applicationSettingsURI: "https://services.trimbleplatform.ninja/applicationsettings",
-    contractManagementAppURI: "https://test.mep-jasper.com",
-    contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
-    itemManagerURI: "https://services.trimbleplatform.com/inventories/folder"
+    contractManagementAppURI: 'https://contractmanagement.trimble.com',
+    contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
+    itemManagerURI: "https://services.trimbleplatform.com/inventories/folder",
+    termsURI: "https://services.trimbleplatform.com/termsofservices"
 };
 

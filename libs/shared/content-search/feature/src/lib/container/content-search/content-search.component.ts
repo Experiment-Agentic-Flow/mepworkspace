@@ -9,7 +9,7 @@ import { ContentSearchConfigurationService } from '../../services/content-search
 @Component({
   selector: 'mep-content-search',
   templateUrl: './content-search.component.html',
-  styleUrls: ['./content-search.component.scss'],
+  styleUrls: ['./content-search.component.scss']
 })
 export class ContentSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions: ContentSearchOptions;
@@ -25,16 +25,14 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   ) {
     this.contentSearchOptions = this.configurationService.options;
 
-    this.showFilterPanel$ = contentProviderFacade.selectedContentProvider$
-      .pipe(
-        map(provider => this.contentSearchOptions.showFilterPanel && provider.searchProvider.filterCategoriesSupported)
-      );
+    this.showFilterPanel$ = contentProviderFacade.selectedContentProvider$.pipe(
+      map(provider => this.contentSearchOptions.showFilterPanel && provider.searchProvider.filterCategoriesSupported)
+    );
 
-    this.showBreadcrumb$ = contentSearchFacade.breadcrumbList$
-      .pipe(
-        withLatestFrom(this.showFilterPanel$),
-        map(([breadcrumbList, showFilterPanel]) => breadcrumbList && breadcrumbList.length > 0 && showFilterPanel)
-      );
+    this.showBreadcrumb$ = contentSearchFacade.selectedFilterCategories$.pipe(
+      withLatestFrom(this.showFilterPanel$),
+      map(([selectedFilters, showFilterPanel]) => selectedFilters && selectedFilters.length > 0 && showFilterPanel)
+    );
   }
 
   ngOnInit() {
@@ -49,7 +47,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     this.contentSearchFacade.cancelSearch();
   }
 
-  onActionClicked = (e: { actionKey: string, data: any; }) => {
+  onActionClicked = (e: { actionKey: string; data: any }) => {
     this.eventPublisherService.publishEvent(e.actionKey, e.data);
-  }
+  };
 }

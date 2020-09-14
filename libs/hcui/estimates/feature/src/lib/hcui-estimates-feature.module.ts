@@ -3,9 +3,9 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { EulaGuardService } from '@hcworkspace/authenticate';
+import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
-import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule, DxRadioGroupModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -27,7 +27,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, AccessGuard, EulaGuardService],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, AccessGuard, TermsGuardService],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -46,7 +46,7 @@ export const estimatesRoutes: Route[] = [
       initialState: initialStateEst
     }),
     EffectsModule.forFeature([EstimatesEffects]),
-    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule,
+    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule, DxRadioGroupModule,
     UtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,

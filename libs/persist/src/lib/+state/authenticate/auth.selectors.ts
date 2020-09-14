@@ -44,8 +44,8 @@ const isLogRocketEnabled = createSelector(
 )
 
 const expiration = createSelector(
-    getAuthState,
-    (state: AuthState) => state ? state.accessTokenExpiration : null
+    getSessionToken,
+    (token: SessionToken) => token && token.expires ? new Date(token.expires) : null
 );
 
 const validAuthentication = createSelector(

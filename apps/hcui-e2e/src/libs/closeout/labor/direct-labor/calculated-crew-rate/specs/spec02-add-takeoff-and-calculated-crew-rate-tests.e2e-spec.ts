@@ -86,13 +86,13 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
         await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '28.50');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '251.78');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '252.23');
       })
 
       it('Test02 ensure that total labor cost and project total are correct when foreman is edited', async () => {
         await addCalculatedCrewRate(1, calculatedCrewRateData.UKData4);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '71.46');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '294.74');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '295.19');
       })
       break;
   }

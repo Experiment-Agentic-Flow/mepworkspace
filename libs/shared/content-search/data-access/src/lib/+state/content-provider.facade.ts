@@ -25,14 +25,14 @@ export class ContentProviderFacade {
 
   addContentProvider(providerName: string, searchProvider: ContentSearchProvider): string {
     const providerId = Guid.create().toString();
-
+    
     this.searchProviderMap.set(providerId, searchProvider);
 
     this.store.dispatch(ContentSearchActions.addContentProvider({ id: providerId, name: providerName }));
 
     return providerId;
   }
-
+  
   selectContentProvider(providerId: string) {
     this.store.dispatch(ContentSearchActions.selectContentProvider(providerId));
   }
