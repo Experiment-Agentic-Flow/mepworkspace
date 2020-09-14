@@ -93,7 +93,7 @@ describe('Graphical Takeoff', () => {
       expect(await new GraphicalTakeoffPage().GetQuantityField()).toBe('4.00');
     });
 
-    fit('should create a length based electrical graphical takeoff for 1/8 inch to 1 foot scale that has a length of 57.53', async () => {
+    it('should create a length based electrical graphical takeoff for 1/8 inch to 1 foot scale that has a length of 57.53', async () => {
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
       await new EstimatesHelper().CreateFirstEstimate(_estimate);
       await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
