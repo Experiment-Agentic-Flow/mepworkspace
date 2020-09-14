@@ -21,8 +21,7 @@ import {
   Catalog,
   AuditTrailRecord,
   Discriminator,
-  DiscriminatorIndustry,
-  DrawSelect
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';

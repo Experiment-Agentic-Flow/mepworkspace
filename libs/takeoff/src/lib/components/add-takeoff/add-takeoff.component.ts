@@ -11,7 +11,7 @@ import {
   OnDestroy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { AuditTrailRecord, RunIncludes, DrawSelect } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, map } from 'rxjs/operators';
@@ -109,6 +109,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
 
+
+  countTranslation: string;
+  lengthTranslation: string;
   selectedDraw: string = undefined;
   draws: any;
 
@@ -132,6 +135,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
         return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
       })
     );
+    this.countTranslation = this.translation.translate<string>('ticksheet.grid.count');
+    this.lengthTranslation = this.translation.translate<string>('ticksheet.grid.length');
   }
 
   ngOnInit() {
@@ -154,18 +159,16 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getDrawSelectOptions(color: string) {
-    const count = this.translation.translate<string>('ticksheet.grid.count');
-    const length = this.translation.translate<string>('ticksheet.grid.length');
     const draws: any = {
-      count: { text: count, value: 'count', iconClass: 'ticons ticons-circle', color} as DrawSelect,
-      length: { text: length, value: 'length', iconClass: 'ticons ticons-close', color} as DrawSelect
+      count: { text: this.countTranslation, value: 'count', iconClass: 'ticons ticons-circle', color},
+      length: { text: this.lengthTranslation, value: 'length', iconClass: 'ticons ticons-close', color}
     };
 
     return draws;
   }
 
   setSelectedDraw(type: 'count' | 'length') {
-      this.selectedDraw = type === 'length' ? 'length' : 'count';
+      this.selectedDraw = type;
       this.addNewTakeoffDrawTypeChanged({ key: type });
   }
 
