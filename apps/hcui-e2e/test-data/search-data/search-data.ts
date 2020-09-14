@@ -48,6 +48,6 @@ export const searchData = {
       "spotlightQuantity":5,
       "bendQuantity": 5,
       "quantity": 5,
-      "expectedSummaryMaterial": "£18.50"
+      "expectedSummaryMaterial": "£19.00"
     }
   }
