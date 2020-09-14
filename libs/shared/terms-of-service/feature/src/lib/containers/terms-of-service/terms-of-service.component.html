@@ -682,8 +682,8 @@
             TRIMBLE NOR ITS SUPPLIERS WILL BE LIABLE TO YOU FOR SUCH THIRD-PARTY MATERIALS.
           </p>
         </div>
-        <div *ngIf="showTermsView$ | async">
-          <mep-terms-view [pdfUrl]="pdfUrl"></mep-terms-view>
+        <div *ngIf="(showTermsView$ | async) && (isTermsLoaded$ | async) === true">
+          <mep-terms-view [pdfUrl]="pdfUrl$ | async"></mep-terms-view>
         </div>
         <div id="termsFooter">
           <dx-button

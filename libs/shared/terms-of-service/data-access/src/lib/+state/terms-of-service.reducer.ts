@@ -1,12 +1,29 @@
-import { Action } from '@ngrx/store';
+import { Action, on, createReducer } from '@ngrx/store';
+import * as TermsActions from './terms-of-service.actions';
+import { Terms } from '../models/terms.model';
 
-export interface State {}
+export const TERMS_FEATURE_KEY = 'terms';
 
-export const initialState: State = {};
+export interface TermsPartialState {
+  readonly [TERMS_FEATURE_KEY]: TermsState;
+}
 
-export function reducer(state = initialState, action: Action): State {
-  switch (action.type) {
-    default:
-      return state;
-  }
+export interface TermsState {
+  termsOfService: Terms;
+}
+
+export const initialState: TermsState = {
+  termsOfService: null
+};
+
+export const termsReducer = createReducer(
+  initialState,
+  on(TermsActions.loadTermsSuccess, (state, action) => ({
+    ...state,
+    termsOfService: action.payload
+  }))
+);
+
+export function reducer(state: TermsState | undefined, action: Action) {
+  return termsReducer(state, action);
 }

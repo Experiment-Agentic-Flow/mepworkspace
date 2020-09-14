@@ -1,0 +1,18 @@
+import { Injectable, Inject } from '@angular/core';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { HttpClient } from '@angular/common/http';
+import { Terms } from '../models/terms.model';
+import { Observable } from 'rxjs';
+import { TermsConfig } from '../config/termsConfig';
+
+@Injectable({ providedIn: 'root' })
+export class TermsService {
+  constructor(@Inject(TermsConfig) private config: TermsConfig, private httpClient: HttpClient) {}
+
+  _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
+
+  getTermsOfService(sku: string): Observable<Terms> {
+    const language = this._getBrowserCultureLang();
+    return this.httpClient.get<Terms>(this.config.termsURI + '/terms/' + sku + '/' + language);
+  }
+}
