@@ -782,7 +782,10 @@
     "deleteContact": "Supprimer le Contact",
     "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact?",
     "typeToFilter":"Taper pour filter",
-    "noContactsFound":"Aucun contact trouvé"
+    "noContactsFound":"Aucun contact trouvé",
+    "failedDeleteContact": "[Failed to delete the contact]",
+    "failedSaveContact": "[Failed to save the contact]",
+    "failedLoadContacts": "[Failed to load contacts]"                            
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",
