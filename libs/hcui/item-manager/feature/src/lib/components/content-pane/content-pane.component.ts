@@ -4,7 +4,7 @@ import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'itemmanager-content-pane',
+  selector: 'mep-itemmanager-content-pane',
   templateUrl: './content-pane.component.html',
   styleUrls: ['./content-pane.component.scss']
 })

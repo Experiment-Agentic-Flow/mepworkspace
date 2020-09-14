@@ -91,12 +91,12 @@ export class ContentSearchEffects {
         if (action.type === ContentSearchActions.cancelSearch.type) {
           return of(ContentSearchActions.updateFilterLoading(false));
         } else if (filterCategories.length > 0) {
-          return merge([
+          return of(
             ContentSearchActions.updateFilterLoading(false),
             ContentSearchActions.updatedSelectedFilters(
               filterCategories.filter(category => category.expanded).map(category => category.id)
             )
-          ]);
+          );
         } else {
           return selectedContent.searchProvider.loadFilterCategories().pipe(
             mergeMap(results => {
@@ -148,10 +148,10 @@ export class ContentSearchEffects {
 
   loadFilterSubCategories$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.loadFilterSubCategories, ContentSearchActions.cancelSearch),
+      ofType(ContentSearchActions.loadFilterSubCategories, ContentSearchActions.cancelSearch, ContentSearchActions.updateSearchTerm),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
       switchMap(([action, selectedContent]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type) {
+        if (action.type === ContentSearchActions.cancelSearch.type || action.type === ContentSearchActions.updateSearchTerm.type) {
           return of(ContentSearchActions.updateFilterLoading(false));
         } else {
           return selectedContent.searchProvider
