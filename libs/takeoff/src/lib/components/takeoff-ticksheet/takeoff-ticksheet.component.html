@@ -218,7 +218,10 @@
                   [setCellValue]="setItemValue"
                   cellTemplate="fooTemplate"
                   [allowEditing]="false"
-                  [width]="enableOST ? '150' : null"
+                  [width]="{
+                    '150' : enableOST && !isCHLicense,
+                    '240' : isHideSystems && !isEUContent
+                  }"
                 >
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
                     <!-- READ ONLY -->

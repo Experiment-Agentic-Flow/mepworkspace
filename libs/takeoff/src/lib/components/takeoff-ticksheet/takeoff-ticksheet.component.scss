@@ -291,14 +291,14 @@
 }
 
 // non-hover styles to show/hide the delete/save icon
-:host ::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='4'] {
+:host ::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='5'] {
   width:50px;
   background-color: white;
   overflow:visible;
   padding-right:0px;
   //display: none;
   & .quantity-delete-cell {
-    width:123px;
+    width:72px;
     padding-right: 16px;
 
     & .delete-row-button {
@@ -415,7 +415,7 @@ label.quantity-label {
 }
 
 :host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid-rowsview table.dx-datagrid-table-fixed {
-  width: auto; // Required weird thing for Edge browser
+  width: 100%; // Required weird thing for Edge browser
 }
 
 #delete-selected-row {
