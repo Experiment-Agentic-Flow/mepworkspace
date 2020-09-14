@@ -25,7 +25,7 @@ export class SeedDataUtils {
 
   async setAuthorisationHeaders(): Promise<void> {
     const authInfo = await getAuthInfo();
-    this.httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
+    this.httpService.headers['Authorization'] = `Bearer ${authInfo.token.accessToken}`;
   }
 
   private async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]): Promise<{ estimateId: string, drawingIds: string[] }> {
