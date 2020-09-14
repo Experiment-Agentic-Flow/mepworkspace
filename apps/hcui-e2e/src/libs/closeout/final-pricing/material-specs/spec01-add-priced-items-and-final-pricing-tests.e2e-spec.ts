@@ -56,16 +56,16 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
   switch (browser.params.login.region) {
     case 'UK':
       it('Test01 ensure that default value of sub-total, total and total cost is correct when a priced item is added', async () => {
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '223.28');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '223.28');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '223.28');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '223.73');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '223.73');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '223.73');
       })
 
       it('Test02 ensure that sub-total, total and total cost is correct when markup is entered', async () => {
         await closeoutFinalPricingPage.enterMaterialMarkup(0.75);
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '223.28');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '224.95');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '223.28');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '223.73');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '225.41');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '223.73');
       })
 
       it('Test03 ensure that sub-total, total and total cost is correct when takeoff item is added after marekup is entered', async () => {
@@ -74,9 +74,9 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
         await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
-        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '434.91');
-        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '438.17');
-        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '434.91');
+        expect(await closeoutFinalPricingPage.getMaterialSubTotal()).toEqual(browser.params.login.currency + '435.36');
+        expect(await closeoutFinalPricingPage.getMaterialTotal()).toEqual(browser.params.login.currency + '438.63');
+        expect(await closeoutFinalPricingPage.getMaterialTotalCost()).toEqual(browser.params.login.currency + '435.36');
       })
       break;
     case 'US':

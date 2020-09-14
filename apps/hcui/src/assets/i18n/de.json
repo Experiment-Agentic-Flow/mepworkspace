@@ -679,7 +679,7 @@
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus dem Artikelmanager gelöscht und alle benutzerdefinierten Artikel darin können bei künftigen Voranschlägen nicht verwendet werden.",
-      "confirmButton": "Verzeichnis löschen",
+      "confirmButton": "Löschen",
       "cancelButton": "Abbrechen",
       "deleteFolderErrorMessage": "Fehler beim Löschen des Verzeichnisses"
     },
@@ -688,8 +688,9 @@
       "message": "Wollen Sie {{itemListName}} wirklich löschen? Alle Artikel in der Artikelliste werden aus dem Artikelmanager gelöscht und alle benutzerdefinierten Artikel darin können bei künftigen Voranschlägen nicht verwendet werden.",
       "confirmButton": "Löschen",
       "cancelButton": "Abbrechen",
-      "deleteFolderErrorMessage": "Fehler beim Löschen der Artikelliste"
-    }
+      "deleteItemListErrorMessage": "Fehler beim Löschen der Artikelliste"
+    },
+    "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
   "itemList": {
     "id": "ID",
@@ -781,7 +782,10 @@
     "deleteContact": "Kontakt Löschen",
     "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
     "typeToFilter":"Filterbegriff eingeben",
-    "noContactsFound":"Keine Kontakte gefunden"
+    "noContactsFound":"Keine Kontakte gefunden",
+    "failedDeleteContact": "[Failed to delete the contact]",
+    "failedSaveContact": "[Failed to save the contact]",
+    "failedLoadContacts": "[Failed to load contacts]"
   },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",

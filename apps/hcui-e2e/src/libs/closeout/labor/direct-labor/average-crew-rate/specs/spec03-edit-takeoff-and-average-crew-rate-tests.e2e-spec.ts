@@ -63,7 +63,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
         break;
       case 'UK':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '25.00');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '36.65');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '37.10');
         break;
     }
   })
@@ -78,7 +78,7 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
       case 'UK':
         await addAverageCrewRate(1, averageCrewRateData.UKData4);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '754.98');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '766.63');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '767.08');
         break;
     }
   })
