@@ -1,29 +1,32 @@
-import { ContactsState, contactsReducer } from "./contacts.reducer";
-import { Contact } from "../models/contact";
-import { ContactsActionTypes, deleteContactSuccess } from "./contacts.actions";
+import { ContactsState, contactsReducer } from './contacts.reducer';
+import { Contact } from '../models/contact';
+import { ContactsActionTypes, deleteContactSuccess } from './contacts.actions';
 import { createAction, props } from '@ngrx/store';
 
-describe("Contacts Reducer", () => {
-  let initialState: ContactsState
+describe('Contacts Reducer', () => {
+  let initialState: ContactsState;
 
   beforeEach(() => {
     initialState = {
       contacts: [],
-      loadedContactsStatus: false
-    }
+      loadedContactsStatus: false,
+      isBusy: false
+    };
   });
 
   it('LoadContactsSuccess - should load successfully the contacts', () => {
-    const dummyContacts: Contact[] =
-      [
-        { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
-        { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
-      ];
-    const loadContactsSuccessAction = createAction(ContactsActionTypes.LoadContactsSuccess, props<{ payload: Contact[] }>());
+    const dummyContacts: Contact[] = [
+      { id: '2000', firstName: 'Errata', lastName: 'Impex', email: 'errataImpex@ei.ro', company: null },
+      { id: '5000', firstName: 'Dummy', lastName: 'Dummy', email: 'dummy.dummy@dummy.dummy', company: 'CovrigiSRL' }
+    ];
+    const loadContactsSuccessAction = createAction(
+      ContactsActionTypes.LoadContactsSuccess,
+      props<{ payload: Contact[] }>()
+    );
 
     const newState = contactsReducer(initialState, loadContactsSuccessAction({ payload: dummyContacts }));
 
-    expect(newState).toEqual({ ...initialState, contacts: dummyContacts, loadedContactsStatus: true })
+    expect(newState).toEqual({ ...initialState, contacts: dummyContacts, loadedContactsStatus: true });
   });
 
   it('LoadContactsFailure - should fail the load of contacts', () => {
@@ -34,45 +37,105 @@ describe("Contacts Reducer", () => {
   });
 
   it('SaveContactSuccess - should update contacts list when the contact has been successfully created', () => {
-    const contact: Contact = { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" };
-    const saveContactSuccessAction = createAction(ContactsActionTypes.SaveContactSuccess, props<{ payload: Contact }>());
+    initialState.isBusy = true;
+    const contact: Contact = {
+      id: '5000',
+      firstName: 'Dummy',
+      lastName: 'Dummy',
+      email: 'dummy.dummy@dummy.dummy',
+      company: 'CovrigiSRL'
+    };
+    const saveContactSuccessAction = createAction(
+      ContactsActionTypes.SaveContactSuccess,
+      props<{ payload: Contact }>()
+    );
     const updatedContactsList = [...initialState.contacts, contact];
 
     const newState = contactsReducer(initialState, saveContactSuccessAction({ payload: contact }));
 
-    expect(newState).toEqual({ ...initialState, contacts: updatedContactsList });
+    expect(newState).toEqual({ ...initialState, contacts: updatedContactsList, isBusy: false });
   });
 
   it('SaveContactSuccess - should update contacts list when contact has been successfully updated', () => {
-    const contact: Contact = { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" };
-    const saveContactSuccessAction = createAction(ContactsActionTypes.SaveContactSuccess, props<{ payload: Contact }>());
+    initialState.isBusy = true;
+    const contact: Contact = {
+      id: '5000',
+      firstName: 'Dummy',
+      lastName: 'Dummy',
+      email: 'dummy.dummy@dummy.dummy',
+      company: 'CovrigiSRL'
+    };
+    const saveContactSuccessAction = createAction(
+      ContactsActionTypes.SaveContactSuccess,
+      props<{ payload: Contact }>()
+    );
     initialState.contacts.push(contact);
 
-    contact.firstName ="__test__firstName"
-    contact.company ="__test__company"
+    contact.firstName = '__test__firstName';
+    contact.company = '__test__company';
 
     const newState = contactsReducer(initialState, saveContactSuccessAction({ payload: contact }));
     const updatedContactsList = initialState.contacts.map(item => (item.id === contact.id ? contact : item));
 
-    expect(newState).toEqual({ ...initialState, contacts: updatedContactsList });
+    expect(newState).toEqual({ ...initialState, contacts: updatedContactsList, isBusy: false });
+  });
+
+  it('SaveContact - should update status to busy', () => {
+    const saveContactAction = createAction(ContactsActionTypes.SaveContact);
+
+    const newState = contactsReducer(initialState, saveContactAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: true });
+  });
+
+  it('SaveContactFailure - should put the busy status on false', () => {
+    initialState.isBusy = true;
+    const saveContactAction = createAction(ContactsActionTypes.SaveContactFailure);
+
+    const newState = contactsReducer(initialState, saveContactAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false });
   });
 
   it('DeleteContactSuccess - should update the contact list when then contact has been successfuly deleted', () => {
-    const contactToBeDeleted: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
-    const contactToPersist: Contact = { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" };
-    const initialContacts: Contact[] =
-    [
-      contactToBeDeleted,
-      contactToPersist
-    ];
-    const contactsAfterDelete = [
-      contactToPersist
-    ];
+    const contactToBeDeleted: Contact = {
+      id: '2000',
+      firstName: 'Errata',
+      lastName: 'Impex',
+      email: 'errataImpex@ei.ro',
+      company: null
+    };
+    const contactToPersist: Contact = {
+      id: '5000',
+      firstName: 'Dummy',
+      lastName: 'Dummy',
+      email: 'dummy.dummy@dummy.dummy',
+      company: 'CovrigiSRL'
+    };
+    const initialContacts: Contact[] = [contactToBeDeleted, contactToPersist];
+    const contactsAfterDelete = [contactToPersist];
+    initialState.isBusy = true;
     initialState.contacts = initialContacts;
 
-    const newState = contactsReducer(initialState, deleteContactSuccess( {payload: contactToBeDeleted.id }));
+    const newState = contactsReducer(initialState, deleteContactSuccess({ payload: contactToBeDeleted.id }));
 
-    expect(newState).toEqual({...initialState, contacts: contactsAfterDelete});
+    expect(newState).toEqual({ ...initialState, contacts: contactsAfterDelete, isBusy: false });
   });
 
+  it('DeleteContact - should update status to busy', () => {
+    const deleteContactAction = createAction(ContactsActionTypes.DeleteContact);
+
+    const newState = contactsReducer(initialState, deleteContactAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: true });
+  });
+
+  it('DeleteContactFailure - should put the busy status on false', () => {   
+    initialState.isBusy = true;
+    const deleteContactAction = createAction(ContactsActionTypes.DeleteContactFailure);
+
+    const newState = contactsReducer(initialState, deleteContactAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false });
+  });
 });
