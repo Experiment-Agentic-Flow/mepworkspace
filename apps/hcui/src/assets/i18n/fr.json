@@ -308,7 +308,8 @@
     "exportScheduleItems": "Exporter les éléments du schéma",
     "enterOrTabToCreate": "Cliquer sur Entrée ou Tab pour créer",
     "nextSystems": "Suivant : Systèmes",
-    "scheduleItems": "Éléments du schéma"
+    "scheduleItems": "Éléments du schéma",
+    "nextTakeOff": "Suivant : Commencer la saisie"
   },
   "closeout": {
     "totalHours": "Heures totales",

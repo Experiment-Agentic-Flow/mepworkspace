@@ -17,8 +17,11 @@
     {{ t('exportScheduleItems') }}
   </button>
   <div class="next-button">
-    <dx-button #btnNextSystems text="{{ t('nextSystems') }}" [routerLink]="nextLocation$ | async" type="default" [disabled]="disableNextBtn$ | async"
+    <dx-button #btnNextSystems *ngIf="!(hideSystems$ | async)" text="{{ t('nextSystems') }}" [routerLink]="nextLocation$ | async" type="default" [disabled]="disableNextBtn$ | async"
       class="btn float-right" id="btnNextSystems">
     </dx-button>
+    <dx-button *ngIf="(hideSystems$ | async)" #btnNextTakeOff text="{{ t('nextTakeOff') }}" [routerLink]="takeoffLink$ | async" type="default" [disabled]="disableNextBtn$ | async"
+      class="btn float-right" id="btnNextTakeOff">
+    </dx-button> 
   </div>
 </div>
