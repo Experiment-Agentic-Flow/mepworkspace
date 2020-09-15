@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { TermsOfServiceResolverService } from './terms-of-service-resolver.service';
 import { TermsOfServiceFacade, loadTermsSuccess, termsError } from '@hcworkspace/shared/terms-of-service/data-access';
@@ -18,6 +18,9 @@ describe('Terms Of Service Resolver Service', () => {
       },
       get sku$() {
         return;
+      },
+      get featureTerms$() {
+        return;
       }
     };
     const storeStub = {
@@ -33,16 +36,19 @@ describe('Terms Of Service Resolver Service', () => {
       ]
     });
 
-    subject = TestBed.inject(TermsOfServiceResolverService);
+
   });
 
   it('should be created', () => {
+    subject = TestBed.inject(TermsOfServiceResolverService);
     expect(subject).toBeTruthy();
   });
 
-  it('should load terms', () => {
+  it('should load terms when featureTerms$ is true', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: 'sku' }));
+    spyOnProperty(termsOfServiceFacade, 'featureTerms$').and.returnValue(of(true));
+
     const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService').and.callFake(() => {});
 
     actions$ = hot('b', { b: loadTermsSuccess });
@@ -51,6 +57,8 @@ describe('Terms Of Service Resolver Service', () => {
 
     const expected$ = hot('--(e|)', { e: true });
 
+    subject = TestBed.inject(TermsOfServiceResolverService);
+
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
     expect(termsOfServiceFacadeSpy).toHaveBeenCalled();
   });
@@ -58,6 +66,7 @@ describe('Terms Of Service Resolver Service', () => {
   it('should emit an error if there is an error loading terms', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: 'sku' }));
+    spyOnProperty(termsOfServiceFacade, 'featureTerms$').and.returnValue(of(true));
 
     const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService').and.callFake(() => {});
 
@@ -66,7 +75,7 @@ describe('Terms Of Service Resolver Service', () => {
     spyOnProperty(termsOfServiceFacade, 'isTermsLoaded$').and.returnValue(hot('-cd', { c: false, d: true }));
 
     const expected$ = hot('#', null, termsError);
-
+    subject = TestBed.inject(TermsOfServiceResolverService);
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
     expect(termsOfServiceFacadeSpy).toHaveBeenCalled();
   });
