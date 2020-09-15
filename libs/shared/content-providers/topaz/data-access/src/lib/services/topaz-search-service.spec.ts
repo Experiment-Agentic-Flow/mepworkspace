@@ -267,7 +267,7 @@ describe('TopazSearchService', () => {
             ]);
 
             expect(testRequest.request.method).toEqual('GET');
-            expect(testRequest.request.method).toEqual('GET');
+            expect(testRequest2.request.method).toEqual('GET');
             expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=0&searchterms=search-term&backend=testDB');
             expect(testRequest2.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=100&searchterms=search-term&backend=testDB');
         });

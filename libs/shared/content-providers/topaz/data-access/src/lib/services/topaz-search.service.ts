@@ -12,6 +12,7 @@ import { TOPAZ_STRINGS } from '../config/topaz-strings';
 })
 export class TopazSearchService {
 
+  // force topaz to return the max results possible (128 per request) and use a realistic value in case topaz increases this limit
   RECORD_COUNT = 500;
 
   productLines$: Observable<any[]>;
