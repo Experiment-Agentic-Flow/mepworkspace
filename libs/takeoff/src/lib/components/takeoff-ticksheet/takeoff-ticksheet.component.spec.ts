@@ -1293,7 +1293,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spySelectPicklist).toHaveBeenCalled();
     });
 
-    it('startNewTakeoff should start a new run with options and set a new Guid to picklistId if isHideSystems is true', () => {
+    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is no activeAuditTrail and isHideSystems is true', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
       const stateServiceStub: StateService = TestBed.inject(StateService);
@@ -1306,11 +1306,36 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       const spyResetPicklist = spyOn(subject.picklistFacade, 'resetSelectedPicklist');
+      const addSystemSpy = spyOn(subject, 'addNewTakeoffSystemChanged');
 
       subject.ngOnInit();
       subject.startNewTakeoff();
       expect(spyStartRun).toHaveBeenCalled();
       expect(spyResetPicklist).toHaveBeenCalled();
+      expect(addSystemSpy).toHaveBeenCalledWith(null);
+    });
+
+    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is an empty activeAuditTrail and isHideSystems is true', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      subject.activeAuditTrail = [];
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isHideSystems$ = of(true);
+      subject.enableOST = true;
+      subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
+
+      const spyStartRun = spyOn(subject.takeoffFacade, 'startRun').and.callFake(function() {
+        expect(arguments[2]).not.toEqual(null);
+      });
+
+      const spyResetPicklist = spyOn(subject.picklistFacade, 'resetSelectedPicklist');
+      const addSystemSpy = spyOn(subject, 'addNewTakeoffSystemChanged');
+
+      subject.ngOnInit();
+      subject.startNewTakeoff();
+      expect(spyStartRun).toHaveBeenCalled();
+      expect(spyResetPicklist).toHaveBeenCalled();
+      expect(addSystemSpy).toHaveBeenCalledWith(null);
     });
 
     it('should update the newTakeoff object if the addNewTakeoffSystemChanged is changed to a valid value', () => {
@@ -1331,6 +1356,25 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       subject.addNewTakeoffSystemChanged('picklistId2|systemId2');
+      expect(spyUpdateRun).toHaveBeenCalled();
+    });
+
+    it('should set the picklist id and system id with Guids when isHideSystems is true', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isHideSystems$ = of(true);
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      subject.enableOST = true;
+      subject.activeAuditTrail = null;
+      subject.ngOnInit();
+
+      const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun').and.callFake(function() {
+        expect(arguments[0]).not.toEqual(null);
+        expect(arguments[0].systemId).not.toBe(null);
+        expect(arguments[0].picklistId).not.toBe(null);
+      });
+
+      subject.addNewTakeoffSystemChanged(null);
       expect(spyUpdateRun).toHaveBeenCalled();
     });
 
