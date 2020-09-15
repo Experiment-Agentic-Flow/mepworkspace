@@ -186,7 +186,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isCHLicense = false;
   private showNewContentSearchDialog = false;
   isContentSearchFeatureEnabled = false;
-  emptyID: string;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -1233,9 +1232,9 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     };
 
     if(this.isHideSystems) {
-      this.emptyID = Guid.create().toString();
-      options.systemId = this.emptyID;
-      options.picklistId = this.emptyID;
+      const id = Guid.create().toString();
+      options.systemId = id;
+      options.picklistId = id;
     } else {
       const material = this.getPicklistById(event);
 
