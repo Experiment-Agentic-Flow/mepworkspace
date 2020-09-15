@@ -1293,10 +1293,10 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spySelectPicklist).toHaveBeenCalled();
     });
 
-    it('startNewTakeoff should start a new run with options and set an EMPTY Guid to picklistId if isHideSystems is true', () => {
+    it('startNewTakeoff should start a new run with options and set a new Guid to picklistId if isHideSystems is true', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-      const stateServiceStub: StateService = TestBed.get(StateService);
+      const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isHideSystems$ = of(true);
       subject.enableOST = true;
       subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };

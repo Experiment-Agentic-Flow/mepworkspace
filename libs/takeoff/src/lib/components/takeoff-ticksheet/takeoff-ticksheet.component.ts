@@ -1214,7 +1214,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     options.drawingName = drawingInfo.name;
     this.takeoffFacade.startRun(drawingInfo.id, drawingInfo.estimateId, this.isHideSystems, options);
-    if (this.isHideSystems) {
+    // checked activeAuditTrail for existing picklist id
+    if (this.isHideSystems && (!this.activeAuditTrail || this.activeAuditTrail.length === 0)) {
       this.addNewTakeoffSystemChanged(null);
     }
   }
@@ -1232,7 +1233,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     };
 
     if(this.isHideSystems) {
-      this.emptyID = Guid.EMPTY;
+      this.emptyID = Guid.create().toString();
       options.systemId = this.emptyID;
       options.picklistId = this.emptyID;
     } else {
