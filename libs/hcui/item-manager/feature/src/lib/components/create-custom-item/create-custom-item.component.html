@@ -43,6 +43,8 @@
                     [editorOptions]="{ placeholder: t('pricePlaceholder') }"
                     [colSpan]="1"
             >
+              <dxi-validation-rule type="range" min="0.000" max="99999.00" message="{{ t('priceRangeErrorMessage') }}">
+              </dxi-validation-rule>
             </dxi-item>
             <dxi-item
                     dataField="pricePer"
@@ -130,24 +132,6 @@
 
         </dx-form>
         <div class="create-estimate-buttons-container">
-          <!--        <dx-button-->
-          <!--                id="btnCancelNewEstimate"-->
-          <!--                itemType="button"-->
-          <!--                text="{{ 'cancel' | transloco }}"-->
-          <!--                [useSubmitBehavior]="false"-->
-          <!--                class="btn btn-light &#45;&#45;small"-->
-          <!--        >-->
-          <!--        </dx-button>-->
-          <!--        <dx-button-->
-          <!--                id="btnCreateNewCustomItem"-->
-          <!--                itemType="button"-->
-          <!--                [(text)]="buttonText"-->
-          <!--                [useSubmitBehavior]="true"-->
-          <!--                class="btn btn-primary &#45;&#45;small"-->
-          <!--                (click)="onFormSubmit($event)"-->
-          <!--        >-->
-          <!--        </dx-button>-->
-
           <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
           <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ buttonText }}</button>
         </div>
@@ -155,14 +139,3 @@
     </div>
   </ng-template>
  </mep-ui-slider-panel>
-
-<mep-ui-slider-panel
-        [canTrapFocus]="true"
-        [isOpen]="canOpenModal"
-        (close)="this.closeNav()"
-        [headerTitle]="t('createNewItemPanelTitle')"
-        transLocoGroupKey="itemManager.createCustomItem"
-        direction="left"
-        *transloco="let t; read: 'itemManager.createCustomItem'"
->
-</mep-ui-slider-panel>
