@@ -8,6 +8,8 @@ import { SystemsHelper } from '../../../common/helpers/estimates/estimate-setup/
 import { EstimatesHelper } from '../../../common/helpers/estimates/estimates.helper';
 import { GraphicalTakeoffHelper } from '../../../common/helpers/estimates/takeoff/graphical-takeoff/graphical-takeoff.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
+import * as CoordinatesResources from '../../../common/resources/estimates/estimate-setup/drawings/coordinates.resources.json';
+import * as DrawingsResources from '../../../common/resources/estimates/estimate-setup/drawings/drawings.resources.json';
 import * as BranchWiringResources from '../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as PotableWaterColdResources from '../../../common/resources/estimates/estimate-setup/systems/potable-water-cold.resources.json';
 import * as SystemsResources from '../../../common/resources/estimates/estimate-setup/systems/systems.resources.json';
@@ -36,15 +38,13 @@ describe('Graphical Takeoff', () => {
   });
 
   describe('Mechanical Graphical Takeoff', () => {
-    it('should create length based graphical takeoff for 1/4 inch to 1 foot that has a length of 48.66', async () => {
+    it('should create length based graphical takeoff for 1/4 inch to 1 foot scale that has a length of 48.66', async () => {
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile(
-        'NYPL 2020-05-13_Addendum #1 Plumbing Drawings_476 5th Ave_SASB-3.pdf'
-      );
+      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.NYPL);
       await new SystemsHelper().AddAnySystem(SystemsResources.PotableWaterCold);
-      const xArray = [925, 925];
-      const yArray = [164, 570];
+      const xArray = [CoordinatesResources.XCoord925, CoordinatesResources.XCoord925];
+      const yArray = [CoordinatesResources.YCoord164, CoordinatesResources.YCoord570];
       await new GraphicalTakeoffHelper().AddAnyGraphicalTakeoff(
         PotableWaterColdResources.Scale,
         PotableWaterColdResources.CopperTypeL955Solder,
@@ -61,17 +61,28 @@ describe('Graphical Takeoff', () => {
   });
 
   describe('Electrical Graphical Takeoff', () => {
-    it('should create a count based electrical graphical takeoff for 1/8 inch to 1 foot that has a count of 4', async () => {
+    it('should create a count based electrical graphical takeoff for 1/8 inch to 1 foot scale that has a count of 4', async () => {
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
       await new EstimatesHelper().CreateFirstEstimate(_estimate);
-      await new DrawingsHelper().UploadAnyDrawingFile('WCO E1.1.pdf');
+      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
       await new SystemsHelper().AddAnySystem(SystemsResources.BranchWiring);
-      const xArray = [687, 687, 721, 721];
-      const yArray = [85, 139, 85, 139];
+      const xArray = [
+        CoordinatesResources.XCoord687,
+        CoordinatesResources.XCoord687,
+        CoordinatesResources.XCoord721,
+        CoordinatesResources.XCoord721
+      ];
+      const yArray = [
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord139,
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord139
+      ];
       await new GraphicalTakeoffHelper().AddAnyGraphicalTakeoffWithSearch(
         BranchWiringResources.OneEighthScale,
         BranchWiringResources.EmtConduitWSteelSetScrewFittings,
         BranchWiringResources.SteelSquareBox,
+        BranchWiringResources.PageTwo,
         BranchWiringResources.FourInchSquareBoxThreeFourthsKo,
         xArray,
         yArray
@@ -80,6 +91,42 @@ describe('Graphical Takeoff', () => {
         new ScreenshotHandler().writeScreenShot(png);
       });
       expect(await new GraphicalTakeoffPage().GetQuantityField()).toBe('4.00');
+    });
+
+    it('should create a length based electrical graphical takeoff for 1/8 inch to 1 foot scale that has a length of 57.53', async () => {
+      await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await new EstimatesHelper().CreateFirstEstimate(_estimate);
+      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
+      await new SystemsHelper().AddAnySystem(SystemsResources.BranchWiring);
+      const xArray = [
+        CoordinatesResources.XCoord687,
+        CoordinatesResources.XCoord687,
+        CoordinatesResources.XCoord721,
+        CoordinatesResources.XCoord721,
+        CoordinatesResources.XCoord721,
+        CoordinatesResources.XCoord739
+      ];
+      const yArray = [
+        CoordinatesResources.YCoord139,
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord139,
+        CoordinatesResources.YCoord171,
+        CoordinatesResources.YCoord171
+      ];
+      await new GraphicalTakeoffHelper().AddAnyGraphicalTakeoffWithSearch(
+        BranchWiringResources.OneEighthScale,
+        BranchWiringResources.EmtConduitWSteelSetScrewFittings,
+        BranchWiringResources.TrimbleGenericConduit,
+        BranchWiringResources.PageFourteen,
+        BranchWiringResources.ConduitRMCAluminum10FootLengths,
+        xArray,
+        yArray
+      );
+      await browser.takeScreenshot().then(png => {
+        new ScreenshotHandler().writeScreenShot(png);
+      });
+      expect(await new GraphicalTakeoffPage().GetQuantityField()).toBe('57.53');
     });
   });
 });
