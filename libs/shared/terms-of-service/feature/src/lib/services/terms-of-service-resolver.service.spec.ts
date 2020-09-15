@@ -63,25 +63,6 @@ describe('Terms Of Service Resolver Service', () => {
     expect(termsOfServiceFacadeSpy).toHaveBeenCalled();
   });
 
-  it('should not load terms when featureTerms$ is false', () => {
-    const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(of('sku'));
-    spyOnProperty(termsOfServiceFacade, 'featureTerms$').and.returnValue(hot('-a', { a: false }));
-
-    const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService').and.callFake(() => {});
-
-    actions$ = hot('b', { b: loadTermsSuccess });
-
-    spyOnProperty(termsOfServiceFacade, 'isTermsLoaded$').and.returnValue(hot('-cd', { c: false, d: false }));
-
-    const expected$ = hot('--(e|))', { e: false });
-
-    subject = TestBed.inject(TermsOfServiceResolverService);
-
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(termsOfServiceFacadeSpy).not.toHaveBeenCalled();
-  });
-
   it('should emit an error if there is an error loading terms', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: 'sku' }));
