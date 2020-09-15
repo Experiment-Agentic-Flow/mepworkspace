@@ -75,13 +75,16 @@ export class ItemManagerEffects {
 
   deleteFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.deleteFolder),
-    withLatestFrom(this.itemManagerFacade.selectedItemId$),
-    concatMap(([action, selectedId]) => {
+    withLatestFrom(this.itemManagerFacade.selectedItemId$, this.itemManagerFacade.isSelectedItemList$),
+    concatMap(([_, selectedId, isList]) => {
       return this.itemManagerService.deleteFolder(selectedId).pipe(
         map( _ => ItemManagerActions.deleteFolderSuccess(selectedId)),
         catchError(_ => {
-          this.toastService.error(this.translocoService.translate('itemManager.deleteFolderDialog.deleteFolderErrorMessage'));
-          return of(ItemManagerActions.deleteFolderError(this.translocoService.translateObject('itemManager.deleteFolderDialog.deleteFolderErrorMessage')));
+          const errMessageKey = isList
+              ? 'itemManager.deleteItemListDialog.deleteItemListErrorMessage'
+              : 'itemManager.deleteFolderDialog.deleteFolderErrorMessage';
+          this.toastService.error(this.translocoService.translate(errMessageKey));
+          return of(ItemManagerActions.deleteFolderError(this.translocoService.translateObject(errMessageKey)));
         }))
       }
     )
