@@ -68,6 +68,15 @@ describe('TermsOfServiceComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should navigate to /estimates on accept', () => {
+    component.termsOfServiceAccepted = null;
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+
+    component.accept();
+    expect(router.navigate).toHaveBeenCalledWith(["/estimates"]);
+  });
+
   it('should log out on decline', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     const spy = spyOn(termsOfServiceFacade, 'logout');
