@@ -2,7 +2,7 @@ import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, initFolderInfo } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -20,6 +20,7 @@ import { ItemManagerListComponent } from '../../components/item-list/item-list.c
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { NoItemsComponent } from '../../components/no-items/no-items.component';
 
 describe('ItemLibraryComponent', () => {
 
@@ -146,7 +147,8 @@ describe('ItemLibraryComponent', () => {
         MockComponent(ContentPaneComponent),
         ItemManagerListComponent,
         ItemManagerModalComponent,
-        UniqueItemNameStubDirective
+        UniqueItemNameStubDirective,
+        NoItemsComponent
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -183,6 +185,21 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('ngOnInit', () => {
+
+    it('should NOT subscribe if the incoming folder info is initial/empty', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.currentFolderInfo$ = of(<any>initFolderInfo);
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      const popSpy = spyOn(component, 'populateChildFolders');
+
+      fixture.detectChanges();
+  
+      expect(popSpy).not.toHaveBeenCalled();
+      expect(component.childFolders).toBeUndefined();
+      expect(component.currentFolderId).toBeUndefined();
+    });
+
     it('should set the current folder id to the value from the itemManagerFacade.currentFolderInfo$', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
       mockFolderInfo.id = "current folder test";
@@ -442,6 +459,35 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
+  describe('no-items component', () => {
+    it('should be visible if the incoming folder data has no child folders', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      mockFolderInfo.childFolders = [];
+      itemManagerFacadeStub.currentFolderInfo$ = of(<any>mockFolderInfo);
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.directive(NoItemsComponent))).toBeTruthy();
+    });
+
+    it('should NOT be visible if the incoming folder data has child folders', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.currentFolderInfo$ = of(<any>mockFolderInfo);
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      fixture.detectChanges();
+      
+      expect(fixture.debugElement.query(By.directive(NoItemsComponent))).toBeFalsy();
+    });
+  });
+
+  it('populateChildFolders should set isLoadingDone', () => {
+    const fixture = TestBed.createComponent(ItemLibraryComponent);
+    const component = fixture.componentInstance;
+    component.populateChildFolders(<any>mockFolderInfo.childFolders);
+
+    expect(component.isLoadingDone).toEqual(true);
+  });
+
   it('populateChildFolders should fill the folders and itemlists arrays', () => {
     const fixture = TestBed.createComponent(ItemLibraryComponent);
     const component = fixture.componentInstance;
@@ -502,21 +548,17 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('setHasNewElement', () => {
-    let fixture;
-    let component;
-    beforeEach(() => {
-      fixture = TestBed.createComponent(ItemLibraryComponent);
-      component = fixture.componentInstance;
-    });
-
     it('should set hasNewElement to false if parameter passed is false', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
       component.hasNewElement = true;
       component.setHasNewElement(false);
       expect(component.hasNewElement).toEqual(false);
     });
 
     it('should set hasNewElement to true if parameter passed is true', () => {
-      component.hasNewElement = false;
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
       component.setHasNewElement(true);
       expect(component.hasNewElement).toEqual(true);
     });

@@ -71,15 +71,16 @@
 
   & :hover {
     color: $col_red_dark !important;
+    padding: 6.5px 16px 6.5px 16px;
+    background-color: $col_gray_light;
   };
 
   & :active {
     outline-width: 1px;
     outline-style: solid;
     outline-color: $col_red_dim;
-    padding: 6.5px 16px 6.5px 16px;
     color: $col_red_dim !important;
-    background-color: $col_gray_light;
+    background-color: $col_gray_half;
   }
 }
 

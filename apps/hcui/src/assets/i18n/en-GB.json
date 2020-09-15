@@ -688,8 +688,9 @@
       "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from Item Manager, and any custom items will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
-      "deleteFolderErrorMessage": "Error with item list deletion"
-    }
+      "deleteItemListErrorMessage": "Error with item list deletion"
+    },
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
   "itemList": {
     "id": "ID",
@@ -770,7 +771,7 @@
     "firstName": "First Name",
     "lastName": "Last Name",
     "create": "Create",
-    "save":"Save",
+    "save": "Save",
     "cancel": "Cancel",
     "discard": "Discard",
     "discardChanges": "Discard Changes",
@@ -780,8 +781,11 @@
     "delete": "Delete",
     "deleteContact": "Delete Contact",
     "warningDelete": "Are you sure you want to delete this contact?",
-    "typeToFilter":"Type to filter",
-    "noContactsFound":"No contacts found"
+    "typeToFilter": "Type to filter",
+    "noContactsFound": "No contacts found",
+    "failedDeleteContact": "Failed to delete the contact",
+    "failedSaveContact": "Failed to save the contact",
+    "failedLoadContacts": "Failed to load contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",
@@ -801,7 +805,7 @@
   },
   "topazProvider": {
     "catalogueNumber": "Catalogue Number",
-    "description": "Description",
+    "description": "Item Description",
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
