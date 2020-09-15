@@ -5,76 +5,70 @@ import { login } from '../../authenticate/utils/login-helper.util';
 import { navigateToContactsPage } from '../../common/utils/navigation-helper.util';
 import { contactsData } from ' ../../../apps/hcui-e2e/test-data/contacts-data/contacts-data';
 
-describe('Verify create new contact and cancel creating contact', () => {
+describe('Create Contacts and Cancel Contacts Tests', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
   const contactsPage = new ContactsPage();
-  beforeAll(async done => {
+  const firstName = contactsData.addContactDetails.firstName;
+  const lastName = contactsData.addContactDetails.lastName;
+  const Email = contactsData.addContactDetails.Email;
+  const companyName = contactsData.addContactDetails.companyName;
+  const lastName1 = contactsData.addMandatoryFieldForContact.lastName;
+
+  beforeAll(async (done) => {
     await login();
     await navigateToContactsPage();
     done();
   });
 
-  it('Test01 ensure Alert is opened when Cancel adding contact', async () => {
-    const firstName = contactsData.addContactDetails.firstName;
-    const lastName = contactsData.addContactDetails.lastName;
-    const Email = contactsData.addContactDetails.Email;
-    const companyName = contactsData.addContactDetails.companyName;
+  it('Test01 verify Alert is opened clicking on cancel button', async () => {
     await cancelCreateNewContact(firstName, lastName, Email, companyName);
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getAlertText()).toEqual('Are you sure you want to discard the changes?');
   });
 
-  it('Test02 verify decline canceling the add contact action', async () => {
+  it('Test02 verify cancel button in discard changes confirmation popup', async () => {
     await contactsDetailsPage.cancelAlert();
     expect(await contactsDetailsPage.isCreateNewContactTitleDisplayed()).toBe(true);
   });
 
-  it('Test03 verify accept canceling the add contact action', async () => {
-    await contactsDetailsPage.clickCancelButton();
-    expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
+  it('Test03 verify discard button in discard changes confirmation popup', async () => {
+    await cancelCreateNewContact(firstName, lastName, Email, companyName);
     await contactsDetailsPage.acceptAlert();
     expect(await contactsPage.isButtonCreateNewDisplayed()).toBe(true);
   });
 
-  it('Test04 ensure Alert is opened when click "Back To Contacts" while adding contact', async () => {
-    const firstName = contactsData.addContactDetails.firstName;
-    await backToContactsWhileAddingContact(firstName);
+  it('Test04 verify Alert is opened when we click Back To Contacts link', async () => {
+    await backToContactsWhileAddingContact(lastName);
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getAlertText()).toEqual('Are you sure you want to discard the changes?');
   });
 
-  it('Test05 verify decline Back To Contacts action', async () => {
+  it('Test05 verify cancel button in discard changes confirmation popup clicking Back to Contacts', async () => {
     await contactsDetailsPage.cancelAlert();
     expect(await contactsDetailsPage.isCreateNewContactTitleDisplayed()).toBe(true);
   });
 
-  it('Test06 verify accept Back To Contacts action', async () => {
-    await contactsDetailsPage.clickBackToContactsButton();
-    expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
+  it('Test06 verify discard button in discard changes confirmation popup clicing Back to Contacts', async () => {
+    await backToContactsWhileAddingContact(lastName);
     await contactsDetailsPage.acceptAlert();
     expect(await contactsPage.isButtonCreateNewDisplayed()).toBe(true);
   });
 
   it('Test07 verify creating new contact only with mandatory field (Last Name)', async () => {
-    const lastName = contactsData.addMandatoryFieldForContact.lastName;
-    await createContactWithMandatoryField(lastName);
+    await createNewContact('', lastName1, '', '');
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('     01 LastName    ');
+    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('01 LastName');
   });
 
   it('Test08 verify creating new contact with all fields filled in', async () => {
-    const firstName = contactsData.addContactDetails.firstName;
-    const lastName = contactsData.addContactDetails.lastName;
-    const Email = contactsData.addContactDetails.Email;
-    const companyName = contactsData.addContactDetails.companyName;
     await createNewContact(firstName, lastName, Email, companyName);
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain(
-      '  01 FirstName LastName test@test.com Company'
+      '01 FirstName LastName test@test.com Company'
     );
   });
 
-  afterAll(async done => {
+  afterAll(async (done) => {
     await deleteContact();
     expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain(
       '  01 FirstName LastName test@test.com Company'

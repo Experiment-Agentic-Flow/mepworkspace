@@ -6,7 +6,6 @@ export async function createNewContact(firstName: string, lastName: string, Emai
     const contactsPage = new ContactsPage();
     const contactsDetailsPage = new ContactsDetailsPage();
     await contactsPage.clickCreateNewButton();
-	await contactsDetailsPage.isCreateButtonDisplayed();
 	await contactsDetailsPage.enterValueInFirstNameField(firstName);
     await contactsDetailsPage.enterValueInLastNameField(lastName);
     await contactsDetailsPage.enterValueInEmailField(Email);
@@ -18,7 +17,6 @@ export async function createContactWithMandatoryField(lastName: string) {
     const contactsPage = new ContactsPage();
     const contactsDetailsPage = new ContactsDetailsPage();
     await contactsPage.clickCreateNewButton();
-	await contactsDetailsPage.isCreateButtonDisplayed();	
     await contactsDetailsPage.enterValueInLastNameField(lastName);
     await contactsDetailsPage.clickSaveButton();     
 }
@@ -27,7 +25,6 @@ export async function cancelCreateNewContact(firstName: string, lastName: string
     const contactsPage = new ContactsPage();
     const contactsDetailsPage = new ContactsDetailsPage();
     await contactsPage.clickCreateNewButton();
-	await contactsDetailsPage.isCreateButtonDisplayed();
 	await contactsDetailsPage.enterValueInFirstNameField(firstName);
     await contactsDetailsPage.enterValueInLastNameField(lastName);
     await contactsDetailsPage.enterValueInEmailField(Email);
@@ -39,7 +36,6 @@ export async function backToContactsWhileAddingContact(lastName: string) {
     const contactsPage = new ContactsPage();
     const contactsDetailsPage = new ContactsDetailsPage();
     await contactsPage.clickCreateNewButton();
-	await contactsDetailsPage.isCreateButtonDisplayed();	
     await contactsDetailsPage.enterValueInLastNameField(lastName);
     await contactsDetailsPage.clickBackToContactsButton();     
 }
@@ -81,7 +77,7 @@ export async function deleteContact() {
     const contactsPage = new ContactsPage();
     const contactsDetailsPage = new ContactsDetailsPage();
     await contactsDetailsPage.clickFirstContact();
-    await contactsDetailsPage.clickDeleteButton()
+    await contactsDetailsPage.clickDeleteButton();
     await contactsDetailsPage.isAlertDialogDisplayed();
     await contactsDetailsPage.acceptAlert();     
 }
