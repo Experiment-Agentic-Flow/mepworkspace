@@ -33,7 +33,7 @@ export class SendQuoteComponent implements OnInit {
   totalFileSizeMB = 0;
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
-
+  selectedContacts:Contact[];
   contacts$:Observable<Contact[]> = this.stateService.contacts$;
 
   constructor(
@@ -73,6 +73,7 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
+    this.selectedContacts = [];
   }
 
   addVendor() {
