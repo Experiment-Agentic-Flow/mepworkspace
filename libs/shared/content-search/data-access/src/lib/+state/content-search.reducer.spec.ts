@@ -247,9 +247,7 @@ describe('Content Search Reducer', () => {
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.filterCategories).not.toBe(initialState.filterCategories);
-      expect(newState.filterCategories).toEqual(<any>[
-        { filterHeading: 'filter-heading', hasChildren: true }
-      ]);
+      expect(newState.filterCategories).toEqual(<any>[{ filterHeading: 'filter-heading', hasChildren: true }]);
     });
 
     it('should update the filter loading flag as not loading', () => {
@@ -296,18 +294,23 @@ describe('Content Search Reducer', () => {
         selectedFilterKeys: ['filter-b', 'sub-category-filter-1']
       };
       const action = ContentSearchActions.loadFilterSubCategoriesSuccess(<any>{
-        filters: [{ filerHeading: 'sub-category-filter-heading' }]
+        filters: [{ filerHeading: 'sub-category-filter-heading' }],
+        parentFilterId: 'sub-category-filter-1'
       });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
-      
+
       expect(newState.filterCategories[1].children[0].children).toEqual(<any>[
         { filerHeading: 'sub-category-filter-heading' }
       ]);
     });
 
     it('should update the filter loading flag as not loading', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: [{ id: 'filter-a' }], selectedFilterKeys: ['filter-a'], isLoadingFilters: true };
-      const action = ContentSearchActions.loadFilterSubCategoriesSuccess({ filters: [] });
+      const initialState: ContentSearchState = <any>{
+        filterCategories: [{ id: 'filter-a' }],
+        selectedFilterKeys: ['filter-a'],
+        isLoadingFilters: true
+      };
+      const action = ContentSearchActions.loadFilterSubCategoriesSuccess({ filters: [], parentFilterId: 'filter-a' });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isLoadingFilters).toEqual(false);
