@@ -31,7 +31,7 @@ describe('ContactsFacade', () => {
         })
       ]
     });
-    store = TestBed.get(Store);
+    store = TestBed.inject(Store) as MockStore<ContactsPartialState>;
   });
 
   it('contacts$ should return the contacts loaded', () => {

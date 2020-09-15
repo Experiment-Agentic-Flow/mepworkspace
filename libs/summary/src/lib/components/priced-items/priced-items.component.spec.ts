@@ -19,7 +19,6 @@ import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { SendQuoteComponent } from "../send-quote/send-quote.component";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { ContactSelectComponent } from "libs/contacts/ui/src/lib/shared/contact-select/contact-select.component";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -74,11 +73,6 @@ class PriceUpdateTestDoubleComponent {
 @Directive({ selector: '[featureToggle]' })
 class FeatureToggleStubDirective{
   @Input() featureToggle;
-}
-
-@Directive({ selector: '[featureToggleWhenDisabled]' })
-class FeatureToggleWhenDisabledStubDirective{
-  @Input() featureToggleWhenDisabled;
 }
 
 describe('Priced items component', () => {
@@ -140,10 +134,8 @@ describe('Priced items component', () => {
         PriceUpdateTestDoubleComponent,
         BusyStubDirective,
         SendQuoteComponent,
-        ContactSelectComponent,
         UniqueQuoteNameValidatorStubDirective,
-        FeatureToggleStubDirective,
-        FeatureToggleWhenDisabledStubDirective
+        FeatureToggleStubDirective
       ],
       imports: [
         DevextremeTestDoublesModule,
