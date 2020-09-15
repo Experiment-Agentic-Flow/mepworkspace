@@ -805,7 +805,7 @@
   },
   "topazProvider": {
     "catalogueNumber": "Catalog Number",
-    "description": "Description",
+    "description": "Item Description",
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
