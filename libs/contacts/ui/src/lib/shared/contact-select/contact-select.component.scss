@@ -91,3 +91,28 @@
 .contact-tag-wrapper {
   padding-top: 2px;
 }
+
+.contact-tooltip  {
+  position: relative;
+  display: inline-block;
+}
+
+.contact-tooltip .tooltip-content {
+  visibility: hidden;
+  background-color: $col_white;
+  color: $col_black;
+  font-size: 12px;
+  box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
+  padding:8px;
+  text-align: left;
+
+  /* Position the tooltip */
+  position: fixed;
+  z-index: 1;
+
+}
+
+.contact-tooltip:hover .tooltip-content {
+  visibility: visible;
+}
+

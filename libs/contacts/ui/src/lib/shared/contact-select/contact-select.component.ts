@@ -70,4 +70,15 @@ export class ContactSelectComponent implements OnInit {
   onSelectionChanged(event) {
     this.contactsChanged.emit(event);
   }
+
+  getContactTooltipValue(contact: Contact) {
+    const fullName = [contact.firstName, contact.lastName].join(' ');
+    if(fullName.length !== 0) {
+        const tooltipValue = contact.company ? `${fullName} (${contact.company})` : fullName;
+        return tooltipValue;
+    }
+    else {
+      return contact.company;
+    }
+  }
 }
