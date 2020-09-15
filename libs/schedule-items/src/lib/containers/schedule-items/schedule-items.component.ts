@@ -17,6 +17,8 @@ export class ScheduleItemsComponent {
   showExportOption$: Observable<boolean>;
   nextLocation$: Observable<string[]>;
   disableNextBtn$: Observable<boolean>;
+  hideSystems$: Observable<boolean>;
+  takeoffLink$: Observable<string[]>;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, navService: ScheduleItemsNavigationService, public router: Router) {
     this.nextLocation$ = navService.menuEstimateSetupItems$.pipe(
@@ -28,6 +30,11 @@ export class ScheduleItemsComponent {
     );
 
     this.disableNextBtn$ = this.scheduleItemsFacade.anyPendingOptimisticEdits$;
+
+    this.takeoffLink$ = navService.menuItems$.pipe(
+      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
+    );
+    this.hideSystems$ = navService.hideSystems$;
   }
 
   exportToExcel() {

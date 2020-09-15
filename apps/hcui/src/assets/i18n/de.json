@@ -308,7 +308,8 @@
     "exportScheduleItems": "Zeitplanelemente exportieren",
     "enterOrTabToCreate": "Zum Erstellen Eingabe- oder Tabulatortaste drücken",
     "nextSystems": "Weiter: Systeme",
-    "scheduleItems": "Zeitplanelemente"
+    "scheduleItems": "Zeitplanelemente",
+    "nextTakeOff": "Weiter: Stückliste erstellen"
   },
   "closeout": {
     "totalHours": "Gesamtstunden",

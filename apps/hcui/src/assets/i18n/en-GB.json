@@ -308,7 +308,8 @@
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
     "nextSystems": "Next: Systems",
-    "scheduleItems": "Schedule Items"
+    "scheduleItems": "Schedule Items",
+    "nextTakeOff": "Next: Begin Takeoff"
   },
   "closeout": {
     "totalHours": "Total Hours",
