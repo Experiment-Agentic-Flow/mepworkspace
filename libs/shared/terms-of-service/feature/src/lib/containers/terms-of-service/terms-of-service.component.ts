@@ -34,7 +34,7 @@ export class TermsOfServiceComponent implements OnInit {
     this.cookieService.set('MEPEula', 'yes', 1000);
     this.termsOfServiceAccepted = 'yes';
     this.displayTermsOfService = false;
-    this.router.navigate(['']);
+    this.router.navigate(['/estimates']);
   }
 
   decline() {
