@@ -32,11 +32,6 @@ class UniqueQuoteNameValidatorStubDirective {
     @Input() featureToggle;
   }
 
-  @Directive({ selector: '[featureToggleWhenDisabled]' })
-  class featureToggleWhenDisabledStubDirective{
-    @Input() featureToggleWhenDisabled;
-  }
-
 describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
@@ -73,8 +68,7 @@ describe('SendQuoteComponent', () => {
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
         ContactSelectStubComponent,
-        FeatureToggleStubDirective,
-        featureToggleWhenDisabledStubDirective
+        FeatureToggleStubDirective
       ],
       imports: [ 
         FormsModule,

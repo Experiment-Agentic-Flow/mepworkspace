@@ -26,7 +26,7 @@ import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-import { loadContacts } from '@hcworkspace/contacts/data-access';
+import * as fromContactsDataAccess from '@hcworkspace/contacts/data-access';
 import {
   AppSettingsActionTypes,
   LoadCompanySettings,
@@ -208,7 +208,7 @@ export class OrchestrationEffects {
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SummaryActionTypes.LoadContacts),
-      map(() => loadContacts())
+      map(() => fromContactsDataAccess.loadContacts())
   ));
 
   navigateApiError(errorString: any) {

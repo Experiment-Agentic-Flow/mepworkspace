@@ -51,7 +51,7 @@ import {
   ApplicationSettingsError
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-import { loadContacts } from '@hcworkspace/contacts/data-access';
+import * as fromContactsDataAccess from '@hcworkspace/contacts/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -520,6 +520,6 @@ describe('Orchestration effects', () => {
     
     actions$ = hot('a', { a: new LoadContacts() });
 
-    expect(subject.loadContacts$).toBeObservable(hot('a', { a: loadContacts()  }));
+    expect(subject.loadContacts$).toBeObservable(hot('a', { a: fromContactsDataAccess.loadContacts()  }));
   });
 });

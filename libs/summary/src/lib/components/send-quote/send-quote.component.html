@@ -44,7 +44,7 @@ subject, enforcing unuiqueness w/directive-->
       </div>
     </div>
 
-    <div *featureToggleWhenDisabled="'TruEst_Contacts'" class="vendor-info">
+    <div *featureToggle="!'TruEst_Contacts'" class="vendor-info">
       <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index; trackBy:indexTracker" class="single-vendor">
         <div class="single-vendor-fields">
           <div class="field-label">{{t('vendor')}} {{i + 1}} {{t('company')}}</div>
