@@ -1,9 +1,8 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DxPopupComponent } from 'devextreme-angular';
-import { Observable } from 'rxjs';
+import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Component({
   selector: 'mep-terms-of-service',
@@ -13,19 +12,17 @@ import { Observable } from 'rxjs';
 export class TermsOfServiceComponent implements OnInit {
   termsOfServiceAccepted = 'no';
   displayTermsOfService = false;
-  pdfUrl =
-    'https://do-ro-us1.dev.dataocean.trimblecloud.com/e/b9c61642-c5b0-4058-a8bc-eb25e1872f35.1?response-content-disposition=attachment%3B+filename%3D%22your_filename1.pdf%22%3B+filename%2A%3Dutf-8%27%27your_filename1.pdf&response-content-type=application%2Fpdf';
-  showTermsView$: Observable<boolean>;
+  pdfUrl$ = this.termsFacade.termsDownloadUrl$;
+  showTermsView$ = this.termsFacade.featureTerms$;
+  isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
 
   @ViewChild(DxPopupComponent) popup: DxPopupComponent;
 
   constructor(
     private cookieService: CookieService,
-    private authFacade: AuthFacade,
     private router: Router,
-    private licenseFacade: LicenseFacade) {
-      this.showTermsView$ = this.licenseFacade.featureTerms$;
-  }
+    private termsFacade: TermsOfServiceFacade
+  ) {}
 
   ngOnInit() {
     this.displayTermsOfService = false;
@@ -37,10 +34,10 @@ export class TermsOfServiceComponent implements OnInit {
     this.cookieService.set('MEPEula', 'yes', 1000);
     this.termsOfServiceAccepted = 'yes';
     this.displayTermsOfService = false;
-    this.router.navigate(['']);
+    this.router.navigate(['/estimates']);
   }
 
   decline() {
-    this.authFacade.logout();
+    this.termsFacade.logout();
   }
 }

@@ -26,7 +26,7 @@ export class DataManagerService {
   public getData(): Array<ListProperty> {
     try {
       const dataString = JSON.stringify(List);
-      this.systemProperties = JSON.parse(dataString);
+      this.systemProperties = JSON.parse(dataString).default;
       this.mapData();
       return [...this.disciplineList];
     } catch (ex) {
