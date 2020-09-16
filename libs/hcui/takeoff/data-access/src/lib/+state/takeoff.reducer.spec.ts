@@ -478,6 +478,22 @@ describe('Takeoff Reducer', () => {
       expect(newResult.customSize).toBeNull();
       expect(newResult.newRun.secondaryPayload.sizeId).toBe(size);
     });
+
+
+    it('should update newRun secondaryPayload type when a draw type  is selected', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const newRunStartedAction = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, newRunStartedAction);
+
+      const options: AuditTrailRecord = {
+        type: 'count'
+      };
+
+      const updateAction = new NewRunUpdated(options, null, false);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+      expect(newResult.newRun.secondaryPayload.type).toBe(options.type);
+    });
+
   });
 
   describe('unknown action', () => {
