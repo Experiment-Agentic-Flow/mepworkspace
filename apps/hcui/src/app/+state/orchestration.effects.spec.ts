@@ -38,7 +38,7 @@ import {
   EstimateDuplicated
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApplyPricingUpdateSuccess, LoadContacts } from '@hcworkspace/summary';
+import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/summary';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
@@ -51,7 +51,7 @@ import {
   ApplicationSettingsError
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-import * as fromContactsDataAccess from '@hcworkspace/contacts/data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -518,8 +518,8 @@ describe('Orchestration effects', () => {
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action',() =>{
     const subject: OrchestrationEffects = TestBed.get(OrchestrationEffects);
     
-    actions$ = hot('a', { a: new LoadContacts() });
+    actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
-    expect(subject.loadContacts$).toBeObservable(hot('a', { a: fromContactsDataAccess.loadContacts()  }));
+    expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction()  }));
   });
 });
