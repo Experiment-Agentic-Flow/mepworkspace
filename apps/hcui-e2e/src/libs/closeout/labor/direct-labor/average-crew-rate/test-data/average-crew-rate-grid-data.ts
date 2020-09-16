@@ -26,7 +26,7 @@ export const averageCrewRateData = {
         Fringe: '11.00', 
     },
     "UKData1": {
-        Cost: '10',
+        Cost: '10.00',
     },
     "UKData2": {
         Cost: '5',

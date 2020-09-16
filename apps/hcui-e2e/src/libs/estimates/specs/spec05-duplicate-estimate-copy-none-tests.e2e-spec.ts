@@ -35,7 +35,7 @@ import { commonTakeoffTestData } from "../../../../test-data/luckins-item-data/c
 import { DeselectOptions } from '../pages/duplicate-estimate-pop-up.page';
 import { CloseoutFinalPricingPage } from "../../closeout/final-pricing/pages/final-pricing.page";
 
-describe('Spec09 - Duplicate Estimate Copy None  - region ' + browser.params.login.region, () => {
+describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('EstimateToDuplicate');
     const duplicateEstimateName = generateUniqueName('DuplicatedEstimate');
 
@@ -124,7 +124,7 @@ describe('Spec09 - Duplicate Estimate Copy None  - region ' + browser.params.log
                 await ticksheetPage.clickTakeoffListSelectCell();
                 expect(await ticksheetPage.isTakeoffListItemDisplayed(commonTakeoffTestData.searchData.picklistitem)).toBe(false);
                 await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
-            break;
+                break;
             case 'US':
                 await navigateToSystemsPage();
                 expect(await systemsPage.isNoSystemTextDisplayed()).toBe(true);
@@ -133,36 +133,29 @@ describe('Spec09 - Duplicate Estimate Copy None  - region ' + browser.params.log
                 await ticksheetPage.clickTakeoffListSelectCell();
                 expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBe(false);
                 await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
-            break;
+                break;
         }
     })
-
-
-    //await navigateToCloseoutPage();
-    //await closeoutLaborPage.startOrReviewDirectLabor();
-    //expect(await closeoutDirectLaborPage.getAvgCrewRateCostColumnTextboxesvalue()).toEqual('0.00');
 
     it('Test03 ensure that Closeout - Direct Labor is not copied when an estimate is duplicated', async () => {
         await navigateToCloseoutPage();
         await closeoutLaborPage.startOrReviewDirectLabor();
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual(['Foreman', '0', '0']);
-
-                await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
                 expect(await closeoutDirectLaborAverageCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual(['0.00']);
+
+                await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
+                expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual(['Foreman', '0', '0.00']);
 
                 expect(await closeoutDirectLaborPage.getTotalLaborHours()).toEqual('0.000');
                 expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '0.00');
                 break;
             case 'US':
-                expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual([calculatedCrewRateData.USData11.Description, calculatedCrewRateData.USData11.Quantity,
-                calculatedCrewRateData.USData11.Cost, calculatedCrewRateData.USData11.Burden, calculatedCrewRateData.USData11.Fringe, calculatedCrewRateData.USData11.Total]);
+                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual(['0.00','0.000%','0.00',browser.params.login.currency + '0.00']);
 
-                await closeoutDirectLaborPage.selectTable(RateTables.AverageCrewRateTable);
-                expect(await closeoutDirectLaborAverageCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual([averageCrewRateData.USData11.Cost, averageCrewRateData.USData11.Burden + "%",
-                averageCrewRateData.USData11.Fringe, browser.params.login.currency + averageCrewRateData.USData11.Total]);
-                
+                await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
+                expect(await closeoutDirectLaborCalculatedCrewRatePage.grid.getAllCellValuesForRow(1)).toEqual(['Foreman', '0', '0.00', '0.000', '0.00', '0.00']);
+
                 expect(await closeoutDirectLaborPage.getTotalLaborHours()).toEqual('0.000');
                 expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '0.00');
                 break;
@@ -198,7 +191,7 @@ describe('Spec09 - Duplicate Estimate Copy None  - region ' + browser.params.log
         switch (browser.params.login.region) {
             case 'UK':
                 await closeoutPage.clickRentalEquipmentTab();
-                
+
                 expect(await closeoutRentalEquipmentPage.grid.getAllCellValuesForRow(1)).toEqual([rentalEquipmentData.UKData1.Description, rentalEquipmentData.UKData1.Quantity,
                 rentalEquipmentData.UKData1.Duration, rentalEquipmentData.UKData1.RateType, rentalEquipmentData.UKData1.Rate, rentalEquipmentData.UKData1.SubTotal,
                 rentalEquipmentData.UKData1.Markup, rentalEquipmentData.UKData1.Total]);
@@ -248,17 +241,11 @@ describe('Spec09 - Duplicate Estimate Copy None  - region ' + browser.params.log
             case 'UK':
                 await closeoutPage.clickSubContractorsTab();
 
-                expect(await closeoutSubContractorPage.getGroupSubTotal(1)).toContain(browser.params.login.currency + '0.00');
-                expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '0.00');
-
                 expect(await closeoutIndirectLaborPage.getTotalLaborHours()).toEqual('0.000');
                 expect(await closeoutIndirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '0.00');
                 break;
             case 'US':
                 await closeoutPage.clickSubContractorsTab();
-
-                expect(await closeoutSubContractorPage.getGroupSubTotal(1)).toContain(browser.params.login.currency + '0.00');
-                expect(await closeoutSubContractorPage.getGroupTotalCost(1)).toContain(browser.params.login.currency + '0.00');
 
                 expect(await closeoutSubContractorPage.getTotalLaborHours()).toEqual('0.000');
                 expect(await closeoutSubContractorPage.getProjectTotal()).toEqual(browser.params.login.currency + '0.00');
