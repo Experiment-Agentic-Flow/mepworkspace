@@ -1,11 +1,13 @@
 import { DrawingsFacade } from './drawings.facade';
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
-import { of, empty, EMPTY } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { StateService } from '../application-services/state.service';
 import { Scale } from '../models/scale-model';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { TestBed } from '@angular/core/testing';
 
 
 
@@ -19,6 +21,78 @@ describe('DrawingsFacade', () => {
       dispatch(action: any) { }
     }
 
+    const stateStub : StateService = <any>{
+      selectedEstimateId$: EMPTY,
+      hideSystems$: EMPTY
+    }
+
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: StateService, useFactory: () => stateStub
+        }
+      ]
+    })
+      .compileComponents();
+
+  });
+
+  describe('takeoffLink$', () => {
+    it('should provide /ticksheet link when there are no digital drawings.', () => {
+      const drawingsStateService = TestBed.inject(StateService);
+      drawingsStateService.selectedEstimateId$ = of('');
+      drawingsStateService.hideSystems$ = of(true);
+
+      const estimate : Estimate = <any>{
+        physicalDrawings : [{id: 'id', name: 'name', code: 'code'}]
+      }
+
+      drawingsStateService.selectedEstimate$ = of(estimate);
+
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        if (selector === drawingsQuery.getAllDrawings) {
+          return of([])
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new DrawingsFacade( storeStub, drawingsStateService );
+      
+      const emissions = [];
+      subject.takeoffLink$.subscribe(v => emissions.push(v));
+           
+      const result  = emissions[0];
+      expect(result).toEqual('/ticksheet');
+    });
+
+    it('should provide /takeoff link when there are digital drawings.', () => {
+      const drawingsStateService = TestBed.inject(StateService);
+      drawingsStateService.selectedEstimateId$ = of('estimate-id-1');
+      drawingsStateService.hideSystems$ = of(true);
+
+      const estimate : Estimate = <any>{
+        physicalDrawings : []
+      }
+
+      drawingsStateService.selectedEstimate$ = of(estimate);
+
+      spyOn(storeStub, 'select').and.callFake((selector) => {
+        if (selector === drawingsQuery.getAllDrawings) {
+          return of([{ estimateId: 'estimate-id-1' , isDigitalDrawing: true }])
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new DrawingsFacade( storeStub, drawingsStateService );
+      
+      const emissions = [];
+      subject.takeoffLink$.subscribe(v => emissions.push(v));
+           
+      const result  = emissions[0];
+      expect(result).toEqual('/takeoff');
+    });
   });
 
   describe('loaded$', () => {
