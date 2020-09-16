@@ -46,6 +46,7 @@ export const environment = {
     contractManagementAppURI: "https://dev.mep-jasper.com",
     contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
     itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
+    termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
 
     //local
     //closeoutURI: "http://localhost:49792/closeouts",
@@ -68,6 +69,7 @@ export const environment = {
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
     //itemManagerURI: "http://localhost:5025/inventories/folder",
     //pricingUpdateURI: "http://localhost:49769/priceupdates",
+    // termsURI: "http://localhost:50010/termsofservices",
 
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },

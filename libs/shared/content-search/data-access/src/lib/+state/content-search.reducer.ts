@@ -1,6 +1,5 @@
 import * as ContentSearchActions from './content-search.actions';
 import { SearchFilterCategory } from '../models/search-filter-category';
-import { Guid } from 'guid-typescript';
 import { ContentProvider } from '../models/content-provider';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
@@ -161,7 +160,7 @@ export function contentSearchReducer(
         ...state,
         isLoadingFilters: false
       };
-      updateFilterWithsubcategories(state.filterCategories, action.payload.filters, state.selectedFilterKeys);
+      updateFilterWithsubcategories(state.filterCategories, action.payload.filters, action.payload.parentFilterId);
       break;
     }
     case ContentSearchActions.loadFilterSubCategoriesFailed.type: {
@@ -200,16 +199,20 @@ export function contentSearchReducer(
 function updateFilterWithsubcategories(
   allFilters: SearchFilterCategory[],
   children: SearchFilterCategory[],
-  selectedFilterKeys: string[]
+  parentFilterId: string
 ) {
-  let categoryFilters = [...allFilters];
+  const categoryFilters = [...allFilters];
+  const parentFilterIndex = categoryFilters.findIndex(filter => filter.id === parentFilterId);
 
-  for (let i = 0; i < selectedFilterKeys.length - 1; i++) {
-    categoryFilters = [...categoryFilters.find(filter => filter.id === selectedFilterKeys[i]).children];
+  if (parentFilterIndex > -1) {
+    categoryFilters[parentFilterIndex].children = children;
+  } else {
+    const childFilters = [];
+    categoryFilters.forEach(filter => {
+      if (!!filter.children) {
+        childFilters.push(...filter.children);
+      }
+    });
+    updateFilterWithsubcategories(childFilters, children, parentFilterId);
   }
-
-  const currentFilterIndex = categoryFilters.findIndex(
-    filter => filter.id === selectedFilterKeys[selectedFilterKeys.length - 1]
-  );
-  categoryFilters[currentFilterIndex].children = [...children.map(filter => ({ ...filter }))];
 }

@@ -1,11 +1,18 @@
-import { Action } from '@ngrx/store';
+import { createAction, union } from '@ngrx/store';
+import { Terms } from '../models/terms.model';
 
-export enum TermsOfServiceActionTypes {
-  LoadTermsOfService = '[TermsOfService] Load TermsOfService'
-}
+export const termsError = createAction('[TermsOfService] Terms Error', (payload: { message: string; error: any }) => ({
+  payload
+}));
 
-export class LoadTermsOfService implements Action {
-  readonly type = TermsOfServiceActionTypes.LoadTermsOfService;
-}
+export const getTermsOfServiceUrl = createAction('[TermsOfService] Get Terms Url', (sku: string) => ({ sku }));
 
-export type TermsOfServiceActions = LoadTermsOfService;
+export const loadTermsSuccess = createAction('[TermsOfService] Load Terms Success', (payload: Terms) => ({ payload }));
+
+const termsActions = union({
+  getTermsOfServiceUrl,
+  loadTermsSuccess,
+  termsError
+});
+
+export type TermsActionsUnion = typeof termsActions;
