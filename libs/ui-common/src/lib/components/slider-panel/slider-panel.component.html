@@ -1,12 +1,18 @@
 <div [class]="slideDirectionClassCss" [class.open]="isOpen"
      mepFocusTrap [canActivate]="isOpen && canTrapFocus">
   <div class="header">
-    <h1 class="title"> {{ headerTitle }}</h1>
+    <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div>
       <button id="closePanel" class="btn close-icon-holder" (click)="closePanel()">
         <i class="ticons ticons-content_close"></i>
       </button>
     </div>
   </div>
-  <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
+  <div class="panel-content">
+    <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
+  </div>
+
+  <div class="panel-footer">
+    <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
+  </div>
 </div>

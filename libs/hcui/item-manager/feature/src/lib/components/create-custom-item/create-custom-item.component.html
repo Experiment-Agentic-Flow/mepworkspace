@@ -1,12 +1,13 @@
 <mep-ui-slider-panel
-        [canTrapFocus]="true"
-        [isOpen]="canOpenModal"
-        (close)="this.closeNav()"
-        [headerTitle]="t('createNewItemPanelTitle')"
-        transLocoGroupKey="itemManager.createCustomItem"
-        direction="right"
-        *transloco="let t; read: 'itemManager.createCustomItem'"
+  *transloco="let t; read: 'itemManager.createCustomItem'"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="canOpenModal"
+  (close)="this.closePanel()"
 >
+  <ng-template #headerTitleTemplate>
+    <h1 class="title"> {{ t('createNewItemPanelTitle') }}</h1>
+  </ng-template>
   <ng-template #panelContent>
     <div id="create-item-form" >
       <form>
@@ -22,18 +23,20 @@
         >
           <!--Item Description-->
           <dxi-item
-                  dataField="description"
-                  cssClass="form-row noPadding"
-                  [label]="{ text: t('itemDescription') }"
-                  [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') }"
-                  id="txtItemDescription"
-                  #itemDescriptionTextBox
+              dataField="description"
+              cssClass="form-row noPadding"
+              [label]="{ text: t('itemDescription') }"
+              [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') , showClearButton: true, title: this.createCustomItemViewModel.description } "
+              id="txtItemDescription"
+              #itemDescriptionTextBox
+
           >
             <dxi-validation-rule type="required" message="{{ t('itemNameRequired') }}">
             </dxi-validation-rule>
             <dxi-validation-rule type="stringLength" message="{{ t('itemNameLength') }}" max="100">
             </dxi-validation-rule>
           </dxi-item>
+
           <!--Pricing And Labor-->
           <dxi-item itemType="group" caption="Pricing And Labor" [colCount]="3">
             <dxi-item
@@ -65,6 +68,7 @@
             </dxi-item>
 
           </dxi-item>
+
           <!--Details-->
           <dxi-item itemType="group" caption="Details" [colCount]="3">
             <dxi-item
@@ -131,11 +135,53 @@
           </dxi-item>
 
         </dx-form>
-        <div class="create-estimate-buttons-container">
+        <ng-template #panelFooter>
           <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
           <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ buttonText }}</button>
-        </div>
+        </ng-template>
       </form>
     </div>
   </ng-template>
  </mep-ui-slider-panel>
+
+
+<!--<mep-ui-slider-panel-->
+<!--  [canTrapFocus]="true"-->
+<!--  [isOpen]="canOpenModal"-->
+<!--  (close)="this.closePanel()"-->
+<!--  direction="left"-->
+<!--&gt;-->
+<!--  <ng-template #headerTitleTemplate>-->
+<!--    <h1 class="title"> Fix Conversion Service so it will work in Production</h1>-->
+<!--  </ng-template>-->
+<!--  <ng-template #panelContent>-->
+<!--    <p class="p-4">-->
+<!--      William Thomas has done some work on the branch feature/HON-5425.-->
+<!--      This branch need need some code review and testing.-->
+
+<!--      Also a number of unit tests are currently disabled, if possible these should also be fixed.-->
+<!--      It can then follow the normal Sprint processes.-->
+
+<!--      I would like this work is done and deployed out of band with the normal deployment cadence.-->
+<!--      Work and test in dev as normal, then deploy to stage and test.-->
+<!--      The if service is working in Stage. Promote to Production. (make devops aware so we can roll back if needed)-->
+<!--      -&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;-->
+<!--      We have been unable to deploy Conversion to Production for a while now.-->
+<!--      Both Dev and Staging deployments are working.-->
+
+<!--      The problem appears to be a mix of inconsistencies in the dev, stage and prod configuration and in the conversion / converstion.worker code base importing said configuration.-->
+
+<!--      Brief History:-->
+<!--      There was work done in the past to for conversion to use, blob storage and Azure Service Bus.-->
+<!--      The decision was then made not to use either technology, but to stay with S3 and RabbitMQ.-->
+<!--      The code for blob storage and Azure Service Bus was commented out and left in the files.-->
+
+<!--      Current State and work to be done:-->
+<!--      Code:-->
+<!--      Currently the Conversion Service and Conversion.worker has a mix of un-referenced classes and commented out code relating to Service Bus and BlobStorage. All of this needs to be fully removed.-->
+
+<!--      Config:-->
+<!--      Configs across Dev, stage and prod are littered with old unused keys and values relating to Service bus and blob storage. These need to be removed across 3 configurations.-->
+<!--    </p>-->
+<!--  </ng-template>-->
+<!--</mep-ui-slider-panel>-->
