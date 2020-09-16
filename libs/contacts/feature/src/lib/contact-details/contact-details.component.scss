@@ -58,20 +58,13 @@
 }
 
 #contactFormTextDanger {
-  padding: 6.5px 16px 6.5px 16px;
+  margin-left: 1px;
   font-size: $font-size-regular;
   font-weight: $font-weight-semi-bold;
-  margin-left: 1px;
   cursor: pointer;
   color: $col_red;
-  & :active {
-    outline-width: 0px;
-  }
-}
+  position: relative;
 
-.flex-even-spacing {
-  display: flex;
-  justify-content: space-between;
   & :hover {
     color: $col_red_dark !important;
     background-color: $col_gray_light;
@@ -84,3 +77,16 @@
     background-color: $col_gray_half;
   }
 }
+
+#contactFormTextDanger a {
+  position: absolute;
+  padding: 6.5px 16px 6.5px 16px;
+}
+
+.flex-even-spacing {
+  display: flex;
+  justify-content: space-between;
+
+}
+
+
