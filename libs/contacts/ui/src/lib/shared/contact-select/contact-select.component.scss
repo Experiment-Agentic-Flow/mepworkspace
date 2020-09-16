@@ -7,6 +7,7 @@
     margin-top: 4px;
     border-radius: 0px;
     box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+    z-index: 500;
 
     & .ng-dropdown-footer {
       border: 0px;
@@ -108,8 +109,7 @@
 
   /* Position the tooltip */
   position: fixed;
-  z-index: 1;
-
+  z-index: 500;
 }
 
 .contact-tooltip:hover .tooltip-content {
