@@ -7,6 +7,14 @@ export const averageCrewRateData = {
         TotalAfterBurden: '5.75',   // = (cost*burden)/100 + cost
         Total: '15.75',
     },
+    "USData11": {
+        Cost: '0.00',
+        Burden: '0.000',
+        Fringe: '0.00',
+        TotalAfterCost: '0.00',  // = cost
+        TotalAfterBurden: '0.00',   // = (cost*burden)/100 + cost
+        Total: '0.00',
+    },
     "USData2": {
         Cost: '6',
         Burden: '7',
@@ -18,7 +26,7 @@ export const averageCrewRateData = {
         Fringe: '11.00', 
     },
     "UKData1": {
-        Cost: '10',
+        Cost: '10.00',
     },
     "UKData2": {
         Cost: '5',

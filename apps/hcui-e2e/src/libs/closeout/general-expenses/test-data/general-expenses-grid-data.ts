@@ -2,7 +2,7 @@ export const generalExpensesData = {
         "USData1": {
             Description: 'Bid Bond',
             Quantity: '0',
-            Cost: '0',
+            Cost: '0.00',
             SubTotal: '0.00',
             Tax: '0.00',
             Overhead: '0.00',
@@ -52,7 +52,7 @@ export const generalExpensesData = {
         "UKData1": {
             Description: 'Bid Bond',
             Quantity: '0',
-            Cost: '0',
+            Cost: '0.00',
             SubTotal: '0.00',
             Markup: '0.00',
             Total: '0.00',
