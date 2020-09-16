@@ -1,10 +1,8 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit} from '@angular/core';
-import {FormGroup} from '@angular/forms';
-import {LaborUnits} from '@hcworkspace/hcui/estimates/data-access';
-import {ItemManagerFacade} from '@hcworkspace/hcui/item-manager/data-access';
-import {TranslocoService} from '@ngneat/transloco';
-import {takeWhile} from 'rxjs/operators';
-import {CreateCustomItemModel} from '../../../../../data-access/src/lib/models/create-custom-item.model';
+import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
+import { CreateCustomItemModel } from '../../../../../data-access/src/lib/models/create-custom-item.model';
 
 @Component({
   selector: 'mep-create-custom-item',
@@ -16,17 +14,15 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   @Input() canOpenModal: boolean;
   isChanged = false;
   quantityIs: Array<string> = ['Count based', 'Length based'];
-  createCustomItemViewModel: CreateCustomItemModel = this.getEmptyCreateCustomItemViewModel();
+  createCustomItemViewModel: CreateCustomItemModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
   selectedItemListId: string;
   buttonText = "Create Item";
   alive = true;
 
   onFormSubmit($event) {
-
+    //Todo: Implement the Create functionality here
   }
-  onValueChanged(data) {
 
-  }
   constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
     itemManagerFacade.selectedId$.subscribe(itemListId => this.selectedItemListId = itemListId);
     itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
@@ -44,26 +40,27 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   ngOnInit() {
   }
 
-  closeNav() {
+  closePanel() {
     this.itemManagerFacade.closeCreateCustomItemModal();
   }
 
   public ngOnDestroy(): void{
     this.alive = false;
-    this.itemManagerFacade.closeCreateCustomItemModal(); //close on navigate elsewhere  if open ?
+
+    //Nope, don't do this. We need the modal to remain open if the user navigates away and the comes back
+    //this.itemManagerFacade.closeCreateCustomItemModal(); //close on navigate elsewhere  if open ?
   }
 
   public formUpdate($event: any){
     //this will preserve the the form in the store for the selected item list.
     this.itemManagerFacade.updateCreateItemFormState(this.createCustomItemViewModel, this.selectedItemListId);
-    console.log(this.createCustomItemViewModel);
   }
 
   clearForm(){
-    this.createCustomItemViewModel = this.getEmptyCreateCustomItemViewModel();
+    this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
   }
 
-  private getEmptyCreateCustomItemViewModel() {
+  private static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemModel>{
       description: '',
       price: null,

@@ -34,7 +34,6 @@ export class FocusTrapDirective implements OnInit, OnChanges {
   @Input() public initActivated: boolean = true;
 
 
-
   /* Emits an event when the focus trap is activated.  */
   @Output() public activate = new EventEmitter();
 

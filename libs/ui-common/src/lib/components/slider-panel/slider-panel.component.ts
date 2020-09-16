@@ -18,13 +18,15 @@ import { TranslocoService } from '@ngneat/transloco';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SliderPanelComponent implements OnInit {
+  @ContentChild('headerTitleTemplate') public headerTitleTemplate: TemplateRef<any>;
   @ContentChild('panelContent') public panelContent: TemplateRef<any>;
+  @ContentChild('panelFooter') public panelFooter: TemplateRef<any>;
+
   @Input('isOpen') public isOpen: boolean = false;
   @Input('canTrapFocus') public canTrapFocus: boolean= false;
-  @Input('transLocoGroupKey') public translocoGroupKey: string = '';
-  @Input('headerTitle') public headerTitle: string = 'Panel title';
   @Input('direction') public slideDirection: string = 'right';
   @Input('width') public panelWidth: string = '300px';
+
   @Output() public open = new EventEmitter<boolean>();
   @Output() public close = new EventEmitter<boolean>();
 
