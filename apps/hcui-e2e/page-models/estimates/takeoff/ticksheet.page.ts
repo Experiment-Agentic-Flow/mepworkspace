@@ -62,7 +62,7 @@ export class TicksheetPage {
 
   public async SelectCopperTakeoffList() {
     await browser.sleep(5000);
-    await this.EventHandler.Click(this.CopperTakeoffList, null, 10000);
+    await this.EventHandler.Click(this.CopperTakeoffList, null, 20000);
     await browser.sleep(5000);
   }
 

@@ -122,11 +122,11 @@ export class ContentSearchEffects {
       withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
       switchMap(([_, selectedFilters]) => {
         if (selectedFilters.length === 0) {
-          return EMPTY;
+          return [ContentSearchActions.cancelLoadFilterSubCategories()];
         }
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         if (lastSelectedFilter.hasChildren && lastSelectedFilter.children) {
-          return EMPTY;
+          return [ContentSearchActions.cancelLoadFilterSubCategories()];
         }
         if (lastSelectedFilter.hasChildren && !lastSelectedFilter.children) {
           const parentFiltersCount = selectedFilters.findIndex(x => x.id === lastSelectedFilter.id);
@@ -148,10 +148,19 @@ export class ContentSearchEffects {
 
   loadFilterSubCategories$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.loadFilterSubCategories, ContentSearchActions.cancelSearch, ContentSearchActions.updateSearchTerm),
+      ofType(
+        ContentSearchActions.loadFilterSubCategories,
+        ContentSearchActions.cancelSearch,
+        ContentSearchActions.updateSearchTerm,
+        ContentSearchActions.cancelLoadFilterSubCategories
+      ),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
       switchMap(([action, selectedContent]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type || action.type === ContentSearchActions.updateSearchTerm.type) {
+        if (
+          action.type === ContentSearchActions.cancelSearch.type ||
+          action.type === ContentSearchActions.updateSearchTerm.type ||
+          action.type === ContentSearchActions.cancelLoadFilterSubCategories.type
+        ) {
           return of(ContentSearchActions.updateFilterLoading(false));
         } else {
           return selectedContent.searchProvider
@@ -159,7 +168,8 @@ export class ContentSearchEffects {
             .pipe(
               map(results => {
                 return ContentSearchActions.loadFilterSubCategoriesSuccess({
-                  filters: results
+                  filters: results,
+                  parentFilterId: action.payload.filterId
                 });
               }),
               catchError(() => {
