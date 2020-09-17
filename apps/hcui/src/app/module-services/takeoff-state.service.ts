@@ -24,7 +24,6 @@ export class TakeoffStateService extends StateService {
     private contentProviderFactory: ContentProviderFactory,
     private picklistFacade: PicklistsFacade,
     private hideSystemsService: HideSystemsService
-
   ) {
     super();
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
