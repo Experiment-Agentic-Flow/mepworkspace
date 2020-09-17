@@ -36,4 +36,18 @@ export class TermsOfServiceEffects {
       ),
     { dispatch: false }
   );
+
+  acceptTermsOfService$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TermsActions.acceptTermsOfService),
+      switchMap(action =>
+        this.termsService.acceptTermsOfService(action.payload).pipe(
+          map(() => {
+            return TermsActions.acceptedTermsSuccess();
+          }),
+          catchError(error => of(TermsActions.termsError({ message: 'Failed to accept terms of service', error })))
+        )
+      )
+    )
+  );
 }

@@ -12,6 +12,7 @@ import { TermsConfig } from '../config/termsConfig';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
+import { AcceptedTerms } from '../models/accepted-terms.model';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -21,7 +22,8 @@ describe('TermsOfServiceEffects', () => {
 
   beforeEach(() => {
     const termsService: TermsService = <any>{
-      getTermsOfService() {}
+      getTermsOfService() {},
+      acceptTermsOfService() {}
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     TestBed.configureTestingModule({
@@ -88,6 +90,41 @@ describe('TermsOfServiceEffects', () => {
       const subject = TestBed.inject(TermsOfServiceEffects);
       expect(subject.termsError$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+    });
+  });
+
+  describe('acceptTermsOfService$', () => {
+    it('should return acceptedTermsSuccess action when the accepted terms of service are successfully written', () => {
+      const acceptedTerms: AcceptedTerms = <any>{
+        termsId: 'id',
+        majorVersion: 0,
+        productSku: 'sku'
+      };
+      actions$ = hot('a', { a: TermsActions.acceptTermsOfService(acceptedTerms) });
+
+      const termsService = TestBed.inject(TermsService);
+      spyOn(termsService, 'acceptTermsOfService').and.returnValue(of(true));
+
+      const termsEffects = TestBed.inject(TermsOfServiceEffects);
+
+      expect(termsEffects.acceptTermsOfService$).toBeObservable(hot('a', { a: TermsActions.acceptedTermsSuccess() }));
+    });
+
+    it('should emit termsError when an error occurs', () => {
+      actions$ = hot('a', { a: TermsActions.acceptTermsOfService(<any>{}) });
+
+      const termsService = TestBed.inject(TermsService);
+      spyOn(termsService, 'acceptTermsOfService').and.returnValue(cold('#', {}, 'error!'));
+
+      const termsEffects = TestBed.inject(TermsOfServiceEffects);
+
+      const error = { message: 'Failed to accept terms of service', error: 'error!' };
+
+      expect(termsEffects.acceptTermsOfService$).toBeObservable(
+        hot('(a)', {
+          a: TermsActions.termsError(error)
+        })
+      );
     });
   });
 });
