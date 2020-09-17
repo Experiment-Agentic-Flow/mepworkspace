@@ -129,7 +129,7 @@ describe('DrawingComponent', () => {
 
   describe('drawings$', () => {
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>(
         of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }])
@@ -150,7 +150,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should filter out non physical drawings', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
           { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
@@ -176,7 +176,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should always provide the same drawings observable', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
 
@@ -192,7 +192,7 @@ describe('DrawingComponent', () => {
 
   describe('showContinueWithoutDrawings$', () => {
     it('should return true if there are no drawings loaded and no drawings currently uploading', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
 
@@ -205,7 +205,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should return false if there are drawings loaded', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
 
@@ -218,7 +218,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should return false if there are drawings currently uploading', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
 
@@ -235,7 +235,7 @@ describe('DrawingComponent', () => {
 
   describe('template', () => {
     it('should bind the drawings list drawings property with a collection of drawings and currently coverting drawings', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isDigitalDrawing: true }]);
 
@@ -255,7 +255,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should bind the upload component httpHeaders property', () => {
-      const store = TestBed.get(Store);
+      const store = TestBed.inject(Store);
       store.select = () => of('-accessToken-');
 
       const testfixture = TestBed.createComponent(DrawingComponent);
@@ -269,7 +269,7 @@ describe('DrawingComponent', () => {
     });
 
     it('showSelectSystems$ should return false if there are no digital drawings', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
 
       const testFixture = TestBed.createComponent(DrawingComponent);
@@ -283,7 +283,7 @@ describe('DrawingComponent', () => {
     });
 
     it('showSelectSystems$ should return true if there are digital drawings', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
 
       const testFixture = TestBed.createComponent(DrawingComponent);
@@ -297,7 +297,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
-      const configStub = TestBed.get(DrawingsConfig);
+      const configStub = TestBed.inject(DrawingsConfig);
       configStub.drawingsConvertURI = 'www.convert.com';
 
       const testfixture = TestBed.createComponent(DrawingComponent);
@@ -311,7 +311,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should show a busy indicator when drawings are loading', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{}]);
       drawingsFacade.loaded$ = of(false);
 
@@ -327,7 +327,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should disable the busy indicator when drawings have loaded', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{}]);
       drawingsFacade.loaded$ = of(true);
 
@@ -385,7 +385,7 @@ describe('DrawingComponent', () => {
 
   describe('fileUploadComplete', () => {
     it('should call convertDrawing on facade with correct params', () => {
-      const drawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
       const fixture = TestBed.createComponent(DrawingComponent);
 
@@ -400,7 +400,7 @@ describe('DrawingComponent', () => {
 
   describe('fileUploadError', () => {
     it('should dispatch ClearToken to store if event status is 401', () => {
-      const storeStub = TestBed.get(Store);
+      const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
 
       const fixture = TestBed.createComponent(DrawingComponent);
@@ -411,7 +411,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should NOT dispatch ClearToken to store if event status is NOT 401', () => {
-      const storeStub = TestBed.get(Store);
+      const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
 
       const fixture = TestBed.createComponent(DrawingComponent);
