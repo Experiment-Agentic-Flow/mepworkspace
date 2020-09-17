@@ -1,6 +1,6 @@
 import {HttpErrorResponse} from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import {ToastService} from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/utils-common';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { DataPersistence } from '@nrwl/angular';
