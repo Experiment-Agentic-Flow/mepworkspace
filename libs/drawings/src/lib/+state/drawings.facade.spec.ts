@@ -6,8 +6,6 @@ import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { StateService } from '../application-services/state.service';
 import { Scale } from '../models/scale-model';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { TestBed } from '@angular/core/testing';
 
 
 
@@ -20,21 +18,6 @@ describe('DrawingsFacade', () => {
       select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }
-
-    const stateStub : StateService = <any>{
-      selectedEstimateId$: EMPTY,
-      hideSystems$: EMPTY
-    }
-
-    TestBed.configureTestingModule({
-      providers: [
-        {
-          provide: StateService, useFactory: () => stateStub
-        }
-      ]
-    })
-      .compileComponents();
-
   });
 
   describe('loaded$', () => {
