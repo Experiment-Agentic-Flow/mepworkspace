@@ -197,7 +197,8 @@
       "additionalAttachments": "Additional Attachments",
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
-      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments",
+      "contacts":"Contacts"
     },
     "saveSummary": "Unable to save summary information",
     "requestVendorQuote": "Quote request sent.",
