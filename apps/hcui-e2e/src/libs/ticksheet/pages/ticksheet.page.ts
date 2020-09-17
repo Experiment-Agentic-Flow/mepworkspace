@@ -133,7 +133,7 @@ export class TicksheetPage {
 
   async clickMenuButton(): Promise<void> {
     await this.menuButton.click();
-    await browserWaitUntilElementIsClickable(this.navigationMenu.summaryLink, 120000);
+    await browserWaitUntilElementIsClickable(this.navigationMenu.summaryLink, 5000);
   }
 
   async isEstimateSetUpLinkDisplayed(): Promise<boolean> {

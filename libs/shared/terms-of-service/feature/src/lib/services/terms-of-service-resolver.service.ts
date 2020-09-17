@@ -1,5 +1,6 @@
+import { combineLatest } from 'rxjs';
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { throwError, merge } from 'rxjs';
+import { throwError, merge, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { filter, switchMapTo, switchMap, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
@@ -10,12 +11,12 @@ export class TermsOfServiceResolverService implements Resolve<boolean> {
   constructor(private termsOfServiceFacade: TermsOfServiceFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    this.termsOfServiceFacade.sku$
+    combineLatest([this.termsOfServiceFacade.sku$, this.termsOfServiceFacade.featureTerms$])
       .pipe(
-        filter(sku => sku != null),
+        filter(([sku, showTerms]) => sku != null && showTerms),
         take(1)
       )
-      .subscribe(sku => {
+      .subscribe(([sku]) => {
         this.termsOfServiceFacade.getTermsOfService(sku);
       });
 
@@ -30,6 +31,8 @@ export class TermsOfServiceResolverService implements Resolve<boolean> {
       switchMap(error => throwError(error))
     );
 
-    return merge(success$, error$).pipe(take(1));
+    const showTerms$ = this.termsOfServiceFacade.featureTerms$.pipe(filter(showTerms => !showTerms));
+
+    return merge(showTerms$, success$, error$).pipe(take(1));
   }
 }
