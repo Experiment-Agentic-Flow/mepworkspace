@@ -20,12 +20,20 @@ export class GraphicalTakeoffHelper {
     await this.GraphicalTakeoffPage.ClickDoneButton();
   }
 
-  public async AddAnyGraphicalTakeoffWithSearch(scale, takeoffList, itemToSearch, itemToSelect, xArray, yArray) {
+  public async AddAnyGraphicalTakeoffWithSearch(
+    scale,
+    takeoffList,
+    itemToSearch,
+    pageNumber,
+    itemToSelect,
+    xArray,
+    yArray
+  ) {
     await this.SelectScaleAndClickStartTakeoff(scale, takeoffList);
     await this.GraphicalTakeoffPage.ClickSearchAndCreateItemLink();
     await this.GraphicalTakeoffPage.EnterValueInSearchTrimbleDatabaseTextbox(itemToSearch);
     await this.GraphicalTakeoffPage.ClickSearchButton();
-    await this.GraphicalTakeoffPage.ClickPageNumberTwo();
+    await this.GraphicalTakeoffPage.ClickPageNumber(pageNumber);
     await this.GraphicalTakeoffPage.ClickItemDescriptionReturned(itemToSelect);
     await this.GraphicalTakeoffPage.ClickUseSelectedItemButton();
     await browser.sleep(3000);

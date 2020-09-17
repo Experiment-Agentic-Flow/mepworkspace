@@ -1,6 +1,8 @@
 import { browser } from 'protractor/built';
 import { LogonPage } from '../../../page-models/authentication/logon.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
+import { CustomerHelper } from '../common/customer.helper';
+import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 
 export class LogonHelper {
   constructor() {
@@ -20,6 +22,7 @@ export class LogonHelper {
 
   public async LogonTest(email: string, password: string) {
     await this.Logon(email, password);
+    await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     await new EstimatesPage().ClickAcceptEULA();
   }
 

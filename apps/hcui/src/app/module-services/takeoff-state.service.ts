@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { TakeoffPartView, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffStateService extends StateService {
@@ -14,11 +15,12 @@ export class TakeoffStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   contentProvider$: Observable<ContentProviderConfig>;
   isCountLengthEnabled$: Observable<boolean>;
-  
+  customItem$: Observable<TakeoffPartView>;
+
   constructor(
     private licenseFacade: LicenseFacade,
     private contentProviderFactory: ContentProviderFactory,
-    
+    private picklistFacade: PicklistsFacade
   ) {
     super();
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
@@ -27,5 +29,6 @@ export class TakeoffStateService extends StateService {
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
     this.contentProvider$ = this.contentProviderFactory.contentProvider$;
     this.isCountLengthEnabled$ = this.licenseFacade.featureCountLength$;
+    this.customItem$ = this.picklistFacade.customItem$;
   }
 }
