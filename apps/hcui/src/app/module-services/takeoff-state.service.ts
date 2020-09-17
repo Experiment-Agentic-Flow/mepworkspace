@@ -1,3 +1,4 @@
+import { HideSystemsService } from './../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
@@ -16,11 +17,14 @@ export class TakeoffStateService extends StateService {
   contentProvider$: Observable<ContentProviderConfig>;
   isCountLengthEnabled$: Observable<boolean>;
   customItem$: Observable<TakeoffPartView>;
+  hideSystems$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private contentProviderFactory: ContentProviderFactory,
-    private picklistFacade: PicklistsFacade
+    private picklistFacade: PicklistsFacade,
+    private hideSystemsService: HideSystemsService
+
   ) {
     super();
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
@@ -30,5 +34,6 @@ export class TakeoffStateService extends StateService {
     this.contentProvider$ = this.contentProviderFactory.contentProvider$;
     this.isCountLengthEnabled$ = this.licenseFacade.featureCountLength$;
     this.customItem$ = this.picklistFacade.customItem$;
+    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
   }
 }
