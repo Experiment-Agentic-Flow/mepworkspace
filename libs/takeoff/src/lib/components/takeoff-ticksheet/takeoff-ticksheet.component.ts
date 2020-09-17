@@ -1276,7 +1276,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       catalogueNumber: null,
       pricePerUnit: null
     };
-
     if (event.fittingEntryId) {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
@@ -1365,6 +1364,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     };
     options.quantity = event ? event : 0;
     this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
+  }
+
+  addNewTakeoffDrawTypeChanged(event) {
+    const options: AuditTrailRecord = {
+      type: event
+    };
+
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
   cancelNewTakeoff() {

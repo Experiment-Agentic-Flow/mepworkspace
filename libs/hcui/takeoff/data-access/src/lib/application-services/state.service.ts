@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 
 export abstract class StateService {
@@ -10,4 +11,5 @@ export abstract class StateService {
   abstract contentProvider$: Observable<ContentProviderConfig>;
   abstract isCountLengthEnabled$: Observable<boolean>;
   abstract isHideSystems$: Observable<boolean>;
+  abstract customItem$: Observable<TakeoffPartView>;
 }

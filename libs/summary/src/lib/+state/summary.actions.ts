@@ -21,7 +21,8 @@ export enum SummaryActionTypes {
   RequestVendorQuote = '[Summary] Request Vendor Quote',
   RequestVendorQuoteSent = '[Summary] Request Vendor Quote Sent',
   RequestVendorQuoteError = '[Summary] Request Vendor Quote Error',
-  SaveAndRefreshPage = '[Summary] Save And Refresh Page'
+  SaveAndRefreshPage = '[Summary] Save And Refresh Page',
+  LoadContacts = '[Summary] Load Contacts'
 }
 
 
@@ -122,10 +123,15 @@ export class SaveAndRefreshPage implements Action {
   constructor() {}
 }
 
+export class LoadContacts implements Action{
+  readonly type = SummaryActionTypes.LoadContacts;
+  constructor() {}
+}
+
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
   BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
   SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor |
-  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError | SaveAndRefreshPage;
+  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError | SaveAndRefreshPage | LoadContacts;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -143,5 +149,6 @@ export const fromSummaryActions = {
   RequestVendorQuote,
   RequestVendorQuoteSent,
   RequestVendorQuoteError,
-  SaveAndRefreshPage
+  SaveAndRefreshPage,
+  LoadContacts
 };
