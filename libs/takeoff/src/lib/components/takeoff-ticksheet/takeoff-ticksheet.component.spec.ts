@@ -170,7 +170,7 @@ describe('TakeoffTicksheetComponent', () => {
         return of(<any>[{ fittingEntryId: '1234', unitPrice: 2, unitLabor: 0 }]);
       },
       loadUniqueLuckinsTakeoffItems() {},
-      addUniqueLuckinsTakeoffItem() {}
+      addUniqueLuckinsTakeoffItem() {},
     };
 
     const logsFacadeStub = <any>{
@@ -1386,6 +1386,27 @@ describe('TakeoffTicksheetComponent', () => {
       subject.cancelNewTakeoff();
       expect(spyCancelRun).toHaveBeenCalled();
     });
+
+    it('should set draw type of takeoff if addNewTakeoffDrawTypeChanged is executed', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      subject.enableOST = true;
+      subject.activeDrawing = { id: '123456' };
+      subject.ngOnInit();
+
+      const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun');
+      const count ='count';
+      const options: AuditTrailRecord = {
+        type: count
+      };
+
+      subject.addNewTakeoffDrawTypeChanged(count);
+
+      expect(spyUpdateRun).toHaveBeenCalledWith(options, null, false);
+    });
+
+
+
 
     //per HON-3037 size reset on end run was breaking auto size detection for next run
     it('should end takeoff and reset selectd size if endNewTakeoff is executed', () => {
@@ -2927,7 +2948,7 @@ describe('TakeoffTicksheetComponent', () => {
         const searchDialogInitial = fixture.debugElement
           .query(By.directive(ContentSearchDialogComponent))
           .injector.get(ContentSearchDialogComponent);
-          
+
           expect(searchDialogInitial.visible).toBeFalsy();
 
         // Act
