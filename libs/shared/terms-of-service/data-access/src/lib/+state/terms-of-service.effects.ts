@@ -5,13 +5,15 @@ import { TermsService } from '../services/terms.service';
 import { map, switchMap, catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable()
 export class TermsOfServiceEffects {
   constructor(
     private actions$: Actions<TermsActions.TermsActionsUnion>,
     private router: Router,
-    private termsService: TermsService
+    private termsService: TermsService,
+    private toastService: ToastService
   ) {}
 
   loadTermsOfService$ = createEffect(() =>
@@ -32,7 +34,9 @@ export class TermsOfServiceEffects {
     () =>
       this.actions$.pipe(
         ofType(TermsActions.termsError),
-        tap(() => this.router.navigate(['apiError']))
+        tap((error) => {
+          this.toastService.error(`${error.payload.message}: ${error.payload.error.message}`);
+          this.router.navigate(['apiError']);})
       ),
     { dispatch: false }
   );

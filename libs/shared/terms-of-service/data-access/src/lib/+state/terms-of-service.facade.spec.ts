@@ -11,7 +11,8 @@ describe('TermsOfServiceFacade', () => {
   const stateServiceStub = <any>{
     logout() {},
     featureTerms$: EMPTY,
-    sku$: EMPTY
+    sku$: EMPTY,
+    validAuthentication$: EMPTY
   };
   beforeEach(() => {
     TestBed.configureTestingModule({

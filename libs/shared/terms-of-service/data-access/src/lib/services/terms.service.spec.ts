@@ -41,7 +41,7 @@ describe('TermsService', () => {
     expect(languageSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should call the '/accepted' PUT endpoint on acceptTermsOfService()', () => {
+  it('should call the /accepted PUT endpoint on acceptTermsOfService()', () => {
     config.termsURI = 'https://TermsOfServiceTest';
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: TermsService = TestBed.inject(TermsService);
