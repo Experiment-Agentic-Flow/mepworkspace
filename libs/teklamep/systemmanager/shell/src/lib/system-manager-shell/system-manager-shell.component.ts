@@ -8,6 +8,7 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -38,6 +39,7 @@ export class SystemManagerShellComponent implements OnInit {
   userInputButtonsDisabled = true;
   userInputButtonsVisible = false;
   userInputBorderEnabled = true;
+  userInputFocusSystemName: Subject<void> = new Subject<void>();
   showLoadingScreenOnDisciplineList = false;
 
   constructor(
@@ -144,6 +146,7 @@ export class SystemManagerShellComponent implements OnInit {
     if (confirmation) {
       this.setUserInputs(undefined, undefined);
       this.setDisabledStateOnDeleteButtons(true, false);
+      this.newButtonDisabled = false;
       this.systemNameCodeListDisabled = false;
       this.resetInputsTitleAndNameCodeIndex('systemNameCode');
     }
@@ -155,7 +158,9 @@ export class SystemManagerShellComponent implements OnInit {
   newButtonClicked() {
     this.setUserInputs('', '', false, true, false);
     this.disableDeleteButtonAndNameCodeList();
+    this.newButtonDisabled = true;
     this.resetInputsTitleAndNameCodeIndex('newSystemNameCode');
+    this.userInputFocusSystemName.next();
   }
 
   /**
@@ -176,6 +181,7 @@ export class SystemManagerShellComponent implements OnInit {
       return;
     }
     this.setDisabledStateOnDeleteButtons(false, false);
+    this.newButtonDisabled = false;
     if (this.selectedSystemNameCodeIndex === this.unselectIndex) {
       //New mode
       this.setUserInputs(undefined, undefined);
@@ -215,6 +221,7 @@ export class SystemManagerShellComponent implements OnInit {
     } else {
       this.setUserInputs(undefined, undefined);
       this.setDisabledStateOnDeleteButtons(true, true);
+      this.newButtonDisabled = false;
       this.resetInputsTitleAndNameCodeIndex('systemNameCode');
       this.systemNameCodeListDisabled = false;
     }
@@ -252,7 +259,7 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   /**
-   * Sets the user input fields content, the disabled status and user input buttons bisibility
+   * Sets the user input fields content, the disabled status and user input buttons visibility
    * @param systemName String shown in the system name input field
    * @param systemCode String shown in the system code input field
    * @param [fieldsDisabled] Specifies if the fields should be disabled. Default true
