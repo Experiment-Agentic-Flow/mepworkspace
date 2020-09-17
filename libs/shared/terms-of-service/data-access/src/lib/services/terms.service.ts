@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Terms } from '../models/terms.model';
 import { Observable } from 'rxjs';
 import { TermsConfig } from '../config/termsConfig';
+import { AcceptedTerms } from '../models/accepted-terms.model';
 
 @Injectable({ providedIn: 'root' })
 export class TermsService {
@@ -14,5 +15,9 @@ export class TermsService {
   getTermsOfService(sku: string): Observable<Terms> {
     const language = this._getBrowserCultureLang();
     return this.httpClient.get<Terms>(this.config.termsURI + '/terms/' + sku + '/' + language);
+  }
+
+  acceptTermsOfService(acceptedTerms: AcceptedTerms): Observable<any> {
+    return this.httpClient.put<any>(this.config.termsURI + '/terms/accepted', acceptedTerms);
   }
 }

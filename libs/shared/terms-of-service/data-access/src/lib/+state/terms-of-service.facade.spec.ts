@@ -105,4 +105,47 @@ describe('TermsOfServiceFacade', () => {
     termsOfServiceFacade.logout();
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should return the terms of service', () => {
+    const mockStore = TestBed.inject(Store);
+    const terms = <any>{ id: 'id1', productSku: 'sku' };
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === termsQuery.getTermsOfService) {
+        return of(terms);
+      }
+      return EMPTY;
+    });
+
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+
+    const emits = [];
+    subject.termsOfService$.subscribe(result => emits.push(result));
+    expect(emits[0]).toEqual(terms);
+  });
+
+  it('should return if terms of service were accepted', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === termsQuery.getTermsAcceptedStatus) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+
+    const emits = [];
+    subject.isTermsAccepted$.subscribe(result => emits.push(result));
+    expect(emits[0]).toEqual(false);
+  });
+
+  it('should dispatch acceptTermsOfService action to set the accepted terms of service', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+
+    subject.acceptTermsOfService(<any>{});
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(TermsActions.acceptTermsOfService(<any>{}));
+  });
 });

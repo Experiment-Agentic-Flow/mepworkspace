@@ -40,4 +40,23 @@ describe('TermsService', () => {
     expect(emissions[0]).toEqual(terms);
     expect(languageSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('should put the accepted terms of service', () => {
+    config.termsURI = 'https://TermsOfServiceTest';
+    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const service: TermsService = TestBed.inject(TermsService);
+    const emissions = [];
+    service.acceptTermsOfService(<any>{}).subscribe(e => emissions.push(e));
+
+    const req = httpTestController.expectOne({
+      url: config.termsURI + '/terms/accepted',
+      method: 'PUT',
+    });
+
+    req.flush(<any>{});
+
+    expect(req.request.method).toEqual('PUT');
+    expect(req.request.url).toEqual(config.termsURI + '/terms/accepted');
+    expect(emissions[0]).toEqual(<any>{});
+  });
 });
