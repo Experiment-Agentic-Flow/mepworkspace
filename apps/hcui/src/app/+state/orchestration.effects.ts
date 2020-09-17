@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import {
@@ -26,6 +26,7 @@ import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
 import {
   AppSettingsActionTypes,
   LoadCompanySettings,
@@ -203,6 +204,12 @@ export class OrchestrationEffects {
     ofType(LicenseActionTypes.FeatureFlagSuccess),
     tap(() => this.router.navigate(['estimates']))
   );
+
+  loadContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.LoadContacts),
+      map(() => ContactsLoadContactsAction())
+  ));
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
