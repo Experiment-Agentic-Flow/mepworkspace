@@ -1,5 +1,5 @@
-import {TakeoffList} from '../models/takeoff-list.model';
-import {ItemManagerObject, PartViewModel, BreadCrumb} from '../models/item-manager.model';
+import { CreateCustomItemModel } from '../models/create-custom-item.model';
+import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
   editFolderSuccess,

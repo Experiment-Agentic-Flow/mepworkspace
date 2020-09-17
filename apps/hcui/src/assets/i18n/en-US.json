@@ -675,7 +675,6 @@
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
-    "createItemList": "Create Item List",
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
@@ -690,7 +689,7 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
     "createItemList": "Create Item List",
     "createCustomItem": {
       "createNewItemPanelTitle": "Create New Item",
@@ -719,22 +718,7 @@
       "quantityIs": "Quantity is",
       "quantityIsPlaceholder": "",
       "clearButtonText": "Clear"
-    },
-    "deleteFolderDialog": {
-      "title": "Delete Folder?",
-      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
-      "confirmButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteFolderErrorMessage": "Error with folder deletion"
-    },
-    "deleteItemListDialog": {
-      "title": "Delete Item List?",
-      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from Item Manager, and any custom items will not be able to be taken off in future estimates.",
-      "confirmButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteFolderErrorMessage": "Error with item list deletion"
-    },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
+    }
   },
   "itemList": {
     "id": "ID",
