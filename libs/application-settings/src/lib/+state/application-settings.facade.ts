@@ -25,6 +25,7 @@ export class ApplicationSettingsFacade {
   isValidRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
   userAppData$ = this.store.pipe(select(applicationSettingsQuery.getUserAppData));
   userAppDataLoaded$ = this.store.pipe(select(applicationSettingsQuery.getUserAppDataLoaded));
+  companyIndustry$ = this.store.pipe(select(applicationSettingsQuery.getIndustry));
 
   loadCompanySettings() {
     this.store.dispatch(new LoadCompanySettings());
