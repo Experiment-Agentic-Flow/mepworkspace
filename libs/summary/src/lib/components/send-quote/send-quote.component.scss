@@ -96,7 +96,8 @@ div.field-label:not(:first-of-type){
   border-top: 1px solid $col_gray_1;
 }
 
-.vendor-info {
+.vendor-info,
+.contacts-selector {
   border-top: 1px solid $col_gray_1;
   padding: 16px 16px 8px 16px;
 }

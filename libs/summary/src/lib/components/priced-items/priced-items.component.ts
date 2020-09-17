@@ -21,7 +21,7 @@ import SelectBox from "devextreme/ui/select_box";
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
-import { CompanySettings, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 interface GroupRowInfo {
@@ -235,8 +235,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   isCHLicense$: Observable<boolean> = this.stateService.isCHLicense$;
   isEUContent$: Observable<boolean> = this.stateService.isEUContent$;
 
+
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
   @ViewChild('sendQuote') sendQuoteComponent: SendQuoteComponent;
+
   private vendorQuoteList: Set<string> = new Set();
 
   private isUpdating$ = new BehaviorSubject(false);
