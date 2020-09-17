@@ -11,6 +11,7 @@ import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/drawings';
+import { SimpleChange, SimpleChanges } from '@angular/core';
 
 const mockNewTakeoff: AuditTrailRecord = {
   takeoffId: '',
@@ -55,7 +56,10 @@ const mockNewRun: TakeoffViewModel = {
 
 const stateServiceStub = <any>{
   isCHLicense$: of(false),
-  isCountLengthEnabled$: EMPTY
+  isCountLengthEnabled$: EMPTY,
+  get customItem$() {
+    return of(null);
+  }
 };
 
 const takeoffFacadeStub: TakeoffFacade = <any>{
@@ -372,6 +376,16 @@ describe('AddTakeoffComponent', () => {
       expect(spyCancelEvent).toHaveBeenCalled();
     });
 
+    it('should emit a draw type changed event if addNewTakeoffDrawTypeChanged is executed', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type = {value :'count', text:'count', iconClass:'', color: ''};
+      subject.addNewTakeoffDrawTypeChanged(type);
+
+      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
+
     describe('filterMaterialPartsForCatalogNr() ', () => {
       it('should filter parts with null, undefined or whitespace catalogueNumber', () => {
         const materialParts: TakeoffPartView[] = [
@@ -539,11 +553,146 @@ describe('AddTakeoffComponent', () => {
       const fixture = TestBed.createComponent(AddTakeoffComponent);
       const component = fixture.componentInstance;
       const emits = [];
+      component.newRun = {};
       component.showCountLengthColumn$.subscribe(result => emits.push(result));
       fixture.detectChanges();
 
       expect(emits[0]).toBeFalsy();
     });
+
+    it('should disable the draw selection in the ticksheet when there is no item selected yet', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.draws = [];
+      component.newRun = {};
+      component.newTakeoff.itemId = undefined;
+
+      expect(component.disableDrawSelection()).toEqual(true);
+    });
+
+    it('should disable the draw selection in the ticksheet when the user starting drawing on the canvas or set the quantity manually', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.draws = [];
+      component.newRun = {};
+      component.newTakeoff.quantity = 1;
+
+      expect(component.disableDrawSelection()).toEqual(true);
+    });
+
+
+    it('should enable the draw selection in the ticksheet an item is selected but the user did not update the quantity or started drawing on the canvas', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.draws = [];
+      component.newRun = {};
+      component.newTakeoff.itemId = '1';
+      component.newTakeoff.quantity = 0;
+      component.newRun = {secondaryPayload: {itemId: '1', quantity: 0}};
+
+      expect(component.disableDrawSelection()).toEqual(false);
+    });
+
+
+    it('should toggle when the draw selection is enabled based on quantity', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isCountLengthEnabled$ = of(true);
+
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
+
+      const fixture = TestBed.createComponent(AddTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.draws = [];
+      component.newRun = {};
+      component.newTakeoff.itemId = '1';
+      component.newTakeoff.quantity = 0;
+      component.newRun = {secondaryPayload: {itemId: '1', quantity: 0}};
+
+      expect(component.disableDrawSelection()).toEqual(false);
+
+      component.newTakeoff.quantity = 1;
+      component.newRun = {secondaryPayload: {itemId: '1', quantity: 1}};
+
+      expect(component.disableDrawSelection()).toEqual(true);
+    });
   });
-  
+
+  describe('setSelectedDraw()', () => {
+
+    it('should selectedDraw  to be count if setSelectedDraw is executed with type count ', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type = 'count';
+      subject.setSelectedDraw(type);
+      expect(subject.selectedDraw).toBe(type);
+      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
+
+    it('should selectedDraw  to be length if setSelectedDraw is executed with type length ', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const spyTakeoffDrawTypeChanged = spyOn(subject.onAddNewTakeoffDrawTypeChanged, 'emit');
+      subject.ngOnInit();
+      const type = 'length';
+      subject.setSelectedDraw(type);
+      expect(subject.selectedDraw).toBe(type);
+      expect(spyTakeoffDrawTypeChanged).toHaveBeenCalled();
+    });
+  });
+
+
+  describe('getDrawSelectOptions()', () => {
+    it('should set draws color', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const mockColor = 'green';
+
+      const result = subject.getDrawSelectOptions(mockColor);
+
+      expect(result['count'].color).toEqual(mockColor);
+      expect(result['length'].color).toEqual(mockColor);
+    });
+
+    it('should set draws color from ngOnChanges', () => {
+      const subject = TestBed.createComponent(AddTakeoffComponent).componentInstance;
+      const getDrawSelectOptionSpy = spyOn(subject, 'getDrawSelectOptions');
+      const expectedColor = 'red';
+      const currentValue = { secondaryPayload: { systemId: '1' } };
+      const previousValue = { secondaryPayload: { systemId: '0' } };
+      subject.newRun = mockNewRun;
+      subject.newRun.secondaryPayload.systemColor = expectedColor;
+
+      const changes: SimpleChanges = {
+        newRun: new SimpleChange(previousValue, currentValue, false)
+      };
+
+      subject.ngOnChanges(changes);
+
+      expect(Object.keys(component.draws).length).toEqual(2);
+      expect(getDrawSelectOptionSpy).toHaveBeenCalledWith(expectedColor);
+    });
+  });
+
 });
