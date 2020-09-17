@@ -446,7 +446,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.createJobItem = new CreateJobItemMultiSizeViewModel();
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
-    
+
     if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
       this.isContentSearchVisible = true;
@@ -1260,7 +1260,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       catalogueNumber: null,
       pricePerUnit: null
     };
-
     if (event.fittingEntryId) {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
@@ -1348,6 +1347,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       userQuantityEdit: true
     };
     options.quantity = event ? event : 0;
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
+  }
+
+  addNewTakeoffDrawTypeChanged(event) {
+    const options: AuditTrailRecord = {
+      type: event
+    };
+
     this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
