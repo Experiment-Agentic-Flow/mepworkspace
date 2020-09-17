@@ -13,6 +13,9 @@ import {
   setSelectedItemFilter,
   setBreadCrumbs,
   setHeader,
+  openCreateCustomItemModal,
+  closeCreateCustomItemModal,
+  updateCreateItemFormState,
   deleteFolderSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
@@ -36,6 +39,12 @@ export interface ItemManagerState  //get response object
   breadCrumbs: BreadCrumb[];
   header: string;
   takeoffListsLoaded: boolean;
+  createCustomItemModalOpen: boolean
+  createCustomItemFormState: CreateCustomItemFormStateList[]
+}
+export interface CreateCustomItemFormStateList {
+  itemListId: string,
+  formState: CreateCustomItemModel
 }
 
 export interface ItemManagerPartialState {
@@ -57,7 +66,9 @@ export const initialState: ItemManagerState = {
   selectedItemId: null,
   breadCrumbs: null,
   header: null,
-  takeoffListsLoaded: false
+  takeoffListsLoaded: false,
+  createCustomItemModalOpen: false,
+  createCustomItemFormState: []
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -180,6 +191,30 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         takeoffLists: [...state.takeoffLists, action.payload],
       };
       break;
+    }
+
+    case openCreateCustomItemModal.type: {
+      state = {
+        ...state,
+        createCustomItemModalOpen: true
+      };
+      break;
+    }
+
+    case closeCreateCustomItemModal.type: {
+      state = {
+        ...state,
+        createCustomItemModalOpen: false
+      };
+      break;
+    }
+
+    case updateCreateItemFormState.type: {
+      const xcluded = state.createCustomItemFormState.filter(x => x.itemListId !== action.payload.itemList);
+      state = {
+        ...state,
+        createCustomItemFormState: [...xcluded, { itemListId: action.payload.itemList, formState: action.payload.form } ]
+      }
     }
   }
   return state;

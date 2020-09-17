@@ -1,0 +1,151 @@
+<mep-ui-slider-panel
+  *transloco="let t; read: 'itemManager.createCustomItem'"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="canOpenModal"
+  (close)="this.closePanel()"
+>
+  <ng-template #headerTitleTemplate>
+    <h1 class="title"> {{ t('createNewItemPanelTitle') }}</h1>
+  </ng-template>
+  <ng-template #panelContent>
+    <div id="create-item-form" >
+      <form>
+        <dx-form
+            #createCustomItemForm
+            [formData]="createCustomItemViewModel"
+            [showColonAfterLabel]="false"
+            labelLocation="top"
+            [showValidationSummary]="true"
+            (onFieldDataChanged)="formUpdate($event)"
+            [colCount]="1"
+
+        >
+          <!--Item Description-->
+          <dxi-item
+              dataField="description"
+              cssClass="form-row noPadding"
+              [label]="{ text: t('itemDescription') }"
+              [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') , showClearButton: true, title: this.createCustomItemViewModel.description } "
+              id="txtItemDescription"
+              #itemDescriptionTextBox
+
+          >
+            <dxi-validation-rule type="required" message="{{ t('itemNameRequired') }}">
+            </dxi-validation-rule>
+            <dxi-validation-rule type="stringLength" message="{{ t('itemNameLength') }}" max="100">
+            </dxi-validation-rule>
+          </dxi-item>
+
+          <!--Pricing And Labor-->
+          <dxi-item itemType="group" caption="Pricing And Labor" [colCount]="3">
+            <dxi-item
+                dataField="price"
+                cssClass="noPadding"
+                [label]="{ text: t('priceLabel') }"
+                [editorOptions]="{ placeholder: t('pricePlaceholder') }"
+                [colSpan]="1"
+            >
+              <dxi-validation-rule type="range" min="0.000" max="99999.00" message="{{ t('priceRangeErrorMessage') }}">
+              </dxi-validation-rule>
+            </dxi-item>
+            <dxi-item
+                dataField="pricePer"
+                cssClass="noPadding"
+                [label]="{ text: t('pricePerLabel') }"
+                [editorOptions]="{ placeholder: t('pricePerPlaceholder') }"
+                [colSpan]="1"
+            >
+            </dxi-item>
+            <dxi-item itemType="empty" [colSpan]="1"></dxi-item>
+            <dxi-item
+                dataField="labor"
+                cssClass="noPadding"
+                [label]="{ text: t('laborLabel') }"
+                [editorOptions]="{ placeholder: t('laborPlaceholder') }"
+                [colSpan]="3"
+            >
+            </dxi-item>
+
+          </dxi-item>
+
+          <!--Details-->
+          <dxi-item itemType="group" caption="Details" [colCount]="3">
+            <ng-container *ngIf="!isSwissRegion">
+              <dxi-item
+                      dataField="sizeOne"
+                      class="noPadding"
+                      [label]="{ text: t('sizeOneLabel') }"
+                      [editorOptions]="{ placeholder: t('sizeOnePlaceholder')}"
+                      [colSpan]="1"
+              >
+              </dxi-item>
+              <dxi-item
+                  dataField="sizeTwo"
+                  class="noPadding"
+                  [label]="{ text: t('sizeTwoLabel') }"
+                  [editorOptions]="{ placeholder: t('sizeOnePlaceholder')}"
+                  [colSpan]="1"
+              >
+              </dxi-item>
+              <dxi-item
+                      dataField="sizeThree"
+                      class="noPadding"
+                      [label]="{ text: t('sizeThreeLabel') }"
+                      [editorOptions]="{ placeholder: t('sizeThreePlaceholder')}"
+                      [colSpan]="1"
+              >
+              </dxi-item>
+            </ng-container>
+
+            <!-- Show only when industry is not electrical and region is not EU-->
+            <dxi-item
+                *ngIf="!isElectricalIndustry && !isEURegion"
+                dataField="material"
+                cssClass="noPadding"
+                [label]="{ text: t('materialLabel') }"
+                [editorOptions]="{ placeholder: t('materialPlaceholder') }"
+                [colSpan]="3"
+            >
+            </dxi-item>
+
+            <!--Show only when region is not EU-->
+            <dxi-item
+                dataField="itemType"
+                cssClass="noPadding"
+                [label]="{ text: t('itemTypeLabel') }"
+                [editorOptions]="{ placeholder: t('itemTypePlaceholder') }"
+                [colSpan]="3"
+            >
+            </dxi-item>
+            <dxi-item
+                dataField="manufacturer"
+                cssClass="noPadding"
+                [label]="{ text: t('manufacturerLabel') }"
+                [editorOptions]="{ placeholder: t('manufacturerPlaceholder') }"
+                [colSpan]="3"
+            >
+            </dxi-item>
+          </dxi-item>
+
+          <!--Takeoff-->
+          <dxi-item itemType="group" caption="Takeoff">
+            <dxi-item
+                dataField="quantityIs"
+                cssClass="noPadding"
+                editorType="dxSelectBox"
+                [label]="{ text: t('quantityIs') }"
+                [editorOptions]="{ items: quantityIs, value: quantityIs[0] }"
+            >
+            </dxi-item>
+          </dxi-item>
+
+        </dx-form>
+        <ng-template #panelFooter>
+          <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
+          <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ buttonText }}</button>
+        </ng-template>
+      </form>
+    </div>
+  </ng-template>
+ </mep-ui-slider-panel>

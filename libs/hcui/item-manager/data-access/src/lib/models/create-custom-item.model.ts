@@ -1,0 +1,18 @@
+﻿export interface CreateCustomItemModel {
+  description: string,
+  price: number,
+  labor: number
+  quantityPerUnit: number
+  sizeOne: string,
+  sizeTwo: string,
+  sizeThree: string,
+  material: string,
+  itemType: string,
+  manufacturer: string,
+  quantityIs: QuantityIs
+}
+
+export enum QuantityIs {
+  'Count Based',
+  'Length Based'
+}
