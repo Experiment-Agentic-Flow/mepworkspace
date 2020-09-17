@@ -5,15 +5,12 @@ import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, Edit
 import { switchMap, map, takeWhile } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
-import { Observable, combineLatest } from 'rxjs';
 
 @Injectable()
 export class DrawingsFacade implements OnDestroy {
 
   selectedEstimateId = null;
   alive = true;
-  hideSystems$: Observable<boolean>;
-  takeoffLink$: Observable<string>;
 
   constructor(private store: Store<any>, private stateService: StateService) {
     this.stateService.selectedEstimateId$
@@ -23,14 +20,6 @@ export class DrawingsFacade implements OnDestroy {
       .subscribe(estimateId => {
         this.selectedEstimateId = estimateId;
       });
-    this.hideSystems$ = this.stateService.hideSystems$;
-
-    this.takeoffLink$ = combineLatest([this.stateService.selectedEstimate$, this.allDrawings$]).pipe(
-      map(([estimate, drawings]) => {
-        const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
-        return  showTicksheet ? '/ticksheet' : '/takeoff';
-      })
-    );
   }
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);

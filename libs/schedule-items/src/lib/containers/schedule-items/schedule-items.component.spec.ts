@@ -33,7 +33,6 @@ class FakeComponent {}
 
 describe('ScheduleItemsComponent', () => {
   const routes: Routes = [
-    // { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
     { path: 'ticksheet', component: FakeComponent },
     { path: 'takeoff', component: FakeComponent },
     { path: 'estimate-setup/systems', component: FakeComponent }

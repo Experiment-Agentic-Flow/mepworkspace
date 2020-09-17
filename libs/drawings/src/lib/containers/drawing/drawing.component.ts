@@ -9,6 +9,7 @@ import { FileUploadedEvent, FileUploadErrorEvent, FileUploadInvalidEvent } from 
 import { Drawing } from '../../models/drawing-model';
 import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 
 @Component({
   selector: 'mep-drawing',
@@ -19,10 +20,13 @@ import { AuthState } from '@hcworkspace/data-models/estimate-models';
 export class DrawingComponent implements OnInit {
 
   hideSystems$: Observable<boolean>;
-  takeoffLink$: Observable<string>;
-  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
-    this.hideSystems$ = this.drawingsFacade.hideSystems$;
-    this.takeoffLink$ = this.drawingsFacade.takeoffLink$;
+  takeoffLink$: Observable<string[]>;
+
+  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService, private navService: DrawingsNavigationService) {
+    this.hideSystems$ = navService.hideSystems$;
+    this.takeoffLink$ = navService.menuItems$.pipe(
+      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
+    );
   }
 
   get headers$(): Observable<{ Authorization: string }> {
