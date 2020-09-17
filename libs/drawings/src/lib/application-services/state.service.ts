@@ -13,7 +13,6 @@ export abstract class StateService {
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
-    abstract hideSystems$: Observable<boolean>;
     abstract clearSession();
     abstract canDeleteDrawing(id: string): Observable<boolean>;
     abstract saveEstimate(estimate);

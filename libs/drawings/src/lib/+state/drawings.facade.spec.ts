@@ -37,64 +37,6 @@ describe('DrawingsFacade', () => {
 
   });
 
-  describe('takeoffLink$', () => {
-    it('should provide /ticksheet link when there are no digital drawings.', () => {
-      const drawingsStateService = TestBed.inject(StateService);
-      drawingsStateService.selectedEstimateId$ = of('');
-      drawingsStateService.hideSystems$ = of(true);
-
-      const estimate : Estimate = <any>{
-        physicalDrawings : [{id: 'id', name: 'name', code: 'code'}]
-      }
-
-      drawingsStateService.selectedEstimate$ = of(estimate);
-
-      spyOn(storeStub, 'select').and.callFake((selector) => {
-        if (selector === drawingsQuery.getAllDrawings) {
-          return of([])
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new DrawingsFacade( storeStub, drawingsStateService );
-      
-      const emissions = [];
-      subject.takeoffLink$.subscribe(v => emissions.push(v));
-           
-      const result  = emissions[0];
-      expect(result).toEqual('/ticksheet');
-    });
-
-    it('should provide /takeoff link when there are digital drawings.', () => {
-      const drawingsStateService = TestBed.inject(StateService);
-      drawingsStateService.selectedEstimateId$ = of('estimate-id-1');
-      drawingsStateService.hideSystems$ = of(true);
-
-      const estimate : Estimate = <any>{
-        physicalDrawings : []
-      }
-
-      drawingsStateService.selectedEstimate$ = of(estimate);
-
-      spyOn(storeStub, 'select').and.callFake((selector) => {
-        if (selector === drawingsQuery.getAllDrawings) {
-          return of([{ estimateId: 'estimate-id-1' , isDigitalDrawing: true }])
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new DrawingsFacade( storeStub, drawingsStateService );
-      
-      const emissions = [];
-      subject.takeoffLink$.subscribe(v => emissions.push(v));
-           
-      const result  = emissions[0];
-      expect(result).toEqual('/takeoff');
-    });
-  });
-
   describe('loaded$', () => {
     it('should provide the loaded flag from state', (done) => {
       stateService.selectedEstimateId$ = of('estimate-id-1');
