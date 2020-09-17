@@ -2,24 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, Input, EventEmitter, Output, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, SimpleChanges, OnChanges, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-user-defined-sys-props',
   templateUrl: './user-defined-sys-props.component.html',
   styleUrls: ['./user-defined-sys-props.component.scss']
 })
-export class UserDefinedSysPropsComponent implements OnInit {
+export class UserDefinedSysPropsComponent implements OnInit, OnDestroy {
   @Input() titleText: string;
   @Input() buttonsRemoved = true;
   @Input() inputFieldsDisabled = false;
   @Input() deleteButtonDisabled = true;
   @Input() inputsBorderEnabled = true;
+  @Input() focusSystemNameInput: Observable<void>;
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
   @Output() cancelChanges = new EventEmitter<boolean>();
+
+  @ViewChild('systemNameInput') systemNameInputElement: ElementRef;
 
   areValuesChanged = false;
   currentSystemCode = this.systemCode;
@@ -28,6 +32,7 @@ export class UserDefinedSysPropsComponent implements OnInit {
 
   private _systemName: string;
   private _systemCode: string;
+  private focusSystemNameInputSubscription: Subscription;
 
   @Input() set systemName(value: string) {
     this._systemName = value;
@@ -48,7 +53,17 @@ export class UserDefinedSysPropsComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.focusSystemNameInputSubscription = this.focusSystemNameInput.subscribe(() => {
+      setTimeout(()=>{
+        this.systemNameInputElement.nativeElement.focus();
+      },0);
+    });
+  }
+
+  ngOnDestroy() {
+    this.focusSystemNameInputSubscription.unsubscribe();
+  }
 
   /**
    * Users defined system name code
