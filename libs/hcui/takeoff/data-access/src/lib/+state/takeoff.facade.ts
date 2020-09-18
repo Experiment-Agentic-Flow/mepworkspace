@@ -140,24 +140,24 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  startRun(drawingId: string, estimateId: string, isHideSystems?: boolean, options?: any) {
-    this.store.dispatch(new StartNewRun(drawingId, estimateId, isHideSystems, options));
+  startRun(drawingId: string, estimateId: string, options?: any) {
+    this.store.dispatch(new StartNewRun(drawingId, estimateId, options));
   }
 
-  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean, isHideSystems: boolean){
-    this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense, isHideSystems));
+  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){
+    this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense));
   }
 
-  updateNewRunQuantity(quantity: number, isUkLicense: boolean, isHideSystems: boolean) {
-    this.store.dispatch(new UpdateNewRunQuantity(quantity, isUkLicense, isHideSystems));
+  updateNewRunQuantity(quantity: number, isUkLicense: boolean) {
+    this.store.dispatch(new UpdateNewRunQuantity(quantity, isUkLicense));
   }
 
   endRun() {
-    this.store.dispatch(new EndNewRun(false, null, false));
+    this.store.dispatch(new EndNewRun(false, null));
   }
 
-  endNewRun(autoRun: boolean, includes?: RunIncludes, isHideSystems?: boolean) {
-    this.store.dispatch(new EndNewRun(autoRun, includes, isHideSystems));
+  endNewRun(autoRun: boolean, includes?: RunIncludes) {
+    this.store.dispatch(new EndNewRun(autoRun, includes));
   }
 
   cancelNewRun() {

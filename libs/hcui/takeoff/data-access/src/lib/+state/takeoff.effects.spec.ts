@@ -146,12 +146,12 @@ describe('TakeoffEffects', () => {
   describe('runStarted$', () => {
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM(), true) });
+      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
       expect(effects.runStarted$).toBeObservable(hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand) }));
     });
 
     it('should emit TakeoffLoadError when an error occurs', () => {
-      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM(), true) });
+      actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
       mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
       effects = TestBed.get(TakeoffEffects);
 
@@ -176,15 +176,15 @@ describe('TakeoffEffects', () => {
       const takeoffService = TestBed.get(TakeoffService);
       spyOn(takeoffService, 'createNewRun').and.returnValue(newRun);
 
-      actions$ = hot('-a-|', { a: new StartNewRun("drawing-id", "estimate-id", true, {}) });
-      expect(effects.startRun$).toBeObservable(hot('-a-|', { a: new NewRunStarted(newRun, true) }));
+      actions$ = hot('-a-|', { a: new StartNewRun("drawing-id", "estimate-id", true) });
+      expect(effects.startRun$).toBeObservable(hot('-a-|', { a: new NewRunStarted(newRun) }));
     });
   });
 
   xdescribe('runUpdated$', () => {
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions$ = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false, true) });
+      actions$ = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false) });
       expect(effects.runStarted$).toBeObservable(hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand) }));
     });
   });

@@ -54,7 +54,6 @@ import {
   CreateJobItemModel,
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
-import { Guid } from 'guid-typescript';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -186,6 +185,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isCHLicense = false;
   private showNewContentSearchDialog = false;
   isContentSearchFeatureEnabled = false;
+  trimbleRedColor = '#A51D25';
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -323,12 +323,13 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         }
       });
 
-    // load the takeoff list per estimate only for EU (UK/CH) users
-    if (this.isEUContent) {
-      this.estimatesFacade.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-        this.estimateId = result;
-        this.takeoffFacade.loadUniqueLuckinsTakeoffItems(this.estimateId);
-      });
+    this.estimatesFacade.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
+      this.estimateId = result;
+    });
+
+     // load the takeoff list per estimate only for EU (UK/CH) users
+     if (this.isEUContent && this.estimateId) {
+      this.takeoffFacade.loadUniqueLuckinsTakeoffItems(this.estimateId);
     }
 
     this.ticksheetStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicense => {
@@ -1212,7 +1213,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     }
 
     options.drawingName = drawingInfo.name;
-    this.takeoffFacade.startRun(drawingInfo.id, drawingInfo.estimateId, this.isHideSystems, options);
+    this.takeoffFacade.startRun(drawingInfo.id, drawingInfo.estimateId, options);
     // checked activeAuditTrail for existing picklist id
     if (this.isHideSystems && (!this.activeAuditTrail || this.activeAuditTrail.length === 0)) {
       this.addNewTakeoffSystemChanged(null);
@@ -1232,9 +1233,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     };
 
     if(this.isHideSystems) {
-      const id = Guid.create().toString();
-      options.systemId = id;
-      options.picklistId = id;
+      options.systemId = this.estimateId;
+      options.systemName = 'DummySystem';
+      options.systemColor = this.trimbleRedColor;
+      options.picklistId = this.estimateId;
+      options.picklistName = 'DummyPicklist';
     } else {
       const material = this.getPicklistById(event);
 
@@ -1252,7 +1255,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.picklistFacade.selectTakeoffPicklist(options.picklistId);
 
     if (options.systemId) {
-      this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
+      this.takeoffFacade.updateRun(options, null, this.isEUContent);
     }
   }
 
@@ -1314,7 +1317,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       }
 
       options.laborUnits = this.laborUnit;
-      this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
+      this.takeoffFacade.updateRun(options, null, this.isEUContent);
     } else {
       // Cannot identify under what case this would happen?
       if (event.name && this.selectedPicklistId) {
@@ -1345,7 +1348,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
       // there is no need to call loadPriceBasedOnSize because UK and CH regions have only one size which is auto-selected
       this.picklistFacade.selectItemSize(options.sizeId, 0);
-      this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
+      this.takeoffFacade.updateRun(options, null, this.isEUContent);
     }
   }
 
@@ -1354,7 +1357,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       unitPrice: unitPrice,
       unitLabor: unitLabor
     };
-    this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
   addNewTakeoffQuantityChanged(event) {
@@ -1363,7 +1366,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       userQuantityEdit: true
     };
     options.quantity = event ? event : 0;
-    this.takeoffFacade.updateRun(options, null, this.isEUContent, this.isHideSystems);
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
   addNewTakeoffDrawTypeChanged(event) {
@@ -1384,7 +1387,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     if (this.isEUContent) {
       this.picklistFacade.resetSelectedSize();
     }
-    this.takeoffFacade.endNewRun(true, event, this.isHideSystems);
+    this.takeoffFacade.endNewRun(true, event);
   }
 
   onCancelContentSearch() {

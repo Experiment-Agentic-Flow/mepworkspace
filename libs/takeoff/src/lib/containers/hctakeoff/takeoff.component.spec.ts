@@ -18,7 +18,7 @@ import {
 } from 'devextreme-angular';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
-import { of, EMPTY } from 'rxjs';
+import { of } from 'rxjs';
 import {
   DrawingScaleComponent,
   DrawingsFacade,
@@ -36,7 +36,6 @@ import { DrawingRotationComponent } from '@hcworkspace/drawings';
 import { DrawingListItemComponent } from '@hcworkspace/drawings';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
-import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import {
@@ -338,9 +337,8 @@ describe('TakeoffComponent', () => {
 
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
-    isEUContent$: of(false),
-    isHideSystems$: EMPTY
-  };
+    isEUContent$: of(false)
+  }
 
   beforeEach(async(() => {
     const logsFacade: LogsFacade = <any>{
@@ -903,9 +901,7 @@ describe('TakeoffComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffComponent);
       const component = fixture.componentInstance;
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const takeoffStateService: StateService = TestBed.get(StateService);
-      takeoffStateService.isHideSystems$ = of(true);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.startRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'startRun');
 
@@ -921,9 +917,7 @@ describe('TakeoffComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffComponent);
       const component = fixture.componentInstance;
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const takeoffStateService: StateService = TestBed.get(StateService);
-      takeoffStateService.isHideSystems$ = of(true);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.updateRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'updateRun');
 
