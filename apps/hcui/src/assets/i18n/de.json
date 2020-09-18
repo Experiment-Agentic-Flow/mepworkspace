@@ -233,7 +233,8 @@
     "editDrawingName": "Fehler beim Aktualisieren des Zeichnungsnamens auf ",
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
-    "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf "
+    "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
+    "nextTakeOff": "Weiter: Stückliste erstellen"
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -308,7 +309,8 @@
     "exportScheduleItems": "Zeitplanelemente exportieren",
     "enterOrTabToCreate": "Zum Erstellen Eingabe- oder Tabulatortaste drücken",
     "nextSystems": "Weiter: Systeme",
-    "scheduleItems": "Zeitplanelemente"
+    "scheduleItems": "Zeitplanelemente",
+    "nextTakeOff": "Weiter: Stückliste erstellen"
   },
   "closeout": {
     "totalHours": "Gesamtstunden",
