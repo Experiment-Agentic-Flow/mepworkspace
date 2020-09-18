@@ -78,7 +78,10 @@ describe('TermsOfServiceComponent', () => {
     expect(spyOnSet).toHaveBeenCalledWith('MEPEula', 'yes', 1000);
   });
 
-  it('should navigate to /estimates on accept', () => {
+  it('should navigate to /estimates on accept when featureTerms$ is false', () => {
+    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    termsoOfServiceFacade.featureTerms$ = of(false);
+
     const router = TestBed.inject(Router);
     const spyOnNavigate = spyOn(router, 'navigate');
 
