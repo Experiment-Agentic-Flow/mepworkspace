@@ -17,7 +17,19 @@ const isTermsLoaded = createSelector(
       : false
 );
 
+const getTermsOfService = createSelector(
+  getTermsState,
+  (state: TermsState) => state.termsOfService
+);
+
+const getTermsAcceptedStatus = createSelector(
+  getTermsState,
+  (state: TermsState) => state.termsAccepted
+);
+
 export const termsQuery = {
   getTermsDownloadUrl,
-  isTermsLoaded
+  isTermsLoaded,
+  getTermsOfService,
+  getTermsAcceptedStatus
 };
