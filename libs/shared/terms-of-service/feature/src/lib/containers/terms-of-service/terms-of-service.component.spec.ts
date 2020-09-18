@@ -78,16 +78,19 @@ describe('TermsOfServiceComponent', () => {
     expect(spyOnSet).toHaveBeenCalledWith('MEPEula', 'yes', 1000);
   });
 
-  it('should navigate to /estimates on accept', () => {
+  it('should navigate to /estimates on accept when featureTerms$ is false', () => {
+    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    termsoOfServiceFacade.featureTerms$ = of(false);
+
     const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    const spyOnNavigate = spyOn(router, 'navigate');
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     component.accept();
-    expect(router.navigate).toHaveBeenCalledWith(['estimates']);
+    expect(spyOnNavigate).toHaveBeenCalledWith(['estimates']);
   });
 
   it('should log out on decline', () => {
