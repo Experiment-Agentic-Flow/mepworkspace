@@ -144,7 +144,7 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalog Number",
-      "pricePer": "Price per"
+      "pricePer": "Price / Labor unit "
     },
     "footer": {
       "summaryLabor": "Summary Labor",
