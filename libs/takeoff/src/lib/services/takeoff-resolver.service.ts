@@ -1,21 +1,26 @@
 import { Injectable } from '@angular/core';
 
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Observable, merge } from 'rxjs';
+import { take, filter, tap } from 'rxjs/operators';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 
 @Injectable({
   providedIn: 'root'
 })
-
 export class TakeoffResolverService implements Resolve<boolean> {
-
-  constructor(private picklistFacade: PicklistsFacade) { }
+  constructor(private picklistFacade: PicklistsFacade, private takeoffStateService: StateService) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | Observable<boolean> | Promise<boolean> {
-    this.picklistFacade.loadFlatSystems();
+    this.takeoffStateService.hideSystems$.pipe(take(1)).subscribe(hideSystems => {
+      if (!hideSystems) {
+        this.picklistFacade.loadFlatSystems();
+      }
+    });
 
-    return this.picklistFacade.loadedFlatSystems$.pipe( take(1) );
+    const hideSystems$ = this.takeoffStateService.hideSystems$.pipe(filter(hideSystems => hideSystems));
+
+    return merge(hideSystems$, this.picklistFacade.loadedFlatSystems$).pipe(take(1));
   }
 }

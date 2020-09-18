@@ -12,4 +12,5 @@ export abstract class StateService {
   abstract isCountLengthEnabled$: Observable<boolean>;
   abstract isHideSystems$: Observable<boolean>;
   abstract customItem$: Observable<TakeoffPartView>;
+  abstract hideSystems$: Observable<boolean>;
 }

@@ -122,13 +122,13 @@
           <div class="grid-scroll-helper"
             [ngClass]="{
               'hide-scroll-helper': showScaleInstructions || showTakeoffInstructions || activeAuditTrail?.length > 0,
-              'visible-overflow': ticksheetCollapsed$ | async,
+              'visible-overflow': enableOST && ticksheetCollapsed$ | async,
               'show-delete-button': editIndex >= 0 && pendingRunTakeoffId == null }" >
 
 
             <div [mepBusy]="isLoadingParts" [ngClass]="{
-                'hide-data-grid': !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
-                'grid-collapsed': ticksheetCollapsed$ | async,
+                'hide-data-grid': enableOST && !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
+                'grid-collapsed': enableOST && ticksheetCollapsed$ | async,
                 'sidebar-grid': enableOST }"  >
 
             <div *transloco="let t; read: 'ticksheet'">
