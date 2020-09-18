@@ -80,14 +80,14 @@ describe('TermsOfServiceComponent', () => {
 
   it('should navigate to /estimates on accept', () => {
     const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    const spyOnNavigate = spyOn(router, 'navigate');
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     component.accept();
-    expect(router.navigate).toHaveBeenCalledWith(['estimates']);
+    expect(spyOnNavigate).toHaveBeenCalledWith(['estimates']);
   });
 
   it('should log out on decline', () => {
