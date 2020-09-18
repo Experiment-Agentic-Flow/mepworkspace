@@ -12,6 +12,8 @@ import { TermsConfig } from '../config/termsConfig';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
+import { AcceptedTerms } from '../models/accepted-terms.model';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -21,15 +23,21 @@ describe('TermsOfServiceEffects', () => {
 
   beforeEach(() => {
     const termsService: TermsService = <any>{
-      getTermsOfService() {}
+      getTermsOfService() {},
+      acceptTermsOfService() {}
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
+    const toastService: ToastService = <any>{
+      error() {}
+    };
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), RouterTestingModule.withRoutes(routes)],
       providers: [
         TermsOfServiceEffects,
         { provide: TermsConfig, useValue: {} },
         { provide: TermsService, useFactory: () => termsService },
+        { provide: ToastService, useFactory: () => toastService },
         provideMockActions(() => actions$)
       ]
     });
@@ -78,16 +86,55 @@ describe('TermsOfServiceEffects', () => {
   });
 
   describe('termsError$', () => {
-    it('should redirect to /apiError when termsError action is dispatched', () => {
+    it('should redirect to /apiError and show toast error when termsError action is dispatched', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      const payloadError = { message: 'error message', error: 'error-stack' };
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const payloadError = { message: 'error message', error: { message: 'error-stack' } };
       actions$ = hot('a', { a: TermsActions.termsError(payloadError) });
 
       const subject = TestBed.inject(TermsOfServiceEffects);
       expect(subject.termsError$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`);
+    });
+  });
+
+  describe('acceptTermsOfService$', () => {
+    it('should return acceptedTermsSuccess action when the accepted terms of service are successfully written', () => {
+      const acceptedTerms: AcceptedTerms = <any>{
+        termsId: 'id',
+        majorVersion: 0,
+        productSku: 'sku'
+      };
+      actions$ = hot('a', { a: TermsActions.acceptTermsOfService(acceptedTerms) });
+
+      const termsService = TestBed.inject(TermsService);
+      spyOn(termsService, 'acceptTermsOfService').and.returnValue(of(true));
+
+      const termsEffects = TestBed.inject(TermsOfServiceEffects);
+
+      expect(termsEffects.acceptTermsOfService$).toBeObservable(hot('a', { a: TermsActions.acceptedTermsSuccess() }));
+    });
+
+    it('should emit termsError when an error occurs', () => {
+      actions$ = hot('a', { a: TermsActions.acceptTermsOfService(<any>{}) });
+
+      const termsService = TestBed.inject(TermsService);
+      spyOn(termsService, 'acceptTermsOfService').and.returnValue(cold('#', {}, 'error!'));
+
+      const termsEffects = TestBed.inject(TermsOfServiceEffects);
+
+      const error = { message: 'Failed to accept terms of service', error: 'error!' };
+
+      expect(termsEffects.acceptTermsOfService$).toBeObservable(
+        hot('(a)', {
+          a: TermsActions.termsError(error)
+        })
+      );
     });
   });
 });
