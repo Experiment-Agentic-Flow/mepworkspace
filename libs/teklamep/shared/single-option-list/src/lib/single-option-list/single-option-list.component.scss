@@ -83,5 +83,9 @@
     display: flex;
     justify-content: center;
     align-items: center;
+
+    &:focus {
+      border: 1px solid $col_gray_1;
+    }
   }
 }
