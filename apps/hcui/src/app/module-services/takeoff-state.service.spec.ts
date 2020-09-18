@@ -1,4 +1,3 @@
-import { HideSystemsService } from './../services/hide-systems.service';
 import { ContentProviderFactory } from './../services/factories/content-provider.factory';
 import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
@@ -7,6 +6,7 @@ import { LicenseFacade } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { HideSystemsService } from '../services/hide-systems.service';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
@@ -29,8 +29,10 @@ describe('TakeoffStateService', () => {
       contentProvider$: of()
     };
 
-    const hideSystemsServiceStub: HideSystemsService = <any> {
-      checkHideSystems() {}
+    const hideSystemsServiceStub = <any>{
+      checkHideSystems() {
+        return of(false);
+      }
     };
 
     TestBed.configureTestingModule({
@@ -40,7 +42,7 @@ describe('TakeoffStateService', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
         { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub },
-        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub }
+        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub}
       ]
     });
   });
@@ -139,5 +141,16 @@ describe('TakeoffStateService', () => {
     subject.customItem$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual({});
+  });
+
+  it('should set "hideSystems$" to value of "checkHideSystems" method from the HideSystemsService', () => {
+    const hideSystemsService = TestBed.inject(HideSystemsService);
+    spyOn(hideSystemsService, "checkHideSystems").and.returnValue(of(true));
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffStateService);
+    subject.hideSystems$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 });
