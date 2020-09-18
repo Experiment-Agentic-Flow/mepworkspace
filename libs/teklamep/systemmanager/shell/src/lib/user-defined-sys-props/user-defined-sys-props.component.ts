@@ -2,22 +2,20 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, Input, EventEmitter, Output, SimpleChanges, OnChanges, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
-import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-user-defined-sys-props',
   templateUrl: './user-defined-sys-props.component.html',
   styleUrls: ['./user-defined-sys-props.component.scss']
 })
-export class UserDefinedSysPropsComponent implements OnInit, OnDestroy {
+export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
   @Input() titleText: string;
   @Input() buttonsRemoved = true;
   @Input() inputFieldsDisabled = false;
   @Input() deleteButtonDisabled = true;
   @Input() inputsBorderEnabled = true;
-  @Input() focusSystemNameInput: Observable<void>;
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
@@ -26,13 +24,13 @@ export class UserDefinedSysPropsComponent implements OnInit, OnDestroy {
   @ViewChild('systemNameInput') systemNameInputElement: ElementRef;
 
   areValuesChanged = false;
+  focusSystemNameInput = false;
   currentSystemCode = this.systemCode;
   currentSystemName = this.systemName;
   inputsMaxLength = 100;
 
   private _systemName: string;
   private _systemCode: string;
-  private focusSystemNameInputSubscription: Subscription;
 
   @Input() set systemName(value: string) {
     this._systemName = value;
@@ -53,16 +51,19 @@ export class UserDefinedSysPropsComponent implements OnInit, OnDestroy {
 
   constructor() {}
 
-  ngOnInit() {
-    this.focusSystemNameInputSubscription = this.focusSystemNameInput.subscribe(() => {
-      setTimeout(()=>{
-        this.systemNameInputElement.nativeElement.focus();
-      },0);
-    });
-  }
+  ngOnInit() {}
 
-  ngOnDestroy() {
-    this.focusSystemNameInputSubscription.unsubscribe();
+  ngAfterViewChecked() {
+    const isSystemNameInputEnabled = !this.systemNameInputElement.nativeElement.disabled;
+
+    if (isSystemNameInputEnabled) {
+      if (this.focusSystemNameInput) {
+        this.systemNameInputElement.nativeElement.focus();
+        this.focusSystemNameInput = false;
+      }
+    } else if (!this.focusSystemNameInput) {
+      this.focusSystemNameInput = true;
+    }
   }
 
   /**

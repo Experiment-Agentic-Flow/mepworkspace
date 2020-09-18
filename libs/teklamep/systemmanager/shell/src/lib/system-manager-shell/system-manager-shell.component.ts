@@ -8,7 +8,6 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
-import { Subject } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -39,7 +38,6 @@ export class SystemManagerShellComponent implements OnInit {
   userInputButtonsDisabled = true;
   userInputButtonsVisible = false;
   userInputBorderEnabled = true;
-  userInputFocusSystemName: Subject<void> = new Subject<void>();
   showLoadingScreenOnDisciplineList = false;
 
   constructor(
@@ -160,7 +158,6 @@ export class SystemManagerShellComponent implements OnInit {
     this.disableDeleteButtonAndNameCodeList();
     this.newButtonDisabled = true;
     this.resetInputsTitleAndNameCodeIndex('newSystemNameCode');
-    this.userInputFocusSystemName.next();
   }
 
   /**
