@@ -80,26 +80,18 @@ export class PicklistService {
     industry = industry || DiscriminatorIndustry.Mechanical;
     return combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
-      this.licenseFacade.featureIndustrySetting$
+      this.licenseFacade.isCHLicenseFlag$
     ]).pipe(
       take(1),
-      map(([isUkLicense, isChLicense, industryFlag]) => {
-        return [isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US, industryFlag];
+      map(([isUkLicense, isChLicense]) => {
+        return [isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US];
       }),
       switchMap(([discriminator, industryFlag]) => {
-        // Behind industry setting flag for backwards compatibility for estimates and systems w/no industry
-        if (!industryFlag) {
-          return this.httpClient
-            .get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/' + discriminator)
-            .pipe(catchError(this.handleError('get estimate system setup, context is tenant', null)));
-        } else {
           return this.httpClient
             .get<SystemSetupViewModel[]>(
               this.config.systemURI + '/systemsetupindustry/' + discriminator + '/' + industry
             )
             .pipe(catchError(this.handleError('get estimate system setup, context is tenant', null)));
-        }
       })
     );
   }
@@ -109,25 +101,17 @@ export class PicklistService {
     return combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
-      this.licenseFacade.featureIndustrySetting$
     ]).pipe(
       take(1),
-      map(([isUkLicense, isChLicense, industryFlag]) => {
-        return [isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US, industryFlag];
+      map(([isUkLicense, isChLicense]) => {
+        return [isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US];
       }),
-      switchMap(([discriminator, industryFlag]) => {
-        // Behind industry setting flag for backwards compatibility for estimates and systems w/no industry
-        if (!industryFlag) {
-          return this.httpClient
-            .get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/' + id + '/' + discriminator)
-            .pipe(catchError(this.handleError('get estimate system setup, context is estimate', null)));
-        } else {
-          return this.httpClient
-            .get<SystemSetupViewModel[]>(
-              this.config.systemURI + '/systemsetupindustry/' + id + '/' + discriminator + '/' + industry
-            )
-            .pipe(catchError(this.handleError('get estimate system setup, context is estimate', null)));
-        }
+      switchMap(([discriminator]) => {
+      return this.httpClient
+          .get<SystemSetupViewModel[]>(
+            this.config.systemURI + '/systemsetupindustry/' + id + '/' + discriminator + '/' + industry
+          )
+          .pipe(catchError(this.handleError('get estimate system setup, context is estimate', null)));
       })
     );
   }
@@ -139,17 +123,11 @@ export class PicklistService {
         return isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US;
       }),
       switchMap(discriminator => {
-        if (industry) {
-          return this.httpClient
-            .get<PickListSetupViewModel[]>(
-              this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator + '/' + industry
-            )
-            .pipe(catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)));
-        } else {
-          return this.httpClient
-            .get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator)
-            .pipe(catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)));
-        }
+        return this.httpClient
+          .get<PickListSetupViewModel[]>(
+            this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator + '/' + industry
+          )
+          .pipe(catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)));
       })
     );
   }
