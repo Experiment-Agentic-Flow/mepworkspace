@@ -40,7 +40,6 @@ export class TopazSearchService {
         }
       }));
 
-      this.productLines$.subscribe();             
   }
 
   search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
