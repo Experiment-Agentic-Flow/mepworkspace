@@ -8,6 +8,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 
 describe('ContentSearchDialogComponent', () => {
   beforeEach(async () => {
@@ -16,6 +17,10 @@ describe('ContentSearchDialogComponent', () => {
         return EMPTY;
       }
     };
+
+    const topazSearchServiceStub = {
+      productLines$: of([])
+    }
 
     const stateServiceStub = {
       contentProvider$: EMPTY
@@ -63,6 +68,7 @@ describe('ContentSearchDialogComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: CreateCustomItemService, useFactory: () => createCustomItemServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServceStub },
+        { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     }).compileComponents();
@@ -74,6 +80,16 @@ describe('ContentSearchDialogComponent', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
+
+  it('ngOnInit() should subscribe to productLines$ to pre-load the data', () => {
+    const topazSearchServiceStub = TestBed.get(TopazSearchService);
+    const subSpy = spyOn(topazSearchServiceStub.productLines$, 'subscribe').and.callThrough();
+
+    const fixture = TestBed.createComponent(ContentSearchDialogComponent);
+    fixture.detectChanges();
+
+    expect(subSpy).toHaveBeenCalled();
+  })
 
   it('should show content search when specified to be visible', () => {
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
