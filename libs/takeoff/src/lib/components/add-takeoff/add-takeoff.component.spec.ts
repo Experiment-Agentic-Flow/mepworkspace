@@ -145,9 +145,44 @@ describe('AddTakeoffComponent', () => {
         // Arrange
         const takeoffStateService: StateService = TestBed.inject(StateService);
         takeoffStateService.isHideSystems$ = of(false);
+
+        fixture = TestBed.createComponent(AddTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
         const mock = {
           ...mockNewTakeoff,
           flatId: 'abc123', // truthy for this test to work
+          itemId: '' // falsy for this test to work
+        };
+
+        const addNewTakeoffItemSelect: NgSelectComponent = component.addNewTakeoffItemSelect;
+        const focusSpy = spyOn(addNewTakeoffItemSelect, 'focus').and.callThrough();
+        const openSpy = spyOn(addNewTakeoffItemSelect, 'open').and.callThrough();
+
+        // Act
+        component.setSelectedValues(mock);
+        flush(); // let setTimeout run
+        fixture.detectChanges();
+
+        // Assert
+        expect(focusSpy).toHaveBeenCalled();
+        expect(openSpy).toHaveBeenCalled();
+        expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();
+      }));
+
+      it('should focus and open addNewTakeoffItemSelect for isHideSystems true', fakeAsync(() => {
+        // Arrange
+        const takeoffStateService: StateService = TestBed.inject(StateService);
+        takeoffStateService.isHideSystems$ = of(true);
+
+        fixture = TestBed.createComponent(AddTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const mock = {
+          ...mockNewTakeoff,
+          flatId: '',
           itemId: '' // falsy for this test to work
         };
 
@@ -214,9 +249,16 @@ describe('AddTakeoffComponent', () => {
 
       it('should focus and open addNewTakeoffSystemSelect', fakeAsync(() => {
         // Arrange
+        const takeoffStateService: StateService = TestBed.inject(StateService);
+        takeoffStateService.isHideSystems$ = of(false);
+
+        fixture = TestBed.createComponent(AddTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
         const mock = {
           ...mockNewTakeoff,
-          flatId: ''
+          flatId: '' // falsy for this test to work
         };
         component.newRun = mockNewRun;
         component.addNewTakeoffSystemSelect = {

@@ -214,7 +214,7 @@ describe('TakeoffFacade', () => {
   it('updateNewRunQuantity should dispatch a UpdateNewRunQuantity action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new TakeoffFacade(store, dateutilsService);
-    facade.updateNewRunQuantity(2, true, true);
+    facade.updateNewRunQuantity(2, true);
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(TakeoffActions.UpdateNewRunQuantity));
@@ -223,7 +223,7 @@ describe('TakeoffFacade', () => {
   it('updateRun should dispatch a NewRunUpdated action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new TakeoffFacade(store, dateutilsService);
-    facade.updateRun(null, null, true, true);
+    facade.updateRun(null, null, true);
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(TakeoffActions.NewRunUpdated));

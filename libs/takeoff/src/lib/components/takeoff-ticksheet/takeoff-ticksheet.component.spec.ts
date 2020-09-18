@@ -1359,7 +1359,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spyUpdateRun).toHaveBeenCalled();
     });
 
-    it('should set the picklist id and system id with Guids when isHideSystems is true', () => {
+    it('should set the picklist id and system id with estimate id when isHideSystems is true', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isHideSystems$ = of(true);
@@ -1371,7 +1371,10 @@ describe('TakeoffTicksheetComponent', () => {
       const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun').and.callFake(function() {
         expect(arguments[0]).not.toEqual(null);
         expect(arguments[0].systemId).not.toBe(null);
+        expect(arguments[0].systemName).not.toBe(null);
+        expect(arguments[0].systemColor).toBe('#A51D25');
         expect(arguments[0].picklistId).not.toBe(null);
+        expect(arguments[0].picklistName).not.toBe(null);
       });
 
       subject.addNewTakeoffSystemChanged(null);
@@ -1671,12 +1674,11 @@ describe('TakeoffTicksheetComponent', () => {
     const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
     subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
 
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
-    ticksheetStateService.isHideSystems$ = of(true);
 
     subject.ngOnInit();
 
@@ -1701,7 +1703,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     subject.addNewTakeoffItemChanged(event);
 
-    expect(spyUpdateRun).toHaveBeenCalledWith(options, null, true, true);
+    expect(spyUpdateRun).toHaveBeenCalledWith(options, null, true);
   });
 
   it('onSearchChanged() should call searchByText()', () => {
@@ -2936,21 +2938,6 @@ describe('TakeoffTicksheetComponent', () => {
           'visible',
           false
         );
-      });
-
-      it('should be pre-configured to search for the specified item', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        contentDataService.searchItemProvided = jasmine.createSpy('searchItemProvided');
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-        component.ngAfterViewInit();
       });
 
       it('should be pre-configured to search for the specified item', () => {

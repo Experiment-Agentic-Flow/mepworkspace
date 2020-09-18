@@ -14,12 +14,8 @@ import { take } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class ToolsService {
-  isHideSystems: boolean;
 
   constructor(private translocoService: TranslocoService, private hideSystemsService: HideSystemsService) {
-    this.hideSystemsService.checkHideSystems().pipe(take(1)).subscribe(result => {
-      this.isHideSystems = result;
-    });
   }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
@@ -128,11 +124,7 @@ export class ToolsService {
   }
 
   validateTakeoffArgs(data) {
-    if(this.isHideSystems) {
-      return data.id && data.takeoffId && data.sizeId && data.type;
-    } else {
-      return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
-    }
+    return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
   }
 
  createTakeoffArgs(data, style) {
