@@ -233,7 +233,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to "
+    "editDrawingRotation": "Failed to update the drawing rotation to ",
+    "nextTakeOff": "Next: Begin Takeoff"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -308,7 +309,8 @@
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
     "nextSystems": "Next: Systems",
-    "scheduleItems": "Schedule Items"
+    "scheduleItems": "Schedule Items",
+    "nextTakeOff": "Next: Begin Takeoff"
   },
   "closeout": {
     "totalHours": "Total Hours",

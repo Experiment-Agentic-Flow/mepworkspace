@@ -10,10 +10,12 @@ export interface TermsPartialState {
 
 export interface TermsState {
   termsOfService: Terms;
+  termsAccepted: boolean;
 }
 
 export const initialState: TermsState = {
-  termsOfService: null
+  termsOfService: null,
+  termsAccepted: false
 };
 
 export const termsReducer = createReducer(
@@ -21,6 +23,10 @@ export const termsReducer = createReducer(
   on(TermsActions.loadTermsSuccess, (state, action) => ({
     ...state,
     termsOfService: action.payload
+  })),
+  on(TermsActions.acceptedTermsSuccess, state => ({
+    ...state,
+    termsAccepted: true
   }))
 );
 

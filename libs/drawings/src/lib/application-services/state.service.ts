@@ -10,12 +10,12 @@ export abstract class StateService {
     abstract selectedEstimateId$: Observable<string>;
     abstract selectedEstimate$: Observable<Estimate>;
     abstract isSelectedEstimateImperial$: Observable<boolean>;
-    abstract clearSession();
-    abstract canDeleteDrawing(id: string): Observable<boolean>;
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
-    abstract saveEstimate(estimate);
-    abstract loadEstimate(id: string);
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
+    abstract clearSession();
+    abstract canDeleteDrawing(id: string): Observable<boolean>;
+    abstract saveEstimate(estimate);
+    abstract loadEstimate(id: string);
     abstract selectPhysicalDrawing(drawingId: string);
 }
