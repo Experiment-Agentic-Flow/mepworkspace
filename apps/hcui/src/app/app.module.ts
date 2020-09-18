@@ -12,7 +12,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { DrawingsModule } from '@hcworkspace/drawings';
+import { DrawingsModule, DrawingsNavigationService } from '@hcworkspace/drawings';
 import {
   PersistModule,
   customerReducer,
@@ -149,6 +149,10 @@ import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
+      useExisting: NavigationService
+    },
+    {
+      provide: DrawingsNavigationService,
       useExisting: NavigationService
     },
     {
