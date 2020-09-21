@@ -1,3 +1,4 @@
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Region, Industry } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
@@ -5,7 +6,6 @@ import { TestBed } from '@angular/core/testing';
 import { HideSystemsService } from './hide-systems.service';
 import { EMPTY, of } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('HideSystemsService', () => {
   let service: HideSystemsService;
@@ -14,11 +14,11 @@ describe('HideSystemsService', () => {
       return EMPTY;
     }
   };
-  const estimatesFacadeStub = <any>{
-    get selectedEstimateRegion$() {
+  const applicationSettingsStub = <any> {
+    get region$() {
       return EMPTY;
     },
-    get selectedEstimateIndustry$() {
+    get industry$() {
       return EMPTY;
     }
   };
@@ -31,15 +31,15 @@ describe('HideSystemsService', () => {
           useFactory: () => licenseFacadeStub
         },
         {
-          provide: EstimatesFacade,
-          useFactory: () => estimatesFacadeStub
+          provide: ApplicationSettingsFacade,
+          useFactory: () => applicationSettingsStub
         }
       ]
     })
   );
 
   beforeEach(() => {
-    service = TestBed.get(HideSystemsService);
+    service = TestBed.inject(HideSystemsService);
   });
 
   using
@@ -56,12 +56,12 @@ describe('HideSystemsService', () => {
     .it(
       'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
       (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_Hide_Systems: hideSystems }));
 
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-        spyOnProperty(estimatesFacade, 'selectedEstimateRegion$').and.returnValue(of(region));
-        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(industry));
+        const applicationSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        spyOnProperty(applicationSettingsFacade, 'region$').and.returnValue(of(region));
+        spyOnProperty(applicationSettingsFacade, 'industry$').and.returnValue(of(industry));
 
         const emits = [];
         service.checkHideSystems().subscribe((res: boolean) => emits.push(res));

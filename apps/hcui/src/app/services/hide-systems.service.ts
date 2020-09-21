@@ -1,21 +1,20 @@
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HideSystemsService {
-  constructor(private licenseFacade: LicenseFacade, private estimatesFacade: EstimatesFacade) {}
+  constructor(private licenseFacade: LicenseFacade, private applicationSettingsFacade: ApplicationSettingsFacade) {}
 
   checkHideSystems(): Observable<boolean> {
     return combineLatest([
       this.licenseFacade.featureFlagData$,
-      this.estimatesFacade.selectedEstimateRegion$,
-      this.estimatesFacade.selectedEstimateIndustry$
+      this.applicationSettingsFacade.region$,
+      this.applicationSettingsFacade.industry$
     ]).pipe(
       map(([featureData, region, industry]) => {
         if (featureData.TruEst_Hide_Systems) {
