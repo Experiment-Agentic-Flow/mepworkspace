@@ -1,0 +1,76 @@
+@import 'trimbleStyles/font.scss';
+@import 'trimbleStyles/colors.scss';
+@import 'trimbleStyles/inputs.scss';
+
+.side-panel-right {
+  height: 100%;
+  width: 300px;
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  right: -310px;
+  background-color: white;
+  overflow-x: hidden;
+  transition: 0.3s;
+  margin-top: 103px;
+  box-shadow: 0px 2px 11px -1px rgba(0, 0, 0, 0.36)
+}
+.side-panel-right.open {
+  right: 0;
+}
+
+.side-panel-left {
+  height: 100%;
+  width: 300px;
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: -310px;
+  background-color: white;
+  overflow-x: hidden;
+  transition: 0.3s;
+  margin-top: 103px;
+  box-shadow: 0px 2px 11px -1px rgba(0, 0, 0, 0.36)
+}
+.side-panel-left.open {
+  left: 0;
+}
+
+.header{
+  display: flex;
+  justify-content: flex-start;
+}
+.title{
+  padding: 11px 11px;
+  flex-grow: 2;
+}
+
+.close-button-container{
+  display: flex;
+  justify-content: flex-end;
+}
+.close-icon-holder {
+  height: 34px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: $col_gray_7;
+  background-color: $col_white;
+  margin: 5px 5px 0 0;
+}
+.panel-content {
+  margin-bottom: 55px;
+}
+
+.panel-footer{
+  display: flex;
+  justify-content: flex-end;
+  position: fixed;
+  width: 300px;
+  top: 94.5%;
+  padding: 10px;
+  background-color: white;
+  border-top: 1px solid lightgrey;
+  min-height: 60px;
+}

@@ -20,21 +20,17 @@ import { MockItemData } from '../item-list/mock-data';
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
   itemSelected: EventEmitter<any> = new EventEmitter();
   data = MockItemData;
-  
+
   visibleColumns = [
-    {name:"itemName", template:"defaultCell"},
-    {name:"detailedMaterial", template:"defaultCell"},
-    {name:"itemType", template:"defaultCell"},
-    {name:"jointType", template:"dropdownCell", source: [{id:0, name:"No Data"}, {id:1, name:"Soldered"}]},
-    {name:"size", template:"dropdownCell", source: [{id:0, name:"No Size"}, {id:2, name:"2"}]},
-    {name:"manufacturer", template:"defaultCell"},
-    {name:"price", template:"precisionTwoCell"},
-    {name:"multiplier", template:"precisionThreeCell"},
-    {name:"netPrice", template:"precisionTwoCell"},
-    {name:"trimbleLabor", template:"precisionThreeCell"},
-    {name:"customLabor", template:"precisionThreeCell"},
-    // {name:"mcaaLabor", template:"precisionThreeCell"},
-    {name:"countLength", template:"dropdownCell", source: [{id:0, name:"Count"}, {id:1, name:"Length"}]},
+    { name:"itemName", template:"defaultCell"},
+    { name:"price", template:"precisionTwoCell"},
+    { name:"pricePer", template:"defaultCell"},
+    { name:"customLabor", template:"precisionThreeCell"},
+    { name:"size", template:"dropdownCell", source: [{id:0, name:"No Size"}, {id:2, name:"2"}]},
+    { name:"material", template:"defaultCell"},
+    { name:"itemType", template:"defaultCell"},
+    { name:"manufacturer", template:"defaultCell"},
+    { name:"quantityIs", template:"dropdownCell", source: [{id:0, name:"Count"}, {id:1, name:"Length"}]},
   ];
 
   onCellPrepared(e) {
@@ -43,7 +39,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     }
   }
 
-  
+
   alive = true;
   _partList = [];
   collectionView: null;
@@ -54,7 +50,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   currentFolderInfo$: Observable<ItemManagerObject>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
-    
+    console.log(this.visibleColumns);
     this.regionService.region$
     .pipe(takeWhile( () => this.alive))
     .subscribe(region => {
@@ -71,8 +67,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
           previous.childFolders === current.childFolders &&
           previous.isItemList === current.isItemList &&
           previous.name === current.name
-      })    
+      })
     );
+
+    //this.itemManagerFacade.selectedPartListForSelectedItem$.pipe(takewhil)
   }
 
   ngOnInit() {
@@ -92,8 +90,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       crumbs.push({
         name: breadCrumbData.parentFolders[i].name,
         path:
-          i == breadCrumbData.parentFolders.length - 1  
-            ? '/itemmanager/' 
+          i == breadCrumbData.parentFolders.length - 1
+            ? '/itemmanager/'
             : '/itemmanager/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
       });
     }
@@ -102,7 +100,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     if (child) {
       crumbs.push({ name: child.name, path: '' });
     }
-  
+
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 

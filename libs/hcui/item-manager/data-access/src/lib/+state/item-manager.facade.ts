@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
+import { takeWhile } from 'rxjs/operators';
+import { CreateCustomItemModel } from '../models/create-custom-item.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
@@ -9,7 +11,6 @@ import { TakeoffList } from '../models/takeoff-list.model';
 
 @Injectable()
 export class ItemManagerFacade {
-
   childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
@@ -18,11 +19,15 @@ export class ItemManagerFacade {
   selectedItemFilter$ = this.store.pipe(select(itemManagerQuery.getSelectedPartFilter));
   activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
+  selectedId$ = this.store.pipe(select(itemManagerQuery.getId));
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
   takeoffListsLoaded$ = this.store.pipe(select(itemManagerQuery.getTakeoffListsLoaded));
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
+  createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
+  selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
+  selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -80,5 +85,18 @@ export class ItemManagerFacade {
 
   addTakeoffList(takeoffList: string) {
     this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
+  }
+
+  openCreateCustomItemModal() {
+    this.store.dispatch(ItemManagerActions.openCreateCustomItemModal());
+  }
+
+  closeCreateCustomItemModal() {
+    this.store.dispatch(ItemManagerActions.closeCreateCustomItemModal());
+  }
+
+  updateCreateItemFormState(formState: CreateCustomItemModel, itemList: string){
+    //itemList will be passed here instead of the dummy
+    this.store.dispatch((ItemManagerActions.updateCreateItemFormState({ form: formState, itemList} )));
   }
 }
