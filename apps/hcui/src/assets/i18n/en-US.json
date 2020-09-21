@@ -678,7 +678,6 @@
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
-    "createItemList": "Create Item List",
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
@@ -693,7 +692,36 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
+    "createItemList": "Create Item List",
+    "createCustomItem": {
+      "createNewItemPanelTitle": "Create New Item",
+      "itemDescription": "Item description",
+      "itemDescriptionPlaceholder": "Enter Description",
+      "itemNameRequired": "Item description is required",
+      "itemNameLength": "Max length message",
+      "priceLabel": "Price",
+      "pricePlaceholder": "0.00",
+      "pricePerLabel": "Price Per",
+      "pricePerPlaceholder": " ",
+      "laborLabel": "Custom Labor",
+      "laborPlaceholder": "0.000",
+      "sizeOneLabel": "Size one",
+      "sizeOnePlaceholder": "Enter size",
+      "sizeTwoLabel": "Size two",
+      "sizeTwoPlaceholder": "Enter size",
+      "sizeThreeLabel": "Size three",
+      "sizeThreePlaceholder": "Enter size",
+      "materialLabel": "Material",
+      "materialPlaceholder": "Enter Material",
+      "itemTypeLabel": "Item type",
+      "itemTypePlaceholder": "Enter item type",
+      "manufacturerLabel": "Manufacturer",
+      "manufacturerPlaceholder": "Enter manufacturer",
+      "quantityIs": "Quantity is",
+      "quantityIsPlaceholder": "",
+      "clearButtonText": "Clear"
+    }
   },
   "itemList": {
     "id": "ID",
