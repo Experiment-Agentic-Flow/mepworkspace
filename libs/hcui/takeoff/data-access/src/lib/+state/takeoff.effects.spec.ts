@@ -173,7 +173,7 @@ describe('TakeoffEffects', () => {
       secondaryPayload: <any> {}
       };
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
       spyOn(takeoffService, 'createNewRun').and.returnValue(newRun);
 
       actions$ = hot('-a-|', { a: new StartNewRun("drawing-id", "estimate-id", true) });
