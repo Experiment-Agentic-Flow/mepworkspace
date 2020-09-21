@@ -22,6 +22,7 @@ export abstract class StateService {
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   contacts$: Observable<Contact[]>;
+  hideSystems$: Observable<boolean>;
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();
