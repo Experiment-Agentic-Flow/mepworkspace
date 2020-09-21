@@ -1,9 +1,8 @@
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
-import { filter, take, tap } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Region, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
@@ -109,7 +108,8 @@ export class TopazElectricalProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'priceLabor',
-        caption: this.translocoService.translate('topazProvider.priceLaborUnit')
+        caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
+        cellTextAlign: 'right'
       },
       {
         dataField: 'usPrice',
