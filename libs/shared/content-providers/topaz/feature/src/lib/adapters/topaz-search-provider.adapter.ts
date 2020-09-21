@@ -1,7 +1,6 @@
 import { Injectable } from "@angular/core";
 import {
   ContentSearchProvider,
-  SearchParams,
   PagedSearchParams,
   PagedSearchResults
 } from "@hcworkspace/shared/content-search/data-access";
@@ -27,7 +26,7 @@ export class TopazSearchProvider implements ContentSearchProvider {
       .pipe(
         tap(results => (this.searchResults = [...results])),
         mergeMap(r => r),
-        map(i => ({ id: i.productLineId, ...i })),
+        map(i => ({ id: i.fittingEntryID, ...i })),
         toArray(),
         map(results => ({ data: results.slice(0, pagedSearchParams.pageSize), totalCount: results.length }))
       );
