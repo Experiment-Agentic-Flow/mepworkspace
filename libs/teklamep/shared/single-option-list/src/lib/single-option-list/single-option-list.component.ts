@@ -11,9 +11,9 @@ export enum KEY {
   TAB = 'Tab'
 }
 
-export enum SORTING_CRITERIA {
-  ASCENDING = 'ascending',
-  DESCENDING = 'descending'
+export enum SortingCriteria {
+  Ascending = 'ascending',
+  Descending = 'descending'
 }
 
 @Component({
@@ -27,7 +27,7 @@ export class SingleOptionListComponent implements OnInit {
   @Input() allItemsDisabled = false;
   @Input() emptyListPlaceholder: string;
   @Input() sortByProperty: string;
-  @Input() sortingCriteria = SORTING_CRITERIA.ASCENDING;
+  @Input() sortingCriteria = SortingCriteria.Ascending;
 
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
 
@@ -110,8 +110,8 @@ export class SingleOptionListComponent implements OnInit {
     }
   }
 
-  private sortArray(array: [], byProperty: string, criteria: SORTING_CRITERIA) {
-    const criteriaNumber = criteria === SORTING_CRITERIA.ASCENDING ? 1 : -1;
+  private sortArray(array: [], byProperty: string, criteria: SortingCriteria) {
+    const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
     array.sort(function(first: any, second: any): number {
       const result = first[byProperty] < second[byProperty] ? -1 : 1;
       return result * criteriaNumber;
