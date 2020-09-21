@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
 import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
@@ -29,6 +29,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   isEUContent: boolean;
   isMCaaAuthenticated = false;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
+  isHideSystems$: Observable<boolean>;
 
   constructor(private estimateFacade: EstimatesFacade, private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private estimateStateService: StateService) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
@@ -49,7 +50,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
             this.isMCaaAuthenticated = !mcaaDetail.mcaaTokenExpired;
           }
         }
-      })
+      });
   }
 
   ngOnInit() {
@@ -74,6 +75,8 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     });
 
     this.spyDuplicateEstimatePopupVisible();
+
+    this.isHideSystems$ = this.estimateStateService.isHideSystems$;
   }
 
   onFormSubmit(e) {

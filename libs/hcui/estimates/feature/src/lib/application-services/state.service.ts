@@ -6,4 +6,5 @@ export abstract class StateService {
     abstract featureScheduleItems$: Observable<boolean>;
     abstract featureMCAALabor$: Observable<boolean>;
     abstract isEUContent$: Observable<boolean>;
+    abstract isHideSystems$: Observable<boolean>;
 }
