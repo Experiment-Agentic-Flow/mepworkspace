@@ -39,6 +39,8 @@ export class SystemManagerShellComponent implements OnInit {
   userInputButtonsVisible = false;
   userInputBorderEnabled = true;
   showLoadingScreenOnDisciplineList = false;
+  sortListsByProperty = 'name';
+  sortListsCriteria = 'ascending';
 
   constructor(
     private readonly dataManager: DataManagerService,

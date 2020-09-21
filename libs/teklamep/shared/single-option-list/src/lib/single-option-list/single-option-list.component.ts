@@ -11,6 +11,11 @@ export enum KEY {
   TAB = 'Tab'
 }
 
+export enum SORTING_CRITERIA {
+  ASCENDING = 'ascending',
+  DESCENDING = 'descending'
+}
+
 @Component({
   selector: 'hcworkspace-single-option-list',
   templateUrl: './single-option-list.component.html',
@@ -18,23 +23,35 @@ export enum KEY {
 })
 export class SingleOptionListComponent implements OnInit {
   @Input() label: string;
-  @Input() objects: [];
   @Input() properties: string[];
   @Input() allItemsDisabled = false;
   @Input() emptyListPlaceholder: string;
+  @Input() sortByProperty: string;
+  @Input() sortingCriteria = SORTING_CRITERIA.ASCENDING;
+
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
+
+  selectedProperty: string[];
+  preselectedIndex = -1;
+
+  private _objects: [];
+  private _selectedIndex: number;
+
+  @Input() set objects(value: []) {
+    this.sortArray(value, this.sortByProperty, this.sortingCriteria);
+    this._objects = value;
+  }
+  get objects(): [] {
+    return this._objects;
+  }
+
   @Input() set selectedIndex(value: number) {
     this._selectedIndex = value;
     this.preselectedIndex = value;
   }
-
   get selectedIndex(): number {
     return this._selectedIndex;
   }
-
-  selectedProperty: string[];
-  private _selectedIndex: number;
-  preselectedIndex = -1;
 
   constructor() {}
 
@@ -91,5 +108,13 @@ export class SingleOptionListComponent implements OnInit {
     if (this.selectedIndex !== -1) {
       this.preselectedIndex = this.selectedIndex;
     }
+  }
+
+  private sortArray(array: [], byProperty: string, criteria: SORTING_CRITERIA) {
+    const criteriaNumber = criteria === SORTING_CRITERIA.ASCENDING ? 1 : -1;
+    array.sort(function(first: any, second: any): number {
+      const result = first[byProperty] < second[byProperty] ? -1 : 1;
+      return result * criteriaNumber;
+    });
   }
 }
