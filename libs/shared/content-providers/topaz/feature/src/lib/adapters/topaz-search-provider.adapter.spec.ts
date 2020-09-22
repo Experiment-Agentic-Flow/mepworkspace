@@ -61,5 +61,24 @@ describe('TopazSearchProvider', () => {
       expect(emits[0]).toEqual({ data: [{ id: '1', fittingEntryID: '1' }], totalCount: 1 })
 
     });
+
+    it('should perform a keyword search using the specified page number', () => {
+      const mockTopazSearchService = TestBed.inject(TopazSearchService) as TopazSearchService;
+      mockTopazSearchService.search = jasmine
+        .createSpy('search')
+        .withArgs({ searchWords: 'search-term', recordCount: 1, startRecordIndex: 1 })
+        .and.returnValue(of([{ fittingEntryID: '1' }]));
+      const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
+
+      // Act
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 2, pageSize: 1 })
+        .subscribe(results => emits.push(results));
+
+      // Assert
+      expect(emits[0]).toEqual({ data: [{ id: '1', fittingEntryID: '1' }], totalCount: 1 })
+
+    });
   });
 });

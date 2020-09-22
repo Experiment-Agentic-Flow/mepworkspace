@@ -794,8 +794,8 @@ describe('TopazSearchService', () => {
                                 usaColumn3Price: 12345.56,
                                 canColumn3Price: 8964.56,
                                 unitOfMeasure: "test unit",
-                                unitPrice: 12345.96
-
+                                unitPrice: 12345.96,
+                                unitOfMeasurequantity:2
                             }
                         }
                     ]
@@ -807,7 +807,8 @@ describe('TopazSearchService', () => {
                 canPrice: 8964.56,
                 priceUnit: "test unit",
                 netPrice: 12345.56,
-                unitPrice: 12345.96
+                unitPrice: 12345.96,
+                priceLabor: 2
             });
         });
 
@@ -844,8 +845,8 @@ describe('TopazSearchService', () => {
                                 usaColumn3Price: 12345.56,
                                 canColumn3Price: 8964.56,
                                 unitOfMeasure: "test unit",
-                                unitPrice: 12345.96
-
+                                unitPrice: 12345.96,
+                                unitOfMeasurequantity: 6
                             }
                         }
                     ]
@@ -868,7 +869,8 @@ describe('TopazSearchService', () => {
                 priceUnit: "test unit",
                 netPrice: 12345.56,
                 unitPrice: 12345.96,
-                product: "Test class"
+                product: "Test class",
+                priceLabor: 6
             });
         });
     });
