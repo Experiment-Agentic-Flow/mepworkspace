@@ -18,7 +18,7 @@ export const MockItemData = [
     // },
     {
       id: "1",
-      itemName: "810 45 Wye CxCxC",
+      itemName: "Item 1",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
       jointType: 1,
@@ -31,11 +31,12 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "2",
-      itemName: "810 45 Wye CxCxC",
+      itemName: "Item 2",
       detailedMaterial: "Cast Copper",
       itemType: "Wye",
       jointType: 1,
@@ -48,7 +49,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "3",
@@ -65,7 +67,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "4",
@@ -82,7 +85,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "5",
@@ -99,7 +103,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "6",
@@ -116,7 +121,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "7",
@@ -133,7 +139,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "8",
@@ -150,7 +157,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "9",
@@ -167,7 +175,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "10",
@@ -184,7 +193,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "11",
@@ -201,7 +211,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "12",
@@ -218,7 +229,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -235,7 +247,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -252,7 +265,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -269,7 +283,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -286,7 +301,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -303,7 +319,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -320,7 +337,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -337,7 +355,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -354,7 +373,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -371,7 +391,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -388,7 +409,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -405,7 +427,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "13",
@@ -422,7 +445,8 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     },
     {
       id: "14",
@@ -439,6 +463,7 @@ export const MockItemData = [
       mcaaLabor: 0.851,
       customLabor: 0.000,
       takeoffList: "Assign List v",
-      countLength: 0
+      countLength: 0,
+      priceLaborUnit: 100
     }
   ];

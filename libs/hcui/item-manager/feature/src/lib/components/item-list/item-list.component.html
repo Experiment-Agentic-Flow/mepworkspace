@@ -1,40 +1,109 @@
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
+
   <dx-data-grid
-  *transloco="let t; read:'summary.grid'"
-  id="item-list"
-  [dataSource]="data"
-  [showBorders]="true"
-  (onCellPrepared)="onCellPrepared($event)"
+    id="itemListGrid"
+    #itemListGrid
+    [dataSource]="data"
+    [showBorders]="true"
+    (onCellPrepared)="onCellPrepared($event)"
+    (onCellClick)="updateRowSelection($event)"
+    [columnAutoWidth]="true"
   >
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
     <dxo-scrolling mode="virtual"></dxo-scrolling>
     <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+    <dxo-selection mode="single"></dxo-selection>
 
-    <div *ngFor="let column of visibleColumns">
-      <dxi-column *ngIf="column.template !== 'dropdownCell'" cellTemplate="{{column.template}}" 
-      dataField="{{column.name}}" caption="{{ il(column.name) }}"></dxi-column>
-      <dxi-column *ngIf="column.template === 'dropdownCell'" cellTemplate="{{column.template}}" 
-      dataField="{{column.name}}" caption="{{ il(column.name) }}">
-        <dxo-lookup [dataSource]="column.source" displayExpr="name" valueExpr="id"></dxo-lookup>
-      </dxi-column>
-    </div>
+    <dxi-column
+      [cssClass]="'item-list-selection-cell'"
+      [allowEditing]="false"
+      width="16">
+    </dxi-column>
+
+    <dxi-column 
+      [cssClass]="'editable-cell'"
+      cellTemplate="defaultCell" 
+      dataField="itemName" 
+      caption="{{il('itemDescription')}}">
+    </dxi-column>
+
+    <dxi-column 
+      *ngIf="isMaterialVisible"
+      [cssClass]="'editable-cell'"
+      cellTemplate="defaultCell" 
+      dataField="detailedMaterial" 
+      caption="{{il('material')}}">
+    </dxi-column>
+
+    <dxi-column 
+      *ngIf="isItemTypeVisible"
+      [cssClass]="'editable-cell'"
+      cellTemplate="defaultCell" 
+      dataField="itemType" 
+      caption="{{il('itemType')}}">
+    </dxi-column>
+
+    <dxi-column 
+      *ngIf="isSizeVisible"
+      [cssClass]="'editable-cell'"
+      cellTemplate="dropdownCell" 
+      dataField="size" 
+      caption="{{il('size')}}">
+      <dxo-lookup [dataSource]="visibleColumns[4].source" displayExpr="name" valueExpr="id"></dxo-lookup>  
+    </dxi-column>
+
+    <dxi-column 
+      [cssClass]="'editable-cell'"
+      cellTemplate="defaultCell" 
+      dataField="manufacturer" 
+      caption="{{il('manufacturer')}}">
+    </dxi-column>
+
+    <dxi-column 
+      [cssClass]="'editable-cell'"
+      cellTemplate="precisionTwoCell" 
+      dataField="price" 
+      caption="{{il('price')}}">
+    </dxi-column>
+
+    <dxi-column 
+      [cssClass]="'editable-cell'"
+      cellTemplate="precisionThreeCell" 
+      dataField="trimbleLabor"
+      caption="{{il('labor')}}">
+    </dxi-column>
+
+    <dxi-column 
+      [cssClass]="'editable-cell'"
+      cellTemplate="defaultCell" 
+      dataField="priceLaborUnit" 
+      alignment="left"
+      caption="{{il('priceLaborUnit')}}">
+    </dxi-column>
+
+    <dxi-column 
+      [cssClass]="'editable-cell'"
+      cellTemplate="dropdownCell" 
+      dataField="countLength" 
+      caption="{{il('quantityIs')}}">
+        <dxo-lookup [dataSource]="visibleColumns[11].source" displayExpr="name" valueExpr="id"></dxo-lookup>
+    </dxi-column>
 
     <div *dxTemplate="let cell of 'defaultCell'">
       {{cell.text}}
     </div>
 
-    <div *dxTemplate="let cell of 'precisionTwoCell'">
+    <div *dxTemplate="let cell of 'precisionTwoCell'" >
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
     </div>
-
-    <div *dxTemplate="let cell of 'precisionThreeCell'">
+    
+    <div *dxTemplate="let cell of 'precisionThreeCell'" >
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
     </div>
 
-    <div *dxTemplate="let cell of 'dropdownCell'" class="dropdown-cell">
+    <div *dxTemplate="let cell of 'dropdownCell'" class="item-list-dropdown-cell">
       {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
     </div>
 
-    
   </dx-data-grid>
 </div>
