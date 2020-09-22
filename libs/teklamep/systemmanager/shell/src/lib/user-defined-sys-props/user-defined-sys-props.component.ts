@@ -16,6 +16,7 @@ export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
   @Input() inputFieldsDisabled = false;
   @Input() deleteButtonDisabled = true;
   @Input() inputsBorderEnabled = true;
+  @Input() shellNewButtonDisabled = false;
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
@@ -57,7 +58,7 @@ export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
     const isSystemNameInputEnabled = !this.systemNameInputElement.nativeElement.disabled;
 
     if (isSystemNameInputEnabled) {
-      if (this.focusSystemNameInput) {
+      if (this.focusSystemNameInput && this.shellNewButtonDisabled) {
         this.systemNameInputElement.nativeElement.focus();
         this.focusSystemNameInput = false;
       }
@@ -72,6 +73,7 @@ export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
   userDefinedSystemNameCode() {
     this.systemCode = this.currentSystemCode;
     this.systemName = this.currentSystemName;
+    this.focusSystemNameInput = true;
 
     this.saveChanges.emit({ name: this.currentSystemName, code: this.currentSystemCode });
   }
