@@ -19,7 +19,6 @@ import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { SendQuoteComponent } from "../send-quote/send-quote.component";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { Discriminator, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -71,6 +70,11 @@ class WarningBoxTestDoubleComponent { }
 class PriceUpdateTestDoubleComponent {
 }
 
+@Directive({ selector: '[featureToggle]' })
+class FeatureToggleStubDirective{
+  @Input() featureToggle;
+}
+
 describe('Priced items component', () => {
   beforeEach(async(() => {
     const summaryFacade = <any>{
@@ -90,7 +94,8 @@ describe('Priced items component', () => {
       updateSelectedPricedItems() { },
       saveSummary() { },
       saveAndRefreshPage() { },
-      sendQuoteRequest() { }
+      sendQuoteRequest() { },
+      loadContacts() {}
     };
 
     const pricedItemsOrderServiceFacade = <any>{
@@ -111,7 +116,8 @@ describe('Priced items component', () => {
       luckinsCheckForPriceUpdate() { },
       luckinsCancelCheckForPriceUpdate() { },
       applyPriceUpdateForLuckinsItems() { },
-      isCHLicense$: of(false)
+      isCHLicense$: of(false),
+      hideSystems$: of(false)
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
@@ -129,9 +135,16 @@ describe('Priced items component', () => {
         PriceUpdateTestDoubleComponent,
         BusyStubDirective,
         SendQuoteComponent,
-        UniqueQuoteNameValidatorStubDirective
+        UniqueQuoteNameValidatorStubDirective,
+        FeatureToggleStubDirective
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [
+        DevextremeTestDoublesModule,
+        UiCommonTestDoublesModule,
+        FormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         PricedItemsComponent,
@@ -144,58 +157,58 @@ describe('Priced items component', () => {
   }));
 
   it('should be created', () => {
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
     expect(subject).toBeTruthy();
   });
 
   it('should be created with vendor quotes', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.pricedItems$ = of([
+    const summaryFacade = TestBed.inject(SummaryFacade);
+    summaryFacade.pricedItems$ = of(<any>[
       { id: '1', vendorQuotes: [{}] }
     ]);
 
-    summaryFacade.vendors$ = of([{}]);
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    summaryFacade.vendors$ = of(<any>[{}]);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
     expect(subject).toBeTruthy();
   });
 
   it('should be created with no vendor quotes', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.pricedItems$ = of([
+    const summaryFacade = TestBed.inject(SummaryFacade);
+    summaryFacade.pricedItems$ = of(<any>[
       { id: '1', vendorQuotes: [{}] }
     ]);
 
     summaryFacade.vendors$ = of(undefined);
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
     expect(subject).toBeTruthy();
   });
 
   it('should be created with selected priced items', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.selectedPricedItems$ = of([<PricedItem>{ id: 'priced-item-1' }]);
+    const summaryFacade = TestBed.inject(SummaryFacade);
+    summaryFacade.selectedPricedItems$ = of(<any>[<PricedItem>{ id: 'priced-item-1' }]);
 
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
     expect(subject).toBeTruthy();
   });
 
   it('should be created with no selected priced items', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     summaryFacade.selectedPricedItems$ = of(undefined);
 
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
     expect(subject).toBeTruthy();
   });
 
   it('should configure column options', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.vendors$ = of([{}]);
+    const summaryFacade = TestBed.inject(SummaryFacade);
+    summaryFacade.vendors$ = of(<any>[{}]);
 
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     subject.lookupColumnOptions.onCustomItemCreating({ vendor: { text: '' } });
 
     expect(subject).toBeTruthy();
@@ -256,9 +269,9 @@ describe('Priced items component', () => {
   });
 
   it('should apply the vendor update when vendor changed', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemVendor').and.callThrough();
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
@@ -269,9 +282,9 @@ describe('Priced items component', () => {
   })
 
   it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
@@ -283,9 +296,9 @@ describe('Priced items component', () => {
   })
 
   it('should apply the modified net price to all items that have been rolled up when the net price is changed', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
@@ -296,9 +309,9 @@ describe('Priced items component', () => {
   })
 
   it('should apply the update labor hours to all items that have been rolled up when the total labor hours is changed', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
     const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
@@ -310,9 +323,9 @@ describe('Priced items component', () => {
   describe('dataSourceUpdated', () => {
     describe('missingInformationFilterApplied is set to true', () => {
       it('should call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 and the missingInformationFilterApplied is applied', () => {
-        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade = TestBed.inject(SummaryFacade);
         const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
         const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
@@ -322,9 +335,9 @@ describe('Priced items component', () => {
       });
 
       it('should not call clear filters if there are some items with netprice set to 0 and labor hours greater than 0', () => {
-        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade = TestBed.inject(SummaryFacade);
         const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
         const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
@@ -334,9 +347,9 @@ describe('Priced items component', () => {
       });
 
       it('should not call clear filters if all items with netprice set to 0 and all labor hours greater than 0', () => {
-        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade = TestBed.inject(SummaryFacade);
         const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
         const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.5 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
@@ -346,9 +359,9 @@ describe('Priced items component', () => {
       });
 
       it('should not call clear filters if all items with netprice set to 0 and 1 item with labor hours greater than 0', () => {
-        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade = TestBed.inject(SummaryFacade);
         const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
         const pricedItems = [<any>{ id: 1, netPrice: 0.0, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 22 }]
@@ -358,9 +371,9 @@ describe('Priced items component', () => {
       });
 
       it('should not call clear filters if all items labor hours set to 0 and 1 netPrice greater than 0', () => {
-        const summaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade = TestBed.inject(SummaryFacade);
         const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.clearFilter = jasmine.createSpy('clearFilter');
         subject.missingInformationFilterApplied = true;
         const pricedItems = [<any>{ id: 1, netPrice: 0.01, laborHours: 0.0 }, <any>{ id: 2, netPrice: 0.00, laborHours: 0 }]
@@ -371,9 +384,9 @@ describe('Priced items component', () => {
     });
 
     it('should not call clear filters if there are no items with netprice set to 0 and no labor hours set to 0 but the missingInformationFilterApplied is false', () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.clearFilter = jasmine.createSpy('clearFilter');
       subject.missingInformationFilterApplied = false;
       const pricedItems = [<any>{ id: 1, netPrice: 0.67, laborHours: 0.5 }, <any>{ id: 2, netPrice: 100, laborHours: 22 }]
@@ -386,7 +399,7 @@ describe('Priced items component', () => {
   describe('export data', () => {
     it('should show the unit column when export is starting', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
           beginUpdate() { },
@@ -403,7 +416,7 @@ describe('Priced items component', () => {
     })
 
     it('should hide the labor factor column when the export is starting', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
           beginUpdate() { },
@@ -421,7 +434,7 @@ describe('Priced items component', () => {
 
     it('should hide the unit column when export has finished', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
           endUpdate() { },
@@ -439,7 +452,7 @@ describe('Priced items component', () => {
 
     it('should ONLY blank values for the discount multiplier field', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const exportArgs = {
         gridCell: {
           rowType: 'data',
@@ -456,7 +469,7 @@ describe('Priced items component', () => {
 
     it('should ONLY blank values for the discount multiplier field when the item price is 0', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const exportArgs = {
         gridCell: {
           rowType: 'data',
@@ -486,7 +499,7 @@ describe('Priced items component', () => {
     ];
     for (const data of fieldNumFormats) {
       it(`should set ${data.field}'s number format to ${data.numberFormat}.`, () => {
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const exportArgs = {
           gridCell: {
             rowType: 'data',
@@ -505,7 +518,7 @@ describe('Priced items component', () => {
   describe('grid functions', () => {
     it('should hide the labor factor column after the export is starting', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
           beginUpdate() { },
@@ -523,7 +536,7 @@ describe('Priced items component', () => {
 
     it('should hide the unit column after the export has finished', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
           endUpdate() { },
@@ -541,7 +554,7 @@ describe('Priced items component', () => {
 
     it('should show the labor factor column after the export has finished', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
           endUpdate() { },
@@ -558,7 +571,7 @@ describe('Priced items component', () => {
     })
 
     it('should add the group by template to the beginning of the toolbar', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
       subject.onToolbarPreparing(args)
       expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
@@ -612,7 +625,7 @@ describe('Priced items component', () => {
 
   describe('isWarningNecessary', () => {
     it('should return true if datafield is netPrice and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isWarningNecessary({
         value: undefined,
         column: {
@@ -623,7 +636,7 @@ describe('Priced items component', () => {
     });
 
     it('should return true if datafield is netPrice and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isWarningNecessary({
         value: 0,
         column: {
@@ -634,7 +647,7 @@ describe('Priced items component', () => {
     });
 
     it('should return true if datafield is laborHours and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isWarningNecessary({
         value: undefined,
         column: {
@@ -645,7 +658,7 @@ describe('Priced items component', () => {
     });
 
     it('should return true if datafield is laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isWarningNecessary({
         value: 0,
         column: {
@@ -656,7 +669,7 @@ describe('Priced items component', () => {
     });
 
     it('should return false if datafield is laborHours and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isWarningNecessary({
         value: 1,
         column: {
@@ -667,7 +680,7 @@ describe('Priced items component', () => {
     });
 
     it('should return false if datafield is netPrice and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isWarningNecessary({
         value: 1,
         column: {
@@ -678,7 +691,7 @@ describe('Priced items component', () => {
     });
 
     it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isWarningNecessary({
         value: 0,
         column: {
@@ -691,12 +704,12 @@ describe('Priced items component', () => {
 
   describe('isManuallyChanged', () => {
     it('should return false if cell is not editable', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isManuallyChanged({ column: { allowEditing: false } })).toEqual(false);
     });
 
     it('should return false if cell is editable but value has not been changed', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isManuallyChanged({
         data: {
           field: 10,
@@ -711,7 +724,7 @@ describe('Priced items component', () => {
     });
 
     it('should return true if cell is editable and value has not been changed', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       expect(subject.isManuallyChanged({
         data: {
           field: 20,
@@ -727,7 +740,7 @@ describe('Priced items component', () => {
 
   describe('isPriceChanged$', () => {
     it('should return an observable that emits false if the field is not price', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const result = subject.isPriceChanged$({ column: { dataField: 'other' }, data: { isPriceChanged: true } });
 
       const emissions = [];
@@ -736,7 +749,7 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits false if the price has not changed', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: false } });
 
       const emissions = [];
@@ -745,8 +758,8 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits true if the price has changed and the priceUpdateStatus is Success for US license', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
 
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
@@ -757,8 +770,8 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits false if the price has changed and the priceUpdateStatus is not Success for US license', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Pending);
 
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
@@ -769,10 +782,10 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits true if the price has changed and the isLuckinsPriceUpdateSuccess$ is true for UK/CH license', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isLuckinsPriceUpdateSuccess$ = of(true);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.isEUContent = true;
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
@@ -782,10 +795,10 @@ describe('Priced items component', () => {
     });
 
     it('should return an observable that emits false if the price has changed and the isLuckinsPriceUpdateSuccess$ is false for UK/CH license', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.isEUContent = true;
       const result = subject.isPriceChanged$({ column: { dataField: 'price' }, data: { isPriceChanged: true } });
 
@@ -797,9 +810,9 @@ describe('Priced items component', () => {
 
   describe('sortPricedItemsByItemType', () => {
     it('should call compareItemTypes in the PricedItemsOrderService', () => {
-      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      const pricedItemsOrderServiceFacade = TestBed.inject(PricedItemsOrderService);
       const compareSpy = spyOn(pricedItemsOrderServiceFacade, 'compareItemTypes').and.callThrough();
-      const subject = TestBed.get(PricedItemsComponent);
+      const subject = TestBed.inject(PricedItemsComponent);
 
       const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
       const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
@@ -812,7 +825,7 @@ describe('Priced items component', () => {
   describe('getItemTypeSortValue', () => {
     it('should create an item which includes the sub product name and item type for sort comparison', () => {
 
-      const subject = TestBed.get(PricedItemsComponent);
+      const subject = TestBed.inject(PricedItemsComponent);
       expect(subject.getItemTypeSortValue({ subProductName: 'Sub Product Name', itemType: 'Item Type', })).toEqual({ subProductName: 'Sub Product Name', itemType: 'Item Type', });
     });
   });
@@ -859,7 +872,7 @@ describe('Priced items component', () => {
 
   describe('Row expand/collapse', () => {
     it('should expand row when expanding', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: false } };
 
       subject.onRowExpanding({ key: 'grouped-row-1' });
@@ -868,7 +881,7 @@ describe('Priced items component', () => {
     });
 
     it('should expand row when collapsing', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true } };
 
       subject.onRowCollapsing({ key: 'grouped-row-1' });
@@ -879,7 +892,7 @@ describe('Priced items component', () => {
 
   describe('Grouped Columns', () => {
     it('should return column indices if any grouped columns', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const gridComponent = {
         columnCount: () => 1,
         columnOption: () => 0
@@ -891,7 +904,7 @@ describe('Priced items component', () => {
     });
 
     it('should return no column indices if no grouped columns', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const gridComponent = {
         columnCount: () => 1,
         columnOption: () => -1
@@ -906,7 +919,7 @@ describe('Priced items component', () => {
   describe('onCellPrepared', () => {
     it('should be called', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const component = { onCellPrepared() { } };
       const onCellPreparedlSpy = spyOn(component, 'onCellPrepared');
       subject.pickedGroups$.next(["sendQuoteModelSubject"]);
@@ -920,7 +933,7 @@ describe('Priced items component', () => {
     });
 
     it('should configure the vendor dropdown for the vendor column only when grouped', () => {
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
+      const summaryFacade = TestBed.inject(SummaryFacade) as SummaryFacade;
       summaryFacade.vendors$ = of([]);
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -939,7 +952,7 @@ describe('Priced items component', () => {
 
     it('should add the new vendor to the list of vendors', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
+      const summaryFacade = TestBed.inject(SummaryFacade) as SummaryFacade;
       summaryFacade.vendors$ = of([]);
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -958,11 +971,11 @@ describe('Priced items component', () => {
 
     it('should update the current vendor when the vendor is changed in expanded view', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
+      const summaryFacade = TestBed.inject(SummaryFacade) as SummaryFacade;
       summaryFacade.updatePricedItemVendor = jasmine.createSpy('updatePricedItemVendor');
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.pickedGroups$.next(["sendQuoteModelSubject"]);
 
       // Act
@@ -977,11 +990,11 @@ describe('Priced items component', () => {
 
     it('should update the current vendor when the vendor is changed in collapsed view', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade) as SummaryFacade;
+      const summaryFacade = TestBed.inject(SummaryFacade) as SummaryFacade;
       summaryFacade.updatePricedItemVendor = jasmine.createSpy('updatePricedItemVendor');
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.pickedGroups$.next(["sendQuoteModelSubject"]);
 
       // Act
@@ -999,7 +1012,7 @@ describe('Priced items component', () => {
     it('should reset the group state when ungrouping all columns at once', () => {
 
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'Chilled water': <any>{} }
 
       // Act
@@ -1016,7 +1029,7 @@ describe('Priced items component', () => {
     it('should reset the group state when ungrouping a single column', () => {
 
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'Chilled water': <any>{} }
 
       // Act
@@ -1034,7 +1047,7 @@ describe('Priced items component', () => {
   describe('toggleGroupRowSelection', () => {
     it('should not toggle the group rows when checked value is undefined', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
@@ -1056,7 +1069,7 @@ describe('Priced items component', () => {
 
     it('should select all rows in the group when the checked value is true', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
@@ -1081,7 +1094,7 @@ describe('Priced items component', () => {
 
     it('should de-select all rows in the group when checked value is false', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const eventArgs = {
@@ -1106,7 +1119,7 @@ describe('Priced items component', () => {
 
     it('should maintain the previously selected rows when selecting rows for the group', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
@@ -1132,10 +1145,10 @@ describe('Priced items component', () => {
   describe('isGroupSelected', () => {
     it('should return true when all rows in the group have been selected', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.selectedPricedItemIds$ = of(['1', '2']);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const emits = [];
@@ -1145,10 +1158,10 @@ describe('Priced items component', () => {
 
     it('should return false when no rows in the group have been selected', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.selectedPricedItemIds$ = of([]);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const emits = [];
@@ -1158,10 +1171,10 @@ describe('Priced items component', () => {
 
     it('should return undefined when only some of the rows in the group have been selected', () => {
       // Arrange
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.selectedPricedItemIds$ = of(['1']);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const emits = [];
@@ -1173,7 +1186,7 @@ describe('Priced items component', () => {
   describe('onRowPrepared', () => {
     it('should add the groupInfo to state ONLY when a group row is created', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = {}
 
       const onRowPreparedArgs = { rowType: 'row' }
@@ -1201,7 +1214,7 @@ describe('Priced items component', () => {
 
     it('should add groupInfo to state with the group key being a string value of the group key array', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
@@ -1218,7 +1231,7 @@ describe('Priced items component', () => {
 
     it('should add groupInfo to state with the group expanded state set to false when the group is collapsed', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
@@ -1235,7 +1248,7 @@ describe('Priced items component', () => {
 
     it('should identify expanded rows for the group being created', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
@@ -1252,7 +1265,7 @@ describe('Priced items component', () => {
 
     it('should identify collapsed rows for the group being created', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
@@ -1269,7 +1282,7 @@ describe('Priced items component', () => {
 
     it('should identify child rows for the group being created', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
@@ -1291,7 +1304,7 @@ describe('Priced items component', () => {
     it('should ONLY disable editing of the discount multiplier cell when the row being edited is discount multiplier and the item price is 0', () => {
 
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const component = { cancelEditData() { } };
       const cancelSpy = spyOn(component, 'cancelEditData');
 
@@ -1307,7 +1320,7 @@ describe('Priced items component', () => {
 
     it('should highlight the entire value for editing value', () => {
       // Arrange
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const texteditorInput = { select: () => { } };
       const selectInputTextSpy = spyOn(texteditorInput, 'select');
 
@@ -1330,7 +1343,7 @@ describe('Priced items component', () => {
     for (const key of data) {
       it(`should ${key.prevent ? 'prevent' : 'allow'} the value to be changed when pressing ${key.keyPress}`, () => {
         // Arrange
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const keyDownEvent = { key: key.keyPress, stopPropagation: () => { } };
         const stopSpy = spyOn(keyDownEvent, 'stopPropagation')
 
@@ -1348,8 +1361,8 @@ describe('Priced items component', () => {
   })
 
   it('onSelectionChanged should call the facade to update the selected items ', () => {
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(() => { });
 
     const eventData = {
@@ -1363,10 +1376,10 @@ describe('Priced items component', () => {
 
   describe('totalLaborHours$', () => {
     it('should be an observable of the total labour hours for all priced items.', () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.totalLaborHours$ = of(10);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
       subject.totalLaborHours$.subscribe(v => emits.push(v));
@@ -1377,10 +1390,10 @@ describe('Priced items component', () => {
 
   describe('totalMaterialCost$', () => {
     it('should be an observable of the total cost for all priced items using a rounded net price.', () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.totalMaterialCosts$ = of(1065);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
@@ -1392,10 +1405,10 @@ describe('Priced items component', () => {
   describe('dataSource$', () => {
     it('should have defined the datasource key as the id of the model', async () => {
 
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of([]);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1404,10 +1417,10 @@ describe('Priced items component', () => {
     });
 
     it('should have defined the datasource key as the id of the model', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of([]);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1416,14 +1429,14 @@ describe('Priced items component', () => {
     });
 
     it('should roll up priced items based on the fitting Id and size by default', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of([
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = of(<any>[
         { id: '1', fittingId: 1, size: '1/2' },
         { id: '2', fittingId: 1, size: '1/2' },
         { id: '3', fittingId: 1, size: '3/4' }
       ]);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1433,10 +1446,10 @@ describe('Priced items component', () => {
     });
 
     it('should be an observable returning a data source with the current filter.', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of([<PricedItem>{ id: 'priced item 1' }]);
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       subject.currentFilter = ['a', '=', 'b'];
 
       const emits = [];
@@ -1448,7 +1461,7 @@ describe('Priced items component', () => {
 
   describe('Summary saving', () => {
     it('should not save when the component first loads', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({})
 
@@ -1456,7 +1469,7 @@ describe('Priced items component', () => {
     });
 
     it('should NOT save when summary$ emits after the component first loads (changed behavior)', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
 
@@ -1567,7 +1580,7 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       const sendQuoteRequestSpy = spyOn(summaryFacade, 'sendQuoteRequest').and.callThrough();
 
       subject.onSendQuotePanel(<any>{});
@@ -1612,7 +1625,7 @@ describe('Priced items component', () => {
 
       fixture.detectChanges();
 
-      const summaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
       const priceUpdateBox = fixture.debugElement.query(By.css('mep-price-update-information-box'));
@@ -1624,7 +1637,7 @@ describe('Priced items component', () => {
 
   describe('grid state persistence', () => {
     it('gridStateKey$ should provide the grid state key', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1633,7 +1646,7 @@ describe('Priced items component', () => {
     });
 
     it('saveState should save to local storage', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1645,7 +1658,7 @@ describe('Priced items component', () => {
     });
 
     it('saveState should exclude selectedRowKeys', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1657,7 +1670,7 @@ describe('Priced items component', () => {
     });
 
     it('saveState should exclude searchText', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1669,7 +1682,7 @@ describe('Priced items component', () => {
     });
 
     it('loadState should return undefined if state is invalid', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1681,7 +1694,7 @@ describe('Priced items component', () => {
     });
 
     it('loadState should return null if pricePer colummn isnt in state', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1703,7 +1716,7 @@ describe('Priced items component', () => {
 
 
     it('loadState should return parsed object from state if pricePer colummn already exists in state', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1731,7 +1744,7 @@ describe('Priced items component', () => {
     });
 
     it('loadState should return call getItem with the correct key', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1745,7 +1758,7 @@ describe('Priced items component', () => {
     describe('sortForItemTypeGrouping', () => {
       it('should NOT provide an order index if the column is not itemType', () => {
 
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const options = { name: 'otherColumn', totalValue: undefined };
         subject.sortForItemTypeGrouping(options);
         expect(options.totalValue).toBeUndefined();
@@ -1753,25 +1766,25 @@ describe('Priced items component', () => {
 
       it('should initialize order index if summaryProcess = start', () => {
 
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const options = { name: 'itemTypeSummary', totalValue: undefined, summaryProcess: 'start' };
         subject.sortForItemTypeGrouping(options);
         expect(options.totalValue).toEqual(-1);
       });
 
       it('should map the order index if summaryProcess = calculate', () => {
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const options = { name: 'itemTypeSummary', value: { itemType: 'Pipe' }, totalValue: undefined, summaryProcess: 'calculate' };
-        const service: PricedItemsOrderService = TestBed.get(PricedItemsOrderService);
+        const service: PricedItemsOrderService = TestBed.inject(PricedItemsOrderService);
         spyOn(service, 'getItemTypeIndex').and.returnValue(0);
         subject.sortForItemTypeGrouping(options);
         expect(options.totalValue).toEqual(0);
       });
 
       it('should map the order index if summaryProcess = calculate', () => {
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         const options = { name: 'itemTypeSummary', value: { itemType: 'Pipe' }, totalValue: undefined, summaryProcess: 'calculate' };
-        const service: PricedItemsOrderService = TestBed.get(PricedItemsOrderService);
+        const service: PricedItemsOrderService = TestBed.inject(PricedItemsOrderService);
         spyOn(service, 'getItemTypeIndex').and.returnValue(0);
         subject.sortForItemTypeGrouping(options);
         expect(options.totalValue).toEqual(0);
@@ -1780,7 +1793,7 @@ describe('Priced items component', () => {
 
     describe('exportToExcel', () => {
       it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
         spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of(['item-1']));
 
@@ -1790,7 +1803,7 @@ describe('Priced items component', () => {
       });
 
       it('should call exportToExcel on the data grid with the selection only flag set to false if there are NO selected items.', () => {
-        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
         subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
         spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of([]));
 
@@ -1825,7 +1838,7 @@ describe('Priced items component', () => {
   });
 
   it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
@@ -1858,7 +1871,7 @@ describe('Priced items component', () => {
   });
 
   it('should set the countryCode for US', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUKLicense$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1869,7 +1882,7 @@ describe('Priced items component', () => {
   });
 
   it('should set the countryCode for UK', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUKLicense$ = of(true);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1881,7 +1894,7 @@ describe('Priced items component', () => {
 
   describe('applyPricingUpdate', () => {
     it('should call stateService.applyPriceUpdateForLuckinsItems() when there is a UK/CH license', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
       const spyOnApplyPriceUpdate = spyOn(stateService, 'applyPriceUpdateForLuckinsItems');
 
@@ -1895,10 +1908,10 @@ describe('Priced items component', () => {
     });
 
     it('should call summaryFacade.applyPricingUpdate when there is a US license', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
 
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       const spyOnApplyPricingUpdate = spyOn(summaryFacade, 'applyPricingUpdate');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1912,7 +1925,7 @@ describe('Priced items component', () => {
   });
 
   it('should call luckinsCancelCheckForPriceUpdate on ngOnDestroy when there is a UK/CH license', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
     const spyOnCancelCheckForPriceUpdate = spyOn(stateService, 'luckinsCancelCheckForPriceUpdate');
 
@@ -1926,12 +1939,12 @@ describe('Priced items component', () => {
   });
 
   it('should call luckinsCheckForPriceUpdate when there is a UK/CH license, summary is loaded and isLuckinsPriceUpdateUndefined is true', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
     stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(true);
 
-    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
     summaryFacade.summary$ = of(<any>{ pricedItems: [<any>{ fittingId: '1234', price: 12 }] });
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1944,12 +1957,12 @@ describe('Priced items component', () => {
   });
 
   it('should not call luckinsCheckForPriceUpdate when there is a UK/CH license, summary is loaded and isLuckinsPriceUpdateUndefined is false', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
     stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(false);
 
-    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
     summaryFacade.summary$ = of(<any>{ pricedItems: [<any>{ fittingId: '1234', price: 12 }] });
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1962,12 +1975,12 @@ describe('Priced items component', () => {
   });
 
   it('should not call luckinsCheckForPriceUpdate when there is a UK/CH license, summary is not loaded and isLuckinsPriceUpdateUndefined is true', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
     stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(true);
 
-    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
     summaryFacade.summary$ = of();
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1980,11 +1993,11 @@ describe('Priced items component', () => {
   });
 
   it('should save and refresh summary when there is a UK/CH license and isLuckinsPriceUpdateSuccess$ is true', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateSuccess$ = of(true);
 
-    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
     const spyOnSaveAndRefreshSummary = spyOn(summaryFacade, 'saveAndRefreshPage');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1997,11 +2010,11 @@ describe('Priced items component', () => {
   });
 
   it('should not save and refresh summary when there is a UK/CH license and isLuckinsPriceUpdateSuccess$ is false', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
     stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
-    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
     const spyOnSaveAndRefreshSummary = spyOn(summaryFacade, 'saveAndRefreshPage');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2014,7 +2027,7 @@ describe('Priced items component', () => {
   });
 
   it('should remove "material" option from groupPickerOptions when there is a UK/CH license', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2027,7 +2040,7 @@ describe('Priced items component', () => {
   });
 
   it('should keep "material" option in the groupPickerOptions when there is no UK/CH license', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2040,7 +2053,7 @@ describe('Priced items component', () => {
   });
 
   it('should translate the group picker options on init', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2052,7 +2065,7 @@ describe('Priced items component', () => {
   });
 
   it('should hide "itemType" option from groupPickerOptions when there is a CH license', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isCHLicense$ = of(true);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2065,7 +2078,7 @@ describe('Priced items component', () => {
   });
 
   it('should hide "itemType" column when CH license is true', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isCHLicense$ = of(true);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2078,7 +2091,7 @@ describe('Priced items component', () => {
   });
 
   it('should not hide "itemType" column when CH license is false', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isCHLicense$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2091,7 +2104,7 @@ describe('Priced items component', () => {
   });
 
   it('should hide "size" column when CH license is true', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isCHLicense$ = of(true);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2104,7 +2117,7 @@ describe('Priced items component', () => {
   });
 
   it('should not hide "size" column when CH license is false', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isCHLicense$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2117,7 +2130,7 @@ describe('Priced items component', () => {
   });
 
   it('should hide "Catalog Number" column when EUContent is false', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2130,7 +2143,7 @@ describe('Priced items component', () => {
   });
 
   it('should not hide "Catalog Number" column when EUContent is true', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -2141,4 +2154,31 @@ describe('Priced items component', () => {
 
     expect(articleNumberVisible).toEqual('true');
   });
+
+  it('should remove "System" option from groupPickerOptions when hideSystems$ is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.hideSystems$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const systemInfo = { "dataField": "system" };
+
+    expect(component.groupPickerOptions).not.toContain(jasmine.objectContaining(systemInfo));
+  });
+
+  it('should keep "System" option in the groupPickerOptions when hideSystems$ is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.hideSystems$ = of(false);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const systemInfo = { "dataField": "system" };
+
+    expect(component.groupPickerOptions).toContain(jasmine.objectContaining(systemInfo));
+  });
+
 });

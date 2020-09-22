@@ -4,7 +4,7 @@ import { ScheduleItemsModule } from './schedule-items.module';
 describe('ScheduleItemsModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ScheduleItemsModule]
+      imports: [ScheduleItemsModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
