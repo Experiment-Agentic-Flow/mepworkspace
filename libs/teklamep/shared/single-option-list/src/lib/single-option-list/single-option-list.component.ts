@@ -55,7 +55,9 @@ export class SingleOptionListComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.sortArray(this._objects, this.sortByProperty, this.sortingCriteria);
+  }
 
   isSelected(index): boolean {
     return index === this.selectedIndex ? true : false;

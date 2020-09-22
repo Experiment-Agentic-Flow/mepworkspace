@@ -3,9 +3,9 @@
     <div class="discipline-list-area">
       <hcworkspace-single-option-list
         [label]="t('discipline')"
+        [objects]="disciplineList"
         [sortByProperty]="sortListsByProperty"
         [sortingCriteria]="sortListsCriteria"
-        [objects]="disciplineList"
         [properties]="['name']"
         [selectedIndex]="selectedDisciplineIndex"
         (selectedIndexChange)="onSelectDiscipline($event)"
@@ -16,9 +16,9 @@
     <div class="system-type-list-area">
       <hcworkspace-single-option-list
         [label]="t('systemType')"
+        [objects]="systemTypeList"
         [sortByProperty]="sortListsByProperty"
         [sortingCriteria]="sortListsCriteria"
-        [objects]="systemTypeList"
         [properties]="['name']"
         [selectedIndex]="selectedSystemTypeIndex"
         (selectedIndexChange)="onSelectSystemType($event)"
@@ -29,9 +29,9 @@
       <hcworkspace-single-option-list
         [allItemsDisabled]="systemNameCodeListDisabled"
         [label]="t('systemNameCode')"
+        [objects]="systemNameCodeList"
         [sortByProperty]="sortListsByProperty"
         [sortingCriteria]="sortListsCriteria"
-        [objects]="systemNameCodeList"
         [properties]="['name', 'code']"
         [selectedIndex]="selectedSystemNameCodeIndex"
         (selectedIndexChange)="onSelectSystemNameCode($event)"
