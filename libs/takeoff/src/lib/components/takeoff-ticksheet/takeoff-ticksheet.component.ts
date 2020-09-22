@@ -1234,10 +1234,10 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if(this.isHideSystems) {
       options.systemId = this.estimateId;
-      options.systemName = 'DummySystem';
+      options.systemName = 'DefaultSystem';
       options.systemColor = this.trimbleRedColor;
       options.picklistId = this.estimateId;
-      options.picklistName = 'DummyPicklist';
+      options.picklistName = 'DefaultPicklist';
     } else {
       const material = this.getPicklistById(event);
 
