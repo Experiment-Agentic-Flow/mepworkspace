@@ -6,7 +6,7 @@ describe('DrawingsModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       providers: [{provide: DrawingsConfig, useValue: {}}],
-      imports: [DrawingsModule]
+      imports: [DrawingsModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 

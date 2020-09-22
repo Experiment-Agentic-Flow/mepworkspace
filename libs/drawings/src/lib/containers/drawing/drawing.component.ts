@@ -1,14 +1,15 @@
-import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, tap, take } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
+import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent, FileUploadInvalidEvent } from '../../components/file-upload/file-upload.component';
 import { Drawing } from '../../models/drawing-model';
 import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 
 @Component({
   selector: 'mep-drawing',
@@ -17,8 +18,15 @@ import { AuthState } from '@hcworkspace/data-models/estimate-models';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
-  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade,
-    private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService) {
+
+  hideSystems$: Observable<boolean>;
+  takeoffLink$: Observable<string[]>;
+
+  constructor(private config: DrawingsConfig, private store: Store<{ auth: AuthState }>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private aptrinsic: AptrinsicService, private navService: DrawingsNavigationService) {
+    this.hideSystems$ = navService.hideSystems$;
+    this.takeoffLink$ = navService.menuItems$.pipe(
+      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
+    );
   }
 
   get headers$(): Observable<{ Authorization: string }> {
@@ -34,7 +42,7 @@ export class DrawingComponent implements OnInit {
     );
   }
 
-  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert`; }
 
   loadDrawingsBusy$: Observable<boolean>;
 
