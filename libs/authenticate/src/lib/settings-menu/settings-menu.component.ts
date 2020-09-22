@@ -1,13 +1,17 @@
+import { TermsOfServiceFacade } from './../../../../shared/terms-of-service/data-access/src/lib/+state/terms-of-service.facade';
 import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { BehaviorSubject, Subscription } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { AuthConfig } from '../config/auth.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { Industry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { HttpClient } from '@angular/common/http';
+import { filter, map, take } from 'rxjs/operators';
+import { TermsService } from 'libs/shared/terms-of-service/data-access/src/lib/services/terms.service';
 
 @Component({
   selector: 'mep-settings-menu',
@@ -36,6 +40,10 @@ export class SettingsMenuComponent {
   isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
   ampURI = this.authConfig.ampURI;
   contractManagementAppURI = this.authConfig.contractManagementAppURI;
+  pdfUrl$ = this.termsFacade.termsDownloadUrl$;
+
+
+
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
@@ -44,7 +52,10 @@ export class SettingsMenuComponent {
     private authConfig: AuthConfig,
     private translocoService: TranslocoService,
     private aptrinsicService: AptrinsicService,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private termsFacade: TermsOfServiceFacade,
+    private http: HttpClient,
+    private termsService: TermsService
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
@@ -64,6 +75,39 @@ export class SettingsMenuComponent {
   ngOnDestroy(): void {
     this.mcaaAuthDetailsSub.unsubscribe();
   }
+
+  click(){
+    combineLatest([this.termsFacade.sku$, this.termsFacade.featureTerms$])
+    .pipe(
+      filter(([sku, showTerms]) => sku != null && showTerms),
+      take(1)
+    )
+    .subscribe(([sku]) => {
+      this.termsFacade.getTermsOfService(sku);
+    });
+
+    this.pdfUrl$.pipe(
+      filter(
+        url => url != null && url != ""
+        )
+        ).subscribe(data => {
+          this.termsService.openTerms(data)
+          .subscribe(res => {
+            const fileURL = URL.createObjectURL(res);
+            window.open(fileURL, '_blank');
+          });
+    })
+  }
+
+  // downloadPDF(url): any {
+  //   const options = { responseType: 'blob' as 'blob' };
+
+  //   return this.http.get(url, options).pipe(map(
+  //     (res) => {
+  //       return new Blob([res], { type: 'application/pdf' });
+  //     })
+  //   );
+  // }
 
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';
