@@ -4,6 +4,7 @@ import { BreakpanelComponent } from './breakpanel.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 
 describe('BreakpanelComponent', () => {
@@ -11,7 +12,7 @@ describe('BreakpanelComponent', () => {
   let fixture: ComponentFixture<BreakpanelComponent>;
 
   const translocoServiceStub: TranslocoService = <any>{
-  
+
     translateObject(section: string) {
       return  {drawing: "Drawing",  select: "Select", system: "System" }
     },
@@ -23,19 +24,27 @@ describe('BreakpanelComponent', () => {
     getActiveLang() {},
     langChanges$: of()
   }
+
   const closeoutFacade = <any>{
     breakdown$: of({selectedBreakdown: 0}), // Defaults to System
     onshowDefineBreakdownDDL: of(),
     BreakdownDefineDDLShow: function() {}
   };
+
   beforeEach(async(() => {
+
+    const closeoutStateService: CloseoutStateService = <any>{
+      hideSystems$: of(false)
+    };
+
     TestBed.configureTestingModule({
       declarations: [ BreakpanelComponent ],
         imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
           { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub }
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: CloseoutStateService, useFactory: () => closeoutStateService}
         ]
     })
     .compileComponents();
@@ -67,13 +76,13 @@ describe('BreakpanelComponent', () => {
       const component = fixture.componentInstance;
       component.enableTrashIcon = false;
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
-      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
-  
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
+
       // Act
-      closeoutFacadeStub.breakdown$ = of({selectedBreakdown: null});
+      closeoutFacadeStub.breakdown$ = of(<any>{selectedBreakdown: null});
       component.ngOnInit();
       fixture.detectChanges();
-  
+
       // Assert
       expect(initSpy).toHaveBeenCalled();
       expect(component.enableDropdown).toEqual(true);
@@ -86,15 +95,15 @@ describe('BreakpanelComponent', () => {
       const component = fixture.componentInstance;
       component.enableDropdown = false;
       component.enableTrashIcon = false;
-      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
       const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
-   
+
       // Act
-      closeoutFacadeStub.breakdown$ = of({selectedBreakdown: 1});
+      closeoutFacadeStub.breakdown$ = of(<any>{selectedBreakdown: 1});
       component.ngOnInit();
       fixture.detectChanges();
-  
+
       // Assert
       expect(initSpy).toHaveBeenCalled();
       expect(breakSpy).toHaveBeenCalled();
@@ -109,12 +118,12 @@ describe('BreakpanelComponent', () => {
       const component = fixture.componentInstance;
       component.enableDropdown = false;
       component.enableTrashIcon = false;
-      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
       const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
 
       // Act
-      closeoutFacadeStub.breakdown$ = of({selectedBreakdown: 0});
+      closeoutFacadeStub.breakdown$ = of(<any>{selectedBreakdown: 0});
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -125,7 +134,7 @@ describe('BreakpanelComponent', () => {
       expect(component.enableTrashIcon).toEqual(true);
       expect(component.selectedBreakdownVal).toEqual('System');
     });
-  
+
   });
 
   describe('initShowDefineBreakdownDDL()', () => {
@@ -134,7 +143,7 @@ describe('BreakpanelComponent', () => {
       const fixture = TestBed.createComponent(BreakpanelComponent);
       const component = fixture.componentInstance;
       component.showDefine = false;
-      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
 
       // Act
       closeoutFacadeStub.onshowDefineBreakdownDDL = of(true);
@@ -157,6 +166,18 @@ describe('BreakpanelComponent', () => {
       expect(returnedLocalizedTypes).toEqual([{value: "System", text: "Systemval3"},  {value: "Drawing", text: "drawtestVal1"}]);
     });
 
+    it('should return an array of localized Breakdown types that contains only Drawing option when hideSystems is true', () => {
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
+      closeoutStateService.hideSystems$ = of(true);
+      const fixture = TestBed.createComponent(BreakpanelComponent);
+      const component = fixture.componentInstance;
+
+      component.translator =  {drawing: "drawtestVal1"}
+      const returnedLocalizedTypes = component.getBreakdownTypes();
+
+      expect(returnedLocalizedTypes).toEqual([{value: "Drawing", text: "drawtestVal1"}]);
+    });
+
   });
 
   it('ngOnDestroy()', ()=>{
@@ -164,13 +185,13 @@ describe('BreakpanelComponent', () => {
     const fixture = TestBed.createComponent(BreakpanelComponent);
     const component = fixture.componentInstance;
 
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
-      
+
     // Act
     component.ngOnDestroy();
     fixture.detectChanges();
-      
+
     // Assert
     expect(breakSpy).toHaveBeenCalledWith(false);
     expect(component.alive).toBeFalsy();
