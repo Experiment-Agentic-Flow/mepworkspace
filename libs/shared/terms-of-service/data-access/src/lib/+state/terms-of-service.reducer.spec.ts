@@ -29,4 +29,15 @@ describe('TermsOfService Reducer', () => {
 
     expect(result).toBe(initialState);
   });
+
+  it('should set termsAccepted to true on acceptedTermsSuccess', () => {
+    const previousState: TermsState = <any>{
+      termsAccepted: false
+    };
+
+    const action = TermsActions.acceptedTermsSuccess();
+    const result: TermsState = termsReducer(previousState, action);
+
+    expect(result.termsAccepted).toEqual(true);
+  });
 });

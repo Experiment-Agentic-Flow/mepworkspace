@@ -10,7 +10,6 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { ContactSelectDemoComponent } from './contact-select-demo/contact-select-demo.component';
 import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 
 export const contactsFeatureRoutes: Route[] = [
@@ -28,13 +27,6 @@ export const contactsFeatureRoutes: Route[] = [
     ],
     pathMatch: 'full',
     canActivate: [ContactsFeatureGuard]
-  },
-  {
-    path:'selector',
-    component:ContactSelectDemoComponent,
-    resolve:[ContactsResolverService],
-    pathMatch:'full',
-    canActivate:[ContactsFeatureGuard]
   }
 ];
 
@@ -53,8 +45,7 @@ export const contactsFeatureRoutes: Route[] = [
   ],
   declarations: [
     ContactsComponent,
-    ContactDetailsComponent,
-    ContactSelectDemoComponent
+    ContactDetailsComponent
   ],
   providers: [
     ContactsFacade,

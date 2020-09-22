@@ -3,9 +3,10 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
 import * as ContactsActions from './contacts.actions';
-import { switchMap, map, catchError, tap, exhaustMap } from 'rxjs/operators';
-import { of } from 'rxjs';
+import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom } from 'rxjs/operators';
+import { of } from 'rxjs/observable/of';
 import { Router } from '@angular/router';
+import { ContactsFacade } from './contacts.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -13,8 +14,9 @@ import { TranslocoService } from '@ngneat/transloco';
 export class ContactsEffects {
   constructor(
     private actions$: Actions,
-    private contactsService: ContactsService,
     private router: Router,
+    private contactsService: ContactsService,
+    private contactsFacade: ContactsFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService
   ) {}
@@ -22,17 +24,20 @@ export class ContactsEffects {
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContactsActions.ContactsActionTypes.LoadContacts),
-      switchMap(() =>
-        this.contactsService.getContacts().pipe(
-          map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('contacts.failedLoadContacts'));
-            return of(ContactsActions.loadContactsFailure())
-          })
-        )
-      )
-    )
-  );
+      withLatestFrom(
+        this.contactsFacade.loadedContactsStatus$,
+        this.contactsFacade.contacts$
+      ),
+      switchMap(([_,loadedContactsStatus,contacts]) => loadedContactsStatus ?
+          of(ContactsActions.loadContactsSuccess({payload:contacts})) :
+          this.contactsService.getContacts().pipe(
+            map((contacts: Contact[]) => ContactsActions.loadContactsSuccess({ payload: contacts })),
+            catchError(() => {
+              this.toastService.error(this.translocoService.translate('contacts.failedLoadContacts'));
+              return of(ContactsActions.loadContactsFailure())
+            })
+          )
+      )));
 
   saveContact$ = createEffect(() =>
     this.actions$.pipe(

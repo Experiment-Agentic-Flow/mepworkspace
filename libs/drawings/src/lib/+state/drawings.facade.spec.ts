@@ -1,7 +1,7 @@
 import { DrawingsFacade } from './drawings.facade';
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
-import { of, empty, EMPTY } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { StateService } from '../application-services/state.service';
@@ -18,7 +18,6 @@ describe('DrawingsFacade', () => {
       select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }
-
   });
 
   describe('loaded$', () => {
