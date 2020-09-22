@@ -10,7 +10,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { of } from 'rxjs';
 import { Input, Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { AcceptedTerms, TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Component({ selector: 'mep-terms-view', template: '' })
 class TermsViewComponent {
@@ -37,7 +37,10 @@ describe('TermsOfServiceComponent', () => {
   const termsOfServiceFacadeStub: TermsOfServiceFacade = <any>{
     getTermsOfService() {},
     featureTerms$: EMPTY,
-    logout() {}
+    logout() {},
+    acceptTermsOfService() {},
+    termsOfService$: EMPTY,
+    isTermsAccepted$: EMPTY
   };
 
   beforeEach(async(() => {
@@ -52,34 +55,51 @@ describe('TermsOfServiceComponent', () => {
     }).compileComponents();
   }));
 
-  beforeEach(() => {
+  it('should create', () => {
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   it('should accept on accept', () => {
-    component.termsOfServiceAccepted = null;
+    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    termsoOfServiceFacade.featureTerms$ = of(false);
+
+    const cookieService = TestBed.inject(CookieService);
+    const spyOnSet = spyOn(cookieService, 'set');
+
+    fixture = TestBed.createComponent(TermsOfServiceComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.accept();
-    expect(component).toBeTruthy();
+    expect(spyOnSet).toHaveBeenCalledWith('MEPEula', 'yes', 1000);
   });
 
-  it('should navigate to /estimates on accept', () => {
-    component.termsOfServiceAccepted = null;
+  it('should navigate to /estimates on accept when featureTerms$ is false', () => {
+    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    termsoOfServiceFacade.featureTerms$ = of(false);
+
     const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    const spyOnNavigate = spyOn(router, 'navigate');
+
+    fixture = TestBed.createComponent(TermsOfServiceComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     component.accept();
-    expect(router.navigate).toHaveBeenCalledWith(["/estimates"]);
+    expect(spyOnNavigate).toHaveBeenCalledWith(['estimates']);
   });
 
   it('should log out on decline', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     const spy = spyOn(termsOfServiceFacade, 'logout');
+
+    fixture = TestBed.createComponent(TermsOfServiceComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     component.decline();
     expect(spy).toHaveBeenCalled();
@@ -107,5 +127,46 @@ describe('TermsOfServiceComponent', () => {
 
     const termsTextCard = fixture.debugElement.query(By.css('.card-body'));
     expect(termsTextCard).toBeFalsy();
+  });
+
+  it('should call acceptTermsOfService from facade with accepted terms information', () => {
+    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    termsoOfServiceFacade.featureTerms$ = of(true);
+    termsoOfServiceFacade.termsOfService$ = of(<any>{
+      id: 'termsId',
+      language: 'en-GB',
+      majorVersion: 2,
+      productSku: 'sku'
+    });
+    const spyOnAcceptTerms = spyOn(termsoOfServiceFacade, 'acceptTermsOfService');
+
+    fixture = TestBed.createComponent(TermsOfServiceComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.accept();
+
+
+    expect(spyOnAcceptTerms).toHaveBeenCalledWith(<AcceptedTerms>{
+      dateAccepted: new Date(),
+      termsId: 'termsId',
+      language: 'en-GB',
+      majorVersion: 2,
+      productSku: 'sku'
+    });
+  });
+
+  it('should navigate to estimates page when terms are accepted', () => {
+    const router: Router = TestBed.inject(Router);
+    const spyOnNavigate = spyOn(router, 'navigate');
+
+    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    termsoOfServiceFacade.isTermsAccepted$ = of(true);
+
+    fixture = TestBed.createComponent(TermsOfServiceComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(spyOnNavigate).toHaveBeenCalledWith(['estimates']);
   });
 });

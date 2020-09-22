@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
-import { AuthFacade } from '@hcworkspace/persist';
 import { switchMap } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { Observable, of, combineLatest } from 'rxjs';;
+import { TermsOfServiceFacade } from '../+state/terms-of-service.facade';
+import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root'
 })
 export class TermsGuardService implements CanActivate {
-  constructor(private authFacade: AuthFacade, private cookieService: CookieService, private router: Router) {}
+  constructor(private cookieService: CookieService, private router: Router, private termsOfServiceFacade: TermsOfServiceFacade, private stateService: StateService) {}
 
-  buildTree(): Observable<UrlTree> {
-    const url = 'login';
+  buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
@@ -19,15 +19,17 @@ export class TermsGuardService implements CanActivate {
   canActivate() {
     const eulaAccepted = this.cookieService.get('MEPEula') === 'yes' ? true : false;
 
-    return this.authFacade.validAuthentication$.pipe(
-      switchMap(valid => {
-        if (valid) {
+    return combineLatest([this.stateService.validAuthentication$, this.termsOfServiceFacade.isTermsAccepted$]).pipe(
+      switchMap(([valid, isTermsAccepted]) => {
+        if (isTermsAccepted) {
+          return of(true);
+        } else if (valid) {
           if (!eulaAccepted) {
-            this.router.navigate(['eula']);
+            return this.buildTree('eula');
           }
           return of(eulaAccepted);
         } else {
-          return this.buildTree();
+          return this.buildTree('login');
         }
       })
     );
