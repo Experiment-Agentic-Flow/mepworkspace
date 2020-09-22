@@ -10,6 +10,8 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
 import { MockItemData } from '../item-list/mock-data';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -18,6 +20,7 @@ import { MockItemData } from '../item-list/mock-data';
 })
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
+  @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
   itemSelected: EventEmitter<any> = new EventEmitter();
   data = MockItemData;
   
@@ -33,32 +36,35 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     {name:"netPrice", template:"precisionTwoCell"},
     {name:"trimbleLabor", template:"precisionThreeCell"},
     {name:"customLabor", template:"precisionThreeCell"},
-    // {name:"mcaaLabor", template:"precisionThreeCell"},
     {name:"countLength", template:"dropdownCell", source: [{id:0, name:"Count"}, {id:1, name:"Length"}]},
   ];
 
-  onCellPrepared(e) {
-    if(e && e.cellElement && e.column && e.data) {
-      e.cellElement.id = `${e.column.dataField}-${e.data.id}`;
-    }
-  }
-
-  
   alive = true;
   _partList = [];
   collectionView: null;
+  industry: string;
   region: string;
   _filter: string;
   listId: string;
   activeArea: ActiveArea;
   currentFolderInfo$: Observable<ItemManagerObject>;
+  isMaterialVisible: boolean = true;
+  isItemTypeVisible: boolean = true;
+  isSizeVisible: boolean = true;
+  locale: string;
 
-  constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
+  constructor(
+    private itemManagerFacade: ItemManagerFacade, 
+    private route: ActivatedRoute, 
+    private appSettingsFacade: ApplicationSettingsFacade
+  ) {
     
-    this.regionService.region$
-    .pipe(takeWhile( () => this.alive))
-    .subscribe(region => {
-    this.region = region;
+    appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
+      this.industry = companySettings.industry;
+      this.region = companySettings.region;
+      this.isMaterialVisible = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Mechanical;
+      this.isItemTypeVisible = ( this.region === Discriminator.US || this.region === Discriminator.CA );
+      this.isSizeVisible = this.region !== Discriminator.CH;
     });
 
     let id = this.route.snapshot.paramMap.get('listId');
@@ -83,6 +89,26 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   ngAfterViewInit(): void {
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
+  }
+
+  updateRowSelection(e) {
+    if ( e.columnIndex === 0 ) {
+      const grid = this.itemListGrid.instance;
+      if ( grid.isRowSelected(e.data) ) {
+        // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
+        // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
+        setTimeout(() => grid.deselectRows(e.data));
+      }
+      else {
+        grid.selectRowsByIndexes([e.rowIndex]);
+      }
+    }
+  }
+
+  onCellPrepared(e) {
+    if(e && e.cellElement && e.column && e.data) {
+      e.cellElement.id = `${e.column.dataField}-${e.data.id}`;
+    }
   }
 
   populateNavItems(breadCrumbData: ItemManagerObject) {
