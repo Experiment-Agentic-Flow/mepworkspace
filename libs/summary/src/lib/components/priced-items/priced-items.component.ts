@@ -288,6 +288,13 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'itemType');
       }
     });
+
+    this.stateService.hideSystems$.pipe(take(1)).subscribe(hideSystems => {
+      if(hideSystems) {
+        this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'system');
+      }
+    });
+
   }
 
   dataSourceUpdated(items) {
