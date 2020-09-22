@@ -1,3 +1,4 @@
+import { HideSystemsService } from './../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -29,13 +30,15 @@ export class SummaryStateService extends StateService {
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   contacts$:Observable<Contact[]>;
+  hideSystems$: Observable<boolean>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
     authFacade: AuthFacade,
     licenseFacade: LicenseFacade,
     contactsFacade: ContactsFacade,
-    private luckinsFacade: LuckinsFacade
+    private luckinsFacade: LuckinsFacade,
+    private hideSystemsService: HideSystemsService
   ) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
@@ -64,6 +67,7 @@ export class SummaryStateService extends StateService {
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
 
     this.contacts$ = contactsFacade.contacts$;
+    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
   }
 
   luckinsCheckForPriceUpdate() {

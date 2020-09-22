@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { ScheduleItemsComponent } from './schedule-items.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -10,8 +10,34 @@ import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
+import { clickButton } from 'libs/test-helpers';
+import { Component, Directive, HostListener, Input } from '@angular/core';
+import { Routes } from '@angular/router';
+
+@Directive({
+  selector: '[routerLink]'
+})
+export class RouterLinkDirectiveStub {
+  // tslint:disable-next-line: no-input-rename
+  @Input('routerLink') linkParams: any;
+  navigatedTo: any = null;
+
+  @HostListener('click')
+  onClick() {
+    this.navigatedTo = this.linkParams;
+  }
+}
+
+@Component({ template: '' })
+class FakeComponent {}
 
 describe('ScheduleItemsComponent', () => {
+  const routes: Routes = [
+    { path: 'ticksheet', component: FakeComponent },
+    { path: 'takeoff', component: FakeComponent },
+    { path: 'estimate-setup/systems', component: FakeComponent }
+  ];
+
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
       scheduleItems$: of(),
@@ -22,10 +48,11 @@ describe('ScheduleItemsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule, RouterTestingModule],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule, RouterTestingModule.withRoutes(routes)],
       declarations: [
         ScheduleItemsComponent,
-        MockComponent(ScheduleItemsListComponent)
+        MockComponent(ScheduleItemsListComponent),
+        RouterLinkDirectiveStub
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -38,7 +65,8 @@ describe('ScheduleItemsComponent', () => {
         {
           provide: ScheduleItemsNavigationService,
           useValue: {
-            menuEstimateSetupItems$: of([])
+            menuEstimateSetupItems$: of([]),
+            menuItems$: of([])
           }
         },
       ]
@@ -132,5 +160,59 @@ describe('ScheduleItemsComponent', () => {
       const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
       expect(nextSystemButton.disabled).toBeTruthy();
     });
+  
+    it('should navigate to the location specified by the navigation service for Systems ("/systems") menu item.', fakeAsync(() => {
+      const navService: ScheduleItemsNavigationService = TestBed.inject(ScheduleItemsNavigationService);
+      navService.menuEstimateSetupItems$ = of([<any>{ id: "estimateSetupSystems", text: 'Systems menu item', link: 'estimate-setup/systems' }]);
+      navService.hideSystems$ = of(false);
+
+      const fixture = TestBed.createComponent(ScheduleItemsComponent);
+
+      fixture.detectChanges();
+
+      clickButton(fixture, '#btnNextSystems');
+
+      const link = fixture.debugElement.query(By.css('#btnNextSystems'));
+      const stub = link.injector.get(RouterLinkDirectiveStub);
+
+      flush();
+      expect(stub.navigatedTo).toEqual(['/estimate-setup/systems']);
+    }));
+  });
+
+  describe('Next: Begin Takeoff', () => {
+    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
+      const navService: ScheduleItemsNavigationService = TestBed.inject(ScheduleItemsNavigationService);
+      navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
+      navService.hideSystems$ = of(true);
+
+      const fixture = TestBed.createComponent(ScheduleItemsComponent);
+
+      fixture.detectChanges();
+
+      clickButton(fixture, '#btnNextTakeOff');
+
+      const link = fixture.debugElement.query(By.css('#btnNextTakeOff'));
+      const stub = link.injector.get(RouterLinkDirectiveStub);
+
+      flush();
+      expect(stub.navigatedTo).toEqual(['/takeoff']);
+    }));
+
+    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
+      const navService: ScheduleItemsNavigationService = TestBed.inject(ScheduleItemsNavigationService);
+      navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
+      navService.hideSystems$ = of(true);
+
+      const fixture = TestBed.createComponent(ScheduleItemsComponent);
+      fixture.detectChanges();
+
+      clickButton(fixture, '#btnNextTakeOff');
+      const link = fixture.debugElement.query(By.css('#btnNextTakeOff'));
+      const stub = link.injector.get(RouterLinkDirectiveStub);
+
+      flush();
+      expect(stub.navigatedTo).toEqual(['/ticksheet']);
+    }));
   });
 });

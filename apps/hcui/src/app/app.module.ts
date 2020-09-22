@@ -12,7 +12,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { DrawingsModule } from '@hcworkspace/drawings';
+import { DrawingsModule, DrawingsNavigationService } from '@hcworkspace/drawings';
 import {
   PersistModule,
   customerReducer,
@@ -125,6 +125,8 @@ import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateService
 import { termsConfig } from './module-configs/termsConfig';
 import { TermsStateService } from './module-services/terms-state.service';
 import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
+import { CloseoutStateApiService } from './module-services/closeout-state.service'
+import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/closeout';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -144,11 +146,16 @@ import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
       provide: ScheduleItemsNavigationService,
+      useExisting: NavigationService
+    },
+    {
+      provide: DrawingsNavigationService,
       useExisting: NavigationService
     },
     {
