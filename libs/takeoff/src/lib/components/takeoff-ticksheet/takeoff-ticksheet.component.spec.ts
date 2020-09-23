@@ -250,7 +250,7 @@ describe('TakeoffTicksheetComponent', () => {
       isEUContent$: of(false),
       isCHLicense$: of(false),
       isCountLengthEnabled: of(false),
-      isHideSystems$: EMPTY
+      hideSystems$: EMPTY
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -1293,11 +1293,11 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spySelectPicklist).toHaveBeenCalled();
     });
 
-    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is no activeAuditTrail and isHideSystems is true', () => {
+    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is no activeAuditTrail and hideSystems is true', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isHideSystems$ = of(true);
+      stateServiceStub.hideSystems$ = of(true);
       subject.enableOST = true;
       subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
 
@@ -1315,12 +1315,12 @@ describe('TakeoffTicksheetComponent', () => {
       expect(addSystemSpy).toHaveBeenCalledWith(null);
     });
 
-    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is an empty activeAuditTrail and isHideSystems is true', () => {
+    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is an empty activeAuditTrail and hideSystems is true', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
       subject.activeAuditTrail = [];
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isHideSystems$ = of(true);
+      stateServiceStub.hideSystems$ = of(true);
       subject.enableOST = true;
       subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
 
@@ -1359,10 +1359,10 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spyUpdateRun).toHaveBeenCalled();
     });
 
-    it('should set the picklist id and system id with estimate id when isHideSystems is true', () => {
+    it('should set the picklist id and system id with estimate id when hideSystems is true', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isHideSystems$ = of(true);
+      stateServiceStub.hideSystems$ = of(true);
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
       subject.enableOST = true;
       subject.activeAuditTrail = null;
@@ -2906,9 +2906,9 @@ describe('TakeoffTicksheetComponent', () => {
         );
       });
 
-      it('should not display Takeoff List column when isHideSystems is true', () => {
+      it('should not display Takeoff List column when hideSystems is true', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isHideSystems$ = of(true);
+        stateServiceStub.hideSystems$ = of(true);
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -2923,9 +2923,9 @@ describe('TakeoffTicksheetComponent', () => {
         );
       });
 
-      it('should display Takeoff List column when isHideSystems is false', () => {
+      it('should display Takeoff List column when hideSystems is false', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isHideSystems$ = of(false);
+        stateServiceStub.hideSystems$ = of(false);
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();

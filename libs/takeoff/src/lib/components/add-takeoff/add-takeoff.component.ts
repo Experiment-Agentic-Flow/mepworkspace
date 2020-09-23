@@ -108,7 +108,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
-  isHideSystems: boolean;
+  hideSystems: boolean;
 
 
   countTranslation: string;
@@ -158,8 +158,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
 
-    this.stateService.isHideSystems$.pipe(take(1)).subscribe(result => {
-      this.isHideSystems = result;
+    this.stateService.hideSystems$.pipe(take(1)).subscribe(result => {
+      this.hideSystems = result;
     });
   }
 
@@ -225,7 +225,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.systemColor = newObject.systemColor;
     this.isCatalogListFiltered = false;
 
-    if ((this.newTakeoff.flatId && !this.newTakeoff.itemId) || (!this.newTakeoff.itemId && this.isHideSystems)) {
+    if ((this.newTakeoff.flatId && !this.newTakeoff.itemId) || (!this.newTakeoff.itemId && this.hideSystems)) {
       this.openSystem = false;
       if (this.addNewTakeoffItemSelect) {
         setTimeout(
