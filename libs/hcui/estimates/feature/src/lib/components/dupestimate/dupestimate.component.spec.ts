@@ -435,7 +435,7 @@ describe('DupestimateComponent', () => {
   describe('Systems option on duplicate estimate', () => {
     it('should display Systems option when isHideSystems is false', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isHideSystems$ = of(false);
+      stateService.hideSystems$ = of(false);
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
@@ -450,7 +450,7 @@ describe('DupestimateComponent', () => {
 
     it('should not display Systems option when isHideSystems is true', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isHideSystems$ = of(true);
+      stateService.hideSystems$ = of(true);
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();

@@ -1,4 +1,4 @@
-import { HideSystemsService } from './../services/hide-systems.service';
+import { RestEstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
@@ -11,16 +11,16 @@ export class EstimatesStateService extends StateService {
   featureScheduleItems$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  isHideSystems$: Observable<boolean>;
+  hideSystems$: Observable<boolean>;
 
-  constructor(licenseFacade: LicenseFacade, private hideSystemService: HideSystemsService) {
+  constructor(licenseFacade: LicenseFacade, private estimateService: RestEstimateService) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.featureScheduleItems$ = licenseFacade.featureScheduleItems$;
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
-    this.isHideSystems$ = this.hideSystemService.checkHideSystems();
+    this.hideSystems$ = this.estimateService.checkHideSystems();
   }
 
 }

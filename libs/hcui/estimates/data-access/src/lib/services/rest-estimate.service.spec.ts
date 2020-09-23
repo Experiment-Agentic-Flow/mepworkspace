@@ -1,3 +1,4 @@
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
@@ -7,6 +8,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { of, EMPTY } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesConfig } from '../config/estimatesConfig';
+import { using } from 'jasmine-test-cases';
+import { Industry, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
@@ -22,8 +25,20 @@ describe('RestEstimateService', () => {
     const licenseFacadeStub = <any>{
       featureScheduleItems$: EMPTY,
       isUkLicenseFlag$: of(),
-      isEUContent$: of()
+      isEUContent$: of(),
+      get featureFlagData$() {
+        return EMPTY;
+      }
     }
+
+    const applicationSettingsFacadeStub = <any>{
+      get region$() {
+        return EMPTY;
+      },
+      get industry$() {
+        return EMPTY;
+      }
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -33,7 +48,8 @@ describe('RestEstimateService', () => {
         RestEstimateService,
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: EstimatesConfig, useFactory: () => config },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub }
       ]
     });
 
@@ -190,5 +206,36 @@ describe('RestEstimateService', () => {
       testRequest.flush(expected);
       expect(transferStatus).toEqual(expected);
     });
+  });
+
+  describe('checkHideSystems()', () => {
+    using
+    .cases(
+      ['UK', 'Mechanical', true, true],
+      ['CH', 'Mechanical', true, true],
+      ['CA', 'Electrical', true, true],
+      ['US', 'Electrical', true, true],
+      ['UK', 'Electrical', false, false],
+      ['CH', 'Electrical', false, false],
+      ['US', 'Mechanical', true, false],
+      ['CA', 'Mechanical', true, false]
+    )
+    .it(
+      'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
+      (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
+        const service: RestEstimateService = TestBed.inject(RestEstimateService);
+        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_Hide_Systems: hideSystems }));
+
+        const applicationSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        spyOnProperty(applicationSettingsFacade, 'region$').and.returnValue(of(region));
+        spyOnProperty(applicationSettingsFacade, 'industry$').and.returnValue(of(industry));
+
+        const emits = [];
+        service.checkHideSystems().subscribe((res: boolean) => emits.push(res));
+
+        expect(emits[0]).toEqual(result);
+      }
+    );
   });
 });
