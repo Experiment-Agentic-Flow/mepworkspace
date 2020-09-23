@@ -29,8 +29,7 @@ describe('PicklistService', () => {
     };
     const licenseFacadeStub: LicenseFacade = <any>{
       isCHLicenseFlag$: of(),
-      isUkLicenseFlag$: of(),
-      featureIndustrySetting$: of(false)
+      isUkLicenseFlag$: of()
     };
 
     TestBed.configureTestingModule({
@@ -109,14 +108,13 @@ describe('PicklistService', () => {
       expect(testRequest.request.url).toEqual(`${config.systemURI}/systemsetupindustry/${discriminator}/${industry}`);
     });
 
-    it('should call getEstimateSystemSetup() and httpClient get with correct industry URL and US discriminator with industry feature flag.', () => {
+    it('should call getEstimateSystemSetup() and httpClient get with correct industry URL and US discriminator.', () => {
       const picklistService: PicklistService = TestBed.inject(PicklistService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
-      //licenseFacade.featureIndustrySetting$ = of(true);
 
       const discriminator = Discriminator.US;
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
@@ -322,7 +320,6 @@ describe('PicklistService', () => {
       const discriminator = Discriminator.US;
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
-      //licenseFacade.featureIndustrySetting$ = of(true);
       config.systemURI = 'https://dev-estimateserviceTest/system/v2';
 
       picklistService.getEstimateSystemSetupForEstimate(id, DiscriminatorIndustry.Electrical).subscribe();

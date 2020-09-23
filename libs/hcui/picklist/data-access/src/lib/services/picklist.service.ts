@@ -86,7 +86,7 @@ export class PicklistService {
       map(([isUkLicense, isChLicense]) => {
         return [isUkLicense ? Discriminator.UK : isChLicense ? Discriminator.CH : Discriminator.US];
       }),
-      switchMap(([discriminator, industryFlag]) => {
+      switchMap(([discriminator]) => {
           return this.httpClient
             .get<SystemSetupViewModel[]>(
               this.config.systemURI + '/systemsetupindustry/' + discriminator + '/' + industry
