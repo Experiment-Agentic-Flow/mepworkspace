@@ -22,75 +22,83 @@
 
     <dxi-column 
       [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell" 
-      dataField="itemName" 
-      caption="{{il('itemDescription')}}">
+      dataField="itemDescription">
     </dxi-column>
 
     <dxi-column 
       *ngIf="isMaterialVisible"
       [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell" 
-      dataField="detailedMaterial" 
-      caption="{{il('material')}}">
+      dataField="material">
     </dxi-column>
 
     <dxi-column 
       *ngIf="isItemTypeVisible"
       [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell" 
-      dataField="itemType" 
-      caption="{{il('itemType')}}">
+      dataField="itemType">
     </dxi-column>
 
     <dxi-column 
       *ngIf="isSizeVisible"
       [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
       cellTemplate="dropdownCell" 
-      dataField="size" 
-      caption="{{il('size')}}">
+      dataField="size">
       <dxo-lookup [dataSource]="visibleColumns[4].source" displayExpr="name" valueExpr="id"></dxo-lookup>  
     </dxi-column>
 
     <dxi-column 
       [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell" 
-      dataField="manufacturer" 
-      caption="{{il('manufacturer')}}">
+      dataField="manufacturer">
     </dxi-column>
 
     <dxi-column 
       [cssClass]="'editable-cell'"
+      headerCellTemplate="rightAlignHeaderCell"
       cellTemplate="precisionTwoCell" 
-      dataField="price" 
-      caption="{{il('price')}}">
+      dataField="price">
     </dxi-column>
 
     <dxi-column 
       [cssClass]="'editable-cell'"
+      headerCellTemplate="rightAlignHeaderCell"
       cellTemplate="precisionThreeCell" 
-      dataField="trimbleLabor"
-      caption="{{il('labor')}}">
+      dataField="labor">
     </dxi-column>
 
     <dxi-column 
       [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell" 
-      dataField="priceLaborUnit" 
-      alignment="left"
-      caption="{{il('priceLaborUnit')}}">
+      dataField="priceLaborUnit"
+      alignment="left">
     </dxi-column>
 
     <dxi-column 
       [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
       cellTemplate="dropdownCell" 
-      dataField="countLength" 
-      caption="{{il('quantityIs')}}">
+      dataField="quantityIs">
         <dxo-lookup [dataSource]="visibleColumns[11].source" displayExpr="name" valueExpr="id"></dxo-lookup>
     </dxi-column>
 
     <div *dxTemplate="let cell of 'defaultCell'">
       {{cell.text}}
+    </div>
+
+    <div *dxTemplate="let cell of 'defaultHeaderCell'" class="item-list-header-cell">
+      {{il(cell.column.dataField)}}
+    </div>
+
+    <div *dxTemplate="let cell of 'rightAlignHeaderCell'" class="item-list-header-cell-right">
+      {{il(cell.column.dataField)}}
     </div>
 
     <div *dxTemplate="let cell of 'precisionTwoCell'" >

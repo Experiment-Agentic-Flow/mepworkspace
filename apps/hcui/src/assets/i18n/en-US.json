@@ -703,7 +703,7 @@
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labor",
-    "priceLaborUnit": "Price / Labor Unit",
+    "priceLaborUnit": "Price / Labor unit",
     "quantityIs": "Quantity Is"
   },
   "sidebar": {
