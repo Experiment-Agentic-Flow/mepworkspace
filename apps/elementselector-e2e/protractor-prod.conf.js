@@ -12,7 +12,7 @@ let prodConfig = {
       username: 'test_oh@test.test',
       password: 'Trimble2018!',
       authorizationToken: `Basic Sl9YZkNocDVaYWVrcmZEdzRxemc4YmtEUE9zYTp5MWNxYlJsZ21yV2xvNTNSd0w3Z2dFZnFMSGth`,
-      url: 'https://identity-stg.trimble.com/'
+      url: 'https://identity.trimble.com/'
     }
   }
 };
