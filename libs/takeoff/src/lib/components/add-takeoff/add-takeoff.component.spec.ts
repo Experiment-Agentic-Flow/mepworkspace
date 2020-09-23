@@ -57,7 +57,7 @@ const mockNewRun: TakeoffViewModel = {
 const stateServiceStub = <any>{
   isCHLicense$: of(false),
   isCountLengthEnabled$: EMPTY,
-  isHideSystems$: EMPTY,
+  hideSystems$: EMPTY,
   get customItem$() {
     return of(null);
   }
@@ -144,7 +144,7 @@ describe('AddTakeoffComponent', () => {
       it('should focus and open addNewTakeoffItemSelect', fakeAsync(() => {
         // Arrange
         const takeoffStateService: StateService = TestBed.inject(StateService);
-        takeoffStateService.isHideSystems$ = of(false);
+        takeoffStateService.hideSystems$ = of(false);
 
         fixture = TestBed.createComponent(AddTakeoffComponent);
         component = fixture.componentInstance;
@@ -171,10 +171,10 @@ describe('AddTakeoffComponent', () => {
         expect(addNewTakeoffItemSelect.isOpen).toBeTruthy();
       }));
 
-      it('should focus and open addNewTakeoffItemSelect for isHideSystems true', fakeAsync(() => {
+      it('should focus and open addNewTakeoffItemSelect for hideSystems true', fakeAsync(() => {
         // Arrange
         const takeoffStateService: StateService = TestBed.inject(StateService);
-        takeoffStateService.isHideSystems$ = of(true);
+        takeoffStateService.hideSystems$ = of(true);
 
         fixture = TestBed.createComponent(AddTakeoffComponent);
         component = fixture.componentInstance;
@@ -250,7 +250,7 @@ describe('AddTakeoffComponent', () => {
       it('should focus and open addNewTakeoffSystemSelect', fakeAsync(() => {
         // Arrange
         const takeoffStateService: StateService = TestBed.inject(StateService);
-        takeoffStateService.isHideSystems$ = of(false);
+        takeoffStateService.hideSystems$ = of(false);
 
         fixture = TestBed.createComponent(AddTakeoffComponent);
         component = fixture.componentInstance;

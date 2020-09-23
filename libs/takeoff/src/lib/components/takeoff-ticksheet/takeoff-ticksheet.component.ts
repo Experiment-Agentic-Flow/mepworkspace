@@ -124,7 +124,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   region: Region;
   industry: Industry;
   isContentSearchVisible = false;
-  isHideSystems: boolean;
+  hideSystems: boolean;
 
   //devnote: historical sortDate used to persist the ticksheet grid row to the topmost row during takeoff
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.
@@ -214,8 +214,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.spyEstimateLaborUnits();
     this.onloadPriceAndLabor();
 
-    this.ticksheetStateService.isHideSystems$.pipe(take(1)).subscribe(result => {
-      this.isHideSystems = result;
+    this.ticksheetStateService.hideSystems$.pipe(take(1)).subscribe(result => {
+      this.hideSystems = result;
     });
 
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(
@@ -1215,7 +1215,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     options.drawingName = drawingInfo.name;
     this.takeoffFacade.startRun(drawingInfo.id, drawingInfo.estimateId, options);
     // checked activeAuditTrail for existing picklist id
-    if (this.isHideSystems && (!this.activeAuditTrail || this.activeAuditTrail.length === 0)) {
+    if (this.hideSystems && (!this.activeAuditTrail || this.activeAuditTrail.length === 0)) {
       this.addNewTakeoffSystemChanged(null);
     }
   }
@@ -1232,7 +1232,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       laborUnits: this.laborUnit
     };
 
-    if(this.isHideSystems) {
+    if(this.hideSystems) {
       options.systemId = this.estimateId;
       options.systemName = 'DefaultSystem';
       options.systemColor = this.trimbleRedColor;
@@ -1405,7 +1405,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     if (this.isEUContent) {
       this.tickSheetDataGrid.instance.columnOption('catalogueNumber', 'visible', true);
     }
-    if (this.isHideSystems) {
+    if (this.hideSystems) {
       this.tickSheetDataGrid.instance.columnOption('flatId', 'visible', false);
     }
   }
