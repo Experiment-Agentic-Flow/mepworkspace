@@ -130,7 +130,7 @@ describe('JobItemComponent', () => {
     expect(fieldSizeThree.visible).toBeFalsy();
   });
 
-  it('should set the visible attribute to false for picklist when TruEst_Hide_Systems feature flag is On', () => {
+  it('should set the visible attribute to false for picklist when hideSystems$ is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.hideSystems$ = of(true);
 
