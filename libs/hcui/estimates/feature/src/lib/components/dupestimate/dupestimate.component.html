@@ -72,8 +72,8 @@
           dataField="systems"
           editorType="dxCheckBox"
           cssClass="form-row"
-          [visible]="!(isHideSystems$ | async)"
-          [editorOptions]="{ text: t('systems'), value: !(isHideSystems$ | async) }"
+          [visible]="!(hideSystems$ | async)"
+          [editorOptions]="{ text: t('systems'), value: !(hideSystems$ | async) }"
         >
           <dxo-label [visible]="false"></dxo-label>
         </dxi-item>
@@ -110,8 +110,8 @@
           dataField="systems"
           editorType="dxCheckBox"
           cssClass="form-row"
-          [visible]="!(isHideSystems$ | async)"
-          [editorOptions]="{ text: t('systems'), value: !(isHideSystems$ | async) }"
+          [visible]="!(hideSystems$ | async)"
+          [editorOptions]="{ text: t('systems'), value: !(hideSystems$ | async) }"
         >
           <dxo-label [visible]="false"></dxo-label>
         </dxi-item>

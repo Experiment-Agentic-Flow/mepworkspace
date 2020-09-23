@@ -29,7 +29,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   isEUContent: boolean;
   isMCaaAuthenticated = false;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
-  isHideSystems$: Observable<boolean>;
+  hideSystems$: Observable<boolean>;
 
   constructor(private estimateFacade: EstimatesFacade, private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private estimateStateService: StateService) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
@@ -76,7 +76,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
     this.spyDuplicateEstimatePopupVisible();
 
-    this.isHideSystems$ = this.estimateStateService.isHideSystems$;
+    this.hideSystems$ = this.estimateStateService.hideSystems$;
   }
 
   onFormSubmit(e) {

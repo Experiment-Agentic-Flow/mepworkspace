@@ -1,3 +1,4 @@
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
@@ -8,6 +9,7 @@ import { LicenseFacade } from '../../../../../../persist/src/lib/+state/license/
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesConfig } from '../config/estimatesConfig';
+import { combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +17,7 @@ import { EstimatesConfig } from '../config/estimatesConfig';
 export class RestEstimateService {
 
   constructor(@Inject(EstimatesConfig) private env: EstimatesConfig, private httpClient: HttpClient,
-    private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
+    private logsFacade: LogsFacade, private licenseFacade: LicenseFacade, private applicationSettinsFacade: ApplicationSettingsFacade) {
   }
 
   getEstimates(): Observable<Estimate[]> {
@@ -71,6 +73,27 @@ export class RestEstimateService {
 
   transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
     return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+  }
+
+  // similar with hide-systems implementation, but this is for hidding systems in duplicate estimate popup
+  // the method from hide systems service takes the region and industry from the previous selected estimate
+  checkHideSystems(): Observable<boolean> {
+    return combineLatest([
+      this.licenseFacade.featureFlagData$,
+      this.applicationSettinsFacade.region$,
+      this.applicationSettinsFacade.industry$
+    ]).pipe(
+      map(([featureData, region, industry]) => {
+        if (featureData.TruEst_Hide_Systems) {
+          if (region === 'UK' || region === 'CH') {
+            return true;
+          } else if ((region === 'CA' || region === 'US') && industry === 'Electrical') {
+            return true;
+          }
+        }
+        return false;
+      })
+    );
   }
 }
 
