@@ -52,6 +52,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   isItemTypeVisible: boolean = true;
   isSizeVisible: boolean = true;
   locale: string;
+  isGridRendered: boolean = false;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade, 
@@ -102,6 +103,12 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
       }
+    }
+  }
+
+  onGridReady(e) {
+    if ( !this.isGridRendered ) {
+      this.isGridRendered = true;
     }
   }
 
