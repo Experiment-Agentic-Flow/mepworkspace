@@ -1,11 +1,23 @@
 import { TestBed } from "@angular/core/testing";
+import { TopazDataAccessConfig, TopazSearchService, TopazDataFilter } from "@hcworkspace/shared/content-providers/topaz/data-access";
 import { TopazSearchProvider } from "./topaz-search-provider.adapter";
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+
+import { of } from "rxjs";
 
 describe('TopazSearchProvider', () => {
+  const config: TopazDataAccessConfig = <any>{ topazURI: "testTopaz" };
+  const topazSearchServiceStub = <TopazSearchService>{
+    search(searchTerm: TopazDataFilter) { }
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [],
-      providers: [TopazSearchProvider]
+      imports: [HttpClientTestingModule],
+      providers: [
+        TopazSearchProvider,
+        { provide: TopazDataAccessConfig, useFactory: () => config },
+        { provide: TopazSearchService, useFactory: () => topazSearchServiceStub }]
     });
   });
 
@@ -29,11 +41,25 @@ describe('TopazSearchProvider', () => {
     expect(subject.paginationMode).toEqual('client');
   });
 
-  it('should to run non-paged search results', () => {
-    const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
-    let results;
-    subject.runSearchQuery(<any>{}).subscribe(data => results = data);
 
-    expect(results).toEqual([]);
+  describe('Search', () => {
+    it('should perform a keyword search', () => {
+      const mockTopazSearchService = TestBed.inject(TopazSearchService) as TopazSearchService;
+      mockTopazSearchService.search = jasmine
+        .createSpy('search')
+        .withArgs({ searchWords: 'search-term', recordCount: 1000, startRecordIndex: 0 })
+        .and.returnValue(of([{ fittingEntryID: '1' }]));
+      const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
+
+      // Act
+      const emits = [];
+      subject
+        .runSearchQuery({ searchTerm: 'search-term' })
+        .subscribe(results => emits.push(results));
+
+      // Assert
+      expect(emits[0]).toEqual([{ id: '1', fittingEntryID: '1' }]);
+
+    });
   });
 });
