@@ -38,7 +38,7 @@ export class SingleOptionListComponent implements OnInit {
   private _selectedIndex: number;
 
   @Input() set objects(value: []) {
-    this.sortArray(value, this.sortByProperty, this.sortingCriteria);
+    this.sortArrayAndRefreshSelectedIndex(value, this.sortByProperty, this.sortingCriteria);
     this._objects = value;
   }
   get objects(): [] {
@@ -56,7 +56,7 @@ export class SingleOptionListComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    this.sortArray(this._objects, this.sortByProperty, this.sortingCriteria);
+    this.sortArrayAndRefreshSelectedIndex(this._objects, this.sortByProperty, this.sortingCriteria);
   }
 
   isSelected(index): boolean {
@@ -118,5 +118,40 @@ export class SingleOptionListComponent implements OnInit {
       const result = first[byProperty] < second[byProperty] ? -1 : 1;
       return result * criteriaNumber;
     });
+  }
+
+  private stringifyArray(array: [], properties: string[]): string[] {
+    const arrayStr = [];
+    array.forEach(element => {
+      let elementStr = '';
+      properties.forEach(property => {
+        elementStr += element[property];
+      });
+      arrayStr.push(elementStr);
+    });
+    return arrayStr;
+  }
+
+  private sortArrayAndRefreshSelectedIndex(array: [], byProperty: string, criteria: SortingCriteria) {
+    if (this._objects) {
+      let selectedValue: never;
+      // edit or new scenarios
+      if (this._objects.length === array.length || this._objects.length + 1 === array.length) {
+        const arrayStr = this.stringifyArray(array, this.properties);
+        const objectsStr = this.stringifyArray(this._objects, this.properties);
+        const difference = arrayStr.filter(x => !objectsStr.includes(x));
+        if (difference.length === 1) {
+          selectedValue = array[arrayStr.indexOf(difference[0])];
+        }
+      }
+
+      if (!selectedValue) selectedValue = this._objects[this.selectedIndex];
+
+      this.onSelect(this.selectedIndex);
+      this.sortArray(array, byProperty, criteria);
+      this.onSelect(array.indexOf(selectedValue));
+    } else {
+      this.sortArray(array, byProperty, criteria);
+    }
   }
 }
