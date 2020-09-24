@@ -24,7 +24,8 @@ describe('TermsOfServiceEffects', () => {
   beforeEach(() => {
     const termsService: TermsService = <any>{
       getTermsOfService() {},
-      acceptTermsOfService() {}
+      acceptTermsOfService() {},
+      getAcceptanceTermsStatus() {}
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: ToastService = <any>{
@@ -57,7 +58,7 @@ describe('TermsOfServiceEffects', () => {
         minorVersion: 0,
         productSku: 'sku'
       };
-      actions$ = hot('a', { a: TermsActions.getTermsOfServiceUrl('sku') });
+      actions$ = hot('a', { a: TermsActions.getTermsOfService('sku') });
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'getTermsOfService').and.returnValue(of(terms));
@@ -68,7 +69,7 @@ describe('TermsOfServiceEffects', () => {
     });
 
     it('should emit termsError when an error occurs', () => {
-      actions$ = hot('a', { a: TermsActions.getTermsOfServiceUrl('sku') });
+      actions$ = hot('a', { a: TermsActions.getTermsOfService('sku') });
 
       const termsService = TestBed.inject(TermsService);
       spyOn(termsService, 'getTermsOfService').and.returnValue(cold('#', {}, 'error!'));
@@ -131,6 +132,47 @@ describe('TermsOfServiceEffects', () => {
       const error = { message: 'Failed to accept terms of service', error: 'error!' };
 
       expect(termsEffects.acceptTermsOfService$).toBeObservable(
+        hot('(a)', {
+          a: TermsActions.termsError(error)
+        })
+      );
+    });
+  });
+
+  describe('acceptanceTermsStatus$', () => {
+    it('should return userHasAcceptedTerms action when the latest terms are already accepted', () => {
+      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') });
+
+      const termsService = TestBed.inject(TermsService);
+      spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(of(true));
+
+      const termsEffects = TestBed.inject(TermsOfServiceEffects);
+
+      expect(termsEffects.acceptanceTermsStatus$).toBeObservable(hot('a', { a: TermsActions.userHasAcceptedTerms() }));
+    });
+
+    it('should return userNeedsToAcceptTerms action when the latest terms are not accepted', () => {
+      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') });
+
+      const termsService = TestBed.inject(TermsService);
+      spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(of(false));
+
+      const termsEffects = TestBed.inject(TermsOfServiceEffects);
+
+      expect(termsEffects.acceptanceTermsStatus$).toBeObservable(hot('a', { a: TermsActions.userNeedsToAcceptTerms() }));
+    });
+
+    it('should emit termsError when an error occurs', () => {
+      actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus(<any>{}) });
+
+      const termsService = TestBed.inject(TermsService);
+      spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(cold('#', {}, 'error!'));
+
+      const termsEffects = TestBed.inject(TermsOfServiceEffects);
+
+      const error = { message: 'Failed to load accepted terms status', error: 'error!' };
+
+      expect(termsEffects.acceptanceTermsStatus$).toBeObservable(
         hot('(a)', {
           a: TermsActions.termsError(error)
         })
