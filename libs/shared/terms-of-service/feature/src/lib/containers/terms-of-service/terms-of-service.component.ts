@@ -16,8 +16,8 @@ export class TermsOfServiceComponent implements OnInit, OnDestroy {
   isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
   showTermsView = false;
   termsOfService: Terms = null;
-
   alive = true;
+  showBusy = false;
 
   constructor(
     private cookieService: CookieService,
@@ -33,17 +33,11 @@ export class TermsOfServiceComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(result => (this.termsOfService = result));
-
-    this.termsFacade.isTermsAccepted$
-      .pipe(
-        filter(isTermsAccepted => isTermsAccepted),
-        takeWhile(() => this.alive)
-      )
-      .subscribe(() => this.router.navigate(['estimates']));
   }
 
   accept() {
     if (this.showTermsView) {
+      this.showBusy = true;
       const acceptedTerms = <AcceptedTerms>{
         dateAccepted: new Date(),
         termsId: this.termsOfService.id,
