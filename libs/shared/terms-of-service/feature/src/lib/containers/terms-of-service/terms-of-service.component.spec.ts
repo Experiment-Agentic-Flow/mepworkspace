@@ -155,18 +155,4 @@ describe('TermsOfServiceComponent', () => {
       productSku: 'sku'
     });
   });
-
-  it('should navigate to estimates page when terms are accepted', () => {
-    const router: Router = TestBed.inject(Router);
-    const spyOnNavigate = spyOn(router, 'navigate');
-
-    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    termsoOfServiceFacade.isTermsAccepted$ = of(true);
-
-    fixture = TestBed.createComponent(TermsOfServiceComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(spyOnNavigate).toHaveBeenCalledWith(['estimates']);
-  });
 });
