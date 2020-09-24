@@ -144,7 +144,9 @@
       "loading": "Laden...",
       "noData": "Keine Daten",
       "catalogueNumber": "Katalognummer",
-      "pricePer": "Preis / Arbeitseinheit"
+      "pricePer": "Preis / Arbeitseinheit",
+      "pricePer1": "Preis",
+      "pricePer2": "Arbeitseinheit"
     },
     "footer": {
       "summaryLabor": "Gesamtstunden",
