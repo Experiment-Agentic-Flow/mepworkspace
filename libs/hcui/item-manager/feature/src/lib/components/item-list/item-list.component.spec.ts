@@ -413,6 +413,16 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
+  it('onGridReady() should set isGridRendered to true', ()=> {
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
+    const component = fixture.componentInstance;
+    component.isGridRendered = false;
+    
+    component.onGridReady({});
+
+    expect(component.isGridRendered).toEqual(true);
+  });
+
   describe('updateRowSelection()', () => {
 
     it('should call selectRowsByIndexes()', () => {
