@@ -36,48 +36,29 @@ describe('TopazSearchProvider', () => {
     expect(subject.pageSize).toEqual(60);
   });
 
-  it('should be configured to return perform server side paging', () => {
+  it('should be configured to return perform client side paging', () => {
     const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
-    expect(subject.paginationMode).toEqual('server');
+    expect(subject.paginationMode).toEqual('client');
   });
 
 
-  describe('Paged Search', () => {
-    it('should perform a keyword search using the specified page size', () => {
+  describe('Search', () => {
+    it('should perform a keyword search', () => {
       const mockTopazSearchService = TestBed.inject(TopazSearchService) as TopazSearchService;
       mockTopazSearchService.search = jasmine
         .createSpy('search')
-        .withArgs({ searchWords: 'search-term', recordCount: 1, startRecordIndex: 0 })
+        .withArgs({ searchWords: 'search-term', recordCount: 1000, startRecordIndex: 0 })
         .and.returnValue(of([{ fittingEntryID: '1' }]));
       const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
 
       // Act
       const emits = [];
       subject
-        .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1 })
+        .runSearchQuery({ searchTerm: 'search-term' })
         .subscribe(results => emits.push(results));
 
       // Assert
-      expect(emits[0]).toEqual({ data: [{ id: '1', fittingEntryID: '1' }], totalCount: 1 })
-
-    });
-
-    it('should perform a keyword search using the specified page number', () => {
-      const mockTopazSearchService = TestBed.inject(TopazSearchService) as TopazSearchService;
-      mockTopazSearchService.search = jasmine
-        .createSpy('search')
-        .withArgs({ searchWords: 'search-term', recordCount: 1, startRecordIndex: 1 })
-        .and.returnValue(of([{ fittingEntryID: '1' }]));
-      const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
-
-      // Act
-      const emits = [];
-      subject
-        .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 2, pageSize: 1 })
-        .subscribe(results => emits.push(results));
-
-      // Assert
-      expect(emits[0]).toEqual({ data: [{ id: '1', fittingEntryID: '1' }], totalCount: 1 })
+      expect(emits[0]).toEqual([{ id: '1', fittingEntryID: '1' }]);
 
     });
   });
