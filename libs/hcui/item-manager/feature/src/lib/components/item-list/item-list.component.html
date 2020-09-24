@@ -7,6 +7,7 @@
     [showBorders]="true"
     (onCellPrepared)="onCellPrepared($event)"
     (onCellClick)="updateRowSelection($event)"
+    (onContentReady)="onGridReady($event)"
     [columnAutoWidth]="true"
   >
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
@@ -14,7 +15,9 @@
     <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
     <dxo-selection mode="single"></dxo-selection>
 
+    <!-- isGridRendered: strange issue where this selection cell was causing skeletal .dx-freespace-row to appear while grid content was rendering -->
     <dxi-column
+      *ngIf="isGridRendered"
       [cssClass]="'item-list-selection-cell'"
       [allowEditing]="false"
       width="16">
