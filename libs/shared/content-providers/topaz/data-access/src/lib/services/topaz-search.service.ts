@@ -40,7 +40,6 @@ export class TopazSearchService {
         }
       }));
 
-      this.productLines$.subscribe();             
   }
 
   search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
@@ -160,6 +159,13 @@ export class TopazSearchService {
           }
 
         });
+      }
+    }
+
+    if(mappedData && mappedData.manufacturerName) {
+      let splitManufacturer = mappedData.manufacturerName.split(" - ");
+      if(splitManufacturer[0] === splitManufacturer[1]) {
+        mappedData.manufacturerName = splitManufacturer[0];
       }
     }
 

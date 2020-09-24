@@ -1,35 +1,23 @@
-import { Injectable, OnDestroy } from "@angular/core";
+import { Injectable } from "@angular/core";
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { ContactsFacade } from "./+state/contacts.facade";
 import { Actions, ofType } from "@ngrx/effects";
 import { ContactsActionTypes } from "./+state/contacts.actions";
-import { switchMapTo, filter, take, switchMap, map, takeWhile } from "rxjs/operators";
-import { merge, throwError, Observable, of } from "rxjs";
+import { filter, take, switchMap } from "rxjs/operators";
+import { merge, throwError, Observable } from "rxjs";
 
 @Injectable()
-export class ContactsResolverService implements Resolve<boolean>, OnDestroy {
-
-  alive = true;
+export class ContactsResolverService implements Resolve<boolean> {
 
   constructor(private contactsFacade: ContactsFacade, private actions$: Actions) { }
 
-  ngOnDestroy(): void {
-    this.alive = false;
-  }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> {
-
-    this.contactsFacade.loadedContactsStatus$
-      .pipe(filter(loaded => !loaded), takeWhile(() => this.alive)).subscribe(() =>  this.contactsFacade.loadContacts());
-
-    const successAlreadyLoaded$ = this.contactsFacade.loadedContactsStatus$.pipe(
-      filter(loaded => loaded)
-    );
-
-    const successLoad$ = this.actions$.pipe(
-      ofType(ContactsActionTypes.LoadContactsSuccess),
-      switchMapTo(this.contactsFacade.loadedContactsStatus$),
-      filter(loaded => loaded === true)
+    this.contactsFacade.loadContacts();
+    
+    const success$ = this.contactsFacade.loadedContactsStatus$.pipe(
+      filter(loaded => loaded),
+      take(1)
     );
 
     const error$ = this.actions$.pipe(
@@ -37,6 +25,6 @@ export class ContactsResolverService implements Resolve<boolean>, OnDestroy {
       switchMap((error) => throwError(error))
     );
 
-    return merge(successLoad$, successAlreadyLoaded$, error$).pipe(take(1));
+    return merge(success$, error$).pipe(take(1));
   }
 }

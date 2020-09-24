@@ -6,6 +6,7 @@ import { LicenseFacade } from '@hcworkspace/persist';
 import { DrawingsFacade, Drawing } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { HideSystemsService } from '../services/hide-systems.service';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
@@ -28,13 +29,20 @@ describe('TakeoffStateService', () => {
       contentProvider$: of()
     };
 
+    const hideSystemsServiceStub = <any>{
+      checkHideSystems() {
+        return of(false);
+      }
+    };
+
     TestBed.configureTestingModule({
       providers: [
         TakeoffStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub }, 
-        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub }
+        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
+        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub },
+        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub}
       ]
     });
   });
@@ -133,5 +141,16 @@ describe('TakeoffStateService', () => {
     subject.customItem$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual({});
+  });
+
+  it('should set "hideSystems$" to value of "checkHideSystems" method from the HideSystemsService', () => {
+    const hideSystemsService = TestBed.inject(HideSystemsService);
+    spyOn(hideSystemsService, "checkHideSystems").and.returnValue(of(true));
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffStateService);
+    subject.hideSystems$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 });

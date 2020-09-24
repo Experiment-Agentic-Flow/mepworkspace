@@ -1,5 +1,5 @@
 import { HttpResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import * as ContactsActions from './contacts.actions';
 import { ContactsEffects } from './contacts.effects';
 import { Contact } from '../models/contact';
@@ -9,6 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/angular/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { ContactsFacade } from './contacts.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
@@ -16,8 +17,14 @@ describe('Contacts effects', () => {
   let actions$: Observable<any>;
   let effects: ContactsEffects;
   let contactsService: jasmine.SpyObj<ContactsService>;
+  
   const toastServiceStub = <any>{
     error(message: string) {}
+  };
+
+  const contactsFacadeStub = <any>{
+    get contacts$() { return of([]) },
+    get loadedContactsStatus$() { return of(false) }
   };
 
   beforeEach(() => {
@@ -34,18 +41,19 @@ describe('Contacts effects', () => {
             saveContact: jasmine.createSpy(),
             deleteContact: jasmine.createSpy()
           }
-        }
+        },
+        { provide: ContactsFacade, useFactory: () => contactsFacadeStub}
       ]
     });
-    effects = TestBed.get(ContactsEffects);
-    contactsService = TestBed.get(ContactsService);
   });
 
   describe('loadContacts$', () => {
     it('should dispatch an action which contains a list of contacts as payload when the service returns an observable of contacts', () => {
+      effects = TestBed.inject(ContactsEffects);
+      contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
       const dummyContacts: Contact[] = [
-        { id: '2000', firstName: 'Errata', lastName: 'Impex', email: 'errataImpex@ei.ro', company: null },
-        { id: '5000', firstName: 'Dummy', lastName: 'Dummy', email: 'dummy.dummy@dummy.dummy', company: 'CovrigiSRL' }
+        { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
+        { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
       ];
 
       const action = ContactsActions.loadContacts();
@@ -59,7 +67,31 @@ describe('Contacts effects', () => {
       expect(effects.loadContacts$).toBeObservable(expected);
     });
 
+    it('should dispatch an action which contains a list of contacts as payload when the store has contacts loaded', () => {
+      const dummyContacts: Contact[] = [
+        { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
+        { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
+      ];
+
+      const action = ContactsActions.loadContacts();
+      const outcome = ContactsActions.loadContactsSuccess({ payload: dummyContacts });
+
+      const contactsFacade = TestBed.inject(ContactsFacade);
+      spyOnProperty(contactsFacade,'contacts$').and.returnValue(hot('-a', { a: dummyContacts }));
+      spyOnProperty(contactsFacade,'loadedContactsStatus$').and.returnValue(hot('-a', { a: true }));
+
+      effects = TestBed.inject(ContactsEffects);
+      contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
+      actions$ = hot('--a', { a: action });
+      const expected = cold('--b', { b: outcome });
+
+      expect(effects.loadContacts$).toBeObservable(expected);
+      expect(contactsService.getContacts).not.toHaveBeenCalled();
+    });
+
     it('should dispatch a load contacts failure action when the service returns an error and notify the user', () => {
+      effects = TestBed.inject(ContactsEffects);
+      contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
       const error = 'Network communication error';
       const action = ContactsActions.loadContacts();
       const outcome = ContactsActions.loadContactsFailure();
@@ -68,10 +100,10 @@ describe('Contacts effects', () => {
       const response = cold('-#|', {}, error);
       contactsService.getContacts.and.returnValue(response);
 
-      const toastServiceStub = TestBed.get(ToastService);
+      const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      const translocoService = TestBed.get(TranslocoService);
+      const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const expected = cold('--b', { b: outcome });
@@ -83,6 +115,8 @@ describe('Contacts effects', () => {
 
   describe('saveContact$', () => {
     it('should dispatch a save contact success action when service returns observable of contact', () => {
+      effects = TestBed.inject(ContactsEffects);
+      contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
       const contact: Contact = {
         id: 'a4f9g',
         firstName: 'Tim',
@@ -102,6 +136,8 @@ describe('Contacts effects', () => {
     });
 
     it('should dispatch a save contact failure action when service returns an error and notify the user', () => {
+      effects = TestBed.inject(ContactsEffects);
+      contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
       const error = 'Network communication error';
       const contact: Contact = {
         id: 'a4f9g',
@@ -117,10 +153,10 @@ describe('Contacts effects', () => {
       const response = cold('-#|', {}, error);
       contactsService.saveContact.and.returnValue(response);
 
-      const toastServiceStub = TestBed.get(ToastService);
+      const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      const translocoService = TestBed.get(TranslocoService);
+      const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const expected = cold('--b', { b: outcome });
@@ -132,7 +168,9 @@ describe('Contacts effects', () => {
 
   describe('deleteContact$', () => {
     it('should dispatch a delete contact success action when service returns a no content response', () => {
-      const contactId = 'id';
+      effects = TestBed.inject(ContactsEffects);
+      contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
+      const contactId = "id";
       const action = ContactsActions.deleteContact({ payload: contactId });
       const outcome = ContactsActions.deleteContactSuccess({ payload: contactId });
 
@@ -145,6 +183,8 @@ describe('Contacts effects', () => {
     });
 
     it('should dispatch a delete contact failure action when service returns an error and notify the user', () => {
+      effects = TestBed.inject(ContactsEffects);
+      contactsService = TestBed.inject(ContactsService) as jasmine.SpyObj<ContactsService>;
       const error = 'Not Found';
       const action = ContactsActions.deleteContact({ payload: 'id' });
       const outcome = ContactsActions.deleteContactFailure();
@@ -153,10 +193,10 @@ describe('Contacts effects', () => {
       const response = cold('-#|', {}, error);
       contactsService.deleteContact.and.returnValue(response);
 
-      const toastServiceStub = TestBed.get(ToastService);
+      const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      const translocoService = TestBed.get(TranslocoService);
+      const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const expected = cold('--b', { b: outcome });
@@ -168,6 +208,7 @@ describe('Contacts effects', () => {
 
   describe('operationSuccess$', () => {
     it('should redirect to contacts overview after SaveContactSuccess dispatched', () => {
+      effects = TestBed.inject(ContactsEffects);
       const contact: Contact = {
         id: 'a4f9g',
         firstName: 'Tim',
@@ -179,7 +220,7 @@ describe('Contacts effects', () => {
 
       actions$ = hot('-a', { a: action });
 
-      const router = TestBed.get(Router);
+      const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       expect(effects.operationSuccess$).toBeObservable(actions$);
@@ -187,11 +228,12 @@ describe('Contacts effects', () => {
     });
 
     it('should redirect to contacts overview after DeleteContactSuccess dispatched', () => {
+      effects = TestBed.inject(ContactsEffects);
       const action = ContactsActions.deleteContactSuccess({ payload: 'id' });
 
       actions$ = hot('-a', { a: action });
 
-      const router = TestBed.get(Router);
+      const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
       expect(effects.operationSuccess$).toBeObservable(actions$);

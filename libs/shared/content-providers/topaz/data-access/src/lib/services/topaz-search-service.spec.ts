@@ -710,6 +710,78 @@ describe('TopazSearchService', () => {
             });
         });
 
+        it('should return a TopazSearchResultsViewModel object without a repeated manufacturerName', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567',
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'Common.Product',
+                                manufacturerName: "test - test",
+                                description: "Test description",
+                                name: "test size",
+                                usaArticleNumber: "123446556",
+                                canArticleNumber: "can_456789378",
+                                productClass: "Test class",
+                                productLine: "Prod_123345",
+                                measureType: "Count"
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData).toEqual(<any>{
+                fittingEntryID: '12344567',
+                manufacturerName: "test",
+                longDescription: "Test description",
+                size: "test size",
+                usCatalogueNumber: "123446556",
+                canCatalogueNumber: "can_456789378",
+                itemType: "Test class",
+                productLineId: "Prod_123345",
+                measureType: "Count",
+                product: "Test class"
+            });
+        });
+
+        it('should return a TopazSearchResultsViewModel object with a repeated manufacturerName if it is not exact', () => {
+            const subject = TestBed.get(TopazSearchService);
+            const mappedData = subject.mapTopazToSearchResultViewModel(
+                {
+                    id: '12344567',
+                    attributeSets: [
+                        {
+                            data: {
+                                typeName: 'Common.Product',
+                                manufacturerName: "test - test name",
+                                description: "Test description",
+                                name: "test size",
+                                usaArticleNumber: "123446556",
+                                canArticleNumber: "can_456789378",
+                                productClass: "Test class",
+                                productLine: "Prod_123345",
+                                measureType: "Count"
+                            }
+                        }
+                    ]
+                })
+
+            expect(mappedData).toEqual(<any>{
+                fittingEntryID: '12344567',
+                manufacturerName: "test - test name",
+                longDescription: "Test description",
+                size: "test size",
+                usCatalogueNumber: "123446556",
+                canCatalogueNumber: "can_456789378",
+                itemType: "Test class",
+                productLineId: "Prod_123345",
+                measureType: "Count",
+                product: "Test class"
+            });
+        });
+
         it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is MEP.Pricing.TradeService, ', () => {
             const subject = TestBed.get(TopazSearchService);
             const mappedData = subject.mapTopazToSearchResultViewModel(

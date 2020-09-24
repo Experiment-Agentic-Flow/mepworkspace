@@ -1,22 +1,23 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
-import { DxPopupComponent } from 'devextreme-angular';
-import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { AcceptedTerms, Terms, TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { filter, take, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-terms-of-service',
   templateUrl: './terms-of-service.component.html',
   styleUrls: ['./terms-of-service.component.scss']
 })
-export class TermsOfServiceComponent implements OnInit {
+export class TermsOfServiceComponent implements OnInit, OnDestroy {
   termsOfServiceAccepted = 'no';
-  displayTermsOfService = false;
   pdfUrl$ = this.termsFacade.termsDownloadUrl$;
   showTermsView$ = this.termsFacade.featureTerms$;
   isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
+  showTermsView = false;
+  termsOfService: Terms = null;
 
-  @ViewChild(DxPopupComponent) popup: DxPopupComponent;
+  alive = true;
 
   constructor(
     private cookieService: CookieService,
@@ -25,19 +26,43 @@ export class TermsOfServiceComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.displayTermsOfService = false;
-    this.termsOfServiceAccepted = this.cookieService.get('MEPEula');
-    this.displayTermsOfService = this.termsOfServiceAccepted === 'yes' ? false : true;
+    this.showTermsView$.pipe(take(1)).subscribe(result => (this.showTermsView = result));
+    this.termsFacade.termsOfService$
+      .pipe(
+        filter(terms => terms != null),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(result => (this.termsOfService = result));
+
+    this.termsFacade.isTermsAccepted$
+      .pipe(
+        filter(isTermsAccepted => isTermsAccepted),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => this.router.navigate(['estimates']));
   }
 
   accept() {
-    this.cookieService.set('MEPEula', 'yes', 1000);
-    this.termsOfServiceAccepted = 'yes';
-    this.displayTermsOfService = false;
-    this.router.navigate(['/estimates']);
+    if (this.showTermsView) {
+      const acceptedTerms = <AcceptedTerms>{
+        dateAccepted: new Date(),
+        termsId: this.termsOfService.id,
+        language: this.termsOfService.language,
+        majorVersion: this.termsOfService.majorVersion,
+        productSku: this.termsOfService.productSku
+      };
+      this.termsFacade.acceptTermsOfService(acceptedTerms);
+    } else {
+      this.cookieService.set('MEPEula', 'yes', 1000);
+      this.router.navigate(['estimates']);
+    }
   }
 
   decline() {
     this.termsFacade.logout();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
