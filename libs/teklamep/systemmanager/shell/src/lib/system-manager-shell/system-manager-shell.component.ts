@@ -54,7 +54,10 @@ export class SystemManagerShellComponent implements OnInit {
   ngOnInit() {
     this.populateLists();
     if (this.disciplineList) {
-      this.getSelectedDiscipline();
+      this.preselectedDiscipline = this.getSelectedDiscipline();
+      if (this.preselectedDiscipline) {
+        this.preselectDiscipline(this.preselectedDiscipline);
+      }
     }
   }
 
@@ -234,10 +237,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Gets selected discipline
    */
   private getSelectedDiscipline() {
-    this.preselectedDiscipline = this.dataManager.getSelectedDiscipline();
-    if (this.preselectedDiscipline) {
-      this.preselectDiscipline(this.preselectedDiscipline);
-    }
+    return this.dataManager.getSelectedDiscipline();
   }
 
   /**
