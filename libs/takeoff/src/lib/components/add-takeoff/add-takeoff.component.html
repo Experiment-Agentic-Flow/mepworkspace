@@ -23,28 +23,35 @@
     <div class="container add-takeoff-container">
       <div class="row add-takeoff-header">
         <div #drawTakeoffSection id="drawTakeoffSection" *ngIf="(showCountLengthColumn$ | async)" class="grid-takeoff-draw-header grid-takeoff grid-takeoff-draw">{{ t('grid.draw') }}</div>
-        <div *ngIf='!hideSystems' class="add-takeoff-section grid-takeoff" [ngClass]="(showCountLengthColumn$ | async) ? 'grid-takeoff-picklist' : 'grid-takeoff-picklist-draw'">{{ t('grid.picklist') }}</div>
+        <div *ngIf='!hideSystems' class="add-takeoff-section grid-takeoff"
+            [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">{{ t('grid.picklist') }}</div>
         <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr"
-          [ngClass]="{'grid-takeoff-catnr-ch' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async)}">{{ t('catalogueNumber') }}</div>
+          [ngClass]="{'grid-takeoff-catnr-ch' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems}">{{ t('catalogueNumber') }}</div>
         <div
           class="add-takeoff-section grid-takeoff"
-          [ngClass]="[
-            (isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item',
-            (showCountLengthColumn$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : '',
-            !(isEUContent$ | async) && hideSystems ? 'grid-takeoff-item-electrical' : ''
-          ]">
+          [ngClass]="{
+            'grid-takeoff-long-description' : (isEUContent$ | async) && hideSystems,
+            'grid-takeoff-item-with-draw' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+            'grid-takeoff-item-electrical' : !(isEUContent$ | async) && hideSystems,
+            'grid-takeoff-item' : !(isUKLicense$ | async) && !hideSystems,
+            'grid-takeoff-item-hide-off-uk' : !(showCountLengthColumn$ | async) && (isUKLicense$ | async) && !hideSystems,
+            'grid-takeoff-item-hide-off-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && !hideSystems,
+            'grid-takeoff-item-hide-off-ch-no-draw' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && !hideSystems
+          }">
           {{ t('grid.itemDescription') }}
         </div>
         <div *ngIf="!(isCHLicense$ | async)"
           [ngClass]="{
-            'grid-takeoff-size-uk-with-draw' : (showCountLengthColumn$ | async) && (isUKLicense$ | async),
-            'grid-takeoff-size-uk-without-draw': !(showCountLengthColumn$ | async) && (isUKLicense$ | async),
-            'grid-takeoff-size-electrical': !(isEUContent$ | async) && hideSystems && !(showCountLengthColumn$ | async)
+            'grid-takeoff-size-uk-with-draw' : (showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+            'grid-takeoff-size-uk-without-draw': !(showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+            'grid-takeoff-size-hide-systems': (isUKLicense$ | async) && !hideSystems,
+            'grid-takeoff-size-electrical': !(isEUContent$ | async) && hideSystems && !(showCountLengthColumn$ | async),
+            'grid-takeoff-size-hide': !(isEUContent$ | async) && !hideSystems && !(showCountLengthColumn$ | async)
           }" class="add-takeoff-section grid-takeoff grid-takeoff-size" id="gridTakeoffSizeId">{{ t('grid.size') }}</div>
         <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity"
           [ngClass]="{
-            'grid-takeoff-qty-ch-with-draw': (showCountLengthColumn$ | async) && (isCHLicense$ | async),
-            'grid-takeoff-qty-ch-without-draw': !(showCountLengthColumn$ | async) && (isCHLicense$ | async)
+            'grid-takeoff-qty-ch-with-draw': (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+            'grid-takeoff-qty-ch-without-draw': !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems
           }" >{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
@@ -72,14 +79,12 @@
           </ng-template>
         </ng-select>
         </div>
-        <div *ngIf="!hideSystems" class="grid-takeoff nopad" [ngClass]="(showCountLengthColumn$ | async) ? 'grid-takeoff-picklist' : 'grid-takeoff-picklist-draw'">
+        <div *ngIf="!hideSystems" class="grid-takeoff nopad" [ngClass]="(isUKLicense$ | async) || (showCountLengthColumn$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist'">
           <dx-select-box
             #addNewTakeoffSystemSelect
             class="grid-takeoff"
-            [ngClass]="[
-              (isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist',
-              (showCountLengthColumn$ | async) ? 'decouple-color' : 'grid-takeoff-picklist-draw'
-            ]"
+            [ngClass]="[(isUKLicense$ | async) ? 'grid-takeoff-picklist-uk' : 'grid-takeoff-picklist',
+            (showCountLengthColumn$ | async) ? 'decouple-color' : '']"
 
             id="addNewTakeoffSystemSelect"
             [dataSource]="groupedSystems"
@@ -124,10 +129,10 @@
             </div>
           </dx-select-box>
         </div>
-        <div *ngIf="(isEUContent$ | async)" class="grid-takeoff grid-takeoff-catalogNr nopad" [ngClass]="{'grid-takeoff-catnr-ch' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async)}">
+        <div *ngIf="(isEUContent$ | async)" class="grid-takeoff grid-takeoff-catalogNr nopad" [ngClass]="{'grid-takeoff-catnr-ch' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems }">
           <ng-select
             class="grid-takeoff  grid-takeoff-catalogNr"
-            [ngClass]="{'grid-takeoff-catnr-ch' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async)}"
+            [ngClass]="{'grid-takeoff-catnr-ch' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems}"
             name="catalogueNrSelectNewTakeoff"
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             #addNewTakeoffCatalogueNrSelect
@@ -157,12 +162,17 @@
             </ng-template>
           </ng-select>
         </div>
-        <div class="grid-takeoff nopad" [class]="(isUKLicense$ | async) ? 'grid-takeoff-long-description' : 'grid-takeoff-item'"
-        [ngClass]="[
-          (showCountLengthColumn$ | async) && (isUKLicense$ | async)  ? 'grid-takeoff-item-with-draw-uk' : '',
-          (showCountLengthColumn$ | async) && (isCHLicense$ | async) ? 'grid-takeoff-item-with-draw' : '',
-          !(isEUContent$ | async) && hideSystems ? 'grid-takeoff-item-electrical' : ''
-        ]"
+        <div class="grid-takeoff nopad"
+        [ngClass]="{
+          'grid-takeoff-long-description' : (isEUContent$ | async) && hideSystems,
+          'grid-takeoff-item-with-draw' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+          'grid-takeoff-item-with-draw-uk' : (showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+          'grid-takeoff-item-electrical' : !(isEUContent$ | async) && hideSystems,
+          'grid-takeoff-item' : !(isUKLicense$ | async) && !hideSystems,
+          'grid-takeoff-item-hide-off-uk' : !(showCountLengthColumn$ | async) && (isUKLicense$ | async) && !hideSystems,
+          'grid-takeoff-item-hide-off-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && !hideSystems,
+          'grid-takeoff-item-hide-off-ch-no-draw' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && !hideSystems
+        }"
         >
           <ng-select
             class="ticksheetItemSelect"
@@ -198,9 +208,11 @@
         </div>
         <div *ngIf="!(isCHLicense$ | async)"
           [ngClass]="{
-            'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async),
-            'grid-takeoff-size-uk-without-draw': !(showCountLengthColumn$ | async) && (isUKLicense$ | async),
-            'grid-takeoff-size-electrical': !(isEUContent$ | async) && hideSystems && !(showCountLengthColumn$ | async)
+            'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+            'grid-takeoff-size-uk-without-draw': !(showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+            'grid-takeoff-size-hide-systems': (isUKLicense$ | async) && !hideSystems,
+            'grid-takeoff-size-electrical': !(isEUContent$ | async) && hideSystems && !(showCountLengthColumn$ | async),
+            'grid-takeoff-size-hide': !(isEUContent$ | async) && !hideSystems && !(showCountLengthColumn$ | async)
           }"
           class="grid-takeoff grid-takeoff-size nopad" id="gridTakeOffSizeContainer">
           <div *ngIf="!(newTakeoff.catalog == 'Custom')">
@@ -209,10 +221,12 @@
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
               [ngClass]="{
                 'show-tooltip': sizeWarningVisible,
-                'grid-takeoff-size-with-draw': (showCountLengthColumn$ | async),
-                'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async),
-                'grid-takeoff-size-uk-without-draw': !(showCountLengthColumn$ | async) && (isUKLicense$ | async),
-                'grid-takeoff-size-electrical': !(isEUContent$ | async) && hideSystems && !(showCountLengthColumn$ | async)
+                'grid-takeoff-size-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+                'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async)  && hideSystems,
+                'grid-takeoff-size-hide-systems': (isUKLicense$ | async) && !hideSystems,
+                'grid-takeoff-size-uk-without-draw': !(showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+                'grid-takeoff-size-electrical': !(isEUContent$ | async) && hideSystems && !(showCountLengthColumn$ | async),
+                'grid-takeoff-size-hide': !(isEUContent$ | async) && !hideSystems && !(showCountLengthColumn$ | async)
               }"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
@@ -274,8 +288,8 @@
 
         <div class="grid-takeoff grid-takeoff-quantity nopad"
           [ngClass]="{
-            'grid-takeoff-qty-ch-with-draw': (showCountLengthColumn$ | async) && (isCHLicense$ | async),
-            'grid-takeoff-qty-ch-without-draw': !(showCountLengthColumn$ | async) && (isCHLicense$ | async)
+            'grid-takeoff-qty-ch-with-draw': (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+            'grid-takeoff-qty-ch-without-draw': !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems
           }">
           <dx-number-box
             *ngIf="newRun?.secondaryPayload?.userQuantityEdit || !newRun?.secondaryPayload?.quantity || manualEdit"
@@ -290,8 +304,8 @@
             (onFocusIn)="onFocusInAction($event)"
             [disabled]="hideSystems ? !newTakeoff.itemId : (!newTakeoff.flatId || !newTakeoff.itemId)"
             [ngClass]="{
-              'grid-takeoff-qty-ch-with-draw': (showCountLengthColumn$ | async) && (isCHLicense$ | async),
-              'grid-takeoff-qty-ch-without-draw': !(showCountLengthColumn$ | async) && (isCHLicense$ | async)
+              'grid-takeoff-qty-ch-with-draw': (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+              'grid-takeoff-qty-ch-without-draw': !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems
             }"
           >
           </dx-number-box>
