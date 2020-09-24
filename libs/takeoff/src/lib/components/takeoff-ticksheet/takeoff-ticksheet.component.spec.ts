@@ -3,8 +3,8 @@ import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ContentDataService, ContentDataFacade, SearchItemComponent } from '@hcworkspace/content-data';
+import { EstimatesFacade, Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { ContentDataService, ContentDataFacade, SearchItemComponent, DataFilter } from '@hcworkspace/content-data';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, DrawingScaleComponent } from '@hcworkspace/drawings';
@@ -2856,6 +2856,26 @@ describe('TakeoffTicksheetComponent', () => {
 
         // Assert
         expect(contentDataService.searchItemProvided).toHaveBeenCalledWith('custom-item-name');
+      });
+
+      it('should pass the industry to the ContentDataFacade when searching straight from takeoff grid', () => {
+        const contentDataFacade = TestBed.inject(ContentDataFacade);
+        spyOn(contentDataFacade, 'loadAll');
+
+        let estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimates$ = of(<Estimate>{
+          industry: DiscriminatorIndustry.Electrical
+        });
+
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.searchAndCreateCustomItem( {itemName: 'test', picklistId: 'testId'} );
+
+        expect(contentDataFacade.loadAll).toHaveBeenCalledWith(<DataFilter>{
+          searchWords: 'test',
+          unitsOriginID: null,
+          manufacturerID: null,
+          industry: DiscriminatorIndustry.Electrical
+        });
       });
     });
 

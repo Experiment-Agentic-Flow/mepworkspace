@@ -464,6 +464,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
               searchWords: itemName,
               unitsOriginID: null,
               manufacturerID: null,
+              industry: selectedEstimate.industry
             };
             this.contentDataFacade.loadAll(catalogBody);
           } else {
