@@ -141,7 +141,7 @@ export class SingleOptionListComponent implements OnInit {
   private sortArray(array: [], byProperty: string, criteria: SortingCriteria) {
     const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
     array.sort(function(first: any, second: any): number {
-      const result = first[byProperty] < second[byProperty] ? -1 : 1;
+      const result = String(first[byProperty]).toLowerCase() < String(second[byProperty]).toLowerCase() ? -1 : 1;
       return result * criteriaNumber;
     });
   }
