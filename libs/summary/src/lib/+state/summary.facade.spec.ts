@@ -13,7 +13,8 @@ import {
   ApplyPricingUpdate,
   UpdatePricedItemVendor,
   SaveAndRefreshPage,
-  RequestVendorQuote
+  RequestVendorQuote,
+  LoadContacts
 } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
@@ -221,5 +222,16 @@ describe('SummaryFacade', () => {
     subject.sendQuoteRequest(<any>{});
 
     expect(store.dispatch).toHaveBeenCalledWith(new RequestVendorQuote(<any>{}));
+  });
+
+  it('loadContacts should dispatch a summary LoadContacts action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.loadContacts();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new LoadContacts());
   });
 });

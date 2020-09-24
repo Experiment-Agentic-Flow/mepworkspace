@@ -35,4 +35,28 @@ describe('Terms of service Selectors', () => {
         expect(result).toEqual(expectedResult);
       });
   });
+
+  it('should return the terms of service', () => {
+    const expectedResult: Terms = <any>{
+      id: 'id',
+      productSku: 'sku'
+    };
+    const storeState = {
+      terms: {
+        termsOfService: expectedResult
+      }
+    };
+    const result = termsQuery.getTermsOfService(storeState);
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('should return if the terms of service were accepted', () => {
+    const storeState = {
+      terms: {
+        termsAccepted: true
+      }
+    };
+    const result = termsQuery.getTermsAcceptedStatus(storeState);
+    expect(result).toEqual(true);
+  });
 });
