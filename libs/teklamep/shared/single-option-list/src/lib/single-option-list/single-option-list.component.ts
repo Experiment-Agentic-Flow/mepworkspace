@@ -59,14 +59,26 @@ export class SingleOptionListComponent implements OnInit {
     this.sortArrayAndRefreshSelectedIndex(this._objects, this.sortByProperty, this.sortingCriteria);
   }
 
+  /**
+   * Checks if given index is selected
+   * @param index
+   */
   isSelected(index): boolean {
     return index === this.selectedIndex ? true : false;
   }
 
+  /**
+   * Checks if given index is preselected
+   * @param index
+   */
   isPreselected(index): boolean {
     return this.preselectedIndex !== -1 && this.preselectedIndex === index ? true : false;
   }
 
+  /**
+   * Method called when an item from the list is selected
+   * @param index Index of the selected item
+   */
   onSelect(index): void {
     if (this.selectedIndex === index) {
       this.selectedIndex = -1;
@@ -79,6 +91,10 @@ export class SingleOptionListComponent implements OnInit {
     }
   }
 
+  /**
+   * When a key that influences list's behavior is pressed
+   * @param event KeyboardEvent
+   */
   onKeyDown(event: KeyboardEvent) {
     switch (event.key) {
       case KEY.DOWN_ARROW:
@@ -105,6 +121,10 @@ export class SingleOptionListComponent implements OnInit {
     }
   }
 
+  /**
+   * Method called when the list loses focus
+   * @param event any
+   */
   onFocusLost(event: any) {
     this.preselectedIndex = -1;
     if (this.selectedIndex !== -1) {
@@ -112,6 +132,12 @@ export class SingleOptionListComponent implements OnInit {
     }
   }
 
+  /**
+   * Sorts the elements of a given array by a specific property and criteria
+   * @param array The array that want to be sorted (in place)
+   * @param byProperty The property that should be taken into consideration when sorting
+   * @param criteria Sorting criteria (ex: ascending, descending)
+   */
   private sortArray(array: [], byProperty: string, criteria: SortingCriteria) {
     const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
     array.sort(function(first: any, second: any): number {
@@ -120,6 +146,12 @@ export class SingleOptionListComponent implements OnInit {
     });
   }
 
+  /**
+   * Stringifies elements of an array, returning an array of strings
+   * @param array The array that want to be stringified
+   * @param properties Properties of array elements that should be stringified
+   * @returns An array of strings
+   */
   private stringifyArray(array: [], properties: string[]): string[] {
     const arrayStr = [];
     array.forEach(element => {
@@ -132,6 +164,13 @@ export class SingleOptionListComponent implements OnInit {
     return arrayStr;
   }
 
+  /**
+   * Sorts the elements of a given array by a specific property and criteria, also refreshing the selectedIndex accordingly
+   * (in consideration to the this.objects array)
+   * @param array The array that want to be sorted (in place)
+   * @param byProperty The property that should be taken into consideration when sorting
+   * @param criteria Sorting criteria (ex: ascending, descending)
+   */
   private sortArrayAndRefreshSelectedIndex(array: [], byProperty: string, criteria: SortingCriteria) {
     if (this._objects) {
       let selectedValue: never;
