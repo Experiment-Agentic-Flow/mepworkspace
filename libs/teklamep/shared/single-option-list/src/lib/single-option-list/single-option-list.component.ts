@@ -11,6 +11,11 @@ export enum KEY {
   TAB = 'Tab'
 }
 
+export enum SortingCriteria {
+  Ascending = 'ascending',
+  Descending = 'descending'
+}
+
 @Component({
   selector: 'hcworkspace-single-option-list',
   templateUrl: './single-option-list.component.html',
@@ -18,27 +23,41 @@ export enum KEY {
 })
 export class SingleOptionListComponent implements OnInit {
   @Input() label: string;
-  @Input() objects: [];
   @Input() properties: string[];
   @Input() allItemsDisabled = false;
   @Input() emptyListPlaceholder: string;
+  @Input() sortByProperty: string;
+  @Input() sortingCriteria = SortingCriteria.Ascending;
+
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
+
+  selectedProperty: string[];
+  preselectedIndex = -1;
+
+  private _objects: [];
+  private _selectedIndex: number;
+
+  @Input() set objects(value: []) {
+    this.sortArrayAndRefreshSelectedIndex(value, this.sortByProperty, this.sortingCriteria);
+    this._objects = value;
+  }
+  get objects(): [] {
+    return this._objects;
+  }
+
   @Input() set selectedIndex(value: number) {
     this._selectedIndex = value;
     this.preselectedIndex = value;
   }
-
   get selectedIndex(): number {
     return this._selectedIndex;
   }
 
-  selectedProperty: string[];
-  private _selectedIndex: number;
-  preselectedIndex = -1;
-
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.sortArrayAndRefreshSelectedIndex(this._objects, this.sortByProperty, this.sortingCriteria);
+  }
 
   isSelected(index): boolean {
     return index === this.selectedIndex ? true : false;
@@ -90,6 +109,49 @@ export class SingleOptionListComponent implements OnInit {
     this.preselectedIndex = -1;
     if (this.selectedIndex !== -1) {
       this.preselectedIndex = this.selectedIndex;
+    }
+  }
+
+  private sortArray(array: [], byProperty: string, criteria: SortingCriteria) {
+    const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
+    array.sort(function(first: any, second: any): number {
+      const result = first[byProperty] < second[byProperty] ? -1 : 1;
+      return result * criteriaNumber;
+    });
+  }
+
+  private stringifyArray(array: [], properties: string[]): string[] {
+    const arrayStr = [];
+    array.forEach(element => {
+      let elementStr = '';
+      properties.forEach(property => {
+        elementStr += element[property];
+      });
+      arrayStr.push(elementStr);
+    });
+    return arrayStr;
+  }
+
+  private sortArrayAndRefreshSelectedIndex(array: [], byProperty: string, criteria: SortingCriteria) {
+    if (this._objects) {
+      let selectedValue: never;
+      // edit or new scenarios
+      if (this._objects.length === array.length || this._objects.length + 1 === array.length) {
+        const arrayStr = this.stringifyArray(array, this.properties);
+        const objectsStr = this.stringifyArray(this._objects, this.properties);
+        const difference = arrayStr.filter(x => !objectsStr.includes(x));
+        if (difference.length === 1) {
+          selectedValue = array[arrayStr.indexOf(difference[0])];
+        }
+      }
+
+      if (!selectedValue) selectedValue = this._objects[this.selectedIndex];
+
+      this.onSelect(this.selectedIndex);
+      this.sortArray(array, byProperty, criteria);
+      this.onSelect(array.indexOf(selectedValue));
+    } else {
+      this.sortArray(array, byProperty, criteria);
     }
   }
 }
