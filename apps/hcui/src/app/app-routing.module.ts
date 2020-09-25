@@ -28,6 +28,7 @@ import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsOfServiceComponent, TermsOfServiceResolverService } from '@hcworkspace/shared/terms-of-service/feature';
+import { TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/ui';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -74,6 +75,7 @@ const appRoutes: Routes = [
       component: TermsOfServiceComponent,
       resolve: { TermsOfServiceResolverService }
     },
+    { path: 'terms', component:  TermsRendererComponent},
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, TermsGuardService] },
