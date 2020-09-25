@@ -9,6 +9,7 @@ import { LicenseFacade, AuthFacade, CustomerFacade } from '@hcworkspace/persist'
 export class TermsStateService extends StateService {
   featureTerms$: Observable<boolean>;
   sku$: Observable<string>;
+  validAuthentication$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -18,6 +19,7 @@ export class TermsStateService extends StateService {
     super();
     this.featureTerms$ = this.licenseFacade.featureTerms$;
     this.sku$ = this.customerFacade.sku$;
+    this.validAuthentication$ = this.authFacade.validAuthentication$;
   }
 
   logout() {
