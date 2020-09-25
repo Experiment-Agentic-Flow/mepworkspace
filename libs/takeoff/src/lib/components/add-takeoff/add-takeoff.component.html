@@ -28,7 +28,8 @@
         <div *ngIf="(isEUContent$ | async)" class="add-takeoff-section grid-takeoff grid-takeoff-catalogNr"
           [ngClass]="{
             'grid-takeoff-catnr-ch-no-draw' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
-            'grid-takeoff-catnr-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems
+            'grid-takeoff-catnr-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+            'grid-takeoff-catnr-uk' : (isUKLicense$ | async) && hideSystems
           }">{{ t('catalogueNumber') }}</div>
         <div
           class="add-takeoff-section grid-takeoff"
@@ -134,13 +135,15 @@
         </div>
         <div *ngIf="(isEUContent$ | async)" class="grid-takeoff grid-takeoff-catalogNr nopad" [ngClass]="{
           'grid-takeoff-catnr-ch-no-draw' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
-          'grid-takeoff-catnr-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems
+          'grid-takeoff-catnr-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+          'grid-takeoff-catnr-uk' : (isUKLicense$ | async) && hideSystems
         }">
           <ng-select
-            class="grid-takeoff  grid-takeoff-catalogNr"
+            class="grid-takeoff grid-takeoff-catalogNr"
             [ngClass]="{
-              'grid-takeoff-catnr-ch-no-draw' : !(showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
-              'grid-takeoff-catnr-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems
+              'grid-takeoff-catnr-ch-no-draw' : !(showCountLengthColumn$ | async) && (isEUContent$ | async) && hideSystems,
+              'grid-takeoff-catnr-ch' : (showCountLengthColumn$ | async) && (isCHLicense$ | async) && hideSystems,
+              'grid-takeoff-catnr-uk' : (isUKLicense$ | async) && hideSystems
             }"
             name="catalogueNrSelectNewTakeoff"
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
