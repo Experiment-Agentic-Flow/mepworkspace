@@ -205,7 +205,7 @@
 
                 <dxi-column dataField="catalogueNumber" [visible]="false" [caption]="t('catalogueNumber')"
                   cellTemplate="catalogueNrTemplate" editCellTemplate="catalogueNrEditTemplate"
-                  [allowEditing]="false" [width]="enableOST ? '129' : null">
+                  [allowEditing]="false" [width]="enableOST && hideSystems ? '129' : (isEUContent && !hideSystems ? '85' : null)">
                   <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'catalogueNrTemplate'">
                     <!-- READ ONLY -->
                     <label title="{{ pkp.data.catalogueNumber }}">{{ pkp.data.catalogueNumber }}</label>
