@@ -8,7 +8,8 @@ describe('TermsStateService', () => {
     featureTerms$: EMPTY
   };
   const authFacadeStub = <any>{
-    logout() {}
+    logout() {},
+    validAuthentication$: EMPTY
   };
   const customerFacadeStub = <any>{
     sku$: EMPTY
@@ -65,5 +66,17 @@ describe('TermsStateService', () => {
 
     subject.logout();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return validAuthentication$ from AuthFacade', () => {
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
+    authFacade.validAuthentication$ = of(true);
+
+    const subject: TermsStateService = TestBed.inject(TermsStateService);
+
+    const emit = [];
+    subject.validAuthentication$.subscribe(result => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
   });
 });

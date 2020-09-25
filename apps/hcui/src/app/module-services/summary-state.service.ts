@@ -1,3 +1,4 @@
+import { HideSystemsService } from './../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 
 import { Observable } from 'rxjs';
@@ -8,6 +9,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/summary';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
+import { Contact, ContactsFacade } from '@hcworkspace/contacts/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryStateService extends StateService {
@@ -27,12 +29,16 @@ export class SummaryStateService extends StateService {
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
+  contacts$:Observable<Contact[]>;
+  hideSystems$: Observable<boolean>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
     authFacade: AuthFacade,
     licenseFacade: LicenseFacade,
-    private luckinsFacade: LuckinsFacade
+    contactsFacade: ContactsFacade,
+    private luckinsFacade: LuckinsFacade,
+    private hideSystemsService: HideSystemsService
   ) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
@@ -59,6 +65,9 @@ export class SummaryStateService extends StateService {
 
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
+
+    this.contacts$ = contactsFacade.contacts$;
+    this.hideSystems$ = this.hideSystemsService.checkHideSystems();
   }
 
   luckinsCheckForPriceUpdate() {
