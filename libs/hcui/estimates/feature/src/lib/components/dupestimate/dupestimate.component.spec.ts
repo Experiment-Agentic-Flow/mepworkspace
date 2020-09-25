@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DuplicateEstimateViewModel, Estimate, draft, LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
+import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '../../application-services/state.service';
@@ -40,15 +40,12 @@ describe('DupestimateComponent', () => {
     const authFacadeStub = {
       mcaaAuthDetails$: of({})
     };
-
-    const licenseFacadeStub = {
-      featureMCAALabor$: EMPTY,
-      featureFlagData$: of({ TruEst_Schedule_Items: true })
-    };
-
+   
     const estimateStateServiceStub = {
       isEUContent$: EMPTY,
-      isHideSystems$: EMPTY
+      isHideSystems$: EMPTY,
+      featureMCAALabor$: EMPTY,
+      featureFlagData$: of({ TruEst_Schedule_Items: true })
     };
 
     TestBed.configureTestingModule({
@@ -58,7 +55,6 @@ describe('DupestimateComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useValue: {} },
@@ -201,8 +197,8 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -229,8 +225,8 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -258,8 +254,8 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -286,8 +282,8 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -315,8 +311,8 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: false
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any> [
@@ -343,8 +339,8 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: false
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any> [
@@ -398,9 +394,7 @@ describe('DupestimateComponent', () => {
     it('should not display Labour Units checkbox for EU license', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
-
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false })
+      stateService.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false })
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
@@ -416,9 +410,7 @@ describe('DupestimateComponent', () => {
     it('should display Labour Units checkbox for non EU license', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
-
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
+      stateService.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
