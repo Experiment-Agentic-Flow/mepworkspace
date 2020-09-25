@@ -1,5 +1,6 @@
 import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
+import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 
 export class GraphicalTakeoffPage {
   constructor() {
@@ -8,12 +9,20 @@ export class GraphicalTakeoffPage {
 
   EventHandler: EventHandler;
 
+  BusySpinnerInSearch = element(
+    by.css(
+      '[style = "max-height: 24px; max-width: 24px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;"]'
+    )
+  );
   ChooseAScaleDropdown = element.all(by.css('[aria-label="Select"]')).get(1);
   DoneButton = element(by.css('[class="btn btn-warning btn-that-floats"]'));
   ItemDescriptionReturned = element.all(by.css('[aria-colindex="2"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInSelectItemDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInItemDropdown = element.all(by.css('.ng-option-child'));
+  ManufacturerFilterIcon = element.all(by.css('[class="dx-header-filter dx-header-filter-empty"]')).get(5);
+  ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
+  ManufacturerReturned = element.all(by.css('[aria-colindex="7"]'));
   QuantityField = element(by.css('[class="quantity-label"]'));
   SearchAndCreateItemLink = element(by.id('createNewItemDivNewTakeoff'));
   SearchButton = element(by.id('btnSearchItemDB'));
@@ -55,6 +64,18 @@ export class GraphicalTakeoffPage {
     }
   }
 
+  public async ClickItemInSelectItemDropdown(item) {
+    const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemInSelectItemDropdown);
+    await browser.sleep(1000);
+    for (let i = 0; i < countOfAllItemsFound; i++) {
+      const itemFound = await this.EventHandler.GetElementText(this.ItemInSelectItemDropdown, i);
+      if (itemFound === item) {
+        await this.EventHandler.Click(this.ItemInSelectItemDropdown, i);
+        break;
+      }
+    }
+  }
+
   public async ClickItemToSelectInScaleDropdown(scaleToSelect) {
     const countOfAllScalesFound = await this.EventHandler.CountOfElements(this.ItemToSelectInScaleDropdown);
     await browser.sleep(1000);
@@ -67,16 +88,13 @@ export class GraphicalTakeoffPage {
     }
   }
 
-  public async ClickItemInSelectItemDropdown(item) {
-    const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemInSelectItemDropdown);
-    await browser.sleep(1000);
-    for (let i = 0; i < countOfAllItemsFound; i++) {
-      const itemFound = await this.EventHandler.GetElementText(this.ItemInSelectItemDropdown, i);
-      if (itemFound === item) {
-        await this.EventHandler.Click(this.ItemInSelectItemDropdown, i);
-        break;
-      }
-    }
+  public async ClickManufacturerFilterIcon() {
+    await browser
+      .actions()
+      .mouseMove(this.ManufacturerReturned.get(0))
+      .perform();
+
+    await this.EventHandler.Click(this.ManufacturerFilterIcon);
   }
 
   public async ClickPageNumber(pageNumber) {
@@ -132,5 +150,17 @@ export class GraphicalTakeoffPage {
 
   public async GetQuantityField() {
     return this.EventHandler.GetElementText(this.QuantityField);
+  }
+
+  public async ReturnManufacturerFilteredNames() {
+    return this.EventHandler.GetElementText(this.ManufacturerFilteredNames, '0');
+  }
+
+  public async ReturnManufacturerReturnedValue() {
+    return await this.EventHandler.GetElementText(this.ManufacturerReturned, '1');
+  }
+
+  public async WaitForBusySpinnerInSearchToDisappear(timeout) {
+    await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.BusySpinnerInSearch, timeout);
   }
 } // end GraphicalTakeoffPage
