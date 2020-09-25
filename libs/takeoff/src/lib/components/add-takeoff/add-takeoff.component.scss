@@ -237,7 +237,7 @@
     border-right-width: 0;
     border-bottom-width: 0;
     height: 42px !important;
-    width: 61px;
+    width: 105px;
   }
 
   & #addNewTakeoffItemSelect .ng-select-container {
@@ -336,15 +336,15 @@
   }
 
   & .grid-takeoff-item-hide-off-uk {
-    width: 106px;
+    width: 150px;
   }
 
   & .grid-takeoff-item-hide-off-ch {
-    width: 111px;
+    width: 155px;
   }
 
   & .grid-takeoff-item-hide-off-ch-no-draw {
-    width: 106px;
+    width: 150px;
   }
 
   & .grid-takeoff-long-description {
@@ -379,12 +379,16 @@
     width: 85px;
   }
 
+  & .grid-takeoff-catnr-ch-no-draw {
+    width: 200px !important;
+  }
+
   & .grid-takeoff-catalogNr {
-    width: 129px;
+    width: 85px;
   }
 
   & .grid-takeoff-catnr-ch {
-    width: 200px;
+    width: 129px;
   }
 
   & .grid-takeoff-quantity {
