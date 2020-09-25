@@ -10,6 +10,5 @@ export class TermsViewComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 }
