@@ -9,9 +9,9 @@ import { sub } from 'date-fns';
 describe('LuckinsDataAccessStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [LuckinsDataAccessStateService, 
+      providers: [LuckinsDataAccessStateService,
         { provide: EstimatesFacade, useValue: {} },
-        { provide: ApplicationSettingsFacade, useValue: {} }, 
+        { provide: ApplicationSettingsFacade, useValue: {} },
       ]
     });
   });
@@ -39,12 +39,12 @@ describe('LuckinsDataAccessStateService', () => {
 
       const subject = TestBed.inject(LuckinsDataAccessStateService);
 
-      const customerIdentifier = [];      
+      const customerIdentifier = [];
       subject.customerIdentifier$.subscribe(result => customerIdentifier.push(result));
 
-      expect(customerIdentifier).toEqual([`CustomerIdentifier uk-luckins-identifier`]);  
-    });  
-    
+      expect(customerIdentifier).toEqual([`CustomerIdentifier uk-luckins-identifier`]);
+    });
+
     it('should generate a customerIdentifier that for a company in the UK region', () => {
       const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
       appSettingsFacadeStub.companySettings$ = of(<any>{
@@ -55,11 +55,11 @@ describe('LuckinsDataAccessStateService', () => {
 
       const subject = TestBed.inject(LuckinsDataAccessStateService);
 
-      const customerIdentifier = [];      
+      const customerIdentifier = [];
       subject.customerIdentifier$.subscribe(result => customerIdentifier.push(result));
 
-      expect(customerIdentifier).toEqual([`CustomerIdentifier uk-luckins-identifier`]);  
-    });  
+      expect(customerIdentifier).toEqual([`CustomerIdentifier uk-luckins-identifier`]);
+    });
 
     it('should generate a customerIdentifier that for a company in the swiss region with French language', () => {
       const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
@@ -72,11 +72,11 @@ describe('LuckinsDataAccessStateService', () => {
 
       const subject = TestBed.inject(LuckinsDataAccessStateService);
 
-      const customerIdentifier = [];      
+      const customerIdentifier = [];
       subject.customerIdentifier$.subscribe(result => customerIdentifier.push(result));
 
-      expect(customerIdentifier).toEqual([`CustomerIdentifier fr-luckins-identifier`]);  
-    });  
+      expect(customerIdentifier).toEqual([`CustomerIdentifier fr-luckins-identifier`]);
+    });
 
     it('should generate a customerIdentifier that for a company in the swiss region with German language', () => {
       const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
@@ -89,10 +89,10 @@ describe('LuckinsDataAccessStateService', () => {
 
       const subject = TestBed.inject(LuckinsDataAccessStateService);
 
-      const customerIdentifier = [];      
+      const customerIdentifier = [];
       subject.customerIdentifier$.subscribe(result => customerIdentifier.push(result));
 
-      expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);  
-    });  
-  });  
+      expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);
+    });
+  });
 });
