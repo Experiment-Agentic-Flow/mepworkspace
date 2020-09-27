@@ -41,27 +41,30 @@ export const environment = {
   scheduleItemsURI: 'https://euservices.trimbleplatform.com/estimates/scheduleitem',
   socketsURI: 'wss://euservices.trimbleplatform.com/sockets/ws',
   itemManagerURI: 'https://euservices.trimbleplatform.com/inventories/folder',
-  termsURI: "https://euservices.trimbleplatform.com/termsofservices",
+  termsURI: 'https://euservices.trimbleplatform.com/termsofservices',
 
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   ipServiceURI: 'https://api.ipify.org?format=json',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
-  applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",
+  applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   contractManagementAppURI: 'https://contractmanagement.trimble.com',
   contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
-  contactsURI: "https://euservices.trimbleplatform.com/contacts/contacts",
+
+  contactsURI: 'https://euservices.trimbleplatform.com/contacts/contacts',
 
   toolsURI: 'toolsuri-goes-here',
   settingsURI: 'settingsuri-goes-here',
   loggerURI: '',
-  topazURI: "https://topaz-dev.mepdevops.com/v2.0",
-  topazDB: "pocbd",
+  topazURI: 'https://topaz-dev.mepdevops.com/v2.0',
+  topazDB: 'pocbd',
   honeycombProductSKU: 'HON-LCC-PROD-D',
 
   productSKUs: [
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
   ],
-  trialproductSKUs: [<Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }],
-  regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  trialproductSKUs: [
+    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
+  ],
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
 };
