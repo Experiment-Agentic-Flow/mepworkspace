@@ -5,9 +5,7 @@ import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { of, EMPTY } from 'rxjs';
 import { EstimatesConfig } from '../config/estimatesConfig';
-import { using } from 'jasmine-test-cases';
-import { Industry, Region } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../../../feature/src/lib/application-services/state.service';
+import { StateService } from '../application-services/state.service';
 import { Estimate } from '../models/estimate';
 
 describe('RestEstimateService', () => {
@@ -15,7 +13,6 @@ describe('RestEstimateService', () => {
   const config: EstimatesConfig = <any>{};
 
   beforeEach(() => {
-
     const stateServiceStub = <any>{
       featureScheduleItems$: EMPTY,
       isUkLicenseFlag$: of(),
@@ -219,35 +216,5 @@ describe('RestEstimateService', () => {
       testRequest.flush(expected);
       expect(transferStatus).toEqual(expected);
     });
-  });
-
-  describe('checkHideSystems()', () => {
-    using
-      .cases(
-        ['UK', 'Mechanical', true, true],
-        ['CH', 'Mechanical', true, true],
-        ['CA', 'Electrical', true, true],
-        ['US', 'Electrical', true, true],
-        ['UK', 'Electrical', false, false],
-        ['CH', 'Electrical', false, false],
-        ['US', 'Mechanical', true, false],
-        ['CA', 'Mechanical', true, false]
-      )
-      .it(
-        'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
-        (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
-          const service: RestEstimateService = TestBed.inject(RestEstimateService);
-          const stateService: StateService = TestBed.inject(StateService);
-          spyOnProperty(stateService, 'featureFlagData$').and.returnValue(of({ TruEst_Hide_Systems: hideSystems }));
-
-          spyOnProperty(stateService, 'region$').and.returnValue(of(region));
-          spyOnProperty(stateService, 'industry$').and.returnValue(of(industry));
-
-          const emits = [];
-          service.checkHideSystems().subscribe((res: boolean) => emits.push(res));
-
-          expect(emits[0]).toEqual(result);
-        }
-      );
   });
 });

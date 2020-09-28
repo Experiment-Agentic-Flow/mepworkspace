@@ -7,12 +7,19 @@ import { hot } from 'jasmine-marbles';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { DuplicateEstimateViewModel, Estimate, draft, LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import {
+  DuplicateEstimateViewModel,
+  Estimate,
+  draft,
+  LaborUnits,
+  StateService
+} from '@hcworkspace/hcui/estimates/data-access';
 import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
+import { using } from 'jasmine-test-cases';
+import { Industry, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -43,9 +50,10 @@ describe('DupestimateComponent', () => {
 
     const estimateStateServiceStub = {
       isEUContent$: EMPTY,
-      hideSystems$: EMPTY,
       featureMCAALabor$: EMPTY,
-      featureFlagData$: of({ TruEst_Schedule_Items: true })
+      featureFlagData$: of({ TruEst_Schedule_Items: true }),
+      region$: of({}),
+      industry$: of({})
     };
 
     TestBed.configureTestingModule({
@@ -315,7 +323,7 @@ describe('DupestimateComponent', () => {
     stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of(<any> [
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -343,7 +351,7 @@ describe('DupestimateComponent', () => {
     stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of(<any> [
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -394,7 +402,7 @@ describe('DupestimateComponent', () => {
     it('should not display Labour Units checkbox for EU license', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
-      stateService.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false })
+      stateService.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
@@ -426,8 +434,7 @@ describe('DupestimateComponent', () => {
 
   describe('Systems option on duplicate estimate', () => {
     it('should display Systems option when hideSystems is false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.hideSystems$ = of(false);
+      component.hideSystems = false;
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
@@ -441,10 +448,7 @@ describe('DupestimateComponent', () => {
     });
 
     it('should not display Systems option when hideSystems is true', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.hideSystems$ = of(true);
-
-      const fixture = TestBed.createComponent(DupestimateComponent);
+      component.hideSystems = true;
       fixture.detectChanges();
 
       const fieldSystemsColumn = fixture.debugElement
@@ -457,7 +461,48 @@ describe('DupestimateComponent', () => {
     });
 
     it('should set Systems to false in DuplicateEstimateviewModel when the form is submitted if hideSystems is true', () => {
-
+      component.hideSystems = true;
+      component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
+      component.duplicateForm = <any>{
+        instance: {
+          resetValues() {},
+          validate() {
+            return { isValid: true };
+          }
+        }
+      };
+      component.onFormSubmit({ preventDefault() {} });
+      fixture.detectChanges();
+      expect(component.model.systems).toEqual(false);
     });
+  });
+
+  describe('checkHideSystems()', () => {
+    using
+      .cases(
+        ['UK', 'Mechanical', true, true],
+        ['CH', 'Mechanical', true, true],
+        ['CA', 'Electrical', true, true],
+        ['US', 'Electrical', true, true],
+        ['UK', 'Electrical', false, false],
+        ['CH', 'Electrical', false, false],
+        ['US', 'Mechanical', true, false],
+        ['CA', 'Mechanical', true, false]
+      )
+      .it(
+        'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
+        (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
+          const stateService: StateService = TestBed.inject(StateService);
+
+          stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
+          stateService.region$ = of(region);
+          stateService.industry$ = of(industry);
+
+          const emits = [];
+          component.checkHideSystems().subscribe((res: boolean) => emits.push(res));
+
+          expect(emits[0]).toEqual(result);
+        }
+      );
   });
 });

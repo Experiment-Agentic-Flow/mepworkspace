@@ -2,12 +2,10 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { map, take, switchMap } from 'rxjs/operators';
-// Avoid circular dep from persist LicenseFacade
-import { StateService } from '../../../../feature/src/lib/application-services/state.service';
+import { StateService } from '../application-services/state.service';
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesConfig } from '../config/estimatesConfig';
-import { combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -75,27 +73,6 @@ export class RestEstimateService {
 
   transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
     return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
-  }
-
-  // similar to the default hide-systems implementation, but this is for hiding systems in duplicate estimate popup for an estimate which has not been selected
-  // the method from hide systems service takes the region and industry directly from the selected estimate
-  checkHideSystems(): Observable<boolean> {
-    return combineLatest([
-      this.stateService.featureFlagData$,
-      this.stateService.region$,
-      this.stateService.industry$
-    ]).pipe(
-      map(([featureData, region, industry]) => {
-        if (featureData.TruEst_Hide_Systems) {
-          if (region === 'UK' || region === 'CH') {
-            return true;
-          } else if ((region === 'CA' || region === 'US') && industry === 'Electrical') {
-            return true;
-          }
-        }
-        return false;
-      })
-    );
   }
 }
 

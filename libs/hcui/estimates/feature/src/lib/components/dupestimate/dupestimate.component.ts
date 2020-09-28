@@ -1,13 +1,12 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
 import { AuthFacade } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, StateService } from '@hcworkspace/hcui/estimates/data-access';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { Estimate, LaborUnits, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-dupestimate',
@@ -78,16 +77,17 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
     this.spyDuplicateEstimatePopupVisible();
 
-    this.estimateStateService.hideSystems$.pipe(take(1)).subscribe(
-      hideSystems => {
+    this.checkHideSystems()
+      .pipe(take(1))
+      .subscribe(hideSystems => {
         this.hideSystems = hideSystems;
-    });
+      });
   }
 
   onFormSubmit(e) {
     e.preventDefault();
     if (this.duplicateForm.instance.validate().isValid) {
-      if(this.hideSystems) {
+      if (this.hideSystems) {
         this.model.systems = false;
       }
       const copy = { ...this.model };
@@ -138,6 +138,27 @@ export class DupestimateComponent implements OnInit, OnDestroy {
           }, 1000);
         }
       });
+  }
+
+  // similar to the default hide-systems implementation, but this is for hiding systems in duplicate estimate popup for an estimate which has not been selected
+  // the method from hide systems service takes the region and industry directly from the selected estimate
+  checkHideSystems(): Observable<boolean> {
+    return combineLatest([
+      this.estimateStateService.featureFlagData$,
+      this.estimateStateService.region$,
+      this.estimateStateService.industry$
+    ]).pipe(
+      map(([featureData, region, industry]) => {
+        if (featureData.TruEst_Hide_Systems) {
+          if (region === 'UK' || region === 'CH') {
+            return true;
+          } else if ((region === 'CA' || region === 'US') && industry === 'Electrical') {
+            return true;
+          }
+        }
+        return false;
+      })
+    );
   }
 
   ngOnDestroy() {
