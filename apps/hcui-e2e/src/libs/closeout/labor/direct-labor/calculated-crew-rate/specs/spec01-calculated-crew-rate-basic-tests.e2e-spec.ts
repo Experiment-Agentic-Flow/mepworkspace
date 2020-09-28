@@ -32,9 +32,10 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await secondaryNavigationPage.clickTakeoffLink();
+        /*await navigateToSystemsPage();
+        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
+        await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);

@@ -135,7 +135,7 @@ export class SearchPage {
   async verifyItemInPicklist() {
     const ticksheetPage = new TicksheetPage();
     await ticksheetPage.clickStartTakeoffButton();
-    await ticksheetPage.selectTakeoffListItem(searchData.searchInputData.picklistitem);
+    //await ticksheetPage.selectTakeoffListItem(searchData.searchInputData.picklistitem);
     await browser.sleep(3000);
     return await ticksheetPage.itemDescriptionDropDownList.click().then(() => {
       return false;
@@ -149,7 +149,7 @@ export class SearchPage {
     await navigateToSummaryPage();
     await navigateToTicksheetPage();
     await ticksheetPage.clickStartTakeoffButton();
-    await ticksheetPage.selectTakeoffListItem(searchData.searchInputData.picklistitem);
+    //await ticksheetPage.selectTakeoffListItem(searchData.searchInputData.picklistitem);
     await ticksheetPage.selectItem(searchData.searchInputData.bendDescription);
     await ticksheetPage.enterQuantity(searchData.searchInputData.quantity);
     await ticksheetPage.nextSummaryButton.click();

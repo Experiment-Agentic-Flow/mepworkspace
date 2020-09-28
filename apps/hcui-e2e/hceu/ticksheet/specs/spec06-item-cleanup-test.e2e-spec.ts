@@ -8,6 +8,7 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { commonTakeoffTestData } from "../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 
 describe('Estimate takeoff items clean up tests', () => {
   const estimateName = generateUniqueName('items cleanup e2e');
@@ -15,12 +16,14 @@ describe('Estimate takeoff items clean up tests', () => {
   const tickSheetPage = new TicksheetPage();
   const drawingsPage = new DrawingsPage();
   const searchPage = new SearchPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
     await openSearchWindow();
     await searchPage.addItemToPicklist(commonTakeoffTestData.searchData.searchKey);
     await tickSheetPage.clickBackToEstimateButton(estimateName);
@@ -28,8 +31,9 @@ describe('Estimate takeoff items clean up tests', () => {
   });
   it('Test01 Ensure estimate takeoff doesnt list items added to previous estimate', async () => {
     await createNewEstimate(estimateName1, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
     await tickSheetPage.clickStartTakeoffButton();
     await tickSheetPage.itemSelectInputBox.click();
     expect(await tickSheetPage.itemSelectInputBox.getText()).toEqual('');

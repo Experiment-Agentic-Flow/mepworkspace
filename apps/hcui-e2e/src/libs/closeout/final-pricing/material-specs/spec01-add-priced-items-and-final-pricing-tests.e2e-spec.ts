@@ -11,22 +11,25 @@ import { addSystem } from "../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { CloseoutFinalPricingPage } from "../pages/final-pricing.page";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec01 - add new priced item and material final pricing  tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('AddPricedItemAndFinalPricingTests');
   const systemsPage = new SystemsPage();
   const closeoutPage = new CloseoutPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
+        await secondaryNavigationPage.clickTakeoffLink();
+        /*await navigateToSystemsPage();
+        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
+        await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await addItemsToPicklist([commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
         await browser.sleep(1000);
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
@@ -70,7 +73,7 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
 
       it('Test03 ensure that sub-total, total and total cost is correct when takeoff item is added after marekup is entered', async () => {
         await navigateToTicksheetPage();
-        await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
+        await addItemsToPicklist([commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
         await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();

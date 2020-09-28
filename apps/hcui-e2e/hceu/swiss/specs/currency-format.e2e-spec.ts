@@ -26,8 +26,9 @@ describe('Verify Swiss Currency Format Separator', () => {
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([searchData.searchInputData.swissSystem]);
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.swissSystem]);*/
+    await secondaryNavigationPage.clickTakeoffLink();
     done();
   });
 

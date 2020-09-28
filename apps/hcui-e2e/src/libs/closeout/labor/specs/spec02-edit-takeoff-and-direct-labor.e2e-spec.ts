@@ -59,9 +59,10 @@ describe('Spec02 - edit takeoff and direct labor tests - region ' + browser.para
 
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToSystemsPage();
-                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData2.system]);
-                await addItemsToPicklist([commonTakeoffTestData.searchData2.picklistitem], [commonTakeoffTestData.searchData2.searchKey], [commonTakeoffTestData.searchData2.size], [commonTakeoffTestData.searchData2.quantity]);
+                await secondaryNavigationPage.clickTakeoffLink();
+                /*await navigateToSystemsPage();
+                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData2.system]);*/
+                await addItemsToPicklist([commonTakeoffTestData.searchData2.searchKey], [commonTakeoffTestData.searchData2.size], [commonTakeoffTestData.searchData2.quantity]);
                 browser.sleep(1000);
                 await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
                 await closeoutDirectLaborAverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,

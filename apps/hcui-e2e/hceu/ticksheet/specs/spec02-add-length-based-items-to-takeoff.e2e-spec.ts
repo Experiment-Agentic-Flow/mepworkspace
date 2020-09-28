@@ -21,12 +21,13 @@ describe('Add length based luckins Items to takeoff', () => {
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([lengthBasedItemData.lengthBasedSearch1.system]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([lengthBasedItemData.lengthBasedSearch1.system]);*/
     done();
   });
   it('Test01 Verify ability to add length based item to takeoff', async () => {
-    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch1.picklistitem], [lengthBasedItemData.lengthBasedSearch1.searchKey], [lengthBasedItemData.lengthBasedSearch1.size], [lengthBasedItemData.lengthBasedSearch1.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch1.searchKey], [lengthBasedItemData.lengthBasedSearch1.size], [lengthBasedItemData.lengthBasedSearch1.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch1);
   });
   it('Test02 Verify price displayed for length based item in takeoff and summary', async () => {
@@ -36,7 +37,7 @@ describe('Add length based luckins Items to takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add another length based items to takeoff', async () => {
-    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch2.picklistitem], [lengthBasedItemData.lengthBasedSearch2.searchKey], [lengthBasedItemData.lengthBasedSearch2.size], [lengthBasedItemData.lengthBasedSearch2.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch2.searchKey], [lengthBasedItemData.lengthBasedSearch2.size], [lengthBasedItemData.lengthBasedSearch2.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch2);
   });
   it('Test04 Verify price displayed in takeoff and summary after adding another length based item to takeoff', async () => {
@@ -46,7 +47,7 @@ describe('Add length based luckins Items to takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test05 Verify ability to add same length based luckins items again to takeoff', async () => {
-    await addLuckinsItemToTakeoff([lengthBasedItemData.lengthBasedSearch3.picklistitem], [lengthBasedItemData.lengthBasedSearch3.itemName], [lengthBasedItemData.lengthBasedSearch3.size], [lengthBasedItemData.lengthBasedSearch3.quantity]);
+    await addLuckinsItemToTakeoff([lengthBasedItemData.lengthBasedSearch3.itemName], [lengthBasedItemData.lengthBasedSearch3.size], [lengthBasedItemData.lengthBasedSearch3.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch3);
   });
   it('Test06 Verify price displayed in takeoff and summary after adding existing length basef item to takeoff', async () => {
@@ -56,7 +57,7 @@ describe('Add length based luckins Items to takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test07 Verify ability to add different length based luckins items to different picklist item', async () => {
-    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch4.picklistitem], [lengthBasedItemData.lengthBasedSearch4.searchKey], [lengthBasedItemData.lengthBasedSearch4.size], [lengthBasedItemData.lengthBasedSearch4.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.lengthBasedSearch4.searchKey], [lengthBasedItemData.lengthBasedSearch4.size], [lengthBasedItemData.lengthBasedSearch4.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.lengthBasedSearch4);
   });
   it('Test08 Verify price displayed in takeoff and summary after adding different length based to takeoff ', async () => {

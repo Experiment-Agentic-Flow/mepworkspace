@@ -23,14 +23,14 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
         switch (browser.params.login.region) {
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await estimateSetupPage.clickSystemsLink();
-                await addSystems([contentSearchTestData.ContentSearchData1.system]);
+                /*await estimateSetupPage.clickSystemsLink();
+                await addSystems([contentSearchTestData.ContentSearchData1.system]);*/
                 await navigateToTicksheetPage();
                 break;
             case 'Swiss':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await estimateSetupPage.clickSystemsLink();
-                await addSystem('Swiss Example System');
+                /*await estimateSetupPage.clickSystemsLink();
+                await addSystem('Swiss Example System');*/
                 await navigateToTicksheetPage();
                 break;
         }
@@ -46,10 +46,10 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
         case 'UK':
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
+                //await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
                 await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData1.searchKey, 0);
                 await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData1.quantity);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  ' + contentSearchTestData.ContentSearchData1.takeoffList,
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  ' +
                 contentSearchTestData.ContentSearchData1.searchKey,
                 contentSearchTestData.ContentSearchData1.itemName,
                 contentSearchTestData.ContentSearchData1.size,
@@ -65,13 +65,13 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
+                //await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
                 await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData2.searchKey, 0);
                 await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData3.searchKey, 0);
                 await ticksheetPage.clickNextSummaryButton();
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
+                //await ticksheetPage.selectTakeoffListItem(contentSearchTestData.ContentSearchData1.takeoffListItem);
                 await ticksheetPage.clickItemSelectCell();
                 expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
                     [contentSearchTestData.ContentSearchData1.itemName, contentSearchTestData.ContentSearchData2.itemName]));
@@ -80,22 +80,22 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
         case 'Swiss':
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
+                //await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
                 await searchAndAddTakeoffItem('prod', 1);
                 await ticksheetPage.enterQuantity(100);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  Swiss Example Item List','11490','Ista 11490 doprimo 3 radio net ready - e',
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['11490','Ista 11490 doprimo 3 radio net ready - e',
                 '100.00','50.00','1.000','50.00','EACH' ,'0.000','5’000.00','0.000']);
             })
 
             it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
+                //await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
                 await searchAndAddTakeoffItem('414.060.181', 1);
                 await searchAndAddTakeoffItem('39995', 1);
                 await ticksheetPage.clickNextSummaryButton();
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
+                //await ticksheetPage.selectTakeoffListItem('Swiss Example Item List-Swiss Example System');
                 await ticksheetPage.clickItemSelectCell();
                 expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
                     ['Ista 39995 ista Montageblock duo eco fu', 'Ista 11490 doprimo 3 radio net ready - e', 'Arthur Flury 414.060.181 Presskabelschuh']));

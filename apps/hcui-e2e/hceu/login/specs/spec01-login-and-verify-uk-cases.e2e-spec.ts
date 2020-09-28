@@ -39,7 +39,7 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
     await createEstimatePopUpPage.cancelEstimate();
   });
 
-  it('Test002 Ensure default US Systems not displayed in Systems screen', async () => {
+  /*it('Test002 Ensure default US Systems not displayed in Systems screen', async () => {
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.clickSelectSystemButton();
     expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
@@ -50,12 +50,13 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
     await systemsPage.clickSelectSystemDropdown();
     expect(await systemsPage.getAllSystems()).toEqual(systemsData.ukSystems);
     await systemsPage.clickCancelSystemButton();
-  });
+  });*/
 
   it('Test004 Ensure default text message and US building data search (Imperial) is not displayed in Search screen', async () => {
-    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
+    await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
+    await secondaryNavigationPage.clickTakeoffLink();
+    //await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
     await openSearchWindow();
-    await searchPage.hasPageLoaded();
     expect(await searchPage.isImperialItemDisplayed()).toBe(false);
     expect(await searchPage.defaultTextMessages.getText()).toContain(searchData.defaultTextMessages.defaultGridText);
     await searchPage.cancelButton.click();
@@ -64,14 +65,16 @@ describe('Verify UK Login in Create Estimate, Systems, Search, Summary', () => {
   it('Test005 Ensure only specific Groupings are displayed for UK user in Summary screen', async () => {
     await takeoffPage.navigateToSummaryPage();
     await groupingDropDownList.clickGroupSelectBox(0);
-    expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(6);
-    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Item Type', 'Manufacturer', 'Supplier','Quote']);
+    //expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(6);
+    expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(5);
+    //expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Item Type', 'Manufacturer', 'Supplier','Quote']);
+    expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'Item Type', 'Manufacturer', 'Supplier','Quote']);
   }); 
 
   it('Test 06 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for UK user in Duplicate Estimate UI', async () => {
     await secondaryNavigationPage.clickEstimateLink(estimateName);
     await estimatesPage.openDuplicateEstimatePopUp(estimateName);
-    expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
+    //expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isCloseoutBoxDisplayed()).toBe(true);
     expect(await duplicateEstimatePopUpPage.isLaborUnitsBoxDisplayed()).toBe(false);
     await createEstimatePopUpPage.cancelDuplicateEstimate();

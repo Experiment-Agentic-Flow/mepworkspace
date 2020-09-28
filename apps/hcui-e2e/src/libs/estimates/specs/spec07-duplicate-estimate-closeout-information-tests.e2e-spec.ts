@@ -62,9 +62,10 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
         switch (browser.params.login.region) {
             case 'UK':
                 await createNewEstimates([emptyEstimateName, estimateName], EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToSystemsPage();
-                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-                await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+                await secondaryNavigationPage.clickTakeoffLink();
+                /*await navigateToSystemsPage();
+                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
+                await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
                 await navigateToCloseoutPage();
                 await addLabor(1, averageCrewRateData.UKData1, 1, calculatedCrewRateData.UKData1, indirectLaborData.UKData4);
                 await closeoutPage.clickRentalEquipmentTab();
@@ -74,7 +75,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                 await closeoutPage.clickSubContractorsTab();
                 await addSubContractorGroupWithQuoteAndTaxes(1, subContractorData.UKData1);
                 await secondaryNavigationPage.clickEstimateLink(estimateName);
-                await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.Systems]);
+                await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.None]);
                 await navigateToCloseoutPage();
             break;
             case 'US':
@@ -229,7 +230,6 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
     it('Test02 ensure that Schedule Item are not copied in duplicated estimate from all data estimate', async () => {
         switch (browser.params.login.region) {
             case 'UK':
-                console.log("Schdeule Items is not supported for UK region");
             break;
             case 'US':
                 await navigateToScheduleItemsPage();
@@ -247,13 +247,13 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
     it('Test03 ensure that Systems are not copied in duplicated estimate from all data estimate', async () => {
         switch (browser.params.login.region) {
             case 'UK':
-                await navigateToSystemsPage();
+                /*await navigateToSystemsPage();
                 expect(await systemsPage.isNoSystemTextDisplayed()).toBe(true);
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickTakeoffListSelectCell();
                 expect(await ticksheetPage.isTakeoffListItemDisplayed(commonTakeoffTestData.searchData.picklistitem)).toBe(false);
-                await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
+                await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);*/
             break;
             case 'US':
                 await navigateToSystemsPage();
@@ -397,7 +397,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
     it('Test05 ensure that nothing is copied in duplicated estimate from empty estimate', async () => {
         switch (browser.params.login.region) {
             case 'UK':
-                await duplicateEstimate(emptyEstimateName, duplicateEmptyEstimateName, [DeselectOptions.Systems]);
+                await duplicateEstimate(emptyEstimateName, duplicateEmptyEstimateName, [DeselectOptions.None]);
                 await navigateToCloseoutPage();
 
                 // Verifying Final Pricing

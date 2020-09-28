@@ -20,8 +20,8 @@ describe('Spec03 - Create new item tests - region ' + browser.params.login.regio
         switch (browser.params.login.region) {
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await estimateSetupPage.clickSystemsLink();
-                await addSystems([contentSearchTestData.CreateNewItemData1.system]);
+                /*await estimateSetupPage.clickSystemsLink();
+                await addSystems([contentSearchTestData.CreateNewItemData1.system]);*/
                 await navigateToTicksheetPage();
                 break;
         }
@@ -37,11 +37,11 @@ describe('Spec03 - Create new item tests - region ' + browser.params.login.regio
         case 'UK':
             it('Test01 ensure that new item can be added', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.CreateNewItemData1.takeoffListItem);
+                //await ticksheetPage.selectTakeoffListItem(contentSearchTestData.CreateNewItemData1.takeoffListItem);
                 await ticksheetPage.openContentSearchPopUp();
                 await createNewCustomItem(contentSearchTestData.CreateNewItemData1);
                 await ticksheetPage.enterQuantity(contentSearchTestData.CreateNewItemData1.quantity);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  '+contentSearchTestData.CreateNewItemData1.takeoffList,
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  '+
                     contentSearchTestData.CreateNewItemData1.catalogNumber,
                     contentSearchTestData.CreateNewItemData1.itemName,
                     contentSearchTestData.CreateNewItemData1.size,
@@ -57,13 +57,13 @@ describe('Spec03 - Create new item tests - region ' + browser.params.login.regio
 
             it('Test02 ensure that created items are available for selection in items drop down list', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.CreateNewItemData2.takeoffListItem);
+                //await ticksheetPage.selectTakeoffListItem(contentSearchTestData.CreateNewItemData2.takeoffListItem);
                 await ticksheetPage.openContentSearchPopUp();
                 await createNewCustomItem(contentSearchTestData.CreateNewItemData2);
                 await ticksheetPage.clickNextSummaryButton();
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.selectTakeoffListItem(contentSearchTestData.CreateNewItemData2.takeoffListItem);
+                //await ticksheetPage.selectTakeoffListItem(contentSearchTestData.CreateNewItemData2.takeoffListItem);
                 await ticksheetPage.clickItemSelectCell();
                 expect(await ticksheetPage.getAllItemsInDropDownList()).toEqual(jasmine.arrayContaining(
                     [contentSearchTestData.CreateNewItemData1.itemName, contentSearchTestData.CreateNewItemData2.itemName]));

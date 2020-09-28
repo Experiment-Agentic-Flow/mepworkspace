@@ -12,6 +12,7 @@ import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { CloseoutFinalPricingPage } from "../pages/final-pricing.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../../summary/pricedItems/pages/priced-items.page";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec02 - edit priced item and material final pricing  tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('EditPricedItemAndFinalPricingTests');
@@ -19,16 +20,18 @@ describe('Spec02 - edit priced item and material final pricing  tests - region '
   const closeoutPage = new CloseoutPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
   const pricedItemsPage = new PricedItemsPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
+        await secondaryNavigationPage.clickTakeoffLink();
+        /*await navigateToSystemsPage();
+        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
+        await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await addItemsToPicklist([commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
         await browser.sleep(500);
         await navigateToCloseoutPage();
         await closeoutPage.clickFinalPricingTab();
