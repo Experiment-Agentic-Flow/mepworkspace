@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
@@ -46,6 +46,7 @@ export class SystemManagerShellComponent implements OnInit {
   constructor(
     private readonly dataManager: DataManagerService,
     private readonly controller: SystemManagerRequestController,
+    private cdr: ChangeDetectorRef,
     receiveMessageService: ReceiveMessageHandler
   ) {
     const recieveController = new SystemManagerReceiveController();
@@ -54,12 +55,15 @@ export class SystemManagerShellComponent implements OnInit {
 
   ngOnInit() {
     this.populateLists();
+
     if (this.disciplineList) {
       this.preselectedDiscipline = this.getSelectedDiscipline();
       if (this.preselectedDiscipline) {
         this.preselectDiscipline(this.preselectedDiscipline);
       }
     }
+
+    this.cdr.detectChanges();
   }
 
   /**

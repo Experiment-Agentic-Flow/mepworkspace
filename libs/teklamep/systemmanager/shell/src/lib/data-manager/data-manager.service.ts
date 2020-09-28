@@ -45,7 +45,7 @@ export class DataManagerService {
       // TODO: implement proper set up for this method
       // Made the method to return randomly one of the discipline values found in list json
       const disciplines = ['Heating', 'Electrical'];
-      return disciplines[1];
+      return disciplines[Math.floor(Math.random())];
     } catch (ex) {
       return undefined;
     }
