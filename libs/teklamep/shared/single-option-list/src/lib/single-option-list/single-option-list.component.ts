@@ -159,8 +159,6 @@ export class SingleOptionListComponent implements OnInit {
    * @param criteria Sorting criteria (ex: ascending, descending)
    */
   private sortArray(array: [], byProperty: string, criteria: SortingCriteria) {
-    if (!array?.length) return;
-
     const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
     array.sort(function(first: any, second: any): number {
       const result = String(first[byProperty]).toLowerCase() < String(second[byProperty]).toLowerCase() ? -1 : 1;
@@ -189,11 +187,7 @@ export class SingleOptionListComponent implements OnInit {
       }
     }
 
-    if (!valueToSelect) {
-      valueToSelect = this._objects[this.selectedIndex];
-    }
-
-    return valueToSelect;
+    return valueToSelect ? valueToSelect : this._objects[this.selectedIndex];
   }
 
   /**
@@ -203,7 +197,7 @@ export class SingleOptionListComponent implements OnInit {
    * @returns An array of strings
    */
   private stringifyArray(array: [], properties: string[]): string[] {
-    if (!array?.length || !properties) return [];
+    if (!properties) return [];
 
     const arrayStr = [];
     array.forEach(element => {
