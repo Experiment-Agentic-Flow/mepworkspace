@@ -31,6 +31,7 @@ describe('Product Selector Edit', () => {
       .window()
       .maximize();
   });
+
   using
     .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
     .it(
@@ -44,6 +45,7 @@ describe('Product Selector Edit', () => {
         await browserWaitHelper.verifyElementVisibility(selectedRowItem);
       }
     );
+
   using
     .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
     .it(
@@ -53,11 +55,11 @@ describe('Product Selector Edit', () => {
         await browser.waitForAngular();
         await browser.driver.sleep(sleepTime);
 
-        const selectedDiameter = page.getSelectedItems().first();
         await browserWaitHelper.waitForElementToBeClickable(
-          page.getTexteditorInputs().get(3)
+          page.getTexteditorInputs().get(2) // TODO: change to 3 when search is added back 
         );
-        await page.clickInput(3);
+        await page.clickInput(2);   //  TODO: change to 3 when search is added back
+        const selectedDiameter = page.getSelectedItems().first();
 
         await browserWaitHelper.verifyElementPresence(selectedDiameter);
       }

@@ -46,33 +46,35 @@ describe('Product Selector', () => {
       await browserWaitHelper.verifyElementVisibility(imageContainer);
     });
 
-    it('Test should check if search icon is displayed for "Search valves"', async () => {
-      const searchIcon = page.getSearchIcons().get(0);
-      await browserWaitHelper.verifyElementVisibility(searchIcon);
-    });
+    // TODO: decomment when search is added back
+    // it('Test should check if search icon is displayed for "Search valves"', async () => {
+    //   const searchIcon = page.getSearchIcons().get(0);
+    //   await browserWaitHelper.verifyElementVisibility(searchIcon);
+    // });
 
-    it('Test should check if "Search valves" label is displayed', async () => {
-      const searchLabel = page.getFiltersLabel(0);
-      await browserWaitHelper.verifyElementVisibility(searchLabel);
-    });
+    // TODO: decomment when search is added back
+    // it('Test should check if "Search valves" label is displayed', async () => {
+    //   const searchLabel = page.getFiltersLabel(0);
+    //   await browserWaitHelper.verifyElementVisibility(searchLabel);
+    // });
 
     it('Test should check if "Category" label is displayed', async () => {
-      const categoryFilterLabel = page.getFiltersLabel(1);
+      const categoryFilterLabel = page.getFiltersLabel(0);  //  TODO: change to 1 when search is added back
       await browserWaitHelper.verifyElementVisibility(categoryFilterLabel);
     });
 
     it('Test should check if "Manufacturers" label is displayed', async () => {
-      const manufacturerFilterLabel = page.getFiltersLabel(2);
+      const manufacturerFilterLabel = page.getFiltersLabel(1);  //  TODO: change to 2 when search is added back
       await browserWaitHelper.verifyElementVisibility(manufacturerFilterLabel);
     });
 
     it('Test should check if "Diameter" label is displayed', async () => {
-      const diamterFilterLabel = page.getFiltersLabel(3);
+      const diamterFilterLabel = page.getFiltersLabel(2);   //  TODO: change to 3 when search is added back
       await browserWaitHelper.verifyElementVisibility(diamterFilterLabel);
     });
 
     it('Test should check if "Available valves" label is displayed', async () => {
-      const availableValvesLabel = page.getFiltersLabel(4);
+      const availableValvesLabel = page.getFiltersLabel(3);   //  TODO: change to 4 when search is added back
       await browserWaitHelper.verifyElementVisibility(availableValvesLabel);
     });
 
@@ -81,10 +83,11 @@ describe('Product Selector', () => {
       await browserWaitHelper.verifyElementVisibility(selectedLabel);
     });
 
-    it('Test should check if "Search valves" input is displayed', async () => {
-      const searchInput = page.getTexteditorInputs().get(0);
-      await browserWaitHelper.verifyElementVisibility(searchInput);
-    });
+    //TODO: decomment when search is added back
+    // it('Test should check if "Search valves" input is displayed', async () => {
+    //   const searchInput = page.getTexteditorInputs().get(0);
+    //   await browserWaitHelper.verifyElementVisibility(searchInput);
+    // });
 
     it('Test should check if "Category" dropdown is displayed', async () => {
       const categoryDropdown = page.getDropDowns().get(0);
@@ -107,16 +110,17 @@ describe('Product Selector', () => {
       await browserWaitHelper.verifyElementVisibility(availableValveGrid);
     });
 
-    it('Test should check if translate for "Search valves" label is correct', async () => {
-      const firstFilterLabel = page.getFiltersLabel(0);
-      await browserWaitHelper.verifyElementTextPresence(
-        firstFilterLabel,
-        'Search valves'
-      );
-    });
+    // TODO: decomment when search is added back
+    // it('Test should check if translate for "Search valves" label is correct', async () => {
+    //   const firstFilterLabel = page.getFiltersLabel(0);
+    //   await browserWaitHelper.verifyElementTextPresence(
+    //     firstFilterLabel,
+    //     'Search valves'
+    //   );
+    // });
 
     it('Test should check if translate for "Category" label is correct', async () => {
-      const secondFilterLabel = page.getFiltersLabel(1);
+      const secondFilterLabel = page.getFiltersLabel(0);  //  TODO: change to 1 when search is added back
       await browserWaitHelper.verifyElementTextPresence(
         secondFilterLabel,
         'Category'
@@ -124,7 +128,7 @@ describe('Product Selector', () => {
     });
 
     it('Test should check if translate for "Manufacturers" label is correct', async () => {
-      const thirdFilterLabel = page.getFiltersLabel(2);
+      const thirdFilterLabel = page.getFiltersLabel(1);   //  TODO: change to 2 when search is added back
       await browserWaitHelper.verifyElementTextPresence(
         thirdFilterLabel,
         'Manufacturers'
@@ -132,7 +136,7 @@ describe('Product Selector', () => {
     });
 
     it('Test should check if translate for "Diameter" label is correct', async () => {
-      const fourthFilterLabel = page.getFiltersLabel(3);
+      const fourthFilterLabel = page.getFiltersLabel(2);    //  TODO: change to 3 when search is added back
       await browserWaitHelper.verifyElementTextPresence(
         fourthFilterLabel,
         'Diameter'
@@ -140,7 +144,7 @@ describe('Product Selector', () => {
     });
 
     it('Test should check if translate for "Available valves" label is correct', async () => {
-      const fifthFilterLabel = page.getFiltersLabel(4);
+      const fifthFilterLabel = page.getFiltersLabel(3);   //  TODO: change to 4 when search is added back
       await browserWaitHelper.verifyElementTextPresence(
         fifthFilterLabel,
         'Available valves'
@@ -155,21 +159,22 @@ describe('Product Selector', () => {
       );
     });
 
-    it('Test should check if translate for "Search valves" placeholder is correct', async () => {
-      expect(await page.getPlaceholderText(0)).toEqual('Search');
-    });
+    // TODO: decomment when search is added back
+    // it('Test should check if translate for "Search valves" placeholder is correct', async () => {
+    //   expect(await page.getPlaceholderText(0)).toEqual('Search');
+    // });
 
     it('Test should check if translate for "Category" placeholder is correct', async () => {
-      expect(await page.getPlaceholderText(1)).toEqual('Search/select');
+      expect(await page.getPlaceholderText(0)).toEqual('Search/select');    // TODO: change to 1 when search is added back
     });
 
     it('Test should check if translate for "Manufacturers" placeholder is correct', async () => {
-      expect(await page.getPlaceholderText(2)).toEqual('Search/select');
+      expect(await page.getPlaceholderText(1)).toEqual('Search/select');    // TODO: change to 2 when search is added back
     });
 
     it('Test should check if translate for "Diameter" placeholder is correct', async () => {
       browser.driver.sleep(sleepTime * 5);
-      expect(await page.getPlaceholderText(3)).toEqual('Search/select');
+      expect(await page.getPlaceholderText(2)).toEqual('Search/select');    // TODO: change to 3 when search is added back
     });
 
     it('Test should check if OkButton is displayed', async () => {
@@ -303,20 +308,21 @@ describe('Product Selector', () => {
       }
     });
 
-    it('Test should check if placeholder is "No valves found" if try to search non-existent item', async () => {
-      index = await page.getTexteditorInputs().count();
-      await browser.driver.sleep(sleepTime);
-      await page
-        .getTexteditorInputs()
-        .get(0)
-        .sendKeys(wrongString);
-      await browser.driver.sleep(sleepTime);
-      const datagridNodata = page.getDatagridNodata();
-      await browserWaitHelper.verifyElementTextPresence(
-        datagridNodata,
-        noValvesFound
-      );
-    });
+    //TODO: decomment when search is added back
+    // it('Test should check if placeholder is "No valves found" if try to search non-existent item', async () => {
+    //   index = await page.getTexteditorInputs().count();
+    //   await browser.driver.sleep(sleepTime);
+    //   await page
+    //     .getTexteditorInputs()
+    //     .get(0)
+    //     .sendKeys(wrongString);
+    //   await browser.driver.sleep(sleepTime);
+    //   const datagridNodata = page.getDatagridNodata();
+    //   await browserWaitHelper.verifyElementTextPresence(
+    //     datagridNodata,
+    //     noValvesFound
+    //   );
+    // });
 
     it('Test should check if dropdowns placeholder is "No result" if try to search non-existent item', async () => {
       index = await page.getSelectBoxes().count();
@@ -389,26 +395,28 @@ describe('Product Selector', () => {
       await browser.driver.sleep(sleepTime);
     });
 
-    it('Test if "Search pumps" label is displayed', async () => {
-      const searchLabel = page.getFiltersLabel(0);
-      await browserWaitHelper.verifyElementVisibility(searchLabel);
-    });
+    //TODO: decomment when search is added back
+    // it('Test if "Search pumps" label is displayed', async () => {
+    //   const searchLabel = page.getFiltersLabel(0);
+    //   await browserWaitHelper.verifyElementVisibility(searchLabel);
+    // });
 
-    it('Test if "Search pumps" label is correctly translated', async () => {
-      const firstFilterLabel = page.getFiltersLabel(0);
-      await browserWaitHelper.verifyElementTextPresence(
-        firstFilterLabel,
-        searchPumps
-      );
-    });
+    //TODO: decomment when search is added back
+    // it('Test if "Search pumps" label is correctly translated', async () => {
+    //   const firstFilterLabel = page.getFiltersLabel(0);
+    //   await browserWaitHelper.verifyElementTextPresence(
+    //     firstFilterLabel,
+    //     searchPumps
+    //   );
+    // });
 
     it('Test if "Available pumps" label is displayed', async () => {
-      const availablePumpsLabel = page.getFiltersLabel(4);
+      const availablePumpsLabel = page.getFiltersLabel(3);  // TODO: change to 4 when search is added back
       await browserWaitHelper.verifyElementVisibility(availablePumpsLabel);
     });
 
     it('Test if "Available pumps" label is correctly translated', async () => {
-      const fourthFilterLabel = page.getFiltersLabel(4);
+      const fourthFilterLabel = page.getFiltersLabel(3);  // TODO: change to 4 when search is added back
       await browserWaitHelper.verifyElementTextPresence(
         fourthFilterLabel,
         availablePumps
@@ -428,18 +436,19 @@ describe('Product Selector', () => {
       );
     });
 
-    it('Test if "No pumps found" text displays if try to search a non-existing item', async () => {
-      await page
-        .getTexteditorInputs()
-        .get(0)
-        .sendKeys(wrongString);
-      await browser.driver.sleep(sleepTime);
-      const datagridNodata = page.getDatagridNodata();
-      await browserWaitHelper.verifyElementTextPresence(
-        datagridNodata,
-        noPumpsFound
-      );
-    });
+    // TODO: decomment THIS test only when search is added back.
+    // it('Test if "No pumps found" text displays if try to search a non-existing item', async () => {
+    //   await page
+    //     .getTexteditorInputs()
+    //     .get(0)
+    //     .sendKeys(wrongString);
+    //   await browser.driver.sleep(sleepTime);
+    //   const datagridNodata = page.getDatagridNodata();
+    //   await browserWaitHelper.verifyElementTextPresence(
+    //     datagridNodata,
+    //     noPumpsFound
+    //   );
+    // });
 
     // it('Test if Diameter is empty', async () => {
     //   await browser.driver.sleep(50 * sleepTime);
