@@ -696,21 +696,15 @@
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
   "itemList": {
-    "id": "ID",
-    "itemName": "Artikel Bezeichnung",
-    "detailedMaterial": "Detailed Material",
+    "itemDescription": "Artikel Bezeichnung",
+    "material": "Material",
     "itemType": "Artikeltyp",
-    "jointType": "Joint Type",
     "size": "Abmessung",
     "manufacturer": "Hersteller",
     "price": "Preis",
-    "multiplier": "Multiplier",
-    "netPrice": "Net Price",
-    "trimbleLabor": "Trimble\nLabor",
-    "customLabor": "Custom\nLabor",
-    "mcaaLabor": "MCAA\nLabor",
-    "takeoffList": "Artikelliste",
-    "countLength": "Count/Length"
+    "labor": "Arbeit",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "quantityIs": "Menge ist"
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
