@@ -1,17 +1,13 @@
-import { TermsOfServiceFacade } from './../../../../shared/terms-of-service/data-access/src/lib/+state/terms-of-service.facade';
 import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { BehaviorSubject, combineLatest, Subscription } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { AuthConfig } from '../config/auth.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { Industry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { HttpClient } from '@angular/common/http';
-import { filter, map, take } from 'rxjs/operators';
-import { TermsService } from 'libs/shared/terms-of-service/data-access/src/lib/services/terms.service';
 
 @Component({
   selector: 'mep-settings-menu',
@@ -40,7 +36,6 @@ export class SettingsMenuComponent {
   isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
   ampURI = this.authConfig.ampURI;
   contractManagementAppURI = this.authConfig.contractManagementAppURI;
-  pdfUrl$ = this.termsFacade.termsDownloadUrl$;
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
     private licenseFacade: LicenseFacade,
@@ -48,10 +43,7 @@ export class SettingsMenuComponent {
     private authConfig: AuthConfig,
     private translocoService: TranslocoService,
     private aptrinsicService: AptrinsicService,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private termsFacade: TermsOfServiceFacade,
-    private http: HttpClient,
-    private termsService: TermsService
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
@@ -66,48 +58,11 @@ export class SettingsMenuComponent {
     appSettingsFacade.companySettings$.pipe().subscribe((companySettings) => {
       this.industry = companySettings.industry;
     });
-    // this.pdfUrl = "https://do-ro-us1.stage.dataocean.trimblecloud.com/s/3431ddf0-d710-414c-856a-c32a37d9ed38.8?response-content-disposition=attachment%3B+filename%3D%22filename_single1.pdf%22%3B+filename%2A%3Dutf-8%27%27filename_single1.pdf&response-content-type=application%2Fpdf&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9kby1yby11czEuc3RhZ2UuZGF0YW9jZWFuLnRyaW1ibGVjbG91ZC5jb20vcy8zNDMxZGRmMC1kNzEwLTQxNGMtODU2YS1jMzJhMzdkOWVkMzguOD9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPWF0dGFjaG1lbnQlM0IrZmlsZW5hbWUlM0QlMjJmaWxlbmFtZV9zaW5nbGUxLnBkZiUyMiUzQitmaWxlbmFtZSUyQSUzRHV0Zi04JTI3JTI3ZmlsZW5hbWVfc2luZ2xlMS5wZGYmcmVzcG9uc2UtY29udGVudC10eXBlPWFwcGxpY2F0aW9uJTJGcGRmIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNjAwOTMwNTM4fX19XX0_&Signature=XRokXsI46ULHwN2Ny6UIA6czL85O4RrU0XOe5-bnJHbH0QCnVMBOS7bFlRrPSrR8NSeP02V~Y1VNeHNrdEK0nAr6wVcAtbZXGsiicSgwNnXSNznOXgCFUnd2bra9zfTIsECyVX36S-Rgvn1-0Vr2tzMrj~7cgR2uWWac2P5klHX09ThTFqYXZJLK39T1JlOXH57fv2nHwh2Aed~86lRe6w~nANHFI21gKAjOT75KGoYTlJgVgDVZ-~Hw2nmkWgXLeZa5n1max8YGF28Ay4hDn2hgTWvvw1n80LUKefoVMiAcV2HMaqqogtolI5WthfSW9X8DOBE-t4IWcTd~EJwnwA__&Key-Pair-Id=APKAJ4FHA7WZOWHG4EOQ";
   }
 
   ngOnDestroy(): void {
     this.mcaaAuthDetailsSub.unsubscribe();
   }
-
-  openTerms(){
-    combineLatest([this.termsFacade.sku$, this.termsFacade.featureTerms$, this.termsFacade.termsDownloadUrl$])
-    .pipe(
-      filter(([sku, showTerms, termsUrl]) => sku != null && showTerms),
-      take(1)
-    )
-    .subscribe(([sku, showTerms, termsUrl]) => {
-      if(termsUrl){
-        window.open(termsUrl, '_blank');
-      }else{
-        this.termsFacade.getTermsOfService(sku);
-      }
-    });
-    // this.pdfUrl$.pipe(
-    //   filter(
-    //     url => url != null && url != ""
-    //     )
-    //     ).subscribe(data => {
-    //       this.termsService.openTerms(data)
-    //       .subscribe(res => {
-    //         const fileURL = URL.createObjectURL(res);
-    //         window.open(fileURL, '_blank');
-    //       });
-    // })
-  }
-
-  // downloadPDF(url): any {
-  //   const options = { responseType: 'blob' as 'blob' };
-
-  //   return this.http.get(url, options).pipe(map(
-  //     (res) => {
-  //       return new Blob([res], { type: 'application/pdf' });
-  //     })
-  //   );
-  // }
 
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';

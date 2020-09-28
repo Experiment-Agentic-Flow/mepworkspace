@@ -27,8 +27,7 @@ import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
-import { TermsOfServiceComponent, TermsOfServiceResolverService } from '@hcworkspace/shared/terms-of-service/feature';
-import { TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/ui';
+import { TermsOfServiceComponent, TermsOfServiceResolverService, TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -75,7 +74,7 @@ const appRoutes: Routes = [
       component: TermsOfServiceComponent,
       resolve: { TermsOfServiceResolverService }
     },
-    { path: 'terms', component:  TermsRendererComponent},
+    { path: 'terms', component:  TermsRendererComponent, resolve: { TermsOfServiceResolverService } },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, TermsGuardService] },
