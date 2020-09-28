@@ -1,14 +1,22 @@
 <div id="pdf-viewer">
   <ngx-extended-pdf-viewer
     [src]="pdfUrl"
-    [showBorders]="false"
-    [customToolbar]="customToolbar"
-    [useBrowserLocale]="true"
-    height="90vh"
-    zoom="100"
-    [filenameForDownload]="'Trimble Terms of Service'"
+    [showBookmarkButton]="pdfConfig.showBookmarkButton"
+    [showDownloadButton]="pdfConfig.showDownloadButton"
+    [showFindButton]="pdfConfig.showFindButton"
+    [showOpenFileButton]="pdfConfig.showOpenFileButton"
+    [showPagingButtons]="pdfConfig.showPagingButtons"
+    [showPresentationModeButton]="pdfConfig.showPresentationModeButton"
+    [showPrintButton]="pdfConfig.showPrintButton"
+    [showPropertiesButton]="pdfConfig.showPropertiesButton"
+    [showSidebarButton]="pdfConfig.showSidebarButton"
+    [showZoomButtons]="pdfConfig.showZoomButtons"
+    [showSecondaryToolbarButton]="pdfConfig.showSecondaryToolbarButton"
+    [showRotateButton]="pdfConfig.showRotateButton"
+    [showBorders]="pdfConfig.showBorders"
+    [useBrowserLocale]="pdfConfig.useBrowserLocale"
+    [filenameForDownload]="pdfConfig.filenameForDownload"
+    height="{{ pdfConfig.height }}"
+    zoom="{{ pdfConfig.zoom }}"
   ></ngx-extended-pdf-viewer>
 </div>
-
-<ng-template #customToolbar>
-</ng-template>
